@@ -251,7 +251,7 @@ def _write_judge_summary(
 
 def _log_to_wandb(summary: dict[str, Any], run_id: str, arm_id: str, split: str) -> None:
     try:
-        import wandb  # type: ignore[import-untyped]  # guarded: may not be installed/configured
+        import wandb  # guarded: may not be installed/configured
 
         entity = os.environ.get("WANDB_ENTITY") or None
         run_name = f"v32-judge-{arm_id}-{split}"
