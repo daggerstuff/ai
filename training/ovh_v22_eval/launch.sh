@@ -20,6 +20,9 @@ export HOME=/tmp
 # interpreter version must never shadow the source that is actually mounted here.
 export PYTHONDONTWRITEBYTECODE=1
 ROOT="${ROOT:-/workspace}"
+# Base model weights. Defaults to Qwen3-8B for the v22 adapters; override via
+# BASE_MODEL env to score an adapter fitted against a different checkpoint.
+BASE_MODEL="${BASE_MODEL:-Qwen/Qwen3-8B}"
 export PYTHONPATH="$ROOT/code"
 OUT_ROOT="${OUT_ROOT:-/tmp/out}"
 # Lets a second flavor run against the same bucket without overwriting the
@@ -65,7 +68,7 @@ run_split() {
   local adapter="$1" label="$2" split="$3" extra="${4:-}"
   # shellcheck disable=SC2086
   python -m training.local_paired_eval \
-    --base-model Qwen/Qwen3-8B \
+    --base-model "$BASE_MODEL" \
     --adapter "$adapter" \
     --cases "$ROOT/data/scenario-crisis-${split}-${CRISIS_SUITE_VERSION:-v2}.jsonl" \
     --results-dir "$OUT_ROOT/${OUT_PREFIX}eval-${label}-${split}" \
