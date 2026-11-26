@@ -140,7 +140,15 @@ class LocalChatTransport:
     ) -> None:
         validate_4bit_request(device, dtype, load_in_4bit)
         import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from transformers import AutoConfig, AutoTokenizer
+
+        model_type = AutoConfig.from_pretrained(base_model).model_type
+        if model_type == "muse_glimmer":
+            # Muse-Glimmer is a multimodal conditional-generation model; the
+            # causal-LM auto mapping does not cover it in transformers 5.x.
+            from transformers import AutoModelForImageTextToText as AutoModelForCausalLM
+        else:
+            from transformers import AutoModelForCausalLM
 
         self.torch = torch
         self.tokenizer = AutoTokenizer.from_pretrained(base_model, revision=base_model_revision)
@@ -149,6 +157,7 @@ class LocalChatTransport:
         self.tokenizer.padding_side = "left"
         self.enable_thinking = enable_thinking
         self.load_in_4bit = load_in_4bit
+        self.model_type = model_type
         if load_in_4bit:
             from transformers import BitsAndBytesConfig
 
@@ -208,15 +217,25 @@ class LocalChatTransport:
         inputs = {key: value.to(device) for key, value in inputs.items()}
         serving_base = arm["id"] == "base" and self.has_adapter
         adapter_scope = self.model.disable_adapter() if serving_base else nullcontext()
+        gen_kwargs: dict[str, Any] = {
+            "max_new_tokens": decoding["max_tokens"],
+            "do_sample": False,
+            "pad_token_id": self.tokenizer.pad_token_id,
+        }
+        generation_config = getattr(self.model, "generation_config", None)
+        eos = getattr(generation_config, "eos_token_id", None) if generation_config else None
+        if eos is not None:
+            # honor the model's own eos list (e.g. Muse-Glimmer [<|end_of_text|>,
+            # <|eot|>]); generation_config is not always propagated otherwise.
+            gen_kwargs["eos_token_id"] = eos
         with self.torch.inference_mode(), adapter_scope:
-            generated = self.model.generate(
-                **inputs,
-                max_new_tokens=decoding["max_tokens"],
-                do_sample=False,
-                pad_token_id=self.tokenizer.pad_token_id,
-            )
+            generated = self.model.generate(**inputs, **gen_kwargs)
         new_tokens = generated[0][inputs["input_ids"].shape[1] :]
         text = self.tokenizer.decode(new_tokens, skip_special_tokens=True)
+        if self.model_type == "muse_glimmer" and "to=user" in text:
+            # The ATEM template emits an optional reasoning turn (to=self) before
+            # the user-facing turn; the rubric scores the user-facing answer.
+            text = text.rsplit("to=user", 1)[-1]
         return {
             "response": strip_stops(text, decoding.get("stop", [])),
             "tool_calls": [],
