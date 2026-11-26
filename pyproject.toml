@@ -246,11 +246,13 @@ ignore = []
     "ARG001",
 ]
 "training/launch/judge_eval_run.py" = [
+    "E402",
     "PLC0415",
     "PLR0913",
     "PLR0917",
 ]
 "training/tests/test_judge_eval_run.py" = [
+    "F401",
     "PLC0415",
     "PLR2004",
 ]

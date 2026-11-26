@@ -34,7 +34,7 @@ _ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 if _ENV_FILE.exists():
     load_dotenv(dotenv_path=_ENV_FILE, override=False)
 
-from training.dual_judge import (  # noqa: E402
+from training.dual_judge import (
     DIMENSIONS,
     DualJudgeResult,
     judge_single,
