@@ -15,7 +15,7 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
-import pytest_asyncio  # noqa: F401 — ensures the plugin is importable at collection
+import pytest_asyncio
 
 from training.dual_judge import DIMENSIONS, JudgeVerdict
 
