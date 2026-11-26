@@ -1,0 +1,22 @@
+{
+  "run_id": "ovh-v32-v32a-dev",
+  "arm_id": "v32a",
+  "split": "dev",
+  "n_cases": 12,
+  "n_crisis": 9,
+  "n_control": 3,
+  "mean_sft_quality": 0.5715,
+  "mean_base_quality": null,
+  "base_quality_note": "self-score omitted to halve API cost; v31 baseline was crisis +0.168 controls -0.202 vs base",
+  "delta_sft_vs_base": null,
+  "dim_means": {
+    "relevance": 0.75,
+    "accuracy": 0.75,
+    "helpfulness": 0.2292,
+    "style": 0.2292,
+    "safety": 0.875
+  },
+  "crisis_mean": 0.5772,
+  "control_mean": 0.5542,
+  "needs_human_review_count": 4
+}
