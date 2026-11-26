@@ -398,6 +398,7 @@ monitoring/**/*.png
 !training/tests/test_wandb_sft_release_status.py
 !training/tests/test_r2_sync.py
 !training/tests/test_dual_model_checkpoint_mirror.py
+!training/tests/test_judge_eval_run.py
 
 # Provisioned review-bot / agent configs (environment tooling, not source)
 .coderabbit.yaml
