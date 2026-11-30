@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from ai.tools.utilities.pipelines.processing.pii_scrubber import (
+from pkg_mera.core.pipelines.processing.pii_scrubber import (
     PiiScrubber,
     PiiScrubberConfig,
 )
