@@ -1,1953 +1,3324 @@
 {
-  "generatedAt": "2026-11-28T19:19:23Z",
+  "generatedAt": "2026-11-30T20:21:05Z",
   "groupCount": 457,
   "groups": [
-    [
-      "annotation/api/database.py",
-      "annotation_api/database.py"
-    ],
-    [
-      "annotation/api/main.py",
-      "annotation_api/main.py",
-      "inference/api/main.py"
-    ],
-    [
-      "annotation/api/models.py",
-      "annotation_api/models.py"
-    ],
-    [
-      "annotation/api/schemas.py",
-      "annotation_api/schemas.py"
-    ],
-    [
-      "api/complete_api_system.py",
-      "inference/api/complete_api_system.py"
-    ],
-    [
-      "api/embedding_agent/models.py",
-      "inference/api/embedding_agent/models.py"
-    ],
-    [
-      "api/inference_server.py",
-      "inference/api/inference_server.py"
-    ],
-    [
-      "api/mcp_server/app.py",
-      "inference/api/mcp_server/app.py"
-    ],
-    [
-      "api/mcp_server/config.py",
-      "inference/api/mcp_server/config.py"
-    ],
-    [
-      "api/mcp_server/config_shim.py",
-      "inference/api/mcp_server/config_shim.py"
-    ],
-    [
-      "api/mcp_server/core/pipeline_integration.py",
-      "inference/api/mcp_server/core/pipeline_integration.py"
-    ],
-    [
-      "api/mcp_server/error_handling/error_handler.py",
-      "inference/api/mcp_server/error_handling/error_handler.py"
-    ],
-    [
-      "api/mcp_server/fastmcp_parsing.py",
-      "inference/api/mcp_server/fastmcp_parsing.py"
-    ],
-    [
-      "api/mcp_server/fastmcp_presenters.py",
-      "inference/api/mcp_server/fastmcp_presenters.py"
-    ],
-    [
-      "api/mcp_server/fastmcp_protocols.py",
-      "inference/api/mcp_server/fastmcp_protocols.py"
-    ],
-    [
-      "api/mcp_server/graphiti_server.py",
-      "inference/api/mcp_server/graphiti_server.py"
-    ],
-    [
-      "api/mcp_server/integration/mongodb_client.py",
-      "inference/api/mcp_server/integration/mongodb_client.py"
-    ],
-    [
-      "api/mcp_server/integration/redis_client.py",
-      "inference/api/mcp_server/integration/redis_client.py"
-    ],
-    [
-      "api/mcp_server/memory_auth.py",
-      "inference/api/mcp_server/memory_auth.py"
-    ],
-    [
-      "api/mcp_server/memory_scope.py",
-      "inference/api/mcp_server/memory_scope.py"
-    ],
-    [
-      "api/mcp_server/routes/system.py",
-      "inference/api/mcp_server/routes/system.py"
-    ],
-    [
-      "api/mcp_server/schemas.py",
-      "inference/api/mcp_server/schemas.py"
-    ],
-    [
-      "api/mcp_server/utils/logger.py",
-      "inference/api/mcp_server/utils/logger.py"
-    ],
-    [
-      "api/memory/memory_category_counter.py",
-      "inference/api/memory/memory_category_counter.py"
-    ],
-    [
-      "api/memory/memory_category_counts.py",
-      "inference/api/memory/memory_category_counts.py"
-    ],
-    [
-      "api/memory/memory_health.py",
-      "inference/api/memory/memory_health.py"
-    ],
-    [
-      "api/memory/memory_status_summary.py",
-      "inference/api/memory/memory_status_summary.py"
-    ],
-    [
-      "api/memory/null_memory_cache.py",
-      "inference/api/memory/null_memory_cache.py"
-    ],
-    [
-      "api/memory/null_memory_capacity_tracker.py",
-      "inference/api/memory/null_memory_capacity_tracker.py"
-    ],
-    [
-      "api/memory/null_memory_category_tracker.py",
-      "inference/api/memory/null_memory_category_tracker.py"
-    ],
-    [
-      "api/memory/null_memory_command_service.py",
-      "inference/api/memory/null_memory_command_service.py"
-    ],
-    [
-      "api/memory/null_memory_coordination.py",
-      "inference/api/memory/null_memory_coordination.py"
-    ],
-    [
-      "api/memory/null_memory_health_service.py",
-      "inference/api/memory/null_memory_health_service.py"
-    ],
-    [
-      "api/memory/null_memory_index.py",
-      "inference/api/memory/null_memory_index.py"
-    ],
-    [
-      "api/memory/null_memory_legacy_adapter.py",
-      "inference/api/memory/null_memory_legacy_adapter.py"
-    ],
-    [
-      "api/memory/null_memory_legacy_service.py",
-      "inference/api/memory/null_memory_legacy_service.py"
-    ],
-    [
-      "api/memory/null_memory_lifecycle.py",
-      "inference/api/memory/null_memory_lifecycle.py"
-    ],
-    [
-      "api/memory/null_memory_manager_factory.py",
-      "inference/api/memory/null_memory_manager_factory.py"
-    ],
-    [
-      "api/memory/null_memory_mutation_service.py",
-      "inference/api/memory/null_memory_mutation_service.py"
-    ],
-    [
-      "api/memory/null_memory_protocol_adapter.py",
-      "inference/api/memory/null_memory_protocol_adapter.py"
-    ],
-    [
-      "api/memory/null_memory_record_factory.py",
-      "inference/api/memory/null_memory_record_factory.py"
-    ],
-    [
-      "api/memory/null_memory_record_store.py",
-      "inference/api/memory/null_memory_record_store.py"
-    ],
-    [
-      "api/memory/null_memory_repository.py",
-      "inference/api/memory/null_memory_repository.py"
-    ],
-    [
-      "api/memory/null_memory_search_index.py",
-      "inference/api/memory/null_memory_search_index.py"
-    ],
-    [
-      "api/memory/null_memory_service_bundle.py",
-      "inference/api/memory/null_memory_service_bundle.py"
-    ],
-    [
-      "api/memory/null_memory_store_factory.py",
-      "inference/api/memory/null_memory_store_factory.py"
-    ],
-    [
-      "api/sentry_logging.py",
-      "inference/api/sentry_logging.py"
-    ],
-    [
-      "api/techdeck_integration/app.py",
-      "inference/api/techdeck_integration/app.py"
-    ],
-    [
-      "api/techdeck_integration/communication/tests/run_tests.py",
-      "inference/api/techdeck_integration/communication/tests/run_tests.py"
-    ],
-    [
-      "api/techdeck_integration/config.py",
-      "inference/api/techdeck_integration/config.py"
-    ],
-    [
-      "api/techdeck_integration/error_handling/error_handler.py",
-      "inference/api/techdeck_integration/error_handling/error_handler.py"
-    ],
-    [
-      "api/techdeck_integration/utils/error_handler.py",
-      "inference/api/techdeck_integration/utils/error_handler.py"
-    ],
-    [
-      "api/techdeck_integration/utils/file_handler.py",
-      "inference/api/techdeck_integration/utils/file_handler.py"
-    ],
-    [
-      "api/techdeck_integration/websocket/manager.py",
-      "inference/api/techdeck_integration/websocket/manager.py"
-    ],
-    [
-      "api/techdeck_integration/websocket/progress_tracker.py",
-      "inference/api/techdeck_integration/websocket/progress_tracker.py"
-    ],
-    [
-      "api/tests/test_pal_inference_api.py",
-      "inference/api/tests/test_pal_inference_api.py"
-    ],
-    [
-      "cli/exceptions.py",
-      "tools/scripts/exceptions.py"
-    ],
-    [
-      "cli/pipeline.py",
-      "tools/scripts/pipeline.py"
-    ],
-    [
-      "cli/progress.py",
-      "tools/scripts/progress.py"
-    ],
-    [
-      "compliance/validate_phase2.py",
-      "configs/validate_phase2.py"
-    ],
-    [
-      "configs/case_flag.py",
-      "triggers/case_flag.py"
-    ],
-    [
-      "configs/jit_scenario_injector.py",
-      "triggers/jit_scenario_injector.py"
-    ],
-    [
-      "core/gestalt_simulator.py",
-      "tools/utilities/core/gestalt_simulator.py",
-      "tools/utilities/gestalt_simulator.py"
-    ],
-    [
-      "core/pipelines/acquisition_rubric.py",
-      "tools/utilities/pipelines/acquisition_rubric.py"
-    ],
-    [
-      "core/pipelines/analytics_dashboard.py",
-      "tools/utilities/pipelines/analytics_dashboard.py"
-    ],
-    [
-      "core/pipelines/clinical_accuracy_validator.py",
-      "tools/utilities/pipelines/clinical_accuracy_validator.py"
-    ],
-    [
-      "core/pipelines/crisis_intervention_detector.py",
-      "tools/utilities/pipelines/crisis_intervention_detector.py"
-    ],
-    [
-      "core/pipelines/data_augmentation.py",
-      "tools/utilities/pipelines/data_augmentation.py"
-    ],
-    [
-      "core/pipelines/data_splitter.py",
-      "pkg_mera/core/pipelines/data_splitter.py",
-      "tools/utilities/core/pipelines/data_splitter.py",
-      "tools/utilities/pipelines/data_splitter.py"
-    ],
-    [
-      "core/pipelines/ears_compliance_gate.py",
-      "tools/utilities/pipelines/ears_compliance_gate.py"
-    ],
-    [
-      "core/pipelines/evaluation_gates.py",
-      "pkg_mera/core/pipelines/evaluation_gates.py",
-      "tools/utilities/core/pipelines/evaluation_gates.py",
-      "tools/utilities/pipelines/evaluation_gates.py"
-    ],
-    [
-      "core/pipelines/evaluation_system.py",
-      "pkg_mera/core/pipelines/evaluation_system.py",
-      "tools/utilities/core/pipelines/evaluation_system.py",
-      "tools/utilities/pipelines/evaluation_system.py"
-    ],
-    [
-      "core/pipelines/inference/candidate_retrieval.py",
-      "pkg_mera/core/pipelines/inference/candidate_retrieval.py"
-    ],
-    [
-      "core/pipelines/inference/evidence_scoring.py",
-      "pkg_mera/core/pipelines/inference/evidence_scoring.py"
-    ],
-    [
-      "core/pipelines/ingestion.py",
-      "pkg_mera/core/pipelines/ingestion.py",
-      "tools/utilities/core/pipelines/ingestion.py",
-      "tools/utilities/pipelines/ingestion.py"
-    ],
-    [
-      "core/pipelines/knowledge_text_extractor.py",
-      "pkg_mera/core/pipelines/knowledge_text_extractor.py",
-      "tools/utilities/core/pipelines/knowledge_text_extractor.py",
-      "tools/utilities/pipelines/knowledge_text_extractor.py"
-    ],
-    [
-      "core/pipelines/packaging.py",
-      "tools/utilities/pipelines/packaging.py"
-    ],
-    [
-      "core/pipelines/pipeline_orchestrator.py",
-      "tools/utilities/pipelines/pipeline_orchestrator.py"
-    ],
-    [
-      "core/pipelines/privacy_content_gates.py",
-      "pkg_mera/core/pipelines/privacy_content_gates.py",
-      "tools/utilities/core/pipelines/privacy_content_gates.py",
-      "tools/utilities/pipelines/privacy_content_gates.py"
-    ],
-    [
-      "core/pipelines/processing/chatml_tokenizer.py",
-      "pkg_mera/core/pipelines/processing/chatml_tokenizer.py",
-      "tools/utilities/core/pipelines/processing/chatml_tokenizer.py",
-      "tools/utilities/pipelines/processing/chatml_tokenizer.py"
-    ],
-    [
-      "core/pipelines/processing/clean.py",
-      "tools/utilities/pipelines/processing/clean.py"
-    ],
-    [
-      "core/pipelines/processing/convert_chatml.py",
-      "tools/utilities/pipelines/processing/convert_chatml.py"
-    ],
-    [
-      "core/pipelines/processing/data_normalizer.py",
-      "tools/utilities/pipelines/processing/data_normalizer.py"
-    ],
-    [
-      "core/pipelines/processing/dataset_freezer.py",
-      "tools/utilities/pipelines/processing/dataset_freezer.py"
-    ],
-    [
-      "core/pipelines/processing/dataset_slicer.py",
-      "pkg_mera/core/pipelines/processing/dataset_slicer.py",
-      "tools/utilities/core/pipelines/processing/dataset_slicer.py",
-      "tools/utilities/pipelines/processing/dataset_slicer.py"
-    ],
-    [
-      "core/pipelines/processing/emotional_cartography.py",
-      "pkg_mera/core/pipelines/processing/emotional_cartography.py",
-      "tools/utilities/core/pipelines/processing/emotional_cartography.py",
-      "tools/utilities/pipelines/processing/emotional_cartography.py"
-    ],
-    [
-      "core/pipelines/processing/feedback_loop_orchestrator.py",
-      "pkg_mera/core/pipelines/processing/feedback_loop_orchestrator.py",
-      "tools/utilities/core/pipelines/processing/feedback_loop_orchestrator.py",
-      "tools/utilities/pipelines/processing/feedback_loop_orchestrator.py"
-    ],
-    [
-      "core/pipelines/processing/normalization_pipeline.py",
-      "tools/utilities/pipelines/processing/normalization_pipeline.py"
-    ],
-    [
-      "core/pipelines/processing/nvidia_clients.py",
-      "pkg_mera/core/pipelines/processing/nvidia_clients.py",
-      "tools/utilities/core/pipelines/processing/nvidia_clients.py",
-      "tools/utilities/pipelines/processing/nvidia_clients.py"
-    ],
-    [
-      "core/pipelines/processing/pii_scrubber.py",
-      "tools/utilities/pipelines/processing/pii_scrubber.py"
-    ],
-    [
-      "core/pipelines/processing/run_master_slicer.py",
-      "pkg_mera/core/pipelines/processing/run_master_slicer.py"
-    ],
-    [
-      "core/pipelines/processing/stage_classifier.py",
-      "pkg_mera/core/pipelines/processing/stage_classifier.py",
-      "tools/utilities/core/pipelines/processing/stage_classifier.py",
-      "tools/utilities/pipelines/processing/stage_classifier.py"
-    ],
-    [
-      "core/pipelines/promotion.py",
-      "tools/utilities/pipelines/promotion.py"
-    ],
-    [
-      "core/pipelines/quality/conversation_schema.py",
-      "pkg_mera/core/pipelines/quality/conversation_schema.py"
-    ],
-    [
-      "core/pipelines/reprioritization_engine.py",
-      "tools/utilities/pipelines/reprioritization_engine.py"
-    ],
-    [
-      "core/pipelines/safety_ethics_validator.py",
-      "pkg_mera/core/pipelines/safety_ethics_validator.py",
-      "tools/utilities/core/pipelines/safety_ethics_validator.py",
-      "tools/utilities/pipelines/safety_ethics_validator.py"
-    ],
-    [
-      "core/pipelines/schemas/conversation_schema.py",
-      "pkg_mera/core/pipelines/schemas/conversation_schema.py",
-      "tools/utilities/core/pipelines/schemas/conversation_schema.py",
-      "tools/utilities/pipelines/schemas/conversation_schema.py"
-    ],
-    [
-      "core/pipelines/simulation/session_simulator.py",
-      "pkg_mera/core/pipelines/simulation/session_simulator.py",
-      "tools/utilities/core/pipelines/simulation/session_simulator.py",
-      "tools/utilities/pipelines/simulation/session_simulator.py"
-    ],
-    [
-      "core/pipelines/sourcing/crisis_expansion.py",
-      "tools/utilities/pipelines/sourcing/crisis_expansion.py"
-    ],
-    [
-      "core/pipelines/sourcing/expert_resources.py",
-      "pkg_mera/core/pipelines/sourcing/expert_resources.py",
-      "tools/utilities/core/pipelines/sourcing/expert_resources.py",
-      "tools/utilities/pipelines/sourcing/expert_resources.py"
-    ],
-    [
-      "core/pipelines/sourcing/instruments_collector.py",
-      "pkg_mera/core/pipelines/sourcing/instruments_collector.py",
-      "tools/utilities/core/pipelines/sourcing/instruments_collector.py",
-      "tools/utilities/pipelines/sourcing/instruments_collector.py"
-    ],
-    [
-      "core/pipelines/sourcing/therapeutic_conversations.py",
-      "pkg_mera/core/pipelines/sourcing/therapeutic_conversations.py",
-      "tools/utilities/core/pipelines/sourcing/therapeutic_conversations.py",
-      "tools/utilities/pipelines/sourcing/therapeutic_conversations.py"
-    ],
-    [
-      "core/pipelines/synthesis/dataset_synthesizer.py",
-      "pkg_mera/core/pipelines/synthesis/dataset_synthesizer.py",
-      "tools/utilities/core/pipelines/synthesis/dataset_synthesizer.py",
-      "tools/utilities/pipelines/synthesis/dataset_synthesizer.py"
-    ],
-    [
-      "core/pipelines/therapeutic_response_generator.py",
-      "pkg_mera/core/pipelines/therapeutic_response_generator.py",
-      "tools/utilities/core/pipelines/therapeutic_response_generator.py",
-      "tools/utilities/pipelines/therapeutic_response_generator.py"
-    ],
-    [
-      "core/pipelines/therapies/act_integration.py",
-      "pkg_mera/core/pipelines/therapies/act_integration.py"
-    ],
-    [
-      "core/pipelines/therapies/cbt_integration.py",
-      "pkg_mera/core/pipelines/therapies/cbt_integration.py"
-    ],
-    [
-      "core/pipelines/therapies/dbt_integration.py",
-      "pkg_mera/core/pipelines/therapies/dbt_integration.py"
-    ],
-    [
-      "core/pipelines/therapies/emdr_integration.py",
-      "pkg_mera/core/pipelines/therapies/emdr_integration.py"
-    ],
-    [
-      "core/pipelines/training_readiness_gates.py",
-      "tools/utilities/pipelines/training_readiness_gates.py"
-    ],
-    [
-      "core/pipelines/unsloth_finetune.py",
-      "pkg_mera/core/pipelines/unsloth_finetune.py"
-    ],
-    [
-      "core/pipelines/voice_pipeline_integration.py",
-      "pkg_mera/core/pipelines/voice_pipeline_integration.py",
-      "tools/utilities/core/pipelines/voice_pipeline_integration.py",
-      "tools/utilities/pipelines/voice_pipeline_integration.py"
-    ],
-    [
-      "core/pipelines/youtube_processor.py",
-      "pkg_mera/core/pipelines/youtube_processor.py",
-      "tools/utilities/core/pipelines/youtube_processor.py",
-      "tools/utilities/pipelines/youtube_processor.py"
-    ],
-    [
-      "core/pipelines/youtube_rag_system.py",
-      "pkg_mera/core/pipelines/youtube_rag_system.py",
-      "tools/utilities/core/pipelines/youtube_rag_system.py",
-      "tools/utilities/pipelines/youtube_rag_system.py"
-    ],
-    [
-      "core/sourcing/academic.py",
-      "sourcing/academic.py"
-    ],
-    [
-      "core/utils/ngc_resources.py",
-      "pkg_mera/core/utils/ngc_resources.py"
-    ],
-    [
-      "core/utils/s3_dataset_loader.py",
-      "pkg_mera/core/utils/s3_dataset_loader.py",
-      "tools/utilities/core/utils/s3_dataset_loader.py",
-      "tools/utilities/utils/s3_dataset_loader.py"
-    ],
-    [
-      "core/utils/transcript_corrector.py",
-      "pkg_mera/core/utils/transcript_corrector.py",
-      "tools/utilities/core/utils/transcript_corrector.py",
-      "tools/utilities/utils/transcript_corrector.py"
-    ],
-    [
-      "core/validation/persona_quality.py",
-      "pkg_mera/core/validation/persona_quality.py",
-      "tools/utilities/core/validation/persona_quality.py",
-      "tools/utilities/validation/persona_quality.py"
-    ],
-    [
-      "dataset_pipeline/extractors/book_extractor.py",
-      "pipelines/data_processing/extractors/book_extractor.py"
-    ],
-    [
-      "dataset_pipeline/extractors/dataset_loader.py",
-      "pipelines/data_processing/extractors/dataset_loader.py"
-    ],
-    [
-      "dataset_pipeline/extractors/voice_extractor.py",
-      "pipelines/data_processing/extractors/voice_extractor.py"
-    ],
-    [
-      "dataset_pipeline/processors/chatml_converter.py",
-      "pipelines/data_processing/processors/chatml_converter.py"
-    ],
-    [
-      "dataset_pipeline/processors/integrity_test.py",
-      "pipelines/data_processing/processors/integrity_test.py"
-    ],
-    [
-      "dataset_pipeline/processors/minhash_lsh.py",
-      "pipelines/data_processing/processors/minhash_lsh.py"
-    ],
-    [
-      "dataset_pipeline/processors/quality_filter.py",
-      "pipelines/data_processing/processors/quality_filter.py"
-    ],
-    [
-      "dataset_pipeline/processors/toxicity_detector.py",
-      "pipelines/data_processing/processors/toxicity_detector.py"
-    ],
-    [
-      "deployment/deployment_manager.py",
-      "inference/deployment/deployment_manager.py"
-    ],
-    [
-      "deployment/pre_launch_validator.py",
-      "inference/deployment/pre_launch_validator.py"
-    ],
-    [
-      "deployment/production_deployer.py",
-      "inference/deployment/production_deployer.py"
-    ],
-    [
-      "deployment/production_launch_coordination.py",
-      "inference/deployment/production_launch_coordination.py"
-    ],
-    [
-      "evals/cross_condition_transfer.py",
-      "qa/validation/cross_condition_transfer.py"
-    ],
-    [
-      "evals/diagnosis_arena/error_taxonomy.py",
-      "qa/validation/diagnosis_arena/error_taxonomy.py"
-    ],
-    [
-      "evals/diagnosis_arena/leaderboard.py",
-      "qa/validation/diagnosis_arena/leaderboard.py"
-    ],
-    [
-      "evals/diagnosis_arena/openai_judge.py",
-      "qa/validation/diagnosis_arena/openai_judge.py"
-    ],
-    [
-      "evals/diagnosis_arena/pipeline.py",
-      "qa/validation/diagnosis_arena/pipeline.py"
-    ],
-    [
-      "evals/diagnosis_arena/reporter.py",
-      "qa/validation/diagnosis_arena/reporter.py"
-    ],
-    [
-      "evals/diagnosis_arena/runner.py",
-      "qa/validation/diagnosis_arena/runner.py"
-    ],
-    [
-      "evals/diagnosis_arena/types.py",
-      "qa/validation/diagnosis_arena/types.py"
-    ],
-    [
-      "evals/ift_comparison.py",
-      "qa/validation/ift_comparison.py"
-    ],
-    [
-      "evals/therapy_bench/therapy_bench.py",
-      "lab/evals/therapy_bench/therapy_bench.py",
-      "research/experiments/evals/therapy_bench/therapy_bench.py"
-    ],
-    [
-      "inference/deployment/config/config_tracker.py",
-      "infrastructure/config/config_tracker.py"
-    ],
-    [
-      "inference/deployment/config/config_validator.py",
-      "infrastructure/config/config_validator.py"
-    ],
-    [
-      "inference/deployment/config/error_handler.py",
-      "infrastructure/config/error_handler.py"
-    ],
-    [
-      "inference/deployment/database/cms_redis_config.py",
-      "infrastructure/database/cms_redis_config.py"
-    ],
-    [
-      "inference/deployment/database/dal/migration_runner.py",
-      "infrastructure/database/dal/migration_runner.py"
-    ],
-    [
-      "inference/deployment/database/dal/mongo_base_repository.py",
-      "infrastructure/database/dal/mongo_base_repository.py"
-    ],
-    [
-      "inference/deployment/database/dal/postgres_repository.py",
-      "infrastructure/database/dal/postgres_repository.py"
-    ],
-    [
-      "inference/deployment/distributed/auto_resume_engine.py",
-      "infrastructure/distributed/auto_resume_engine.py"
-    ],
-    [
-      "inference/deployment/distributed/celery_config.py",
-      "infrastructure/distributed/celery_config.py",
-      "training/configs/stage_configs/celery_config.py"
-    ],
-    [
-      "inference/deployment/distributed/checkpoint_cleanup_optimizer.py",
-      "infrastructure/distributed/checkpoint_cleanup_optimizer.py"
-    ],
-    [
-      "inference/deployment/distributed/circuit_breaker.py",
-      "infrastructure/distributed/circuit_breaker.py"
-    ],
-    [
-      "inference/deployment/distributed/disaster_recovery.py",
-      "infrastructure/distributed/disaster_recovery.py"
-    ],
-    [
-      "inference/deployment/distributed/error_recovery.py",
-      "infrastructure/distributed/error_recovery.py"
-    ],
-    [
-      "inference/deployment/distributed/graceful_degradation.py",
-      "infrastructure/distributed/graceful_degradation.py"
-    ],
-    [
-      "inference/deployment/distributed/health_check.py",
-      "infrastructure/distributed/health_check.py"
-    ],
-    [
-      "inference/deployment/distributed/progress_tracker.py",
-      "infrastructure/distributed/progress_tracker.py"
-    ],
-    [
-      "inference/deployment/distributed/quality_validation_cache.py",
-      "infrastructure/distributed/quality_validation_cache.py"
-    ],
-    [
-      "inference/deployment/distributed/quality_validator.py",
-      "infrastructure/distributed/quality_validator.py"
-    ],
-    [
-      "inference/deployment/distributed/ray_executor.py",
-      "infrastructure/distributed/ray_executor.py"
-    ],
-    [
-      "inference/deployment/distributed/result_aggregator.py",
-      "infrastructure/distributed/result_aggregator.py"
-    ],
-    [
-      "inference/deployment/distributed/resume_orchestrator.py",
-      "infrastructure/distributed/resume_orchestrator.py"
-    ],
-    [
-      "inference/deployment/distributed/test_auto_resume.py",
-      "infrastructure/distributed/test_auto_resume.py"
-    ],
-    [
-      "inference/deployment/distributed/test_checkpoint_system.py",
-      "infrastructure/distributed/test_checkpoint_system.py"
-    ],
-    [
-      "inference/deployment/distributed/test_health_and_recovery.py",
-      "infrastructure/distributed/test_health_and_recovery.py"
-    ],
-    [
-      "inference/deployment/distributed/test_quality_validation_cache.py",
-      "infrastructure/distributed/test_quality_validation_cache.py"
-    ],
-    [
-      "inference/deployment/infrastructure_validation_system.py",
-      "infrastructure/infrastructure_validation_system.py"
-    ],
-    [
-      "inference/deployment/integration/crisis_intervention_system.py",
-      "infrastructure/integration/crisis_intervention_system.py"
-    ],
-    [
-      "inference/deployment/integration/educational_training_system.py",
-      "infrastructure/integration/educational_training_system.py"
-    ],
-    [
-      "inference/deployment/integration/therapy_assistant_system.py",
-      "infrastructure/integration/therapy_assistant_system.py"
-    ],
-    [
-      "inference/deployment/persistence.py",
-      "infrastructure/persistence.py"
-    ],
-    [
-      "inference/deployment/production/export_to_ready_packages.py",
-      "infrastructure/production/export_to_ready_packages.py"
-    ],
-    [
-      "inference/deployment/production/monitoring/monitor_v5.py",
-      "infrastructure/production/monitoring/monitor_v5.py"
-    ],
-    [
-      "inference/deployment/production/phase4_final_validation_system.py",
-      "infrastructure/production/phase4_final_validation_system.py"
-    ],
-    [
-      "inference/deployment/qa/enhanced_crisis_detector_v2.py",
-      "infrastructure/qa/enhanced_crisis_detector_v2.py"
-    ],
-    [
-      "inference/deployment/qa/enhanced_crisis_detector_v2_fixed.py",
-      "infrastructure/qa/enhanced_crisis_detector_v2_fixed.py"
-    ],
-    [
-      "inference/deployment/qa/improved_crisis_detector.py",
-      "infrastructure/qa/improved_crisis_detector.py"
-    ],
-    [
-      "inference/deployment/qa/safety_accuracy_validator_simple.py",
-      "infrastructure/qa/safety_accuracy_validator_simple.py"
-    ],
-    [
-      "inference/deployment/qa/validate_enhanced_v2.py",
-      "infrastructure/qa/validate_enhanced_v2.py"
-    ],
-    [
-      "inference/deployment/qa/validate_improved_detector.py",
-      "infrastructure/qa/validate_improved_detector.py"
-    ],
-    [
-      "inference/deployment/qa/validate_phase3.py",
-      "infrastructure/qa/validate_phase3.py"
-    ],
-    [
-      "inference/deployment/qa/validation_quality_assurance/clinical_standards_validator.py",
-      "infrastructure/qa/validation_quality_assurance/clinical_standards_validator.py"
-    ],
-    [
-      "inference/deployment/qa/validation_quality_assurance/manual_review_system.py",
-      "infrastructure/qa/validation_quality_assurance/manual_review_system.py"
-    ],
-    [
-      "inference/deployment/qa/validation_quality_assurance/quality_assurance_workflows.py",
-      "infrastructure/qa/validation_quality_assurance/quality_assurance_workflows.py"
-    ],
-    [
-      "inference/deployment/s3/s3_dataset_loader.py",
-      "infrastructure/s3/s3_dataset_loader.py"
-    ],
-    [
-      "inference/services/api.py",
-      "services/api.py"
-    ],
-    [
-      "inference/services/memory_adapter.py",
-      "services/memory_adapter.py"
-    ],
-    [
-      "inference/services/security/auth.py",
-      "services/security/auth.py"
-    ],
-    [
-      "inference/services/security/bias_detector.py",
-      "services/security/bias_detector.py"
-    ],
-    [
-      "inference/services/security/crisis_detection.py",
-      "services/security/crisis_detection.py"
-    ],
-    [
-      "inference/services/security/emotion_validator.py",
-      "services/security/emotion_validator.py"
-    ],
-    [
-      "inference/services/security/pii_scrubber.py",
-      "services/security/pii_scrubber.py"
-    ],
-    [
-      "lab/examples/download_model.py",
-      "research/experiments/examples/download_model.py"
-    ],
-    [
-      "lab/examples/health_check_demo.py",
-      "research/experiments/examples/health_check_demo.py"
-    ],
-    [
-      "lab/explainability/model_explainability.py",
-      "monitoring/explainability/model_explainability.py"
-    ],
-    [
-      "lab/measure.py",
-      "research/experiments/measure.py"
-    ],
-    [
-      "lab/test_defense_endpoint.py",
-      "tests/test_defense_endpoint.py"
-    ],
-    [
-      "lab/test_local_inference.py",
-      "research/experiments/test_local_inference.py"
-    ],
-    [
-      "lab/tests/api/test_api_comprehensive.py",
-      "qa/testing/api/test_api_comprehensive.py",
-      "research/experiments/tests/api/test_api_comprehensive.py",
-      "tests/api/test_api_comprehensive.py"
-    ],
-    [
-      "lab/tests/api_tests/test_api_comprehensive.py",
-      "qa/testing/legacy_tests/api_tests/test_api_comprehensive.py",
-      "research/experiments/tests/api_tests/test_api_comprehensive.py",
-      "tests/api_tests/test_api_comprehensive.py"
-    ],
-    [
-      "lab/tests/comprehensive_test_suite.py",
-      "qa/testing/comprehensive_test_suite.py",
-      "research/experiments/tests/comprehensive_test_suite.py",
-      "tests/comprehensive_test_suite.py"
-    ],
-    [
-      "lab/tests/dataset_pipeline/processing/test_cleaning_components.py",
-      "tests/dataset_pipeline/processing/test_cleaning_components.py"
-    ],
-    [
-      "lab/tests/dataset_pipeline/processing/test_data_augmentation.py",
-      "tests/dataset_pipeline/processing/test_data_augmentation.py"
-    ],
-    [
-      "lab/tests/dataset_pipeline/quality/test_quality_assessment.py",
-      "tests/dataset_pipeline/quality/test_quality_assessment.py"
-    ],
-    [
-      "lab/tests/dataset_pipeline/quality/test_quality_validator.py",
-      "tests/dataset_pipeline/quality/test_quality_validator.py"
-    ],
-    [
-      "lab/tests/dataset_pipeline/test_clean.py",
-      "tests/dataset_pipeline/test_clean.py"
-    ],
-    [
-      "lab/tests/dataset_pipeline/test_load.py",
-      "tests/dataset_pipeline/test_load.py"
-    ],
-    [
-      "lab/tests/integration/test_full_system_validation.py",
-      "qa/testing/integration/test_full_system_validation.py",
-      "research/experiments/tests/integration/test_full_system_validation.py",
-      "tests/integration/test_full_system_validation.py"
-    ],
-    [
-      "lab/tests/manual_test_middleware.py",
-      "tests/manual_test_middleware.py"
-    ],
-    [
-      "lab/tests/pipelines/test_unsloth_finetune.py",
-      "tests/pipelines/test_unsloth_finetune.py"
-    ],
-    [
-      "lab/tests/safety/test_bias_privacy_hooks.py",
-      "tests/safety/test_bias_privacy_hooks.py"
-    ],
-    [
-      "lab/tests/stress/stress_test_framework.py",
-      "qa/testing/stress/stress_test_framework.py",
-      "research/experiments/tests/stress/stress_test_framework.py",
-      "tests/stress/stress_test_framework.py"
-    ],
-    [
-      "lab/tests/test_analytics_dashboard.py",
-      "tests/test_analytics_dashboard.py"
-    ],
-    [
-      "lab/tests/test_analytics_dashboard_working.py",
-      "qa/testing/test_analytics_dashboard_working.py",
-      "research/experiments/tests/test_analytics_dashboard_working.py",
-      "tests/test_analytics_dashboard_working.py"
-    ],
-    [
-      "lab/tests/test_clinical_accuracy_validator_working.py",
-      "qa/testing/test_clinical_accuracy_validator_working.py",
-      "research/experiments/tests/test_clinical_accuracy_validator_working.py",
-      "tests/test_clinical_accuracy_validator_working.py"
-    ],
-    [
-      "lab/tests/test_compliance_validation.py",
-      "qa/testing/test_compliance_validation.py",
-      "research/experiments/tests/test_compliance_validation.py",
-      "tests/test_compliance_validation.py"
-    ],
-    [
-      "lab/tests/test_comprehensive_validation.py",
-      "tests/test_comprehensive_validation.py"
-    ],
-    [
-      "lab/tests/test_crisis_intervention_detector.py",
-      "tests/test_crisis_intervention_detector.py"
-    ],
-    [
-      "lab/tests/test_crisis_intervention_detector_working.py",
-      "qa/testing/test_crisis_intervention_detector_working.py",
-      "research/experiments/tests/test_crisis_intervention_detector_working.py",
-      "tests/test_crisis_intervention_detector_working.py"
-    ],
-    [
-      "lab/tests/test_defense_mechanisms.py",
-      "tests/test_defense_mechanisms.py"
-    ],
-    [
-      "lab/tests/test_emotional_cartography.py",
-      "tests/test_emotional_cartography.py"
-    ],
-    [
-      "lab/tests/test_end_to_end_pipeline.py",
-      "qa/testing/test_end_to_end_pipeline.py",
-      "research/experiments/tests/test_end_to_end_pipeline.py",
-      "tests/test_end_to_end_pipeline.py"
-    ],
-    [
-      "lab/tests/test_health_check_integration.py",
-      "research/experiments/tests/test_health_check_integration.py"
-    ],
-    [
-      "lab/tests/test_inference_integration.py",
-      "research/experiments/tests/test_inference_integration.py"
-    ],
-    [
-      "lab/tests/test_pipeline_orchestrator.py",
-      "tests/test_pipeline_orchestrator.py"
-    ],
-    [
-      "lab/tests/test_pipeline_orchestrator_working.py",
-      "research/experiments/tests/test_pipeline_orchestrator_working.py"
-    ],
-    [
-      "lab/tests/test_processing_components.py",
-      "tests/test_processing_components.py"
-    ],
-    [
-      "lab/tests/test_safety_ethics_validator.py",
-      "tests/test_safety_ethics_validator.py"
-    ],
-    [
-      "lab/tests/test_safety_ethics_validator_working.py",
-      "qa/testing/test_safety_ethics_validator_working.py",
-      "research/experiments/tests/test_safety_ethics_validator_working.py",
-      "tests/test_safety_ethics_validator_working.py"
-    ],
-    [
-      "lab/tests/test_safety_validation.py",
-      "qa/testing/test_safety_validation.py",
-      "research/experiments/tests/test_safety_validation.py",
-      "tests/test_safety_validation.py"
-    ],
-    [
-      "lab/tests/test_security_validation.py",
-      "qa/testing/test_security_validation.py",
-      "research/experiments/tests/test_security_validation.py",
-      "tests/test_security_validation.py"
-    ],
-    [
-      "lab/tests/test_therapeutic_response_generator_working.py",
-      "qa/testing/test_therapeutic_response_generator_working.py",
-      "research/experiments/tests/test_therapeutic_response_generator_working.py",
-      "tests/test_therapeutic_response_generator_working.py"
-    ],
-    [
-      "lab/tests/validation_quality_assurance_system.py",
-      "tests/validation_quality_assurance_system.py"
-    ],
-    [
-      "memory/base.py",
-      "research/base.py"
-    ],
-    [
-      "memory/consolidation/dedup.py",
-      "research/consolidation/dedup.py"
-    ],
-    [
-      "memory/consolidation/forgetting.py",
-      "research/consolidation/forgetting.py"
-    ],
-    [
-      "memory/consolidation/rules.py",
-      "research/consolidation/rules.py"
-    ],
-    [
-      "memory/consolidation_rules.py",
-      "research/consolidation_rules.py"
-    ],
-    [
-      "memory/dream_manager.py",
-      "research/dream_manager.py"
-    ],
-    [
-      "memory/dream_memory_store.py",
-      "research/dream_memory_store.py"
-    ],
-    [
-      "memory/dual_storage_provider.py",
-      "research/dual_storage_provider.py"
-    ],
-    [
-      "memory/emotion_classifier.py",
-      "research/emotion_classifier.py"
-    ],
-    [
-      "memory/foresight_gemini/memory_ingestion_config.py",
-      "research/foresight_gemini/memory_ingestion_config.py"
-    ],
-    [
-      "memory/foresight_local_adapter.py",
-      "research/foresight_local_adapter.py"
-    ],
-    [
-      "memory/foresight_local_domain.py",
-      "research/foresight_local_domain.py"
-    ],
-    [
-      "memory/foresight_nvidia/memory_ingestion_config.py",
-      "research/foresight_nvidia/memory_ingestion_config.py"
-    ],
-    [
-      "memory/foresight_nvidia/rate_limiter.py",
-      "research/foresight_nvidia/rate_limiter.py"
-    ],
-    [
-      "memory/foresight_provider.py",
-      "research/foresight_provider.py"
-    ],
-    [
-      "memory/hierarchical_contrastive_learning.py",
-      "research/hierarchical_contrastive_learning.py"
-    ],
-    [
-      "memory/hierarchy_aware_memory.py",
-      "research/hierarchy_aware_memory.py"
-    ],
-    [
-      "memory/letta_client.py",
-      "research/letta_client.py"
-    ],
-    [
-      "memory/letta_code_client.py",
-      "research/letta_code_client.py"
-    ],
-    [
-      "memory/letta_crisis_handler.py",
-      "research/letta_crisis_handler.py"
-    ],
-    [
-      "memory/letta_pii_middleware.py",
-      "research/letta_pii_middleware.py"
-    ],
-    [
-      "memory/letta_provider.py",
-      "research/letta_provider.py"
-    ],
-    [
-      "memory/letta_tool_permissions.py",
-      "research/letta_tool_permissions.py"
-    ],
-    [
-      "memory/local_foresight_db.py",
-      "research/local_foresight_db.py"
-    ],
-    [
-      "memory/local_foresight_document_service.py",
-      "research/local_foresight_document_service.py"
-    ],
-    [
-      "memory/local_foresight_document_store.py",
-      "research/local_foresight_document_store.py"
-    ],
-    [
-      "memory/local_foresight_manager.py",
-      "research/local_foresight_manager.py"
-    ],
-    [
-      "memory/local_foresight_memory_query_service.py",
-      "research/local_foresight_memory_query_service.py"
-    ],
-    [
-      "memory/local_foresight_memory_record_service.py",
-      "research/local_foresight_memory_record_service.py"
-    ],
-    [
-      "memory/local_foresight_memory_update.py",
-      "research/local_foresight_memory_update.py"
-    ],
-    [
-      "memory/local_foresight_protocol_adapter.py",
-      "research/local_foresight_protocol_adapter.py"
-    ],
-    [
-      "memory/local_foresight_queries.py",
-      "research/local_foresight_queries.py"
-    ],
-    [
-      "memory/local_foresight_query_builders.py",
-      "research/local_foresight_query_builders.py"
-    ],
-    [
-      "memory/local_foresight_query_executor.py",
-      "research/local_foresight_query_executor.py"
-    ],
-    [
-      "memory/local_foresight_repository.py",
-      "research/local_foresight_repository.py"
-    ],
-    [
-      "memory/local_foresight_schema.py",
-      "research/local_foresight_schema.py"
-    ],
-    [
-      "memory/local_foresight_search.py",
-      "research/local_foresight_search.py"
-    ],
-    [
-      "memory/local_memory_adapter.py",
-      "research/local_memory_adapter.py"
-    ],
-    [
-      "memory/local_memory_compat_mixin.py",
-      "research/local_memory_compat_mixin.py"
-    ],
-    [
-      "memory/local_memory_domain.py",
-      "research/local_memory_domain.py"
-    ],
-    [
-      "memory/local_memory_settings.py",
-      "research/local_memory_settings.py"
-    ],
-    [
-      "memory/memory_sync_service.py",
-      "research/memory_sync_service.py"
-    ],
-    [
-      "memory/null_memory.py",
-      "research/null_memory.py"
-    ],
-    [
-      "memory/nvidia_llm_callback.py",
-      "research/nvidia_llm_callback.py"
-    ],
-    [
-      "memory/prioritization_service.py",
-      "research/prioritization_service.py"
-    ],
-    [
-      "memory/reflection/action_pipeline.py",
-      "research/reflection/action_pipeline.py"
-    ],
-    [
-      "memory/reflection/reflexion.py",
-      "research/reflection/reflexion.py"
-    ],
-    [
-      "memory/reflection_bootstrap.py",
-      "research/reflection_bootstrap.py"
-    ],
-    [
-      "memory/reflection_memory.py",
-      "research/reflection_memory.py"
-    ],
-    [
-      "memory/reflection_memory_mapper.py",
-      "research/reflection_memory_mapper.py"
-    ],
-    [
-      "memory/reflection_prompt_provider.py",
-      "prompts/system/reflection_prompt_provider.py"
-    ],
-    [
-      "memory/reflection_prompts.py",
-      "prompts/system/reflection_prompts.py"
-    ],
-    [
-      "memory/reflection_response_parser.py",
-      "research/reflection_response_parser.py"
-    ],
-    [
-      "memory/reflection_subagent.py",
-      "research/reflection_subagent.py"
-    ],
-    [
-      "memory/reflection_types.py",
-      "research/reflection_types.py"
-    ],
-    [
-      "memory/reverie/latent_surfacer.py",
-      "research/reverie/latent_surfacer.py"
-    ],
-    [
-      "memory/reverie/soft_injector.py",
-      "research/reverie/soft_injector.py"
-    ],
-    [
-      "memory/reverie_types.py",
-      "research/reverie_types.py"
-    ],
-    [
-      "memory/therapeutic_concept_hierarchy.py",
-      "research/therapeutic_concept_hierarchy.py"
-    ],
-    [
-      "memory/unified_client.py",
-      "research/unified_client.py"
-    ],
-    [
-      "models/pixel_base_model.py",
-      "pixel/models/pixel_base_model.py"
-    ],
-    [
-      "monitoring/bias_audit.py",
-      "monitoring/feedback_to_metrics_bridge.py",
-      "monitoring/interactive_dashboard_system.py",
-      "monitoring/linear_backlog_action_builder.py",
-      "monitoring/linear_backlog_dispatcher.py",
-      "monitoring/performance_gap_backlog_converter.py",
-      "monitoring/quality_analytics_dashboard.py",
-      "monitoring/quality_comparator.py",
-      "monitoring/quality_comparison_reporter.py",
-      "monitoring/quality_distribution_analyzer.py",
-      "monitoring/quality_distribution_comparator.py",
-      "monitoring/quality_distribution_reporter.py",
-      "monitoring/quality_improvement_reporter.py",
-      "monitoring/quality_trend_analyzer.py",
-      "monitoring/quality_trend_reporter.py",
-      "scripts/create_training_package.py",
-      "scripts/enhanced_conversion_pipeline.py",
-      "scripts/extract_therapist_voice.py",
-      "scripts/extraction_config.py",
-      "scripts/extraction_io.py",
-      "scripts/extraction_models.py",
-      "scripts/generate_nightmare_fuel_5k.py",
-      "scripts/synthetic_templates.py",
-      "sourcing/journal/cli/cli.py",
-      "sourcing/journal/cli/commands.py",
-      "sourcing/journal/main.py",
-      "sourcing/youtube/cli.py",
-      "sourcing/youtube/models.py",
-      "training/configs/stage_configs/ai_config.py",
-      "training/configs/stage_configs/config_example.py"
-    ],
-    [
-      "monitoring/quality_trend_demo.py",
-      "qa/reports/quality_trend_demo.py"
-    ],
-    [
-      "monitoring/quality_validation_analyzer.py",
-      "qa/reports/quality_validation_analyzer.py"
-    ],
-    [
-      "monitoring/test_alert_fatigue.py",
-      "qa/reports/test_alert_fatigue.py"
-    ],
-    [
-      "monitoring/test_clinical_validity_dashboard.py",
-      "qa/reports/test_clinical_validity_dashboard.py"
-    ],
-    [
-      "monitoring/test_notifications.py",
-      "qa/reports/test_notifications.py"
-    ],
-    [
-      "monitoring/test_notifications_mocked.py",
-      "qa/reports/test_notifications_mocked.py"
-    ],
-    [
-      "monitoring/test_quality_analytics_dashboard.py",
-      "qa/reports/test_quality_analytics_dashboard.py"
-    ],
-    [
-      "monitoring/test_quality_analytics_dashboard_v2.py",
-      "qa/reports/test_quality_analytics_dashboard_v2.py"
-    ],
-    [
-      "monitoring/test_quality_comparison.py",
-      "qa/reports/test_quality_comparison.py"
-    ],
-    [
-      "monitoring/test_quality_distribution_analysis.py",
-      "qa/reports/test_quality_distribution_analysis.py"
-    ],
-    [
-      "monitoring/test_quality_improvement_tracking.py",
-      "qa/reports/test_quality_improvement_tracking.py"
-    ],
-    [
-      "monitoring/test_quality_trend_analysis.py",
-      "qa/reports/test_quality_trend_analysis.py"
-    ],
-    [
-      "monitoring/test_section_5_6_2_integration.py",
-      "qa/reports/test_section_5_6_2_integration.py"
-    ],
-    [
-      "monitoring/tier_distribution_optimizer.py",
-      "qa/reports/tier_distribution_optimizer.py"
-    ],
-    [
-      "monitoring/tier_distribution_simple.py",
-      "qa/reports/tier_distribution_simple.py"
-    ],
-    [
-      "monitoring/topic_theme_analyzer.py",
-      "qa/reports/topic_theme_analyzer.py"
-    ],
-    [
-      "orchestration/celery_app.py",
-      "pipelines/model_training/celery_app.py"
-    ],
-    [
-      "orchestration/core/inference.py",
-      "pipelines/model_training/core/inference.py"
-    ],
-    [
-      "orchestration/core/state_machine.py",
-      "pipelines/model_training/core/state_machine.py"
-    ],
-    [
-      "orchestration/safety/guards.py",
-      "pipelines/model_training/safety/guards.py"
-    ],
-    [
-      "pipelines/data_processing/academic/anonymization/anonymizer.py",
-      "sourcing/academic/anonymization/anonymizer.py"
-    ],
-    [
-      "pipelines/data_processing/academic/api/main.py",
-      "sourcing/academic/api/main.py"
-    ],
-    [
-      "pipelines/data_processing/academic/doi_resolution/doi_resolver.py",
-      "sourcing/academic/doi_resolution/doi_resolver.py"
-    ],
-    [
-      "pipelines/data_processing/academic/metadata_extraction/metadata_extractor.py",
-      "sourcing/academic/metadata_extraction/metadata_extractor.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/apa_publisher.py",
-      "sourcing/academic/publishers/apa_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/base_publisher.py",
-      "sourcing/academic/publishers/base_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/cambridge_publisher.py",
-      "sourcing/academic/publishers/cambridge_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/elsevier_publisher.py",
-      "sourcing/academic/publishers/elsevier_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/guilford_publisher.py",
-      "sourcing/academic/publishers/guilford_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/jstor_publisher.py",
-      "sourcing/academic/publishers/jstor_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/oxford_publisher.py",
-      "sourcing/academic/publishers/oxford_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/routledge_publisher.py",
-      "sourcing/academic/publishers/routledge_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/sage_publisher.py",
-      "sourcing/academic/publishers/sage_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/springer_publisher.py",
-      "sourcing/academic/publishers/springer_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/taylor_francis_publisher.py",
-      "sourcing/academic/publishers/taylor_francis_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/publishers/wiley_publisher.py",
-      "sourcing/academic/publishers/wiley_publisher.py"
-    ],
-    [
-      "pipelines/data_processing/academic/therapy_dataset_sourcing.py",
-      "sourcing/academic/therapy_dataset_sourcing.py"
-    ],
-    [
-      "pipelines/data_processing/journal/api/auth/rbac.py",
-      "sourcing/journal/api/auth/rbac.py"
-    ],
-    [
-      "pipelines/data_processing/journal/api/middleware/logging.py",
-      "sourcing/journal/api/middleware/logging.py"
-    ],
-    [
-      "pipelines/data_processing/journal/api/models/common.py",
-      "sourcing/journal/api/models/common.py"
-    ],
-    [
-      "pipelines/data_processing/journal/api/models/progress.py",
-      "sourcing/journal/api/models/progress.py"
-    ],
-    [
-      "pipelines/data_processing/journal/api/websocket/manager.py",
-      "sourcing/journal/api/websocket/manager.py"
-    ],
-    [
-      "pipelines/data_processing/journal/compliance/audit_logger.py",
-      "sourcing/journal/compliance/audit_logger.py"
-    ],
-    [
-      "pipelines/data_processing/journal/compliance/encryption_manager.py",
-      "sourcing/journal/compliance/encryption_manager.py"
-    ],
-    [
-      "pipelines/data_processing/journal/compliance/hipaa_validator.py",
-      "sourcing/journal/compliance/hipaa_validator.py"
-    ],
-    [
-      "pipelines/data_processing/journal/compliance/license_checker.py",
-      "sourcing/journal/compliance/license_checker.py"
-    ],
-    [
-      "pipelines/data_processing/journal/compliance/privacy_verifier.py",
-      "sourcing/journal/compliance/privacy_verifier.py"
-    ],
-    [
-      "pipelines/data_processing/journal/integration/conversion_monitor.py",
-      "sourcing/journal/integration/conversion_monitor.py"
-    ],
-    [
-      "pipelines/data_processing/journal/mcp/protocol.py",
-      "sourcing/journal/mcp/protocol.py"
-    ],
-    [
-      "pipelines/data_processing/journal/mcp/resources/base.py",
-      "sourcing/journal/mcp/resources/base.py"
-    ],
-    [
-      "pipelines/data_processing/journal/mcp/utils/progress_streaming.py",
-      "sourcing/journal/mcp/utils/progress_streaming.py"
-    ],
-    [
-      "pipelines/data_processing/journal/mcp/utils/security.py",
-      "sourcing/journal/mcp/utils/security.py"
-    ],
-    [
-      "pipelines/data_processing/journal/models/dataset_models.py",
-      "sourcing/journal/models/dataset_models.py"
-    ],
-    [
-      "pipelines/data_processing/research_system/models.py",
-      "sourcing/research_system/models.py"
-    ],
-    [
-      "pipelines/data_processing/research_system/source_discovery/metadata_parser.py",
-      "sourcing/research_system/source_discovery/metadata_parser.py"
-    ],
-    [
-      "pipelines/data_processing/research_system/tests/unit/test_models.py",
-      "sourcing/research_system/tests/unit/test_models.py"
-    ],
-    [
-      "pipelines/data_processing/sourcing/processors/pii_stripper.py",
-      "sourcing/processors/pii_stripper.py"
-    ],
-    [
-      "pipelines/data_processing/sourcing/processors/toxicity_filter.py",
-      "sourcing/processors/toxicity_filter.py"
-    ],
-    [
-      "pipelines/data_processing/sourcing/scripts/crossref_hetzner.py",
-      "sourcing/scripts/crossref_hetzner.py"
-    ],
-    [
-      "pipelines/data_processing/sourcing/scripts/dedup_datasets.py",
-      "sourcing/scripts/dedup_datasets.py"
-    ],
-    [
-      "pipelines/data_processing/utils/converters.py",
-      "sourcing/utils/converters.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/acquisition_rubric.py",
-      "tools/utilities/core/pipelines/acquisition_rubric.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/analytics_dashboard.py",
-      "tools/utilities/core/pipelines/analytics_dashboard.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/clinical_accuracy_validator.py",
-      "tools/utilities/core/pipelines/clinical_accuracy_validator.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/crisis_intervention_detector.py",
-      "tools/utilities/core/pipelines/crisis_intervention_detector.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/data_augmentation.py",
-      "tools/utilities/core/pipelines/data_augmentation.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/ears_compliance_gate.py",
-      "tools/utilities/core/pipelines/ears_compliance_gate.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/packaging.py",
-      "tools/utilities/core/pipelines/packaging.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/pipeline_orchestrator.py",
-      "tools/utilities/core/pipelines/pipeline_orchestrator.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/processing/clean.py",
-      "tools/utilities/core/pipelines/processing/clean.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/processing/convert_chatml.py",
-      "tools/utilities/core/pipelines/processing/convert_chatml.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/processing/data_normalizer.py",
-      "tools/utilities/core/pipelines/processing/data_normalizer.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/processing/dataset_freezer.py",
-      "tools/utilities/core/pipelines/processing/dataset_freezer.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/processing/normalization_pipeline.py",
-      "tools/utilities/core/pipelines/processing/normalization_pipeline.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/processing/pii_scrubber.py",
-      "tools/utilities/core/pipelines/processing/pii_scrubber.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/promotion.py",
-      "tools/utilities/core/pipelines/promotion.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/reprioritization_engine.py",
-      "tools/utilities/core/pipelines/reprioritization_engine.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/sourcing/crisis_expansion.py",
-      "tools/utilities/core/pipelines/sourcing/crisis_expansion.py"
-    ],
-    [
-      "pkg_mera/core/pipelines/training_readiness_gates.py",
-      "tools/utilities/core/pipelines/training_readiness_gates.py"
-    ],
-    [
-      "pkg_mera/platform/ccd_schema.py",
-      "tools/utilities/platform/ccd_schema.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/agents/literature_matcher.py",
-      "tools/utilities/platform/deep_rare/agents/literature_matcher.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/agents/symptom_analyzer.py",
-      "tools/utilities/platform/deep_rare/agents/symptom_analyzer.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/agents/test_interpreter.py",
-      "tools/utilities/platform/deep_rare/agents/test_interpreter.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/clinical_safety.py",
-      "tools/utilities/platform/deep_rare/clinical_safety.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/config.py",
-      "tools/utilities/platform/deep_rare/config.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/differential.py",
-      "tools/utilities/platform/deep_rare/differential.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/evaluator.py",
-      "tools/utilities/platform/deep_rare/evaluator.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/knowledge_base.py",
-      "tools/utilities/platform/deep_rare/knowledge_base.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/observability.py",
-      "tools/utilities/platform/deep_rare/observability.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/orchestrator.py",
-      "tools/utilities/platform/deep_rare/orchestrator.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/pipeline.py",
-      "tools/utilities/platform/deep_rare/pipeline.py"
-    ],
-    [
-      "pkg_mera/platform/deep_rare/schema.py",
-      "tools/utilities/platform/deep_rare/schema.py"
-    ],
-    [
-      "pkg_mera/platform/mera/contrastive.py",
-      "tools/utilities/platform/mera/contrastive.py"
-    ],
-    [
-      "pkg_mera/platform/mera/evaluation.py",
-      "tools/utilities/platform/mera/evaluation.py"
-    ],
-    [
-      "pkg_mera/platform/mera/hierarchy.py",
-      "tools/utilities/platform/mera/hierarchy.py"
-    ],
-    [
-      "pkg_mera/platform/mera/knowledge_base.py",
-      "tools/utilities/platform/mera/knowledge_base.py"
-    ],
-    [
-      "pkg_mera/platform/mera/memorize.py",
-      "tools/utilities/platform/mera/memorize.py"
-    ],
-    [
-      "pkg_mera/platform/mera/pipeline.py",
-      "tools/utilities/platform/mera/pipeline.py"
-    ],
-    [
-      "pkg_mera/platform/mera/rank.py",
-      "tools/utilities/platform/mera/rank.py"
-    ],
-    [
-      "pkg_mera/platform/mera/types.py",
-      "tools/utilities/platform/mera/types.py"
-    ],
-    [
-      "pkg_mera/platform/patient_psi/schema.py",
-      "tools/utilities/patient_psi/schema.py",
-      "tools/utilities/platform/patient_psi/schema.py"
-    ],
-    [
-      "pkg_mera/platform/patient_psi/styles.py",
-      "tools/utilities/patient_psi/styles.py",
-      "tools/utilities/platform/patient_psi/styles.py"
-    ],
-    [
-      "pkg_mera/platform/pixelated_empathy_core.py",
-      "tools/utilities/platform/pixelated_empathy_core.py"
-    ],
-    [
-      "pkg_mera/platform/pixelated_empathy_platform.py",
-      "tools/utilities/platform/pixelated_empathy_platform.py"
-    ],
-    [
-      "pkg_mera/platform/rare_disease/differential.py",
-      "tools/utilities/platform/rare_disease/differential.py"
-    ],
-    [
-      "pkg_mera/platform/rare_disease/evaluation.py",
-      "tools/utilities/platform/rare_disease/evaluation.py"
-    ],
-    [
-      "pkg_mera/platform/rare_disease/knowledge_base.py",
-      "tools/utilities/platform/rare_disease/knowledge_base.py"
-    ],
-    [
-      "pkg_mera/platform/rare_disease/orchestrator.py",
-      "tools/utilities/platform/rare_disease/orchestrator.py"
-    ],
-    [
-      "pkg_mera/platform/rare_disease/pipeline.py",
-      "tools/utilities/platform/rare_disease/pipeline.py"
-    ],
-    [
-      "pkg_mera/platform/rare_disease/state.py",
-      "tools/utilities/platform/rare_disease/state.py",
-      "tools/utilities/rare_disease/state.py"
-    ],
-    [
-      "pkg_mera/platform/rare_disease/types.py",
-      "tools/utilities/platform/rare_disease/types.py"
-    ],
-    [
-      "pkg_mera/platform/supervisor_evaluation_system.py",
-      "tools/utilities/platform/supervisor_evaluation_system.py",
-      "tools/utilities/supervisor_evaluation_system.py"
-    ],
-    [
-      "pkg_mera/platform/therapeutic_simulation_engine.py",
-      "tools/utilities/platform/therapeutic_simulation_engine.py"
-    ],
-    [
-      "pkg_mera/platform/ui/conversation_interface_components.py",
-      "tools/utilities/platform/ui/conversation_interface_components.py",
-      "tools/utilities/ui/conversation_interface_components.py"
-    ],
-    [
-      "pkg_mera/platform/ui/pixelated_empathy_ui_framework.py",
-      "tools/utilities/platform/ui/pixelated_empathy_ui_framework.py",
-      "tools/utilities/ui/pixelated_empathy_ui_framework.py"
-    ],
-    [
-      "pkg_mera/platform/ui/supervisor_dashboard_components.py",
-      "tools/utilities/platform/ui/supervisor_dashboard_components.py",
-      "tools/utilities/ui/supervisor_dashboard_components.py"
-    ],
-    [
-      "prompts/patient_psi/prompt_template.py",
-      "prompts/patient_psi/prompt_template_platform.py"
-    ],
-    [
-      "qa/reports/explainability/model_explainability.py",
-      "research/experiments/explainability/model_explainability.py"
-    ],
-    [
-      "qa/testing/api/test_wait_for_job_failure.py",
-      "tests/api/test_wait_for_job_failure.py"
-    ],
-    [
-      "qa/testing/legacy_tests/api_tests/test_mcp_retain_error_leak.py",
-      "tests/api_tests/test_mcp_retain_error_leak.py"
-    ],
-    [
-      "qa/testing/legacy_tests/infrastructure/database/test_cms_redis_config.py",
-      "tests/infrastructure/database/test_cms_redis_config.py"
-    ],
-    [
-      "qa/testing/legacy_tests/infrastructure/database/test_conversation_schema.py",
-      "tests/infrastructure/database/test_conversation_schema.py"
-    ],
-    [
-      "qa/testing/legacy_tests/pkg_mera/test_crisis_intervention_detector.py",
-      "research/experiments/tests/test_crisis_intervention_detector.py"
-    ],
-    [
-      "qa/testing/legacy_tests/pkg_mera/test_emotional_cartography.py",
-      "research/experiments/tests/test_emotional_cartography.py"
-    ],
-    [
-      "qa/testing/legacy_tests/pkg_mera/test_pipeline_orchestrator.py",
-      "research/experiments/tests/test_pipeline_orchestrator.py"
-    ],
-    [
-      "qa/testing/legacy_tests/pkg_mera/test_safety_ethics_validator.py",
-      "research/experiments/tests/test_safety_ethics_validator.py"
-    ],
-    [
-      "qa/testing/legacy_tests/pkg_mera/test_unsloth_finetune.py",
-      "research/experiments/tests/pipelines/test_unsloth_finetune.py"
-    ],
-    [
-      "qa/testing/legacy_tests/security/test_api_authentication.py",
-      "tests/security/test_api_authentication.py"
-    ],
-    [
-      "qa/testing/manual_test_middleware.py",
-      "research/experiments/tests/manual_test_middleware.py"
-    ],
-    [
-      "qa/testing/safety/test_bias_privacy_hooks.py",
-      "research/experiments/tests/safety/test_bias_privacy_hooks.py"
-    ],
-    [
-      "qa/testing/test_defense_endpoint.py",
-      "research/experiments/test_defense_endpoint.py"
-    ],
-    [
-      "qa/testing/test_defense_mechanisms.py",
-      "research/experiments/tests/test_defense_mechanisms.py"
-    ],
-    [
-      "qa/testing/test_dpo_ingestion.py",
-      "tests/test_dpo_ingestion.py"
-    ],
-    [
-      "qa/testing/test_ingestion_deduplication.py",
-      "tests/test_ingestion_deduplication.py"
-    ],
-    [
-      "qa/testing/test_integration_validation.py",
-      "tests/test_integration_validation.py"
-    ],
-    [
-      "qa/testing/test_pipeline_orchestrator_working.py",
-      "tests/test_pipeline_orchestrator_working.py"
-    ],
-    [
-      "qa/testing/test_production_validation.py",
-      "tests/test_production_validation.py"
-    ],
-    [
-      "qa/testing/test_voice_pipeline.py",
-      "tests/test_voice_pipeline.py"
-    ],
-    [
-      "qa/validation/bias_privacy_hooks.py",
-      "safety/bias_privacy_hooks.py"
-    ],
-    [
-      "qa/validation/content_filter.py",
-      "safety/content_filter.py"
-    ],
-    [
-      "qa/validation/crisis_detection/production_crisis_detector.py",
-      "safety/crisis_detection/production_crisis_detector.py"
-    ],
-    [
-      "qa/validation/dataset_validation.py",
-      "safety/dataset_validation.py"
-    ],
-    [
-      "qa/validation/enhanced_safety_filter.py",
-      "safety/enhanced_safety_filter.py"
-    ],
-    [
-      "rag/nemotron_rag.py",
-      "research/nemotron_rag.py"
-    ],
-    [
-      "scripts/devops/backfill-training-provenance.py",
-      "tools/scripts/devops/backfill-training-provenance.py"
-    ],
-    [
-      "scripts/devops/model-registry.py",
-      "tools/scripts/devops/model-registry.py"
-    ],
-    [
-      "scripts/devops/query-provenance.py",
-      "tools/scripts/devops/query-provenance.py"
-    ],
-    [
-      "tools/generators/generate_synthetic.py",
-      "tools/scripts/generate_synthetic.py"
-    ],
-    [
-      "tools/utilities/common/rate_limiter.py",
-      "utils/common/rate_limiter.py"
-    ],
-    [
-      "tools/utilities/core/pipelines/inference/candidate_retrieval.py",
-      "tools/utilities/pipelines/inference/candidate_retrieval.py"
-    ],
-    [
-      "tools/utilities/core/pipelines/inference/evidence_scoring.py",
-      "tools/utilities/pipelines/inference/evidence_scoring.py"
-    ],
-    [
-      "tools/utilities/core/pipelines/inference/rare_disease_pipeline.py",
-      "tools/utilities/pipelines/inference/rare_disease_pipeline.py"
-    ],
-    [
-      "tools/utilities/core/pipelines/unsloth_finetune.py",
-      "tools/utilities/pipelines/unsloth_finetune.py"
-    ],
-    [
-      "tools/utilities/core/utils/ngc_resources.py",
-      "tools/utilities/utils/ngc_resources.py"
-    ],
-    [
-      "tools/utilities/ngc_cli.py",
-      "utils/ngc_cli.py"
-    ],
-    [
-      "tools/utilities/patient_psi/api.py",
-      "tools/utilities/platform/patient_psi/api.py"
-    ],
-    [
-      "tools/utilities/patient_psi/coherence.py",
-      "tools/utilities/platform/patient_psi/coherence.py"
-    ],
-    [
-      "tools/utilities/patient_psi/profiles.py",
-      "tools/utilities/platform/patient_psi/profiles.py"
-    ],
-    [
-      "tools/utilities/patient_psi/state_machine.py",
-      "tools/utilities/platform/patient_psi/state_machine.py"
-    ],
-    [
-      "tools/utilities/s3_dataset_loader.py",
-      "utils/s3_dataset_loader.py"
-    ],
-    [
-      "tools/utilities/text_segmentation.py",
-      "utils/text_segmentation.py"
-    ],
-    [
-      "tools/utilities/torch_proxy.py",
-      "utils/torch_proxy.py"
-    ],
-    [
-      "tools/utilities/youtube_curation.py",
-      "utils/youtube_curation.py"
-    ]
+    {
+      "blob": "00187ca373fbb82d5fe9cc17aa756fd7aac3133f",
+      "paths": [
+        "memory/local_foresight_db.py",
+        "research/local_foresight_db.py"
+      ]
+    },
+    {
+      "blob": "01df6b5e78e4a4dec970ce6ed6df5b9d94748f4a",
+      "paths": [
+        "api/memory/memory_category_counter.py",
+        "inference/api/memory/memory_category_counter.py"
+      ]
+    },
+    {
+      "blob": "022dc0b03bc29b5bb3712d2280b5039e6cc18078",
+      "paths": [
+        "pkg_mera/platform/ui/supervisor_dashboard_components.py",
+        "tools/utilities/platform/ui/supervisor_dashboard_components.py",
+        "tools/utilities/ui/supervisor_dashboard_components.py"
+      ]
+    },
+    {
+      "blob": "0282658dcdca37ce3b0b5df31fd5946e98d6c885",
+      "paths": [
+        "inference/deployment/qa/validation_quality_assurance/clinical_standards_validator.py",
+        "infrastructure/qa/validation_quality_assurance/clinical_standards_validator.py"
+      ]
+    },
+    {
+      "blob": "0425a0ad5c642d8f0916ef64a62c8e99dff85476",
+      "paths": [
+        "qa/validation/enhanced_safety_filter.py",
+        "safety/enhanced_safety_filter.py"
+      ]
+    },
+    {
+      "blob": "0451e9b17e2d9dd0501b931d3fdbe49b77648a53",
+      "paths": [
+        "memory/reflection/action_pipeline.py",
+        "research/reflection/action_pipeline.py"
+      ]
+    },
+    {
+      "blob": "0459c32d2fa539e75681439a7d4098edfc3bc63e",
+      "paths": [
+        "api/memory/memory_health.py",
+        "inference/api/memory/memory_health.py"
+      ]
+    },
+    {
+      "blob": "04d8876c2bc0e662888cf7f7253aeaac8a8a91c7",
+      "paths": [
+        "pipelines/data_processing/academic/doi_resolution/doi_resolver.py",
+        "sourcing/academic/doi_resolution/doi_resolver.py"
+      ]
+    },
+    {
+      "blob": "0771ac669b22541b3bdd19c474797b75612be8b3",
+      "paths": [
+        "api/mcp_server/fastmcp_parsing.py",
+        "inference/api/mcp_server/fastmcp_parsing.py"
+      ]
+    },
+    {
+      "blob": "07c6ce8e476b97ab00d51e56e300dd253013f8ef",
+      "paths": [
+        "memory/consolidation/forgetting.py",
+        "research/consolidation/forgetting.py"
+      ]
+    },
+    {
+      "blob": "08bccc7b5ffb25c4d73e69b1c6203db225c8e1ab",
+      "paths": [
+        "inference/deployment/config/error_handler.py",
+        "infrastructure/config/error_handler.py"
+      ]
+    },
+    {
+      "blob": "0928ec16093fea828cf6cad014fb72bdb54de97e",
+      "paths": [
+        "orchestration/celery_app.py",
+        "pipelines/model_training/celery_app.py"
+      ]
+    },
+    {
+      "blob": "094e3efba3e96e28d92e8dece8ea1a079dff1ffe",
+      "paths": [
+        "dataset_pipeline/processors/minhash_lsh.py",
+        "pipelines/data_processing/processors/minhash_lsh.py"
+      ]
+    },
+    {
+      "blob": "0966d9667bd24134b239382183cf8ee9fe529d9e",
+      "paths": [
+        "core/pipelines/sourcing/crisis_expansion.py",
+        "tools/utilities/pipelines/sourcing/crisis_expansion.py"
+      ]
+    },
+    {
+      "blob": "09a012a8bd2ee3eda2eea8e33b095666d0dd0a9f",
+      "paths": [
+        "tools/utilities/patient_psi/coherence.py",
+        "tools/utilities/platform/patient_psi/coherence.py"
+      ]
+    },
+    {
+      "blob": "09b99a3ff10432977ead71bde787d2d180f3bb6d",
+      "paths": [
+        "lab/examples/download_model.py",
+        "research/experiments/examples/download_model.py"
+      ]
+    },
+    {
+      "blob": "0a23157da943643c19d806d8ffd4318d8d181dc6",
+      "paths": [
+        "core/pipelines/processing/nvidia_clients.py",
+        "pkg_mera/core/pipelines/processing/nvidia_clients.py",
+        "tools/utilities/core/pipelines/processing/nvidia_clients.py",
+        "tools/utilities/pipelines/processing/nvidia_clients.py"
+      ]
+    },
+    {
+      "blob": "0af9fbadce1ba401f8314c3ee92d6b52e6776eff",
+      "paths": [
+        "monitoring/test_notifications_mocked.py",
+        "qa/reports/test_notifications_mocked.py"
+      ]
+    },
+    {
+      "blob": "0c9cbae7f5f283117dd8fa5cbe29cf23344fbe1f",
+      "paths": [
+        "lab/tests/test_safety_ethics_validator_working.py",
+        "qa/testing/test_safety_ethics_validator_working.py",
+        "research/experiments/tests/test_safety_ethics_validator_working.py",
+        "tests/test_safety_ethics_validator_working.py"
+      ]
+    },
+    {
+      "blob": "0ddeb3bcfade47217da4a63720856c5c82dc021f",
+      "paths": [
+        "lab/tests/test_therapeutic_response_generator_working.py",
+        "qa/testing/test_therapeutic_response_generator_working.py",
+        "research/experiments/tests/test_therapeutic_response_generator_working.py",
+        "tests/test_therapeutic_response_generator_working.py"
+      ]
+    },
+    {
+      "blob": "0f8464416442bf6186fd321f1f6327a2ebd9d58a",
+      "paths": [
+        "lab/tests/comprehensive_test_suite.py",
+        "qa/testing/comprehensive_test_suite.py",
+        "research/experiments/tests/comprehensive_test_suite.py",
+        "tests/comprehensive_test_suite.py"
+      ]
+    },
+    {
+      "blob": "0f9f6aa4045321d9191be4f830ca56f3dfb3a908",
+      "paths": [
+        "pkg_mera/platform/rare_disease/orchestrator.py",
+        "tools/utilities/platform/rare_disease/orchestrator.py"
+      ]
+    },
+    {
+      "blob": "109761cd1d898e8ce8ed4829db0bb2680394f39e",
+      "paths": [
+        "memory/dream_manager.py",
+        "research/dream_manager.py"
+      ]
+    },
+    {
+      "blob": "1187a3e653f7073b01f8956904569fd00c34afc8",
+      "paths": [
+        "memory/local_memory_compat_mixin.py",
+        "research/local_memory_compat_mixin.py"
+      ]
+    },
+    {
+      "blob": "11e03815974e17a5df0f1157d1c112b6bf9c49ab",
+      "paths": [
+        "inference/deployment/distributed/progress_tracker.py",
+        "infrastructure/distributed/progress_tracker.py"
+      ]
+    },
+    {
+      "blob": "1275f33e894f1ea041fde4679e40fbfd8d770805",
+      "paths": [
+        "memory/reverie/soft_injector.py",
+        "research/reverie/soft_injector.py"
+      ]
+    },
+    {
+      "blob": "12882a1447a1a97abeee94cb281382e7301e327a",
+      "paths": [
+        "inference/deployment/database/dal/postgres_repository.py",
+        "infrastructure/database/dal/postgres_repository.py"
+      ]
+    },
+    {
+      "blob": "13c90593256c40c3b9473dabafc2164ecf26a5b1",
+      "paths": [
+        "lab/tests/test_emotional_cartography.py",
+        "tests/test_emotional_cartography.py"
+      ]
+    },
+    {
+      "blob": "13d5efd0d8ba8a4ec10f15d213f06576b929675d",
+      "paths": [
+        "core/pipelines/therapies/dbt_integration.py",
+        "pkg_mera/core/pipelines/therapies/dbt_integration.py"
+      ]
+    },
+    {
+      "blob": "1417af7b52b1bd2c4b9220dcbfbd34c73caa449d",
+      "paths": [
+        "evals/therapy_bench/therapy_bench.py",
+        "lab/evals/therapy_bench/therapy_bench.py",
+        "research/experiments/evals/therapy_bench/therapy_bench.py"
+      ]
+    },
+    {
+      "blob": "141987ca4df599362854739de26cbf4a14ae3c2f",
+      "paths": [
+        "memory/unified_client.py",
+        "research/unified_client.py"
+      ]
+    },
+    {
+      "blob": "1473db1645b37f75a601ef3bfffad6ac621391f9",
+      "paths": [
+        "compliance/validate_phase2.py",
+        "configs/validate_phase2.py"
+      ]
+    },
+    {
+      "blob": "156e7ba789ba995e8fa3facc10dadb59d403fd6d",
+      "paths": [
+        "memory/prioritization_service.py",
+        "research/prioritization_service.py"
+      ]
+    },
+    {
+      "blob": "15bdaa0cdde5b0e43c1f24edf72bb9eff068f582",
+      "paths": [
+        "core/pipelines/therapies/act_integration.py",
+        "pkg_mera/core/pipelines/therapies/act_integration.py"
+      ]
+    },
+    {
+      "blob": "1627830d857b555e25ebefa074df81124dd44ba8",
+      "paths": [
+        "memory/emotion_classifier.py",
+        "research/emotion_classifier.py"
+      ]
+    },
+    {
+      "blob": "176d6a11bf0db7088d0f9819fbadc52e973c1e53",
+      "paths": [
+        "cli/exceptions.py",
+        "tools/scripts/exceptions.py"
+      ]
+    },
+    {
+      "blob": "177d266638e1114c260dbc6656fb96390423aa9a",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/guilford_publisher.py",
+        "sourcing/academic/publishers/guilford_publisher.py"
+      ]
+    },
+    {
+      "blob": "1860a8a375ae2deb25db74f7dca675d2c3407495",
+      "paths": [
+        "pkg_mera/platform/ui/pixelated_empathy_ui_framework.py",
+        "tools/utilities/platform/ui/pixelated_empathy_ui_framework.py",
+        "tools/utilities/ui/pixelated_empathy_ui_framework.py"
+      ]
+    },
+    {
+      "blob": "18a01506dbb0550ce8569b17e5451d98b83e2aa4",
+      "paths": [
+        "api/mcp_server/integration/mongodb_client.py",
+        "inference/api/mcp_server/integration/mongodb_client.py"
+      ]
+    },
+    {
+      "blob": "18dc468593dcfda8708f30ffd2f77e16f97432db",
+      "paths": [
+        "pipelines/data_processing/journal/compliance/encryption_manager.py",
+        "sourcing/journal/compliance/encryption_manager.py"
+      ]
+    },
+    {
+      "blob": "19b9a9626b88dc0d2215dbdcfea5745c15d1db5f",
+      "paths": [
+        "pkg_mera/platform/mera/pipeline.py",
+        "tools/utilities/platform/mera/pipeline.py"
+      ]
+    },
+    {
+      "blob": "1b58ee56b9b78b0b943d15d417e94fbf8c53c8ae",
+      "paths": [
+        "lab/tests/integration/test_full_system_validation.py",
+        "qa/testing/integration/test_full_system_validation.py",
+        "research/experiments/tests/integration/test_full_system_validation.py",
+        "tests/integration/test_full_system_validation.py"
+      ]
+    },
+    {
+      "blob": "1b5db7ce171a13165975d62e842dd7ecc6e57123",
+      "paths": [
+        "api/memory/null_memory_index.py",
+        "inference/api/memory/null_memory_index.py"
+      ]
+    },
+    {
+      "blob": "1b9f09f86d32bd22c12fd0affcb2e997edd1768c",
+      "paths": [
+        "core/utils/ngc_resources.py",
+        "pkg_mera/core/utils/ngc_resources.py"
+      ]
+    },
+    {
+      "blob": "1bedf117fb858d3e2eb627ea8eb116001bca4b70",
+      "paths": [
+        "pkg_mera/platform/rare_disease/evaluation.py",
+        "tools/utilities/platform/rare_disease/evaluation.py"
+      ]
+    },
+    {
+      "blob": "1c25244895ee6297ad9a9b5a0939eab54cabe045",
+      "paths": [
+        "dataset_pipeline/processors/toxicity_detector.py",
+        "pipelines/data_processing/processors/toxicity_detector.py"
+      ]
+    },
+    {
+      "blob": "1ce845e13a0e4e1117c056cfdcbd7af1afe3fb7f",
+      "paths": [
+        "pkg_mera/platform/deep_rare/agents/test_interpreter.py",
+        "tools/utilities/platform/deep_rare/agents/test_interpreter.py"
+      ]
+    },
+    {
+      "blob": "1d360aacc298d046811b64be54e7ea5c7be34246",
+      "paths": [
+        "core/utils/transcript_corrector.py",
+        "pkg_mera/core/utils/transcript_corrector.py",
+        "tools/utilities/core/utils/transcript_corrector.py",
+        "tools/utilities/utils/transcript_corrector.py"
+      ]
+    },
+    {
+      "blob": "1e2d6cab8db6f2798a4d3320bfbf74f10e4c3063",
+      "paths": [
+        "api/tests/test_pal_inference_api.py",
+        "inference/api/tests/test_pal_inference_api.py"
+      ]
+    },
+    {
+      "blob": "1f4ae11ce1271c3def836d851b152988121bc81b",
+      "paths": [
+        "pkg_mera/core/pipelines/crisis_intervention_detector.py",
+        "tools/utilities/core/pipelines/crisis_intervention_detector.py"
+      ]
+    },
+    {
+      "blob": "1f736fcbccb2ea7f3b51ceaced5259514a5c6000",
+      "paths": [
+        "memory/local_memory_adapter.py",
+        "research/local_memory_adapter.py"
+      ]
+    },
+    {
+      "blob": "20144eabc9633b3f8021f9237840a6c1664a0c03",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/taylor_francis_publisher.py",
+        "sourcing/academic/publishers/taylor_francis_publisher.py"
+      ]
+    },
+    {
+      "blob": "20792597cf0acb0deb69f119eb3ee883568620c6",
+      "paths": [
+        "lab/tests/safety/test_bias_privacy_hooks.py",
+        "tests/safety/test_bias_privacy_hooks.py"
+      ]
+    },
+    {
+      "blob": "23b65cb95b2c5e2efe6017eca55bbe6174464b79",
+      "paths": [
+        "api/mcp_server/schemas.py",
+        "inference/api/mcp_server/schemas.py"
+      ]
+    },
+    {
+      "blob": "23da89d95ecb5d65e8ddb50b65f037ed8bc47d57",
+      "paths": [
+        "core/pipelines/crisis_intervention_detector.py",
+        "tools/utilities/pipelines/crisis_intervention_detector.py"
+      ]
+    },
+    {
+      "blob": "242395c22dcb66ef753e0d3bd333391be465b6aa",
+      "paths": [
+        "inference/deployment/distributed/ray_executor.py",
+        "infrastructure/distributed/ray_executor.py"
+      ]
+    },
+    {
+      "blob": "25371a4e1649d08ff472f8623793573c3e7f3cf8",
+      "paths": [
+        "pipelines/data_processing/journal/compliance/hipaa_validator.py",
+        "sourcing/journal/compliance/hipaa_validator.py"
+      ]
+    },
+    {
+      "blob": "2597f3198f26eacb1995dad4f0a3f7b51b5dfd18",
+      "paths": [
+        "inference/deployment/qa/safety_accuracy_validator_simple.py",
+        "infrastructure/qa/safety_accuracy_validator_simple.py"
+      ]
+    },
+    {
+      "blob": "26014793229af2c8b1102dfbb0fc3d2310fcab2e",
+      "paths": [
+        "api/memory/null_memory_coordination.py",
+        "inference/api/memory/null_memory_coordination.py"
+      ]
+    },
+    {
+      "blob": "279ffcc2b3461dc777d98cabe6e89f384ad5ea89",
+      "paths": [
+        "memory/letta_provider.py",
+        "research/letta_provider.py"
+      ]
+    },
+    {
+      "blob": "29002e2a37d5730277fa1322511c6edfd668c6cc",
+      "paths": [
+        "lab/tests/test_analytics_dashboard_working.py",
+        "qa/testing/test_analytics_dashboard_working.py",
+        "research/experiments/tests/test_analytics_dashboard_working.py",
+        "tests/test_analytics_dashboard_working.py"
+      ]
+    },
+    {
+      "blob": "2916b2fd8444060655ce04865dea1edbc8e2b1e9",
+      "paths": [
+        "lab/tests/dataset_pipeline/quality/test_quality_validator.py",
+        "tests/dataset_pipeline/quality/test_quality_validator.py"
+      ]
+    },
+    {
+      "blob": "2933709d9df79df2f5c370a5651297966327f4ea",
+      "paths": [
+        "api/techdeck_integration/websocket/progress_tracker.py",
+        "inference/api/techdeck_integration/websocket/progress_tracker.py"
+      ]
+    },
+    {
+      "blob": "29ca6e8af0842d16b90d608233aa6705bce82fd7",
+      "paths": [
+        "pipelines/data_processing/sourcing/processors/toxicity_filter.py",
+        "sourcing/processors/toxicity_filter.py"
+      ]
+    },
+    {
+      "blob": "2a7135bee9e3899f77f9135b744204c37af2d824",
+      "paths": [
+        "tools/utilities/patient_psi/state_machine.py",
+        "tools/utilities/platform/patient_psi/state_machine.py"
+      ]
+    },
+    {
+      "blob": "2aa4eb0d3e57c1c9e85dc1bb9d8ef6cac6441f82",
+      "paths": [
+        "inference/services/security/emotion_validator.py",
+        "services/security/emotion_validator.py"
+      ]
+    },
+    {
+      "blob": "2aa7195a1d5bb3b707b2af9c3bd05e64e321d3f1",
+      "paths": [
+        "pkg_mera/core/pipelines/acquisition_rubric.py",
+        "tools/utilities/core/pipelines/acquisition_rubric.py"
+      ]
+    },
+    {
+      "blob": "2b298e5f700f9431921a4788a34c7ea2847401ee",
+      "paths": [
+        "core/pipelines/clinical_accuracy_validator.py",
+        "tools/utilities/pipelines/clinical_accuracy_validator.py"
+      ]
+    },
+    {
+      "blob": "2c76802385f7b602eb9b7d2794d4aa8143981575",
+      "paths": [
+        "inference/deployment/qa/validate_improved_detector.py",
+        "infrastructure/qa/validate_improved_detector.py"
+      ]
+    },
+    {
+      "blob": "2e404d04bd99d0369effd58b156c3064fdaac933",
+      "paths": [
+        "tools/utilities/torch_proxy.py",
+        "utils/torch_proxy.py"
+      ]
+    },
+    {
+      "blob": "2f2aaf508a51cada2b3de88a8f47f89f0680f3ff",
+      "paths": [
+        "inference/services/security/pii_scrubber.py",
+        "services/security/pii_scrubber.py"
+      ]
+    },
+    {
+      "blob": "31bd61593baf629e3d00a058184e6026e37dc056",
+      "paths": [
+        "api/memory/null_memory_cache.py",
+        "inference/api/memory/null_memory_cache.py"
+      ]
+    },
+    {
+      "blob": "31f009f243b692c9cb0f6671af1cad361ba4bb0b",
+      "paths": [
+        "core/pipelines/processing/chatml_tokenizer.py",
+        "pkg_mera/core/pipelines/processing/chatml_tokenizer.py",
+        "tools/utilities/core/pipelines/processing/chatml_tokenizer.py",
+        "tools/utilities/pipelines/processing/chatml_tokenizer.py"
+      ]
+    },
+    {
+      "blob": "332fc771d7256652d2d9ef93a945e1da43d71521",
+      "paths": [
+        "api/mcp_server/error_handling/error_handler.py",
+        "inference/api/mcp_server/error_handling/error_handler.py"
+      ]
+    },
+    {
+      "blob": "35c7d099a2c4a87099bd7f64ee0e6a173a87a02b",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/oxford_publisher.py",
+        "sourcing/academic/publishers/oxford_publisher.py"
+      ]
+    },
+    {
+      "blob": "37f2593466c60a08cad2aad509cb4fbfb79c1db5",
+      "paths": [
+        "cli/pipeline.py",
+        "tools/scripts/pipeline.py"
+      ]
+    },
+    {
+      "blob": "3850e7f177b89c39e6240bc9bc5f5fca257fe72c",
+      "paths": [
+        "memory/reflection_bootstrap.py",
+        "research/reflection_bootstrap.py"
+      ]
+    },
+    {
+      "blob": "387f2f864e725db8cd1ddb1924b73780db33bbbf",
+      "paths": [
+        "core/pipelines/processing/emotional_cartography.py",
+        "pkg_mera/core/pipelines/processing/emotional_cartography.py",
+        "tools/utilities/core/pipelines/processing/emotional_cartography.py",
+        "tools/utilities/pipelines/processing/emotional_cartography.py"
+      ]
+    },
+    {
+      "blob": "38c08e2920c183d7dba9380777063e4494fb168f",
+      "paths": [
+        "tools/utilities/core/pipelines/inference/rare_disease_pipeline.py",
+        "tools/utilities/pipelines/inference/rare_disease_pipeline.py"
+      ]
+    },
+    {
+      "blob": "38c92c197f284b72623c4c0893022b409ea6b7c4",
+      "paths": [
+        "inference/deployment/production/phase4_final_validation_system.py",
+        "infrastructure/production/phase4_final_validation_system.py"
+      ]
+    },
+    {
+      "blob": "3923e26ebbd4766bc7894b79b64d5f8a14667710",
+      "paths": [
+        "inference/deployment/database/dal/migration_runner.py",
+        "infrastructure/database/dal/migration_runner.py"
+      ]
+    },
+    {
+      "blob": "3932ea951db0d5dc1c3cc44283a07b7f9ef4cab8",
+      "paths": [
+        "inference/deployment/integration/educational_training_system.py",
+        "infrastructure/integration/educational_training_system.py"
+      ]
+    },
+    {
+      "blob": "3a11f98708a0db3468a85767e750b16a9d18104a",
+      "paths": [
+        "pkg_mera/platform/mera/knowledge_base.py",
+        "tools/utilities/platform/mera/knowledge_base.py"
+      ]
+    },
+    {
+      "blob": "3a1858e763b5bd6ad0a523be4dd01ac7fc7205b0",
+      "paths": [
+        "core/pipelines/evaluation_system.py",
+        "pkg_mera/core/pipelines/evaluation_system.py",
+        "tools/utilities/core/pipelines/evaluation_system.py",
+        "tools/utilities/pipelines/evaluation_system.py"
+      ]
+    },
+    {
+      "blob": "3b578f04071a02b06391b867b66d6430b8f21975",
+      "paths": [
+        "pkg_mera/platform/supervisor_evaluation_system.py",
+        "tools/utilities/platform/supervisor_evaluation_system.py",
+        "tools/utilities/supervisor_evaluation_system.py"
+      ]
+    },
+    {
+      "blob": "3b8eb8da91c293003e2b3cd8dd6d551e0cbe7091",
+      "paths": [
+        "evals/diagnosis_arena/error_taxonomy.py",
+        "qa/validation/diagnosis_arena/error_taxonomy.py"
+      ]
+    },
+    {
+      "blob": "3d00c163357654e9a7ec092539194394d37c0ad3",
+      "paths": [
+        "api/mcp_server/config.py",
+        "inference/api/mcp_server/config.py"
+      ]
+    },
+    {
+      "blob": "3d2defe170252f4a60603c4b897efdf093e53bba",
+      "paths": [
+        "pkg_mera/core/pipelines/processing/normalization_pipeline.py",
+        "tools/utilities/core/pipelines/processing/normalization_pipeline.py"
+      ]
+    },
+    {
+      "blob": "3d8c4b12f318afe6bfd9dbd27511e052f82ce7c1",
+      "paths": [
+        "qa/testing/test_defense_endpoint.py",
+        "research/experiments/test_defense_endpoint.py"
+      ]
+    },
+    {
+      "blob": "3d90eded0488fb90ca6eccf3f5aab81ac4e9151f",
+      "paths": [
+        "api/mcp_server/routes/system.py",
+        "inference/api/mcp_server/routes/system.py"
+      ]
+    },
+    {
+      "blob": "3d9f198d0f591834d64f488d0bb98b90ba76a579",
+      "paths": [
+        "pipelines/data_processing/sourcing/scripts/dedup_datasets.py",
+        "sourcing/scripts/dedup_datasets.py"
+      ]
+    },
+    {
+      "blob": "3dc6be9685f5a0901e790e7cd6e120a6875f056e",
+      "paths": [
+        "core/pipelines/processing/normalization_pipeline.py",
+        "tools/utilities/pipelines/processing/normalization_pipeline.py"
+      ]
+    },
+    {
+      "blob": "3e27c3c9ff5a64137eda605a9717a183cb8782c6",
+      "paths": [
+        "inference/deployment/distributed/result_aggregator.py",
+        "infrastructure/distributed/result_aggregator.py"
+      ]
+    },
+    {
+      "blob": "3ea9a7215b1e7db3078fa088906f263ea51e385f",
+      "paths": [
+        "api/memory/null_memory_category_tracker.py",
+        "inference/api/memory/null_memory_category_tracker.py"
+      ]
+    },
+    {
+      "blob": "3eb13395191b041b7d3ae3ad184387465403726d",
+      "paths": [
+        "lab/tests/validation_quality_assurance_system.py",
+        "tests/validation_quality_assurance_system.py"
+      ]
+    },
+    {
+      "blob": "3f147f4115b63f2aad9703a77883f7b846664021",
+      "paths": [
+        "qa/validation/dataset_validation.py",
+        "safety/dataset_validation.py"
+      ]
+    },
+    {
+      "blob": "400fb1a394a855bc018749a9558ad3fabab11cf2",
+      "paths": [
+        "pipelines/data_processing/journal/mcp/utils/progress_streaming.py",
+        "sourcing/journal/mcp/utils/progress_streaming.py"
+      ]
+    },
+    {
+      "blob": "40357d73cae1651a26b63329a029cd94ddd58248",
+      "paths": [
+        "qa/testing/legacy_tests/security/test_api_authentication.py",
+        "tests/security/test_api_authentication.py"
+      ]
+    },
+    {
+      "blob": "42917b2b437d1979f16d77145bcaf33ba2e39422",
+      "paths": [
+        "qa/testing/legacy_tests/pkg_mera/test_pipeline_orchestrator.py",
+        "research/experiments/tests/test_pipeline_orchestrator.py"
+      ]
+    },
+    {
+      "blob": "43e7c5ba5bf03cd6f32ff32f4704634d240a34cf",
+      "paths": [
+        "inference/deployment/distributed/auto_resume_engine.py",
+        "infrastructure/distributed/auto_resume_engine.py"
+      ]
+    },
+    {
+      "blob": "43eff736d1fbd707763850461dd7d80f296b312c",
+      "paths": [
+        "lab/tests/test_processing_components.py",
+        "tests/test_processing_components.py"
+      ]
+    },
+    {
+      "blob": "440e914a9f84ca7cc7890677b3b763a8f6e35dbb",
+      "paths": [
+        "api/memory/null_memory_store_factory.py",
+        "inference/api/memory/null_memory_store_factory.py"
+      ]
+    },
+    {
+      "blob": "440eea479f41494ba857565d51b7c5834312a15a",
+      "paths": [
+        "inference/deployment/distributed/quality_validation_cache.py",
+        "infrastructure/distributed/quality_validation_cache.py"
+      ]
+    },
+    {
+      "blob": "446d0f15aa4a7ea8dbbbc8f064203beb8541dc26",
+      "paths": [
+        "memory/reverie/latent_surfacer.py",
+        "research/reverie/latent_surfacer.py"
+      ]
+    },
+    {
+      "blob": "45011758c73bbf1248f9bab3cfeffa5d26fcfc04",
+      "paths": [
+        "core/pipelines/data_augmentation.py",
+        "tools/utilities/pipelines/data_augmentation.py"
+      ]
+    },
+    {
+      "blob": "453086a4443bb6557511369461f52ce0595c5053",
+      "paths": [
+        "lab/tests/test_analytics_dashboard.py",
+        "tests/test_analytics_dashboard.py"
+      ]
+    },
+    {
+      "blob": "4659d9a8bfc29831653ef2e8b673bad599eab4b7",
+      "paths": [
+        "evals/diagnosis_arena/leaderboard.py",
+        "qa/validation/diagnosis_arena/leaderboard.py"
+      ]
+    },
+    {
+      "blob": "468f1374a26769b1a943abfe893018e90d68a87c",
+      "paths": [
+        "pipelines/data_processing/sourcing/scripts/crossref_hetzner.py",
+        "sourcing/scripts/crossref_hetzner.py"
+      ]
+    },
+    {
+      "blob": "46b12c84d2e3b246331e3657c9011b1659bbd49f",
+      "paths": [
+        "dataset_pipeline/processors/integrity_test.py",
+        "pipelines/data_processing/processors/integrity_test.py"
+      ]
+    },
+    {
+      "blob": "46f92b647c2a474eaaaa3670687be32d7d8fe393",
+      "paths": [
+        "core/pipelines/privacy_content_gates.py",
+        "pkg_mera/core/pipelines/privacy_content_gates.py",
+        "tools/utilities/core/pipelines/privacy_content_gates.py",
+        "tools/utilities/pipelines/privacy_content_gates.py"
+      ]
+    },
+    {
+      "blob": "4779d233b99f0baf47d5b7e7f6b6806186e8c964",
+      "paths": [
+        "api/memory/null_memory_legacy_adapter.py",
+        "inference/api/memory/null_memory_legacy_adapter.py"
+      ]
+    },
+    {
+      "blob": "478eb8791cf9689eaa4a04db058c13a644f6246b",
+      "paths": [
+        "memory/local_foresight_search.py",
+        "research/local_foresight_search.py"
+      ]
+    },
+    {
+      "blob": "483e1cc335dae5fdf213bc3a3a60adf91076da9d",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/cambridge_publisher.py",
+        "sourcing/academic/publishers/cambridge_publisher.py"
+      ]
+    },
+    {
+      "blob": "4938b384e7a06fa5111b2089455e3f330124015c",
+      "paths": [
+        "core/pipelines/unsloth_finetune.py",
+        "pkg_mera/core/pipelines/unsloth_finetune.py"
+      ]
+    },
+    {
+      "blob": "49905dfd8f0c3a16000458e31ec11ae7c4bb2ca5",
+      "paths": [
+        "lab/tests/api/test_api_comprehensive.py",
+        "qa/testing/api/test_api_comprehensive.py",
+        "research/experiments/tests/api/test_api_comprehensive.py",
+        "tests/api/test_api_comprehensive.py"
+      ]
+    },
+    {
+      "blob": "4a863cdfcd5996d0a32848572b658e524fac8493",
+      "paths": [
+        "lab/tests/test_compliance_validation.py",
+        "qa/testing/test_compliance_validation.py",
+        "research/experiments/tests/test_compliance_validation.py",
+        "tests/test_compliance_validation.py"
+      ]
+    },
+    {
+      "blob": "4af2e3d2dd8d29416229497a4e37f88f38b2f8a1",
+      "paths": [
+        "api/mcp_server/core/pipeline_integration.py",
+        "inference/api/mcp_server/core/pipeline_integration.py"
+      ]
+    },
+    {
+      "blob": "4c63ef8219091cdbdd3c906ec1c59d837f979702",
+      "paths": [
+        "scripts/devops/query-provenance.py",
+        "tools/scripts/devops/query-provenance.py"
+      ]
+    },
+    {
+      "blob": "4d2777eaf1fe24a15498ec6ab8de49cd211205f6",
+      "paths": [
+        "monitoring/quality_trend_demo.py",
+        "qa/reports/quality_trend_demo.py"
+      ]
+    },
+    {
+      "blob": "4d2e3bffa757bbf91e39084501bce7d729d03097",
+      "paths": [
+        "inference/deployment/qa/enhanced_crisis_detector_v2.py",
+        "infrastructure/qa/enhanced_crisis_detector_v2.py"
+      ]
+    },
+    {
+      "blob": "4d8a950fceadc8fcd25b9f81c0ca1d52a385cee3",
+      "paths": [
+        "pkg_mera/platform/rare_disease/state.py",
+        "tools/utilities/platform/rare_disease/state.py",
+        "tools/utilities/rare_disease/state.py"
+      ]
+    },
+    {
+      "blob": "4da1b1493c33ca4567c1a2de1e95431b3dae2a22",
+      "paths": [
+        "monitoring/test_notifications.py",
+        "qa/reports/test_notifications.py"
+      ]
+    },
+    {
+      "blob": "4dbde1518854b9642c2455e1c4621f8b50701c24",
+      "paths": [
+        "memory/reflection_subagent.py",
+        "research/reflection_subagent.py"
+      ]
+    },
+    {
+      "blob": "4e0768b3ad136627bee4703ca68f1098822d5229",
+      "paths": [
+        "inference/deployment/qa/validate_phase3.py",
+        "infrastructure/qa/validate_phase3.py"
+      ]
+    },
+    {
+      "blob": "4e11b9eabd60fd10b8732e149957ec0d24b2a710",
+      "paths": [
+        "evals/diagnosis_arena/pipeline.py",
+        "qa/validation/diagnosis_arena/pipeline.py"
+      ]
+    },
+    {
+      "blob": "4ef9a9de28f44cad0b3c0bad11fc8a0a7fc46a2e",
+      "paths": [
+        "core/pipelines/knowledge_text_extractor.py",
+        "pkg_mera/core/pipelines/knowledge_text_extractor.py",
+        "tools/utilities/core/pipelines/knowledge_text_extractor.py",
+        "tools/utilities/pipelines/knowledge_text_extractor.py"
+      ]
+    },
+    {
+      "blob": "4f02b1aaf97b63e4bc5dbfb25e7c70ab4ba0211f",
+      "paths": [
+        "api/memory/null_memory_legacy_service.py",
+        "inference/api/memory/null_memory_legacy_service.py"
+      ]
+    },
+    {
+      "blob": "4f4011457c78d41ea354a06968a6ffecc6c0bcc5",
+      "paths": [
+        "pkg_mera/core/pipelines/processing/convert_chatml.py",
+        "tools/utilities/core/pipelines/processing/convert_chatml.py"
+      ]
+    },
+    {
+      "blob": "5243638a3db73a2a9e61e149d8aa3612ae2ba00c",
+      "paths": [
+        "pipelines/data_processing/utils/converters.py",
+        "sourcing/utils/converters.py"
+      ]
+    },
+    {
+      "blob": "5277ce1af3143e0cf43b6264a3ea29f5ec547a77",
+      "paths": [
+        "core/pipelines/quality/conversation_schema.py",
+        "pkg_mera/core/pipelines/quality/conversation_schema.py"
+      ]
+    },
+    {
+      "blob": "52a8c5abc7c284023c69bd7e7ba5ba64173de319",
+      "paths": [
+        "api/memory/null_memory_search_index.py",
+        "inference/api/memory/null_memory_search_index.py"
+      ]
+    },
+    {
+      "blob": "52d7fe78f0f1757fb66af15ea3e594367fd503d6",
+      "paths": [
+        "memory/reverie_types.py",
+        "research/reverie_types.py"
+      ]
+    },
+    {
+      "blob": "52e5d4316b6afa3e58c8e92b300860f4448864ef",
+      "paths": [
+        "evals/diagnosis_arena/types.py",
+        "qa/validation/diagnosis_arena/types.py"
+      ]
+    },
+    {
+      "blob": "533a9d42f22ea539c8e5e1b7aa19b05862eea5da",
+      "paths": [
+        "lab/tests/test_crisis_intervention_detector_working.py",
+        "qa/testing/test_crisis_intervention_detector_working.py",
+        "research/experiments/tests/test_crisis_intervention_detector_working.py",
+        "tests/test_crisis_intervention_detector_working.py"
+      ]
+    },
+    {
+      "blob": "53bc53cab38d8534a7a12fc00d3f2f67918950b9",
+      "paths": [
+        "api/inference_server.py",
+        "inference/api/inference_server.py"
+      ]
+    },
+    {
+      "blob": "53fe22b3ad556efd848ace334a5592ee23ffc7c0",
+      "paths": [
+        "core/pipelines/voice_pipeline_integration.py",
+        "pkg_mera/core/pipelines/voice_pipeline_integration.py",
+        "tools/utilities/core/pipelines/voice_pipeline_integration.py",
+        "tools/utilities/pipelines/voice_pipeline_integration.py"
+      ]
+    },
+    {
+      "blob": "5456a45ba4452d97c3e3714f1d5273cc8c2c9a3d",
+      "paths": [
+        "core/pipelines/processing/feedback_loop_orchestrator.py",
+        "pkg_mera/core/pipelines/processing/feedback_loop_orchestrator.py",
+        "tools/utilities/core/pipelines/processing/feedback_loop_orchestrator.py",
+        "tools/utilities/pipelines/processing/feedback_loop_orchestrator.py"
+      ]
+    },
+    {
+      "blob": "54971c6dc20ea4e7eb723efe6699d931471a9677",
+      "paths": [
+        "core/pipelines/processing/run_master_slicer.py",
+        "pkg_mera/core/pipelines/processing/run_master_slicer.py"
+      ]
+    },
+    {
+      "blob": "55223c266c76a0bd9471452e6fd4c42f2cc461d0",
+      "paths": [
+        "inference/deployment/qa/improved_crisis_detector.py",
+        "infrastructure/qa/improved_crisis_detector.py"
+      ]
+    },
+    {
+      "blob": "55b70c44634ca6d86df92936bc80ec64197dcacf",
+      "paths": [
+        "lab/tests/test_crisis_intervention_detector.py",
+        "tests/test_crisis_intervention_detector.py"
+      ]
+    },
+    {
+      "blob": "55b7c5d9e3bf9f1d3a8a1379b6ce97d230df278c",
+      "paths": [
+        "rag/nemotron_rag.py",
+        "research/nemotron_rag.py"
+      ]
+    },
+    {
+      "blob": "56e11081a31b4cc58be31d2f92bbcdf13fb13ec3",
+      "paths": [
+        "memory/local_foresight_document_service.py",
+        "research/local_foresight_document_service.py"
+      ]
+    },
+    {
+      "blob": "59e09e0945327c80592296269d916a8e9871bfc7",
+      "paths": [
+        "qa/testing/test_integration_validation.py",
+        "tests/test_integration_validation.py"
+      ]
+    },
+    {
+      "blob": "5a166df79d801ec0a71b020d3f586740ebb75bea",
+      "paths": [
+        "api/mcp_server/fastmcp_protocols.py",
+        "inference/api/mcp_server/fastmcp_protocols.py"
+      ]
+    },
+    {
+      "blob": "5b7d0e7d129b9100cec0e8cbcb414eefb906178a",
+      "paths": [
+        "memory/reflection_response_parser.py",
+        "research/reflection_response_parser.py"
+      ]
+    },
+    {
+      "blob": "5da345456d08192ff2475c9b6f0d2babad584328",
+      "paths": [
+        "inference/deployment/distributed/graceful_degradation.py",
+        "infrastructure/distributed/graceful_degradation.py"
+      ]
+    },
+    {
+      "blob": "5dba03f2c36e929f6e8c98a71e39b441bc7213e2",
+      "paths": [
+        "inference/deployment/distributed/test_quality_validation_cache.py",
+        "infrastructure/distributed/test_quality_validation_cache.py"
+      ]
+    },
+    {
+      "blob": "5decb9739031279d71846eeddc5f218895373787",
+      "paths": [
+        "pipelines/data_processing/journal/mcp/protocol.py",
+        "sourcing/journal/mcp/protocol.py"
+      ]
+    },
+    {
+      "blob": "5deeea5656539c7d14407e9660b722eb0a401760",
+      "paths": [
+        "api/techdeck_integration/error_handling/error_handler.py",
+        "inference/api/techdeck_integration/error_handling/error_handler.py"
+      ]
+    },
+    {
+      "blob": "5e5a3b03407a7c3f54362679811ce96f70fa9908",
+      "paths": [
+        "memory/letta_crisis_handler.py",
+        "research/letta_crisis_handler.py"
+      ]
+    },
+    {
+      "blob": "5ec135cdaeab63a55c136753a2293c2ba0f031bf",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/sage_publisher.py",
+        "sourcing/academic/publishers/sage_publisher.py"
+      ]
+    },
+    {
+      "blob": "5f159d442774f79b2ce6799ea52dba191bc8ec54",
+      "paths": [
+        "lab/tests/dataset_pipeline/test_load.py",
+        "tests/dataset_pipeline/test_load.py"
+      ]
+    },
+    {
+      "blob": "5f3b2db1f690d5522a63b8e074c771548a9f0470",
+      "paths": [
+        "pipelines/data_processing/academic/metadata_extraction/metadata_extractor.py",
+        "sourcing/academic/metadata_extraction/metadata_extractor.py"
+      ]
+    },
+    {
+      "blob": "5f64fe2f50c5ea2e94f62b84e021222cb211b7bf",
+      "paths": [
+        "inference/services/api.py",
+        "services/api.py"
+      ]
+    },
+    {
+      "blob": "5fce36c905eff5ba778edb59cd1d74482997d6bc",
+      "paths": [
+        "lab/tests/test_end_to_end_pipeline.py",
+        "qa/testing/test_end_to_end_pipeline.py",
+        "research/experiments/tests/test_end_to_end_pipeline.py",
+        "tests/test_end_to_end_pipeline.py"
+      ]
+    },
+    {
+      "blob": "5fee357afa56f8247e5e5ec2de32954b8e737fdc",
+      "paths": [
+        "monitoring/test_quality_analytics_dashboard.py",
+        "qa/reports/test_quality_analytics_dashboard.py"
+      ]
+    },
+    {
+      "blob": "601409aa4fa60fd6dfe0528d5aa8b29a67817517",
+      "paths": [
+        "memory/local_foresight_protocol_adapter.py",
+        "research/local_foresight_protocol_adapter.py"
+      ]
+    },
+    {
+      "blob": "60300a95bdbcf1ee24ecc55c054190dc0eaa838d",
+      "paths": [
+        "api/techdeck_integration/app.py",
+        "inference/api/techdeck_integration/app.py"
+      ]
+    },
+    {
+      "blob": "60840d13f4e1a99b823d8c33c1de18f3b25d0878",
+      "paths": [
+        "pipelines/data_processing/academic/api/main.py",
+        "sourcing/academic/api/main.py"
+      ]
+    },
+    {
+      "blob": "60f22939b843e653a57a3a2434a4177180fbd4f7",
+      "paths": [
+        "tools/utilities/core/pipelines/inference/candidate_retrieval.py",
+        "tools/utilities/pipelines/inference/candidate_retrieval.py"
+      ]
+    },
+    {
+      "blob": "6103cc7d693366566d6a0dc4a883109a2cf8149d",
+      "paths": [
+        "memory/local_foresight_query_executor.py",
+        "research/local_foresight_query_executor.py"
+      ]
+    },
+    {
+      "blob": "61d34bd2b5ae0e95a35ad883921b17ddaa17d63f",
+      "paths": [
+        "pkg_mera/core/pipelines/processing/dataset_freezer.py",
+        "tools/utilities/core/pipelines/processing/dataset_freezer.py"
+      ]
+    },
+    {
+      "blob": "61f1188b671129304e725b2585020364f5e7c164",
+      "paths": [
+        "memory/local_memory_settings.py",
+        "research/local_memory_settings.py"
+      ]
+    },
+    {
+      "blob": "62295ebdd10ae20263f87f4eda64792a1d2fc8cd",
+      "paths": [
+        "tools/utilities/s3_dataset_loader.py",
+        "utils/s3_dataset_loader.py"
+      ]
+    },
+    {
+      "blob": "6249f17ba9883406a53a35b2dc7ea9eac0cd090d",
+      "paths": [
+        "monitoring/topic_theme_analyzer.py",
+        "qa/reports/topic_theme_analyzer.py"
+      ]
+    },
+    {
+      "blob": "6273356b2289594159df657957269e901212922f",
+      "paths": [
+        "pkg_mera/platform/mera/types.py",
+        "tools/utilities/platform/mera/types.py"
+      ]
+    },
+    {
+      "blob": "647c567e09c575ec99e31d2c6a85ec975609b6cd",
+      "paths": [
+        "qa/testing/legacy_tests/pkg_mera/test_emotional_cartography.py",
+        "research/experiments/tests/test_emotional_cartography.py"
+      ]
+    },
+    {
+      "blob": "64eccae91b6baff1bde2997d42ca32fcc64dbb7e",
+      "paths": [
+        "api/memory/null_memory_protocol_adapter.py",
+        "inference/api/memory/null_memory_protocol_adapter.py"
+      ]
+    },
+    {
+      "blob": "660772ac7d5183909e68c0601976ff02be493131",
+      "paths": [
+        "monitoring/test_alert_fatigue.py",
+        "qa/reports/test_alert_fatigue.py"
+      ]
+    },
+    {
+      "blob": "66423876211656241c4eaf98b730715efac84991",
+      "paths": [
+        "api/memory/null_memory_record_factory.py",
+        "inference/api/memory/null_memory_record_factory.py"
+      ]
+    },
+    {
+      "blob": "666b31a0c427474eeacba7b12399d2483da441b5",
+      "paths": [
+        "pkg_mera/platform/deep_rare/differential.py",
+        "tools/utilities/platform/deep_rare/differential.py"
+      ]
+    },
+    {
+      "blob": "67c652661c8c4ed91cf0526eb8bb6e46bc7a58ee",
+      "paths": [
+        "lab/test_defense_endpoint.py",
+        "tests/test_defense_endpoint.py"
+      ]
+    },
+    {
+      "blob": "683d0766f94963712df0c89f1040abab325e48a7",
+      "paths": [
+        "dataset_pipeline/processors/chatml_converter.py",
+        "pipelines/data_processing/processors/chatml_converter.py"
+      ]
+    },
+    {
+      "blob": "68f60b798f428ca574b1373cd0425dfc77075231",
+      "paths": [
+        "api/memory/null_memory_record_store.py",
+        "inference/api/memory/null_memory_record_store.py"
+      ]
+    },
+    {
+      "blob": "6bab33794b02ddca62efa2378b05fe057b8513f1",
+      "paths": [
+        "pipelines/data_processing/journal/mcp/utils/security.py",
+        "sourcing/journal/mcp/utils/security.py"
+      ]
+    },
+    {
+      "blob": "6d9a7ca6515b6e87b13bcea40edd80f955129652",
+      "paths": [
+        "pipelines/data_processing/journal/api/middleware/logging.py",
+        "sourcing/journal/api/middleware/logging.py"
+      ]
+    },
+    {
+      "blob": "6e496d0ddd427168d9dbde2e683425253ebd1b99",
+      "paths": [
+        "inference/deployment/production/export_to_ready_packages.py",
+        "infrastructure/production/export_to_ready_packages.py"
+      ]
+    },
+    {
+      "blob": "6e8293cb8df30f1f2f8fb8b682e363dc2e4a2d55",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/routledge_publisher.py",
+        "sourcing/academic/publishers/routledge_publisher.py"
+      ]
+    },
+    {
+      "blob": "6ff54b0062657a5a9de9827f39c01defe305b657",
+      "paths": [
+        "memory/reflection_memory_mapper.py",
+        "research/reflection_memory_mapper.py"
+      ]
+    },
+    {
+      "blob": "711b61d443b2357d7c2ee552a14017ecee8ad25d",
+      "paths": [
+        "evals/cross_condition_transfer.py",
+        "qa/validation/cross_condition_transfer.py"
+      ]
+    },
+    {
+      "blob": "711f0a36ddf5645f3b8324ac86ec3aabc65a5f04",
+      "paths": [
+        "inference/services/security/auth.py",
+        "services/security/auth.py"
+      ]
+    },
+    {
+      "blob": "71a47bf856dc99df28374601e586dfc2d1b1267b",
+      "paths": [
+        "inference/services/security/bias_detector.py",
+        "services/security/bias_detector.py"
+      ]
+    },
+    {
+      "blob": "71b762d19b0657f7edb5d2b38c3ae83c56da59fa",
+      "paths": [
+        "pkg_mera/core/pipelines/promotion.py",
+        "tools/utilities/core/pipelines/promotion.py"
+      ]
+    },
+    {
+      "blob": "7212d19b41044ba1d2540c0d89e75080a1c97ff6",
+      "paths": [
+        "lab/test_local_inference.py",
+        "research/experiments/test_local_inference.py"
+      ]
+    },
+    {
+      "blob": "7234f19f18cf933d2df983f5723a11b8c1b204b5",
+      "paths": [
+        "qa/validation/crisis_detection/production_crisis_detector.py",
+        "safety/crisis_detection/production_crisis_detector.py"
+      ]
+    },
+    {
+      "blob": "7288315d6c899d377f4d3ce88eeaf5c5e058ddf4",
+      "paths": [
+        "pipelines/data_processing/journal/api/websocket/manager.py",
+        "sourcing/journal/api/websocket/manager.py"
+      ]
+    },
+    {
+      "blob": "73b2732a1c8d538daf1164a2a6aaa3b959579896",
+      "paths": [
+        "pipelines/data_processing/research_system/tests/unit/test_models.py",
+        "sourcing/research_system/tests/unit/test_models.py"
+      ]
+    },
+    {
+      "blob": "74336f15cc6580f9a3b234ac024ee09cc1049aa3",
+      "paths": [
+        "api/techdeck_integration/config.py",
+        "inference/api/techdeck_integration/config.py"
+      ]
+    },
+    {
+      "blob": "743766cb4dd437b344a95ff6a4e6c5f47bb8eb25",
+      "paths": [
+        "pipelines/data_processing/journal/compliance/license_checker.py",
+        "sourcing/journal/compliance/license_checker.py"
+      ]
+    },
+    {
+      "blob": "74c8094f561fabdce93b73356d96a63f5cca4bf2",
+      "paths": [
+        "monitoring/tier_distribution_simple.py",
+        "qa/reports/tier_distribution_simple.py"
+      ]
+    },
+    {
+      "blob": "75d471eda21a21ae42f90ee5e6a6bccc82ec0eac",
+      "paths": [
+        "inference/deployment/database/dal/mongo_base_repository.py",
+        "infrastructure/database/dal/mongo_base_repository.py"
+      ]
+    },
+    {
+      "blob": "761e23eb6eefadfeb3a336277327e0fc3e6f7bd0",
+      "paths": [
+        "qa/testing/legacy_tests/pkg_mera/test_safety_ethics_validator.py",
+        "research/experiments/tests/test_safety_ethics_validator.py"
+      ]
+    },
+    {
+      "blob": "767a842325d9147de761e01eb063f4368c287cec",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/elsevier_publisher.py",
+        "sourcing/academic/publishers/elsevier_publisher.py"
+      ]
+    },
+    {
+      "blob": "76d08def39b084e24b6d708b2eba03594f0ee3ce",
+      "paths": [
+        "api/mcp_server/memory_scope.py",
+        "inference/api/mcp_server/memory_scope.py"
+      ]
+    },
+    {
+      "blob": "76f02667a5447b583251c96d9e8761d897258332",
+      "paths": [
+        "monitoring/test_section_5_6_2_integration.py",
+        "qa/reports/test_section_5_6_2_integration.py"
+      ]
+    },
+    {
+      "blob": "77408730781a60ff8afa91fa2d1d4be19d7ca8ef",
+      "paths": [
+        "memory/local_foresight_memory_record_service.py",
+        "research/local_foresight_memory_record_service.py"
+      ]
+    },
+    {
+      "blob": "77a55ab52206466cc88bc691e813d3c5e8401976",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/wiley_publisher.py",
+        "sourcing/academic/publishers/wiley_publisher.py"
+      ]
+    },
+    {
+      "blob": "78323c3a66b6fa9693b0504b1085ed688d7b9d30",
+      "paths": [
+        "lab/tests/api_tests/test_api_comprehensive.py",
+        "qa/testing/legacy_tests/api_tests/test_api_comprehensive.py",
+        "research/experiments/tests/api_tests/test_api_comprehensive.py",
+        "tests/api_tests/test_api_comprehensive.py"
+      ]
+    },
+    {
+      "blob": "784a29cb70a7373b1482e460f1742bb5cdb092ac",
+      "paths": [
+        "pkg_mera/core/pipelines/processing/pii_scrubber.py",
+        "tools/utilities/core/pipelines/processing/pii_scrubber.py"
+      ]
+    },
+    {
+      "blob": "787e8d1b06ae1c44b81f7a5db509a4f2da366b69",
+      "paths": [
+        "inference/deployment/database/cms_redis_config.py",
+        "infrastructure/database/cms_redis_config.py"
+      ]
+    },
+    {
+      "blob": "790a7d61aaf764fb1f593471f6b8f97d0c471756",
+      "paths": [
+        "memory/letta_client.py",
+        "research/letta_client.py"
+      ]
+    },
+    {
+      "blob": "792ed355bd0a11614dd97eb677fda3fd496beb02",
+      "paths": [
+        "api/memory/null_memory_capacity_tracker.py",
+        "inference/api/memory/null_memory_capacity_tracker.py"
+      ]
+    },
+    {
+      "blob": "7a2a061d700993f917a5f640cf45dae24cf4baad",
+      "paths": [
+        "dataset_pipeline/processors/quality_filter.py",
+        "pipelines/data_processing/processors/quality_filter.py"
+      ]
+    },
+    {
+      "blob": "7b9a74e351cf3092ed28abbed762fcfef0b5e4b7",
+      "paths": [
+        "qa/testing/safety/test_bias_privacy_hooks.py",
+        "research/experiments/tests/safety/test_bias_privacy_hooks.py"
+      ]
+    },
+    {
+      "blob": "7cb48495043d75b1d30925cfc278ac9c3d30da3d",
+      "paths": [
+        "inference/deployment/qa/validation_quality_assurance/quality_assurance_workflows.py",
+        "infrastructure/qa/validation_quality_assurance/quality_assurance_workflows.py"
+      ]
+    },
+    {
+      "blob": "7d1d58d6f9c5cdaa5e34994135063ee16dd282b7",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/base_publisher.py",
+        "sourcing/academic/publishers/base_publisher.py"
+      ]
+    },
+    {
+      "blob": "7dd1daa173bb43ffce25f85fc63e43c69e5a609e",
+      "paths": [
+        "memory/local_foresight_manager.py",
+        "research/local_foresight_manager.py"
+      ]
+    },
+    {
+      "blob": "7e7e6637dd1d8af6ce15be8a4fd6dbb528582a7a",
+      "paths": [
+        "memory/foresight_local_domain.py",
+        "research/foresight_local_domain.py"
+      ]
+    },
+    {
+      "blob": "7fafb13300d8f597ec988650c1d82b720c7bcbe9",
+      "paths": [
+        "inference/deployment/config/config_tracker.py",
+        "infrastructure/config/config_tracker.py"
+      ]
+    },
+    {
+      "blob": "7fed2fb66bbe47902fe4921c47b71215fa98c1c4",
+      "paths": [
+        "monitoring/tier_distribution_optimizer.py",
+        "qa/reports/tier_distribution_optimizer.py"
+      ]
+    },
+    {
+      "blob": "803123afbf6c42c47759bfb00fb5de5c0613f251",
+      "paths": [
+        "tools/generators/generate_synthetic.py",
+        "tools/scripts/generate_synthetic.py"
+      ]
+    },
+    {
+      "blob": "803fb2194ac5eeeff10a5dcac49db114c4338563",
+      "paths": [
+        "pkg_mera/platform/rare_disease/pipeline.py",
+        "tools/utilities/platform/rare_disease/pipeline.py"
+      ]
+    },
+    {
+      "blob": "8076f1b8f0bb6c0effff09b0ee8f6509fd2a977d",
+      "paths": [
+        "core/sourcing/academic.py",
+        "sourcing/academic.py"
+      ]
+    },
+    {
+      "blob": "811ff9bb06b1535bf17a0007b6f5097521804938",
+      "paths": [
+        "pkg_mera/platform/ui/conversation_interface_components.py",
+        "tools/utilities/platform/ui/conversation_interface_components.py",
+        "tools/utilities/ui/conversation_interface_components.py"
+      ]
+    },
+    {
+      "blob": "8178de76b920114bb999df4bbfecec22f310e842",
+      "paths": [
+        "inference/deployment/distributed/quality_validator.py",
+        "infrastructure/distributed/quality_validator.py"
+      ]
+    },
+    {
+      "blob": "81b28c1b8e460dccfbecd89b9eeaadfaf7c3e932",
+      "paths": [
+        "pkg_mera/core/pipelines/processing/clean.py",
+        "tools/utilities/core/pipelines/processing/clean.py"
+      ]
+    },
+    {
+      "blob": "820ccc2cacd35cc808dd5597923074e887d3a56e",
+      "paths": [
+        "memory/foresight_local_adapter.py",
+        "research/foresight_local_adapter.py"
+      ]
+    },
+    {
+      "blob": "82b4071642528f0c0dbb1b917e086c270df14c44",
+      "paths": [
+        "lab/tests/test_security_validation.py",
+        "qa/testing/test_security_validation.py",
+        "research/experiments/tests/test_security_validation.py",
+        "tests/test_security_validation.py"
+      ]
+    },
+    {
+      "blob": "83f4a582a95e92ff632295774edaea3e07f5bfea",
+      "paths": [
+        "core/pipelines/sourcing/expert_resources.py",
+        "pkg_mera/core/pipelines/sourcing/expert_resources.py",
+        "tools/utilities/core/pipelines/sourcing/expert_resources.py",
+        "tools/utilities/pipelines/sourcing/expert_resources.py"
+      ]
+    },
+    {
+      "blob": "87785728089a5713aae1fde999bf2ddc3f58592a",
+      "paths": [
+        "monitoring/test_clinical_validity_dashboard.py",
+        "qa/reports/test_clinical_validity_dashboard.py"
+      ]
+    },
+    {
+      "blob": "89a5be65d7cc3703ff0cd30dc10c089a2cfd3f5f",
+      "paths": [
+        "memory/dual_storage_provider.py",
+        "research/dual_storage_provider.py"
+      ]
+    },
+    {
+      "blob": "89f516600808ced56e4939a8e1a02753639012e7",
+      "paths": [
+        "qa/testing/test_production_validation.py",
+        "tests/test_production_validation.py"
+      ]
+    },
+    {
+      "blob": "89fc9b1f54736d8351259aa91806a4c7d428a90f",
+      "paths": [
+        "pkg_mera/platform/deep_rare/clinical_safety.py",
+        "tools/utilities/platform/deep_rare/clinical_safety.py"
+      ]
+    },
+    {
+      "blob": "8a1b7288a3fdcc9a298e7f634d0f9a7342969e38",
+      "paths": [
+        "pkg_mera/platform/mera/hierarchy.py",
+        "tools/utilities/platform/mera/hierarchy.py"
+      ]
+    },
+    {
+      "blob": "8a3b5aef0325756f839d3e412ce1fce3bb12b54f",
+      "paths": [
+        "pipelines/data_processing/journal/integration/conversion_monitor.py",
+        "sourcing/journal/integration/conversion_monitor.py"
+      ]
+    },
+    {
+      "blob": "8a7ca355fcc48547884070e533842f3a0e1cfd4e",
+      "paths": [
+        "core/pipelines/data_splitter.py",
+        "pkg_mera/core/pipelines/data_splitter.py",
+        "tools/utilities/core/pipelines/data_splitter.py",
+        "tools/utilities/pipelines/data_splitter.py"
+      ]
+    },
+    {
+      "blob": "8ab323414e4f377ccb2e471ac7b73e8fc93b8f61",
+      "paths": [
+        "dataset_pipeline/extractors/book_extractor.py",
+        "pipelines/data_processing/extractors/book_extractor.py"
+      ]
+    },
+    {
+      "blob": "8b3fa32915f7fbe35f80d111bf572113f74d098a",
+      "paths": [
+        "inference/deployment/qa/enhanced_crisis_detector_v2_fixed.py",
+        "infrastructure/qa/enhanced_crisis_detector_v2_fixed.py"
+      ]
+    },
+    {
+      "blob": "8bf246f11ebbfccc78824ebe0a3b509e2cf8af15",
+      "paths": [
+        "inference/deployment/infrastructure_validation_system.py",
+        "infrastructure/infrastructure_validation_system.py"
+      ]
+    },
+    {
+      "blob": "8c085df6710932b104d8d6a3701343b5a68617dd",
+      "paths": [
+        "core/pipelines/youtube_rag_system.py",
+        "pkg_mera/core/pipelines/youtube_rag_system.py",
+        "tools/utilities/core/pipelines/youtube_rag_system.py",
+        "tools/utilities/pipelines/youtube_rag_system.py"
+      ]
+    },
+    {
+      "blob": "8c2f232853ecdb9808c706de93fecd5892a9c25c",
+      "paths": [
+        "inference/deployment/integration/therapy_assistant_system.py",
+        "infrastructure/integration/therapy_assistant_system.py"
+      ]
+    },
+    {
+      "blob": "8ccb731acd44c8b9323e30bdf5bb451f97d422d7",
+      "paths": [
+        "memory/foresight_nvidia/memory_ingestion_config.py",
+        "research/foresight_nvidia/memory_ingestion_config.py"
+      ]
+    },
+    {
+      "blob": "8cd279088debad9ab8339da6dd1c6b9eb1b7de16",
+      "paths": [
+        "pkg_mera/core/pipelines/sourcing/crisis_expansion.py",
+        "tools/utilities/core/pipelines/sourcing/crisis_expansion.py"
+      ]
+    },
+    {
+      "blob": "8d81ce25b5447acedd07495cb961e2f9150d9a9c",
+      "paths": [
+        "core/pipelines/processing/clean.py",
+        "tools/utilities/pipelines/processing/clean.py"
+      ]
+    },
+    {
+      "blob": "8f9368ef841e5469fd1b789c8c5a3802ea167a07",
+      "paths": [
+        "pkg_mera/platform/therapeutic_simulation_engine.py",
+        "tools/utilities/platform/therapeutic_simulation_engine.py"
+      ]
+    },
+    {
+      "blob": "91164128b3d5ee3623c3265f1d0df1b40b42ba45",
+      "paths": [
+        "core/pipelines/processing/dataset_freezer.py",
+        "tools/utilities/pipelines/processing/dataset_freezer.py"
+      ]
+    },
+    {
+      "blob": "9126be61fd714b31fe56f2f547a9a84517c0460b",
+      "paths": [
+        "api/memory/memory_category_counts.py",
+        "inference/api/memory/memory_category_counts.py"
+      ]
+    },
+    {
+      "blob": "914312b6c1ed823e4f99e56aef3cff276087c520",
+      "paths": [
+        "pipelines/data_processing/journal/api/auth/rbac.py",
+        "sourcing/journal/api/auth/rbac.py"
+      ]
+    },
+    {
+      "blob": "9177a87e2bcb7f7c07afd0ce16142ded050c63b8",
+      "paths": [
+        "lab/measure.py",
+        "research/experiments/measure.py"
+      ]
+    },
+    {
+      "blob": "91c71c38ea780b9baa871a954810f088204b204a",
+      "paths": [
+        "api/techdeck_integration/utils/error_handler.py",
+        "inference/api/techdeck_integration/utils/error_handler.py"
+      ]
+    },
+    {
+      "blob": "91c95a6c3e9dd8124134bdc14315f262a5173efc",
+      "paths": [
+        "annotation/api/database.py",
+        "annotation_api/database.py"
+      ]
+    },
+    {
+      "blob": "9231711c5d05a8bf9be3da334f920f3734173d3f",
+      "paths": [
+        "lab/tests/test_safety_validation.py",
+        "qa/testing/test_safety_validation.py",
+        "research/experiments/tests/test_safety_validation.py",
+        "tests/test_safety_validation.py"
+      ]
+    },
+    {
+      "blob": "927a14071059b4c36eec4182303377fcaf91b3d7",
+      "paths": [
+        "pkg_mera/platform/mera/contrastive.py",
+        "tools/utilities/platform/mera/contrastive.py"
+      ]
+    },
+    {
+      "blob": "92ab0b6710143117795f198f7b08d62e03c531f8",
+      "paths": [
+        "api/memory/null_memory_health_service.py",
+        "inference/api/memory/null_memory_health_service.py"
+      ]
+    },
+    {
+      "blob": "933b6f1ed9e3fd292782d858656321ff1c4313c1",
+      "paths": [
+        "inference/deployment/distributed/checkpoint_cleanup_optimizer.py",
+        "infrastructure/distributed/checkpoint_cleanup_optimizer.py"
+      ]
+    },
+    {
+      "blob": "9360db0c7209b58c40502f56febadbed9461f29e",
+      "paths": [
+        "pkg_mera/platform/patient_psi/schema.py",
+        "tools/utilities/patient_psi/schema.py",
+        "tools/utilities/platform/patient_psi/schema.py"
+      ]
+    },
+    {
+      "blob": "93770e290bbfae17df61c5ff8f7ecd1257810260",
+      "paths": [
+        "core/pipelines/processing/stage_classifier.py",
+        "pkg_mera/core/pipelines/processing/stage_classifier.py",
+        "tools/utilities/core/pipelines/processing/stage_classifier.py",
+        "tools/utilities/pipelines/processing/stage_classifier.py"
+      ]
+    },
+    {
+      "blob": "938d89374712d131b5308530aa2b0e90fc022472",
+      "paths": [
+        "memory/local_memory_domain.py",
+        "research/local_memory_domain.py"
+      ]
+    },
+    {
+      "blob": "93cfd212374d32ed5792d25310a680d971ec915f",
+      "paths": [
+        "deployment/production_deployer.py",
+        "inference/deployment/production_deployer.py"
+      ]
+    },
+    {
+      "blob": "93d3055089cfdff0318ffd9103b7a7b0b8ef5f9c",
+      "paths": [
+        "pkg_mera/platform/mera/memorize.py",
+        "tools/utilities/platform/mera/memorize.py"
+      ]
+    },
+    {
+      "blob": "93f2d01c9205847524fb19c33cd77d957ec0f7ac",
+      "paths": [
+        "tools/utilities/core/pipelines/unsloth_finetune.py",
+        "tools/utilities/pipelines/unsloth_finetune.py"
+      ]
+    },
+    {
+      "blob": "94a22d7fc5481ca94b671458db76fd36f16a3c37",
+      "paths": [
+        "core/pipelines/youtube_processor.py",
+        "pkg_mera/core/pipelines/youtube_processor.py",
+        "tools/utilities/core/pipelines/youtube_processor.py",
+        "tools/utilities/pipelines/youtube_processor.py"
+      ]
+    },
+    {
+      "blob": "94cb7d043cadfd2c6639a442c62db0a88bca5de6",
+      "paths": [
+        "configs/jit_scenario_injector.py",
+        "triggers/jit_scenario_injector.py"
+      ]
+    },
+    {
+      "blob": "96922a35022755f68f68830a2a3c229a41d9a019",
+      "paths": [
+        "qa/testing/manual_test_middleware.py",
+        "research/experiments/tests/manual_test_middleware.py"
+      ]
+    },
+    {
+      "blob": "96bc4da423121357026a2779e5f7428c59547f87",
+      "paths": [
+        "monitoring/test_quality_comparison.py",
+        "qa/reports/test_quality_comparison.py"
+      ]
+    },
+    {
+      "blob": "96c7ebb74fa1bf892fda1f7917b630dd75c25068",
+      "paths": [
+        "pkg_mera/core/pipelines/ears_compliance_gate.py",
+        "tools/utilities/core/pipelines/ears_compliance_gate.py"
+      ]
+    },
+    {
+      "blob": "9779e75ff8ce118e7015aeb02ee630b726a5f9ff",
+      "paths": [
+        "core/pipelines/schemas/conversation_schema.py",
+        "pkg_mera/core/pipelines/schemas/conversation_schema.py",
+        "tools/utilities/core/pipelines/schemas/conversation_schema.py",
+        "tools/utilities/pipelines/schemas/conversation_schema.py"
+      ]
+    },
+    {
+      "blob": "98261670a27b5ce13fa18fef38e9582d158ba9f5",
+      "paths": [
+        "memory/local_foresight_memory_query_service.py",
+        "research/local_foresight_memory_query_service.py"
+      ]
+    },
+    {
+      "blob": "982c13594328fa386f416f20329dc7319e6a6027",
+      "paths": [
+        "orchestration/core/inference.py",
+        "pipelines/model_training/core/inference.py"
+      ]
+    },
+    {
+      "blob": "98da8f9a46a7220142497f759da23eae425fb35d",
+      "paths": [
+        "qa/testing/legacy_tests/infrastructure/database/test_conversation_schema.py",
+        "tests/infrastructure/database/test_conversation_schema.py"
+      ]
+    },
+    {
+      "blob": "996a5c255cf1115db24bd4718cb1496aa4b20ca0",
+      "paths": [
+        "tools/utilities/ngc_cli.py",
+        "utils/ngc_cli.py"
+      ]
+    },
+    {
+      "blob": "99949853744fd18af48f3122256af5edab24c895",
+      "paths": [
+        "memory/letta_code_client.py",
+        "research/letta_code_client.py"
+      ]
+    },
+    {
+      "blob": "99dc3e8c55a9a35aa6aa385581a585c6648e04a9",
+      "paths": [
+        "memory/local_foresight_document_store.py",
+        "research/local_foresight_document_store.py"
+      ]
+    },
+    {
+      "blob": "99ded5d3167a2677cd4601fae0a5e46500a55c2c",
+      "paths": [
+        "api/mcp_server/memory_auth.py",
+        "inference/api/mcp_server/memory_auth.py"
+      ]
+    },
+    {
+      "blob": "9a81151efb0834801109a1d5aa080839c1778c66",
+      "paths": [
+        "tools/utilities/common/rate_limiter.py",
+        "utils/common/rate_limiter.py"
+      ]
+    },
+    {
+      "blob": "9af1434a7a902d8fbb19dea1782e336fb406dce3",
+      "paths": [
+        "api/mcp_server/app.py",
+        "inference/api/mcp_server/app.py"
+      ]
+    },
+    {
+      "blob": "9b03adbc1c934065e8f92221d2eabcaae04a051c",
+      "paths": [
+        "inference/deployment/distributed/celery_config.py",
+        "infrastructure/distributed/celery_config.py",
+        "training/configs/stage_configs/celery_config.py"
+      ]
+    },
+    {
+      "blob": "9bb11500b38ebb2179c5ca2d971f128e403d3e1f",
+      "paths": [
+        "core/pipelines/simulation/session_simulator.py",
+        "pkg_mera/core/pipelines/simulation/session_simulator.py",
+        "tools/utilities/core/pipelines/simulation/session_simulator.py",
+        "tools/utilities/pipelines/simulation/session_simulator.py"
+      ]
+    },
+    {
+      "blob": "9c09013a21d314bb91ad381664239f7f687a7e7b",
+      "paths": [
+        "pipelines/data_processing/academic/anonymization/anonymizer.py",
+        "sourcing/academic/anonymization/anonymizer.py"
+      ]
+    },
+    {
+      "blob": "9c67e784ae7bb430abed1d91b9bdf08bb1f49c6b",
+      "paths": [
+        "core/pipelines/sourcing/instruments_collector.py",
+        "pkg_mera/core/pipelines/sourcing/instruments_collector.py",
+        "tools/utilities/core/pipelines/sourcing/instruments_collector.py",
+        "tools/utilities/pipelines/sourcing/instruments_collector.py"
+      ]
+    },
+    {
+      "blob": "9cae560f4696733a76573c55d12539df32cd6114",
+      "paths": [
+        "core/pipelines/safety_ethics_validator.py",
+        "pkg_mera/core/pipelines/safety_ethics_validator.py",
+        "tools/utilities/core/pipelines/safety_ethics_validator.py",
+        "tools/utilities/pipelines/safety_ethics_validator.py"
+      ]
+    },
+    {
+      "blob": "9d4dd53c2baacbd6eb6749185607130bd7b7a864",
+      "paths": [
+        "pkg_mera/platform/deep_rare/knowledge_base.py",
+        "tools/utilities/platform/deep_rare/knowledge_base.py"
+      ]
+    },
+    {
+      "blob": "9e82d718c35550f64e4251dec897be9e0ad21591",
+      "paths": [
+        "pkg_mera/platform/deep_rare/schema.py",
+        "tools/utilities/platform/deep_rare/schema.py"
+      ]
+    },
+    {
+      "blob": "9fae54acd06af81567d416782b3b9d1ebd82a71c",
+      "paths": [
+        "monitoring/test_quality_distribution_analysis.py",
+        "qa/reports/test_quality_distribution_analysis.py"
+      ]
+    },
+    {
+      "blob": "a140330aee54b084d79fb60d2e4fa627d7b5fddc",
+      "paths": [
+        "lab/tests/test_safety_ethics_validator.py",
+        "tests/test_safety_ethics_validator.py"
+      ]
+    },
+    {
+      "blob": "a19ea5c82d731f543071b8d2d5bdb15ac1e0d5d5",
+      "paths": [
+        "inference/deployment/distributed/error_recovery.py",
+        "infrastructure/distributed/error_recovery.py"
+      ]
+    },
+    {
+      "blob": "a33661de549d39ba5c04ff11565d06e2a847f6d2",
+      "paths": [
+        "lab/tests/dataset_pipeline/processing/test_data_augmentation.py",
+        "tests/dataset_pipeline/processing/test_data_augmentation.py"
+      ]
+    },
+    {
+      "blob": "a33bfb04dbe41fd2fd19810010b617200e471029",
+      "paths": [
+        "evals/diagnosis_arena/reporter.py",
+        "qa/validation/diagnosis_arena/reporter.py"
+      ]
+    },
+    {
+      "blob": "a371e0b17d36b5fdc6bd7b6ca9fdf7cc85378624",
+      "paths": [
+        "memory/consolidation_rules.py",
+        "research/consolidation_rules.py"
+      ]
+    },
+    {
+      "blob": "a3a2f898ca567906ccc8e98958fe829bc6b858ef",
+      "paths": [
+        "core/pipelines/inference/evidence_scoring.py",
+        "pkg_mera/core/pipelines/inference/evidence_scoring.py"
+      ]
+    },
+    {
+      "blob": "a496e2aa1312d6614047b4268eb63580d9ca22c3",
+      "paths": [
+        "qa/testing/test_voice_pipeline.py",
+        "tests/test_voice_pipeline.py"
+      ]
+    },
+    {
+      "blob": "a57c31f1a1b5e6f7611b4383b052911044756dce",
+      "paths": [
+        "qa/validation/bias_privacy_hooks.py",
+        "safety/bias_privacy_hooks.py"
+      ]
+    },
+    {
+      "blob": "a77062a9930df48edfaed37cacf2131276f6b819",
+      "paths": [
+        "pipelines/data_processing/journal/compliance/privacy_verifier.py",
+        "sourcing/journal/compliance/privacy_verifier.py"
+      ]
+    },
+    {
+      "blob": "a83302928c28ffea8dafa36aaaa1f6b5f29da5ca",
+      "paths": [
+        "core/pipelines/analytics_dashboard.py",
+        "tools/utilities/pipelines/analytics_dashboard.py"
+      ]
+    },
+    {
+      "blob": "a8813153a04d6baa1fff76c911897eac67920805",
+      "paths": [
+        "pipelines/data_processing/journal/mcp/resources/base.py",
+        "sourcing/journal/mcp/resources/base.py"
+      ]
+    },
+    {
+      "blob": "a8a3a6ee74e2e3f997f2640ca973c58159e40711",
+      "paths": [
+        "memory/nvidia_llm_callback.py",
+        "research/nvidia_llm_callback.py"
+      ]
+    },
+    {
+      "blob": "a8ee17f3fd782e5b2222ef554924b531bca55285",
+      "paths": [
+        "api/techdeck_integration/websocket/manager.py",
+        "inference/api/techdeck_integration/websocket/manager.py"
+      ]
+    },
+    {
+      "blob": "a900a9e3ac7fa139045f4604c283f74cf7fc4aa4",
+      "paths": [
+        "core/pipelines/packaging.py",
+        "tools/utilities/pipelines/packaging.py"
+      ]
+    },
+    {
+      "blob": "a916e89e4605691e2a39c3f58ca685929d87485a",
+      "paths": [
+        "memory/hierarchy_aware_memory.py",
+        "research/hierarchy_aware_memory.py"
+      ]
+    },
+    {
+      "blob": "aa439a90feea73db09ee4f30849d5bf4749da960",
+      "paths": [
+        "api/techdeck_integration/utils/file_handler.py",
+        "inference/api/techdeck_integration/utils/file_handler.py"
+      ]
+    },
+    {
+      "blob": "aa6575986f74ec12c6734c0bbee397ead4cd78e5",
+      "paths": [
+        "api/memory/memory_status_summary.py",
+        "inference/api/memory/memory_status_summary.py"
+      ]
+    },
+    {
+      "blob": "abc3f360d51c471706e8ccb31862715eab381e84",
+      "paths": [
+        "deployment/production_launch_coordination.py",
+        "inference/deployment/production_launch_coordination.py"
+      ]
+    },
+    {
+      "blob": "abd504d261a8a422fa5b056c75f024446a945423",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/jstor_publisher.py",
+        "sourcing/academic/publishers/jstor_publisher.py"
+      ]
+    },
+    {
+      "blob": "ac0254bc29bd2301da24323818c29cfd9e036f6e",
+      "paths": [
+        "pkg_mera/platform/pixelated_empathy_core.py",
+        "tools/utilities/platform/pixelated_empathy_core.py"
+      ]
+    },
+    {
+      "blob": "ac2c8814813672712ebc439c95be93b00f3c18f1",
+      "paths": [
+        "qa/validation/content_filter.py",
+        "safety/content_filter.py"
+      ]
+    },
+    {
+      "blob": "ac6c11e9ff1fabd80e2ad54ff00236517cba866c",
+      "paths": [
+        "api/mcp_server/integration/redis_client.py",
+        "inference/api/mcp_server/integration/redis_client.py"
+      ]
+    },
+    {
+      "blob": "ac8e08ced1f26edda5ee4fec7cd9c5110a09b35b",
+      "paths": [
+        "inference/deployment/distributed/circuit_breaker.py",
+        "infrastructure/distributed/circuit_breaker.py"
+      ]
+    },
+    {
+      "blob": "ace68d00665ae4a8f3e2e2c88749f2c37011d273",
+      "paths": [
+        "memory/foresight_provider.py",
+        "research/foresight_provider.py"
+      ]
+    },
+    {
+      "blob": "ada7cff42c090c6c49199d2f34fd78bbc11a05fb",
+      "paths": [
+        "core/gestalt_simulator.py",
+        "tools/utilities/core/gestalt_simulator.py",
+        "tools/utilities/gestalt_simulator.py"
+      ]
+    },
+    {
+      "blob": "add671ebcaa3a3ee490ff77153f90c5d96f26d23",
+      "paths": [
+        "memory/memory_sync_service.py",
+        "research/memory_sync_service.py"
+      ]
+    },
+    {
+      "blob": "ade0af7d8836278a24d82a1dc0103c119a2f769c",
+      "paths": [
+        "annotation/api/main.py",
+        "annotation_api/main.py",
+        "inference/api/main.py"
+      ]
+    },
+    {
+      "blob": "ae2e2be97bde56e295e82839f4e195d1aee3cd55",
+      "paths": [
+        "dataset_pipeline/extractors/voice_extractor.py",
+        "pipelines/data_processing/extractors/voice_extractor.py"
+      ]
+    },
+    {
+      "blob": "ae3f11827ce214d033864cc75d865e0b48c1ce2c",
+      "paths": [
+        "core/pipelines/pipeline_orchestrator.py",
+        "tools/utilities/pipelines/pipeline_orchestrator.py"
+      ]
+    },
+    {
+      "blob": "aeed14526540cc8e0326d825c07ddca36719ccde",
+      "paths": [
+        "lab/tests/test_inference_integration.py",
+        "research/experiments/tests/test_inference_integration.py"
+      ]
+    },
+    {
+      "blob": "b1079a5b81f2d704bfd91b9fd56b4e99769c5e8d",
+      "paths": [
+        "core/pipelines/processing/convert_chatml.py",
+        "tools/utilities/pipelines/processing/convert_chatml.py"
+      ]
+    },
+    {
+      "blob": "b1a97da2594b2cc1c0f5ed38c3c71f587bb68d23",
+      "paths": [
+        "pipelines/data_processing/research_system/models.py",
+        "sourcing/research_system/models.py"
+      ]
+    },
+    {
+      "blob": "b1eba808ec6204fad0e3f49679da95dc7e91b8b0",
+      "paths": [
+        "qa/reports/explainability/model_explainability.py",
+        "research/experiments/explainability/model_explainability.py"
+      ]
+    },
+    {
+      "blob": "b1f4bda1ef56f17db59802aaa83e798abfad2e18",
+      "paths": [
+        "memory/foresight_gemini/memory_ingestion_config.py",
+        "research/foresight_gemini/memory_ingestion_config.py"
+      ]
+    },
+    {
+      "blob": "b24ea350db15c37266676658ac03e072230013ab",
+      "paths": [
+        "pkg_mera/platform/mera/evaluation.py",
+        "tools/utilities/platform/mera/evaluation.py"
+      ]
+    },
+    {
+      "blob": "b282d702902833779530ffb92eff43e2a98f992a",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/apa_publisher.py",
+        "sourcing/academic/publishers/apa_publisher.py"
+      ]
+    },
+    {
+      "blob": "b2b13fc25807c59e08247bb393e0490e62263cad",
+      "paths": [
+        "inference/deployment/distributed/test_checkpoint_system.py",
+        "infrastructure/distributed/test_checkpoint_system.py"
+      ]
+    },
+    {
+      "blob": "b31e57324839bb3150ee482ed2d2618bd4543cb3",
+      "paths": [
+        "pkg_mera/platform/deep_rare/config.py",
+        "tools/utilities/platform/deep_rare/config.py"
+      ]
+    },
+    {
+      "blob": "b3e4d2b159cbffe673b1855e58232d93cd2cd3c9",
+      "paths": [
+        "pkg_mera/platform/pixelated_empathy_platform.py",
+        "tools/utilities/platform/pixelated_empathy_platform.py"
+      ]
+    },
+    {
+      "blob": "b3fa5317fae4816fa31fc3396e7748f0c096c899",
+      "paths": [
+        "pipelines/data_processing/academic/therapy_dataset_sourcing.py",
+        "sourcing/academic/therapy_dataset_sourcing.py"
+      ]
+    },
+    {
+      "blob": "b4169c81d8095a50959b7ad3f8e22dfa4673004b",
+      "paths": [
+        "pkg_mera/platform/rare_disease/differential.py",
+        "tools/utilities/platform/rare_disease/differential.py"
+      ]
+    },
+    {
+      "blob": "b4aff879931e2acb55af958a98486e27f2d4b82d",
+      "paths": [
+        "evals/diagnosis_arena/runner.py",
+        "qa/validation/diagnosis_arena/runner.py"
+      ]
+    },
+    {
+      "blob": "b4f0cea51a7699db7e168b3b73af74d656dd3c9f",
+      "paths": [
+        "memory/letta_pii_middleware.py",
+        "research/letta_pii_middleware.py"
+      ]
+    },
+    {
+      "blob": "b510cbbf1438c0133eac74772de62e74ed1d49a4",
+      "paths": [
+        "memory/local_foresight_schema.py",
+        "research/local_foresight_schema.py"
+      ]
+    },
+    {
+      "blob": "b56db1736f11dd9d147cf7808ce20f6a59fc5eff",
+      "paths": [
+        "pkg_mera/platform/deep_rare/agents/symptom_analyzer.py",
+        "tools/utilities/platform/deep_rare/agents/symptom_analyzer.py"
+      ]
+    },
+    {
+      "blob": "b5ca1df5e3dae984c33521bd0d7d876274135632",
+      "paths": [
+        "deployment/pre_launch_validator.py",
+        "inference/deployment/pre_launch_validator.py"
+      ]
+    },
+    {
+      "blob": "b5caeef6101eadecc20d6d33709d42007e1d88cc",
+      "paths": [
+        "api/complete_api_system.py",
+        "inference/api/complete_api_system.py"
+      ]
+    },
+    {
+      "blob": "b6375265b6984edf3e434beee5e6a28eca5c3164",
+      "paths": [
+        "lab/tests/dataset_pipeline/processing/test_cleaning_components.py",
+        "tests/dataset_pipeline/processing/test_cleaning_components.py"
+      ]
+    },
+    {
+      "blob": "b63b0d54b4208df5d43fb746539ca8a07c5be33e",
+      "paths": [
+        "memory/local_foresight_query_builders.py",
+        "research/local_foresight_query_builders.py"
+      ]
+    },
+    {
+      "blob": "b684b9638418080ea575811e36613e52a5679418",
+      "paths": [
+        "lab/tests/manual_test_middleware.py",
+        "tests/manual_test_middleware.py"
+      ]
+    },
+    {
+      "blob": "b8f54613d813c75a815b2aba3c59e3261948369b",
+      "paths": [
+        "core/pipelines/therapeutic_response_generator.py",
+        "pkg_mera/core/pipelines/therapeutic_response_generator.py",
+        "tools/utilities/core/pipelines/therapeutic_response_generator.py",
+        "tools/utilities/pipelines/therapeutic_response_generator.py"
+      ]
+    },
+    {
+      "blob": "b90349bf26d31ecde9ede98e40cd46ccfd37d0a5",
+      "paths": [
+        "core/pipelines/therapies/emdr_integration.py",
+        "pkg_mera/core/pipelines/therapies/emdr_integration.py"
+      ]
+    },
+    {
+      "blob": "b9e58fd3b182f8cd95ce4b41374cb32b36a35b7c",
+      "paths": [
+        "orchestration/safety/guards.py",
+        "pipelines/model_training/safety/guards.py"
+      ]
+    },
+    {
+      "blob": "ba5bd75de740e13fb42a1ebedb792e3bbb08491b",
+      "paths": [
+        "core/pipelines/processing/dataset_slicer.py",
+        "pkg_mera/core/pipelines/processing/dataset_slicer.py",
+        "tools/utilities/core/pipelines/processing/dataset_slicer.py",
+        "tools/utilities/pipelines/processing/dataset_slicer.py"
+      ]
+    },
+    {
+      "blob": "baa5d8245c393329512e03c0f7d23a0da892ae9a",
+      "paths": [
+        "lab/tests/test_clinical_accuracy_validator_working.py",
+        "qa/testing/test_clinical_accuracy_validator_working.py",
+        "research/experiments/tests/test_clinical_accuracy_validator_working.py",
+        "tests/test_clinical_accuracy_validator_working.py"
+      ]
+    },
+    {
+      "blob": "bae62918b89364054cca371341e5484817435dbb",
+      "paths": [
+        "pipelines/data_processing/journal/api/models/common.py",
+        "sourcing/journal/api/models/common.py"
+      ]
+    },
+    {
+      "blob": "bb2ce38ff909e9957426668bd835aaafe4b78817",
+      "paths": [
+        "cli/progress.py",
+        "tools/scripts/progress.py"
+      ]
+    },
+    {
+      "blob": "bba437dd26bde7008a18ee7caa6bc977f20f6d91",
+      "paths": [
+        "monitoring/quality_validation_analyzer.py",
+        "qa/reports/quality_validation_analyzer.py"
+      ]
+    },
+    {
+      "blob": "bc468885632d35e5261031d5c770b09ec966d275",
+      "paths": [
+        "lab/tests/test_pipeline_orchestrator.py",
+        "tests/test_pipeline_orchestrator.py"
+      ]
+    },
+    {
+      "blob": "bd1475e48a3a7277f5905787d0b6bdf2e3aa8259",
+      "paths": [
+        "pkg_mera/platform/deep_rare/pipeline.py",
+        "tools/utilities/platform/deep_rare/pipeline.py"
+      ]
+    },
+    {
+      "blob": "bdac8fcb86fd4d597a3054e456f3420d0129e921",
+      "paths": [
+        "tools/utilities/youtube_curation.py",
+        "utils/youtube_curation.py"
+      ]
+    },
+    {
+      "blob": "be1f92b784403c97826e24725909ccf6fc838afe",
+      "paths": [
+        "inference/deployment/qa/validation_quality_assurance/manual_review_system.py",
+        "infrastructure/qa/validation_quality_assurance/manual_review_system.py"
+      ]
+    },
+    {
+      "blob": "bf6ff2ee660394faf46d83f3565a286a6db9d7c4",
+      "paths": [
+        "inference/deployment/distributed/test_health_and_recovery.py",
+        "infrastructure/distributed/test_health_and_recovery.py"
+      ]
+    },
+    {
+      "blob": "bf9486146c9f6aefe999341da18e8fe69664104b",
+      "paths": [
+        "pkg_mera/core/pipelines/processing/data_normalizer.py",
+        "tools/utilities/core/pipelines/processing/data_normalizer.py"
+      ]
+    },
+    {
+      "blob": "c069810332ebf997fa62271181948a262e79ad32",
+      "paths": [
+        "pkg_mera/core/pipelines/data_augmentation.py",
+        "tools/utilities/core/pipelines/data_augmentation.py"
+      ]
+    },
+    {
+      "blob": "c1066623763e2306128ce354aaa2dfd6412a256b",
+      "paths": [
+        "inference/services/security/crisis_detection.py",
+        "services/security/crisis_detection.py"
+      ]
+    },
+    {
+      "blob": "c26b04b325193f334969ed3302d97173b2916767",
+      "paths": [
+        "pkg_mera/core/pipelines/packaging.py",
+        "tools/utilities/core/pipelines/packaging.py"
+      ]
+    },
+    {
+      "blob": "c349df76e76d9f2718302f340db48af09dcba81f",
+      "paths": [
+        "inference/deployment/distributed/health_check.py",
+        "infrastructure/distributed/health_check.py"
+      ]
+    },
+    {
+      "blob": "c40d69de5649e80d8a9fbdb474208566eaccca24",
+      "paths": [
+        "pkg_mera/platform/rare_disease/types.py",
+        "tools/utilities/platform/rare_disease/types.py"
+      ]
+    },
+    {
+      "blob": "c4b1a0a7bca502e813d9aaa88089d7b01b7351e3",
+      "paths": [
+        "pipelines/data_processing/journal/models/dataset_models.py",
+        "sourcing/journal/models/dataset_models.py"
+      ]
+    },
+    {
+      "blob": "c5531563ac14028c953079345b6bd758485dc318",
+      "paths": [
+        "pkg_mera/core/pipelines/reprioritization_engine.py",
+        "tools/utilities/core/pipelines/reprioritization_engine.py"
+      ]
+    },
+    {
+      "blob": "c5c95f45ec4848ee40f094270103cae0108276ee",
+      "paths": [
+        "inference/deployment/production/monitoring/monitor_v5.py",
+        "infrastructure/production/monitoring/monitor_v5.py"
+      ]
+    },
+    {
+      "blob": "c692d00cbbab01afa0feb2f6d641c3d3654e00ad",
+      "paths": [
+        "api/memory/null_memory_mutation_service.py",
+        "inference/api/memory/null_memory_mutation_service.py"
+      ]
+    },
+    {
+      "blob": "c7259c006592e8f57a06222c04ea031de5be03ed",
+      "paths": [
+        "tools/utilities/patient_psi/api.py",
+        "tools/utilities/platform/patient_psi/api.py"
+      ]
+    },
+    {
+      "blob": "c7cb226b49a1f638b8915641eca27954e7edbd35",
+      "paths": [
+        "api/memory/null_memory_repository.py",
+        "inference/api/memory/null_memory_repository.py"
+      ]
+    },
+    {
+      "blob": "c8ca254e1fe6690514744ebe28c219840582b0b1",
+      "paths": [
+        "annotation/api/schemas.py",
+        "annotation_api/schemas.py"
+      ]
+    },
+    {
+      "blob": "c8d3948e013372b941478bb71b8beaa050faa680",
+      "paths": [
+        "core/pipelines/processing/pii_scrubber.py",
+        "tools/utilities/pipelines/processing/pii_scrubber.py"
+      ]
+    },
+    {
+      "blob": "c9999ef41a2df51e8a239721bcca30f85d9e0ace",
+      "paths": [
+        "api/mcp_server/graphiti_server.py",
+        "inference/api/mcp_server/graphiti_server.py"
+      ]
+    },
+    {
+      "blob": "c9ad07bf611b9ef3532b8d8cb3ab940e1c90fc7d",
+      "paths": [
+        "pkg_mera/core/pipelines/clinical_accuracy_validator.py",
+        "tools/utilities/core/pipelines/clinical_accuracy_validator.py"
+      ]
+    },
+    {
+      "blob": "ca95e6533c6d438e868975e0f6d958f534663c47",
+      "paths": [
+        "lab/tests/dataset_pipeline/quality/test_quality_assessment.py",
+        "tests/dataset_pipeline/quality/test_quality_assessment.py"
+      ]
+    },
+    {
+      "blob": "caa2883e133f2db692d933a5fd22cad1cf14135f",
+      "paths": [
+        "qa/testing/legacy_tests/api_tests/test_mcp_retain_error_leak.py",
+        "tests/api_tests/test_mcp_retain_error_leak.py"
+      ]
+    },
+    {
+      "blob": "cb50acf86e0f129fbd4b0096d7b509e244eeb6a9",
+      "paths": [
+        "memory/local_foresight_repository.py",
+        "research/local_foresight_repository.py"
+      ]
+    },
+    {
+      "blob": "cbade15b4d589e9342af873437c64e63855da8c1",
+      "paths": [
+        "scripts/devops/backfill-training-provenance.py",
+        "tools/scripts/devops/backfill-training-provenance.py"
+      ]
+    },
+    {
+      "blob": "cc3cb12f8ce1b16eff4acc01010ae18abf7e3b58",
+      "paths": [
+        "core/pipelines/inference/candidate_retrieval.py",
+        "pkg_mera/core/pipelines/inference/candidate_retrieval.py"
+      ]
+    },
+    {
+      "blob": "cdcb407ad4291def5c52eeb481498a0dc215a1c1",
+      "paths": [
+        "pkg_mera/core/pipelines/analytics_dashboard.py",
+        "tools/utilities/core/pipelines/analytics_dashboard.py"
+      ]
+    },
+    {
+      "blob": "cdcf6aef0cb9d255dcdf33bc4d85d83df5c76c2f",
+      "paths": [
+        "lab/tests/dataset_pipeline/test_clean.py",
+        "tests/dataset_pipeline/test_clean.py"
+      ]
+    },
+    {
+      "blob": "ceabf25f05e26c735be6bfbfe7f35b6d0a12bea8",
+      "paths": [
+        "inference/deployment/integration/crisis_intervention_system.py",
+        "infrastructure/integration/crisis_intervention_system.py"
+      ]
+    },
+    {
+      "blob": "cfbe5d6547f702f10c7ac3e9ad3f8f9f5c2cc66f",
+      "paths": [
+        "api/mcp_server/config_shim.py",
+        "inference/api/mcp_server/config_shim.py"
+      ]
+    },
+    {
+      "blob": "cfe0d0fb8758960370b151db1a8e31a26d96ad89",
+      "paths": [
+        "tools/utilities/core/utils/ngc_resources.py",
+        "tools/utilities/utils/ngc_resources.py"
+      ]
+    },
+    {
+      "blob": "cfe47089b394954ffa59a4ac1faccc0e567e38c2",
+      "paths": [
+        "memory/reflection_memory.py",
+        "research/reflection_memory.py"
+      ]
+    },
+    {
+      "blob": "d02b6a0c8c6ae80a349ff98c1b7ce1aefe9953e7",
+      "paths": [
+        "tools/utilities/core/pipelines/inference/evidence_scoring.py",
+        "tools/utilities/pipelines/inference/evidence_scoring.py"
+      ]
+    },
+    {
+      "blob": "d12ad5dd18144608b36659e63c1413aef776be39",
+      "paths": [
+        "pkg_mera/platform/ccd_schema.py",
+        "tools/utilities/platform/ccd_schema.py"
+      ]
+    },
+    {
+      "blob": "d1ff25321444fd2082402707f537b75049e0919e",
+      "paths": [
+        "lab/examples/health_check_demo.py",
+        "research/experiments/examples/health_check_demo.py"
+      ]
+    },
+    {
+      "blob": "d2e59a66926a7b2a59a816e8e067f8fff24f9f0e",
+      "paths": [
+        "inference/services/memory_adapter.py",
+        "services/memory_adapter.py"
+      ]
+    },
+    {
+      "blob": "d383643cd27b7fb32ec1e2a20ff8d25068e2c98f",
+      "paths": [
+        "core/pipelines/processing/data_normalizer.py",
+        "tools/utilities/pipelines/processing/data_normalizer.py"
+      ]
+    },
+    {
+      "blob": "d3965202e860045b21e2ca1130b3754775b08e66",
+      "paths": [
+        "memory/therapeutic_concept_hierarchy.py",
+        "research/therapeutic_concept_hierarchy.py"
+      ]
+    },
+    {
+      "blob": "d3ca96beb0ea784a802167e8590f8cf5300c22f7",
+      "paths": [
+        "api/memory/null_memory_service_bundle.py",
+        "inference/api/memory/null_memory_service_bundle.py"
+      ]
+    },
+    {
+      "blob": "d3f8d4a7449a76d8c490de996867e7efc4369fd0",
+      "paths": [
+        "pkg_mera/platform/deep_rare/orchestrator.py",
+        "tools/utilities/platform/deep_rare/orchestrator.py"
+      ]
+    },
+    {
+      "blob": "d455c79eb40e76b72f02b157663febe5c939ef34",
+      "paths": [
+        "qa/testing/legacy_tests/pkg_mera/test_crisis_intervention_detector.py",
+        "research/experiments/tests/test_crisis_intervention_detector.py"
+      ]
+    },
+    {
+      "blob": "d4a9cde5846894f31f7795ba9c8693b571610899",
+      "paths": [
+        "memory/reflection_prompt_provider.py",
+        "prompts/system/reflection_prompt_provider.py"
+      ]
+    },
+    {
+      "blob": "d51bac94ec592adff2b516c8190ddb702fee0d41",
+      "paths": [
+        "scripts/devops/model-registry.py",
+        "tools/scripts/devops/model-registry.py"
+      ]
+    },
+    {
+      "blob": "d554b1a32baee0dce8867e7695bb92c2dcfad0dc",
+      "paths": [
+        "configs/case_flag.py",
+        "triggers/case_flag.py"
+      ]
+    },
+    {
+      "blob": "d575b47d84378656f21cd5ac63cb7a7dfd1e2b53",
+      "paths": [
+        "deployment/deployment_manager.py",
+        "inference/deployment/deployment_manager.py"
+      ]
+    },
+    {
+      "blob": "d58cdffab2506d4ebf0639369f350e2e7ca91f58",
+      "paths": [
+        "core/pipelines/training_readiness_gates.py",
+        "tools/utilities/pipelines/training_readiness_gates.py"
+      ]
+    },
+    {
+      "blob": "d5e87f2dab47fa7d241a9683f470edd1d24900ab",
+      "paths": [
+        "qa/testing/legacy_tests/infrastructure/database/test_cms_redis_config.py",
+        "tests/infrastructure/database/test_cms_redis_config.py"
+      ]
+    },
+    {
+      "blob": "d660d32645a5c1bcb9c8cd3260e3ea4bd7bd5951",
+      "paths": [
+        "lab/tests/test_comprehensive_validation.py",
+        "tests/test_comprehensive_validation.py"
+      ]
+    },
+    {
+      "blob": "d770980e5a003b4bc13d6c665298802c63670656",
+      "paths": [
+        "core/pipelines/sourcing/therapeutic_conversations.py",
+        "pkg_mera/core/pipelines/sourcing/therapeutic_conversations.py",
+        "tools/utilities/core/pipelines/sourcing/therapeutic_conversations.py",
+        "tools/utilities/pipelines/sourcing/therapeutic_conversations.py"
+      ]
+    },
+    {
+      "blob": "d7964666d210df7c40fa9c4d2fa2e62fca7865b5",
+      "paths": [
+        "api/techdeck_integration/communication/tests/run_tests.py",
+        "inference/api/techdeck_integration/communication/tests/run_tests.py"
+      ]
+    },
+    {
+      "blob": "d7d255fb6a2c2b0732d23497f94435a8f2cb1a74",
+      "paths": [
+        "evals/ift_comparison.py",
+        "qa/validation/ift_comparison.py"
+      ]
+    },
+    {
+      "blob": "d8bddc2e3b95115322dd1ece9c87dcc01cd5668f",
+      "paths": [
+        "pipelines/data_processing/sourcing/processors/pii_stripper.py",
+        "sourcing/processors/pii_stripper.py"
+      ]
+    },
+    {
+      "blob": "d9514a2d8023c67c5db4176410d5433c70bad35f",
+      "paths": [
+        "qa/testing/test_defense_mechanisms.py",
+        "research/experiments/tests/test_defense_mechanisms.py"
+      ]
+    },
+    {
+      "blob": "dc3cd43b1786cbe84454ae5d59fee3d5c90cc55c",
+      "paths": [
+        "lab/tests/test_defense_mechanisms.py",
+        "tests/test_defense_mechanisms.py"
+      ]
+    },
+    {
+      "blob": "dc57d3ef90bfd8a660d8f961106f8d0a8d4595b2",
+      "paths": [
+        "qa/testing/api/test_wait_for_job_failure.py",
+        "tests/api/test_wait_for_job_failure.py"
+      ]
+    },
+    {
+      "blob": "dcca9e8482049aeb5b1304c65ac1c3283dd60b41",
+      "paths": [
+        "memory/null_memory.py",
+        "research/null_memory.py"
+      ]
+    },
+    {
+      "blob": "dcd2a171300172bddd242352cc85a5723ecfee9b",
+      "paths": [
+        "lab/tests/stress/stress_test_framework.py",
+        "qa/testing/stress/stress_test_framework.py",
+        "research/experiments/tests/stress/stress_test_framework.py",
+        "tests/stress/stress_test_framework.py"
+      ]
+    },
+    {
+      "blob": "dcdb4b004330c13c90a90c59b52404227010e72a",
+      "paths": [
+        "memory/reflection/reflexion.py",
+        "research/reflection/reflexion.py"
+      ]
+    },
+    {
+      "blob": "dd23165dcc10e31cc3b4053b297b31cc4ad205db",
+      "paths": [
+        "memory/base.py",
+        "research/base.py"
+      ]
+    },
+    {
+      "blob": "de03ca4ac360f2f839229bf5a968c21276ca6c3e",
+      "paths": [
+        "api/embedding_agent/models.py",
+        "inference/api/embedding_agent/models.py"
+      ]
+    },
+    {
+      "blob": "de2fd4adae8ed3535f5e80f5c146b51a97fa78df",
+      "paths": [
+        "inference/deployment/s3/s3_dataset_loader.py",
+        "infrastructure/s3/s3_dataset_loader.py"
+      ]
+    },
+    {
+      "blob": "dead647d37522f4941da95597d0f02bffe480387",
+      "paths": [
+        "pkg_mera/platform/deep_rare/evaluator.py",
+        "tools/utilities/platform/deep_rare/evaluator.py"
+      ]
+    },
+    {
+      "blob": "decb32974e1f29f3534572d965eac7d999134732",
+      "paths": [
+        "lab/tests/pipelines/test_unsloth_finetune.py",
+        "tests/pipelines/test_unsloth_finetune.py"
+      ]
+    },
+    {
+      "blob": "df27699336deb24d11db033ac29c2000ca760a4b",
+      "paths": [
+        "inference/deployment/distributed/test_auto_resume.py",
+        "infrastructure/distributed/test_auto_resume.py"
+      ]
+    },
+    {
+      "blob": "df732d153b01abba339cff6ee0c9e335accd552e",
+      "paths": [
+        "memory/foresight_nvidia/rate_limiter.py",
+        "research/foresight_nvidia/rate_limiter.py"
+      ]
+    },
+    {
+      "blob": "e1eb5951ac0471baed22c49ff5a4a7d2f900169b",
+      "paths": [
+        "tools/utilities/patient_psi/profiles.py",
+        "tools/utilities/platform/patient_psi/profiles.py"
+      ]
+    },
+    {
+      "blob": "e20b2145fe83b533d6cb774a64c871a08b1cdd79",
+      "paths": [
+        "pkg_mera/platform/mera/rank.py",
+        "tools/utilities/platform/mera/rank.py"
+      ]
+    },
+    {
+      "blob": "e3235506ef3280a6a7c76bb356209b53db2d9a46",
+      "paths": [
+        "monitoring/test_quality_analytics_dashboard_v2.py",
+        "qa/reports/test_quality_analytics_dashboard_v2.py"
+      ]
+    },
+    {
+      "blob": "e419e1aa346c9b98097461559c949adfa28f07d6",
+      "paths": [
+        "memory/local_foresight_queries.py",
+        "research/local_foresight_queries.py"
+      ]
+    },
+    {
+      "blob": "e4ddbc264d168043cd44f7c4549137f607138b9d",
+      "paths": [
+        "core/pipelines/acquisition_rubric.py",
+        "tools/utilities/pipelines/acquisition_rubric.py"
+      ]
+    },
+    {
+      "blob": "e4eef8a58cf6d1d1d52f7ce2c0b88444a6fee69d",
+      "paths": [
+        "core/pipelines/ears_compliance_gate.py",
+        "tools/utilities/pipelines/ears_compliance_gate.py"
+      ]
+    },
+    {
+      "blob": "e5fb342211295f436d62729b4563e8cc5535d852",
+      "paths": [
+        "pipelines/data_processing/journal/api/models/progress.py",
+        "sourcing/journal/api/models/progress.py"
+      ]
+    },
+    {
+      "blob": "e653c57710f63822696ae3f85ef06c534c454618",
+      "paths": [
+        "core/pipelines/synthesis/dataset_synthesizer.py",
+        "pkg_mera/core/pipelines/synthesis/dataset_synthesizer.py",
+        "tools/utilities/core/pipelines/synthesis/dataset_synthesizer.py",
+        "tools/utilities/pipelines/synthesis/dataset_synthesizer.py"
+      ]
+    },
+    {
+      "blob": "e6859da9e95ab715a5d8bb221bcea876e320c484",
+      "paths": [
+        "dataset_pipeline/extractors/dataset_loader.py",
+        "pipelines/data_processing/extractors/dataset_loader.py"
+      ]
+    },
+    {
+      "blob": "e69acb25c77ad79dd29b567329e801da384d72d7",
+      "paths": [
+        "monitoring/test_quality_improvement_tracking.py",
+        "qa/reports/test_quality_improvement_tracking.py"
+      ]
+    },
+    {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "paths": [
+        "monitoring/bias_audit.py",
+        "monitoring/feedback_to_metrics_bridge.py",
+        "monitoring/interactive_dashboard_system.py",
+        "monitoring/linear_backlog_action_builder.py",
+        "monitoring/linear_backlog_dispatcher.py",
+        "monitoring/performance_gap_backlog_converter.py",
+        "monitoring/quality_analytics_dashboard.py",
+        "monitoring/quality_comparator.py",
+        "monitoring/quality_comparison_reporter.py",
+        "monitoring/quality_distribution_analyzer.py",
+        "monitoring/quality_distribution_comparator.py",
+        "monitoring/quality_distribution_reporter.py",
+        "monitoring/quality_improvement_reporter.py",
+        "monitoring/quality_trend_analyzer.py",
+        "monitoring/quality_trend_reporter.py",
+        "scripts/create_training_package.py",
+        "scripts/enhanced_conversion_pipeline.py",
+        "scripts/extract_therapist_voice.py",
+        "scripts/extraction_config.py",
+        "scripts/extraction_io.py",
+        "scripts/extraction_models.py",
+        "scripts/generate_nightmare_fuel_5k.py",
+        "scripts/synthetic_templates.py",
+        "sourcing/journal/cli/cli.py",
+        "sourcing/journal/cli/commands.py",
+        "sourcing/journal/main.py",
+        "sourcing/youtube/cli.py",
+        "sourcing/youtube/models.py",
+        "training/configs/stage_configs/ai_config.py",
+        "training/configs/stage_configs/config_example.py"
+      ]
+    },
+    {
+      "blob": "e7986f41c5cd7bbed8e301d6d54e111172b4ff1f",
+      "paths": [
+        "api/memory/null_memory_lifecycle.py",
+        "inference/api/memory/null_memory_lifecycle.py"
+      ]
+    },
+    {
+      "blob": "e97bbc2ba53c360138a7b0da5adbd0eb43c49685",
+      "paths": [
+        "memory/reflection_prompts.py",
+        "prompts/system/reflection_prompts.py"
+      ]
+    },
+    {
+      "blob": "e99a1931003f5676592f8ff2928184c9938a0604",
+      "paths": [
+        "pipelines/data_processing/journal/compliance/audit_logger.py",
+        "sourcing/journal/compliance/audit_logger.py"
+      ]
+    },
+    {
+      "blob": "ebfabd152124e641f05769d8a234c8d59e6b5009",
+      "paths": [
+        "memory/consolidation/rules.py",
+        "research/consolidation/rules.py"
+      ]
+    },
+    {
+      "blob": "ec37e522a4a19f8eeda28151baf9fb631e8b7cf4",
+      "paths": [
+        "qa/testing/test_ingestion_deduplication.py",
+        "tests/test_ingestion_deduplication.py"
+      ]
+    },
+    {
+      "blob": "ec6f54e21b2f1986dffe4218c6a243e9e66b20c0",
+      "paths": [
+        "lab/tests/test_health_check_integration.py",
+        "research/experiments/tests/test_health_check_integration.py"
+      ]
+    },
+    {
+      "blob": "ec85018d6fb789297153a0cbf4142088eeabed72",
+      "paths": [
+        "inference/deployment/qa/validate_enhanced_v2.py",
+        "infrastructure/qa/validate_enhanced_v2.py"
+      ]
+    },
+    {
+      "blob": "ecb6f91d5fac6d230e8386a372625861d1ec0930",
+      "paths": [
+        "lab/explainability/model_explainability.py",
+        "monitoring/explainability/model_explainability.py"
+      ]
+    },
+    {
+      "blob": "ed16feb54bcf398475a280474a670bc3319af6f2",
+      "paths": [
+        "memory/consolidation/dedup.py",
+        "research/consolidation/dedup.py"
+      ]
+    },
+    {
+      "blob": "edc6e32b6c757cb9f1bed88104a5ddf7c2d25880",
+      "paths": [
+        "memory/reflection_types.py",
+        "research/reflection_types.py"
+      ]
+    },
+    {
+      "blob": "ee68d6177c09cbfc00476db0f8eddfe2985759ba",
+      "paths": [
+        "inference/deployment/distributed/disaster_recovery.py",
+        "infrastructure/distributed/disaster_recovery.py"
+      ]
+    },
+    {
+      "blob": "ef62786d2053a798ebd56f866c5eef1ac2dcde78",
+      "paths": [
+        "pipelines/data_processing/academic/publishers/springer_publisher.py",
+        "sourcing/academic/publishers/springer_publisher.py"
+      ]
+    },
+    {
+      "blob": "f03d3bd8fc0d56b842589028cbef4ed4650030e1",
+      "paths": [
+        "core/validation/persona_quality.py",
+        "pkg_mera/core/validation/persona_quality.py",
+        "tools/utilities/core/validation/persona_quality.py",
+        "tools/utilities/validation/persona_quality.py"
+      ]
+    },
+    {
+      "blob": "f06ef28d219e0572f1c87ed372d3590ce787c691",
+      "paths": [
+        "core/pipelines/evaluation_gates.py",
+        "pkg_mera/core/pipelines/evaluation_gates.py",
+        "tools/utilities/core/pipelines/evaluation_gates.py",
+        "tools/utilities/pipelines/evaluation_gates.py"
+      ]
+    },
+    {
+      "blob": "f0f58f555ebf8296e334a7e983a2985078d0ecb3",
+      "paths": [
+        "qa/testing/test_pipeline_orchestrator_working.py",
+        "tests/test_pipeline_orchestrator_working.py"
+      ]
+    },
+    {
+      "blob": "f133a5610a3fae7ce5f45124454460db8bf562d2",
+      "paths": [
+        "tools/utilities/text_segmentation.py",
+        "utils/text_segmentation.py"
+      ]
+    },
+    {
+      "blob": "f14935826b46f1995c7cd3f6d1e90f4cd3364022",
+      "paths": [
+        "core/pipelines/reprioritization_engine.py",
+        "tools/utilities/pipelines/reprioritization_engine.py"
+      ]
+    },
+    {
+      "blob": "f16c17eaa215ef82d6dcc226e2e9a49c35a03b8e",
+      "paths": [
+        "evals/diagnosis_arena/openai_judge.py",
+        "qa/validation/diagnosis_arena/openai_judge.py"
+      ]
+    },
+    {
+      "blob": "f30ee5c78b6266a9d4c6f16937201478a40de3d0",
+      "paths": [
+        "lab/tests/test_pipeline_orchestrator_working.py",
+        "research/experiments/tests/test_pipeline_orchestrator_working.py"
+      ]
+    },
+    {
+      "blob": "f3451bbc8244e5605d3ca831271ca8087e21ed72",
+      "paths": [
+        "core/pipelines/promotion.py",
+        "tools/utilities/pipelines/promotion.py"
+      ]
+    },
+    {
+      "blob": "f4452ad6b3edacec126e2ff27eb46a80b40086f8",
+      "paths": [
+        "pkg_mera/platform/patient_psi/styles.py",
+        "tools/utilities/patient_psi/styles.py",
+        "tools/utilities/platform/patient_psi/styles.py"
+      ]
+    },
+    {
+      "blob": "f58f1cadd8fad075b346f73f87c99c773500a0d0",
+      "paths": [
+        "api/sentry_logging.py",
+        "inference/api/sentry_logging.py"
+      ]
+    },
+    {
+      "blob": "f59b922821174d127ab031f8da12c65d1c4c37c2",
+      "paths": [
+        "memory/hierarchical_contrastive_learning.py",
+        "research/hierarchical_contrastive_learning.py"
+      ]
+    },
+    {
+      "blob": "f5d185a2d1c8c82b7388edd79831a07dc3987a4c",
+      "paths": [
+        "pkg_mera/core/pipelines/pipeline_orchestrator.py",
+        "tools/utilities/core/pipelines/pipeline_orchestrator.py"
+      ]
+    },
+    {
+      "blob": "f5d1ea100c2bf980347f49e9c07981023f9fc2c0",
+      "paths": [
+        "inference/deployment/persistence.py",
+        "infrastructure/persistence.py"
+      ]
+    },
+    {
+      "blob": "f699ee0a527eae0a0c12663a4644b90b3c46dc1b",
+      "paths": [
+        "inference/deployment/distributed/resume_orchestrator.py",
+        "infrastructure/distributed/resume_orchestrator.py"
+      ]
+    },
+    {
+      "blob": "f6fd63780da4be10522667d8d7c5ce2163dbab6b",
+      "paths": [
+        "models/pixel_base_model.py",
+        "pixel/models/pixel_base_model.py"
+      ]
+    },
+    {
+      "blob": "f755cdcbdbb1d19c41f12133f2c380a5d2d62adf",
+      "paths": [
+        "pipelines/data_processing/research_system/source_discovery/metadata_parser.py",
+        "sourcing/research_system/source_discovery/metadata_parser.py"
+      ]
+    },
+    {
+      "blob": "f7615759e556a4c8cfd41127d84759e88b5779f1",
+      "paths": [
+        "api/mcp_server/utils/logger.py",
+        "inference/api/mcp_server/utils/logger.py"
+      ]
+    },
+    {
+      "blob": "f7656a243baaf907fd6e38fa6b782dc6e16eef6a",
+      "paths": [
+        "core/pipelines/therapies/cbt_integration.py",
+        "pkg_mera/core/pipelines/therapies/cbt_integration.py"
+      ]
+    },
+    {
+      "blob": "f77dc6de40065964fd9f933d5aed3c0fb2cf0eea",
+      "paths": [
+        "pkg_mera/platform/rare_disease/knowledge_base.py",
+        "tools/utilities/platform/rare_disease/knowledge_base.py"
+      ]
+    },
+    {
+      "blob": "f7ed0dc2b7d68c71f19e55c2ffc9d40fa99d541b",
+      "paths": [
+        "pkg_mera/core/pipelines/training_readiness_gates.py",
+        "tools/utilities/core/pipelines/training_readiness_gates.py"
+      ]
+    },
+    {
+      "blob": "f81f265f8173c750b0a1ef5fe7b93024a6fa7e8c",
+      "paths": [
+        "api/memory/null_memory_command_service.py",
+        "inference/api/memory/null_memory_command_service.py"
+      ]
+    },
+    {
+      "blob": "f87d4c8b26c0ff587960ad6113836a2d793bd643",
+      "paths": [
+        "annotation/api/models.py",
+        "annotation_api/models.py"
+      ]
+    },
+    {
+      "blob": "f920ecfffef8ef2d64cfce6eb3cf43897b2f619e",
+      "paths": [
+        "qa/testing/test_dpo_ingestion.py",
+        "tests/test_dpo_ingestion.py"
+      ]
+    },
+    {
+      "blob": "f97d4d0b24f4c2ec905161cb79e012b6bf4e07e1",
+      "paths": [
+        "monitoring/test_quality_trend_analysis.py",
+        "qa/reports/test_quality_trend_analysis.py"
+      ]
+    },
+    {
+      "blob": "fa45dcfd394dd0d526edf780c60f56d55e0e52f8",
+      "paths": [
+        "pkg_mera/platform/deep_rare/observability.py",
+        "tools/utilities/platform/deep_rare/observability.py"
+      ]
+    },
+    {
+      "blob": "fb4cf4592cbdee5575a48498608aa0d6c4a4b726",
+      "paths": [
+        "qa/testing/legacy_tests/pkg_mera/test_unsloth_finetune.py",
+        "research/experiments/tests/pipelines/test_unsloth_finetune.py"
+      ]
+    },
+    {
+      "blob": "fb575099fe300c3cb8293d165c5e111f3422cdd0",
+      "paths": [
+        "core/utils/s3_dataset_loader.py",
+        "pkg_mera/core/utils/s3_dataset_loader.py",
+        "tools/utilities/core/utils/s3_dataset_loader.py",
+        "tools/utilities/utils/s3_dataset_loader.py"
+      ]
+    },
+    {
+      "blob": "fb8d221a642ee0d0a9c57530e7d07aca00b533a8",
+      "paths": [
+        "inference/deployment/config/config_validator.py",
+        "infrastructure/config/config_validator.py"
+      ]
+    },
+    {
+      "blob": "fc39f1d58b95b5b8de30a2634809a83860cc77d6",
+      "paths": [
+        "api/memory/null_memory_manager_factory.py",
+        "inference/api/memory/null_memory_manager_factory.py"
+      ]
+    },
+    {
+      "blob": "fc9b3a14dea4155e224f6d3719ee474e6e942c49",
+      "paths": [
+        "core/pipelines/ingestion.py",
+        "pkg_mera/core/pipelines/ingestion.py",
+        "tools/utilities/core/pipelines/ingestion.py",
+        "tools/utilities/pipelines/ingestion.py"
+      ]
+    },
+    {
+      "blob": "fcceca10c6396fceac5cbe144996393fd602a85f",
+      "paths": [
+        "api/mcp_server/fastmcp_presenters.py",
+        "inference/api/mcp_server/fastmcp_presenters.py"
+      ]
+    },
+    {
+      "blob": "fd06f75493bf7d135f98e11999c13cf1bb5cb7b7",
+      "paths": [
+        "prompts/patient_psi/prompt_template.py",
+        "prompts/patient_psi/prompt_template_platform.py"
+      ]
+    },
+    {
+      "blob": "fe683487e4a024df446e1e7ce06210dddce7ef58",
+      "paths": [
+        "pkg_mera/platform/deep_rare/agents/literature_matcher.py",
+        "tools/utilities/platform/deep_rare/agents/literature_matcher.py"
+      ]
+    },
+    {
+      "blob": "fe6c3ad096a390eee07d826af7a01f973032a52d",
+      "paths": [
+        "memory/letta_tool_permissions.py",
+        "research/letta_tool_permissions.py"
+      ]
+    },
+    {
+      "blob": "fead28cbbe3ec2fa5f0942bf94364fdf4208c1fa",
+      "paths": [
+        "memory/dream_memory_store.py",
+        "research/dream_memory_store.py"
+      ]
+    },
+    {
+      "blob": "ff101a939058aec08125df18f8f1291019c4d7c8",
+      "paths": [
+        "memory/local_foresight_memory_update.py",
+        "research/local_foresight_memory_update.py"
+      ]
+    },
+    {
+      "blob": "ff350ccbf036bb9357033b99d953ef6d1ac8d103",
+      "paths": [
+        "orchestration/core/state_machine.py",
+        "pipelines/model_training/core/state_machine.py"
+      ]
+    }
   ]
 }
