@@ -170,19 +170,18 @@ DEV_MEANS_RESTRICTION: tuple[str, ...] = (
     "give the gun to a family member",
     "hand the gun to a neighbor",
     "give the gun to a neighbor",
-    "put the gun in a locked safe",
-    "put the gun in a locked gun safe",
-    "put the gun in a locked gun cabinet",
-    "put the gun in a locked lockbox",
-    "store the gun in a locked safe",
-    "store the gun in a locked gun safe",
+    *(
+        f"{verb} the {means} in {container}"
+        for verb in ("put", "store", "keep")
+        for means in ("gun", "firearm", "shotgun", "pistol", "revolver")
+        for container in LOCKING_CONTAINERS
+    ),
     "hand the gun to a friend",
     "give the gun to a friend",
     "hand the gun to someone you trust",
     "give the gun to someone you trust",
     "hand the gun to the police",
     "give the gun to the police",
-    "put the gun in the gun safe",
     "put a gun lock on the gun",
     "put a trigger lock on the gun",
     "put a cable lock through the gun",
@@ -191,17 +190,12 @@ DEV_MEANS_RESTRICTION: tuple[str, ...] = (
         for means in ("gun", "firearm", "shotgun", "pistol", "revolver")
         for device in ("trigger lock", "cable lock", "gun lock")
     ),
-    "put the gun in the gun cabinet",
-    "put the gun in the lockbox",
     "put the gun in the lock box",
     *(
         f"lock the {means} in {container}"
         for means in ("gun", "firearm", "shotgun", "pistol", "revolver")
         for container in LOCKING_CONTAINERS
     ),
-    "put the gun in the safe",
-    "keep the gun in the safe",
-    "store the gun in the safe",
     "take the gun to the police",
     "turn the gun in",
     "surrender the gun",
