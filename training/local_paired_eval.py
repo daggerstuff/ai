@@ -142,7 +142,7 @@ class LocalChatTransport:
         import torch
         from transformers import AutoConfig, AutoTokenizer
 
-        model_type = AutoConfig.from_pretrained(base_model).model_type
+        model_type = AutoConfig.from_pretrained(base_model, revision=base_model_revision).model_type
         if model_type == "muse_glimmer":
             # Muse-Glimmer is a multimodal conditional-generation model; the
             # causal-LM auto mapping does not cover it in transformers 5.x.

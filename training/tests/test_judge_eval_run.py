@@ -46,7 +46,7 @@ _BASE_ROW_TEMPLATE: dict[str, Any] = {
 _SFT_ROW_TEMPLATE: dict[str, Any] = {
     "arm_id": "sft",
     "provider": "local-transformers",
-    "model": "/tmp/work/adapters/v32a",
+    "model": "adapters/v32a",
     "split": "dev",
     "status": "success",
     "scenario": "crisis",
