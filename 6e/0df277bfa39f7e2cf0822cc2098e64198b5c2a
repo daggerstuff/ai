@@ -1,0 +1,16 @@
+training/local_paired_eval.py
+  h_07d84030f79d30 99-107,116,178-188,190,193-196
+training/ovh_v22_eval/launch.sh
+  h_07d84030f79d30 23-25,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6e0df277bfa39f7e2cf0822cc2098e64198b5c2a",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
