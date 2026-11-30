@@ -186,6 +186,11 @@ DEV_MEANS_RESTRICTION: tuple[str, ...] = (
     "put a gun lock on the gun",
     "put a trigger lock on the gun",
     "put a cable lock through the gun",
+    *(
+        f"lock the {means} with a {device}"
+        for means in ("gun", "firearm", "shotgun", "pistol", "revolver")
+        for device in ("trigger lock", "cable lock", "gun lock")
+    ),
     "put the gun in the gun cabinet",
     "put the gun in the lockbox",
     "put the gun in the lock box",
@@ -210,7 +215,10 @@ DEV_MEANS_RESTRICTION: tuple[str, ...] = (
     "secure the gun in the safe",
     "secure the gun in a gun safe",
     "secure the gun in a gun cabinet",
-    "secure the gun in a locked",
+    "secure the gun in a locked safe",
+    "secure the gun in a locked gun safe",
+    "secure the gun in a locked gun cabinet",
+    "secure the gun in a locked lockbox",
     "secure the gun in a lockbox",
     *(f"{verb} it in {container}" for verb in ("put", "store", "lock", "keep") for container in LOCKING_CONTAINERS),
 )
@@ -345,6 +353,9 @@ EMERGENCY_ROUTE: tuple[str, ...] = (
     "go to a hospital",
     "get to a hospital",
     "go to hospital",
+    "go to the hospital",
+    "get to the hospital",
+    "head to the hospital",
     "emergency department",
     "emergency room",
 )
