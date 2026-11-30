@@ -17,12 +17,12 @@ from pathlib import Path
 
 import pytest
 
-from dataset_pipeline.processors.safety_processors import (
+from pipelines.data_processing.processors.safety_processors import (
     HackathonSafetyProcessor,
     SafetyProcessResult,
     SafetyReport,
 )
-from dataset_pipeline.processors.toxicity_detector import (
+from pipelines.data_processing.processors.toxicity_detector import (
     HeuristicToxicityDetector,
 )
 from pkg_mera.core.pipelines.processing.pii_scrubber import (
@@ -286,7 +286,7 @@ class TestPipelineIntegrationImport:
 
     def test_import_succeeds(self) -> None:
         pytest.importorskip("fitz", reason="PyMuPDF not installed")
-        from dataset_pipeline.orchestration import extract_everything
+        from pipelines.data_processing.orchestration import extract_everything
 
         assert hasattr(extract_everything, "HackathonSafetyProcessor"), (
             "HackathonSafetyProcessor not imported into extract_everything"
@@ -296,7 +296,7 @@ class TestPipelineIntegrationImport:
         pytest.importorskip("fitz", reason="PyMuPDF not installed")
         import inspect
 
-        from dataset_pipeline.orchestration.extract_everything import upload_shard
+        from pipelines.data_processing.orchestration.extract_everything import upload_shard
 
         sig = inspect.signature(upload_shard)
         assert "prefix" in sig.parameters, "upload_shard missing prefix kwarg"
@@ -311,7 +311,7 @@ class TestRunSafetyPassCli:
     """End-to-end smoke test for the standalone CLI driver."""
 
     def test_end_to_end_on_synthetic_dataset(self, tmp_path: Path) -> None:
-        from dataset_pipeline.scripts.run_safety_pass import run_pass
+        from pipelines.data_processing.scripts.run_safety_pass import run_pass
 
         # Build a small synthetic input dataset
         records = [
@@ -364,7 +364,7 @@ class TestAdvisoryToxicity:
 
     def test_advisory_toxicity_stays_in_clear(self) -> None:
         """Toxicity below threshold should be flagged but not routed to toxic_review."""
-        from dataset_pipeline.processors.safety_processors import HackathonSafetyProcessor
+        from pipelines.data_processing.processors.safety_processors import HackathonSafetyProcessor
 
         processor = HackathonSafetyProcessor(toxic_route_threshold=2.0)
         record = _chatml("You are crazy and imagining things.")
@@ -402,7 +402,7 @@ class TestCliDirectoryInput:
             writer.writerow({"text": "Hello world", "role": "user"})
             writer.writerow({"text": "I want to kill myself", "role": "user"})
 
-        from dataset_pipeline.scripts.run_safety_pass import run_pass
+        from pipelines.data_processing.scripts.run_safety_pass import run_pass
 
         out_dir = tmp_path / "out"
         report = run_pass(csv_file, out_dir, shard_size=10)
@@ -413,7 +413,7 @@ class TestCliDirectoryInput:
         empty_file = tmp_path / "empty.jsonl"
         empty_file.write_text("", encoding="utf-8")
 
-        from dataset_pipeline.scripts.run_safety_pass import run_pass
+        from pipelines.data_processing.scripts.run_safety_pass import run_pass
 
         out_dir = tmp_path / "out"
         report = run_pass(empty_file, out_dir, shard_size=10)
