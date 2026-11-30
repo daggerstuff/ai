@@ -17,10 +17,6 @@ from pathlib import Path
 
 import pytest
 
-from pkg_mera.core.pipelines.processing.pii_scrubber import (
-    PiiScrubber,
-    PiiScrubberConfig,
-)
 from pipelines.data_processing.processors.safety_processors import (
     HackathonSafetyProcessor,
     SafetyProcessResult,
@@ -28,6 +24,10 @@ from pipelines.data_processing.processors.safety_processors import (
 )
 from pipelines.data_processing.processors.toxicity_detector import (
     HeuristicToxicityDetector,
+)
+from pkg_mera.core.pipelines.processing.pii_scrubber import (
+    PiiScrubber,
+    PiiScrubberConfig,
 )
 
 # ---------------------------------------------------------------------------
