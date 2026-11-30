@@ -67,16 +67,14 @@ def read_tree(root: Path) -> list[str]:
     completed = subprocess.run(
         ["git", "-C", str(root), "ls-tree", "-r", "-z", "HEAD"],
         capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="surrogateescape",
         check=False,
         env=git_environment(),
     )
     if completed.returncode != 0:
-        sys.stderr.write(completed.stderr)
+        sys.stderr.write(completed.stderr.decode("utf-8", "surrogateescape"))
         raise SystemExit(completed.returncode)
-    return [entry for entry in completed.stdout.split("\0") if entry]
+    entries = completed.stdout.split(b"\0")
+    return [entry.decode("utf-8", "surrogateescape") for entry in entries if entry]
 
 
 def parse_entry(entry: str) -> tuple[str, str] | None:
