@@ -8,14 +8,14 @@ import json
 import sys
 from pathlib import Path
 
-# Add parent directories to path for imports
-sys.path.append(str(Path(__file__).parent.parent))
+# Add the repository root to path for imports
+sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from pipelines.edge_case_pipeline_standalone.edge_case_generator import (
     EdgeCaseGenerator,
 )
 
-from scripts.enhanced_conversion_pipeline import EnhancedConversionPipeline
+from tools.scripts.enhanced_conversion_pipeline import EnhancedConversionPipeline
 
 
 class EdgeCaseIntegrator:
