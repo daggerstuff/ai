@@ -142,7 +142,7 @@ PY
 # that summarize() already printed are a complete copy of every reply.
 push_results() {
   local run_dir="$1"
-  if python -m training.launch.r2_sync upload-run --run-dir "$run_dir" --run-root "$OUT_ROOT"; then
+  if python -m training.launch.r2_sync upload-run --run-dir "$run_dir"; then
     return 0
   fi
   echo "WARN R2 upload failed for $run_dir; the stdout RECORD lines are the only copy" >&2
