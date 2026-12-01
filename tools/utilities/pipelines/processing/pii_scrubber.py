@@ -55,6 +55,12 @@ class PiiScrubberConfig:
     # Whether to log PII findings (counts only, not actual PII)
     log_findings: bool = True
 
+    # Salt mixed into hash-style pseudonyms so a precomputed digest table cannot
+    # reverse them. Shared with the P-tier copy so both scrubbers emit the same
+    # pseudonym for the same input; changing it re-pseudonymizes every hash
+    # redaction produced from that point on.
+    hash_salt: str = "pixelated_empathy_v1"
+
 
 @dataclass
 class ScrubResult:
@@ -144,9 +150,11 @@ class PiiScrubber:
         if self.config.redaction_style == "[TYPE]":
             return f"[{pii_type.upper()}]"
         if self.config.redaction_style == "hash":
-            # Return consistent hash for same input
-            hash_obj = hashlib.md5(match.encode())
-            return f"[HASH:{hash_obj.hexdigest()[:8]}]"
+            # Return a consistent salted SHA-256 pseudonym for the same input.
+            # An unsalted digest over personal data is reversible from a
+            # precomputed table, so the salt is part of the pseudonym.
+            hash_obj = hashlib.sha256((self.config.hash_salt + match).encode())
+            return f"[HASH:{hash_obj.hexdigest()[:16]}]"
         if self.config.redaction_style == "mask":
             if self.config.preserve_length:
                 # Preserve original length with asterisks

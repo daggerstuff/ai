@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T01:44:18Z",
+  "generatedAt": "2026-12-01T05:08:09Z",
   "groupCount": 342,
   "groups": [
     {
@@ -360,6 +360,13 @@
       "paths": [
         "inference/deployment/qa/validate_improved_detector.py",
         "infrastructure/qa/validate_improved_detector.py"
+      ]
+    },
+    {
+      "blob": "2d8ff559b7b64598f75fc69e86f7cab8bb1b3f15",
+      "paths": [
+        "pipelines/data_processing/academic/anonymization/anonymizer.py",
+        "sourcing/academic/anonymization/anonymizer.py"
       ]
     },
     {
@@ -1443,13 +1450,6 @@
       "paths": [
         "pkg_mera/core/pipelines/simulation/session_simulator.py",
         "tools/utilities/pipelines/simulation/session_simulator.py"
-      ]
-    },
-    {
-      "blob": "9c09013a21d314bb91ad381664239f7f687a7e7b",
-      "paths": [
-        "pipelines/data_processing/academic/anonymization/anonymizer.py",
-        "sourcing/academic/anonymization/anonymizer.py"
       ]
     },
     {

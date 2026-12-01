@@ -27,6 +27,26 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
     "zip_code": re.compile(r"\b\d{5}(?:-\d{4})?\b"),
 }
 
+# Salt mixed into hash-mode pseudonyms so a precomputed digest table cannot
+# reverse them. One canonical salt across every PII pseudonymization path (this
+# module and both ``PiiScrubber`` copies) keeps the scheme consistent; changing
+# it re-pseudonymizes every hash token produced from that point on.
+HASH_SALT = "pixelated_empathy_v1"
+
+
+def _non_overlapping_spans(
+    spans: list[tuple[int, int, str]],
+) -> list[tuple[int, int, str]]:
+    kept: list[tuple[int, int, str]] = []
+    for start, end, pii_type in sorted(spans, key=lambda span: (span[0], -span[1])):
+        if kept and start < kept[-1][1]:
+            kept_start, kept_end, kept_type = kept[-1]
+            if end > kept_end:
+                kept[-1] = (kept_start, end, kept_type)
+            continue
+        kept.append((start, end, pii_type))
+    return kept
+
 
 @dataclass
 class AnonymizationResult:
@@ -49,7 +69,8 @@ class ContentAnonymizer:
 
     Supports configurable PII patterns and two redaction modes:
     - ``mask`` (default): replace PII with ``[REDACTED_TYPE]``
-    - ``hash``: replace PII with a short hash (useful for consistent linkage)
+    - ``hash``: replace PII with a salted SHA-256 pseudonym (stable linkage
+      across documents, not reversible from a precomputed digest table)
     """
 
     def __init__(self, custom_patterns: dict[str, str] | None = None) -> None:
@@ -64,39 +85,46 @@ class ContentAnonymizer:
         Args:
             text: Input text to anonymize.
             mode: ``mask`` replaces PII with ``[REDACTED_TYPE]``,
-                  ``hash`` replaces with a short hash token.
+                  ``hash`` replaces with a salted SHA-256 pseudonym.
 
         Returns:
             AnonymizationResult with redacted text and redaction details.
         """
-        result_text = text
-        redactions: list[dict[str, str | int]] = []
-        total = 0
+        spans: list[tuple[int, int, str]] = []
 
+        # Every pattern scans the original text: a pseudonym emitted by one must
+        # never be rescanned by the next.
         for pii_type, pattern in self._patterns.items():
-            for match in pattern.finditer(result_text):
-                redactions.append(
-                    {
-                        "type": pii_type,
-                        "position": match.start(),
-                        "original_length": len(match.group(0)),
-                    }
-                )
-                total += 1
-            result_text = pattern.sub(
-                lambda m, t=pii_type: (
-                    f"[HASH:{hashlib.sha256(m.group(0).encode()).hexdigest()[:8]}]"
-                    if mode == "hash"
-                    else f"[REDACTED_{t.upper()}]"
-                ),
-                result_text,
+            for match in pattern.finditer(text):
+                spans.append((match.start(), match.end(), pii_type))
+
+        redacted: list[str] = []
+        redactions: list[dict[str, str | int]] = []
+        cursor = 0
+        for start, end, pii_type in _non_overlapping_spans(spans):
+            redacted.append(text[cursor:start])
+            redacted.append(self._pseudonym(text[start:end], pii_type, mode))
+            redactions.append(
+                {
+                    "type": pii_type,
+                    "position": start,
+                    "original_length": end - start,
+                }
             )
+            cursor = end
+        redacted.append(text[cursor:])
+        result_text = "".join(redacted)
 
         return AnonymizationResult(
             anonymized_text=result_text,
             redactions=redactions,
-            total_pii_found=total,
+            total_pii_found=len(redactions),
         )
+
+    def _pseudonym(self, value: str, pii_type: str, mode: str) -> str:
+        if mode != "hash":
+            return f"[REDACTED_{pii_type.upper()}]"
+        return f"[HASH:{hashlib.sha256((HASH_SALT + value).encode()).hexdigest()[:16]}]"
 
     def detect_pii(self, text: str) -> list[dict[str, str | int]]:
         """Detect PII in text without redacting.

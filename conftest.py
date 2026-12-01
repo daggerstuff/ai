@@ -21,7 +21,6 @@ collect_ignore = [
     "qa/testing/utils/test_ngc_cli.py",
     "qa/testing/rag/test_nemotron_rag.py",
     "qa/testing/scripts/test_rclone_shim.py",
-    "qa/testing/sourcing/academic/test_metadata_anonymizer.py",
     "qa/testing/sourcing/journal/compliance/test_hipaa_validator.py",
     "qa/testing/sourcing/journal/compliance/test_privacy_verifier_sampling.py",
     "qa/testing/test_dataset_persistence.py",
