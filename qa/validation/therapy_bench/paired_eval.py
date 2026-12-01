@@ -420,6 +420,31 @@ def _public_endpoint(base_url: str) -> str:
     return base_url.rstrip("/") + "/chat/completions"
 
 
+def _http_only_opener() -> urllib.request.OpenerDirector:
+    """Build an opener that can only open HTTP(S) URLs.
+
+    ``urllib.request.urlopen`` serves ``file:`` and ``ftp:`` URLs too, so any
+    redirect or mis-built endpoint could read a local file. The transport only
+    ever talks to a validated HTTP(S) base URL, and this opener makes that the
+    only thing the process can reach.
+    """
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        urllib.request.ProxyHandler(),
+        urllib.request.HTTPHandler(),
+        urllib.request.HTTPSHandler(),
+        urllib.request.HTTPDefaultErrorHandler(),
+        urllib.request.HTTPRedirectHandler(),
+        urllib.request.HTTPErrorProcessor(),
+        urllib.request.UnknownHandler(),
+    ):
+        opener.add_handler(handler)
+    return opener
+
+
+_OPENER: Final = _http_only_opener()
+
+
 def load_cases(path: Path) -> list[dict[str, Any]]:
     cases: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -566,7 +591,7 @@ class OpenAIChatCompletions:
         if arm.get("project"):
             request.add_header("OpenAI-Project", arm["project"])
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+            with _OPENER.open(request, timeout=self.timeout_seconds) as response:
                 payload = json.loads(response.read())
         except urllib.error.HTTPError as exc:
             body = exc.read(262_144)
