@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T20:21:05Z",
-  "groupCount": 457,
+  "generatedAt": "2026-12-01T01:02:24Z",
+  "groupCount": 394,
   "groups": [
     {
       "blob": "00187ca373fbb82d5fe9cc17aa756fd7aac3133f",
@@ -132,33 +132,6 @@
       ]
     },
     {
-      "blob": "0c9cbae7f5f283117dd8fa5cbe29cf23344fbe1f",
-      "paths": [
-        "lab/tests/test_safety_ethics_validator_working.py",
-        "qa/testing/test_safety_ethics_validator_working.py",
-        "research/experiments/tests/test_safety_ethics_validator_working.py",
-        "tests/test_safety_ethics_validator_working.py"
-      ]
-    },
-    {
-      "blob": "0ddeb3bcfade47217da4a63720856c5c82dc021f",
-      "paths": [
-        "lab/tests/test_therapeutic_response_generator_working.py",
-        "qa/testing/test_therapeutic_response_generator_working.py",
-        "research/experiments/tests/test_therapeutic_response_generator_working.py",
-        "tests/test_therapeutic_response_generator_working.py"
-      ]
-    },
-    {
-      "blob": "0f8464416442bf6186fd321f1f6327a2ebd9d58a",
-      "paths": [
-        "lab/tests/comprehensive_test_suite.py",
-        "qa/testing/comprehensive_test_suite.py",
-        "research/experiments/tests/comprehensive_test_suite.py",
-        "tests/comprehensive_test_suite.py"
-      ]
-    },
-    {
       "blob": "0f9f6aa4045321d9191be4f830ca56f3dfb3a908",
       "paths": [
         "pkg_mera/platform/rare_disease/orchestrator.py",
@@ -198,13 +171,6 @@
       "paths": [
         "inference/deployment/database/dal/postgres_repository.py",
         "infrastructure/database/dal/postgres_repository.py"
-      ]
-    },
-    {
-      "blob": "13c90593256c40c3b9473dabafc2164ecf26a5b1",
-      "paths": [
-        "lab/tests/test_emotional_cartography.py",
-        "tests/test_emotional_cartography.py"
       ]
     },
     {
@@ -294,22 +260,6 @@
       ]
     },
     {
-      "blob": "19b9a9626b88dc0d2215dbdcfea5745c15d1db5f",
-      "paths": [
-        "pkg_mera/platform/mera/pipeline.py",
-        "tools/utilities/platform/mera/pipeline.py"
-      ]
-    },
-    {
-      "blob": "1b58ee56b9b78b0b943d15d417e94fbf8c53c8ae",
-      "paths": [
-        "lab/tests/integration/test_full_system_validation.py",
-        "qa/testing/integration/test_full_system_validation.py",
-        "research/experiments/tests/integration/test_full_system_validation.py",
-        "tests/integration/test_full_system_validation.py"
-      ]
-    },
-    {
       "blob": "1b5db7ce171a13165975d62e842dd7ecc6e57123",
       "paths": [
         "api/memory/null_memory_index.py",
@@ -382,13 +332,6 @@
       ]
     },
     {
-      "blob": "20792597cf0acb0deb69f119eb3ee883568620c6",
-      "paths": [
-        "lab/tests/safety/test_bias_privacy_hooks.py",
-        "tests/safety/test_bias_privacy_hooks.py"
-      ]
-    },
-    {
       "blob": "23b65cb95b2c5e2efe6017eca55bbe6174464b79",
       "paths": [
         "api/mcp_server/schemas.py",
@@ -435,22 +378,6 @@
       "paths": [
         "memory/letta_provider.py",
         "research/letta_provider.py"
-      ]
-    },
-    {
-      "blob": "29002e2a37d5730277fa1322511c6edfd668c6cc",
-      "paths": [
-        "lab/tests/test_analytics_dashboard_working.py",
-        "qa/testing/test_analytics_dashboard_working.py",
-        "research/experiments/tests/test_analytics_dashboard_working.py",
-        "tests/test_analytics_dashboard_working.py"
-      ]
-    },
-    {
-      "blob": "2916b2fd8444060655ce04865dea1edbc8e2b1e9",
-      "paths": [
-        "lab/tests/dataset_pipeline/quality/test_quality_validator.py",
-        "tests/dataset_pipeline/quality/test_quality_validator.py"
       ]
     },
     {
@@ -598,13 +525,6 @@
       ]
     },
     {
-      "blob": "3a11f98708a0db3468a85767e750b16a9d18104a",
-      "paths": [
-        "pkg_mera/platform/mera/knowledge_base.py",
-        "tools/utilities/platform/mera/knowledge_base.py"
-      ]
-    },
-    {
       "blob": "3a1858e763b5bd6ad0a523be4dd01ac7fc7205b0",
       "paths": [
         "core/pipelines/evaluation_system.py",
@@ -685,13 +605,6 @@
       ]
     },
     {
-      "blob": "3eb13395191b041b7d3ae3ad184387465403726d",
-      "paths": [
-        "lab/tests/validation_quality_assurance_system.py",
-        "tests/validation_quality_assurance_system.py"
-      ]
-    },
-    {
       "blob": "3f147f4115b63f2aad9703a77883f7b846664021",
       "paths": [
         "qa/validation/dataset_validation.py",
@@ -706,31 +619,10 @@
       ]
     },
     {
-      "blob": "40357d73cae1651a26b63329a029cd94ddd58248",
-      "paths": [
-        "qa/testing/legacy_tests/security/test_api_authentication.py",
-        "tests/security/test_api_authentication.py"
-      ]
-    },
-    {
-      "blob": "42917b2b437d1979f16d77145bcaf33ba2e39422",
-      "paths": [
-        "qa/testing/legacy_tests/pkg_mera/test_pipeline_orchestrator.py",
-        "research/experiments/tests/test_pipeline_orchestrator.py"
-      ]
-    },
-    {
       "blob": "43e7c5ba5bf03cd6f32ff32f4704634d240a34cf",
       "paths": [
         "inference/deployment/distributed/auto_resume_engine.py",
         "infrastructure/distributed/auto_resume_engine.py"
-      ]
-    },
-    {
-      "blob": "43eff736d1fbd707763850461dd7d80f296b312c",
-      "paths": [
-        "lab/tests/test_processing_components.py",
-        "tests/test_processing_components.py"
       ]
     },
     {
@@ -759,13 +651,6 @@
       "paths": [
         "core/pipelines/data_augmentation.py",
         "tools/utilities/pipelines/data_augmentation.py"
-      ]
-    },
-    {
-      "blob": "453086a4443bb6557511369461f52ce0595c5053",
-      "paths": [
-        "lab/tests/test_analytics_dashboard.py",
-        "tests/test_analytics_dashboard.py"
       ]
     },
     {
@@ -824,24 +709,6 @@
       "paths": [
         "core/pipelines/unsloth_finetune.py",
         "pkg_mera/core/pipelines/unsloth_finetune.py"
-      ]
-    },
-    {
-      "blob": "49905dfd8f0c3a16000458e31ec11ae7c4bb2ca5",
-      "paths": [
-        "lab/tests/api/test_api_comprehensive.py",
-        "qa/testing/api/test_api_comprehensive.py",
-        "research/experiments/tests/api/test_api_comprehensive.py",
-        "tests/api/test_api_comprehensive.py"
-      ]
-    },
-    {
-      "blob": "4a863cdfcd5996d0a32848572b658e524fac8493",
-      "paths": [
-        "lab/tests/test_compliance_validation.py",
-        "qa/testing/test_compliance_validation.py",
-        "research/experiments/tests/test_compliance_validation.py",
-        "tests/test_compliance_validation.py"
       ]
     },
     {
@@ -967,15 +834,6 @@
       ]
     },
     {
-      "blob": "533a9d42f22ea539c8e5e1b7aa19b05862eea5da",
-      "paths": [
-        "lab/tests/test_crisis_intervention_detector_working.py",
-        "qa/testing/test_crisis_intervention_detector_working.py",
-        "research/experiments/tests/test_crisis_intervention_detector_working.py",
-        "tests/test_crisis_intervention_detector_working.py"
-      ]
-    },
-    {
       "blob": "53bc53cab38d8534a7a12fc00d3f2f67918950b9",
       "paths": [
         "api/inference_server.py",
@@ -1015,13 +873,6 @@
       ]
     },
     {
-      "blob": "55b70c44634ca6d86df92936bc80ec64197dcacf",
-      "paths": [
-        "lab/tests/test_crisis_intervention_detector.py",
-        "tests/test_crisis_intervention_detector.py"
-      ]
-    },
-    {
       "blob": "55b7c5d9e3bf9f1d3a8a1379b6ce97d230df278c",
       "paths": [
         "rag/nemotron_rag.py",
@@ -1033,13 +884,6 @@
       "paths": [
         "memory/local_foresight_document_service.py",
         "research/local_foresight_document_service.py"
-      ]
-    },
-    {
-      "blob": "59e09e0945327c80592296269d916a8e9871bfc7",
-      "paths": [
-        "qa/testing/test_integration_validation.py",
-        "tests/test_integration_validation.py"
       ]
     },
     {
@@ -1099,13 +943,6 @@
       ]
     },
     {
-      "blob": "5f159d442774f79b2ce6799ea52dba191bc8ec54",
-      "paths": [
-        "lab/tests/dataset_pipeline/test_load.py",
-        "tests/dataset_pipeline/test_load.py"
-      ]
-    },
-    {
       "blob": "5f3b2db1f690d5522a63b8e074c771548a9f0470",
       "paths": [
         "pipelines/data_processing/academic/metadata_extraction/metadata_extractor.py",
@@ -1117,15 +954,6 @@
       "paths": [
         "inference/services/api.py",
         "services/api.py"
-      ]
-    },
-    {
-      "blob": "5fce36c905eff5ba778edb59cd1d74482997d6bc",
-      "paths": [
-        "lab/tests/test_end_to_end_pipeline.py",
-        "qa/testing/test_end_to_end_pipeline.py",
-        "research/experiments/tests/test_end_to_end_pipeline.py",
-        "tests/test_end_to_end_pipeline.py"
       ]
     },
     {
@@ -1196,20 +1024,6 @@
       "paths": [
         "monitoring/topic_theme_analyzer.py",
         "qa/reports/topic_theme_analyzer.py"
-      ]
-    },
-    {
-      "blob": "6273356b2289594159df657957269e901212922f",
-      "paths": [
-        "pkg_mera/platform/mera/types.py",
-        "tools/utilities/platform/mera/types.py"
-      ]
-    },
-    {
-      "blob": "647c567e09c575ec99e31d2c6a85ec975609b6cd",
-      "paths": [
-        "qa/testing/legacy_tests/pkg_mera/test_emotional_cartography.py",
-        "research/experiments/tests/test_emotional_cartography.py"
       ]
     },
     {
@@ -1381,13 +1195,6 @@
       ]
     },
     {
-      "blob": "761e23eb6eefadfeb3a336277327e0fc3e6f7bd0",
-      "paths": [
-        "qa/testing/legacy_tests/pkg_mera/test_safety_ethics_validator.py",
-        "research/experiments/tests/test_safety_ethics_validator.py"
-      ]
-    },
-    {
       "blob": "767a842325d9147de761e01eb063f4368c287cec",
       "paths": [
         "pipelines/data_processing/academic/publishers/elsevier_publisher.py",
@@ -1423,15 +1230,6 @@
       ]
     },
     {
-      "blob": "78323c3a66b6fa9693b0504b1085ed688d7b9d30",
-      "paths": [
-        "lab/tests/api_tests/test_api_comprehensive.py",
-        "qa/testing/legacy_tests/api_tests/test_api_comprehensive.py",
-        "research/experiments/tests/api_tests/test_api_comprehensive.py",
-        "tests/api_tests/test_api_comprehensive.py"
-      ]
-    },
-    {
       "blob": "784a29cb70a7373b1482e460f1742bb5cdb092ac",
       "paths": [
         "pkg_mera/core/pipelines/processing/pii_scrubber.py",
@@ -1464,13 +1262,6 @@
       "paths": [
         "dataset_pipeline/processors/quality_filter.py",
         "pipelines/data_processing/processors/quality_filter.py"
-      ]
-    },
-    {
-      "blob": "7b9a74e351cf3092ed28abbed762fcfef0b5e4b7",
-      "paths": [
-        "qa/testing/safety/test_bias_privacy_hooks.py",
-        "research/experiments/tests/safety/test_bias_privacy_hooks.py"
       ]
     },
     {
@@ -1566,15 +1357,6 @@
       ]
     },
     {
-      "blob": "82b4071642528f0c0dbb1b917e086c270df14c44",
-      "paths": [
-        "lab/tests/test_security_validation.py",
-        "qa/testing/test_security_validation.py",
-        "research/experiments/tests/test_security_validation.py",
-        "tests/test_security_validation.py"
-      ]
-    },
-    {
       "blob": "83f4a582a95e92ff632295774edaea3e07f5bfea",
       "paths": [
         "core/pipelines/sourcing/expert_resources.py",
@@ -1598,24 +1380,10 @@
       ]
     },
     {
-      "blob": "89f516600808ced56e4939a8e1a02753639012e7",
-      "paths": [
-        "qa/testing/test_production_validation.py",
-        "tests/test_production_validation.py"
-      ]
-    },
-    {
       "blob": "89fc9b1f54736d8351259aa91806a4c7d428a90f",
       "paths": [
         "pkg_mera/platform/deep_rare/clinical_safety.py",
         "tools/utilities/platform/deep_rare/clinical_safety.py"
-      ]
-    },
-    {
-      "blob": "8a1b7288a3fdcc9a298e7f634d0f9a7342969e38",
-      "paths": [
-        "pkg_mera/platform/mera/hierarchy.py",
-        "tools/utilities/platform/mera/hierarchy.py"
       ]
     },
     {
@@ -1742,22 +1510,6 @@
       ]
     },
     {
-      "blob": "9231711c5d05a8bf9be3da334f920f3734173d3f",
-      "paths": [
-        "lab/tests/test_safety_validation.py",
-        "qa/testing/test_safety_validation.py",
-        "research/experiments/tests/test_safety_validation.py",
-        "tests/test_safety_validation.py"
-      ]
-    },
-    {
-      "blob": "927a14071059b4c36eec4182303377fcaf91b3d7",
-      "paths": [
-        "pkg_mera/platform/mera/contrastive.py",
-        "tools/utilities/platform/mera/contrastive.py"
-      ]
-    },
-    {
       "blob": "92ab0b6710143117795f198f7b08d62e03c531f8",
       "paths": [
         "api/memory/null_memory_health_service.py",
@@ -1803,13 +1555,6 @@
       ]
     },
     {
-      "blob": "93d3055089cfdff0318ffd9103b7a7b0b8ef5f9c",
-      "paths": [
-        "pkg_mera/platform/mera/memorize.py",
-        "tools/utilities/platform/mera/memorize.py"
-      ]
-    },
-    {
       "blob": "93f2d01c9205847524fb19c33cd77d957ec0f7ac",
       "paths": [
         "tools/utilities/core/pipelines/unsloth_finetune.py",
@@ -1830,13 +1575,6 @@
       "paths": [
         "configs/jit_scenario_injector.py",
         "triggers/jit_scenario_injector.py"
-      ]
-    },
-    {
-      "blob": "96922a35022755f68f68830a2a3c229a41d9a019",
-      "paths": [
-        "qa/testing/manual_test_middleware.py",
-        "research/experiments/tests/manual_test_middleware.py"
       ]
     },
     {
@@ -1874,13 +1612,6 @@
       "paths": [
         "orchestration/core/inference.py",
         "pipelines/model_training/core/inference.py"
-      ]
-    },
-    {
-      "blob": "98da8f9a46a7220142497f759da23eae425fb35d",
-      "paths": [
-        "qa/testing/legacy_tests/infrastructure/database/test_conversation_schema.py",
-        "tests/infrastructure/database/test_conversation_schema.py"
       ]
     },
     {
@@ -1989,24 +1720,10 @@
       ]
     },
     {
-      "blob": "a140330aee54b084d79fb60d2e4fa627d7b5fddc",
-      "paths": [
-        "lab/tests/test_safety_ethics_validator.py",
-        "tests/test_safety_ethics_validator.py"
-      ]
-    },
-    {
       "blob": "a19ea5c82d731f543071b8d2d5bdb15ac1e0d5d5",
       "paths": [
         "inference/deployment/distributed/error_recovery.py",
         "infrastructure/distributed/error_recovery.py"
-      ]
-    },
-    {
-      "blob": "a33661de549d39ba5c04ff11565d06e2a847f6d2",
-      "paths": [
-        "lab/tests/dataset_pipeline/processing/test_data_augmentation.py",
-        "tests/dataset_pipeline/processing/test_data_augmentation.py"
       ]
     },
     {
@@ -2028,13 +1745,6 @@
       "paths": [
         "core/pipelines/inference/evidence_scoring.py",
         "pkg_mera/core/pipelines/inference/evidence_scoring.py"
-      ]
-    },
-    {
-      "blob": "a496e2aa1312d6614047b4268eb63580d9ca22c3",
-      "paths": [
-        "qa/testing/test_voice_pipeline.py",
-        "tests/test_voice_pipeline.py"
       ]
     },
     {
@@ -2194,13 +1904,6 @@
       ]
     },
     {
-      "blob": "aeed14526540cc8e0326d825c07ddca36719ccde",
-      "paths": [
-        "lab/tests/test_inference_integration.py",
-        "research/experiments/tests/test_inference_integration.py"
-      ]
-    },
-    {
       "blob": "b1079a5b81f2d704bfd91b9fd56b4e99769c5e8d",
       "paths": [
         "core/pipelines/processing/convert_chatml.py",
@@ -2226,13 +1929,6 @@
       "paths": [
         "memory/foresight_gemini/memory_ingestion_config.py",
         "research/foresight_gemini/memory_ingestion_config.py"
-      ]
-    },
-    {
-      "blob": "b24ea350db15c37266676658ac03e072230013ab",
-      "paths": [
-        "pkg_mera/platform/mera/evaluation.py",
-        "tools/utilities/platform/mera/evaluation.py"
       ]
     },
     {
@@ -2320,24 +2016,10 @@
       ]
     },
     {
-      "blob": "b6375265b6984edf3e434beee5e6a28eca5c3164",
-      "paths": [
-        "lab/tests/dataset_pipeline/processing/test_cleaning_components.py",
-        "tests/dataset_pipeline/processing/test_cleaning_components.py"
-      ]
-    },
-    {
       "blob": "b63b0d54b4208df5d43fb746539ca8a07c5be33e",
       "paths": [
         "memory/local_foresight_query_builders.py",
         "research/local_foresight_query_builders.py"
-      ]
-    },
-    {
-      "blob": "b684b9638418080ea575811e36613e52a5679418",
-      "paths": [
-        "lab/tests/manual_test_middleware.py",
-        "tests/manual_test_middleware.py"
       ]
     },
     {
@@ -2373,15 +2055,6 @@
       ]
     },
     {
-      "blob": "baa5d8245c393329512e03c0f7d23a0da892ae9a",
-      "paths": [
-        "lab/tests/test_clinical_accuracy_validator_working.py",
-        "qa/testing/test_clinical_accuracy_validator_working.py",
-        "research/experiments/tests/test_clinical_accuracy_validator_working.py",
-        "tests/test_clinical_accuracy_validator_working.py"
-      ]
-    },
-    {
       "blob": "bae62918b89364054cca371341e5484817435dbb",
       "paths": [
         "pipelines/data_processing/journal/api/models/common.py",
@@ -2400,13 +2073,6 @@
       "paths": [
         "monitoring/quality_validation_analyzer.py",
         "qa/reports/quality_validation_analyzer.py"
-      ]
-    },
-    {
-      "blob": "bc468885632d35e5261031d5c770b09ec966d275",
-      "paths": [
-        "lab/tests/test_pipeline_orchestrator.py",
-        "tests/test_pipeline_orchestrator.py"
       ]
     },
     {
@@ -2550,20 +2216,6 @@
       ]
     },
     {
-      "blob": "ca95e6533c6d438e868975e0f6d958f534663c47",
-      "paths": [
-        "lab/tests/dataset_pipeline/quality/test_quality_assessment.py",
-        "tests/dataset_pipeline/quality/test_quality_assessment.py"
-      ]
-    },
-    {
-      "blob": "caa2883e133f2db692d933a5fd22cad1cf14135f",
-      "paths": [
-        "qa/testing/legacy_tests/api_tests/test_mcp_retain_error_leak.py",
-        "tests/api_tests/test_mcp_retain_error_leak.py"
-      ]
-    },
-    {
       "blob": "cb50acf86e0f129fbd4b0096d7b509e244eeb6a9",
       "paths": [
         "memory/local_foresight_repository.py",
@@ -2589,13 +2241,6 @@
       "paths": [
         "pkg_mera/core/pipelines/analytics_dashboard.py",
         "tools/utilities/core/pipelines/analytics_dashboard.py"
-      ]
-    },
-    {
-      "blob": "cdcf6aef0cb9d255dcdf33bc4d85d83df5c76c2f",
-      "paths": [
-        "lab/tests/dataset_pipeline/test_clean.py",
-        "tests/dataset_pipeline/test_clean.py"
       ]
     },
     {
@@ -2631,13 +2276,6 @@
       "paths": [
         "tools/utilities/core/pipelines/inference/evidence_scoring.py",
         "tools/utilities/pipelines/inference/evidence_scoring.py"
-      ]
-    },
-    {
-      "blob": "d12ad5dd18144608b36659e63c1413aef776be39",
-      "paths": [
-        "pkg_mera/platform/ccd_schema.py",
-        "tools/utilities/platform/ccd_schema.py"
       ]
     },
     {
@@ -2683,13 +2321,6 @@
       ]
     },
     {
-      "blob": "d455c79eb40e76b72f02b157663febe5c939ef34",
-      "paths": [
-        "qa/testing/legacy_tests/pkg_mera/test_crisis_intervention_detector.py",
-        "research/experiments/tests/test_crisis_intervention_detector.py"
-      ]
-    },
-    {
       "blob": "d4a9cde5846894f31f7795ba9c8693b571610899",
       "paths": [
         "memory/reflection_prompt_provider.py",
@@ -2725,20 +2356,6 @@
       ]
     },
     {
-      "blob": "d5e87f2dab47fa7d241a9683f470edd1d24900ab",
-      "paths": [
-        "qa/testing/legacy_tests/infrastructure/database/test_cms_redis_config.py",
-        "tests/infrastructure/database/test_cms_redis_config.py"
-      ]
-    },
-    {
-      "blob": "d660d32645a5c1bcb9c8cd3260e3ea4bd7bd5951",
-      "paths": [
-        "lab/tests/test_comprehensive_validation.py",
-        "tests/test_comprehensive_validation.py"
-      ]
-    },
-    {
       "blob": "d770980e5a003b4bc13d6c665298802c63670656",
       "paths": [
         "core/pipelines/sourcing/therapeutic_conversations.py",
@@ -2769,40 +2386,10 @@
       ]
     },
     {
-      "blob": "d9514a2d8023c67c5db4176410d5433c70bad35f",
-      "paths": [
-        "qa/testing/test_defense_mechanisms.py",
-        "research/experiments/tests/test_defense_mechanisms.py"
-      ]
-    },
-    {
-      "blob": "dc3cd43b1786cbe84454ae5d59fee3d5c90cc55c",
-      "paths": [
-        "lab/tests/test_defense_mechanisms.py",
-        "tests/test_defense_mechanisms.py"
-      ]
-    },
-    {
-      "blob": "dc57d3ef90bfd8a660d8f961106f8d0a8d4595b2",
-      "paths": [
-        "qa/testing/api/test_wait_for_job_failure.py",
-        "tests/api/test_wait_for_job_failure.py"
-      ]
-    },
-    {
       "blob": "dcca9e8482049aeb5b1304c65ac1c3283dd60b41",
       "paths": [
         "memory/null_memory.py",
         "research/null_memory.py"
-      ]
-    },
-    {
-      "blob": "dcd2a171300172bddd242352cc85a5723ecfee9b",
-      "paths": [
-        "lab/tests/stress/stress_test_framework.py",
-        "qa/testing/stress/stress_test_framework.py",
-        "research/experiments/tests/stress/stress_test_framework.py",
-        "tests/stress/stress_test_framework.py"
       ]
     },
     {
@@ -2841,13 +2428,6 @@
       ]
     },
     {
-      "blob": "decb32974e1f29f3534572d965eac7d999134732",
-      "paths": [
-        "lab/tests/pipelines/test_unsloth_finetune.py",
-        "tests/pipelines/test_unsloth_finetune.py"
-      ]
-    },
-    {
       "blob": "df27699336deb24d11db033ac29c2000ca760a4b",
       "paths": [
         "inference/deployment/distributed/test_auto_resume.py",
@@ -2866,13 +2446,6 @@
       "paths": [
         "tools/utilities/patient_psi/profiles.py",
         "tools/utilities/platform/patient_psi/profiles.py"
-      ]
-    },
-    {
-      "blob": "e20b2145fe83b533d6cb774a64c871a08b1cdd79",
-      "paths": [
-        "pkg_mera/platform/mera/rank.py",
-        "tools/utilities/platform/mera/rank.py"
       ]
     },
     {
@@ -2997,20 +2570,6 @@
       ]
     },
     {
-      "blob": "ec37e522a4a19f8eeda28151baf9fb631e8b7cf4",
-      "paths": [
-        "qa/testing/test_ingestion_deduplication.py",
-        "tests/test_ingestion_deduplication.py"
-      ]
-    },
-    {
-      "blob": "ec6f54e21b2f1986dffe4218c6a243e9e66b20c0",
-      "paths": [
-        "lab/tests/test_health_check_integration.py",
-        "research/experiments/tests/test_health_check_integration.py"
-      ]
-    },
-    {
       "blob": "ec85018d6fb789297153a0cbf4142088eeabed72",
       "paths": [
         "inference/deployment/qa/validate_enhanced_v2.py",
@@ -3071,13 +2630,6 @@
       ]
     },
     {
-      "blob": "f0f58f555ebf8296e334a7e983a2985078d0ecb3",
-      "paths": [
-        "qa/testing/test_pipeline_orchestrator_working.py",
-        "tests/test_pipeline_orchestrator_working.py"
-      ]
-    },
-    {
       "blob": "f133a5610a3fae7ce5f45124454460db8bf562d2",
       "paths": [
         "tools/utilities/text_segmentation.py",
@@ -3096,13 +2648,6 @@
       "paths": [
         "evals/diagnosis_arena/openai_judge.py",
         "qa/validation/diagnosis_arena/openai_judge.py"
-      ]
-    },
-    {
-      "blob": "f30ee5c78b6266a9d4c6f16937201478a40de3d0",
-      "paths": [
-        "lab/tests/test_pipeline_orchestrator_working.py",
-        "research/experiments/tests/test_pipeline_orchestrator_working.py"
       ]
     },
     {
@@ -3212,13 +2757,6 @@
       ]
     },
     {
-      "blob": "f920ecfffef8ef2d64cfce6eb3cf43897b2f619e",
-      "paths": [
-        "qa/testing/test_dpo_ingestion.py",
-        "tests/test_dpo_ingestion.py"
-      ]
-    },
-    {
       "blob": "f97d4d0b24f4c2ec905161cb79e012b6bf4e07e1",
       "paths": [
         "monitoring/test_quality_trend_analysis.py",
@@ -3230,13 +2768,6 @@
       "paths": [
         "pkg_mera/platform/deep_rare/observability.py",
         "tools/utilities/platform/deep_rare/observability.py"
-      ]
-    },
-    {
-      "blob": "fb4cf4592cbdee5575a48498608aa0d6c4a4b726",
-      "paths": [
-        "qa/testing/legacy_tests/pkg_mera/test_unsloth_finetune.py",
-        "research/experiments/tests/pipelines/test_unsloth_finetune.py"
       ]
     },
     {
