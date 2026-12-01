@@ -817,7 +817,7 @@ class DualModelQualityJudge:
             return 0.0
         try:
             result = scipy_stats.pearsonr(a, b)
-            return float(result.statistic)
+            return float(getattr(result, "statistic", 0.0))
         except Exception:
             return 0.0
 

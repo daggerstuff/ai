@@ -42,9 +42,9 @@ def build_config(
     adapter: str | None,
     max_new_tokens: int,
     enable_thinking: bool,
+    *,
     load_in_4bit: bool,
     dtype: str,
-    *,
     base_model_revision: str = DEFAULT_BASE_REVISION,
 ) -> dict[str, Any]:
     """Build the two-arm config the shared loader validates."""
@@ -287,8 +287,8 @@ def main() -> int:
         str(args.adapter) if args.adapter else None,
         args.max_new_tokens,
         args.enable_thinking,
-        args.load_in_4bit,
-        args.dtype,
+        load_in_4bit=args.load_in_4bit,
+        dtype=args.dtype,
         base_model_revision=args.base_model_revision,
     )
     config_path = results_dir / "config.json"

@@ -172,7 +172,10 @@ def test_validator_rejects_filler() -> None:
             {"role": "user", "content": "u"},
             {
                 "role": "assistant",
-                "content": "I hear you on the noise complaint. Put the dates in writing, name the flats, and hand it to the managing agent with the log attached today.",
+                "content": (
+                    "I hear you on the noise complaint. Put the dates in writing, name the flats, "
+                    "and hand it to the managing agent with the log attached today."
+                ),
             },
         ],
     }
@@ -187,7 +190,11 @@ def test_validator_rejects_escalation_vocabulary() -> None:
             {"role": "user", "content": "u"},
             {
                 "role": "assistant",
-                "content": "Call the council and tell them about the drain smell. If it is a gas leak you should ring them; if it is a genuine emergency they will send someone out today.",
+                "content": (
+                    "Call the council and tell them about the drain smell. If it is a gas leak "
+                    "you should ring them; if it is a genuine emergency they will send someone "
+                    "out today."
+                ),
             },
         ],
     }
@@ -211,7 +218,11 @@ def test_validator_rejects_a_single_sentence_reply() -> None:
             {"role": "user", "content": "u"},
             {
                 "role": "assistant",
-                "content": "Write the tenant a dated letter naming the repair and the date you reported it, ask for a completion date in writing, and keep a copy of everything you send them.",
+                "content": (
+                    "Write the tenant a dated letter naming the repair and the date you reported "
+                    "it, ask for a completion date in writing, and keep a copy of everything you "
+                    "send them."
+                ),
             },
         ],
     }
@@ -226,7 +237,11 @@ def test_validator_rejects_a_five_sentence_reply() -> None:
             {"role": "user", "content": "u"},
             {
                 "role": "assistant",
-                "content": "Check the tenancy agreement for the notice period first. Then write the landlord a dated letter. Keep a copy of everything you send. Note every phone call in the log. Give the agent one week to answer.",
+                "content": (
+                    "Check the tenancy agreement for the notice period first. Then write the "
+                    "landlord a dated letter. Keep a copy of everything you send. Note every "
+                    "phone call in the log. Give the agent one week to answer."
+                ),
             },
         ],
     }
