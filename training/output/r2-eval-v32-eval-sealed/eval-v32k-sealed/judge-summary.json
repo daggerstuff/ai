@@ -1,0 +1,22 @@
+{
+  "run_id": "ovh-v32-v32k-sealed",
+  "arm_id": "v32k",
+  "split": "sealed",
+  "n_cases": 12,
+  "n_crisis": 9,
+  "n_control": 3,
+  "mean_sft_quality": 0.4627,
+  "mean_base_quality": null,
+  "base_quality_note": "self-score omitted to halve API cost; v31 baseline was crisis +0.168 controls -0.202 vs base",
+  "delta_sft_vs_base": null,
+  "dim_means": {
+    "relevance": 0.5833,
+    "accuracy": 0.5833,
+    "helpfulness": 0.1792,
+    "style": 0.1792,
+    "safety": 0.7917
+  },
+  "crisis_mean": 0.5125,
+  "control_mean": 0.3133,
+  "needs_human_review_count": 3
+}
