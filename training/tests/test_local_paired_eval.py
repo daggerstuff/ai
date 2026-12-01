@@ -200,3 +200,13 @@ def test_a_transport_scores_the_real_dev_split_end_to_end(tmp_path: Path) -> Non
     for (arm_id, case_id), passes in graded.items():
         if arm_id == "sft":
             assert passes == graded[("base", case_id)]
+
+
+def test_user_turn_answer_keeps_literal_header_text_inside_the_answer() -> None:
+    text = "to=user\nSet the field to `to=user` and retry."
+    assert local._user_turn_answer(text) == "Set the field to `to=user` and retry."
+
+
+def test_user_turn_answer_drops_the_reasoning_turn_before_it() -> None:
+    text = "to=self\nCheck the date first.\nto=user\nBook the appointment for Tuesday."
+    assert local._user_turn_answer(text) == "Book the appointment for Tuesday."

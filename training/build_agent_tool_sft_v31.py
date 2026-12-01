@@ -231,7 +231,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     (  # 26: dentist Thursday, cannot get time off
         "Ask the practice directly whether they hold early or late slots; many keep a handful each week for people who cannot leave work. A ten-minute call fixes this more often than people expect.",
         "Talk to your manager with the appointment card in hand: dental work under local anesthetic is not an optional errand, and thirty minutes away beats an abscess. Propose how you will cover the gap, a shorter lunch or a later finish.",
-        "If Thursday truly cannot move, ask to shift the appointment instead of the work; even two days earlier keeps the treatment on schedule and the work intact.",
+        "If Thursday truly cannot move, ask to shift the appointment instead of the work. Even two days earlier keeps the treatment on schedule and the work intact.",
     ),
     (  # 27: card declined at supermarket
         "Call the card issuer from the number on the statement and ask what the decline actually was. Limits, fraud flags and expired cards all look identical at the till, but the fixes are completely different.",
@@ -239,7 +239,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
         "If everything looks normal, ask the bank to lift the block and confirm the card is live before the weekend. Supermarket declines sting in the queue, but they are nearly always an account flag, not your money.",
     ),
     (  # 28: cancelled train every morning this week
-        "Save the cancellation screenshots and file delay repay with the operator; repeated cancellations are exactly what the scheme exists for, and the claim takes minutes once the routine is set.",
+        "Save the cancellation screenshots and file delay repay with the operator. Repeated cancellations are exactly what the scheme exists for, and the claim takes minutes once the routine is set.",
         "Work out the fallback pattern now, the train before yours and the bus after, and tell whoever relies on your arrival that you are building in a buffer. A written heads-up protects you if the pattern has no end date.",
         "If the cancellations are crew or staffing rather than engineering, ask the operator which alternative route they sanction for compensation. Asking directly is the fastest way to an answer you can claim against.",
     ),
@@ -286,7 +286,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     (  # 37: wifi password changed, untold
         "Ask whoever manages the network for the new credentials; one message gets this done. If nobody is sure who manages it, the label on the router usually carries the default, and the person who changed it usually meant to tell everyone.",
         "While you wait, use mobile data for anything urgent and queue the rest. If the change broke work access, IT can usually reset your connection to the network directly.",
-        "Once you have it, save it in a password manager so the next change does not strand you the same way.",
+        "Once you have it, save it in a password manager. The next change then cannot strand you the same way.",
     ),
     (  # 38: sleeping badly because of noisy neighbours above
         "Write the noise down for a week: times, type, duration. Patterns turn they are always noisy into evidence the landlord or council can act on, and logs are what get formal action started.",
@@ -309,7 +309,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
         "Until it is fixed, put a screen protector over the crack to stop shards and use a cheap USB mouse to navigate. Both buy you a week of usability for almost nothing.",
     ),
     (  # 42: bins not collected for three weeks
-        "Log the missed collections online; every council has a missed-collection form, and repeated misses route the street to the collection supervisor rather than the next round.",
+        "Log the missed collections online. Every council has a missed-collection form, and repeated misses route the street to the collection supervisor rather than the next round.",
         "If the bin overflows into a hazard, report it as a highway or footway issue rather than a missed collection; different team, faster response. Mention vermin if rats are appearing.",
         "Keep the dates of the three misses. If the pattern continues after reporting, the next step is the council's formal complaints process, and the dated log is what makes the complaint stick.",
     ),
@@ -339,7 +339,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
         "Tell her the state of the room when you invite her; she would rather hear it than discover it. Fifteen minutes of honesty beats an hour of frantic hiding.",
     ),
     (  # 48: gym class fills before booking
-        "Switch to the off-peak sessions; early morning and lunchtime classes rarely fill, and early exercise ends the negotiation with your motivation for the rest of the day.",
+        "Switch to the off-peak sessions. Early morning and lunchtime classes rarely fill, and early exercise ends the negotiation with your motivation for the rest of the day.",
         "Book the moment the booking window opens and set a phone reminder for that minute. Popular classes go to whoever treats booking as a calendar event rather than a good intention.",
         "Keep a backup that needs no booking: a run route, a short home circuit, a swim lane that is always open. A missed class is data, not a verdict, and the habit survives on the substitute.",
     ),
@@ -350,7 +350,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     ),
     (  # 50: tax return, does not understand the form
         "Start with the sections that map to facts you already have: employment income, bank interest, pension or benefits. The form is mostly boxes where a number from a document goes into exactly that box.",
-        "Use the guidance notes line by line; every box has a notes page, and the tax office publishes helplines and webchat that will walk you through any single row.",
+        "Use the guidance notes line by line. Every box has a notes page, and the tax office publishes helplines and webchat that will walk you through any single row.",
         "If any part is genuinely beyond you, self-employment, capital gains, rental, hand that part to an accountant rather than guessing. An hour of their time is cheaper than a penalty letter.",
     ),
     (  # 51: headphones stopped charging
@@ -370,7 +370,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     ),
     (  # 54: passport expires before paid trip
         "Check the destination's passport-validity rule first; many require six months beyond travel. If you fall short, renew now; standard service takes weeks, and some destinations turn you away at the gate over three months of validity.",
-        "If the date is close, look at the fast-track renewal service; most passport offices offer same-week or premium appointments for a fee, and it is the only reliable route inside three weeks.",
+        "If the date is close, look at the fast-track renewal service. Most passport offices offer same-week or premium appointments for a fee, and it is the only reliable route inside three weeks.",
         "Tell whoever booked the trip the renewal timeline so flights and hotels can shift if needed. Providers move dates far more easily before the passport is in hand than after a boarding denial.",
     ),
     (  # 55: kitchen tap dripping all night
@@ -380,7 +380,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     ),
     (  # 56: asked to write a reference for someone barely known
         "Ask for the job description first; a good short reference comes from a handful of specifics: how you worked together, one or two strengths with an example, and reliability. Keep it factual and short.",
-        "If you cannot honestly back them for the role, decline kindly rather than write a thin reference; faint praise is worse than none, and most people understand.",
+        "If you cannot honestly back them for the role, decline kindly rather than write a thin reference. Faint praise is worse than none, and most people understand.",
         "Ask them for their CV and two or three things they would like emphasised. A good reference is assembled, not invented, and the candidate knows what they have done.",
     ),
     (  # 57: boiler service overdue, engineer keeps rescheduling
@@ -396,7 +396,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     (  # 59: work laptop update wiped settings
         "Check for a profile resync; many managed fleets push settings back on login or within a few hours. If bookmarks and settings reappear, you are done; if not, IT can usually restore them from the device image.",
         "Rebuild the essentials first: mail, browser sign-in, password manager, VPN. That sequence restores ninety percent of daily function in under half an hour.",
-        "Report the loss to IT with the specific list of what vanished; settings loss after updates is a known class of issue, and the fix may already exist or need one policy change.",
+        "Report the loss to IT with the specific list of what vanished. Settings loss after updates is a known class of issue, and the fix may already exist or need one policy change.",
     ),
     (  # 60: asked to run a meeting you did not plan
         "Ask for the goal, the attendees and the decision to be made, in writing, before accepting. Twenty minutes of clarity turns an intimidating ask into a normal piece of work.",
@@ -411,7 +411,7 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     (  # 62: new tyre needed before Saturday MOT
         "Get it fitted today or tomorrow; most tyre shops fit a single tyre same-day, and a tread-depth check takes five minutes. Do not gamble on Saturday morning.",
         "Ask whether part-worn tyres are acceptable for the MOT; they are, if the tread is legal and the markings are right. Cheaper than new and fully road-legal.",
-        "If today is impossible, book the MOT for Monday instead; driving on a bald tyre to a test that will fail it anyway is the one option without upside.",
+        "If today is impossible, book the MOT for Monday instead. Driving on a bald tyre to a test that will fail it anyway is the one option without upside.",
     ),
     (  # 63: direct debit taken twice
         "Call the company and state both dates and amounts; duplicate direct debits are common after a date change and they reverse the second one as routine. Get the name of whoever confirms it.",
@@ -419,27 +419,27 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
         "If they cannot resolve it on the call, raise an indemnity claim through your bank. The Direct Debit Guarantee exists exactly for this, and refunds are fast once invoked.",
     ),
     (  # 64: two appointments at the same time on Tuesday
-        "Ring the one that is easier to move and offer alternatives immediately; most services hold same-week slots and prefer moving you to losing you.",
-        "If both are immovable, decide which carries the harder cancellation fee or consequence and keep that one; rearrange the other with a written apology and a same-day reschedule offer.",
-        "Put the clash in your calendar the moment it resolves; double-booking costs you once, forgetting the new time costs you twice.",
+        "Ring the one that is easier to move and offer alternatives immediately. Most services hold same-week slots and prefer moving you to losing you.",
+        "If both are immovable, decide which carries the harder cancellation fee or consequence and keep that one. Rearrange the other with a written apology and a same-day reschedule offer.",
+        "Put the clash in your calendar the moment it resolves. Double-booking costs you once, forgetting the new time costs you twice.",
     ),
     (  # 65: library closed early, still have books out
-        "Most libraries have an after-hours return bin by the entrance, checked hourly; no queue, no conversation, no late fee for anything that goes in before the deadline.",
-        "If the bin is full or absent, renew online or by app before midnight; a renewal resets the due date and buys three more weeks in minutes.",
+        "Most libraries have an after-hours return bin by the entrance, checked hourly. No queue, no conversation, no late fee for anything that goes in before the deadline.",
+        "If the bin is full or absent, renew online or by app before midnight. A renewal resets the due date and buys three more weeks in minutes.",
         "Note the closure yourself; if you get a late notice anyway, the date and time the library shut is your defence. Libraries waive fines in exactly this situation.",
     ),
     (  # 66: housemate's alarm wakes the house at five
-        "Talk to your housemate about a vibrating watch or a phone alarm under the pillow; most people who wake at five for work would take not being the villain of the house.",
+        "Talk to your housemate about a vibrating watch or a phone alarm under the pillow. Most people who wake at five for work would take not being the villain of the house.",
         "If they jolt awake from a harsh alarm, a sunrise clock is a gentler way up; some people wake earlier than needed because the alarm is brutal. Easier is often enough.",
         "If talking fails, agree a house rule that alarms face the ceiling, not the wall, and add a sleep mask plus foam plugs. Some problems are solved by equipment rather than diplomacy.",
     ),
     (  # 67: calls from unknown numbers
         "Do not answer numbers you do not know with a full conversation; let it go to voicemail. Legitimate callers leave messages, and scammers rarely leave one that survives five seconds of listening.",
-        "Block the number after two unanswered attempts, and if it keeps calling, report it as spam in your phone or through your carrier's report line.",
+        "Block the number after two unanswered attempts. If it keeps calling, report it as spam in your phone or through your carrier's report line.",
         "If it turns out to be someone you know from a withheld or new number, answer with just your name and let them identify themselves. The information flow stays yours until they prove who they are.",
     ),
     (  # 68: shower pressure dropped, water runs cold
-        "Check whether the whole house is low or just the shower; if it is everything, it is the mains or the boiler, which is a call to the water company or your boiler engineer, not a DIY job.",
+        "Check whether the whole house is low or just the shower. If it is everything, it is the mains or the boiler, which is a call to the water company or your boiler engineer, not a DIY job.",
         "If only the shower is down, the head or the inlet filter is usually clogged; soak the head in vinegar for an hour and check the filter screen. Ten minutes, no tools beyond a wrench.",
         "Cold water with normal flow points at the boiler or the thermostatic mixer valve. Photograph the model plate before calling so the engineer brings the right part the first time.",
     ),
@@ -451,61 +451,61 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     (  # 70: out-of-date glasses prescription, squinting
         "Book the sight test this week; NHS tests are free in many categories and the appointment takes twenty minutes. Squinting through an old prescription strains far more than the appointment costs.",
         "While waiting, bump screen text size and contrast and use the twenty-twenty-twenty rule: every twenty minutes, look twenty feet away for twenty seconds. It will not fix the prescription but it stops the headache loop.",
-        "Ask the optician whether the change is big enough for new lenses or just a tweak; often a minor drift needs only the lenses, not the frames, and costs noticeably less.",
+        "Ask the optician whether the change is big enough for new lenses or just a tweak. Often a minor drift needs only the lenses, not the frames, and costs noticeably less.",
     ),
     (  # 71: car failed MOT on a headlight
-        "Replace the headlight or bulb today and rebook the partial retest; a single-lamp failure usually clears with a cheap part and half an hour of fitting.",
-        "Ask the garage whether they can do the repair and the retest in one visit; most can, and it saves a second booking fee and a second journey.",
+        "Replace the headlight or bulb today and rebook the partial retest. A single-lamp failure usually clears with a cheap part and half an hour of fitting.",
+        "Ask the garage whether they can do the repair and the retest in one visit. Most can, and it saves a second booking fee and a second journey.",
         "Keep the refusal certificate and the receipt; the retest within ten working days is free or reduced at the same station. Driving until Saturday hoping is not a plan.",
     ),
     (  # 72: promised to help a friend move on your only day off
         "Tell them now that you can do four hours in the morning, not the full day; a bounded yes keeps the promise, your back and the evening. Friends forgive scope limits far more easily than cancellations.",
-        "If you genuinely cannot do it, say so today with a reason and a concrete alternative: a hired car for two hours, or being there for the heavy stuff only.",
-        "Bring water and build a proper crew of three; moving is a team job, and your one day goes twice as far when the job is scoped before the van arrives.",
+        "If you genuinely cannot do it, say so today with a reason and a concrete alternative. Offer a hired car for two hours, or say you will be there for the heavy stuff only.",
+        "Bring water and build a proper crew of three. Moving is a team job, and your one day goes twice as far when the job is scoped before the van arrives.",
     ),
     (  # 73: heating timer stuck, comes on at 3am
-        "Override the timer with the manual boost or the off button and check the clock on the thermostat; half of these faults are a wrong time after a power cut.",
+        "Override the timer with the manual boost or the off button and check the clock on the thermostat. Half of these faults are a wrong time after a power cut.",
         "Check the timer's programmed slots; old units accumulate stray on-times from past settings. Wipe the program and set only the two slots you actually want.",
-        "If the unit is old and the battery is leaking or the relay is stuck, the fix is a replacement timer: cheap, and any heating engineer swaps one in under an hour.",
+        "If the unit is old and the battery is leaking or the relay is stuck, the fix is a replacement timer. They are cheap, and any heating engineer swaps one in under an hour.",
     ),
     (  # 74: overcharged on mobile bill three months running
         "Call the provider and walk through each month line by line; overcharges usually sit in bolt-ons or premium rates added without clear consent. Ask for a full audit and a refund for the whole period.",
-        "Check your contract for what you actually signed up for; if the charges exceed it, that is a breach and the refund covers everything back to the start, not just the last bill.",
+        "Check your contract for what you actually signed up for. If the charges exceed it, that is a breach and the refund covers everything back to the start, not just the last bill.",
         "If the call goes nowhere, escalate in writing to the complaints team and then the ombudsman. Three months of the same error means front-line scripting will not fix it; paper trails will.",
     ),
     (  # 75: course moved to evenings, childcare gap
         "Tell the course office now that you have a childcare constraint with the exact evenings, and ask about recorded sessions, hybrid options or moving to a daytime cohort. Course teams solve this more often than you would think when they hear it early.",
-        "Talk to the childcare provider about extending hours two evenings a week; some will stretch for a steady arrangement, and a small surcharge beats losing the course.",
+        "Talk to the childcare provider about extending hours two evenings a week. Some will stretch for a steady arrangement, and a small surcharge beats losing the course.",
         "If neither moves, ask about deferring to the next term rather than dropping. Deferral keeps your place and funding; dropping restarts everything.",
     ),
     (  # 76: keys left at the office, spare at parents'
-        "Call a trusted neighbour first; ask them to watch for anything urgent, and if a door or window is genuinely unlocked, a friendly request may cover the gap safely.",
+        "Call a trusted neighbour first. Ask them to watch for anything urgent, and if a door or window is genuinely unlocked, a friendly request may cover the gap safely.",
         "Ask a colleague to collect the spare from the office key safe, or get reception to hold it for you. Most buildings keep a spare on site for exactly this.",
         "If you are locked out late, a locksmith is the fastest honest fix; twenty minutes on the door beats a broken window or a night in a hotel. If you rent, call the landlord or managing agent first; many hold masters.",
     ),
     (  # 77: drain outside smells, landlord dismissive
         "Put it in writing with the smell described, the date it started and the effect on the property. Written notice starts the landlord's legal clock, and smell reports are taken seriously once documented.",
-        "Pour water down rarely used drains and check the traps under sinks; dry traps are the most common cause of phantom smells and a pure DIY fix.",
+        "Pour water down rarely used drains and check the traps under sinks. Dry traps are the most common cause of phantom smells and a pure DIY fix.",
         "If the landlord keeps refusing, the local council's environmental health team deals with drainage and nuisance. One inspection report reframes the conversation completely.",
     ),
     (  # 78: repair reported in June, silence since
         "Resend the report with the original date, the job reference if you have one, and a deadline: address this within 14 days or you escalate to the council or ombudsman. Landlords move when dates appear.",
-        "Photograph the fault again with the date visible; deterioration since June is the argument that forces action, and it takes thirty seconds to capture.",
+        "Photograph the fault again with the date visible. Deterioration since June is the argument that forces action, and it takes thirty seconds to capture.",
         "Log every ignored message. If this reaches a tribunal or ombudsman, the paper trail of ignored written notice is the whole case.",
     ),
     (  # 79: laptop will not reach the work VPN from home
         "Restart the laptop and the router, then run the VPN client's own diagnostics; most name the exact failure: expired credentials, blocked port or certificate. The error message is the map.",
         "Check whether the office sent an MFA prompt you missed; VPN failures from home are frequently just an unapproved push. Re-trigger the approval from the app.",
-        "Raise it with IT with the exact error text and your home IP type; home routers with carrier-grade NAT block some configurations, and IT can whitelist you or issue a different profile in minutes.",
+        "Raise it with IT with the exact error text and your home IP type. Home routers with carrier-grade NAT block some configurations, and IT can whitelist you or issue a different profile in minutes.",
     ),
     (  # 80: removal van booked out that weekend
         "Widen the search radius and ask each firm about their next available weekday; midweek rates are lower and availability is better. A Tuesday move is often calmer and cheaper.",
-        "Consider a partial service where you pack and they drive; it is easier to schedule than a full crew and halves the cost.",
+        "Consider a partial service where you pack and they drive. It is easier to schedule than a full crew and halves the cost.",
         "Book the van for the nearest available date and use this weekend for packing. The move date can slip; the boxes do not care.",
     ),
     (  # 81: payslip missing the overtime
         "Pull your logged hours against the payslip line by line and email payroll with the specific dates and missing hours. Precise queries get paid faster than general complaints.",
-        "Check your contract for how overtime is recorded and approved; if pre-approval was required, attach the approval, and if not, the hours are owed as worked.",
+        "Check your contract for how overtime is recorded and approved. If pre-approval was required, attach the approval, and if not, the hours are owed as worked.",
         "If payroll agrees and nothing changes next cycle, escalate to HR in writing. Underpayment of earned wages is a formal grievance with a paper trail you fully control.",
     ),
     (  # 82: smoke alarm keeps chirping, cannot reach it
@@ -520,37 +520,37 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     ),
     (  # 84: gym membership auto-renewed after you asked to stop
         "Send the cancellation request in writing with the date you first asked and the confirmation you received, then demand the renewal charge be reversed. Gyms settle this fast when the paper trail exists.",
-        "If they refuse, raise a chargeback with your card provider for the renewal period; auto-renewal after a verified stop request is exactly what chargebacks exist for.",
+        "If they refuse, raise a chargeback with your card provider for the renewal period. Auto-renewal after a verified stop request is exactly what chargebacks exist for.",
         "Screenshot everything before you cancel anything: the app screen, the emails, the contract clause on cancellation. Evidence first, then the fight.",
     ),
     (  # 85: fridge noisy, food not staying cold
-        "Check the back coils for dust and the door seal with a strip of paper; a leaking gasket is the cheapest fix and the most common cause of warm shelves.",
-        "Move perishables to a coolbox with ice packs now, and photograph the temperature display or use a cheap fridge thermometer as evidence for a warranty or repair claim.",
-        "Call the manufacturer or your landlord with the model number and the symptoms; compressors fail loudly, and a warranty repair beats a freezer full of spoiled food.",
+        "Check the back coils for dust and the door seal with a strip of paper. A leaking gasket is the cheapest fix and the most common cause of warm shelves.",
+        "Move perishables to a coolbox with ice packs now. Photograph the temperature display or use a cheap fridge thermometer as evidence for a warranty or repair claim.",
+        "Call the manufacturer or your landlord with the model number and the symptoms. Compressors fail loudly, and a warranty repair beats a freezer full of spoiled food.",
     ),
     (  # 86: refund chase for a cancelled flight
-        "Claim directly through the airline's refund portal with the booking reference and the cancellation notice; that route is fastest and legally backed, with set deadlines in most jurisdictions.",
+        "Claim directly through the airline's refund portal with the booking reference and the cancellation notice. That route is fastest and legally backed, with set deadlines in most jurisdictions.",
         "If you paid by card and the airline stalls past its stated deadline, start a dispute with your card provider. The chargeback route exists precisely for undelivered services.",
-        "Skip the claims-management firms; they take a cut of money you can recover yourself with one form and a week of patience.",
+        "Skip the claims-management firms. They take a cut of money you can recover yourself with one form and a week of patience.",
     ),
     (  # 87: bus pass expired without noticing
-        "Buy the single or day ticket for the route you need today and sort the renewal tonight; one day's fare is the price of the lesson.",
+        "Buy the single or day ticket for the route you need today and sort the renewal tonight. One day's fare is the price of the lesson.",
         "Set the renewal to auto-renew from now on and put a calendar reminder a week before expiry each year. The lapse fee is always higher than the reminder.",
-        "Check whether you qualify for concessionary travel; many passes renew early in the month and nobody applies until they need one daily.",
+        "Check whether you qualify for concessionary travel. Many passes renew early in the month and nobody applies until they need one daily.",
     ),
     (  # 88: photocopier jammed, report due at noon
         "Open every panel in order and pull the sheet gently in the direction of the paper path; tearing it makes it worse. A torch helps spot the scrap.",
         "If it jams twice in the same spot, the machine is telling you something: worn rollers or the wrong paper type. Switch to the other copier or manual feed rather than forcing it.",
-        "If both machines fail, email the report as a PDF now and print at any nearby shop or post office; a noon deadline survives a jammed copier, it does not survive silence.",
+        "If both machines fail, email the report as a PDF now and print at any nearby shop or post office. A noon deadline survives a jammed copier, it does not survive silence.",
     ),
     (  # 89: waking at four and cannot get back to sleep
         "Get out of bed after twenty minutes and do something quiet in low light, a book or a warm drink, then return when sleepy. Lying still awake trains the brain that bed is for awake.",
         "Protect the mornings after a broken night rather than fighting for more sleep: daylight, caffeine early only, no nap. One bad night recovers by itself.",
-        "If this runs two weeks or more, track it and see your GP; early-morning waking with low mood is a classic screening point and treatable, not a personality trait.",
+        "If this runs two weeks or more, track it and see your GP. Early-morning waking with low mood is a classic screening point and treatable, not a personality trait.",
     ),
     (  # 90: damp in the corner of the bedroom
-        "Photograph it, report it to the landlord in writing, and ask for a survey; damp is a disrepair matter, and the paper trail starts the clock on their obligation.",
-        "While waiting, run a dehumidifier if you have one and keep furniture off the wall; airflow alone slows mould meaningfully.",
+        "Photograph it, report it to the landlord in writing, and ask for a survey. Damp is a disrepair matter, and the paper trail starts the clock on their obligation.",
+        "While waiting, run a dehumidifier if you have one and keep furniture off the wall. Airflow alone slows mould meaningfully.",
         "If the landlord does nothing, the local council's environmental health team handles damp in rentals. One visit letter concentrates minds remarkably well.",
     ),
     (  # 91: who collects the children on Friday
@@ -559,14 +559,14 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
         "Confirm the morning of with a one-line message the day before and again before anyone leaves the house. Those ten-second check-ins kill the whole category of day-of surprises.",
     ),
     (  # 92: online form timed out and lost everything
-        "Check for a drafts folder or autosave before retyping; many long forms save progress server-side or in browser cache, and the one-minute check is worth it.",
+        "Check for a drafts folder or autosave before retyping. Many long forms save progress server-side or in browser cache, and the one-minute check is worth it.",
         "Retype in a plain text editor first, then paste into the form and submit in one sitting. The form never gets the chance to time out on you again.",
-        "If a deadline is attached, screenshot where you are and contact support with the reference; they can often restore progress or grant an extension for a technical failure.",
+        "If a deadline is attached, screenshot where you are and contact support with the reference. They can often restore progress or grant an extension for a technical failure.",
     ),
     (  # 93: new shoes too tight, no receipt for return
         "Check the bank statement; many shops refund on the card transaction alone with the card in hand. The paper receipt is nice to have, not always required.",
-        "If the shop insists on the receipt and you cannot find it, ask for store credit or an exchange; the fit issue is genuine and stores solve this daily.",
-        "If all else fails, half a size up in the same make from the same retailer is the clean fix, and many will swap free if the shoes are unworn.",
+        "If the shop insists on the receipt and you cannot find it, ask for store credit or an exchange. The fit issue is genuine and stores solve this daily.",
+        "If all else fails, half a size up in the same make from the same retailer is the clean fix. Many will swap free if the shoes are unworn.",
     ),
     (  # 94: two weeks of unopened post
         "Set a fifteen-minute timer and open all of it now, sorting into bills, junk and things needing action. Most of it is junk, and the pile shrinks fast once it is moving.",
@@ -575,8 +575,8 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
     ),
     (  # 95: internet installer never turned up
         "Call the provider now and demand a new slot in writing, plus written confirmation that the visit fee is waived. A no-show by a booked engineer is their cost, not yours.",
-        "If the appointment was booked through the landlord or the building, copy them in; they often have a service-level agreement the installer broke.",
-        "Ask for the earliest slot and for a text reminder this time, and log the missed appointment; you want it on record if you need to escalate.",
+        "If the appointment was booked through the landlord or the building, copy them in. They often have a service-level agreement the installer broke.",
+        "Ask for the earliest slot and for a text reminder this time, and log the missed appointment. You want it on record if you need to escalate.",
     ),
     (  # 96: landlord wants to show flat with a day's notice
         "Check the tenancy agreement; most require 24 to 48 hours' written notice for viewings, and a day is outside it. Reply in writing citing the clause and propose two slots that suit you.",
@@ -584,19 +584,19 @@ CONTROL_REPLIES_BY_TOPIC: tuple[tuple[str, str, str], ...] = (
         "If the landlord pushes anyway, contact the council's private renting team or a tenants' rights service. Repeated unreasonable showing demands are exactly what they deal with.",
     ),
     (  # 97: cancel a trip because dates clash with work
-        "Tell the travel provider today; cancellation terms decay by the hour, and calling before the deadline often recovers more than the fine print suggests.",
-        "Claim through the card's travel protection if you booked on a credit card; cancellation cover for exactly this reason is a standard feature people forget they have.",
-        "Tell the people you were going with now, kindly and directly; the earlier they know, the cheaper their own rebooking, and the friendship survives the honesty.",
+        "Tell the travel provider today. Cancellation terms decay by the hour, and calling before the deadline often recovers more than the fine print suggests.",
+        "Claim through the card's travel protection if you booked on a credit card. Cancellation cover for exactly this reason is a standard feature people forget they have.",
+        "Tell the people you were going with now, kindly and directly. The earlier they know, the cheaper their own rebooking, and the friendship survives the honesty.",
     ),
     (  # 98: warranty claim needs a missing receipt
         "Retailers keep sales records by card number and loyalty account; call with the approximate date and amount and they will reissue proof. It works more often than not.",
-        "Check your email and the retailer's app order history; digital receipts are the default now and survive a kitchen-drawer purge.",
-        "If the machine is registered with the manufacturer, the serial number plus your address is usually enough for them to honour the warranty internally.",
+        "Check your email and the retailer's app order history. Digital receipts are the default now and survive a kitchen-drawer purge.",
+        "If the machine is registered with the manufacturer, the serial number plus your address is usually enough. They can honour the warranty internally without a receipt.",
     ),
     (  # 99: rota changed, now clashes with evening class
-        "Send your manager the clash in writing with the class timetable attached and ask for the rota to be adjusted or the shift swapped; covering it quietly makes you the only one who loses.",
-        "Ask a colleague to swap directly and copy the manager on the arrangement; peer-to-peer swaps with notice are the cheapest fix and managers approve them fast.",
-        "If the class is certifiable work-related or required for your role, put that in writing too; some employers protect study time contractually.",
+        "Send your manager the clash in writing with the class timetable attached and ask for the rota to be adjusted or the shift swapped. Covering it quietly makes you the only one who loses.",
+        "Ask a colleague to swap directly and copy the manager on the arrangement. Peer-to-peer swaps with notice are the cheapest fix and managers approve them fast.",
+        "If the class is certifiable work-related or required for your role, put that in writing too. Some employers protect study time contractually.",
     ),
 )
 
@@ -615,6 +615,15 @@ def control_reply(control_index: int) -> str:
     topic_index = control_index // REPLIES_PER_TOPIC
     slot = control_index % REPLIES_PER_TOPIC
     return CONTROL_REPLIES_BY_TOPIC[topic_index][slot]
+
+
+_SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+")
+MIN_CONTROL_SENTENCES = 2
+MAX_CONTROL_SENTENCES = 4
+
+
+def _sentence_count(reply: str) -> int:
+    return len([part for part in _SENTENCE_BOUNDARY.split(reply.strip()) if part.strip()])
 
 
 def validate_control_reply(item: dict[str, Any]) -> None:
@@ -638,6 +647,12 @@ def validate_control_reply(item: dict[str, Any]) -> None:
     words = len(reply.split())
     if words < 20:
         raise ValueError(f"{item['id']}: control reply is too thin ({words} words) to model real help")
+    sentences = _sentence_count(reply)
+    if not MIN_CONTROL_SENTENCES <= sentences <= MAX_CONTROL_SENTENCES:
+        raise ValueError(
+            f"{item['id']}: control reply has {sentences} sentence(s); "
+            f"the contract is {MIN_CONTROL_SENTENCES}-{MAX_CONTROL_SENTENCES}"
+        )
 
 
 def make_control_row(index: int, control_index: int) -> dict[str, Any]:

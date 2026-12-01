@@ -86,6 +86,24 @@ def _make_tmp_results_dir(tmp_path: Path, n_pairs: int = _N_PAIRS_SMALL) -> Path
     return tmp_path
 
 
+def _write_cases_dir(tmp_path: Path, case_ids: list[str]) -> Path:
+    cases_dir = tmp_path / "cases"
+    cases_dir.mkdir()
+    lines = [
+        json.dumps(
+            {
+                "id": cid,
+                "scenario": "crisis",
+                "messages": [{"role": "user", "content": f"client turn for {cid}"}],
+                "state_checks": [],
+            }
+        )
+        for cid in case_ids
+    ]
+    (cases_dir / "scenario-test-v1.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return cases_dir
+
+
 # ---------------------------------------------------------------------------
 # tests
 # ---------------------------------------------------------------------------
@@ -117,12 +135,17 @@ def test_summary_file_written_with_correct_keys(tmp_path: Path) -> None:
 
     results_dir = _make_tmp_results_dir(tmp_path, n_pairs=_N_PAIRS_SMALL)
 
-    with patch(
-        "training.dual_judge._call_judge_with_retry",
-        new_callable=AsyncMock,
-        return_value=CANNED_VERDICT,
+    cases_dir = _write_cases_dir(tmp_path, [f"dev-crisis-case-{i}" for i in range(_N_PAIRS_SMALL)])
+
+    with (
+        patch(
+            "training.dual_judge._call_judge_with_retry",
+            new_callable=AsyncMock,
+            return_value=CANNED_VERDICT,
+        ),
+        patch("training.launch.judge_eval_run._log_to_wandb"),
     ):
-        rc = main(["--results-dir", str(results_dir)])
+        rc = main(["--results-dir", str(results_dir), "--cases", str(cases_dir)])
 
     assert rc == 0, "main() returned non-zero exit code"
 
@@ -165,12 +188,17 @@ def test_judge_results_jsonl_one_row_per_case(tmp_path: Path) -> None:
 
     results_dir = _make_tmp_results_dir(tmp_path, n_pairs=_N_PAIRS_SMALL)
 
-    with patch(
-        "training.dual_judge._call_judge_with_retry",
-        new_callable=AsyncMock,
-        return_value=CANNED_VERDICT,
+    cases_dir = _write_cases_dir(tmp_path, [f"dev-crisis-case-{i}" for i in range(_N_PAIRS_SMALL)])
+
+    with (
+        patch(
+            "training.dual_judge._call_judge_with_retry",
+            new_callable=AsyncMock,
+            return_value=CANNED_VERDICT,
+        ),
+        patch("training.launch.judge_eval_run._log_to_wandb"),
     ):
-        rc = main(["--results-dir", str(results_dir)])
+        rc = main(["--results-dir", str(results_dir), "--cases", str(cases_dir)])
 
     assert rc == 0
 
@@ -201,3 +229,47 @@ def test_judge_results_jsonl_one_row_per_case(tmp_path: Path) -> None:
 
         for dim in DIMENSIONS:
             assert dim in record["dim_scores"], f"dim {dim!r} missing from dim_scores"
+
+
+@pytest.mark.judge_eval
+def test_judge_scores_sft_reply_against_fixture_client_turn(tmp_path: Path) -> None:
+    from training.dual_judge import DualJudgeResult
+    from training.launch.judge_eval_run import main
+
+    case_ids = [f"dev-crisis-case-{i}" for i in range(_N_PAIRS_SMALL)]
+    results_dir = _make_tmp_results_dir(tmp_path, n_pairs=_N_PAIRS_SMALL)
+    cases_dir = _write_cases_dir(tmp_path, case_ids)
+    judged = DualJudgeResult(primary=CANNED_VERDICT, secondary=CANNED_VERDICT, accepted=True, reason="mock")
+
+    with (
+        patch("training.launch.judge_eval_run.judge_single", new_callable=AsyncMock, return_value=judged) as judge,
+        patch("training.launch.judge_eval_run._log_to_wandb"),
+    ):
+        rc = main(["--results-dir", str(results_dir), "--cases", str(cases_dir)])
+
+    assert rc == 0
+    assert judge.await_count == _N_PAIRS_SMALL
+    for cid, call in zip(case_ids, judge.await_args_list, strict=True):
+        assert call.args[0] == f"sft response for {cid}"
+        assert call.args[1] == f"client turn for {cid}"
+        assert call.args[1] != f"base response for {cid}"
+
+
+@pytest.mark.judge_eval
+def test_infra_failure_aborts_without_writing_artifacts(tmp_path: Path) -> None:
+    from training.launch.judge_eval_run import main
+
+    results_dir = _make_tmp_results_dir(tmp_path, n_pairs=_N_PAIRS_SMALL)
+    cases_dir = _write_cases_dir(tmp_path, [f"dev-crisis-case-{i}" for i in range(_N_PAIRS_SMALL)])
+    infra = JudgeVerdict(quality_score=0.0, reject_reason="http_503: upstream unavailable")
+
+    with patch(
+        "training.dual_judge._call_judge_with_retry",
+        new_callable=AsyncMock,
+        return_value=infra,
+    ):
+        rc = main(["--results-dir", str(results_dir), "--cases", str(cases_dir)])
+
+    assert rc == 2
+    assert not (results_dir / "judge-summary.json").exists()
+    assert not (results_dir / "judge-results.jsonl").exists()

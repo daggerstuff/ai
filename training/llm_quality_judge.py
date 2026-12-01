@@ -50,6 +50,7 @@ import statistics
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
+from urllib.parse import urlsplit
 
 from scipy import stats as scipy_stats
 from sklearn.metrics import cohen_kappa_score
@@ -275,6 +276,10 @@ class DualModelQualityJudge:
         if not key or not model.startswith("nebius/"):
             return None
         base = os.environ.get("NEBIUS_BASE_URL") or "https://api.tokenfactory.nebius.com/v1"
+        if urlsplit(base).scheme.lower() != "https":
+            raise ValueError(
+                f"NEBIUS_BASE_URL must be https, refusing to send NEBIUS_API_KEY to {base!r}"
+            )
         return LLMClient(
             driver="openai",
             model=model[len("nebius/") :],

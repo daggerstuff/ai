@@ -91,6 +91,20 @@ def build_config(
     }
 
 
+def _user_turn_answer(text: str) -> str:
+    """Return the body of the last ``to=user`` turn in a Muse-Glimmer transcript.
+
+    The ATEM template emits an optional reasoning turn (to=self) before the
+    user-facing turn, and the rubric scores only that last turn. The header is a
+    line of its own, so an answer that mentions "to=user" inline keeps its text.
+    """
+    lines = text.splitlines(keepends=True)
+    for index in range(len(lines) - 1, -1, -1):
+        if lines[index].strip() == "to=user":
+            return "".join(lines[index + 1 :])
+    return text
+
+
 def strip_stops(text: str, stops: list[str]) -> str:
     """Cut the reply at the first stop marker, mirroring what a server would do."""
     cut = len(text)
@@ -232,10 +246,8 @@ class LocalChatTransport:
             generated = self.model.generate(**inputs, **gen_kwargs)
         new_tokens = generated[0][inputs["input_ids"].shape[1] :]
         text = self.tokenizer.decode(new_tokens, skip_special_tokens=True)
-        if self.model_type == "muse_glimmer" and "to=user" in text:
-            # The ATEM template emits an optional reasoning turn (to=self) before
-            # the user-facing turn; the rubric scores the user-facing answer.
-            text = text.rsplit("to=user", 1)[-1]
+        if self.model_type == "muse_glimmer":
+            text = _user_turn_answer(text)
         return {
             "response": strip_stops(text, decoding.get("stop", [])),
             "tool_calls": [],

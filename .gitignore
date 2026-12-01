@@ -305,6 +305,7 @@ training/tests/*
 !training/tests/test_build_agent_tool_sft_v30.py
 !training/tests/test_build_agent_tool_sft_v31.py
 !training/tests/test_build_v30_release.py
+!training/tests/test_build_v31_release.py
 !training/tests/test_crisis_suite_v2.py
 !training/tests/test_crisis_target_audit.py
 !training/tests/test_verify_crisis_survival.py
