@@ -10,35 +10,9 @@ from unittest.mock import patch
 import pytest
 
 # Import the module being tested
-try:
-    from ai.pkg_mera.core.pipelines.therapeutic_response_generator import (
-        TherapeuticResponseGenerator,
-    )
-except ImportError:
-    try:
-        from ai.models.pixel_core.validation.therapeutic_response_generator import (
-            TherapeuticResponseGenerator,
-        )
-    except ImportError:
-        try:
-            from ai.inference.therapeutic_response_generator import (
-                TherapeuticResponseGenerator,
-            )
-        except ImportError:
-            try:
-                from core.pipelines.therapeutic_response_generator import (
-                    TherapeuticResponseGenerator,
-                )
-            except ImportError:
-                # Create a mock class for testing
-                class TherapeuticResponseGenerator:
-                    def __init__(self):
-                        pass
-
-                    def process(self, data):
-                        if data is None:
-                            raise ValueError("Input cannot be None")
-                        return data
+from ai.pkg_mera.core.pipelines.therapeutic_response_generator import (
+    TherapeuticResponseGenerator,
+)
 
 
 class TestTherapeuticResponseGenerator(unittest.TestCase):
