@@ -50,21 +50,18 @@ ai/
 ├── sourcing/                   # Data sourcing (academic, journal, youtube)
 ├── research/                   # Research and experimentation
 │   ├── notebooks/              # Jupyter notebooks
-│   ├── experiments/            # Research experiments
 │   ├── analysis/               # Analysis and reports
 │   ├── gates/                  # Inference gates (consent, crisis, pii)
 │   └── reflection/             # Reflection memory modules
 ├── tools/                        # Utilities and tools
 │   ├── utilities/              # Utility modules (api, core, data, pipelines, pkg_mera)
 │   ├── scripts/                # Shell scripts and command-line tools
-│   ├── generators/             # Data generators
 │   └── DataDesigner/           # External NeMo Data Designer snapshot
 ├── qa/                         # Quality assurance
 │   ├── reports/                # QA reports
 │   ├── validation/             # Validation (crisis_detection, diagnosis_arena, therapy_bench)
 │   └── testing/                # Test suites
 ├── annotation/                 # Annotation agents and API
-├── compliance/                 # Compliance (db, security, validators)
 ├── prompts/                    # Prompt templates (agents, clinical, safety, system)
 ├── configs/                    # Config management (envs, models, monitoring, legacy)
 ├── docs/                       # Documentation (api, architecture, guides, ops)
