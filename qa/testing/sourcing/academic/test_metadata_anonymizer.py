@@ -212,3 +212,23 @@ class TestContentAnonymizer:
         assert "anonymized_text" in d
         assert "redactions" in d
         assert "total_pii_found" in d
+
+    def test_digit_only_pseudonym_is_not_rehashed_as_a_card_number(self) -> None:
+        value = "user5921@example.com"
+        expected = _expected_pseudonym(value)
+        assert expected[6:-1].isdigit()
+        result = ContentAnonymizer().anonymize(f"Contact {value} or call the office.", mode="hash")
+        assert result.anonymized_text == f"Contact {expected} or call the office."
+        assert result.total_pii_found == 1
+        assert [redaction["type"] for redaction in result.redactions] == ["email"]
+
+    def test_a_pattern_does_not_rewrite_an_earlier_pseudonym(self) -> None:
+        anonymizer = ContentAnonymizer(
+            custom_patterns={
+                "patient_id": r"PATIENT-[A-Z]{5}",
+                "pseudonym": r"\[HASH:[0-9a-f]{16}\]",
+            }
+        )
+        result = anonymizer.anonymize("Record: PATIENT-ABCDE", mode="hash")
+        assert result.anonymized_text.count("[HASH:") == 1
+        assert result.total_pii_found == 1
