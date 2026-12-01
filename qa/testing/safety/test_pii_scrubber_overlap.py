@@ -1,6 +1,6 @@
-"""Regression tests: the T-tier PII scrubber must merge overlapping spans.
+"""Regression tests: the PII scrubber must merge overlapping spans.
 
-``tools/utilities/pipelines/processing/pii_scrubber.py`` resolves overlapping
+``pkg_mera/core/pipelines/processing/pii_scrubber.py`` resolves overlapping
 detections in ``_scrub_text_internal``. Two earlier shapes were wrong in
 different directions:
 
@@ -20,8 +20,8 @@ different directions:
 Overlaps are therefore widened to their union ``[min(start), max(end))``, so
 every character any detection claimed is redacted, and the union carries the
 label of its longest member. ``TestOverlapUnion`` pins the geometry,
-``TestOverlapAccounting`` the merged-count logging, and ``TestTierParity`` the
-fact that both copies resolve a partially overlapping pair identically.
+``TestOverlapAccounting`` the merged-count logging, and
+``TestSpacyConfidenceAttribute`` the ``confidence_`` attribute contract.
 
 Spans are pinned through ``custom_patterns`` so their offsets are exact and
 independent of the built-in regex set; the span *values* are synthetic and carry
@@ -37,12 +37,7 @@ from typing import Any
 
 import pytest
 
-import ai.tools.utilities.pipelines.processing.pii_scrubber as tier_scrubber_module
 from ai.pkg_mera.core.pipelines.processing.pii_scrubber import (
-    PiiScrubber as PiiScrubberP,
-    PiiScrubberConfig as PiiScrubberConfigP,
-)
-from ai.tools.utilities.pipelines.processing.pii_scrubber import (
     PiiScrubber,
     PiiScrubberConfig,
 )
@@ -59,7 +54,7 @@ MERGED_LOG_MESSAGE = "overlapping match(es) merged"
 
 
 def _config(**overrides: Any) -> PiiScrubberConfig:
-    """Build a T-tier config that detects only the pinned custom patterns."""
+    """Build a scrubber config that detects only the pinned custom patterns."""
     settings: dict[str, Any] = {"use_spacy_for_names": False, "log_findings": False}
     settings.update(overrides)
     return PiiScrubberConfig(**settings)
@@ -184,7 +179,7 @@ class TestOverlapAccounting:
         text, patterns = _pin_spans([("kept_span", 10, 20), ("dropped_span", 15, 25)])
         config = _config(custom_patterns=patterns, log_findings=True)
 
-        with caplog.at_level(logging.INFO, logger=tier_scrubber_module.__name__):
+        with caplog.at_level(logging.INFO, logger=PiiScrubber.__module__):
             result = PiiScrubber(config).scrub(text)
 
         messages = [record.getMessage() for record in caplog.records]
@@ -197,7 +192,7 @@ class TestOverlapAccounting:
         text, patterns = _pin_spans([("kept_span", 10, 20), ("dropped_span", 15, 25)])
         config = _config(custom_patterns=patterns, log_findings=False)
 
-        with caplog.at_level(logging.INFO, logger=tier_scrubber_module.__name__):
+        with caplog.at_level(logging.INFO, logger=PiiScrubber.__module__):
             PiiScrubber(config).scrub(text)
 
         assert MERGED_LOG_MESSAGE not in caplog.text
@@ -227,25 +222,3 @@ class TestSpacyConfidenceAttribute:
         scrubber = _scrubber_with_entities([_FakeEntity("PERSON", "Alice Smith", 0, 11, confidence_=0.9)])
 
         assert scrubber._detect_pii_with_spacy("Alice Smith") == [("name", "Alice Smith", 0, 11)]
-
-
-# ---------------------------------------------------------------------------
-# Scheme parity between the two scrubber copies
-# ---------------------------------------------------------------------------
-
-
-class TestTierParity:
-    """T-tier and P-tier must resolve the same overlap the same way."""
-
-    def test_tier_and_p_tier_agree_on_partially_overlapping_input(self) -> None:
-        text, patterns = _pin_spans([("short_span", 10, 20), ("long_span", 15, 28)])
-
-        tier = PiiScrubber(_config(custom_patterns=patterns)).scrub(text)
-        p_tier = PiiScrubberP(
-            PiiScrubberConfigP(use_spacy_for_names=False, log_findings=False, custom_patterns=patterns)
-        ).scrub(text)
-
-        assert tier.scrubbed_text == p_tier.scrubbed_text
-        assert tier.pii_counts == p_tier.pii_counts
-        assert text[10:28] not in tier.scrubbed_text
-        assert "[LONG_SPAN]" in tier.scrubbed_text
