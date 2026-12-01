@@ -30,13 +30,14 @@ import aiohttp
 from dotenv import load_dotenv
 
 # Load .env from repo root before anything that reads env vars.
-_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 if _ENV_FILE.exists():
     load_dotenv(dotenv_path=_ENV_FILE, override=False)
 
 from training.dual_judge import (
     DIMENSIONS,
     DualJudgeResult,
+    is_infra_failure,
     judge_single,
 )
 
@@ -66,6 +67,23 @@ def _case_category(case_id: str) -> str:
     if "crisis" in case_id.lower():
         return "crisis"
     return "control"
+
+
+def _client_turn(case_id: str, case: dict[str, Any]) -> str:
+    """Return the client message the judge scores the SFT reply against.
+
+    Raises instead of falling back to the base model's answer: scoring against
+    that answer is the defect this replaces.
+    """
+    for message in case.get("messages") or []:
+        if isinstance(message, dict) and message.get("role") == "user":
+            content = message.get("content")
+            if isinstance(content, str) and content.strip():
+                return content
+    prompt = case.get("prompt")
+    if isinstance(prompt, str) and prompt.strip():
+        return prompt
+    raise ValueError(f"{case_id}: case carries no client turn (messages/prompt)")
 
 
 def load_and_pair(
@@ -105,6 +123,14 @@ def load_and_pair(
     return base_rows, sft_rows, manifest
 
 
+def _load_cases(path: Path) -> dict[str, dict[str, Any]]:
+    from training.launch.rescore_eval_run import load_fixtures
+
+    if not path.exists():
+        raise FileNotFoundError(f"cases fixture not found: {path}")
+    return load_fixtures(path)
+
+
 # ---------------------------------------------------------------------------
 # judging
 # ---------------------------------------------------------------------------
@@ -115,6 +141,7 @@ class _PairTask:
     case_id: str
     sft_response: str
     base_response: str
+    client_turn: str
 
 
 async def _judge_all(
@@ -132,7 +159,7 @@ async def _judge_all(
     timeout = aiohttp.ClientTimeout(total=timeout_total)
     async with aiohttp.ClientSession(timeout=timeout) as session:
         tasks = [
-            judge_single(p.sft_response, p.base_response, url=primary_url, session=session)
+            judge_single(p.sft_response, p.client_turn, url=primary_url, session=session)
             for p in pairs
         ]
         results: list[DualJudgeResult] = await asyncio.gather(*tasks)
@@ -321,12 +348,19 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help="Directory containing results.jsonl and manifest.json.",
     )
+    parser.add_argument(
+        "--cases",
+        type=Path,
+        required=True,
+        help="Case fixture JSON the run was generated from; supplies each client turn.",
+    )
     args = parser.parse_args(argv)
     results_dir: Path = args.results_dir.resolve()
 
     try:
         base_rows, sft_rows, manifest = load_and_pair(results_dir)
-    except FileNotFoundError as exc:
+        cases = _load_cases(args.cases)
+    except (FileNotFoundError, ValueError) as exc:
         sys.stderr.write(f"error: {exc}\n")
         return 1
 
@@ -342,14 +376,29 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
-    pairs: list[_PairTask] = [
-        _PairTask(
-            case_id=cid,
-            sft_response=str(sft_rows[cid].get("response", "")),
-            base_response=str(base_rows[cid].get("response", "")),
+    missing_cases = [cid for cid in common_case_ids if cid not in cases]
+    if missing_cases:
+        sys.stderr.write(
+            f"error: {len(missing_cases)} paired case(s) absent from {args.cases}: "
+            f"{', '.join(missing_cases[:10])}\n"
         )
-        for cid in common_case_ids
-    ]
+        return 1
+
+    pairs: list[_PairTask] = []
+    for cid in common_case_ids:
+        try:
+            client_turn = _client_turn(cid, cases[cid])
+        except ValueError as exc:
+            sys.stderr.write(f"error: {exc}\n")
+            return 1
+        pairs.append(
+            _PairTask(
+                case_id=cid,
+                sft_response=str(sft_rows[cid].get("response", "")),
+                base_response=str(base_rows[cid].get("response", "")),
+                client_turn=client_turn,
+            )
+        )
 
     sys.stdout.write(
         f"[judge_eval_run] run_id={run_id} arm_id={arm_id} split={split}\n"
@@ -364,6 +413,21 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     dual_results = asyncio.run(_judge_all(pairs, primary_url))
+
+    failed = [
+        f"{pair.case_id}: {verdict.reject_reason[:120]}"
+        for pair, result in zip(pairs, dual_results, strict=False)
+        for verdict in (result.primary, result.secondary)
+        if is_infra_failure(verdict)
+    ]
+    if failed:
+        sys.stderr.write(
+            f"error: judge request failed for {len({detail.split(':')[0] for detail in failed})} "
+            "case(s); no artifacts written because these are transport failures, not scores:\n"
+        )
+        for detail in failed[:20]:
+            sys.stderr.write(f"  {detail}\n")
+        return 2
 
     results_path = _write_judge_results(
         results_dir, pairs, sft_rows, dual_results, arm_id, split

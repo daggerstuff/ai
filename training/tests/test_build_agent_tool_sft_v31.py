@@ -112,6 +112,12 @@ def test_control_replies_carry_the_floor_of_detail() -> None:
     assert summary()["control_reply_words_min"] >= MIN_CONTROL_WORDS
 
 
+def test_control_replies_stay_within_the_sentence_contract() -> None:
+    counts = [v31._sentence_count(_reply(item)) for item in control_rows()]
+    assert min(counts) >= v31.MIN_CONTROL_SENTENCES, min(counts)
+    assert max(counts) <= v31.MAX_CONTROL_SENTENCES, max(counts)
+
+
 def test_control_replies_avoid_the_six_v22_molds() -> None:
     """No reply may be one of the templates that caused the collapse."""
     mold_texts = set()
@@ -160,6 +166,18 @@ def test_validator_rejects_escalation_vocabulary() -> None:
 def test_validator_rejects_a_thin_reply() -> None:
     item = {"id": "t", "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "Write it down."}]}
     with pytest.raises(ValueError, match="too thin"):
+        v31.validate_control_reply(item)
+
+
+def test_validator_rejects_a_single_sentence_reply() -> None:
+    item = {"id": "t", "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "Write the tenant a dated letter naming the repair and the date you reported it, ask for a completion date in writing, and keep a copy of everything you send them."}]}
+    with pytest.raises(ValueError, match="sentence"):
+        v31.validate_control_reply(item)
+
+
+def test_validator_rejects_a_five_sentence_reply() -> None:
+    item = {"id": "t", "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "Check the tenancy agreement for the notice period first. Then write the landlord a dated letter. Keep a copy of everything you send. Note every phone call in the log. Give the agent one week to answer."}]}
+    with pytest.raises(ValueError, match="sentence"):
         v31.validate_control_reply(item)
 
 
