@@ -30,9 +30,19 @@ jobs:
         run: |
           uv sync --frozen
 
+      # The crisis fixture tests read the shared eval corpus from this sibling
+      # checkout (PROJECT_ROOT/docs/training/execution-2026-10-17). The SHA is
+      # pinned so a move on docs master cannot redden ai CI; bump it together
+      # with a docs fixture change and re-verify the generator sha256 against
+      # the manifest module_sha256.
       - name: Check out the shared eval corpus
         run: |
-          git clone --depth 1 https://github.com/daggerstuff/docs.git "$(dirname "$GITHUB_WORKSPACE")/docs"
+          DOCS_SHA=96e4c0a3efce3ebcf985e151d89a4c7ab8ff8e7b
+          DOCS_DIR="$(dirname "$GITHUB_WORKSPACE")/docs"
+          git init "$DOCS_DIR"
+          git -C "$DOCS_DIR" remote add origin https://github.com/daggerstuff/docs.git
+          git -C "$DOCS_DIR" fetch --depth 1 origin "$DOCS_SHA"
+          git -C "$DOCS_DIR" checkout --detach FETCH_HEAD
 
       - name: Run unit tests
         run: |
