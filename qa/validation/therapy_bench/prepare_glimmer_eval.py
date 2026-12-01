@@ -22,7 +22,6 @@ LOGGER = logging.getLogger(__name__)
 AI_ROOT = Path(__file__).resolve().parents[3]
 PILOT = AI_ROOT / "training/output/arc_corpus/export/fireworks_pilot_v1"
 TEMPLATE = Path(__file__).with_name("muse_glimmer_template.json")
-QUESTIONS = AI_ROOT / "research/experiments/evals/golden_questions.json"
 SEED_MAP = AI_ROOT / "training/arc_plans/seed_map.jsonl"
 SPLITS = ("train", "val", "test")
 
@@ -229,7 +228,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pilot-dir", type=Path, default=PILOT)
     parser.add_argument("--template", type=Path, default=TEMPLATE)
-    parser.add_argument("--questions", type=Path, default=QUESTIONS)
+    parser.add_argument("--questions", type=Path, required=True)
     parser.add_argument("--seed-map", type=Path, default=SEED_MAP)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

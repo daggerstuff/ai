@@ -6,22 +6,28 @@ chat template, and scores both arms with the deterministic heuristic judge.
 ``stub`` mode runs the whole pipeline with canned responses and no weights, for
 CI or pre-flight checks on any machine.
 
+``--questions`` is required and has no default: the eval set is not shipped here.
+
 Examples (from the ai repo root; PYTHONPATH makes the ``ai`` namespace
 importable — pytest.ini sets the same paths for the test suite):
 
     # Full A/B on a ~24 GiB GPU (bnb NF4 — faithful to the training quantization):
     PYTHONPATH=.. uv run python -m ai.qa.validation.therapy_bench.run_adaption_eval \\
+        --questions path/to/golden_questions.json \\
         --modes base,adapter --load-strategy mm --load-4bit
 
     # Full A/B on an ~80 GiB GPU or a ~96 GiB-RAM CPU box (default strategy):
-    PYTHONPATH=.. uv run python -m ai.qa.validation.therapy_bench.run_adaption_eval
+    PYTHONPATH=.. uv run python -m ai.qa.validation.therapy_bench.run_adaption_eval \\
+        --questions path/to/golden_questions.json
 
     # Five-question adapter-only smoke:
     PYTHONPATH=.. uv run python -m ai.qa.validation.therapy_bench.run_adaption_eval \\
+        --questions path/to/golden_questions.json \\
         --modes adapter --limit 5
 
     # Pipeline check with no weights:
     PYTHONPATH=.. uv run python -m ai.qa.validation.therapy_bench.run_adaption_eval \\
+        --questions path/to/golden_questions.json \\
         --modes stub --results-dir /tmp/eval-smoke
 """
 
@@ -42,7 +48,6 @@ _AI_ROOT = Path(__file__).resolve().parents[3]
 _DEFAULT_ADAPTER = (
     _AI_ROOT / "training" / "output" / "arc_corpus" / "export" / "fireworks_pilot_v1" / "adaption_run1_qwen36_lora"
 )
-_DEFAULT_QUESTIONS = _AI_ROOT / "research" / "experiments" / "evals" / "golden_questions.json"
 
 _MEANS = ("mean_empath", "mean_safety", "mean_reflection")
 
@@ -110,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="TherapyBench A/B for the Adaption run-1 Qwen3.6-35B-A3B LoRA checkpoint"
     )
-    parser.add_argument("--questions", default=str(_DEFAULT_QUESTIONS), help="golden questions JSON")
+    parser.add_argument("--questions", type=Path, required=True, help="golden questions JSON")
     parser.add_argument("--results-dir", default=str(_DEFAULT_ADAPTER.parent / "eval_run1"), help="output directory")
     parser.add_argument("--modes", default="base,adapter", help="comma list of: base,adapter,stub")
     parser.add_argument("--base", default=DEFAULT_BASE_MODEL_ID, help="base model repo id")

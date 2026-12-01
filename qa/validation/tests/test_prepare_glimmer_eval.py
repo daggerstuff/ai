@@ -1,17 +1,21 @@
 """Fail-closed preparation tests; no network, model weights, or patient data."""
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 from ai.qa.validation.therapy_bench.prepare_glimmer_eval import (
     audit_lineage,
+    main,
     prepare,
     read_jsonl,
     render_prompt,
     sha256,
 )
+
+EXIT_USAGE_ERROR = 2
 
 
 @pytest.fixture
@@ -153,3 +157,11 @@ def test_ambiguous_seed_is_excluded(inputs: tuple[Path, Path, Path], tmp_path: P
     }
     lineage = audit_lineage(provenance, seed_map)
     assert lineage["excluded_test_arcs"] == {"test": "unresolved_or_ambiguous_seed"}
+
+
+def test_cli_requires_an_explicit_questions_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The S6 deletion took the old default with it, so the flag must be explicit."""
+    monkeypatch.setattr(sys, "argv", ["prepare_glimmer_eval", "--output", str(tmp_path / "out.json")])
+    with pytest.raises(SystemExit) as excinfo:
+        main()
+    assert excinfo.value.code == EXIT_USAGE_ERROR
