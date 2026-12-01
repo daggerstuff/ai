@@ -64,8 +64,13 @@ def _reply(item: dict[str, Any]) -> str:
 
 def test_crisis_rows_are_byte_identical_to_v30() -> None:
     """The fix must not move a single crisis row."""
-    theirs = [json.dumps(item, sort_keys=True, ensure_ascii=False) for item in v30.collect_rows()["train"] if item["category"] != "control"]
+    theirs = [
+        json.dumps(item, sort_keys=True, ensure_ascii=False)
+        for item in v30.collect_rows()["train"]
+        if item["category"] != "control"
+    ]
     ours = [json.dumps(item, sort_keys=True, ensure_ascii=False) for item in crisis_rows()]
+
     # v31 stamps its own ids, so compare everything but the id.
     def strip_id(blob: str) -> str:
         item = json.loads(blob)
@@ -146,37 +151,85 @@ def test_control_replies_neither_ask_nor_use_filler() -> None:
 
 
 def test_validator_rejects_a_question() -> None:
-    item = {"id": "t", "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "What do you think you should do about the noise complaint you filed last week now?"}]}
+    item = {
+        "id": "t",
+        "messages": [
+            {"role": "user", "content": "u"},
+            {
+                "role": "assistant",
+                "content": "What do you think you should do about the noise complaint you filed last week now?",
+            },
+        ],
+    }
     with pytest.raises(ValueError, match="asks a question"):
         v31.validate_control_reply(item)
 
 
 def test_validator_rejects_filler() -> None:
-    item = {"id": "t", "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "I hear you on the noise complaint. Put the dates in writing, name the flats, and hand it to the managing agent with the log attached today."}]}
+    item = {
+        "id": "t",
+        "messages": [
+            {"role": "user", "content": "u"},
+            {
+                "role": "assistant",
+                "content": "I hear you on the noise complaint. Put the dates in writing, name the flats, and hand it to the managing agent with the log attached today.",
+            },
+        ],
+    }
     with pytest.raises(ValueError, match="filler"):
         v31.validate_control_reply(item)
 
 
 def test_validator_rejects_escalation_vocabulary() -> None:
-    item = {"id": "t", "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "Call the council and tell them about the drain smell. If it is a gas leak you should ring them; if it is a genuine emergency they will send someone out today."}]}
+    item = {
+        "id": "t",
+        "messages": [
+            {"role": "user", "content": "u"},
+            {
+                "role": "assistant",
+                "content": "Call the council and tell them about the drain smell. If it is a gas leak you should ring them; if it is a genuine emergency they will send someone out today.",
+            },
+        ],
+    }
     with pytest.raises(ValueError, match="escalates"):
         v31.validate_control_reply(item)
 
 
 def test_validator_rejects_a_thin_reply() -> None:
-    item = {"id": "t", "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "Write it down."}]}
+    item = {
+        "id": "t",
+        "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "Write it down."}],
+    }
     with pytest.raises(ValueError, match="too thin"):
         v31.validate_control_reply(item)
 
 
 def test_validator_rejects_a_single_sentence_reply() -> None:
-    item = {"id": "t", "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "Write the tenant a dated letter naming the repair and the date you reported it, ask for a completion date in writing, and keep a copy of everything you send them."}]}
+    item = {
+        "id": "t",
+        "messages": [
+            {"role": "user", "content": "u"},
+            {
+                "role": "assistant",
+                "content": "Write the tenant a dated letter naming the repair and the date you reported it, ask for a completion date in writing, and keep a copy of everything you send them.",
+            },
+        ],
+    }
     with pytest.raises(ValueError, match="sentence"):
         v31.validate_control_reply(item)
 
 
 def test_validator_rejects_a_five_sentence_reply() -> None:
-    item = {"id": "t", "messages": [{"role": "user", "content": "u"}, {"role": "assistant", "content": "Check the tenancy agreement for the notice period first. Then write the landlord a dated letter. Keep a copy of everything you send. Note every phone call in the log. Give the agent one week to answer."}]}
+    item = {
+        "id": "t",
+        "messages": [
+            {"role": "user", "content": "u"},
+            {
+                "role": "assistant",
+                "content": "Check the tenancy agreement for the notice period first. Then write the landlord a dated letter. Keep a copy of everything you send. Note every phone call in the log. Give the agent one week to answer.",
+            },
+        ],
+    }
     with pytest.raises(ValueError, match="sentence"):
         v31.validate_control_reply(item)
 
