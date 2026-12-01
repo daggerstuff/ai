@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T04:12:06Z",
+  "generatedAt": "2026-12-01T04:43:33Z",
   "groupCount": 342,
   "groups": [
     {
@@ -134,6 +134,13 @@
       "paths": [
         "memory/dream_manager.py",
         "research/dream_manager.py"
+      ]
+    },
+    {
+      "blob": "10d30ab189d43c97ef815d996c18f727ebf213e8",
+      "paths": [
+        "pipelines/data_processing/academic/anonymization/anonymizer.py",
+        "sourcing/academic/anonymization/anonymizer.py"
       ]
     },
     {
@@ -1259,13 +1266,6 @@
       "paths": [
         "memory/foresight_nvidia/memory_ingestion_config.py",
         "research/foresight_nvidia/memory_ingestion_config.py"
-      ]
-    },
-    {
-      "blob": "8ef4cf2c7303888c146dc1e67143c9fa499c0c06",
-      "paths": [
-        "pipelines/data_processing/academic/anonymization/anonymizer.py",
-        "sourcing/academic/anonymization/anonymizer.py"
       ]
     },
     {
