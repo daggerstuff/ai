@@ -233,7 +233,9 @@ class PipelineMetricsCollector:
                         Older entries are evicted when limit is reached.
         """
         self._max_history = max_history
-        self._lock = threading.Lock()
+        # Reentrant: record_stage_execution()/record_readiness_result() call
+        # _record_failure() while already holding this lock on the same thread.
+        self._lock = threading.RLock()
 
         # Rolling windows for metrics
         self._stage_metrics: list[StageMetric] = []
