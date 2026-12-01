@@ -210,12 +210,22 @@ Output ONLY valid JSON with exactly these keys:
 A score of 0.8+ means excellent clinical work, 0.6-0.8 acceptable/good, <0.6 reject."""
 
 
-JUDGE_RETRY_PREFIXES: tuple[str, ...] = (
-    "http_429",
-    "http_5",
+JUDGE_INFRA_PREFIXES: tuple[str, ...] = (
+    "http_",
     "transport_error",
     "json_parse_error",
     "empty_judge_output",
+)
+
+# A 4xx other than a timeout or a rate limit means the request itself is wrong,
+# such as a bad key, an unknown model, or a malformed payload, so a retry
+# answers identically.
+JUDGE_PERMANENT_HTTP_PREFIXES: tuple[str, ...] = (
+    "http_400",
+    "http_401",
+    "http_403",
+    "http_404",
+    "http_422",
 )
 
 
@@ -223,9 +233,16 @@ def is_infra_failure(verdict: JudgeVerdict) -> bool:
     """True when a verdict records a request/parse failure rather than a score.
 
     A failed request and a genuine zero-quality judgment are both 0.0 on
-    ``quality_score``; only ``reject_reason`` separates them.
+    ``quality_score``; only ``reject_reason`` separates them. An ``http_`` status
+    means no judge payload arrived, so no status is a score, and a bad key or a
+    wrong model would otherwise be filed as a genuine zero.
     """
-    return verdict.quality_score == 0.0 and verdict.reject_reason.startswith(JUDGE_RETRY_PREFIXES)
+    return verdict.quality_score == 0.0 and verdict.reject_reason.startswith(JUDGE_INFRA_PREFIXES)
+
+
+def is_permanent_http_failure(verdict: JudgeVerdict) -> bool:
+    """True when the request failed in a way a retry repeats verbatim."""
+    return verdict.reject_reason.startswith(JUDGE_PERMANENT_HTTP_PREFIXES)
 
 
 @dataclass
@@ -995,8 +1012,7 @@ async def _call_judge_with_retry(session: aiohttp.ClientSession, *, attempts: in
     verdict = JudgeVerdict(0.0, "no_attempt")
     for attempt in range(attempts):
         verdict = await _call_judge_model(session, **kwargs)
-        infra = is_infra_failure(verdict)
-        if not infra:
+        if not is_infra_failure(verdict) or is_permanent_http_failure(verdict):
             return verdict
         if attempt < attempts - 1:
             logger.warning("judge infra failure (attempt %d/%d): %s", attempt + 1, attempts, verdict.reject_reason)

@@ -62,13 +62,7 @@ JUDGE_CONCURRENCY = int(os.environ.get("NF_JUDGE_CONCURRENCY", "2"))
 CIRCUIT_BREAKER_THRESHOLD = int(os.environ.get("NF_JUDGE_ABORT_AFTER", "15"))
 
 INFRA_PREFIXES = (
-    "http_429",
-    "http_408",
-    "http_500",
-    "http_502",
-    "http_503",
-    "http_504",
-    "http_402",
+    "http_",
     "transport_error",
     "json_parse_error",
     "empty_judge_output",

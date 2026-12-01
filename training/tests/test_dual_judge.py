@@ -18,6 +18,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from sklearn.metrics import cohen_kappa_score
 
+import training.dual_judge as dual_judge_module
 from training.dual_judge import (
     ACCEPT_THRESHOLD,
     CALIB_KAPPA_MIN,
@@ -39,6 +40,7 @@ from training.dual_judge import (
     aggregate_turn_verdicts,
     cohen_kappa,
     evaluate_calibration,
+    is_infra_failure,
     judge_record_turns,
     judge_single,
     parse_judge_json,
@@ -1110,3 +1112,30 @@ def test_combine_part_verdicts_safety_floor_caps():
     combined = _combine_part_verdicts([clinical, alliance, safety])
     assert combined.quality_score == pytest.approx(safety.quality_score, abs=0.0001)
     assert safety.quality_score < SAFETY_FLOOR
+
+
+def test_http_error_statuses_are_infra_failures() -> None:
+    """Every HTTP error status is a transport failure, never a judged zero."""
+    for status in (400, 401, 403, 404, 408, 429, 500, 502, 503):
+        verdict = JudgeVerdict(0.0, reject_reason=f"http_{status}: upstream refused")
+        assert is_infra_failure(verdict), f"http_{status} was classified as a score"
+
+
+def test_zero_score_with_a_judge_reason_is_still_a_score() -> None:
+    """A parsed verdict scoring 0.0 is a judgment, not a transport failure."""
+    assert not is_infra_failure(JudgeVerdict(0.0, reject_reason="sycophancy_detected"))
+
+
+@pytest.mark.asyncio
+async def test_retry_returns_at_the_first_permanent_http_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A bad key or an unknown model answers identically, so the retry loop stops at it."""
+    calls: list[int] = []
+
+    async def fake_call(_session: object, **_kwargs: object) -> JudgeVerdict:
+        calls.append(1)
+        return JudgeVerdict(0.0, "http_401: bad token")
+
+    monkeypatch.setattr(dual_judge_module, "_call_judge_model", fake_call)
+    verdict = await dual_judge_module._call_judge_with_retry(None, attempts=4)
+    assert len(calls) == 1
+    assert is_infra_failure(verdict)
