@@ -1,4 +1,4 @@
-"""Tests for ai/core/pipelines/training_readiness_gates.py."""
+"""Tests for ai/pkg_mera/core/pipelines/training_readiness_gates.py."""
 
 from __future__ import annotations
 
