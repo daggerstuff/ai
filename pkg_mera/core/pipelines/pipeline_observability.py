@@ -359,7 +359,19 @@ class PipelineMetricsCollector:
         error_message: str = "",
         severity: str = FailureSeverity.MEDIUM,
     ) -> None:
-        """Internal method to record a failure with deduplication."""
+        """Internal method to record a single failure event.
+
+        No deduplication happens here: every call appends one ``FailureRecord``
+        with ``count=1`` and a positional ``failure_id``. Repeated failures are
+        collapsed later, at read time, by ``_detect_regressions()``, which
+        groups records sharing a ``stage:gate:error`` pattern into one
+        ``RegressionAlert``.
+
+        Callers must not need to hold ``self._lock``: the lock is reentrant so
+        the locked callers (``record_stage_execution``,
+        ``record_readiness_result``) can call this while holding it, and the
+        unlocked caller (``record_failure``) is serialized here.
+        """
         with self._lock:
             failure_id = f"fail_{len(self._failure_records) + 1}"
 
