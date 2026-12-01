@@ -46,6 +46,7 @@ class PreLaunchValidator:
         self.state_dir = Path(__file__).resolve().parent / "state"
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self.db_path = str(self.state_dir / "pre_launch_validation.db")
+        self.repo_root = Path(__file__).resolve().parents[2]
         self.results: list[ValidationResult] = []
         self.start_time = time.time()
         self._init_database()
@@ -533,26 +534,21 @@ class PreLaunchValidator:
         except Exception:
             return False
 
+    def _repo_artifact(self, relative: str) -> bool:
+        """Whether a repo-relative path exists, resolved from the checkout root."""
+        return (self.repo_root / relative).is_file()
+
     def _check_hipaa_compliance(self) -> bool:
-        """Check HIPAA compliance."""
-        try:
-            return os.path.exists("compliance/hipaa_validator.py")
-        except Exception:
-            return False
+        """Check that the shipped HIPAA validator is present."""
+        return self._repo_artifact("pipelines/data_processing/journal/compliance/hipaa_validator.py")
 
     def _check_soc2_compliance(self) -> bool:
-        """Check SOC2 compliance."""
-        try:
-            return os.path.exists("compliance/soc2_validator.py")
-        except Exception:
-            return False
+        """Check that the audit-log control backing SOC 2 is present."""
+        return self._repo_artifact("pipelines/data_processing/journal/compliance/audit_logger.py")
 
     def _check_gdpr_compliance(self) -> bool:
-        """Check GDPR compliance."""
-        try:
-            return os.path.exists("compliance/gdpr_validator.py")
-        except Exception:
-            return False
+        """Check that the privacy verifier backing GDPR is present."""
+        return self._repo_artifact("pipelines/data_processing/journal/compliance/privacy_verifier.py")
 
     def _check_audit_logging(self) -> bool:
         """Check audit logging configuration."""
