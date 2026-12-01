@@ -1,5 +1,6 @@
 """Tests for pipeline observability module (PIX-507)."""
 
+import threading
 import unittest
 
 from ai.pkg_mera.core.pipelines.pipeline_observability import (
@@ -54,6 +55,39 @@ class TestPipelineMetricsCollector(unittest.TestCase):
 
         throughput = self.collector.get_throughput_metrics()
         assert throughput.stage_metrics["validate"]["failures"] == 1
+
+    def test_failed_stage_execution_does_not_deadlock(self):
+        """A failed stage must not self-deadlock when recording its failure."""
+        collector = PipelineMetricsCollector(max_history=100)
+        stage_name = "deadlock-regression-stage-930a8a5e"
+        errors: list[BaseException] = []
+
+        def _record_failed_stage() -> None:
+            try:
+                collector.record_stage_execution(
+                    stage_name=stage_name,
+                    duration_ms=1.0,
+                    input_size=1,
+                    output_size=0,
+                    status="failed",
+                    error="deadlock regression probe",
+                )
+            except BaseException as exc:  # surfaced on the main thread below
+                errors.append(exc)
+
+        thread = threading.Thread(
+            target=_record_failed_stage,
+            name="pipeline-observability-deadlock-probe",
+            daemon=True,
+        )
+        thread.start()
+        thread.join(timeout=5)
+
+        assert not thread.is_alive(), "record_stage_execution deadlocked on a failed stage"
+        assert errors == []
+        failures = collector.get_failure_metrics()
+        assert failures.total_failures == 1
+        assert failures.by_stage[stage_name] == 1
 
     def test_multiple_stage_executions_aggregate_correctly(self):
         """Test that multiple executions are properly aggregated."""
