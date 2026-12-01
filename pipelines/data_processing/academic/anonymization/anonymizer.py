@@ -27,6 +27,12 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
     "zip_code": re.compile(r"\b\d{5}(?:-\d{4})?\b"),
 }
 
+# Salt mixed into hash-mode pseudonyms so a precomputed digest table cannot
+# reverse them. One canonical salt across every PII pseudonymization path (this
+# module and both ``PiiScrubber`` copies) keeps the scheme consistent; changing
+# it re-pseudonymizes every hash token produced from that point on.
+HASH_SALT = "pixelated_empathy_v1"
+
 
 @dataclass
 class AnonymizationResult:
@@ -49,7 +55,8 @@ class ContentAnonymizer:
 
     Supports configurable PII patterns and two redaction modes:
     - ``mask`` (default): replace PII with ``[REDACTED_TYPE]``
-    - ``hash``: replace PII with a short hash (useful for consistent linkage)
+    - ``hash``: replace PII with a salted SHA-256 pseudonym (stable linkage
+      across documents, not reversible from a precomputed digest table)
     """
 
     def __init__(self, custom_patterns: dict[str, str] | None = None) -> None:
@@ -64,7 +71,7 @@ class ContentAnonymizer:
         Args:
             text: Input text to anonymize.
             mode: ``mask`` replaces PII with ``[REDACTED_TYPE]``,
-                  ``hash`` replaces with a short hash token.
+                  ``hash`` replaces with a salted SHA-256 pseudonym.
 
         Returns:
             AnonymizationResult with redacted text and redaction details.
@@ -85,7 +92,7 @@ class ContentAnonymizer:
                 total += 1
             result_text = pattern.sub(
                 lambda m, t=pii_type: (
-                    f"[HASH:{hashlib.sha256(m.group(0).encode()).hexdigest()[:8]}]"
+                    f"[HASH:{hashlib.sha256((HASH_SALT + m.group(0)).encode()).hexdigest()[:16]}]"
                     if mode == "hash"
                     else f"[REDACTED_{t.upper()}]"
                 ),

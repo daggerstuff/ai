@@ -1,15 +1,46 @@
 """Tests for MetadataExtractor and ContentAnonymizer."""
 
+import ast
+import hashlib
 import os
+import re
 import tempfile
+from pathlib import Path
+from types import ModuleType
 
 import pytest
 
+import ai.pipelines.data_processing.academic.anonymization.anonymizer as anonymizer_module
 from ai.pipelines.data_processing.academic.anonymization.anonymizer import ContentAnonymizer
 from ai.pipelines.data_processing.academic.metadata_extraction.metadata_extractor import (
     ExtractedMetadata,
     MetadataExtractor,
 )
+
+HASH_SALT = "pixelated_empathy_v1"
+PSEUDONYM_HEX_LENGTH = 16
+EMAIL = "test@example.com"
+HASH_TOKEN_PATTERN = re.compile(r"\[HASH:([0-9a-f]+)\]")
+
+
+def _expected_pseudonym(value: str, salt: str = HASH_SALT) -> str:
+    """Return the pseudonym the salted SHA-256 scheme must produce."""
+    digest = hashlib.sha256((salt + value).encode()).hexdigest()[:PSEUDONYM_HEX_LENGTH]
+    return f"[HASH:{digest}]"
+
+
+def _hash_token_names(module: ModuleType) -> set[str]:
+    """Return the names referenced by the module's ``[HASH:`` f-string."""
+    source_path = Path(str(module.__file__))
+    tree = ast.parse(source_path.read_text(encoding="utf-8"))
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.JoinedStr):
+            continue
+        literals = "".join(str(value.value) for value in node.values if isinstance(value, ast.Constant))
+        if "[HASH:" in literals:
+            names |= {child.id for child in ast.walk(node) if isinstance(child, ast.Name)}
+    return names
 
 
 class TestMetadataExtractor:
@@ -97,12 +128,48 @@ class TestContentAnonymizer:
         result = anonymizer.anonymize(text)
         assert "123-45-6789" not in result.anonymized_text
 
-    def test_hash_mode(self) -> None:
+    def test_hash_mode_emits_salted_sha256(self) -> None:
         anonymizer = ContentAnonymizer()
-        text = "Email: test@example.com"
-        result = anonymizer.anonymize(text, mode="hash")
-        assert "test@example.com" not in result.anonymized_text
-        assert "[HASH:" in result.anonymized_text
+        result = anonymizer.anonymize(f"Email: {EMAIL}", mode="hash")
+        assert EMAIL not in result.anonymized_text
+        assert _expected_pseudonym(EMAIL) in result.anonymized_text
+
+    def test_hash_mode_never_emits_an_unsalted_digest(self) -> None:
+        anonymizer = ContentAnonymizer()
+        result = anonymizer.anonymize(f"Email: {EMAIL}", mode="hash")
+        unsalted_sha256 = hashlib.sha256(EMAIL.encode()).hexdigest()
+        assert _expected_pseudonym(EMAIL) in result.anonymized_text
+        assert f"[HASH:{unsalted_sha256[:PSEUDONYM_HEX_LENGTH]}]" not in result.anonymized_text
+        assert f"[HASH:{unsalted_sha256[:8]}]" not in result.anonymized_text
+
+    def test_hash_pseudonym_is_stable_across_runs(self) -> None:
+        first = ContentAnonymizer().anonymize(f"Email: {EMAIL}", mode="hash").anonymized_text
+        second = ContentAnonymizer().anonymize(f"Email: {EMAIL}", mode="hash").anonymized_text
+        assert first == second
+        assert first.count("[HASH:") == 1
+
+    def test_hash_pseudonym_depends_on_salt(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        baseline = ContentAnonymizer().anonymize(f"Email: {EMAIL}", mode="hash").anonymized_text
+        monkeypatch.setattr(anonymizer_module, "HASH_SALT", "a-different-salt")
+        other = ContentAnonymizer().anonymize(f"Email: {EMAIL}", mode="hash").anonymized_text
+        assert baseline != other
+        assert _expected_pseudonym(EMAIL, salt="a-different-salt") in other
+
+    def test_hash_pseudonym_is_64_bits(self) -> None:
+        result = ContentAnonymizer().anonymize(f"Email: {EMAIL}", mode="hash")
+        token = HASH_TOKEN_PATTERN.search(result.anonymized_text)
+        assert token is not None
+        assert len(token.group(1)) == PSEUDONYM_HEX_LENGTH
+
+    def test_hash_token_is_salted_in_source(self) -> None:
+        assert "HASH_SALT" in _hash_token_names(anonymizer_module)
+
+    def test_pipelines_and_sourcing_copies_stay_byte_identical(self) -> None:
+        pipelines_copy = Path(str(anonymizer_module.__file__)).resolve()
+        repo_root = pipelines_copy.parents[4]
+        sourcing_copy = repo_root / "sourcing/academic/anonymization/anonymizer.py"
+        assert sourcing_copy.is_file()
+        assert pipelines_copy.read_bytes() == sourcing_copy.read_bytes()
 
     def test_no_pii(self) -> None:
         anonymizer = ContentAnonymizer()
