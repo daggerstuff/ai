@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T04:43:33Z",
+  "generatedAt": "2026-12-01T05:08:09Z",
   "groupCount": 342,
   "groups": [
     {
@@ -134,13 +134,6 @@
       "paths": [
         "memory/dream_manager.py",
         "research/dream_manager.py"
-      ]
-    },
-    {
-      "blob": "10d30ab189d43c97ef815d996c18f727ebf213e8",
-      "paths": [
-        "pipelines/data_processing/academic/anonymization/anonymizer.py",
-        "sourcing/academic/anonymization/anonymizer.py"
       ]
     },
     {
@@ -367,6 +360,13 @@
       "paths": [
         "inference/deployment/qa/validate_improved_detector.py",
         "infrastructure/qa/validate_improved_detector.py"
+      ]
+    },
+    {
+      "blob": "2d8ff559b7b64598f75fc69e86f7cab8bb1b3f15",
+      "paths": [
+        "pipelines/data_processing/academic/anonymization/anonymizer.py",
+        "sourcing/academic/anonymization/anonymizer.py"
       ]
     },
     {
