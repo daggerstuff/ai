@@ -8,7 +8,7 @@ sys.path.append(str(_PROJECT_ROOT / "ai"))
 
 from pathlib import Path
 
-from monitoring.interactive_dashboard_system import InteractiveDashboardSystem
+from ai.qa.reports.interactive_dashboard_system import InteractiveDashboardSystem
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
