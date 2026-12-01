@@ -1,6 +1,11 @@
-"""Tests for bias audit suite."""
+"""Tests for bias audit suite.
 
-from ai.monitoring.bias_audit import BiasAuditor, BiasCategory
+The module under test lives at ``ai.qa.reports.bias_audit``; the
+``ai.monitoring.bias_audit`` stub it used to import was removed during the S7
+monitoring deduplication, so this copy now imports the live implementation.
+"""
+
+from ai.qa.reports.bias_audit import BiasAuditor, BiasCategory
 
 
 def test_auditor_initialization():

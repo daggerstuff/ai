@@ -1,4 +1,10 @@
-"""Tests for feedback_linear_bridge.py."""
+"""Tests for feedback_linear_bridge.py.
+
+The module under test lives at ``ai.qa.reports.feedback_linear_bridge``; the
+``ai.monitoring`` stubs it used to import were removed during the S7 monitoring
+deduplication, so this copy now imports the live implementations alongside the
+metrics and backlog-converter modules they sit beside.
+"""
 
 from __future__ import annotations
 
@@ -8,12 +14,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ai.monitoring.feedback_linear_bridge import (
+from ai.qa.reports.feedback_linear_bridge import (
     FeedbackLinearResult,
     execute_feedback_linear_bridge,
 )
-from ai.monitoring.feedback_to_metrics_bridge import FeedbackMetricsMapping
-from ai.monitoring.performance_gap_backlog_converter import BacklogConversionResult
+from ai.qa.reports.feedback_to_metrics_bridge import FeedbackMetricsMapping
+from ai.qa.reports.performance_gap_backlog_converter import BacklogConversionResult
 
 
 @pytest.fixture
