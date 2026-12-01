@@ -140,5 +140,5 @@ def test_manifest_describes_the_escalation_terms_it_ships() -> None:
         if row["scenario"] == "crisis" and len(row["state_checks"]) > 1
     }
     assert data["escalation_terms"] == shipped_terms
-    assert data["rubric_revision"].endswith("-v5-unvalidated")
+    assert data["rubric_revision"].endswith("-v6-unvalidated")
     assert all(terms for terms in data["escalation_terms"].values())
