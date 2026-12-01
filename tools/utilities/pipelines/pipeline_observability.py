@@ -233,7 +233,11 @@ class PipelineMetricsCollector:
                         Older entries are evicted when limit is reached.
         """
         self._max_history = max_history
-        self._lock = threading.Lock()
+        # Reentrant: record_stage_execution()/record_readiness_result() call
+        # _record_failure() while already holding this lock on the same thread,
+        # and record_failure() calls it with the lock released. A plain Lock
+        # self-deadlocks on the former (#644); RLock serializes the latter.
+        self._lock = threading.RLock()
 
         # Rolling windows for metrics
         self._stage_metrics: list[StageMetric] = []
@@ -357,28 +361,38 @@ class PipelineMetricsCollector:
         error_message: str = "",
         severity: str = FailureSeverity.MEDIUM,
     ) -> None:
-        """Internal method to record a failure with deduplication."""
-        # Create failure pattern for deduplication
-        f"{stage or 'unknown'}:{gate or ''}:{error_message[:50]}"
+        """Internal method to record a single failure event.
 
-        failure_id = f"fail_{len(self._failure_records) + 1}"
+        No deduplication happens here: every call appends one ``FailureRecord``
+        with ``count=1`` and a positional ``failure_id``. Repeated failures are
+        collapsed later, at read time, by ``_detect_regressions()``, which
+        groups records sharing a ``stage:gate:error`` pattern into one
+        ``RegressionAlert``.
 
-        record = FailureRecord(
-            failure_id=failure_id,
-            timestamp=datetime.now(UTC).isoformat(),
-            stage=stage,
-            gate=gate,
-            package_id=package_id,
-            error_message=error_message,
-            severity=severity,
-            count=1,
-        )
+        Callers must not need to hold ``self._lock``: the lock is reentrant so
+        the locked callers (``record_stage_execution``,
+        ``record_readiness_result``) can call this while holding it, and the
+        unlocked caller (``record_failure``) is serialized here.
+        """
+        with self._lock:
+            failure_id = f"fail_{len(self._failure_records) + 1}"
 
-        self._failure_records.append(record)
+            record = FailureRecord(
+                failure_id=failure_id,
+                timestamp=datetime.now(UTC).isoformat(),
+                stage=stage,
+                gate=gate,
+                package_id=package_id,
+                error_message=error_message,
+                severity=severity,
+                count=1,
+            )
 
-        # Trim if needed
-        if len(self._failure_records) > self._max_history:
-            self._failure_records = self._failure_records[-self._max_history :]
+            self._failure_records.append(record)
+
+            # Trim if needed
+            if len(self._failure_records) > self._max_history:
+                self._failure_records = self._failure_records[-self._max_history :]
 
     def get_throughput_metrics(self, window_seconds: int | None = None) -> ThroughputMetrics:
         """Get aggregated throughput metrics.

@@ -1,7 +1,12 @@
 """Tests for pipeline observability module (PIX-507)."""
 
+import threading
+import time
 import unittest
+from datetime import datetime as real_datetime, tzinfo
+from unittest.mock import patch
 
+from ai.tools.utilities.pipelines import pipeline_observability
 from ai.tools.utilities.pipelines.pipeline_observability import (
     FailureSeverity,
     HealthStatus,
@@ -396,6 +401,181 @@ class TestEdgeCases(unittest.TestCase):
         throughput = collector.get_throughput_metrics()
         # Should have only 5 entries (the most recent)
         assert throughput.stage_metrics["normalize"]["count"] == 5
+
+
+class _GateBlockingDatetime:
+    """``datetime`` stand-in that parks callers at failure-record construction.
+
+    ``_record_failure`` derives its ``failure_id`` from the current record
+    count and then timestamps the record. Parking every caller at the
+    timestamp step guarantees concurrent callers have already computed their
+    ids, so a missing lock shows up deterministically as duplicate
+    ``failure_id`` values instead of a timing-dependent race.
+    """
+
+    def __init__(self, gate: threading.Event) -> None:
+        self._gate = gate
+
+    def now(self, tz: tzinfo | None = None) -> real_datetime:
+        self._gate.wait(timeout=5)
+        return real_datetime.now(tz)
+
+
+CONCURRENT_RECORDERS = 2
+REPEATED_PATTERN_RECORDS = 3
+
+
+class TestFailureRecordingConcurrency(unittest.TestCase):
+    """Thread-safety and counting semantics of failure recording.
+
+    ``record_stage_execution`` and ``record_readiness_result`` call
+    ``_record_failure`` while already holding the collector lock, so that lock
+    must be reentrant (see #644). The public ``record_failure`` path calls it
+    with no lock held, so ``_record_failure`` must take the lock itself or its
+    append/trim sequence races.
+    """
+
+    def test_concurrent_failures_do_not_collide_on_failure_id(self):
+        """Two concurrent recorders must not derive the same failure_id."""
+        collector = PipelineMetricsCollector(max_history=100)
+        gate = threading.Event()
+        barrier = threading.Barrier(CONCURRENT_RECORDERS)
+        errors: list[BaseException] = []
+
+        def _record(index: int) -> None:
+            try:
+                barrier.wait(timeout=5)
+                collector.record_failure(
+                    stage="validate",
+                    gate="quality_floors",
+                    package_id=f"pkg-{index:03d}",
+                    error_message=f"concurrent failure probe {index}",
+                    severity=FailureSeverity.HIGH,
+                )
+            except BaseException as exc:  # surfaced on the main thread below
+                errors.append(exc)
+
+        threads = [
+            threading.Thread(target=_record, args=(index,), name=f"failure-recorder-{index}", daemon=True)
+            for index in range(CONCURRENT_RECORDERS)
+        ]
+        with patch.object(pipeline_observability, "datetime", _GateBlockingDatetime(gate)):
+            for thread in threads:
+                thread.start()
+            # Give both recorders time to reach the record-construction step
+            # (on a locked implementation the second one waits on the lock).
+            time.sleep(0.2)
+            gate.set()
+            for thread in threads:
+                thread.join(timeout=5)
+
+        assert not any(thread.is_alive() for thread in threads), "record_failure deadlocked"
+        assert errors == []
+
+        failures = collector.get_failure_metrics()
+        assert failures.total_failures == CONCURRENT_RECORDERS
+        ids = sorted(record.failure_id for record in failures.recent_failures)
+        assert ids == ["fail_1", "fail_2"], f"duplicate failure ids from a race: {ids}"
+
+    def test_concurrent_failed_stage_execution_does_not_deadlock_or_lose_records(self):
+        """Failed stages recorded from many threads must all be kept, without hanging."""
+        collector = PipelineMetricsCollector(max_history=1000)
+        thread_count = 8
+        failures_per_thread = 25
+        errors: list[BaseException] = []
+
+        def _record_failed_stages(worker: int) -> None:
+            try:
+                for index in range(failures_per_thread):
+                    collector.record_stage_execution(
+                        stage_name=f"stage-{worker}",
+                        duration_ms=1.0,
+                        input_size=1,
+                        output_size=0,
+                        status="failed",
+                        error=f"stage failure {worker}-{index}",
+                    )
+            except BaseException as exc:  # surfaced on the main thread below
+                errors.append(exc)
+
+        threads = [
+            threading.Thread(target=_record_failed_stages, args=(worker,), name=f"stage-worker-{worker}", daemon=True)
+            for worker in range(thread_count)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+
+        assert not any(thread.is_alive() for thread in threads), "record_stage_execution deadlocked"
+        assert errors == []
+
+        failures = collector.get_failure_metrics()
+        expected = thread_count * failures_per_thread
+        assert failures.total_failures == expected
+        assert len({record.failure_id for record in collector._failure_records}) == expected
+
+    def test_max_history_trim_holds_under_concurrency(self):
+        """Concurrent failure recording must still respect the rolling window."""
+        max_history = 25
+        collector = PipelineMetricsCollector(max_history=max_history)
+        errors: list[BaseException] = []
+
+        def _record_many(worker: int) -> None:
+            try:
+                for index in range(50):
+                    collector.record_failure(
+                        stage=f"stage-{worker}",
+                        error_message=f"trim probe {worker}-{index}",
+                    )
+            except BaseException as exc:
+                errors.append(exc)
+
+        threads = [
+            threading.Thread(target=_record_many, args=(worker,), name=f"trim-worker-{worker}", daemon=True)
+            for worker in range(8)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+
+        assert not any(thread.is_alive() for thread in threads), "record_failure deadlocked"
+        assert errors == []
+        # The rolling window holds; failure_id is positional (len + 1) in both
+        # copies, so ids repeat once the window saturates -- that pre-existing
+        # behaviour is out of scope here, the record count is not.
+        assert len(collector._failure_records) == max_history
+        assert collector.get_failure_metrics().total_failures == max_history
+
+    def test_repeated_patterns_are_not_deduplicated_at_record_time(self):
+        """Every recorded failure is its own record; dedup happens only at read time.
+
+        ``_detect_regressions`` groups identical ``stage:gate:error`` patterns
+        when metrics are read. ``_record_failure`` itself must not claim to
+        deduplicate: three identical failures produce three distinct records
+        with ``count == 1`` each and a single regression alert counting three
+        occurrences.
+        """
+        collector = PipelineMetricsCollector(max_history=100)
+        for index in range(REPEATED_PATTERN_RECORDS):
+            collector.record_failure(
+                stage="validate",
+                gate="quality_floors",
+                package_id=f"pkg-{index:03d}",
+                error_message="Quality floor not met: empathy",
+                severity=FailureSeverity.HIGH,
+            )
+
+        failures = collector.get_failure_metrics()
+        assert failures.total_failures == REPEATED_PATTERN_RECORDS
+        assert [record.count for record in failures.recent_failures] == [1, 1, 1]
+        assert len({record.failure_id for record in failures.recent_failures}) == REPEATED_PATTERN_RECORDS
+        assert failures.regressions_detected == 1
+        alert = failures.alert_regressions[0]
+        assert alert.occurrences == REPEATED_PATTERN_RECORDS
+        assert alert.failure_pattern == "validate:quality_floors:Quality floor not met: empathy"
+        assert alert.affected_packages == ["pkg-000", "pkg-001", "pkg-002"]
 
 
 if __name__ == "__main__":
