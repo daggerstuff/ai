@@ -1,11 +1,10 @@
 """Regression tests: PII pseudonyms must be salted SHA-256, never unsalted MD5.
 
-``redaction_style="hash"`` in the T-tier scrubber
-(``tools/utilities/pipelines/processing/pii_scrubber.py``) used to emit
+``redaction_style="hash"`` in the scrubber
+(``pkg_mera/core/pipelines/processing/pii_scrubber.py``) used to emit
 ``md5(match)[:8]``. That digest is reversible from a precomputed table, so a
-pseudonym it produced over personal data was not a pseudonym at all. The
-T-tier copy now emits the same salted SHA-256 pseudonym as the P-tier copy
-(``pkg_mera/core/pipelines/processing/pii_scrubber.py``).
+pseudonym it produced over personal data was not a pseudonym at all. It now
+emits a salted SHA-256 pseudonym.
 
 Every assertion here fails on the pre-fix code. The tests live under
 ``qa/testing/safety/`` because CI collects ``qa/testing/``
@@ -23,7 +22,6 @@ from typing import Any
 import pytest
 
 import ai.pkg_mera.core.pipelines.processing.pii_scrubber as p_tier_scrubber_module
-import ai.tools.utilities.pipelines.processing.pii_scrubber as tier_scrubber_module
 from ai.pipelines.data_processing.processors.safety_processors import (
     HackathonSafetyProcessor,
     SafetyProcessResult,
@@ -33,10 +31,6 @@ from ai.pkg_mera.core.pipelines.processing.pii_scrubber import (
     PiiScrubberConfig as PiiScrubberConfigP,
 )
 from ai.research.gates.pii_redactor import PiiRedactor, PiiRedactorConfig
-from ai.tools.utilities.pipelines.processing.pii_scrubber import (
-    PiiScrubber,
-    PiiScrubberConfig,
-)
 
 HASH_SALT = "pixelated_empathy_v1"
 EMAIL = "john.doe@example.com"
@@ -60,9 +54,9 @@ def _pre_fix_md5_pseudonym(value: str) -> str:
     return f"[HASH:{digest}]"
 
 
-def _hash_config(**overrides: Any) -> PiiScrubberConfig:
-    """Build a T-tier config that pseudonymizes instead of tagging."""
-    return PiiScrubberConfig(
+def _hash_config(**overrides: Any) -> PiiScrubberConfigP:
+    """Build a scrubber config that pseudonymizes instead of tagging."""
+    return PiiScrubberConfigP(
         redaction_style="hash",
         use_spacy_for_names=False,
         log_findings=False,
@@ -144,7 +138,7 @@ class TestLiveSafetyProcessorPath:
 
 
 class TestResearchGatePath:
-    """``research/gates/pii_redactor.py`` imports the same T-tier scrubber."""
+    """``research/gates/pii_redactor.py`` imports the same scrubber."""
 
     def test_pseudonymizes_with_salted_sha256(self) -> None:
         redactor = PiiRedactor(PiiRedactorConfig(redaction_style="hash", use_spacy_for_names=False))
@@ -156,30 +150,20 @@ class TestResearchGatePath:
 
 
 # ---------------------------------------------------------------------------
-# Scheme parity between the two scrubber copies
+# Salted hashing scheme
 # ---------------------------------------------------------------------------
 
 
 class TestSaltedScheme:
-    def test_tier_matches_p_tier_output(self) -> None:
-        text = f"Reach me at {EMAIL}."
-        tier = PiiScrubber(_hash_config()).scrub(text).scrubbed_text
-        p_tier = PiiScrubberP(
-            PiiScrubberConfigP(redaction_style="hash", use_spacy_for_names=False, log_findings=False)
-        ).scrub(text)
-
-        assert tier == p_tier.scrubbed_text
-        assert _expected_pseudonym(EMAIL) in tier
-
     def test_salt_is_part_of_the_pseudonym(self) -> None:
-        salted = PiiScrubber(_hash_config()).scrub(EMAIL).scrubbed_text
-        other_salt = PiiScrubber(_hash_config(hash_salt="a-different-salt")).scrub(EMAIL).scrubbed_text
+        salted = PiiScrubberP(_hash_config()).scrub(EMAIL).scrubbed_text
+        other_salt = PiiScrubberP(_hash_config(hash_salt="a-different-salt")).scrub(EMAIL).scrubbed_text
         unsalted = f"[HASH:{hashlib.sha256(EMAIL.encode()).hexdigest()[:16]}]"
 
         assert salted == _expected_pseudonym(EMAIL)
         assert salted != other_salt
         assert salted != unsalted
 
-    @pytest.mark.parametrize("module", [tier_scrubber_module, p_tier_scrubber_module])
+    @pytest.mark.parametrize("module", [p_tier_scrubber_module])
     def test_scrubber_source_has_no_md5_reference(self, module: ModuleType) -> None:
         assert _md5_references(module) == []

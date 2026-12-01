@@ -61,8 +61,9 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
+from ai.pkg_mera.core.pipelines.processing.pii_scrubber import PiiScrubber, PiiScrubberConfig
+
 from .crisis_intervention_detector import CrisisInterventionDetector, CrisisInterventionResult
-from .processing.pii_scrubber import PiiScrubber, PiiScrubberConfig
 
 # Optional import for review queue (PIX-250) - only used if available
 try:
