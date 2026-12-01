@@ -135,7 +135,7 @@ class TestOverlapUnion:
         assert result.scrubbed_text.count("[") == 1
         assert "[LONG_SPAN]" in result.scrubbed_text
         assert "[SHORT_SPAN]" not in result.scrubbed_text
-        assert result.pii_counts == {"long_span": 1}
+        assert result.pii_counts == {"long_span": 1, "short_span": 1}
 
     def test_union_is_not_truncated_to_the_longer_span(self) -> None:
         """The union keeps the longer span's label but spans both detections."""
@@ -147,7 +147,7 @@ class TestOverlapUnion:
         assert text[22:26] not in result.scrubbed_text
         assert result.scrubbed_text.count("[") == 1
         assert "[LONG_SPAN]" in result.scrubbed_text
-        assert result.pii_counts == {"long_span": 1}
+        assert result.pii_counts == {"long_span": 1, "short_span": 1}
 
     def test_chained_overlaps_collapse_into_one_redaction(self) -> None:
         """``[10, 20)`` -> ``[15, 28)`` -> ``[25, 40)`` merges into ``[10, 40)``."""
@@ -159,7 +159,7 @@ class TestOverlapUnion:
         for name, start, end in spans:
             assert text[start:end] not in result.scrubbed_text, name
         assert result.scrubbed_text.count("[") == 1
-        assert result.pii_counts == {"c_span": 1}
+        assert result.pii_counts == {"a_span": 1, "b_span": 1, "c_span": 1}
 
     def test_adjacent_spans_stay_separate(self) -> None:
         """Touching spans do not overlap, so each keeps its own redaction."""

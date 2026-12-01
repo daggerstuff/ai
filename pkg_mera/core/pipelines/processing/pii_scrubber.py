@@ -287,8 +287,9 @@ class PiiScrubber:
         # Merge overlapping matches into one span per overlap group. Keeping only
         # the longer span would emit the characters the shorter span covers but
         # the longer one does not, so partially overlapping detections widen to
-        # their union instead of dropping one of them. The union carries the type
-        # of its longest member detection.
+        # their union instead of dropping one of them. The redaction token carries
+        # the type of the union's longest member, but each detection in the group
+        # was a real hit, so pii_counts keeps every member's type as well.
         filtered_matches = []
         overlaps_merged = 0
         group_longest = 0
@@ -296,14 +297,21 @@ class PiiScrubber:
         for pii_type, matched_text, start, end in all_matches:
             span_len = end - start
             if filtered_matches and start < filtered_matches[-1][3]:
-                prev_type, _, prev_start, prev_end = filtered_matches[-1]
+                prev_type, _, prev_start, prev_end, prev_types = filtered_matches[-1]
                 merged_type = pii_type if span_len > group_longest else prev_type
                 merged_end = max(prev_end, end)
-                filtered_matches[-1] = (merged_type, text[prev_start:merged_end], prev_start, merged_end)
+                member_types = prev_types if pii_type in prev_types else [*prev_types, pii_type]
+                filtered_matches[-1] = (
+                    merged_type,
+                    text[prev_start:merged_end],
+                    prev_start,
+                    merged_end,
+                    member_types,
+                )
                 overlaps_merged += 1
                 group_longest = max(group_longest, span_len)
             else:
-                filtered_matches.append((pii_type, matched_text, start, end))
+                filtered_matches.append((pii_type, matched_text, start, end, [pii_type]))
                 group_longest = span_len
 
         if overlaps_merged and self.config.log_findings:
@@ -314,12 +322,14 @@ class PiiScrubber:
         pii_counts: dict[str, int] = {}
 
         # Process matches in reverse order to maintain positions
-        for pii_type, matched_text, start, end in reversed(filtered_matches):
+        for pii_type, matched_text, start, end, member_types in reversed(filtered_matches):
             redaction = self._redact_match(matched_text, pii_type)
             scrubbed_text = scrubbed_text[:start] + redaction + scrubbed_text[end:]
 
-            # Count PII instances
-            pii_counts[pii_type] = pii_counts.get(pii_type, 0) + 1
+            # Count PII instances. A merged span counts once per detected type
+            # so the report keeps every type its members supplied.
+            for member_type in member_types:
+                pii_counts[member_type] = pii_counts.get(member_type, 0) + 1
 
         # Track PII types found for reporting
         if self.config.log_findings and pii_counts:
