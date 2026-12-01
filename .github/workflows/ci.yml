@@ -47,3 +47,12 @@ jobs:
         run: |
           mkdir -p coverage
           mv coverage.lcov coverage/lcov.info
+
+  duplicate-modules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Refuse new duplicate Python modules
+        run: python3 scripts/ci/check_duplicate_python_modules.py

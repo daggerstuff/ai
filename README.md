@@ -63,7 +63,6 @@ ai/
 │   ├── reports/                # QA reports
 │   ├── validation/             # Validation (crisis_detection, diagnosis_arena, therapy_bench)
 │   └── testing/                # Test suites
-│       └── legacy_tests/       # Archived broken legacy tests
 ├── annotation/                 # Annotation agents and API
 ├── compliance/                 # Compliance (db, security, validators)
 ├── prompts/                    # Prompt templates (agents, clinical, safety, system)
@@ -252,7 +251,7 @@ export AI_DISABLE_SAFETY_ML_MODELS=1
 
 All previous task files and reports are kept in their functional homes
 (`qa/reports/` for PR/audit data, `tools/DataDesigner/` for the external
-Data Designer snapshot, `qa/testing/legacy_tests/` for broken legacy tests).
+Data Designer snapshot).
 
 ## Environment Setup
 
