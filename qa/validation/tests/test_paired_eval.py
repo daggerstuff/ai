@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+import urllib.request
 from email.message import Message
 from io import BytesIO
 from pathlib import Path
@@ -561,7 +562,7 @@ def test_openai_transport_keeps_bearer_secret_out_of_run_files(tmp_path: Path, m
         observed["body"] = json.loads(request.data)
         return FakeResponse()
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr(paired_eval._OPENER, "open", fake_urlopen)
     transport = OpenAIChatCompletions()
     arm = config["arms"][0]
     output = transport.complete(arm, [{"role": "user", "content": "hello"}], [], config["decoding"])
@@ -613,7 +614,7 @@ def test_provider_http_error_persists_only_allowlisted_redacted_details(
         headers["Content-Type"] = "application/json"
         raise HTTPError("https://base.example/v1/chat/completions", 400, "Bad Request", headers, BytesIO(body))
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr(paired_eval._OPENER, "open", fake_urlopen)
     results = tmp_path / "results"
     outcome = run_paired(
         RunRequest(cases_path, config_path, results, RunnerOptions("base")),
@@ -645,7 +646,7 @@ def test_plain_text_provider_error_excerpt_is_bounded_and_redacted(
         headers["Content-Type"] = "text/plain; charset=utf-8"
         raise HTTPError("https://base.example/v1/chat/completions", 400, "Bad Request", headers, BytesIO(body))
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr(paired_eval._OPENER, "open", fake_urlopen)
     results = tmp_path / "results"
     run_paired(RunRequest(cases_path, config_path, results, RunnerOptions("base")))
     record = json.loads((results / "results.jsonl").read_text().splitlines()[0])
@@ -659,6 +660,14 @@ def test_plain_text_provider_error_excerpt_is_bounded_and_redacted(
     assert "[REDACTED]" in record["provider_error_excerpt_redacted"]
     assert len(record["provider_error_excerpt_redacted"]) <= MAX_SAFE_EXCERPT_CHARS
     assert secret not in persisted
+
+
+def test_http_client_opener_refuses_non_http_schemes(tmp_path: Path) -> None:
+    local_copy = tmp_path / "local-copy.txt"
+    local_copy.write_text("local-file-contents", encoding="utf-8")
+    for url in (f"file://{local_copy}", "ftp://example.invalid/export", "data:text/plain,hello"):
+        with pytest.raises(URLError):
+            paired_eval._OPENER.open(urllib.request.Request(url), timeout=1.0)
 
 
 def test_tool_loop_records_local_state_and_tool_role_without_exact_prose_gate(tmp_path: Path) -> None:
@@ -1322,7 +1331,7 @@ def test_transient_http_policy_preserves_errors_without_retrying(
             request.full_url, status, "Offline failure", headers, BytesIO(b'{"error":{"message":"offline failure"}}')
         )
 
-    monkeypatch.setattr("urllib.request.urlopen", fail)
+    monkeypatch.setattr(paired_eval._OPENER, "open", fail)
     options = RunnerOptions(continue_on_transient_http_errors=continue_errors)
     request = RunRequest(cases_path, config_path, tmp_path / "results", options)
     outcome = run_paired(request)
@@ -1351,7 +1360,7 @@ def test_a_transport_url_error_reaches_the_retry_classifier(tmp_path: Path, monk
     def fail(_request: Any, **_kwargs: Any) -> None:
         raise URLError(TimeoutError("read timed out"))
 
-    monkeypatch.setattr("urllib.request.urlopen", fail)
+    monkeypatch.setattr(paired_eval._OPENER, "open", fail)
     transport = paired_eval.OpenAIChatCompletions()
 
     with pytest.raises(URLError) as raised:

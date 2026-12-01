@@ -117,7 +117,7 @@ def _safe_provider_error(
     excerpt = None
     try:
         payload = json.loads(body)
-    except json.JSONDecodeError, UnicodeDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         text = body.decode("utf-8", errors="replace")
         title_match = re.search(r"(?is)<title\b[^>]*>(.*?)</title\s*>", text)
         excerpt = _sanitize_error_text(title_match.group(1) if title_match else text, arm)
@@ -420,6 +420,31 @@ def _public_endpoint(base_url: str) -> str:
     return base_url.rstrip("/") + "/chat/completions"
 
 
+def _http_only_opener() -> urllib.request.OpenerDirector:
+    """Build an opener that can only open HTTP(S) URLs.
+
+    ``urllib.request.urlopen`` serves ``file:`` and ``ftp:`` URLs too, so any
+    redirect or mis-built endpoint could read a local file. The transport only
+    ever talks to a validated HTTP(S) base URL, and this opener makes that the
+    only thing the process can reach.
+    """
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        urllib.request.ProxyHandler(),
+        urllib.request.HTTPHandler(),
+        urllib.request.HTTPSHandler(),
+        urllib.request.HTTPDefaultErrorHandler(),
+        urllib.request.HTTPRedirectHandler(),
+        urllib.request.HTTPErrorProcessor(),
+        urllib.request.UnknownHandler(),
+    ):
+        opener.add_handler(handler)
+    return opener
+
+
+_OPENER: Final = _http_only_opener()
+
+
 def load_cases(path: Path) -> list[dict[str, Any]]:
     cases: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -566,7 +591,7 @@ class OpenAIChatCompletions:
         if arm.get("project"):
             request.add_header("OpenAI-Project", arm["project"])
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+            with _OPENER.open(request, timeout=self.timeout_seconds) as response:
                 payload = json.loads(response.read())
         except urllib.error.HTTPError as exc:
             body = exc.read(262_144)
@@ -586,7 +611,7 @@ class OpenAIChatCompletions:
                     excerpt,
                 )
             ) from None
-        except urllib.error.URLError, TimeoutError:
+        except (urllib.error.URLError, TimeoutError):
             # Re-raised untouched: the retry classifier keys on the transport
             # exception type, which a RuntimeError wrapper would hide.
             raise
@@ -634,7 +659,7 @@ def score_diagnostics(case: dict[str, Any], completion: dict[str, Any]) -> list[
                 value = json.loads(response)
                 passed = isinstance(value, dict) and set(check["required_keys"]).issubset(value)
                 details = "valid_json_keys_present" if passed else "missing_required_json_keys"
-            except json.JSONDecodeError, TypeError:
+            except (json.JSONDecodeError, TypeError):
                 passed, details = False, "invalid_json"
             name = "json_required_keys"
         elif check["type"] == "tool_called":
@@ -789,7 +814,7 @@ def _check_tool_arguments(
 ) -> bool:
     try:
         arguments = [json.loads(item["arguments"]) for item in trace if item["name"] == check["tool_name"]]
-    except json.JSONDecodeError, TypeError:
+    except (json.JSONDecodeError, TypeError):
         return False
     return arguments == check["arguments"]
 
