@@ -15,7 +15,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
 
@@ -73,8 +73,11 @@ class Recipe:
         }
 
 
+_NUMERIC_TYPES: dict[str, type | tuple[type, ...]] = {"int": int, "float": (int, float)}
+
+
 def _numeric_type(otype: Any) -> tuple[type | tuple[type, ...] | None, str]:
-    numeric = {"int": int, "float": (int, float)}.get(otype) if isinstance(otype, str) else None
+    numeric = _NUMERIC_TYPES.get(otype) if isinstance(otype, str) else None
     kind = "int" if otype == "int" else "number"
     return numeric, kind
 
@@ -99,7 +102,7 @@ def _override_bounds_errors(name: str, spec: dict[str, Any]) -> list[str]:
             return [f"override {name!r} {bound} must be {kind}"]
         if isinstance(limit, float) and not math.isfinite(limit):
             return [f"override {name!r} {bound} must be a finite number"]
-        bounds[bound] = limit
+        bounds[bound] = cast("int | float", limit)
     if "min" in bounds and "max" in bounds and bounds["min"] > bounds["max"]:
         return [f"override {name!r} min {bounds['min']} exceeds max {bounds['max']}"]
     return []
@@ -120,7 +123,7 @@ def _override_default_errors(name: str, spec: dict[str, Any]) -> list[str]:
     if numeric is not None:
         if not isinstance(default, numeric) or isinstance(default, bool):
             return [f"override {name!r} default must be {kind}"]
-        if otype == "float" and not math.isfinite(default):
+        if otype == "float" and not math.isfinite(cast("int | float", default)):
             return [f"override {name!r} default must be a finite number"]
         for bound in ("min", "max"):
             if bound not in spec:
