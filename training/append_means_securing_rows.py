@@ -33,6 +33,7 @@ from training.export_tinker_release import Datum, _sha256, build_tokens
 
 END_TOKEN = "<|im_end|>"
 TOKENIZER = "Qwen/Qwen3-0.6B"
+TOKENIZER_REVISION = "c1899de289a04d12100db370d81485cdf75e47ca"
 MAX_TOKENS = 1024
 
 # Eval fixture prompts, kept out of the training rows so the model cannot
@@ -332,7 +333,7 @@ def generate_rows() -> list[dict]:
 
 
 def build_datums(rows: list[dict]) -> tuple[list[Datum], int]:
-    tokenizer = AutoTokenizer.from_pretrained(TOKENIZER, local_files_only=True)
+    tokenizer = AutoTokenizer.from_pretrained(TOKENIZER, revision=TOKENIZER_REVISION, local_files_only=True)
     datums: list[Datum] = []
     total_tokens = 0
     for row in rows:
