@@ -38,7 +38,7 @@ jobs:
       # the manifest module_sha256.
       - name: Check out the shared eval corpus
         run: |
-          DOCS_SHA=96e4c0a3efce3ebcf985e151d89a4c7ab8ff8e7b
+          DOCS_SHA=10443ac26b3ad25d879de2fc80f3dc175ec7b9bb
           DOCS_DIR="$(dirname "$GITHUB_WORKSPACE")/docs"
           git init "$DOCS_DIR"
           git -C "$DOCS_DIR" remote add origin https://github.com/daggerstuff/docs.git
