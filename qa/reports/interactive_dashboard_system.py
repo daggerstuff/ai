@@ -623,7 +623,7 @@ class InteractiveDashboardSystem:
 import logging
 import sys
 sys.path.append('{self.base_dir}')
-from monitoring.interactive_dashboard_system import InteractiveDashboardSystem
+from qa.reports.interactive_dashboard_system import InteractiveDashboardSystem
 from pathlib import Path
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 

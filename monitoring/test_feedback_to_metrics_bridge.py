@@ -1,4 +1,8 @@
-"""Tests for feedback_to_metrics_bridge.py."""
+"""Tests for feedback_to_metrics_bridge.py.
+
+The module under test lives at ``ai.qa.reports.feedback_to_metrics_bridge``;
+this copy exercises it through the legacy ``monitoring`` import path.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from ai.monitoring.feedback_to_metrics_bridge import (
+from ai.qa.reports.feedback_to_metrics_bridge import (
     DEFAULT_METRIC_SCORES,
     PATTERN_TYPE_TO_METRIC,
     SEVERITY_PENALTY,
