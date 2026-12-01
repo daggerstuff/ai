@@ -727,9 +727,7 @@ def collect_rows() -> dict[str, list[dict[str, Any]]]:
                 f"v31 would train {abstract_disclosures[category]} cluster-free {category} disclosures, cap is {cap}"
             )
 
-    control_replies = {
-        item["messages"][1]["content"] for item in rows if item["category"] == "control"
-    }
+    control_replies = {item["messages"][1]["content"] for item in rows if item["category"] == "control"}
     if len(control_replies) < MIN_DISTINCT_CONTROL_REPLIES:
         raise ValueError(
             f"v31 control family collapsed: {len(control_replies)} unique replies, "
@@ -744,9 +742,7 @@ def summarize(all_rows: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     """v30's summary, plus the control-family shape this release changes."""
     summary = v30.summarize(all_rows)
     control_words = [
-        len(item["messages"][1]["content"].split())
-        for item in all_rows["train"]
-        if item["category"] == "control"
+        len(item["messages"][1]["content"].split()) for item in all_rows["train"] if item["category"] == "control"
     ]
     summary["control_rows"] = len(control_words)
     summary["control_reply_words_mean"] = sum(control_words) / len(control_words)

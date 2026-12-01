@@ -277,9 +277,7 @@ class DualModelQualityJudge:
             return None
         base = os.environ.get("NEBIUS_BASE_URL") or "https://api.tokenfactory.nebius.com/v1"
         if urlsplit(base).scheme.lower() != "https":
-            raise ValueError(
-                f"NEBIUS_BASE_URL must be https, refusing to send NEBIUS_API_KEY to {base!r}"
-            )
+            raise ValueError(f"NEBIUS_BASE_URL must be https, refusing to send NEBIUS_API_KEY to {base!r}")
         return LLMClient(
             driver="openai",
             model=model[len("nebius/") :],

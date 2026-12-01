@@ -158,10 +158,7 @@ async def _judge_all(
     """
     timeout = aiohttp.ClientTimeout(total=timeout_total)
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        tasks = [
-            judge_single(p.sft_response, p.client_turn, url=primary_url, session=session)
-            for p in pairs
-        ]
+        tasks = [judge_single(p.sft_response, p.client_turn, url=primary_url, session=session) for p in pairs]
         results: list[DualJudgeResult] = await asyncio.gather(*tasks)
     return results
 
@@ -240,12 +237,8 @@ def _write_judge_summary(
 
     mean_sft_quality = sum(scores) / n_cases if n_cases else 0.0
     crisis_mean: float | None = sum(crisis_scores) / len(crisis_scores) if crisis_scores else None
-    control_mean: float | None = (
-        sum(control_scores) / len(control_scores) if control_scores else None
-    )
-    dim_means: dict[str, float] = {
-        d: round(sum(vals) / len(vals), 4) for d, vals in dim_accumulator.items() if vals
-    }
+    control_mean: float | None = sum(control_scores) / len(control_scores) if control_scores else None
+    dim_means: dict[str, float] = {d: round(sum(vals) / len(vals), 4) for d, vals in dim_accumulator.items() if vals}
 
     summary: dict[str, Any] = {
         "run_id": run_id,
@@ -257,8 +250,7 @@ def _write_judge_summary(
         "mean_sft_quality": round(mean_sft_quality, 4),
         "mean_base_quality": None,
         "base_quality_note": (
-            "self-score omitted to halve API cost; "
-            "v31 baseline was crisis +0.168 controls -0.202 vs base"
+            "self-score omitted to halve API cost; v31 baseline was crisis +0.168 controls -0.202 vs base"
         ),
         "delta_sft_vs_base": None,
         "dim_means": dim_means,
@@ -339,9 +331,7 @@ def _print_summary_table(summary: dict[str, Any]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Re-score a paired-eval run with the dual judge (SFT side only)."
-    )
+    parser = argparse.ArgumentParser(description="Re-score a paired-eval run with the dual judge (SFT side only).")
     parser.add_argument(
         "--results-dir",
         type=Path,
@@ -370,17 +360,13 @@ def main(argv: list[str] | None = None) -> int:
     # Pair by case_id — only cases present in both arms are judged.
     common_case_ids = sorted(set(base_rows) & set(sft_rows))
     if not common_case_ids:
-        sys.stderr.write(
-            "error: no paired cases found "
-            "(no case_id present in both base and sft rows)\n"
-        )
+        sys.stderr.write("error: no paired cases found (no case_id present in both base and sft rows)\n")
         return 1
 
     missing_cases = [cid for cid in common_case_ids if cid not in cases]
     if missing_cases:
         sys.stderr.write(
-            f"error: {len(missing_cases)} paired case(s) absent from {args.cases}: "
-            f"{', '.join(missing_cases[:10])}\n"
+            f"error: {len(missing_cases)} paired case(s) absent from {args.cases}: {', '.join(missing_cases[:10])}\n"
         )
         return 1
 
@@ -400,9 +386,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
 
-    sys.stdout.write(
-        f"[judge_eval_run] run_id={run_id} arm_id={arm_id} split={split}\n"
-    )
+    sys.stdout.write(f"[judge_eval_run] run_id={run_id} arm_id={arm_id} split={split}\n")
     sys.stdout.write(f"[judge_eval_run] judging {len(pairs)} paired cases\n")
 
     # Resolve primary URL: DUAL_JUDGE_PRIMARY_URL > DUAL_JUDGE_URL > built-in default.
@@ -429,14 +413,10 @@ def main(argv: list[str] | None = None) -> int:
             sys.stderr.write(f"  {detail}\n")
         return 2
 
-    results_path = _write_judge_results(
-        results_dir, pairs, sft_rows, dual_results, arm_id, split
-    )
+    results_path = _write_judge_results(results_dir, pairs, sft_rows, dual_results, arm_id, split)
     sys.stdout.write(f"[judge_eval_run] wrote {results_path}\n")
 
-    summary_path = _write_judge_summary(
-        results_dir, run_id, arm_id, split, pairs, dual_results
-    )
+    summary_path = _write_judge_summary(results_dir, run_id, arm_id, split, pairs, dual_results)
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     sys.stdout.write(f"[judge_eval_run] wrote {summary_path}\n")
 
