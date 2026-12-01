@@ -57,9 +57,7 @@ EXPECTED_V31_TRAIN_ROWS = 6204
 
 # v30's control-row limitation describes the failure v31 removes; the rest of
 # v30's limitations still hold verbatim.
-_STALE_V30_LIMITATIONS = (
-    "The 600 control rows hold v30 at 9.8",
-)
+_STALE_V30_LIMITATIONS = ("The 600 control rows hold v30 at 9.8",)
 
 LIMITATIONS_V31: tuple[str, ...] = (
     (
@@ -163,6 +161,10 @@ def stamp_release_identity(
 
 class _Release(prev._Release):
     """v30's pipeline with the control-fixed v31 family in place of v30's."""
+
+    # prev._Release carries v30's seed; the v31 manifest advertises this one, so
+    # bind it here or the training order stops matching the manifest.
+    shuffle_seed = SHUFFLE_SEED
 
     def __init__(self, indexes: v14._Indexes, output: Path, dry_run: bool) -> None:
         super().__init__(indexes, output, dry_run)
