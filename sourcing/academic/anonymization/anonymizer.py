@@ -38,11 +38,13 @@ def _non_overlapping_spans(
     spans: list[tuple[int, int, str]],
 ) -> list[tuple[int, int, str]]:
     kept: list[tuple[int, int, str]] = []
-    end_of_kept = 0
-    for start, end, pii_type in sorted(spans):
-        if start >= end_of_kept:
-            kept.append((start, end, pii_type))
-            end_of_kept = end
+    for start, end, pii_type in sorted(spans, key=lambda span: (span[0], -span[1])):
+        if kept and start < kept[-1][1]:
+            kept_start, kept_end, kept_type = kept[-1]
+            if end > kept_end:
+                kept[-1] = (kept_start, end, kept_type)
+            continue
+        kept.append((start, end, pii_type))
     return kept
 
 

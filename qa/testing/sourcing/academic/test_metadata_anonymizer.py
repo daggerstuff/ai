@@ -232,3 +232,25 @@ class TestContentAnonymizer:
         result = anonymizer.anonymize("Record: PATIENT-ABCDE", mode="hash")
         assert result.anonymized_text.count("[HASH:") == 1
         assert result.total_pii_found == 1
+
+    def test_containing_match_redacts_the_longer_span(self) -> None:
+        anonymizer = ContentAnonymizer()
+        result = anonymizer.anonymize("12345@example.com")
+        assert result.anonymized_text == "[REDACTED_EMAIL]"
+        assert result.total_pii_found == 1
+
+    def test_street_address_wins_over_the_house_number(self) -> None:
+        anonymizer = ContentAnonymizer()
+        result = anonymizer.anonymize("He lives at 12345 Main St now.")
+        assert result.anonymized_text == "He lives at [REDACTED_STREET_ADDRESS] now."
+
+    def test_partially_overlapping_matches_redact_their_union(self) -> None:
+        anonymizer = ContentAnonymizer(
+            custom_patterns={
+                "head": r"abcde",
+                "tail": r"cdefg",
+            }
+        )
+        result = anonymizer.anonymize("abcdefg")
+        assert result.anonymized_text == "[REDACTED_HEAD]"
+        assert result.total_pii_found == 1
