@@ -3,6 +3,10 @@
 The module under test lives at ``ai.qa.reports.bias_audit``; the
 ``ai.monitoring.bias_audit`` stub it used to import was removed during the S7
 monitoring deduplication, so this copy now imports the live implementation.
+The ``test_monitoring_`` prefix keeps this module's basename unique.
+pytest's default prepend import mode keys a test module by basename, so this
+copy and the canonical ``qa/reports/tests/test_bias_audit.py`` would collide with
+``ImportPathMismatchError`` in any run that collects both.
 """
 
 from ai.qa.reports.bias_audit import BiasAuditor, BiasCategory

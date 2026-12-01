@@ -4,6 +4,10 @@ The module under test lives at ``ai.qa.reports.feedback_linear_bridge``; the
 ``ai.monitoring`` stubs it used to import were removed during the S7 monitoring
 deduplication, so this copy now imports the live implementations alongside the
 metrics and backlog-converter modules they sit beside.
+The ``test_monitoring_`` prefix keeps this module's basename unique.
+pytest's default prepend import mode keys a test module by basename, so this
+copy and the canonical ``qa/reports/test_feedback_linear_bridge.py`` would collide with
+``ImportPathMismatchError`` in any run that collects both.
 """
 
 from __future__ import annotations
