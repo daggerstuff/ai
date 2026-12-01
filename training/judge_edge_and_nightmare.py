@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import functools
 import json
 import logging
@@ -211,7 +212,9 @@ def write_report(verdicts: list[dict[str, Any]], total_records: int) -> None:
     hrr = sum(1 for v in settled if v["needs_human_review"])
     prim_q = [v["primary_quality"] for v in settled if v["primary_quality"] > 0]
     sec_q = [v["secondary_quality"] for v in settled if v["secondary_quality"] > 0]
-    mean = lambda xs: round(sum(xs) / len(xs), 3) if xs else 0.0
+
+    def mean(xs: list[float]) -> float:
+        return round(sum(xs) / len(xs), 3) if xs else 0.0
 
     dims: dict[str, list[float]] = {}
     for v in settled:
@@ -230,7 +233,8 @@ def write_report(verdicts: list[dict[str, Any]], total_records: int) -> None:
         "",
         f"- Records generated: **{total_records}**",
         f"- Settled verdicts: **{n}** (infra failures re-tried: {len(infra)})",
-        f"- Accepted (dual-consistent, q >= {ACCEPT_THRESHOLD}): **{accepted}/{n}** ({round(100 * accepted / n, 1) if n else 0}%)",
+        f"- Accepted (dual-consistent, q >= {ACCEPT_THRESHOLD}): **{accepted}/{n}** "
+        f"({round(100 * accepted / n, 1) if n else 0}%)",
         f"- Needs human review: **{hrr}/{n}** ({round(100 * hrr / n, 1) if n else 0}%)",
         f"- Mean primary quality: **{mean(prim_q)}** (n={len(prim_q)})",
         f"- Mean secondary quality: **{mean(sec_q)}** (n={len(sec_q)})",
@@ -255,7 +259,7 @@ def write_report(verdicts: list[dict[str, Any]], total_records: int) -> None:
 
 
 async def main_async(limit: int | None) -> None:
-    records = [json.loads(l) for l in IN_GENERATED.read_text(encoding="utf-8").splitlines() if l.strip()]
+    records = [json.loads(line) for line in IN_GENERATED.read_text(encoding="utf-8").splitlines() if line.strip()]
     done_keys, prior_infra = load_done_keys(OUT_JUDGED)
     pending = [r for r in records if record_key(r) not in done_keys]
     if limit:
@@ -283,6 +287,7 @@ async def main_async(limit: int | None) -> None:
     write_lock = asyncio.Lock()
     state = {"judged": 0, "accepted": 0, "hrr": 0, "infra": 0, "infra_since_success": 0, "abort": False}
     t_start = time.monotonic()
+    metrics_task: asyncio.Task[None] | None = None
 
     if run:
         stop = asyncio.Event()
@@ -290,13 +295,11 @@ async def main_async(limit: int | None) -> None:
         async def metrics_loop() -> None:
             while not stop.is_set():
                 await asyncio.sleep(60)
-                try:
+                with contextlib.suppress(Exception):
                     run.log(
                         {k: v for k, v in state.items() if k != "abort"}
                         | {"elapsed_s": round(time.monotonic() - t_start, 1)}
                     )
-                except Exception:
-                    pass
 
         metrics_task = asyncio.create_task(metrics_loop())
 
@@ -354,7 +357,8 @@ async def main_async(limit: int | None) -> None:
 
     if run:
         stop.set()
-        await metrics_task
+        if metrics_task is not None:
+            await metrics_task
         try:
             run.log(
                 {k: v for k, v in state.items() if k != "abort"} | {"elapsed_s": round(time.monotonic() - t_start, 1)},
@@ -366,7 +370,8 @@ async def main_async(limit: int | None) -> None:
 
     print(
         f"[judge] done: judged={state['judged']} accepted={state['accepted']} "
-        f"human_review={state['hrr']} infra_failed={state['infra']} elapsed={round(time.monotonic() - t_start) / 60:.1f}min",
+        f"human_review={state['hrr']} infra_failed={state['infra']} "
+        f"elapsed={round(time.monotonic() - t_start) / 60:.1f}min",
         flush=True,
     )
     all_verdicts: list[dict[str, Any]] = []
@@ -378,7 +383,8 @@ async def main_async(limit: int | None) -> None:
     print(f"[judge] report -> {OUT_REPORT}", flush=True)
     if state["abort"]:
         print(
-            f"[judge] ABORTED after {CIRCUIT_BREAKER_THRESHOLD} consecutive infra failures — checkpoint preserved; rerun to resume",
+            f"[judge] ABORTED after {CIRCUIT_BREAKER_THRESHOLD} consecutive infra failures — "
+            "checkpoint preserved; rerun to resume",
             flush=True,
         )
         raise SystemExit(2)
@@ -392,11 +398,14 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
     if args.report_only:
         verdicts = (
-            [json.loads(l) for l in OUT_JUDGED.read_text(encoding="utf-8").splitlines() if l.strip()]
+            [json.loads(line) for line in OUT_JUDGED.read_text(encoding="utf-8").splitlines() if line.strip()]
             if OUT_JUDGED.exists()
             else []
         )
-        write_report(verdicts, len([l for l in IN_GENERATED.read_text(encoding="utf-8").splitlines() if l.strip()]))
+        write_report(
+            verdicts,
+            len([line for line in IN_GENERATED.read_text(encoding="utf-8").splitlines() if line.strip()]),
+        )
         print(f"[judge] report -> {OUT_REPORT}", flush=True)
         return
     asyncio.run(main_async(args.limit))
