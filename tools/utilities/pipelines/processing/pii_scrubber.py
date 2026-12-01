@@ -210,7 +210,7 @@ class PiiScrubber:
 
         for ent in doc.ents:
             # Focus on person names for PII detection
-            if ent.label_ == "PERSON" and ent.confidence >= self.config.spacy_confidence_threshold:
+            if ent.label_ == "PERSON" and getattr(ent, "confidence_", 1.0) >= self.config.spacy_confidence_threshold:
                 # Skip if specific PII types are requested and this isn't one of them
                 if self.config.pii_types and "name" not in self.config.pii_types:
                     continue
@@ -275,21 +275,30 @@ class PiiScrubber:
         all_matches = regex_matches + spacy_matches
         all_matches.sort(key=lambda x: x[2])  # Sort by start position
 
-        # Filter out overlapping matches (prefer earlier/larger matches)
+        # Merge overlapping matches into one span per overlap group. Keeping only
+        # the longer span would emit the characters the shorter span covers but
+        # the longer one does not, so partially overlapping detections widen to
+        # their union instead of dropping one of them. The union carries the type
+        # of its longest member detection.
         filtered_matches = []
-        prev_end = 0
+        overlaps_merged = 0
+        group_longest = 0
 
         for pii_type, matched_text, start, end in all_matches:
-            if start >= prev_end:  # No overlap with previous match
+            span_len = end - start
+            if filtered_matches and start < filtered_matches[-1][3]:
+                prev_type, _, prev_start, prev_end = filtered_matches[-1]
+                merged_type = pii_type if span_len > group_longest else prev_type
+                merged_end = max(prev_end, end)
+                filtered_matches[-1] = (merged_type, text[prev_start:merged_end], prev_start, merged_end)
+                overlaps_merged += 1
+                group_longest = max(group_longest, span_len)
+            else:
                 filtered_matches.append((pii_type, matched_text, start, end))
-                prev_end = end
-            elif end > prev_end:  # Overlap - extend previous match if current is longer
-                # Replace previous match with current one if it's longer
-                if filtered_matches and (end - filtered_matches[-1][3]) > (
-                    filtered_matches[-1][3] - filtered_matches[-1][2]
-                ):
-                    filtered_matches[-1] = (pii_type, matched_text, start, end)
-                    prev_end = end
+                group_longest = span_len
+
+        if overlaps_merged and self.config.log_findings:
+            logger.info("PII scrubbing: %d overlapping match(es) merged", overlaps_merged)
 
         # Apply redactions from end to start to preserve positions
         scrubbed_text = text

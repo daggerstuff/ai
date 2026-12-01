@@ -32,7 +32,7 @@ PR #526 received a full Sourcery/Cubic AI review with 40 issues across 99 files.
     - CLI `score` subparser generates distinct flags instead of four duplicate `--data-structure-quality`
     - Added 2 source_id mismatch tests; 35 tests pass
 
-## Remaining P1 Correctness Issues (10 tasks)
+## Remaining P1 Correctness Issues (9 open, 1 closed)
 
 ### 1. `p1_clean_pii` — `pkg_mera/core/pipelines/processing/clean.py:168`
 **Issue:** PII required-column exemption. Columns marked as "required" may be exempted from PII checking, allowing PII to slip through if a column happens to be in the required list.
@@ -40,11 +40,22 @@ PR #526 received a full Sourcery/Cubic AI review with 40 issues across 99 files.
 ### 2. `p1_ears_gate` — `pkg_mera/core/pipelines/ears_compliance_gate.py:56`
 **Issue:** All non-empty payloads pass the EARS compliance gate regardless of actual content. The gate should validate structure/content, not just non-emptiness.
 
-### 3. `p1_pii_scrubber` — `pkg_mera/core/pipelines/processing/pii_scrubber.py`
-Three sub-issues:
-- **`:148`** — Unsalted MD5 hash for PII pseudonymization (reversible via rainbow tables)
-- **`:205`** — `ent.confidence` AttributeError (entity object may not have `confidence` attribute)
-- **`:280`** — Overlapping spans discarded silently instead of being resolved/merged
+### 3. `p1_pii_scrubber` — `tools/utilities/pipelines/processing/pii_scrubber.py` — CLOSED
+All three sub-issues below were recorded against T-tier line numbers, so this
+entry named the wrong copy: none of them applied to the P-tier copy
+(`pkg_mera/core/pipelines/processing/pii_scrubber.py`), which was already
+correct on all three. Final state of the T-tier copy:
+- **MD5 pseudonyms** — closed in `f03e278b` (PR #648). `_redact_match` (`:146`)
+  emits a salted SHA-256 pseudonym (`hash_salt`, 16 hex); neither copy
+  references `md5`.
+- **`ent.confidence` AttributeError** — closed in `0fc90665`.
+  `_detect_pii_with_spacy` (`:198`) now uses `getattr(ent, "confidence_", 1.0)`.
+- **Overlapping spans** — closed in `0fc90665`, corrected in this PR. The
+  resolver (`:278-301`) widens partially overlapping matches to their union, so
+  every character a detection claimed is redacted, and the union takes its label
+  from its longest member. Keeping only the longest span per group emitted the
+  characters the shorter span covered past the longer one's start. Both copies
+  carry the same block.
 
 ### 4. `p1_crisis_expansion` — `pkg_mera/core/pipelines/processing/crisis_expansion.py:477`
 **Issue:** Negated crisis expansions are flagged. Similar to the crisis_intervention_detector fix — needs negation context checking. Pattern: apply the same `NEGATION_TERMS` / `_is_negated()` approach used in `crisis_intervention_detector.py`.
