@@ -1,4 +1,14 @@
-"""Tests for feedback_linear_bridge.py."""
+"""Tests for feedback_linear_bridge.py.
+
+The module under test lives at ``ai.qa.reports.feedback_linear_bridge``; the
+``ai.monitoring`` stubs it used to import were removed during the S7 monitoring
+deduplication, so this copy now imports the live implementations alongside the
+metrics and backlog-converter modules they sit beside.
+The ``test_monitoring_`` prefix keeps this module's basename unique.
+pytest's default prepend import mode keys a test module by basename, so this
+copy and the canonical ``qa/reports/test_feedback_linear_bridge.py`` would collide with
+``ImportPathMismatchError`` in any run that collects both.
+"""
 
 from __future__ import annotations
 
@@ -8,12 +18,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ai.monitoring.feedback_linear_bridge import (
+from ai.qa.reports.feedback_linear_bridge import (
     FeedbackLinearResult,
     execute_feedback_linear_bridge,
 )
-from ai.monitoring.feedback_to_metrics_bridge import FeedbackMetricsMapping
-from ai.monitoring.performance_gap_backlog_converter import BacklogConversionResult
+from ai.qa.reports.feedback_to_metrics_bridge import FeedbackMetricsMapping
+from ai.qa.reports.performance_gap_backlog_converter import BacklogConversionResult
 
 
 @pytest.fixture
