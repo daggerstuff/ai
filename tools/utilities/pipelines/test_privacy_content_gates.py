@@ -1,4 +1,4 @@
-"""Tests for ai/core/pipelines/privacy_content_gates.py."""
+"""Tests for ai/tools/utilities/pipelines/privacy_content_gates.py."""
 
 from __future__ import annotations
 
