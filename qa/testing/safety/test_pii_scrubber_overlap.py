@@ -1,30 +1,27 @@
-"""Regression tests: the T-tier PII scrubber must keep the longest overlapping span.
+"""Regression tests: the T-tier PII scrubber must merge overlapping spans.
 
 ``tools/utilities/pipelines/processing/pii_scrubber.py`` resolves overlapping
-detections in ``_scrub_text_internal``. The pre-fix length test was::
+detections in ``_scrub_text_internal``. Two earlier shapes were wrong in
+different directions:
 
-    if filtered_matches and (end - filtered_matches[-1][3]) > (
-        filtered_matches[-1][3] - filtered_matches[-1][2]
-    ):
+* The original code compared ``end - prev_end`` against ``prev_len``, which is
+  not a length comparison at all, so a longer span starting inside a shorter one
+  lost and its tail was emitted in clear text::
 
-That compares *how far the current match extends past the previous match's end*
-(``end - prev_end``) against *the previous match's length* (``prev_len``). It
-never compares the two span lengths, so it is not the "keep the longer span"
-test its comment claims. A longer span that begins inside an earlier, shorter
-match therefore loses the comparison, and the part of it past the shorter
-match's end is emitted in clear text.
+      earlier candidate   [10, 20)  len 10
+      longer candidate    [15, 28)  len 13
 
-Demonstrated by ``TestLongestSpanWins::test_longer_span_starting_inside_shorter_one_wins``::
+      original -> redacts [10, 20) only; chars [20, 28) emitted in clear text
 
-    earlier candidate   [10, 20)  len 10
-    longer candidate    [15, 28)  len 13
+* "Keep the longest span per overlap group" fixed that tail but kept leaking in
+  the other direction: retaining ``[15, 28)`` leaves ``[10, 15)`` - characters
+  the discarded detection had matched as PII - in clear text.
 
-    pre-fix   -> redacts [10, 20) only; chars [20, 28) emitted in clear text
-    fixed     -> redacts [15, 28) whole; the longer span wins
-
-The resolver now mirrors the P-tier copy
-(``pkg_mera/core/pipelines/processing/pii_scrubber.py``, lines 287-309): keep the
-longest span per overlap group and count the discarded ones.
+Overlaps are therefore widened to their union ``[min(start), max(end))``, so
+every character any detection claimed is redacted, and the union carries the
+label of its longest member. ``TestOverlapUnion`` pins the geometry,
+``TestOverlapAccounting`` the merged-count logging, and ``TestTierParity`` the
+fact that both copies resolve a partially overlapping pair identically.
 
 Spans are pinned through ``custom_patterns`` so their offsets are exact and
 independent of the built-in regex set; the span *values* are synthetic and carry
@@ -53,8 +50,8 @@ from ai.tools.utilities.pipelines.processing.pii_scrubber import (
 #: Filler character for positions no pinned span claims.
 SPAN_SEPARATOR = "x"
 
-#: Text the log assertion looks for in the resolver's discard accounting.
-DISCARD_LOG_MESSAGE = "overlapping match(es) discarded"
+#: Text the log assertion looks for in the resolver's merge accounting.
+MERGED_LOG_MESSAGE = "overlapping match(es) merged"
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -119,34 +116,60 @@ def _scrubber_with_entities(entities: list[_FakeEntity]) -> PiiScrubber:
 
 
 # ---------------------------------------------------------------------------
-# The leak: a longer overlapping span must not lose to an earlier shorter one
+# The leak: partially overlapping spans must be widened to their union
 # ---------------------------------------------------------------------------
 
 
-class TestLongestSpanWins:
-    """The retained span must be the longer of an overlapping pair."""
+class TestOverlapUnion:
+    """Every character any detection claimed must be redacted."""
 
-    def test_longer_span_starting_inside_shorter_one_wins(self) -> None:
-        """Pre-fix this redacts only ``[10, 20)`` and leaks ``[20, 28)``."""
+    def test_partially_overlapping_pair_redacts_the_union(self) -> None:
+        """``[10, 20)`` + ``[15, 28)`` must redact ``[10, 28)`` whole."""
         text, patterns = _pin_spans([("short_span", 10, 20), ("long_span", 15, 28)])
 
         result = PiiScrubber(_config(custom_patterns=patterns)).scrub(text)
 
-        leaked_tail = text[20:28]
-        assert leaked_tail not in result.scrubbed_text
+        # Neither detection may leave its own characters in clear text.
+        assert text[10:15] not in result.scrubbed_text
+        assert text[20:28] not in result.scrubbed_text
+        assert result.scrubbed_text.count("[") == 1
         assert "[LONG_SPAN]" in result.scrubbed_text
         assert "[SHORT_SPAN]" not in result.scrubbed_text
         assert result.pii_counts == {"long_span": 1}
 
-    def test_earlier_longer_span_is_retained_over_later_shorter(self) -> None:
-        """The mirror case: the earlier span is longer and must stay."""
+    def test_union_is_not_truncated_to_the_longer_span(self) -> None:
+        """The union keeps the longer span's label but spans both detections."""
         text, patterns = _pin_spans([("long_span", 10, 22), ("short_span", 18, 26)])
 
         result = PiiScrubber(_config(custom_patterns=patterns)).scrub(text)
 
+        assert text[18:22] not in result.scrubbed_text
+        assert text[22:26] not in result.scrubbed_text
+        assert result.scrubbed_text.count("[") == 1
         assert "[LONG_SPAN]" in result.scrubbed_text
-        assert "[SHORT_SPAN]" not in result.scrubbed_text
         assert result.pii_counts == {"long_span": 1}
+
+    def test_chained_overlaps_collapse_into_one_redaction(self) -> None:
+        """``[10, 20)`` -> ``[15, 28)`` -> ``[25, 40)`` merges into ``[10, 40)``."""
+        spans = [("a_span", 10, 20), ("b_span", 15, 28), ("c_span", 25, 40)]
+        text, patterns = _pin_spans(spans)
+
+        result = PiiScrubber(_config(custom_patterns=patterns)).scrub(text)
+
+        for name, start, end in spans:
+            assert text[start:end] not in result.scrubbed_text, name
+        assert result.scrubbed_text.count("[") == 1
+        assert result.pii_counts == {"c_span": 1}
+
+    def test_adjacent_spans_stay_separate(self) -> None:
+        """Touching spans do not overlap, so each keeps its own redaction."""
+        text, patterns = _pin_spans([("first_span", 10, 20), ("second_span", 20, 30)])
+
+        result = PiiScrubber(_config(custom_patterns=patterns)).scrub(text)
+
+        assert "[FIRST_SPAN]" in result.scrubbed_text
+        assert "[SECOND_SPAN]" in result.scrubbed_text
+        assert result.pii_counts == {"first_span": 1, "second_span": 1}
 
 
 # ---------------------------------------------------------------------------
@@ -155,9 +178,9 @@ class TestLongestSpanWins:
 
 
 class TestOverlapAccounting:
-    """A discarded overlap must be counted and logged, not dropped silently."""
+    """A merged overlap must be counted and logged, not dropped silently."""
 
-    def test_shorter_overlapping_span_is_discarded_and_logged(self, caplog: pytest.LogCaptureFixture) -> None:
+    def test_overlapping_span_is_counted_and_logged(self, caplog: pytest.LogCaptureFixture) -> None:
         text, patterns = _pin_spans([("kept_span", 10, 20), ("dropped_span", 15, 25)])
         config = _config(custom_patterns=patterns, log_findings=True)
 
@@ -165,19 +188,19 @@ class TestOverlapAccounting:
             result = PiiScrubber(config).scrub(text)
 
         messages = [record.getMessage() for record in caplog.records]
-        assert "[KEPT_SPAN]" in result.scrubbed_text
-        assert "[DROPPED_SPAN]" not in result.scrubbed_text
-        assert any(DISCARD_LOG_MESSAGE in message for message in messages)
-        assert any("1 " + DISCARD_LOG_MESSAGE in message for message in messages)
+        assert text[10:25] not in result.scrubbed_text
+        assert result.scrubbed_text.count("[") == 1
+        assert any(MERGED_LOG_MESSAGE in message for message in messages)
+        assert any("1 " + MERGED_LOG_MESSAGE in message for message in messages)
 
-    def test_discard_is_not_logged_when_log_findings_disabled(self, caplog: pytest.LogCaptureFixture) -> None:
+    def test_merge_is_not_logged_when_log_findings_disabled(self, caplog: pytest.LogCaptureFixture) -> None:
         text, patterns = _pin_spans([("kept_span", 10, 20), ("dropped_span", 15, 25)])
         config = _config(custom_patterns=patterns, log_findings=False)
 
         with caplog.at_level(logging.INFO, logger=tier_scrubber_module.__name__):
             PiiScrubber(config).scrub(text)
 
-        assert DISCARD_LOG_MESSAGE not in caplog.text
+        assert MERGED_LOG_MESSAGE not in caplog.text
 
 
 # ---------------------------------------------------------------------------
@@ -214,13 +237,15 @@ class TestSpacyConfidenceAttribute:
 class TestTierParity:
     """T-tier and P-tier must resolve the same overlap the same way."""
 
-    def test_tier_and_p_tier_agree_on_overlapping_input(self) -> None:
+    def test_tier_and_p_tier_agree_on_partially_overlapping_input(self) -> None:
         text, patterns = _pin_spans([("short_span", 10, 20), ("long_span", 15, 28)])
 
-        tier = PiiScrubber(_config(custom_patterns=patterns)).scrub(text).scrubbed_text
+        tier = PiiScrubber(_config(custom_patterns=patterns)).scrub(text)
         p_tier = PiiScrubberP(
             PiiScrubberConfigP(use_spacy_for_names=False, log_findings=False, custom_patterns=patterns)
         ).scrub(text)
 
-        assert tier == p_tier.scrubbed_text
-        assert "[LONG_SPAN]" in tier
+        assert tier.scrubbed_text == p_tier.scrubbed_text
+        assert tier.pii_counts == p_tier.pii_counts
+        assert text[10:28] not in tier.scrubbed_text
+        assert "[LONG_SPAN]" in tier.scrubbed_text
