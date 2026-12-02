@@ -12,7 +12,7 @@ def safe_execute_query(monkeypatch):
     to tests that use this fixture.
     """
     monkeypatch.setenv("AUTH_SECRET_KEY", "test-secret")
-    from api.dataset_api import safe_execute_query as _safe_execute_query
+    from ai.inference.api.dataset_api import safe_execute_query as _safe_execute_query
 
     return _safe_execute_query
 

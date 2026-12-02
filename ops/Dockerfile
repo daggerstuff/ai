@@ -120,7 +120,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 EXPOSE 8000
 
 # Default command (using uv for all Python commands)
-CMD ["uv", "run", "python", "-m", "ai.api.main"]
+CMD ["uv", "run", "python", "-m", "ai.inference.api"]
 
 # Development override
 FROM development AS dev
@@ -130,4 +130,4 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
     htop \
     && rm -rf /var/lib/apt/lists/*
 USER ubuntu
-CMD ["uv", "run", "python", "-m", "ai.api.main"]
+CMD ["uv", "run", "python", "-m", "ai.inference.api"]

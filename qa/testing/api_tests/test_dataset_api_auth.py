@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 os.environ["AUTH_SECRET_KEY"] = "test-secret"
 
-from api.dataset_api import (
+from ai.inference.api.dataset_api import (
     app,
     get_current_active_user_or_api_key,
 )
@@ -28,7 +28,7 @@ def _override_auth(scopes):
 
 @pytest.fixture(autouse=True)
 def mock_db_connection():
-    with patch("api.dataset_api.get_db_connection") as mock_db:
+    with patch("ai.inference.api.dataset_api.get_db_connection") as mock_db:
         mock_conn = MagicMock()
         mock_db.return_value = mock_conn
         mock_cursor = MagicMock()

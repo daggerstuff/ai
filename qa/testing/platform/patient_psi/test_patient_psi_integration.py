@@ -163,7 +163,7 @@ class TestStarletteMount:
 
     def test_patient_psi_routes_accessible(self) -> None:
         """Endpoints respond through the mounted sub-app."""
-        from ai.api.index import app as starlette_app
+        from ai.inference.api.index import app as starlette_app
 
         client = TestClient(starlette_app)
 
@@ -174,7 +174,7 @@ class TestStarletteMount:
 
     def test_health_still_works(self) -> None:
         """Existing Starlette routes are unaffected by the mount."""
-        from ai.api.index import app as starlette_app
+        from ai.inference.api.index import app as starlette_app
 
         client = TestClient(starlette_app)
         resp = client.get("/health")
@@ -182,7 +182,7 @@ class TestStarletteMount:
 
     def test_root_still_works(self) -> None:
         """Root route is unaffected."""
-        from ai.api.index import app as starlette_app
+        from ai.inference.api.index import app as starlette_app
 
         client = TestClient(starlette_app)
         resp = client.get("/")
@@ -190,7 +190,7 @@ class TestStarletteMount:
 
     def test_no_prefix_conflict(self) -> None:
         """Mounted routes don't shadow main app routes."""
-        from ai.api.index import app as starlette_app
+        from ai.inference.api.index import app as starlette_app
 
         client = TestClient(starlette_app)
         # The health endpoint is at /health — not a sub-path of /api/v1/patient-psi
