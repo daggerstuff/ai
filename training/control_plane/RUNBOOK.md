@@ -249,3 +249,18 @@ eval_results("v29-l4e-v2")   # runs -> manifest, results_preview, arm_pass_rates
 Real verdicts as of this writing: `v29-l4e-v2` sft **0.917** vs base **0.250**
 (delta 0.667) on both runs — passes; `v28-l4e` **0.833** vs **0.250** — passes;
 `v22` carries no graded metrics — fails closed.
+
+---
+
+## 9. Registry caveats
+
+- **`audit_log` is the append-only record of intent; `jobs` is the live
+  registry.** Five `submit` rows from the Nov-20 e2e smoke tests
+  (`job-dbdac5d5f450` and siblings) have no matching `jobs` row — the rows were
+  removed manually during early testing and no code path deletes jobs.
+  `get_job`/`list_jobs` will report them as unknown; `list_audit` still shows
+  the full history. Do not "fix" this by deleting audit rows.
+- **Imported terminal rows may have `finished_at: null`.** History imported
+  from W&B/R2 (`requested_by: import`) records start/end only when the source
+  provided them; provenance queries should not assume the column is populated
+  for imports.

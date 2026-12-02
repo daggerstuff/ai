@@ -193,7 +193,7 @@ TERMINAL_JOB_STATUSES = frozenset({"succeeded", "failed", "cancelled"})
 _TERMINAL_STATUSES_SQL = ", ".join(f"'{status}'" for status in sorted(TERMINAL_JOB_STATUSES))
 
 
-def _upsert_job_statement(now: str, job: dict[str, Any]) -> tuple[str, tuple]:
+def _upsert_job_statement(now: str, job: dict[str, Any]) -> tuple[str, tuple[Any, ...]]:
     """The terminal-guarded insert-or-refresh statement for one job row."""
     return (
         f"""
@@ -381,7 +381,7 @@ def count_jobs(db_path: Path, *, in_flight: tuple[str, ...]) -> int:
     (count,) = (
         _conn(db_path).execute(f"SELECT COUNT(*) FROM jobs WHERE status IN ({placeholders})", in_flight).fetchone()
     )
-    return count
+    return int(count)
 
 
 def admit_job_under_cap(
