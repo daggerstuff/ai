@@ -8,7 +8,7 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-from ai.pipelines.model_training.safety.safety.guards import InputGuard, SafetyGuardResult, _apply_phi_scrubbing
+from ai.pipelines.model_training.safety.guards import InputGuard, SafetyGuardResult, _apply_phi_scrubbing
 from ai.research.gates import GatingReport
 
 _GATE_PATH = Path(__file__).resolve().parent.parent / "services" / "ingestion" / "gate.py"
