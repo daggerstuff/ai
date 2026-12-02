@@ -14,9 +14,9 @@ sys.path.append(str(Path(__file__).parent.parent.parent / "prompts" / "agents"))
 import contextlib
 
 try:
-    from intelligent_prompt_agent import MultiPatternAgent
-except ImportError:
     from prompts.agents.intelligent_prompt_agent import MultiPatternAgent
+except ImportError:
+    from intelligent_prompt_agent import MultiPatternAgent
 
 
 def test_interview_extraction():

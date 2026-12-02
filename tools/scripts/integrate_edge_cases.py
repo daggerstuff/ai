@@ -2,6 +2,19 @@
 """
 Seamless Edge Case Integration Script
 Automatically integrates edge case generation with main training pipeline
+
+NOTE (import rot): this script's dependency
+`pipelines.edge_case_pipeline_standalone.edge_case_generator` was deleted in
+8c54978b ("chore: Remove legacy sourcing and pipeline modules"). The symbol
+`EdgeCaseGenerator` it used to import does NOT exist anywhere in the tree today;
+the surviving generator at `pipelines/edge_case/generator.py` exposes a
+completely different API (GenerationConfig, EDGE_CASE_SCENARIOS,
+_generate_batch) and cannot be swapped in without rewriting this whole script.
+
+A tree-wide grep found no live consumer of this script (zero importers; the only
+external references are coverage data with zero execution counts and dataset
+registry metadata), so this file is dead code and is deliberately left as-is
+rather than repointed at a module whose API it does not match.
 """
 
 import json
@@ -11,6 +24,9 @@ from pathlib import Path
 # Add the repository root to path for imports
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
+# Intentionally left broken (see module docstring): the target module was deleted
+# in 8c54978b and `EdgeCaseGenerator` exists nowhere in the tree, so re-pointing
+# is not possible and deleting it is out of scope for this import-rot pass.
 from pipelines.edge_case_pipeline_standalone.edge_case_generator import (
     EdgeCaseGenerator,
 )

@@ -1,5 +1,9 @@
 """
-Test suite for ai.safety.bias_privacy_hooks
+Test suite for ai.qa.validation.bias_privacy_hooks
+
+The module under test lives at ai/qa/validation/bias_privacy_hooks.py (an
+identical copy exists at ai/safety/bias_privacy_hooks.py; both are recorded in
+scripts/ci/duplicate_python_modules_baseline.json, so neither is "the" one).
 
 Covers:
 - Bias detection (positive, negative, edge)
@@ -16,7 +20,7 @@ from unittest import mock
 import pytest
 
 # TDD Anchor: Import the module under test (will fail if not implemented)
-import ai.infra.safety.bias_privacy_hooks as hooks
+import ai.qa.validation.bias_privacy_hooks as hooks
 
 
 @pytest.fixture
