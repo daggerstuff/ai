@@ -1,19 +1,12 @@
 {
-  "generatedAt": "2026-12-01T05:08:09Z",
-  "groupCount": 342,
+  "generatedAt": "2026-12-02T14:10:01Z",
+  "groupCount": 264,
   "groups": [
     {
       "blob": "00187ca373fbb82d5fe9cc17aa756fd7aac3133f",
       "paths": [
         "memory/local_foresight_db.py",
         "research/local_foresight_db.py"
-      ]
-    },
-    {
-      "blob": "01df6b5e78e4a4dec970ce6ed6df5b9d94748f4a",
-      "paths": [
-        "api/memory/memory_category_counter.py",
-        "inference/api/memory/memory_category_counter.py"
       ]
     },
     {
@@ -46,24 +39,10 @@
       ]
     },
     {
-      "blob": "0459c32d2fa539e75681439a7d4098edfc3bc63e",
-      "paths": [
-        "api/memory/memory_health.py",
-        "inference/api/memory/memory_health.py"
-      ]
-    },
-    {
       "blob": "04d8876c2bc0e662888cf7f7253aeaac8a8a91c7",
       "paths": [
         "pipelines/data_processing/academic/doi_resolution/doi_resolver.py",
         "sourcing/academic/doi_resolution/doi_resolver.py"
-      ]
-    },
-    {
-      "blob": "0771ac669b22541b3bdd19c474797b75612be8b3",
-      "paths": [
-        "api/mcp_server/fastmcp_parsing.py",
-        "inference/api/mcp_server/fastmcp_parsing.py"
       ]
     },
     {
@@ -99,13 +78,6 @@
       "paths": [
         "tools/utilities/patient_psi/coherence.py",
         "tools/utilities/platform/patient_psi/coherence.py"
-      ]
-    },
-    {
-      "blob": "09b99a3ff10432977ead71bde787d2d180f3bb6d",
-      "paths": [
-        "lab/examples/download_model.py",
-        "research/experiments/examples/download_model.py"
       ]
     },
     {
@@ -165,14 +137,6 @@
       ]
     },
     {
-      "blob": "1417af7b52b1bd2c4b9220dcbfbd34c73caa449d",
-      "paths": [
-        "evals/therapy_bench/therapy_bench.py",
-        "lab/evals/therapy_bench/therapy_bench.py",
-        "research/experiments/evals/therapy_bench/therapy_bench.py"
-      ]
-    },
-    {
       "blob": "141987ca4df599362854739de26cbf4a14ae3c2f",
       "paths": [
         "memory/unified_client.py",
@@ -180,10 +144,10 @@
       ]
     },
     {
-      "blob": "1473db1645b37f75a601ef3bfffad6ac621391f9",
+      "blob": "153ba810b82c892105e924c93af86c98435b4742",
       "paths": [
-        "compliance/validate_phase2.py",
-        "configs/validate_phase2.py"
+        "inference/deployment/distributed/quality_validator.py",
+        "infrastructure/distributed/quality_validator.py"
       ]
     },
     {
@@ -216,24 +180,10 @@
       ]
     },
     {
-      "blob": "18a01506dbb0550ce8569b17e5451d98b83e2aa4",
-      "paths": [
-        "api/mcp_server/integration/mongodb_client.py",
-        "inference/api/mcp_server/integration/mongodb_client.py"
-      ]
-    },
-    {
       "blob": "18dc468593dcfda8708f30ffd2f77e16f97432db",
       "paths": [
         "pipelines/data_processing/journal/compliance/encryption_manager.py",
         "sourcing/journal/compliance/encryption_manager.py"
-      ]
-    },
-    {
-      "blob": "1b5db7ce171a13165975d62e842dd7ecc6e57123",
-      "paths": [
-        "api/memory/null_memory_index.py",
-        "inference/api/memory/null_memory_index.py"
       ]
     },
     {
@@ -265,13 +215,6 @@
       ]
     },
     {
-      "blob": "1e2d6cab8db6f2798a4d3320bfbf74f10e4c3063",
-      "paths": [
-        "api/tests/test_pal_inference_api.py",
-        "inference/api/tests/test_pal_inference_api.py"
-      ]
-    },
-    {
       "blob": "1f736fcbccb2ea7f3b51ceaced5259514a5c6000",
       "paths": [
         "memory/local_memory_adapter.py",
@@ -283,13 +226,6 @@
       "paths": [
         "pipelines/data_processing/academic/publishers/taylor_francis_publisher.py",
         "sourcing/academic/publishers/taylor_francis_publisher.py"
-      ]
-    },
-    {
-      "blob": "23b65cb95b2c5e2efe6017eca55bbe6174464b79",
-      "paths": [
-        "api/mcp_server/schemas.py",
-        "inference/api/mcp_server/schemas.py"
       ]
     },
     {
@@ -314,24 +250,10 @@
       ]
     },
     {
-      "blob": "26014793229af2c8b1102dfbb0fc3d2310fcab2e",
-      "paths": [
-        "api/memory/null_memory_coordination.py",
-        "inference/api/memory/null_memory_coordination.py"
-      ]
-    },
-    {
       "blob": "279ffcc2b3461dc777d98cabe6e89f384ad5ea89",
       "paths": [
         "memory/letta_provider.py",
         "research/letta_provider.py"
-      ]
-    },
-    {
-      "blob": "2933709d9df79df2f5c370a5651297966327f4ea",
-      "paths": [
-        "api/techdeck_integration/websocket/progress_tracker.py",
-        "inference/api/techdeck_integration/websocket/progress_tracker.py"
       ]
     },
     {
@@ -346,13 +268,6 @@
       "paths": [
         "tools/utilities/patient_psi/state_machine.py",
         "tools/utilities/platform/patient_psi/state_machine.py"
-      ]
-    },
-    {
-      "blob": "2aa4eb0d3e57c1c9e85dc1bb9d8ef6cac6441f82",
-      "paths": [
-        "inference/services/security/emotion_validator.py",
-        "services/security/emotion_validator.py"
       ]
     },
     {
@@ -377,17 +292,10 @@
       ]
     },
     {
-      "blob": "2f2aaf508a51cada2b3de88a8f47f89f0680f3ff",
+      "blob": "2e9cfd1a9821ebf59e5592f253f79f7613999546",
       "paths": [
-        "inference/services/security/pii_scrubber.py",
-        "services/security/pii_scrubber.py"
-      ]
-    },
-    {
-      "blob": "31bd61593baf629e3d00a058184e6026e37dc056",
-      "paths": [
-        "api/memory/null_memory_cache.py",
-        "inference/api/memory/null_memory_cache.py"
+        "inference/deployment/distributed/quality_validation_cache.py",
+        "infrastructure/distributed/quality_validation_cache.py"
       ]
     },
     {
@@ -395,13 +303,6 @@
       "paths": [
         "pkg_mera/core/pipelines/processing/chatml_tokenizer.py",
         "tools/utilities/pipelines/processing/chatml_tokenizer.py"
-      ]
-    },
-    {
-      "blob": "332fc771d7256652d2d9ef93a945e1da43d71521",
-      "paths": [
-        "api/mcp_server/error_handling/error_handler.py",
-        "inference/api/mcp_server/error_handling/error_handler.py"
       ]
     },
     {
@@ -461,6 +362,13 @@
       ]
     },
     {
+      "blob": "3a77cc7e020ff662febdd68c86a55bc913fb6c48",
+      "paths": [
+        "inference/deployment/config/config_tracker.py",
+        "infrastructure/config/config_tracker.py"
+      ]
+    },
+    {
       "blob": "3b578f04071a02b06391b867b66d6430b8f21975",
       "paths": [
         "pkg_mera/platform/supervisor_evaluation_system.py",
@@ -476,27 +384,6 @@
       ]
     },
     {
-      "blob": "3d00c163357654e9a7ec092539194394d37c0ad3",
-      "paths": [
-        "api/mcp_server/config.py",
-        "inference/api/mcp_server/config.py"
-      ]
-    },
-    {
-      "blob": "3d8c4b12f318afe6bfd9dbd27511e052f82ce7c1",
-      "paths": [
-        "qa/testing/test_defense_endpoint.py",
-        "research/experiments/test_defense_endpoint.py"
-      ]
-    },
-    {
-      "blob": "3d90eded0488fb90ca6eccf3f5aab81ac4e9151f",
-      "paths": [
-        "api/mcp_server/routes/system.py",
-        "inference/api/mcp_server/routes/system.py"
-      ]
-    },
-    {
       "blob": "3d9f198d0f591834d64f488d0bb98b90ba76a579",
       "paths": [
         "pipelines/data_processing/sourcing/scripts/dedup_datasets.py",
@@ -508,13 +395,6 @@
       "paths": [
         "inference/deployment/distributed/result_aggregator.py",
         "infrastructure/distributed/result_aggregator.py"
-      ]
-    },
-    {
-      "blob": "3ea9a7215b1e7db3078fa088906f263ea51e385f",
-      "paths": [
-        "api/memory/null_memory_category_tracker.py",
-        "inference/api/memory/null_memory_category_tracker.py"
       ]
     },
     {
@@ -536,20 +416,6 @@
       "paths": [
         "inference/deployment/distributed/auto_resume_engine.py",
         "infrastructure/distributed/auto_resume_engine.py"
-      ]
-    },
-    {
-      "blob": "440e914a9f84ca7cc7890677b3b763a8f6e35dbb",
-      "paths": [
-        "api/memory/null_memory_store_factory.py",
-        "inference/api/memory/null_memory_store_factory.py"
-      ]
-    },
-    {
-      "blob": "440eea479f41494ba857565d51b7c5834312a15a",
-      "paths": [
-        "inference/deployment/distributed/quality_validation_cache.py",
-        "infrastructure/distributed/quality_validation_cache.py"
       ]
     },
     {
@@ -581,20 +447,6 @@
       ]
     },
     {
-      "blob": "46f92b647c2a474eaaaa3670687be32d7d8fe393",
-      "paths": [
-        "pkg_mera/core/pipelines/privacy_content_gates.py",
-        "tools/utilities/pipelines/privacy_content_gates.py"
-      ]
-    },
-    {
-      "blob": "4779d233b99f0baf47d5b7e7f6b6806186e8c964",
-      "paths": [
-        "api/memory/null_memory_legacy_adapter.py",
-        "inference/api/memory/null_memory_legacy_adapter.py"
-      ]
-    },
-    {
       "blob": "478eb8791cf9689eaa4a04db058c13a644f6246b",
       "paths": [
         "memory/local_foresight_search.py",
@@ -606,13 +458,6 @@
       "paths": [
         "pipelines/data_processing/academic/publishers/cambridge_publisher.py",
         "sourcing/academic/publishers/cambridge_publisher.py"
-      ]
-    },
-    {
-      "blob": "4af2e3d2dd8d29416229497a4e37f88f38b2f8a1",
-      "paths": [
-        "api/mcp_server/core/pipeline_integration.py",
-        "inference/api/mcp_server/core/pipeline_integration.py"
       ]
     },
     {
@@ -680,24 +525,10 @@
       ]
     },
     {
-      "blob": "4f02b1aaf97b63e4bc5dbfb25e7c70ab4ba0211f",
-      "paths": [
-        "api/memory/null_memory_legacy_service.py",
-        "inference/api/memory/null_memory_legacy_service.py"
-      ]
-    },
-    {
       "blob": "5243638a3db73a2a9e61e149d8aa3612ae2ba00c",
       "paths": [
         "pipelines/data_processing/utils/converters.py",
         "sourcing/utils/converters.py"
-      ]
-    },
-    {
-      "blob": "52a8c5abc7c284023c69bd7e7ba5ba64173de319",
-      "paths": [
-        "api/memory/null_memory_search_index.py",
-        "inference/api/memory/null_memory_search_index.py"
       ]
     },
     {
@@ -712,13 +543,6 @@
       "paths": [
         "evals/diagnosis_arena/types.py",
         "qa/validation/diagnosis_arena/types.py"
-      ]
-    },
-    {
-      "blob": "53bc53cab38d8534a7a12fc00d3f2f67918950b9",
-      "paths": [
-        "api/inference_server.py",
-        "inference/api/inference_server.py"
       ]
     },
     {
@@ -757,13 +581,6 @@
       ]
     },
     {
-      "blob": "5a166df79d801ec0a71b020d3f586740ebb75bea",
-      "paths": [
-        "api/mcp_server/fastmcp_protocols.py",
-        "inference/api/mcp_server/fastmcp_protocols.py"
-      ]
-    },
-    {
       "blob": "5b7d0e7d129b9100cec0e8cbcb414eefb906178a",
       "paths": [
         "memory/reflection_response_parser.py",
@@ -792,13 +609,6 @@
       ]
     },
     {
-      "blob": "5deeea5656539c7d14407e9660b722eb0a401760",
-      "paths": [
-        "api/techdeck_integration/error_handling/error_handler.py",
-        "inference/api/techdeck_integration/error_handling/error_handler.py"
-      ]
-    },
-    {
       "blob": "5e5a3b03407a7c3f54362679811ce96f70fa9908",
       "paths": [
         "memory/letta_crisis_handler.py",
@@ -820,13 +630,6 @@
       ]
     },
     {
-      "blob": "5f64fe2f50c5ea2e94f62b84e021222cb211b7bf",
-      "paths": [
-        "inference/services/api.py",
-        "services/api.py"
-      ]
-    },
-    {
       "blob": "5fee357afa56f8247e5e5ec2de32954b8e737fdc",
       "paths": [
         "monitoring/test_quality_analytics_dashboard.py",
@@ -838,13 +641,6 @@
       "paths": [
         "memory/local_foresight_protocol_adapter.py",
         "research/local_foresight_protocol_adapter.py"
-      ]
-    },
-    {
-      "blob": "60300a95bdbcf1ee24ecc55c054190dc0eaa838d",
-      "paths": [
-        "api/techdeck_integration/app.py",
-        "inference/api/techdeck_integration/app.py"
       ]
     },
     {
@@ -883,24 +679,10 @@
       ]
     },
     {
-      "blob": "64eccae91b6baff1bde2997d42ca32fcc64dbb7e",
-      "paths": [
-        "api/memory/null_memory_protocol_adapter.py",
-        "inference/api/memory/null_memory_protocol_adapter.py"
-      ]
-    },
-    {
       "blob": "660772ac7d5183909e68c0601976ff02be493131",
       "paths": [
         "monitoring/test_alert_fatigue.py",
         "qa/reports/test_alert_fatigue.py"
-      ]
-    },
-    {
-      "blob": "66423876211656241c4eaf98b730715efac84991",
-      "paths": [
-        "api/memory/null_memory_record_factory.py",
-        "inference/api/memory/null_memory_record_factory.py"
       ]
     },
     {
@@ -911,24 +693,10 @@
       ]
     },
     {
-      "blob": "67c652661c8c4ed91cf0526eb8bb6e46bc7a58ee",
-      "paths": [
-        "lab/test_defense_endpoint.py",
-        "tests/test_defense_endpoint.py"
-      ]
-    },
-    {
       "blob": "683d0766f94963712df0c89f1040abab325e48a7",
       "paths": [
         "dataset_pipeline/processors/chatml_converter.py",
         "pipelines/data_processing/processors/chatml_converter.py"
-      ]
-    },
-    {
-      "blob": "68f60b798f428ca574b1373cd0425dfc77075231",
-      "paths": [
-        "api/memory/null_memory_record_store.py",
-        "inference/api/memory/null_memory_record_store.py"
       ]
     },
     {
@@ -974,27 +742,6 @@
       ]
     },
     {
-      "blob": "711f0a36ddf5645f3b8324ac86ec3aabc65a5f04",
-      "paths": [
-        "inference/services/security/auth.py",
-        "services/security/auth.py"
-      ]
-    },
-    {
-      "blob": "71a47bf856dc99df28374601e586dfc2d1b1267b",
-      "paths": [
-        "inference/services/security/bias_detector.py",
-        "services/security/bias_detector.py"
-      ]
-    },
-    {
-      "blob": "7212d19b41044ba1d2540c0d89e75080a1c97ff6",
-      "paths": [
-        "lab/test_local_inference.py",
-        "research/experiments/test_local_inference.py"
-      ]
-    },
-    {
       "blob": "7234f19f18cf933d2df983f5723a11b8c1b204b5",
       "paths": [
         "qa/validation/crisis_detection/production_crisis_detector.py",
@@ -1016,17 +763,17 @@
       ]
     },
     {
-      "blob": "74336f15cc6580f9a3b234ac024ee09cc1049aa3",
-      "paths": [
-        "api/techdeck_integration/config.py",
-        "inference/api/techdeck_integration/config.py"
-      ]
-    },
-    {
       "blob": "743766cb4dd437b344a95ff6a4e6c5f47bb8eb25",
       "paths": [
         "pipelines/data_processing/journal/compliance/license_checker.py",
         "sourcing/journal/compliance/license_checker.py"
+      ]
+    },
+    {
+      "blob": "74a2bc3c6830883e88b17d012c81b32730adc945",
+      "paths": [
+        "inference/deployment/s3/s3_dataset_loader.py",
+        "infrastructure/s3/s3_dataset_loader.py"
       ]
     },
     {
@@ -1048,13 +795,6 @@
       "paths": [
         "pipelines/data_processing/academic/publishers/elsevier_publisher.py",
         "sourcing/academic/publishers/elsevier_publisher.py"
-      ]
-    },
-    {
-      "blob": "76d08def39b084e24b6d708b2eba03594f0ee3ce",
-      "paths": [
-        "api/mcp_server/memory_scope.py",
-        "inference/api/mcp_server/memory_scope.py"
       ]
     },
     {
@@ -1093,13 +833,6 @@
       ]
     },
     {
-      "blob": "792ed355bd0a11614dd97eb677fda3fd496beb02",
-      "paths": [
-        "api/memory/null_memory_capacity_tracker.py",
-        "inference/api/memory/null_memory_capacity_tracker.py"
-      ]
-    },
-    {
       "blob": "7a2a061d700993f917a5f640cf45dae24cf4baad",
       "paths": [
         "dataset_pipeline/processors/quality_filter.py",
@@ -1135,24 +868,10 @@
       ]
     },
     {
-      "blob": "7fafb13300d8f597ec988650c1d82b720c7bcbe9",
-      "paths": [
-        "inference/deployment/config/config_tracker.py",
-        "infrastructure/config/config_tracker.py"
-      ]
-    },
-    {
       "blob": "7fed2fb66bbe47902fe4921c47b71215fa98c1c4",
       "paths": [
         "monitoring/tier_distribution_optimizer.py",
         "qa/reports/tier_distribution_optimizer.py"
-      ]
-    },
-    {
-      "blob": "803123afbf6c42c47759bfb00fb5de5c0613f251",
-      "paths": [
-        "tools/generators/generate_synthetic.py",
-        "tools/scripts/generate_synthetic.py"
       ]
     },
     {
@@ -1168,13 +887,6 @@
         "pkg_mera/platform/ui/conversation_interface_components.py",
         "tools/utilities/platform/ui/conversation_interface_components.py",
         "tools/utilities/ui/conversation_interface_components.py"
-      ]
-    },
-    {
-      "blob": "8178de76b920114bb999df4bbfecec22f310e842",
-      "paths": [
-        "inference/deployment/distributed/quality_validator.py",
-        "infrastructure/distributed/quality_validator.py"
       ]
     },
     {
@@ -1276,45 +988,10 @@
       ]
     },
     {
-      "blob": "9126be61fd714b31fe56f2f547a9a84517c0460b",
-      "paths": [
-        "api/memory/memory_category_counts.py",
-        "inference/api/memory/memory_category_counts.py"
-      ]
-    },
-    {
       "blob": "914312b6c1ed823e4f99e56aef3cff276087c520",
       "paths": [
         "pipelines/data_processing/journal/api/auth/rbac.py",
         "sourcing/journal/api/auth/rbac.py"
-      ]
-    },
-    {
-      "blob": "9177a87e2bcb7f7c07afd0ce16142ded050c63b8",
-      "paths": [
-        "lab/measure.py",
-        "research/experiments/measure.py"
-      ]
-    },
-    {
-      "blob": "91c71c38ea780b9baa871a954810f088204b204a",
-      "paths": [
-        "api/techdeck_integration/utils/error_handler.py",
-        "inference/api/techdeck_integration/utils/error_handler.py"
-      ]
-    },
-    {
-      "blob": "91c95a6c3e9dd8124134bdc14315f262a5173efc",
-      "paths": [
-        "annotation/api/database.py",
-        "annotation_api/database.py"
-      ]
-    },
-    {
-      "blob": "92ab0b6710143117795f198f7b08d62e03c531f8",
-      "paths": [
-        "api/memory/null_memory_health_service.py",
-        "inference/api/memory/null_memory_health_service.py"
       ]
     },
     {
@@ -1344,13 +1021,6 @@
       "paths": [
         "memory/local_memory_domain.py",
         "research/local_memory_domain.py"
-      ]
-    },
-    {
-      "blob": "93cfd212374d32ed5792d25310a680d971ec915f",
-      "paths": [
-        "deployment/production_deployer.py",
-        "inference/deployment/production_deployer.py"
       ]
     },
     {
@@ -1417,24 +1087,10 @@
       ]
     },
     {
-      "blob": "99ded5d3167a2677cd4601fae0a5e46500a55c2c",
-      "paths": [
-        "api/mcp_server/memory_auth.py",
-        "inference/api/mcp_server/memory_auth.py"
-      ]
-    },
-    {
       "blob": "9a81151efb0834801109a1d5aa080839c1778c66",
       "paths": [
         "tools/utilities/common/rate_limiter.py",
         "utils/common/rate_limiter.py"
-      ]
-    },
-    {
-      "blob": "9af1434a7a902d8fbb19dea1782e336fb406dce3",
-      "paths": [
-        "api/mcp_server/app.py",
-        "inference/api/mcp_server/app.py"
       ]
     },
     {
@@ -1537,38 +1193,10 @@
       ]
     },
     {
-      "blob": "a8ee17f3fd782e5b2222ef554924b531bca55285",
-      "paths": [
-        "api/techdeck_integration/websocket/manager.py",
-        "inference/api/techdeck_integration/websocket/manager.py"
-      ]
-    },
-    {
       "blob": "a916e89e4605691e2a39c3f58ca685929d87485a",
       "paths": [
         "memory/hierarchy_aware_memory.py",
         "research/hierarchy_aware_memory.py"
-      ]
-    },
-    {
-      "blob": "aa439a90feea73db09ee4f30849d5bf4749da960",
-      "paths": [
-        "api/techdeck_integration/utils/file_handler.py",
-        "inference/api/techdeck_integration/utils/file_handler.py"
-      ]
-    },
-    {
-      "blob": "aa6575986f74ec12c6734c0bbee397ead4cd78e5",
-      "paths": [
-        "api/memory/memory_status_summary.py",
-        "inference/api/memory/memory_status_summary.py"
-      ]
-    },
-    {
-      "blob": "abc3f360d51c471706e8ccb31862715eab381e84",
-      "paths": [
-        "deployment/production_launch_coordination.py",
-        "inference/deployment/production_launch_coordination.py"
       ]
     },
     {
@@ -1590,13 +1218,6 @@
       "paths": [
         "qa/validation/content_filter.py",
         "safety/content_filter.py"
-      ]
-    },
-    {
-      "blob": "ac6c11e9ff1fabd80e2ad54ff00236517cba866c",
-      "paths": [
-        "api/mcp_server/integration/redis_client.py",
-        "inference/api/mcp_server/integration/redis_client.py"
       ]
     },
     {
@@ -1631,7 +1252,6 @@
       "blob": "ade0af7d8836278a24d82a1dc0103c119a2f769c",
       "paths": [
         "annotation/api/main.py",
-        "annotation_api/main.py",
         "inference/api/main.py"
       ]
     },
@@ -1647,13 +1267,6 @@
       "paths": [
         "pipelines/data_processing/research_system/models.py",
         "sourcing/research_system/models.py"
-      ]
-    },
-    {
-      "blob": "b1eba808ec6204fad0e3f49679da95dc7e91b8b0",
-      "paths": [
-        "qa/reports/explainability/model_explainability.py",
-        "research/experiments/explainability/model_explainability.py"
       ]
     },
     {
@@ -1734,20 +1347,6 @@
       ]
     },
     {
-      "blob": "b5ca1df5e3dae984c33521bd0d7d876274135632",
-      "paths": [
-        "deployment/pre_launch_validator.py",
-        "inference/deployment/pre_launch_validator.py"
-      ]
-    },
-    {
-      "blob": "b5caeef6101eadecc20d6d33709d42007e1d88cc",
-      "paths": [
-        "api/complete_api_system.py",
-        "inference/api/complete_api_system.py"
-      ]
-    },
-    {
       "blob": "b63b0d54b4208df5d43fb746539ca8a07c5be33e",
       "paths": [
         "memory/local_foresight_query_builders.py",
@@ -1825,13 +1424,6 @@
       ]
     },
     {
-      "blob": "c1066623763e2306128ce354aaa2dfd6412a256b",
-      "paths": [
-        "inference/services/security/crisis_detection.py",
-        "services/security/crisis_detection.py"
-      ]
-    },
-    {
       "blob": "c349df76e76d9f2718302f340db48af09dcba81f",
       "paths": [
         "inference/deployment/distributed/health_check.py",
@@ -1860,38 +1452,10 @@
       ]
     },
     {
-      "blob": "c692d00cbbab01afa0feb2f6d641c3d3654e00ad",
-      "paths": [
-        "api/memory/null_memory_mutation_service.py",
-        "inference/api/memory/null_memory_mutation_service.py"
-      ]
-    },
-    {
       "blob": "c7259c006592e8f57a06222c04ea031de5be03ed",
       "paths": [
         "tools/utilities/patient_psi/api.py",
         "tools/utilities/platform/patient_psi/api.py"
-      ]
-    },
-    {
-      "blob": "c7cb226b49a1f638b8915641eca27954e7edbd35",
-      "paths": [
-        "api/memory/null_memory_repository.py",
-        "inference/api/memory/null_memory_repository.py"
-      ]
-    },
-    {
-      "blob": "c8ca254e1fe6690514744ebe28c219840582b0b1",
-      "paths": [
-        "annotation/api/schemas.py",
-        "annotation_api/schemas.py"
-      ]
-    },
-    {
-      "blob": "c9999ef41a2df51e8a239721bcca30f85d9e0ace",
-      "paths": [
-        "api/mcp_server/graphiti_server.py",
-        "inference/api/mcp_server/graphiti_server.py"
       ]
     },
     {
@@ -1916,13 +1480,6 @@
       ]
     },
     {
-      "blob": "cfbe5d6547f702f10c7ac3e9ad3f8f9f5c2cc66f",
-      "paths": [
-        "api/mcp_server/config_shim.py",
-        "inference/api/mcp_server/config_shim.py"
-      ]
-    },
-    {
       "blob": "cfe47089b394954ffa59a4ac1faccc0e567e38c2",
       "paths": [
         "memory/reflection_memory.py",
@@ -1930,31 +1487,10 @@
       ]
     },
     {
-      "blob": "d1ff25321444fd2082402707f537b75049e0919e",
-      "paths": [
-        "lab/examples/health_check_demo.py",
-        "research/experiments/examples/health_check_demo.py"
-      ]
-    },
-    {
-      "blob": "d2e59a66926a7b2a59a816e8e067f8fff24f9f0e",
-      "paths": [
-        "inference/services/memory_adapter.py",
-        "services/memory_adapter.py"
-      ]
-    },
-    {
       "blob": "d3965202e860045b21e2ca1130b3754775b08e66",
       "paths": [
         "memory/therapeutic_concept_hierarchy.py",
         "research/therapeutic_concept_hierarchy.py"
-      ]
-    },
-    {
-      "blob": "d3ca96beb0ea784a802167e8590f8cf5300c22f7",
-      "paths": [
-        "api/memory/null_memory_service_bundle.py",
-        "inference/api/memory/null_memory_service_bundle.py"
       ]
     },
     {
@@ -1986,24 +1522,10 @@
       ]
     },
     {
-      "blob": "d575b47d84378656f21cd5ac63cb7a7dfd1e2b53",
-      "paths": [
-        "deployment/deployment_manager.py",
-        "inference/deployment/deployment_manager.py"
-      ]
-    },
-    {
       "blob": "d770980e5a003b4bc13d6c665298802c63670656",
       "paths": [
         "pkg_mera/core/pipelines/sourcing/therapeutic_conversations.py",
         "tools/utilities/pipelines/sourcing/therapeutic_conversations.py"
-      ]
-    },
-    {
-      "blob": "d7964666d210df7c40fa9c4d2fa2e62fca7865b5",
-      "paths": [
-        "api/techdeck_integration/communication/tests/run_tests.py",
-        "inference/api/techdeck_integration/communication/tests/run_tests.py"
       ]
     },
     {
@@ -2039,20 +1561,6 @@
       "paths": [
         "memory/base.py",
         "research/base.py"
-      ]
-    },
-    {
-      "blob": "de03ca4ac360f2f839229bf5a968c21276ca6c3e",
-      "paths": [
-        "api/embedding_agent/models.py",
-        "inference/api/embedding_agent/models.py"
-      ]
-    },
-    {
-      "blob": "de2fd4adae8ed3535f5e80f5c146b51a97fa78df",
-      "paths": [
-        "inference/deployment/s3/s3_dataset_loader.py",
-        "infrastructure/s3/s3_dataset_loader.py"
       ]
     },
     {
@@ -2128,29 +1636,6 @@
     {
       "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "paths": [
-        "monitoring/bias_audit.py",
-        "monitoring/feedback_to_metrics_bridge.py",
-        "monitoring/interactive_dashboard_system.py",
-        "monitoring/linear_backlog_action_builder.py",
-        "monitoring/linear_backlog_dispatcher.py",
-        "monitoring/performance_gap_backlog_converter.py",
-        "monitoring/quality_analytics_dashboard.py",
-        "monitoring/quality_comparator.py",
-        "monitoring/quality_comparison_reporter.py",
-        "monitoring/quality_distribution_analyzer.py",
-        "monitoring/quality_distribution_comparator.py",
-        "monitoring/quality_distribution_reporter.py",
-        "monitoring/quality_improvement_reporter.py",
-        "monitoring/quality_trend_analyzer.py",
-        "monitoring/quality_trend_reporter.py",
-        "scripts/create_training_package.py",
-        "scripts/enhanced_conversion_pipeline.py",
-        "scripts/extract_therapist_voice.py",
-        "scripts/extraction_config.py",
-        "scripts/extraction_io.py",
-        "scripts/extraction_models.py",
-        "scripts/generate_nightmare_fuel_5k.py",
-        "scripts/synthetic_templates.py",
         "sourcing/journal/cli/cli.py",
         "sourcing/journal/cli/commands.py",
         "sourcing/journal/main.py",
@@ -2158,13 +1643,6 @@
         "sourcing/youtube/models.py",
         "training/configs/stage_configs/ai_config.py",
         "training/configs/stage_configs/config_example.py"
-      ]
-    },
-    {
-      "blob": "e7986f41c5cd7bbed8e301d6d54e111172b4ff1f",
-      "paths": [
-        "api/memory/null_memory_lifecycle.py",
-        "inference/api/memory/null_memory_lifecycle.py"
       ]
     },
     {
@@ -2193,13 +1671,6 @@
       "paths": [
         "inference/deployment/qa/validate_enhanced_v2.py",
         "infrastructure/qa/validate_enhanced_v2.py"
-      ]
-    },
-    {
-      "blob": "ecb6f91d5fac6d230e8386a372625861d1ec0930",
-      "paths": [
-        "lab/explainability/model_explainability.py",
-        "monitoring/explainability/model_explainability.py"
       ]
     },
     {
@@ -2274,13 +1745,6 @@
       ]
     },
     {
-      "blob": "f58f1cadd8fad075b346f73f87c99c773500a0d0",
-      "paths": [
-        "api/sentry_logging.py",
-        "inference/api/sentry_logging.py"
-      ]
-    },
-    {
       "blob": "f59b922821174d127ab031f8da12c65d1c4c37c2",
       "paths": [
         "memory/hierarchical_contrastive_learning.py",
@@ -2316,31 +1780,10 @@
       ]
     },
     {
-      "blob": "f7615759e556a4c8cfd41127d84759e88b5779f1",
-      "paths": [
-        "api/mcp_server/utils/logger.py",
-        "inference/api/mcp_server/utils/logger.py"
-      ]
-    },
-    {
       "blob": "f77dc6de40065964fd9f933d5aed3c0fb2cf0eea",
       "paths": [
         "pkg_mera/platform/rare_disease/knowledge_base.py",
         "tools/utilities/platform/rare_disease/knowledge_base.py"
-      ]
-    },
-    {
-      "blob": "f81f265f8173c750b0a1ef5fe7b93024a6fa7e8c",
-      "paths": [
-        "api/memory/null_memory_command_service.py",
-        "inference/api/memory/null_memory_command_service.py"
-      ]
-    },
-    {
-      "blob": "f87d4c8b26c0ff587960ad6113836a2d793bd643",
-      "paths": [
-        "annotation/api/models.py",
-        "annotation_api/models.py"
       ]
     },
     {
@@ -2372,24 +1815,10 @@
       ]
     },
     {
-      "blob": "fc39f1d58b95b5b8de30a2634809a83860cc77d6",
-      "paths": [
-        "api/memory/null_memory_manager_factory.py",
-        "inference/api/memory/null_memory_manager_factory.py"
-      ]
-    },
-    {
       "blob": "fc9b3a14dea4155e224f6d3719ee474e6e942c49",
       "paths": [
         "pkg_mera/core/pipelines/ingestion.py",
         "tools/utilities/pipelines/ingestion.py"
-      ]
-    },
-    {
-      "blob": "fcceca10c6396fceac5cbe144996393fd602a85f",
-      "paths": [
-        "api/mcp_server/fastmcp_presenters.py",
-        "inference/api/mcp_server/fastmcp_presenters.py"
       ]
     },
     {
