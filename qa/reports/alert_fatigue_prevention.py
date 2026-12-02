@@ -60,7 +60,7 @@ class AlertFingerprint:
         content = f"{self.source}:{self.alert_type}:{self.severity}"
         for key in sorted(self.key_attributes.keys()):
             content += f":{key}={self.key_attributes[key]}"
-        self.fingerprint_hash = hashlib.md5(content.encode()).hexdigest()
+        self.fingerprint_hash = hashlib.md5(content.encode(), usedforsecurity=False).hexdigest()
 
 
 @dataclass

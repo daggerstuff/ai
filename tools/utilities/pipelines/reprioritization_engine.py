@@ -713,7 +713,7 @@ def _severity_weight(severity: EvidenceSeverity | str) -> Decimal:
 
 def _generate_item_id(pattern_id: str, domain: UpstreamDomain) -> str:
     raw = f"{domain.value}:{pattern_id}"
-    return f"reprio-{hashlib.md5(raw.encode()).hexdigest()[:12]}"
+    return f"reprio-{hashlib.md5(raw.encode(), usedforsecurity=False).hexdigest()[:12]}"
 
 
 def _generate_run_id() -> str:

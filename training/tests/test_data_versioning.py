@@ -38,7 +38,7 @@ class TestMd5File:
         f = tmp_path / "large.txt"
         content = b"x" * 100_000
         f.write_bytes(content)
-        expected = hashlib.md5(content).hexdigest()
+        expected = hashlib.md5(content, usedforsecurity=False).hexdigest()
         assert _md5_file(f) == expected
 
 

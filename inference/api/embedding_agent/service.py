@@ -208,7 +208,7 @@ class EmbeddingAgentService:
 
     def _get_text_hash(self, text: str) -> str:
         """Generate a hash for caching purposes."""
-        return hashlib.md5(text.encode("utf-8")).hexdigest()
+        return hashlib.md5(text.encode("utf-8"), usedforsecurity=False).hexdigest()
 
     def _generate_embedding_id(self) -> str:
         """Generate a unique embedding ID."""

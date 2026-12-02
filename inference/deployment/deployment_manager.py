@@ -342,7 +342,8 @@ class DeploymentManager:
         config: DeploymentConfig | None = None,
     ) -> str:
         """Create a new deployment"""
-        deployment_id = f"deploy_{model_name}_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}_{hashlib.md5(model_name.encode()).hexdigest()[:8]}"
+        model_digest = hashlib.md5(model_name.encode(), usedforsecurity=False).hexdigest()[:8]
+        deployment_id = f"deploy_{model_name}_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}_{model_digest}"
 
         if not config:
             config = DeploymentConfig(strategy=strategy)
@@ -731,7 +732,7 @@ class DeploymentManager:
                 user_id = context.get("user_id", "")
                 if user_id:
                     # Simple hash-based routing
-                    user_hash = int(hashlib.md5(user_id.encode()).hexdigest(), 16) % 1000000
+                    user_hash = int(hashlib.md5(user_id.encode(), usedforsecurity=False).hexdigest(), 16) % 1000000
                     user_hash_normalized = user_hash / 1000000.0
 
                     # Parse comparison (e.g., "user_id_hash < 0.1")

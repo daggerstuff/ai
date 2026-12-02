@@ -793,7 +793,7 @@ class ExplainabilityEngine:
 
     def _generate_explanation_id(self, model_name: str, input_data: str, explanation_type: str) -> str:
         """Generate unique ID for explanation"""
-        input_hash = hashlib.md5(str(input_data).encode()).hexdigest()[:16]
+        input_hash = hashlib.md5(str(input_data).encode(), usedforsecurity=False).hexdigest()[:16]
         return f"exp_{model_name}_{explanation_type}_{input_hash}_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}"
 
     def get_explanation(self, explanation_id: str) -> ExplanationResult | None:

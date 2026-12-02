@@ -291,7 +291,7 @@ def content_hash(record: dict[str, Any]) -> str:
     """Hash the conversation content for deduplication."""
     messages = record.get("messages", [])
     text_blob = "||".join(f"{m.get('role', '')}:{m.get('content', '')}" for m in messages)
-    return hashlib.md5(text_blob.encode("utf-8")).hexdigest()
+    return hashlib.md5(text_blob.encode("utf-8"), usedforsecurity=False).hexdigest()
 
 
 # ---------------------------------------------------------------------------

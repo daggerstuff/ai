@@ -216,7 +216,7 @@ class MultiDatasetIntelligentPipeline:
         # Remove common variations
         normalized = normalized.replace("\n", " ").replace("\r", "")
         normalized = " ".join(normalized.split())  # Normalize whitespace
-        return hashlib.md5(normalized.encode()).hexdigest()
+        return hashlib.md5(normalized.encode(), usedforsecurity=False).hexdigest()
 
     def is_duplicate_content(self, content: str) -> bool:
         """Check if content is duplicate using fuzzy matching"""

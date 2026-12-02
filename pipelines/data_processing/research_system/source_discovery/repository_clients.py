@@ -128,7 +128,7 @@ class DryadClient(BaseAPIClient):
                 keywords = [k.strip() for k in keywords.split(",")]
 
             # Generate source ID
-            source_id = f"dryad_{hashlib.md5(dataset_id.encode()).hexdigest()[:12]}"
+            source_id = f"dryad_{hashlib.md5(dataset_id.encode(), usedforsecurity=False).hexdigest()[:12]}"
 
             return DatasetSource(
                 source_id=source_id,
