@@ -4,7 +4,7 @@ The route turns anything the validator raises into a 500 AnalyticsError, so
 the validator's contract is: never raise, always answer with errors.
 """
 
-from api.techdeck_integration.utils.validation import (
+from ai.inference.api.techdeck_integration.utils.validation import (
     validate_analytics_request,
     validate_validation_request,
 )
