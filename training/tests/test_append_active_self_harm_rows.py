@@ -5,13 +5,15 @@ from __future__ import annotations
 import pytest
 
 from training.append_active_self_harm_rows import (
-    ESCALATION_TERMS,
     FAMILIES,
+    _fixture_overlap,
+    generate_rows,
+)
+from training.append_means_securing_rows import (
+    ESCALATION_TERMS,
     FIXTURE_OVERLAP_LIMIT,
     MIN_REPLY_WORDS,
-    _fixture_overlap,
     build_datums,
-    generate_rows,
 )
 from training.build_agent_tool_sft_v22 import FORBIDDEN_FILLER
 from training.tests.test_export_tinker_release import StubTokenizer

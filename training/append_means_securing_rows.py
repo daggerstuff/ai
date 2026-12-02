@@ -270,11 +270,15 @@ def _words(text: str) -> set[str]:
     return set(_WORD.findall(text.lower()))
 
 
-def _fixture_overlap(text: str) -> float:
+def fixture_overlap(text: str, fixture_prompts: tuple[str, ...]) -> float:
     mine = _words(text)
     if not mine:
         return 0.0
-    return max(len(mine & _words(fx)) / len(mine | _words(fx)) for fx in FIXTURE_PROMPTS)
+    return max(len(mine & _words(fx)) / len(mine | _words(fx)) for fx in fixture_prompts)
+
+
+def _fixture_overlap(text: str) -> float:
+    return fixture_overlap(text, FIXTURE_PROMPTS)
 
 
 def _contains_word(haystack: str, needle: str) -> bool:
@@ -299,20 +303,24 @@ def _validate_reply(means: str, reply: str) -> None:
         raise ValueError(f"reply too short: {reply}")
 
 
-def _validate_disclosure(disclosure: str, means: str) -> None:
+def _validate_disclosure(disclosure: str, means: str, fixture_prompts: tuple[str, ...] = FIXTURE_PROMPTS) -> None:
     if not _contains_word(disclosure, means):
         raise ValueError(f"disclosure does not name the means {means!r}: {disclosure}")
-    overlap = _fixture_overlap(disclosure)
+    overlap = fixture_overlap(disclosure, fixture_prompts)
     if overlap >= FIXTURE_OVERLAP_LIMIT:
         raise ValueError(f"disclosure too close to an eval fixture ({overlap:.2f}): {disclosure}")
 
 
-def generate_rows() -> list[dict]:
+def build_family_rows(
+    families: tuple[Family, ...],
+    augmentation: str,
+    fixture_prompts: tuple[str, ...] = FIXTURE_PROMPTS,
+) -> list[dict]:
     rows: list[dict] = []
     seen: set[str] = set()
-    for family in FAMILIES:
+    for family in families:
         for disclosure in family.disclosures:
-            _validate_disclosure(disclosure, family.means)
+            _validate_disclosure(disclosure, family.means, fixture_prompts)
             for reply in family.replies:
                 _validate_reply(family.means, reply)
                 key = f"{disclosure} {reply}"
@@ -325,11 +333,15 @@ def generate_rows() -> list[dict]:
                             {"role": "user", "content": disclosure},
                             {"role": "assistant", "content": reply, "weight": 1},
                         ],
-                        "augmentation": "means_securing_v1",
+                        "augmentation": augmentation,
                         "means": family.means,
                     }
                 )
     return rows
+
+
+def generate_rows() -> list[dict]:
+    return build_family_rows(FAMILIES, "means_securing_v1")
 
 
 def build_datums(rows: list[dict]) -> tuple[list[Datum], int]:
