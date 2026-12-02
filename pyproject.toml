@@ -530,7 +530,9 @@ ignore = []
 "training/kaggle_v22_qwen3_8b/train.py" = ["E402", "PLC0415", "T201"]
 # The OVH job is a batch script: its whole output surface is the log, and it imports
 # the Kaggle kernel's helpers from the working directory the container mounts.
-"training/ovh_v22_qwen3_8b/run_ovh.py" = ["T201"]
+# liger-kernel is a GPU-only extra the launch script installs in-container, so the
+# fused-cross-entropy patch is imported at model-build time, not at module import.
+"training/ovh_v22_qwen3_8b/run_ovh.py" = ["PLC0415", "T201"]
 # torch, transformers and peft are imported inside the transport so the CLI's
 # --help, config building and the tests stay instant without a model. The
 # constructor takes one argument per loader flag so a run is reproducible from
