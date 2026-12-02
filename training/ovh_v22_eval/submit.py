@@ -362,7 +362,7 @@ def submit(
     }
     if execute:
         # Publish the remote name before the job is submitted so a
-        # cancel racing the launch can still target it (training/mcp/runner.py).
+        # cancel racing the launch can still target it (training/control_plane/runner.py).
         print(f"ovhai_job_name={job_name}", flush=True)
         completed = subprocess.run(argv, check=False, capture_output=True, text=True)
         result["executed"] = True
