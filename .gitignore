@@ -320,6 +320,7 @@ training/tests/*
 !training/tests/test_nightmare_judge_receipts.py
 !training/tests/test_adapter_target_roles.py
 !training/tests/test_append_means_securing_rows.py
+!training/tests/test_append_active_self_harm_rows.py
 # Track golden calibration data for LLM quality judge
 training/data/*
 !training/data/golden_judge_calib.jsonl
