@@ -6,7 +6,6 @@ Run this to test the validation system before deploying
 
 import json
 import sys
-from pathlib import Path
 
 from ai.qa.validation.dataset_validation import DatasetValidator, validate_jsonl_file
 
@@ -133,7 +132,7 @@ def test_batch_validation():
     return result["invalid"] == 1 and result["valid"] == 5
 
 
-def test_file_validation():
+def test_file_validation(tmp_path):
     """Test JSONL file validation"""
     try:
         pass
@@ -141,7 +140,7 @@ def test_file_validation():
         return False
 
     # Create test JSONL file
-    test_file = Path("/tmp/test_validation.jsonl")
+    test_file = tmp_path / "test_validation.jsonl"
     with open(test_file, "w") as f:
         f.write(
             json.dumps(

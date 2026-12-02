@@ -9,8 +9,12 @@ operational work, not only diagnostics.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
+import os
+import sys
+import tempfile
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -371,7 +375,6 @@ class PerformanceGapBacklogConverter:
 
 def _main() -> None:
     """Simple manual invocation for ad-hoc conversion payloads."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Convert performance gaps into backlog updates")
     parser.add_argument(
@@ -381,8 +384,8 @@ def _main() -> None:
     )
     parser.add_argument(
         "--output",
-        default="/tmp/performance_gap_backlog_plan.json",
-        help="Path for persisted backlog conversion report",
+        default=None,
+        help="Path for persisted backlog conversion report (default: a private temp file)",
     )
     args = parser.parse_args()
 
@@ -392,7 +395,11 @@ def _main() -> None:
 
     converter = PerformanceGapBacklogConverter()
     result = converter.convert({k: float(v) for k, v in raw_metrics.items() if v is not None})
-    converter.export(result, args.output)
+    output_path = args.output
+    if output_path is None:
+        fd, output_path = tempfile.mkstemp(prefix="performance_gap_backlog_plan_", suffix=".json")
+        os.close(fd)
+    sys.stdout.write(converter.export(result, output_path) + "\n")
 
 
 if __name__ == "__main__":

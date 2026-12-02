@@ -22,6 +22,8 @@ Example:
 
 import asyncio
 import logging
+import os
+import tempfile
 import time
 import warnings
 from dataclasses import dataclass
@@ -310,18 +312,21 @@ class SpeechRecognizer:
             # Concatenate chunks
             full_audio = np.concatenate(audio_chunks)
 
-            # Create temporary file for transcription
-            temp_path = f"/tmp/{session_id}_stream.wav"
+            # Create a private temp file so a guessed session id cannot clobber
+            # another writer's path in a shared /tmp.
+            fd, temp_path = tempfile.mkstemp(prefix=f"{session_id}_", suffix="_stream.wav")
+            os.close(fd)
 
-            if torchaudio is None:
-                raise RuntimeError("torchaudio not installed; cannot save audio")
-            torchaudio.save(temp_path, torch.from_numpy(full_audio).unsqueeze(0), sample_rate)
+            try:
+                if torchaudio is None:
+                    raise RuntimeError("torchaudio not installed; cannot save audio")
+                torchaudio.save(temp_path, torch.from_numpy(full_audio).unsqueeze(0), sample_rate)
 
-            # Transcribe
-            result = await self.transcribe_audio(session_id, temp_path)
-
-            # Clean up
-            Path(temp_path).unlink()
+                # Transcribe
+                result = await self.transcribe_audio(session_id, temp_path)
+            finally:
+                # Clean up on both the success and failure paths.
+                Path(temp_path).unlink(missing_ok=True)
 
             return result
 

@@ -80,7 +80,7 @@ def compute_secondary_hash(record: dict) -> str:
     crisis_intensity = str(metadata.get("crisis_intensity", ""))
 
     concatenated = f"{conversation_id}{stage}{source}{crisis_intensity}"
-    return hashlib.sha1(concatenated.encode("utf-8")).hexdigest()
+    return hashlib.sha1(concatenated.encode("utf-8"), usedforsecurity=False).hexdigest()
 
 
 def get_stage_priority(record: dict) -> int:

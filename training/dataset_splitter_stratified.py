@@ -80,7 +80,7 @@ _MEDIUM_THRESHOLD = 15
 def get_convo_hash(pair: dict) -> str:
     """Hash the text of all messages — uniquely identifies a conversation."""
     text_blob = "||".join(msg.get("content", "") for msg in pair.get("messages", []))
-    return hashlib.md5(text_blob.encode("utf-8")).hexdigest()
+    return hashlib.md5(text_blob.encode("utf-8"), usedforsecurity=False).hexdigest()
 
 
 def _extract_axes(pair: dict) -> dict[str, str]:
@@ -200,7 +200,7 @@ def stratified_split(
     splits: dict[str, list[dict]] = {name: [] for name in SPLIT_NAMES}
     for family_key, family_items in by_family.items():
         # Assign entire family to same split based on family hash
-        family_hash = int(hashlib.md5(family_key.encode("utf-8")).hexdigest()[:8], 16) % 100
+        family_hash = int(hashlib.md5(family_key.encode("utf-8"), usedforsecurity=False).hexdigest()[:8], 16) % 100
 
         # Check if any item in family is evaluation/restricted material
         has_eval = any(_is_evaluation_material(item) for item in family_items)

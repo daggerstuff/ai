@@ -344,7 +344,7 @@ def _canonical_text(messages: list[dict[str, str]]) -> str:
 
 def content_hashes(messages: list[dict[str, str]]) -> tuple[str, str]:
     canonical = _canonical_text(messages).encode("utf-8")
-    return hashlib.sha256(canonical).hexdigest(), hashlib.sha1(canonical).hexdigest()
+    return hashlib.sha256(canonical).hexdigest(), hashlib.sha1(canonical, usedforsecurity=False).hexdigest()
 
 
 def load_master_hashes(master_path: Path, limit: int | None) -> set[str]:

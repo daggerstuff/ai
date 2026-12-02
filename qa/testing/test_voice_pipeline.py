@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from ai.pipelines.voice.persona_blender import (
     DialoguePair,
@@ -66,9 +65,9 @@ class TestTranscriptParser:
 class TestPersonaBlender:
     """Test persona blending functionality."""
 
-    def test_detect_therapeutic_tone(self):
+    def test_detect_therapeutic_tone(self, tmp_path):
         """Test therapeutic tone detection."""
-        blender = PersonaBlender(Path("/tmp"), Path("/tmp"))
+        blender = PersonaBlender(tmp_path, tmp_path)
 
         text = "What I'm hearing is that you feel overwhelmed. That makes sense given your situation."
         tone = blender.detect_therapeutic_tone(text)
@@ -76,9 +75,9 @@ class TestPersonaBlender:
         assert tone["reflective_listening"] > 0
         assert tone["validation"] > 0
 
-    def test_extract_voice_tokens(self):
+    def test_extract_voice_tokens(self, tmp_path):
         """Test voice signature token extraction."""
-        blender = PersonaBlender(Path("/tmp"), Path("/tmp"))
+        blender = PersonaBlender(tmp_path, tmp_path)
 
         text = "I appreciate your gentle and compassionate approach to this difficult situation."
         tokens = blender.extract_voice_tokens(text)

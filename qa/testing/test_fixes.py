@@ -7,6 +7,8 @@ This tests both the Hugging Face authentication fix and ONNX export fix.
 import logging
 import os
 import sys
+import tempfile
+from pathlib import Path
 from typing import Any
 
 from ai.tools.utilities.torch_proxy import nn, torch
@@ -39,7 +41,7 @@ class TestTrainingPipelineFixes:
             test_model = SimpleTestModel()
 
             # Test ONNX export with the fix approach
-            output_path = "/tmp/test_model_fix.onnx"
+            output_path = str(Path(tempfile.mkdtemp(prefix="onnx_fix_")) / "test_model_fix.onnx")
 
             # Prepare model for export
             test_model.eval()
@@ -112,7 +114,7 @@ class TestTrainingPipelineFixes:
             test_model = TestModel()
 
             # Test fallback with older opset version
-            fallback_path = "/tmp/test_fallback.onnx"
+            fallback_path = str(Path(tempfile.mkdtemp(prefix="onnx_fallback_")) / "test_fallback.onnx")
 
             torch.onnx.export(
                 test_model,

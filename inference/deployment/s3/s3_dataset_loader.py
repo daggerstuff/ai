@@ -304,7 +304,7 @@ class S3DatasetLoader:
         algorithm = self.config.checksum_algorithm.lower()
 
         if algorithm == "md5":
-            hash_obj = hashlib.md5()
+            hash_obj = hashlib.md5(usedforsecurity=False)
         elif algorithm == "sha256":
             hash_obj = hashlib.sha256()
         else:

@@ -132,7 +132,7 @@ async def main():
                     chatml = {"scenario": r.get("scenario"), "messages": r.get("messages")}
                     f.write(json.dumps(chatml) + "\n")
 
-            with open("/tmp/ollama_rejected.jsonl", "a") as f:
+            with open(rejected_path, "a") as f:
                 for r in failed:
                     entry = {"id": r.get("id"), "score": r.get("score"), "reasoning": r.get("reasoning")}
                     f.write(json.dumps(entry) + "\n")

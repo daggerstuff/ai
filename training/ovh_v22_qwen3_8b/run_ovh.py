@@ -56,6 +56,13 @@ def build_model() -> Any:
         dtype=torch.bfloat16,
         attn_implementation="sdpa",
     )
+    # Fused linear cross-entropy: without it, the [batch*seq, vocab] fp32
+    # logits for loss exceed the 24 GB L4 (step-0 OOM). The stock
+    # Trainer/liger path did not patch the instance in transformers 5.22.2.
+    from liger_kernel.transformers import apply_liger_kernel_to_qwen3
+
+    apply_liger_kernel_to_qwen3(model=model)
+    print(f"liger lce_forward bound: {getattr(model.forward, '__qualname__', model.forward)}", flush=True)
     model.config.use_cache = False
     model.enable_input_require_grads()
     model = get_peft_model(

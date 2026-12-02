@@ -110,6 +110,7 @@ dev = [
     "onnxruntime-gpu>=1.18.0",
     "pip-audit>=2.10.0",
     "hypothesis>=6.155.2",
+    "bandit>=1.7.8",
 ]
 
 [build-system]
@@ -166,6 +167,31 @@ torchaudio = [
 [tool.uv.workspace]
 members = [
     "training/dataflow_eval",
+]
+
+[tool.bandit]
+# Bandit matches these as globs against the scanned path, or as plain
+# substrings when the entry contains no glob. Keep them as globs: a bare
+# "tests" would also swallow production files such as
+# training/ab_test_validity_gating.py and inference/deployment/qa/scripts/fix_critical_tests.py.
+exclude_dirs = [
+    "*/.venv/*",
+    "*/venv/*",
+    "*/node_modules/*",
+    "*/site-packages/*",
+    # Vendored third-party trees; not our code to fix.
+    "*/DataDesigner/*",
+    # Generated run output and retired code; neither is maintained.
+    "*/wandb_runs/*",
+    "*/archive/*",
+    # Test code. Assertions (B101) and dummy credentials (B105/B106) are
+    # correct by construction there, and they are ~93% of all findings.
+    "*/tests/*",
+    "*/testing/*",
+    "*/tests_e2e/*",
+    "*/legacy_tests/*",
+    "*/conftest.py",
+    "*/test_*.py",
 ]
 
 [tool.ruff]

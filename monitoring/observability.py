@@ -362,7 +362,7 @@ class Tracer:
 
     def _generate_id(self) -> str:
         """Generate a unique ID for tracing"""
-        return hashlib.md5(f"{time.time()}{id(self)}".encode()).hexdigest()[:16]
+        return hashlib.md5(f"{time.time()}{id(self)}".encode(), usedforsecurity=False).hexdigest()[:16]
 
 
 class ObservabilityManager:
@@ -579,7 +579,7 @@ def observability_middleware(app):
     @app.middleware("http")
     async def add_observability(request, call_next):
         # Generate request ID
-        request_id = hashlib.md5(f"{time.time()}{request.client.host}".encode()).hexdigest()[:16]
+        request_id = hashlib.md5(f"{time.time()}{request.client.host}".encode(), usedforsecurity=False).hexdigest()[:16]
 
         # Create span for the request
         span = observability.create_traced_request(

@@ -25,7 +25,7 @@ CURATED_DIR = Path("data/curated/sft_chatml")
 
 def _md5_file(path: str | Path) -> str:
     """Compute the MD5 hex digest of a file."""
-    h = hashlib.md5()
+    h = hashlib.md5(usedforsecurity=False)
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(8192), b""):
             h.update(chunk)

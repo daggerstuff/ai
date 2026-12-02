@@ -65,7 +65,7 @@ def mock_dispatcher():
 
 
 class TestFeedbackLinearResult:
-    def test_to_dict_contains_expected_keys(self):
+    def test_to_dict_contains_expected_keys(self, tmp_path: Path):
         feedback_mapping = FeedbackMetricsMapping(
             metrics={"clinical_reasoning_accuracy": 0.6},
             reasons={"clinical_reasoning_accuracy": "test"},
@@ -83,14 +83,14 @@ class TestFeedbackLinearResult:
             conversion_result=conversion_result,
             linear_payload={"actions": []},
             dispatch_result={"mode": "queue_only", "created": 0, "queued": 0, "failed": 0, "updated": 0},
-            artifact_path="/tmp/test.json",
+            artifact_path=str(tmp_path / "test.json"),
             executed_at="2026-01-01T00:00:00",
         )
         d = result.to_dict()
         assert "feedback_summary" in d
         assert "conversion_summary" in d
         assert "dispatch_summary" in d
-        assert d["artifact_path"] == "/tmp/test.json"
+        assert d["artifact_path"] == str(tmp_path / "test.json")
 
 
 class TestExecuteFeedbackLinearBridge:

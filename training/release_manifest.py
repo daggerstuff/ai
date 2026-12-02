@@ -293,7 +293,7 @@ def _build_human_review() -> dict:
 
 def _md5_file(path: Path) -> str:
     """Compute MD5 checksum of a file."""
-    h = hashlib.md5()
+    h = hashlib.md5(usedforsecurity=False)
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(8192), b""):
             h.update(chunk)
