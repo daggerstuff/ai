@@ -1,0 +1,53 @@
+multimodal/speech_recognition.py
+  s_787a7430610326::t_a7b6f457622a48 36
+tools/utilities/__init__.py
+  s_787a7430610326::t_bdcbc51af8356e 3-28
+evals/conversation_eval_metrics.py
+  s_787a7430610326::t_df162cdf40162e 28
+monitoring/explainability/model_explainability.py
+  s_787a7430610326::t_f3f19e2dbf0158 20
+data/synthetic/source_inventory.py
+  s_787a7430610326::t_c8caedcbc8fc8f 21
+pkg_mera/core/utils/ngc_resources.py
+  s_787a7430610326::t_d14a8a47a8653e 12
+  s_787a7430610326::t_b6153fece63379 3
+tests/utils/test_torch_proxy.py
+  s_787a7430610326::t_1f6201d70ca910 10-11,17
+  s_787a7430610326::t_6c5c2deadf00ab 30
+  s_787a7430610326::t_b66820fcce56ba 79-80,87
+  s_787a7430610326::t_a927530e55c376 46-47,52
+  s_787a7430610326::t_80c0369f7a1dbc 13
+  s_787a7430610326::t_f246fac18d3fa2 70-71,73
+  s_787a7430610326::t_568d64e888c859 5-6
+  s_787a7430610326::t_f003cfa7c03484 58-59,64
+  s_787a7430610326::t_6452e7e2e73748 27-28,36
+qa/testing/utils/test_ngc_cli.py
+  s_787a7430610326::t_41fb16ea7e3cdd 16
+multimodal/audio_emotion_recognition.py
+  s_787a7430610326::t_eaa1644c070059 33
+infrastructure/autoscaling/gpu_autoscaler.py
+  s_787a7430610326::t_eae42f709caa6c 15
+data/synthetic/wrapper/pal_framework/meddies_synthesizer.py
+  s_787a7430610326::t_48618cbaf386ce 542
+  s_787a7430610326::t_ca4ba5a16e1163 548
+qa/testing/test_transcript_corrector.py
+  s_787a7430610326::t_25ebc07ae2eee4 6,20
+qa/testing/utils/test_transcript_corrector.py
+  s_787a7430610326::t_1ed5bf0c69737c 6,17,31,40,61,68,78,89,109,117,126,135,155,170,180,193,210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9fd6b105bea1ae0337d3b917a93df227a7b993b7",
+  "prompts": {},
+  "sessions": {
+    "s_787a7430610326": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "6b0717da-5245-45ab-ae47-60a997f59787",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
