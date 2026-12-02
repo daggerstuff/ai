@@ -59,9 +59,22 @@ log = logging.getLogger("pilot")
 
 # ── RedditConverter (same implementation as ai/pipelines/data_processing/convert_reddit_to_training.py) ──
 
+#: Salt mixed into the anonymous username digest so a precomputed table cannot
+#: invert it. Kept identical to the canonical ``HASH_SALT`` used by the PII
+#: pseudonymization paths (anonymizer, scrubber) so every derived identifier in
+#: the repo follows one scheme. Changing it re-derives every anon id.
+HASH_SALT = "pixelated_empathy_v1"
+
 
 def _anon_id(raw: str) -> str:
-    digest = hashlib.sha256(raw.encode()).hexdigest()[:12]
+    """Derive a salted, non-reversible username token.
+
+    Usernames enter training records as ``author_anon``/``commenter_anon``, so
+    the digest is salted: an unsalted ``sha256(raw)[:12]`` is a 48-bit value an
+    attacker can recompute for any candidate username. Scoped to 12 hex chars
+    as an identifier, not as a secret.
+    """
+    digest = hashlib.sha256((HASH_SALT + raw).encode()).hexdigest()[:12]
     return f"anon_{digest}"
 
 

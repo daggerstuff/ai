@@ -45,6 +45,13 @@ from pipelines.data_processing.processors.toxicity_detector import (
 
 logger = logging.getLogger(__name__)
 
+#: Salt mixed into the ``_stable_record_id`` content digest so a precomputed
+#: table cannot invert a record id back to its message content. Identical to the
+#: canonical ``HASH_SALT`` used by the PII pseudonymization paths (anonymizer,
+#: scrubber) so every derived identifier in the repo follows one scheme.
+#: Changing it re-derives every record id.
+HASH_SALT = "pixelated_empathy_v1"
+
 
 # Records with total toxicity score >= this threshold are routed to the
 # "toxic_review" output. Below it but > 0 are flagged with the report but
@@ -220,8 +227,17 @@ class HackathonSafetyProcessor:
 
 
 def _stable_record_id(record: dict[str, Any]) -> str:
-    """Derive a stable ephemeral id from message content for shard correlation."""
-    h = hashlib.sha1(usedforsecurity=False)
+    """Derive a stable ephemeral id from message content for shard correlation.
+
+    SHA-256 rather than SHA-1 because the id is emitted into
+    ``metadata.safety_report.record_id`` on every training record and travels
+    with the corpus; a broken collision profile on an id that is persisted is a
+    Wang-class forgery risk, not just a performance concern. The digest is
+    salted with the repo's canonical ``HASH_SALT`` and kept at 16 hex chars
+    (64 bits) so the id's width is unchanged for existing consumers.
+    """
+    h = hashlib.sha256()
+    h.update(HASH_SALT.encode("utf-8"))
     for msg in record.get("messages", []):
         role = msg.get("role", "")
         content = msg.get("content", "")

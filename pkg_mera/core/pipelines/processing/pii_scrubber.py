@@ -41,7 +41,9 @@ class PiiScrubberConfig:
     # Whether to preserve original text length with masking
     preserve_length: bool = False
 
-    # Custom patterns to add to default detection
+    # Custom patterns to add to default detection, as name -> regex source.
+    # Compiled here (see ``_compile_regex_patterns``); an already-compiled
+    # ``re.Pattern`` value is also accepted and passed through unchanged.
     custom_patterns: dict[str, str] = field(default_factory=dict)
 
     # PII types to detect (None means all)
@@ -149,8 +151,15 @@ class PiiScrubber:
             ),
         }
 
-        # Add custom patterns if provided
-        patterns.update(self.config.custom_patterns)
+        # Add custom patterns if provided. The field is annotated
+        # ``dict[str, str]``, so compile each value here instead of assuming the
+        # caller already did: ``update()`` would otherwise inject the raw string
+        # into this compiled map and ``_detect_pii_with_regex`` would die on
+        # ``AttributeError: 'str' object has no attribute 'finditer'``.
+        # ``re.compile`` returns an already-compiled pattern untouched, so the
+        # compiled form callers have always passed keeps working.
+        for name, pattern in self.config.custom_patterns.items():
+            patterns[name] = re.compile(pattern)
 
         return patterns
 
