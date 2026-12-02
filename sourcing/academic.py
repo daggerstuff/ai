@@ -16,13 +16,13 @@ Key Features:
 - Citation graph support
 
 Usage:
-    from ai.core.sourcing.academic import AcademicSourcing
+    from ai.sourcing.academic import AcademicSourcingEngine
 
-    sourcing = AcademicSourcing()
-    results = sourcing.search(
-        keywords="cognitive behavioral therapy depression",
-        sources=["pubmed", "semantic_scholar"],
-        max_results=50
+    engine = AcademicSourcingEngine()
+    results = engine.search_literature(
+        query="cognitive behavioral therapy depression",
+        limit=50,
+        sources=["arxiv", "semantic_scholar"],
     )
 """
 
