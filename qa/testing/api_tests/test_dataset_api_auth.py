@@ -1,6 +1,6 @@
 import os
 
-os.environ["AUTH_SECRET_KEY"] = "test-secret-key"
+os.environ["AUTH_SECRET_KEY"] = "test-secret-key-for-dataset-api-tests-0123456789"
 
 from unittest.mock import MagicMock, patch
 
@@ -8,13 +8,14 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-os.environ["AUTH_SECRET_KEY"] = "test-secret"
+os.environ["AUTH_SECRET_KEY"] = "test-secret-key-for-dataset-api-tests-0123456789"
+os.environ["DATABASE_URL"] = ":memory:"
 
 from ai.inference.api.dataset_api import (
     app,
     get_current_active_user_or_api_key,
 )
-from security.api_authentication import PermissionLevel
+from configs.api_authentication import PermissionLevel
 
 client = TestClient(app)
 

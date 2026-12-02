@@ -11,7 +11,8 @@ def safe_execute_query(monkeypatch):
     This avoids mutating os.environ at import time and scopes the env change
     to tests that use this fixture.
     """
-    monkeypatch.setenv("AUTH_SECRET_KEY", "test-secret")
+    monkeypatch.setenv("AUTH_SECRET_KEY", "test-secret-key-for-dataset-api-tests-0123456789")
+    monkeypatch.setenv("DATABASE_URL", ":memory:")
     from ai.inference.api.dataset_api import safe_execute_query as _safe_execute_query
 
     return _safe_execute_query
