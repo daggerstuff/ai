@@ -18,11 +18,11 @@ Key Features:
 Usage:
     from ai.sourcing.academic import AcademicSourcingEngine
 
-    sourcing = AcademicSourcingEngine()
-    results = sourcing.search(
-        keywords="cognitive behavioral therapy depression",
-        sources=["pubmed", "semantic_scholar"],
-        max_results=50
+    engine = AcademicSourcingEngine()
+    results = engine.search_literature(
+        query="cognitive behavioral therapy depression",
+        limit=50,
+        sources=["arxiv", "semantic_scholar"],
     )
 """
 

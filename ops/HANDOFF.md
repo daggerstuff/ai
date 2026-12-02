@@ -55,7 +55,7 @@ P-tier file is now the only scrubber. Final state of the surviving copy:
   `_detect_pii_with_spacy` (`:207`) now uses `getattr(ent, "confidence_", 1.0)`
   (`:222`).
 - **Overlapping spans** — closed in `0fc90665`, corrected in this PR. The
-  resolver (`:287-301`) widens partially overlapping matches to their union, so
+  resolver (`:287-315`) widens partially overlapping matches to their union, so
   every character a detection claimed is redacted, and the union takes its label
   from its longest member. Keeping only the longest span per group emitted the
   characters the shorter span covered past the longer one's start.
