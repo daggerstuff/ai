@@ -19,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 if TYPE_CHECKING:
-    from ai.pipelines.model_training.safety.safety.guards import InputGuard
+    from ai.pipelines.model_training.safety.guards import InputGuard
     from ai.research.gates import GateDecision, GateResult, GatingReport
     from ai.research.gates.consent_gate import ConsentGateChecker
     from ai.research.gates.crisis_detector import CrisisDetector
@@ -40,7 +40,7 @@ ConsentGateChecker = importlib.import_module("ai.research.gates.consent_gate").C
 CrisisDetector = importlib.import_module("ai.research.gates.crisis_detector").CrisisDetector
 PiiRedactor = importlib.import_module("ai.research.gates.pii_redactor").PiiRedactor
 TraumaFilter = importlib.import_module("ai.research.gates.trauma_filter").TraumaFilter
-InputGuard = importlib.import_module("ai.pipelines.model_training.safety.safety.guards").InputGuard
+InputGuard = importlib.import_module("ai.pipelines.model_training.safety.guards").InputGuard
 
 logger = logging.getLogger(__name__)
 
