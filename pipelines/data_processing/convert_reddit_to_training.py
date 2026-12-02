@@ -8,10 +8,21 @@ from pathlib import Path
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
+#: Salt mixed into the anonymous username digest so a precomputed table cannot
+#: invert it. Kept identical to the canonical HASH_SALT used by the PII
+#: pseudonymization paths (anonymizer, scrubber) so every derived identifier in
+#: the repo follows one scheme. Changing it re-derives every anon id.
+HASH_SALT = "pixelated_empathy_v1"
+
 
 def _anon_id(raw: str) -> str:
-    """Map a raw username to a stable anonymous ID (no PII leakage)."""
-    digest = hashlib.sha256(raw.encode()).hexdigest()[:12]
+    """Map a raw username to a stable anonymous ID (no PII leakage).
+
+    The digest is salted: an unsalted sha256(raw)[:12] is a 48-bit value an
+    attacker can recompute for any candidate username, so the same input maps
+    to the same token only inside a given salt.
+    """
+    digest = hashlib.sha256((HASH_SALT + raw).encode()).hexdigest()[:12]
     return f"anon_{digest}"
 
 
