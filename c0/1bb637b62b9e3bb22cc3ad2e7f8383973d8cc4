@@ -1,0 +1,28 @@
+training/append_active_self_harm_rows.py
+  s_618129f52c4a1b::t_df4819ab970e0d 92,96
+  s_618129f52c4a1b::t_d3af07e48c50ad 29
+  s_618129f52c4a1b::t_dfba10e72dd6bb 31-32
+training/append_means_securing_rows.py
+  s_618129f52c4a1b::t_3ff31ad24e72aa 321,336,343-344
+  s_618129f52c4a1b::t_09e665b4db8c4c 306,309,314-318,323
+  s_618129f52c4a1b::t_7a5cfb87a29410 273,277-281
+  s_618129f52c4a1b::t_18310085904400 345-346
+training/tests/test_append_active_self_harm_rows.py
+  s_618129f52c4a1b::t_9cf2922405d3a2 9-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c01bb637b62b9e3bb22cc3ad2e7f8383973d8cc4",
+  "prompts": {},
+  "sessions": {
+    "s_618129f52c4a1b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e145a439-e003-449a-9a1f-252c3d1bf516",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
