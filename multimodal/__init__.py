@@ -29,10 +29,11 @@ Usage:
     ... )
 """
 
-from .audio_emotion_recognition import (
+# audio_emotion_recognition moved to models/artifacts/; re-exported here so
+# `from ai.multimodal import AudioEmotionRecognizer` stays a valid public path.
+from ..models.artifacts.audio_emotion_recognition import (
     AudioEmotionRecognizer,
     AudioEmotionResult,
-    AudioPreprocessor,
     EmotionalState,
     EmotionTrajectory,
 )

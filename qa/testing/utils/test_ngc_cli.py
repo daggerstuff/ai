@@ -13,7 +13,7 @@ def test_is_available_mocked():
     with (
         patch("shutil.which", return_value=None),
         patch("pathlib.Path.exists", return_value=False),
-        patch("utils.ngc_cli.shutil.which", return_value=None),
+        patch("tools.utilities.ngc_cli.shutil.which", return_value=None),
     ):
         cli = NGCCLI(use_uv=False)
         assert cli.is_available() is False

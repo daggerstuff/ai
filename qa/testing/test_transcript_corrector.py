@@ -3,7 +3,7 @@ from unittest.mock import mock_open, patch
 from ai.tools.utilities.transcript_corrector import TranscriptCorrector
 
 
-@patch("utils.transcript_corrector.Path.exists", return_value=True)
+@patch("tools.utilities.transcript_corrector.Path.exists", return_value=True)
 @patch(
     "builtins.open",
     new_callable=mock_open,
@@ -17,7 +17,7 @@ def test_transcript_corrector_empty(_mock_file, _mock_exists):
     assert result["domain_coverage_score"] == 0.0
 
 
-@patch("utils.transcript_corrector.Path.exists", return_value=True)
+@patch("tools.utilities.transcript_corrector.Path.exists", return_value=True)
 @patch(
     "builtins.open",
     new_callable=mock_open,
