@@ -220,6 +220,14 @@ def build_model() -> Any:
         device_map={"": 0},
         dtype=torch.float16,
     )
+    # Fused linear cross-entropy: materializing [batch*seq, vocab] logits
+    # (151k vocab) OOMs the 24 GB L4 at the 1024-token export cap. Patch the
+    # base instance directly: the Trainer's use_liger_kernel path did not patch
+    # the instance in transformers 5.22.2 (stock forward observed in traceback).
+    from liger_kernel.transformers import apply_liger_kernel_to_qwen3
+
+    apply_liger_kernel_to_qwen3(model=model)
+    print(f"liger lce_forward bound: {getattr(model.forward, '__qualname__', model.forward)}", flush=True)
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
     model.config.use_cache = False
     model = get_peft_model(
