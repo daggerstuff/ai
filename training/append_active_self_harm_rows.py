@@ -21,8 +21,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 from dataclasses import dataclass
+from pathlib import Path
 
 import typer
 
@@ -157,8 +157,6 @@ def generate_rows() -> list[dict]:
 
 
 def run(source_dir, out_dir) -> None:
-    from pathlib import Path
-
     source_dir = Path(source_dir)
     out_dir = Path(out_dir)
     source_jsonl = source_dir / "tinker-sft-train.jsonl"
