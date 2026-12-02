@@ -15,8 +15,9 @@ from pathlib import Path
 
 # Import our intelligent agent
 sys.path.append(str(Path(__file__).parent))
+sys.path.append(str(Path(__file__).parent.parent.parent))
 
-from intelligent_prompt_agent import MultiPatternAgent
+from prompts.agents.intelligent_prompt_agent import MultiPatternAgent
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
