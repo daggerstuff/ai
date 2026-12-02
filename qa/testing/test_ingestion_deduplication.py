@@ -67,19 +67,19 @@ class TestSecondaryHash:
                 "crisis_intensity": "low",
             }
         }
-        expected = hashlib.sha1(b"conv-123stage1_foundationtherapy_datalow").hexdigest()
+        expected = hashlib.sha256(b"conv-123stage1_foundationtherapy_datalow").hexdigest()
         assert compute_secondary_hash(record) == expected
 
     def test_secondary_hash_missing_fields(self):
         """Secondary hash handles missing metadata fields."""
         record = {"metadata": {"conversation_id": "conv-456"}}
-        expected = hashlib.sha1(b"conv-456").hexdigest()
+        expected = hashlib.sha256(b"conv-456").hexdigest()
         assert compute_secondary_hash(record) == expected
 
     def test_secondary_hash_empty_metadata(self):
         """Secondary hash handles empty metadata."""
         record = {"metadata": {}}
-        expected = hashlib.sha1(b"").hexdigest()
+        expected = hashlib.sha256(b"").hexdigest()
         assert compute_secondary_hash(record) == expected
 
 

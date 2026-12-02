@@ -342,7 +342,7 @@ class DeploymentManager:
         config: DeploymentConfig | None = None,
     ) -> str:
         """Create a new deployment"""
-        model_digest = hashlib.md5(model_name.encode(), usedforsecurity=False).hexdigest()[:8]
+        model_digest = hashlib.sha256(model_name.encode()).hexdigest()[:8]
         deployment_id = f"deploy_{model_name}_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}_{model_digest}"
 
         if not config:

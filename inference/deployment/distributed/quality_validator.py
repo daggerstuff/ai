@@ -767,7 +767,7 @@ class DistributedQualityValidator:
     def _generate_task_id(self, data_path: str) -> str:
         """Generate unique task ID"""
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-        path_hash = hashlib.md5(data_path.encode(), usedforsecurity=False).hexdigest()[:8]
+        path_hash = hashlib.sha256(data_path.encode()).hexdigest()[:8]
         return f"val_{timestamp}_{path_hash}"
 
     def cleanup(self):

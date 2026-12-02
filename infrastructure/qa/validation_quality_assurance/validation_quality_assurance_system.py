@@ -481,7 +481,7 @@ class ValidationQualityAssuranceSystem:
         """Generate cache key for conversation"""
 
         content = str(conversation.get("conversation", ""))
-        return hashlib.md5(content.encode(), usedforsecurity=False).hexdigest()
+        return hashlib.sha256(content.encode()).hexdigest()
 
     def _calculate_readability(self, text: str) -> float:
         """Calculate text readability score"""

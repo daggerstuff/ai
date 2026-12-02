@@ -472,13 +472,13 @@ class ConfigTracker:
     def _generate_change_id(self) -> str:
         """Generate unique change ID"""
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-        random_suffix = hashlib.md5(os.urandom(16), usedforsecurity=False).hexdigest()[:8]
+        random_suffix = hashlib.sha256(os.urandom(16)).hexdigest()[:8]
         return f"change_{timestamp}_{random_suffix}"
 
     def _generate_snapshot_id(self) -> str:
         """Generate unique snapshot ID"""
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-        random_suffix = hashlib.md5(os.urandom(16), usedforsecurity=False).hexdigest()[:8]
+        random_suffix = hashlib.sha256(os.urandom(16)).hexdigest()[:8]
         return f"snapshot_{timestamp}_{random_suffix}"
 
     def _get_file_content_and_hash(self, file_path: str) -> tuple[str, str]:

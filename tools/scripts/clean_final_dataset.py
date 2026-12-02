@@ -47,7 +47,7 @@ class DatasetCleaner:
         combined = f"{human_text.lower().strip()}{gpt_text.lower().strip()}"
         combined = RE_WHITESPACE.sub(" ", combined)
 
-        return hashlib.md5(combined.encode(), usedforsecurity=False).hexdigest()
+        return hashlib.sha256(combined.encode()).hexdigest()
 
     def validate_conversation(self, conversation: dict) -> bool:
         """Validate conversation structure and content"""
