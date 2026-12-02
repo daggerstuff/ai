@@ -4,9 +4,10 @@ import pytest
 from fastapi import HTTPException
 
 # Set the secret key before importing from the API
-os.environ["AUTH_SECRET_KEY"] = "test-secret-key"
+os.environ["AUTH_SECRET_KEY"] = "test-secret-key-for-dataset-api-tests-0123456789"
+os.environ["DATABASE_URL"] = ":memory:"
 
-from api.dataset_api import validate_identifier  # noqa: I001
+from ai.inference.api.dataset_api import validate_identifier  # noqa: I001
 
 
 def test_validate_identifier_valid():

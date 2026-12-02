@@ -1,6 +1,6 @@
 import asyncio
 
-from api.defense_service import (
+from ai.inference.api.defense_service import (
     DefenseAnalysisRequest,
     DialogueTurn,
     analyze_defense,
