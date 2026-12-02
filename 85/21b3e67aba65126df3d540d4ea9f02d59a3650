@@ -1,0 +1,154 @@
+pyproject.toml
+  s_1a259c29645514::t_c45399232d59a9 184-186
+  s_1a259c29645514::t_637e01cd9bc839 172-183,187-194
+  s_1a259c29645514::t_b7e9e2c7601359 113
+  s_1a259c29645514::t_7a7297a3589284 195-196
+tools/utilities/pipelines/reprioritization_engine.py
+  s_1a259c29645514::t_30f9f26ac3f496 716
+api/techdeck_integration/communication/bias_integration.py
+  s_1a259c29645514::t_30f9f26ac3f496 424
+qa/testing/test_voice_pipeline.py
+  s_1a259c29645514::t_b6f2c1f78e4a47 68,70,78,80
+pipelines/data_processing/research_system/source_discovery/base_client.py
+  s_1a259c29645514::t_30f9f26ac3f496 193
+monitoring/observability.py
+  s_1a259c29645514::t_30f9f26ac3f496 365,582
+infrastructure/qa/validation_quality_assurance/validation_quality_assurance_system.py
+  s_1a259c29645514::t_30f9f26ac3f496 484
+inference/deployment/qa/validation_quality_assurance/validation_quality_assurance_system.py
+  s_1a259c29645514::t_30f9f26ac3f496 488
+inference/deployment/s3/s3_dataset_loader.py
+  s_1a259c29645514::t_30f9f26ac3f496 307
+infrastructure/config/config_tracker.py
+  s_1a259c29645514::t_30f9f26ac3f496 475,481
+qa/testing/test_memory_factory.py
+  s_1a259c29645514::t_87ca0a07bafee4 59
+  s_1a259c29645514::t_ab5fad8fa3f021 33
+  s_1a259c29645514::t_28fd336012d061 6,31,52
+  s_1a259c29645514::t_320b0ad1b12d4b 12,14,19
+inference/deployment/distributed/quality_validation_cache.py
+  s_1a259c29645514::t_30f9f26ac3f496 86,93,96
+infrastructure/distributed/quality_validation_cache.py
+  s_1a259c29645514::t_30f9f26ac3f496 86,93,96
+monitoring/explainability/model_explainability.py
+  s_1a259c29645514::t_30f9f26ac3f496 796
+qa/reports/alert_fatigue_prevention.py
+  s_1a259c29645514::t_30f9f26ac3f496 63
+inference/api/techdeck_integration/communication/bias_integration.py
+  s_1a259c29645514::t_30f9f26ac3f496 424
+training/curate_pipeline.py
+  s_1a259c29645514::t_30f9f26ac3f496 294
+training/dataset_splitter_stratified.py
+  s_1a259c29645514::t_30f9f26ac3f496 83,203
+api/embedding_agent/tests/test_service.py
+  s_1a259c29645514::t_e3863af7d6b6ae 284
+training/ollama_judge.py
+  s_1a259c29645514::t_9c66fb8c6f5d8b 135
+inference/deployment/deployment_manager.py
+  s_1a259c29645514::t_30f9f26ac3f496 345,734
+monitoring/test_monitoring_feedback_linear_bridge.py
+  s_1a259c29645514::t_e0741186b21b2d 68
+  s_1a259c29645514::t_d673918778d4d3 86,93
+qa/validation/test_validation.py
+  s_1a259c29645514::t_2c41e494fba6c5 135,143
+inference/deployment/distributed/quality_validator.py
+  s_1a259c29645514::t_30f9f26ac3f496 770
+training/adjudicate_flags.py
+  s_1a259c29645514::t_30f9f26ac3f496 526
+training/release_manifest.py
+  s_1a259c29645514::t_30f9f26ac3f496 296
+tools/scripts/clean_final_dataset.py
+  s_1a259c29645514::t_30f9f26ac3f496 50
+models/artifacts/speech_recognition.py
+  s_1a259c29645514::t_969deeb64b74cc 315-318,320-329
+  s_1a259c29645514::t_22fa6e67ced823 25-26
+sourcing/research_system/source_discovery/repository_clients.py
+  s_1a259c29645514::t_30f9f26ac3f496 131
+tools/scripts/multi_dataset_intelligent_pipeline.py
+  s_1a259c29645514::t_30f9f26ac3f496 217
+infrastructure/distributed/quality_validator.py
+  s_1a259c29645514::t_30f9f26ac3f496 770
+qa/reports/test_feedback_linear_bridge.py
+  s_1a259c29645514::t_25e799819547db 58
+  s_1a259c29645514::t_9133002b7e8a6e 76,83
+pkg_mera/core/pipelines/reprioritization_engine.py
+  s_1a259c29645514::t_30f9f26ac3f496 721
+qa/reports/explainability/model_explainability.py
+  s_1a259c29645514::t_30f9f26ac3f496 796
+inference/api/embedding_agent/service.py
+  s_1a259c29645514::t_30f9f26ac3f496 211
+training/stream_staged_edge_assets.py
+  s_1a259c29645514::t_30f9f26ac3f496 347
+training/data_versioning.py
+  s_1a259c29645514::t_30f9f26ac3f496 28
+sourcing/research_system/source_discovery/base_client.py
+  s_1a259c29645514::t_30f9f26ac3f496 193
+pipelines/data_processing/research_system/source_discovery/repository_clients.py
+  s_1a259c29645514::t_30f9f26ac3f496 131
+infrastructure/s3/s3_dataset_loader.py
+  s_1a259c29645514::t_30f9f26ac3f496 307
+qa/testing/test_fixes.py
+  s_1a259c29645514::t_3ca8f86535a21a 10-11,44,117
+qa/reports/performance_gap_backlog_converter.py
+  s_1a259c29645514::t_500cbdf984ac59 398-401
+  s_1a259c29645514::t_2535f7f3093f51 16
+  s_1a259c29645514::t_3465492666ed50 402
+  s_1a259c29645514::t_94d372a68061bd 387-388
+  s_1a259c29645514::t_708db00b2e68e2 12,15,17
+tools/scripts/rclone_dataset_accessor.py
+  s_1a259c29645514::t_30f9f26ac3f496 183
+pkg_mera/core/pipelines/processing/transcript_ingestor.py
+  s_1a259c29645514::t_30f9f26ac3f496 568
+qa/reports/quality_analytics_dashboard_v2.py
+  s_1a259c29645514::t_30f9f26ac3f496 113
+api/embedding_agent/service.py
+  s_1a259c29645514::t_30f9f26ac3f496 211
+pipelines/ingestion_deduplication.py
+  s_1a259c29645514::t_30f9f26ac3f496 83
+tools/utilities/pipelines/processing/transcript_ingestor.py
+  s_1a259c29645514::t_30f9f26ac3f496 568
+inference/deployment/config/config_tracker.py
+  s_1a259c29645514::t_30f9f26ac3f496 475,481
+training/benchmark.py
+  s_1a259c29645514::t_e549c2852ef0f8 109
+training/configs/stage_configs/config_tracker.py
+  s_1a259c29645514::t_80b75824038558 489,495
+uv.lock
+  s_1a259c29645514::t_29749062193fd6 380-394,4135,4181,4229,4243,5885-5893
+training/kaggle_v22_qwen3_8b/train.py
+  s_a4df0d2e4060b8::t_bf01e3e9d2bb03 223-230
+training/ovh_v22_qwen3_8b/run_ovh.py
+  s_0420a996d8805a::t_7b5f588954f14f 59-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8521b3e67aba65126df3d540d4ea9f02d59a3650",
+  "prompts": {},
+  "sessions": {
+    "s_0420a996d8805a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "3495e6f9-e063-46bb-bc4e-5b95f7042542",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_1a259c29645514": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "790bfad7-7400-43ac-a018-66cfa639917b",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_a4df0d2e4060b8": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "3b64ad72-5cb0-420a-aa02-dc1661e0692e",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
