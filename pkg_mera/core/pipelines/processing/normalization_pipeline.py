@@ -188,8 +188,7 @@ class SetDeduplicator:
 
 class SimilarityDeduplicator:
     """
-    Multi-metric similarity deduplication — pure Python implementation
-    based on ai/pipelines/orchestrator/processing/deduplication.py patterns.
+    Multi-metric similarity deduplication — pure Python implementation.
     """
 
     def __init__(self, similarity_threshold: float = 0.85) -> None:
@@ -327,8 +326,7 @@ class SimilarityDeduplicator:
 class StageAwareDeduplicator:
     """
     SHA-256 primary hash dedup with stage priority conflict resolution.
-    Pure Python implementation matching
-    ai/pipelines/orchestrator/stage_aware_deduplication.py
+    Pure Python implementation.
     """
 
     STAGE_PRIORITY: ClassVar[dict[str, int]] = {

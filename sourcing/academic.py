@@ -16,9 +16,9 @@ Key Features:
 - Citation graph support
 
 Usage:
-    from ai.core.sourcing.academic import AcademicSourcing
+    from ai.sourcing.academic import AcademicSourcingEngine
 
-    sourcing = AcademicSourcing()
+    sourcing = AcademicSourcingEngine()
     results = sourcing.search(
         keywords="cognitive behavioral therapy depression",
         sources=["pubmed", "semantic_scholar"],
