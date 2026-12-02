@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-02T05:09:20Z",
-  "groupCount": 324,
+  "generatedAt": "2026-12-01T05:08:09Z",
+  "groupCount": 342,
   "groups": [
     {
       "blob": "00187ca373fbb82d5fe9cc17aa756fd7aac3133f",
@@ -102,6 +102,13 @@
       ]
     },
     {
+      "blob": "09b99a3ff10432977ead71bde787d2d180f3bb6d",
+      "paths": [
+        "lab/examples/download_model.py",
+        "research/experiments/examples/download_model.py"
+      ]
+    },
+    {
       "blob": "0a23157da943643c19d806d8ffd4318d8d181dc6",
       "paths": [
         "pkg_mera/core/pipelines/processing/nvidia_clients.py",
@@ -158,10 +165,25 @@
       ]
     },
     {
+      "blob": "1417af7b52b1bd2c4b9220dcbfbd34c73caa449d",
+      "paths": [
+        "evals/therapy_bench/therapy_bench.py",
+        "lab/evals/therapy_bench/therapy_bench.py",
+        "research/experiments/evals/therapy_bench/therapy_bench.py"
+      ]
+    },
+    {
       "blob": "141987ca4df599362854739de26cbf4a14ae3c2f",
       "paths": [
         "memory/unified_client.py",
         "research/unified_client.py"
+      ]
+    },
+    {
+      "blob": "1473db1645b37f75a601ef3bfffad6ac621391f9",
+      "paths": [
+        "compliance/validate_phase2.py",
+        "configs/validate_phase2.py"
       ]
     },
     {
@@ -461,6 +483,13 @@
       ]
     },
     {
+      "blob": "3d8c4b12f318afe6bfd9dbd27511e052f82ce7c1",
+      "paths": [
+        "qa/testing/test_defense_endpoint.py",
+        "research/experiments/test_defense_endpoint.py"
+      ]
+    },
+    {
       "blob": "3d90eded0488fb90ca6eccf3f5aab81ac4e9151f",
       "paths": [
         "api/mcp_server/routes/system.py",
@@ -549,6 +578,13 @@
       "paths": [
         "dataset_pipeline/processors/integrity_test.py",
         "pipelines/data_processing/processors/integrity_test.py"
+      ]
+    },
+    {
+      "blob": "46f92b647c2a474eaaaa3670687be32d7d8fe393",
+      "paths": [
+        "pkg_mera/core/pipelines/privacy_content_gates.py",
+        "tools/utilities/pipelines/privacy_content_gates.py"
       ]
     },
     {
@@ -875,6 +911,13 @@
       ]
     },
     {
+      "blob": "67c652661c8c4ed91cf0526eb8bb6e46bc7a58ee",
+      "paths": [
+        "lab/test_defense_endpoint.py",
+        "tests/test_defense_endpoint.py"
+      ]
+    },
+    {
       "blob": "683d0766f94963712df0c89f1040abab325e48a7",
       "paths": [
         "dataset_pipeline/processors/chatml_converter.py",
@@ -942,6 +985,13 @@
       "paths": [
         "inference/services/security/bias_detector.py",
         "services/security/bias_detector.py"
+      ]
+    },
+    {
+      "blob": "7212d19b41044ba1d2540c0d89e75080a1c97ff6",
+      "paths": [
+        "lab/test_local_inference.py",
+        "research/experiments/test_local_inference.py"
       ]
     },
     {
@@ -1057,13 +1107,6 @@
       ]
     },
     {
-      "blob": "7b4cf9457500120d95ee2ff74fe7eef1d7490264",
-      "paths": [
-        "qa/testing/safety/test_bias_privacy_hooks.py",
-        "tests/safety/test_bias_privacy_hooks.py"
-      ]
-    },
-    {
       "blob": "7cb48495043d75b1d30925cfc278ac9c3d30da3d",
       "paths": [
         "inference/deployment/qa/validation_quality_assurance/quality_assurance_workflows.py",
@@ -1103,6 +1146,13 @@
       "paths": [
         "monitoring/tier_distribution_optimizer.py",
         "qa/reports/tier_distribution_optimizer.py"
+      ]
+    },
+    {
+      "blob": "803123afbf6c42c47759bfb00fb5de5c0613f251",
+      "paths": [
+        "tools/generators/generate_synthetic.py",
+        "tools/scripts/generate_synthetic.py"
       ]
     },
     {
@@ -1240,10 +1290,24 @@
       ]
     },
     {
+      "blob": "9177a87e2bcb7f7c07afd0ce16142ded050c63b8",
+      "paths": [
+        "lab/measure.py",
+        "research/experiments/measure.py"
+      ]
+    },
+    {
       "blob": "91c71c38ea780b9baa871a954810f088204b204a",
       "paths": [
         "api/techdeck_integration/utils/error_handler.py",
         "inference/api/techdeck_integration/utils/error_handler.py"
+      ]
+    },
+    {
+      "blob": "91c95a6c3e9dd8124134bdc14315f262a5173efc",
+      "paths": [
+        "annotation/api/database.py",
+        "annotation_api/database.py"
       ]
     },
     {
@@ -1280,6 +1344,13 @@
       "paths": [
         "memory/local_memory_domain.py",
         "research/local_memory_domain.py"
+      ]
+    },
+    {
+      "blob": "93cfd212374d32ed5792d25310a680d971ec915f",
+      "paths": [
+        "deployment/production_deployer.py",
+        "inference/deployment/production_deployer.py"
       ]
     },
     {
@@ -1494,6 +1565,13 @@
       ]
     },
     {
+      "blob": "abc3f360d51c471706e8ccb31862715eab381e84",
+      "paths": [
+        "deployment/production_launch_coordination.py",
+        "inference/deployment/production_launch_coordination.py"
+      ]
+    },
+    {
       "blob": "abd504d261a8a422fa5b056c75f024446a945423",
       "paths": [
         "pipelines/data_processing/academic/publishers/jstor_publisher.py",
@@ -1553,6 +1631,7 @@
       "blob": "ade0af7d8836278a24d82a1dc0103c119a2f769c",
       "paths": [
         "annotation/api/main.py",
+        "annotation_api/main.py",
         "inference/api/main.py"
       ]
     },
@@ -1568,6 +1647,13 @@
       "paths": [
         "pipelines/data_processing/research_system/models.py",
         "sourcing/research_system/models.py"
+      ]
+    },
+    {
+      "blob": "b1eba808ec6204fad0e3f49679da95dc7e91b8b0",
+      "paths": [
+        "qa/reports/explainability/model_explainability.py",
+        "research/experiments/explainability/model_explainability.py"
       ]
     },
     {
@@ -1645,6 +1731,13 @@
       "paths": [
         "pkg_mera/platform/deep_rare/agents/symptom_analyzer.py",
         "tools/utilities/platform/deep_rare/agents/symptom_analyzer.py"
+      ]
+    },
+    {
+      "blob": "b5ca1df5e3dae984c33521bd0d7d876274135632",
+      "paths": [
+        "deployment/pre_launch_validator.py",
+        "inference/deployment/pre_launch_validator.py"
       ]
     },
     {
@@ -1788,6 +1881,13 @@
       ]
     },
     {
+      "blob": "c8ca254e1fe6690514744ebe28c219840582b0b1",
+      "paths": [
+        "annotation/api/schemas.py",
+        "annotation_api/schemas.py"
+      ]
+    },
+    {
       "blob": "c9999ef41a2df51e8a239721bcca30f85d9e0ace",
       "paths": [
         "api/mcp_server/graphiti_server.py",
@@ -1827,6 +1927,13 @@
       "paths": [
         "memory/reflection_memory.py",
         "research/reflection_memory.py"
+      ]
+    },
+    {
+      "blob": "d1ff25321444fd2082402707f537b75049e0919e",
+      "paths": [
+        "lab/examples/health_check_demo.py",
+        "research/experiments/examples/health_check_demo.py"
       ]
     },
     {
@@ -1876,6 +1983,13 @@
       "paths": [
         "configs/case_flag.py",
         "triggers/case_flag.py"
+      ]
+    },
+    {
+      "blob": "d575b47d84378656f21cd5ac63cb7a7dfd1e2b53",
+      "paths": [
+        "deployment/deployment_manager.py",
+        "inference/deployment/deployment_manager.py"
       ]
     },
     {
@@ -2014,6 +2128,29 @@
     {
       "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "paths": [
+        "monitoring/bias_audit.py",
+        "monitoring/feedback_to_metrics_bridge.py",
+        "monitoring/interactive_dashboard_system.py",
+        "monitoring/linear_backlog_action_builder.py",
+        "monitoring/linear_backlog_dispatcher.py",
+        "monitoring/performance_gap_backlog_converter.py",
+        "monitoring/quality_analytics_dashboard.py",
+        "monitoring/quality_comparator.py",
+        "monitoring/quality_comparison_reporter.py",
+        "monitoring/quality_distribution_analyzer.py",
+        "monitoring/quality_distribution_comparator.py",
+        "monitoring/quality_distribution_reporter.py",
+        "monitoring/quality_improvement_reporter.py",
+        "monitoring/quality_trend_analyzer.py",
+        "monitoring/quality_trend_reporter.py",
+        "scripts/create_training_package.py",
+        "scripts/enhanced_conversion_pipeline.py",
+        "scripts/extract_therapist_voice.py",
+        "scripts/extraction_config.py",
+        "scripts/extraction_io.py",
+        "scripts/extraction_models.py",
+        "scripts/generate_nightmare_fuel_5k.py",
+        "scripts/synthetic_templates.py",
         "sourcing/journal/cli/cli.py",
         "sourcing/journal/cli/commands.py",
         "sourcing/journal/main.py",
@@ -2056,6 +2193,13 @@
       "paths": [
         "inference/deployment/qa/validate_enhanced_v2.py",
         "infrastructure/qa/validate_enhanced_v2.py"
+      ]
+    },
+    {
+      "blob": "ecb6f91d5fac6d230e8386a372625861d1ec0930",
+      "paths": [
+        "lab/explainability/model_explainability.py",
+        "monitoring/explainability/model_explainability.py"
       ]
     },
     {
@@ -2190,6 +2334,13 @@
       "paths": [
         "api/memory/null_memory_command_service.py",
         "inference/api/memory/null_memory_command_service.py"
+      ]
+    },
+    {
+      "blob": "f87d4c8b26c0ff587960ad6113836a2d793bd643",
+      "paths": [
+        "annotation/api/models.py",
+        "annotation_api/models.py"
       ]
     },
     {
