@@ -9,7 +9,7 @@ import json
 import mimetypes
 import os
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any
@@ -713,10 +713,16 @@ def _iso_datetime(value: Any, field: str, errors: list[str]) -> datetime | None:
         errors.append(f"{field} must be an ISO-8601 string")
         return None
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
         errors.append(f"{field} is not a valid ISO-8601 timestamp: {value!r}")
         return None
+    # A naive parse (date-only, or no offset) and an aware one cannot be
+    # compared; naive timestamps are read as UTC so a mixed range validates
+    # instead of raising TypeError out of the validation contract.
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed
 
 
 def validate_analytics_request(data: Any, request_type: str = "export") -> dict[str, Any]:
@@ -736,12 +742,15 @@ def validate_analytics_request(data: Any, request_type: str = "export") -> dict[
         errors.append(f"unsupported analytics request type: {request_type!r}")
         return {"valid": False, "errors": errors}
 
+    # A frozenset membership test needs a hashable value: a JSON list or dict in
+    # the payload would raise TypeError on the lookup and escape the validation
+    # contract as a 500, so non-strings are rejected before the lookup.
     export_type = data.get("export_type", "json")
-    if export_type not in ANALYTICS_EXPORT_TYPES:
+    if not isinstance(export_type, str) or export_type not in ANALYTICS_EXPORT_TYPES:
         errors.append(f"export_type must be one of {sorted(ANALYTICS_EXPORT_TYPES)}, got {export_type!r}")
 
     metric_type = data.get("metric_type", "usage")
-    if metric_type not in ANALYTICS_METRIC_TYPES:
+    if not isinstance(metric_type, str) or metric_type not in ANALYTICS_METRIC_TYPES:
         errors.append(f"metric_type must be one of {sorted(ANALYTICS_METRIC_TYPES)}, got {metric_type!r}")
 
     for key in ("filters", "options"):
@@ -780,18 +789,18 @@ def validate_validation_request(data: Any, request_type: str = "quality") -> dic
             if not isinstance(checks, list) or not checks:
                 errors.append("checks must be a non-empty list")
             else:
-                unknown = [c for c in checks if c not in QUALITY_CHECKS]
+                unknown = [c for c in checks if not isinstance(c, str) or c not in QUALITY_CHECKS]
                 if unknown:
                     errors.append(f"unknown checks: {unknown}; allowed: {sorted(QUALITY_CHECKS)}")
     elif request_type == "bias":
         detection_type = data.get("detection_type", "demographic")
-        if detection_type not in BIAS_DETECTION_TYPES:
+        if not isinstance(detection_type, str) or detection_type not in BIAS_DETECTION_TYPES:
             errors.append(f"detection_type must be one of {sorted(BIAS_DETECTION_TYPES)}, got {detection_type!r}")
         if not isinstance(data.get("context", {}), dict):
             errors.append("context must be an object")
     elif request_type == "compliance":
         compliance_type = data.get("compliance_type", "HIPAA")
-        if compliance_type not in COMPLIANCE_TYPES:
+        if not isinstance(compliance_type, str) or compliance_type not in COMPLIANCE_TYPES:
             errors.append(f"compliance_type must be one of {sorted(COMPLIANCE_TYPES)}, got {compliance_type!r}")
     elif request_type == "schema":
         schema_id = data.get("schema_id")
