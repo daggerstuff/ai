@@ -190,7 +190,7 @@ class BaseAPIClient:
             key_parts.append(params_str)
 
         key_string = "|".join(key_parts)
-        return hashlib.md5(key_string.encode()).hexdigest()
+        return hashlib.sha256(key_string.encode()).hexdigest()
 
     def _make_request(
         self,

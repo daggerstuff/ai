@@ -421,7 +421,7 @@ class BiasDetectionIntegration:
 
         data_str = json.dumps(data, sort_keys=True)
         combined = f"{stage_name}:{data_str}"
-        return hashlib.md5(combined.encode()).hexdigest()
+        return hashlib.sha256(combined.encode()).hexdigest()
 
     def _determine_compliance_status(self, metrics: BiasMetrics) -> str:
         """Determine compliance status based on bias metrics."""

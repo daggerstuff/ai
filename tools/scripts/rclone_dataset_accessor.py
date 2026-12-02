@@ -180,7 +180,7 @@ def calculate_checksum(s3_path: str, algorithm: str = "sha256") -> str | None:
             if algorithm == "sha256":
                 hasher = hashlib.sha256()
             elif algorithm == "md5":
-                hasher = hashlib.md5()
+                hasher = hashlib.md5(usedforsecurity=False)
             else:
                 raise ValueError(f"Unknown algorithm: {algorithm}")
 

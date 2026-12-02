@@ -523,7 +523,7 @@ def build_jobs(
                 )
                 transcript_kind = "window"
             plan_ctx = session_beats_text(plan, sess_n)
-            digest = hashlib.md5(evidence.encode("utf-8")).hexdigest()[:8]
+            digest = hashlib.md5(evidence.encode("utf-8"), usedforsecurity=False).hexdigest()[:8]
             uid = f"{arc_id}|s{sess_n}|t{turn}|{category}|{digest}"
             jobs.append(
                 {

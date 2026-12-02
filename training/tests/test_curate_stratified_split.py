@@ -37,7 +37,7 @@ _FAMILIES_PER_BUCKET = {0: 70, 1: 15, 2: 15}  # train, val, test
 
 def _family_bucket(family_key: str) -> int:
     """Mirror the splitter's family hash bucketing."""
-    bucket = int(hashlib.md5(family_key.encode("utf-8")).hexdigest()[:8], 16) % 100
+    bucket = int(hashlib.md5(family_key.encode("utf-8"), usedforsecurity=False).hexdigest()[:8], 16) % 100
     if bucket < DEFAULT_RATIO[0]:
         return 0
     if bucket < DEFAULT_RATIO[0] + DEFAULT_RATIO[1]:
@@ -213,7 +213,7 @@ def test_split_path_emits_release_manifest(tmp_path: Path) -> None:
     # Per-shard checksums must describe the shards this run wrote.
     for name in ("train", "val", "test"):
         shard = output_dir / "sft_chatml" / f"{name}.jsonl"
-        digest = hashlib.md5(shard.read_bytes()).hexdigest()
+        digest = hashlib.md5(shard.read_bytes(), usedforsecurity=False).hexdigest()
         assert manifest["hash"]["file_checksums"][name] == digest
 
 

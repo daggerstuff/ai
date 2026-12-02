@@ -565,7 +565,7 @@ class TranscriptIngestor:
             return str(metadata["conversation_id"])
 
         # Generate from filename and hash
-        filename_hash = hashlib.md5(path.name.encode()).hexdigest()[:8]
+        filename_hash = hashlib.md5(path.name.encode(), usedforsecurity=False).hexdigest()[:8]
         timestamp = datetime.now(UTC).strftime("%Y%m%d%H%M")
         return f"transcript_{filename_hash}_{timestamp}"
 

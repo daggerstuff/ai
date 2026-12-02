@@ -83,17 +83,17 @@ class QualityValidationCache:
         # Hash the file content
         try:
             with open(data_path, "rb") as f:
-                content_hash = hashlib.md5(f.read()).hexdigest()
+                content_hash = hashlib.sha256(f.read()).hexdigest()
         except Exception as e:
             logger.warning(f"Could not hash file {data_path}: {e}")
             content_hash = ""
 
         # Hash the metadata
         metadata_str = json.dumps(metadata, sort_keys=True)
-        metadata_hash = hashlib.md5(metadata_str.encode()).hexdigest()
+        metadata_hash = hashlib.sha256(metadata_str.encode()).hexdigest()
 
         # Combine hashes
-        return hashlib.md5((content_hash + metadata_hash).encode()).hexdigest()
+        return hashlib.sha256((content_hash + metadata_hash).encode()).hexdigest()
 
     def _generate_cache_key(self, data_hash: str, validation_type: str) -> str:
         """Generate cache key"""

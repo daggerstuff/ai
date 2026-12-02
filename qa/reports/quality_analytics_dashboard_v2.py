@@ -110,7 +110,7 @@ class QualityAnalyticsDashboard:
     def _get_cache_key(self, method_name: str, **kwargs) -> str:
         """Generate cache key for method with parameters."""
         params_str = json.dumps(kwargs, sort_keys=True, default=str)
-        return hashlib.md5(f"{method_name}_{params_str}".encode()).hexdigest()
+        return hashlib.sha256(f"{method_name}_{params_str}".encode()).hexdigest()
 
     def _is_cache_valid(self, cache_key: str) -> bool:
         """Check if cached data is still valid."""
