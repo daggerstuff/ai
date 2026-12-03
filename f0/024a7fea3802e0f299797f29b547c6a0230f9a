@@ -1,0 +1,55 @@
+infrastructure/helm/pixelated-empathy/values.yaml
+  s_117a4e78e5e352::t_7f18b710ffe413 21-45
+infrastructure/database/conversation_database.py
+  s_117a4e78e5e352::t_e6771e2039c2bc 26-27,91
+infrastructure/database/conversation_schema.py
+  s_117a4e78e5e352::t_4e3d269a055534 20-21,515
+infrastructure/database/persistence.py
+  s_117a4e78e5e352::t_3f6ec109589a91 58-59,100
+infrastructure/distributed/checkpoint_system.py
+  s_117a4e78e5e352::t_0012ef9e989510 24-25,120
+infrastructure/distributed/checkpoint_utils.py
+  s_117a4e78e5e352::t_9a603a7975b812 25-26,36,44,538
+infrastructure/distributed/partial_result_recovery.py
+  s_117a4e78e5e352::t_7cc9a6f317f6cd 21-22,71
+infrastructure/distributed/state_persistence.py
+  s_117a4e78e5e352::t_df2c4743c2682c 25-26,86
+infrastructure/qa/clinical_safety_certifier.py
+  s_117a4e78e5e352::t_f2533ebff14f42 32-33,38,137
+infrastructure/qa/enterprise_validator.py
+  s_117a4e78e5e352::t_95668e7f291480 37-38,598
+infrastructure/qa/performance_validation_suite.py
+  s_117a4e78e5e352::t_ce1599867c3689 38-39,44,370
+infrastructure/qa/production_certification.py
+  s_117a4e78e5e352::t_dc51c0fec3310e 33-34,40,127
+infrastructure/qa/safety_accuracy_validator.py
+  s_117a4e78e5e352::t_f495dcdb0afd73 42-43,49,150,506,563
+infrastructure/qa/scripts/fix_critical_tests.py
+  s_117a4e78e5e352::t_3868dbc5928661 15-16,25
+infrastructure/qa/scripts/fix_failing_tests.py
+  s_117a4e78e5e352::t_5f0e5906b7ffef 12-13,18
+infrastructure/qa/scripts/fix_remaining_test_failures.py
+  s_117a4e78e5e352::t_acd09ef2e3e84c 9-10,14,101,202,235
+infrastructure/qa/scripts/fix_test_infrastructure.py
+  s_117a4e78e5e352::t_d8c9cc26ae4106 15-16,23
+infrastructure/qa/validation_quality_assurance/integration_testing_system.py
+  s_117a4e78e5e352::t_2c74b963413b47 19-20,240,343,515
+infrastructure/qa/validation_quality_assurance/validation_quality_assurance_system.py
+  s_117a4e78e5e352::t_b2bb9125d9a362 7,19-20,693
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f0024a7fea3802e0f299797f29b547c6a0230f9a",
+  "prompts": {},
+  "sessions": {
+    "s_117a4e78e5e352": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "25717a96-1eda-467a-9eb5-99e89de64d15",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
