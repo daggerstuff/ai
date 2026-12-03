@@ -12,7 +12,7 @@ from ai.research.dream_memory_store import (
     LocalDreamMemoryStore,
     MongoDBDreamStore,
 )
-from ai.memory.manager_factory import create_dream_manager
+from ai.research.manager_factory import create_dream_manager
 
 # ---------------------------------------------------------------------------
 # DreamCycleRecord — pure data logic

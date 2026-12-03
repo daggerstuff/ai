@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from .gates import GateDecision, GateResult, GatingReport
-from .gates.consent_gate import ConsentGateChecker
-from .gates.crisis_detector import CrisisDetector
-from .gates.pii_redactor import PiiRedactionResult, PiiRedactor
-from .gates.trauma_filter import TraumaFilter
+from ai.research.gates import GateDecision, GateResult, GatingReport
+from ai.research.gates.consent_gate import ConsentGateChecker
+from ai.research.gates.crisis_detector import CrisisDetector
+from ai.research.gates.pii_redactor import PiiRedactionResult, PiiRedactor
+from ai.research.gates.trauma_filter import TraumaFilter
 
 
 class MemoryWriteProtocol(Protocol):
