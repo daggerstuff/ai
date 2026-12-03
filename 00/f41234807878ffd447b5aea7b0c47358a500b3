@@ -1,0 +1,61 @@
+sourcing/journal/api/routers/evaluation.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 15
+sourcing/journal/mcp/auth/__init__.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 14
+sourcing/journal/api/routers/discovery.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 15
+tools/utilities/patient_psi/engine.py
+  s_121c2fa4c68bb4::t_0cc81a2537d7ff 18
+prompts/patient_psi/test_patient_psi_prompt.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 8
+sourcing/journal/api/routers/sessions.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 15
+sourcing/journal/documentation/__init__.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 14
+sourcing/journal/api/routers/acquisition.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 14
+tools/utilities/platform/patient_psi/engine.py
+  s_121c2fa4c68bb4::t_0cc81a2537d7ff 19
+tools/utilities/platform/patient_psi/state_machine.py
+  s_121c2fa4c68bb4::t_0cc81a2537d7ff 16
+tools/utilities/platform/patient_psi/coherence.py
+  s_121c2fa4c68bb4::t_0cc81a2537d7ff 18
+sourcing/dataset_adapters/base_adapter.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 36
+sourcing/journal/api/models/__init__.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 7,9-11,13-14
+sourcing/journal/api/routers/reports.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 15
+tools/utilities/platform/patient_psi/api.py
+  s_121c2fa4c68bb4::t_0cc81a2537d7ff 22
+sourcing/journal/api/routers/integration.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 15
+prompts/patient_psi/prompt_template.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 17
+sourcing/tests/test_base_adapter.py
+  s_489abfc3bb66fa::t_97a937e30c65f3 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "00f41234807878ffd447b5aea7b0c47358a500b3",
+  "prompts": {},
+  "sessions": {
+    "s_121c2fa4c68bb4": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "7a097286-8a38-40fa-9d38-52cf04e96339",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
