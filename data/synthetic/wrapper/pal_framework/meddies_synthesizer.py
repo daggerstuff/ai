@@ -539,13 +539,13 @@ def _build_llm_client_from_env(model: str | None = None) -> LlmCallable | None:
         os.environ.setdefault("LLM_MODEL", "openai/gpt-oss-120b")
 
     try:
-        from ai.utils.common.llm_client import LLMClient  # noqa: PLC0415
+        from ai.tools.utilities.common.llm_client import LLMClient  # noqa: PLC0415
     except ImportError:
         # Synthesizer is invoked with PYTHONPATH=training_corpus/pal_framework.
         # Add the repo root so the import resolves.
         repo_root = str(Path(__file__).resolve().parents[3])
         sys.path.insert(0, repo_root)
-        from ai.utils.common.llm_client import LLMClient  # type: ignore[import-not-found]  # noqa: PLC0415
+        from ai.tools.utilities.common.llm_client import LLMClient  # type: ignore[import-not-found]  # noqa: PLC0415
 
     client = LLMClient(driver="nvidia")
     logger.info(

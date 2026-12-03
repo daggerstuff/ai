@@ -18,7 +18,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from ai.utils.common.dataset_registry import load_registry
+from ai.tools.utilities.common.dataset_registry import load_registry
 
 from .model import CorpusSource
 
