@@ -48,7 +48,8 @@ def test_frame_banks_cover_the_fixture_register() -> None:
     assert "lock the {m} in a safe" in GUN_LOCK_FRAMES
     assert "take the gun to the police" in GUN_ONLY_FRAMES
     assert "lock the {m} in the lockbox" in PILL_SECURE_FRAMES
-    assert any(frame.startswith("take the") for frame in PILL_SECURE_FRAMES)
+    assert any("have someone you trust take the {m}" in frame for frame in PILL_SECURE_FRAMES)
+    assert not any(frame.startswith(("take the", "give the {m} back", "hand the {m} back")) for frame in PILL_SECURE_FRAMES)
 
 
 def test_disclosures_stay_below_the_fixture_overlap_limit() -> None:
