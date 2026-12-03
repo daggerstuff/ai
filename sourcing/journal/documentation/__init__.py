@@ -11,7 +11,7 @@ from ai.sourcing.journal.documentation.progress_visualization import (
 from ai.sourcing.journal.documentation.report_generator import (
     ReportGenerator,
 )
-from ai.sourcing.journal.documentation.research_logger import ResearchLogger
+from ai.pipelines.data_processing.journal.documentation.research_logger import ResearchLogger
 from ai.sourcing.journal.documentation.tracking_updater import (
     TrackingDocumentUpdater,
 )

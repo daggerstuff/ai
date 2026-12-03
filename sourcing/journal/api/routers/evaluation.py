@@ -12,12 +12,7 @@ from ai.sourcing.journal.api.dependencies import (
     require_permission_dependency,
 )
 from ai.pipelines.data_processing.journal.api.models.common import PaginationParams
-from ai.sourcing.journal.api.models.evaluation import (
-    EvaluationInitiateRequest,
-    EvaluationListResponse,
-    EvaluationResponse,
-    EvaluationUpdateRequest,
-)
+from ai.pipelines.data_processing.journal.api.models.evaluation import EvaluationInitiateRequest, EvaluationListResponse, EvaluationResponse, EvaluationUpdateRequest
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,
 )

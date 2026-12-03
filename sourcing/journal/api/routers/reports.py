@@ -12,11 +12,7 @@ from ai.sourcing.journal.api.dependencies import (
     require_permission_dependency,
 )
 from ai.pipelines.data_processing.journal.api.models.common import PaginationParams
-from ai.sourcing.journal.api.models.reports import (
-    ReportGenerateRequest,
-    ReportListResponse,
-    ReportResponse,
-)
+from ai.pipelines.data_processing.journal.api.models.reports import ReportGenerateRequest, ReportListResponse, ReportResponse
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,
 )

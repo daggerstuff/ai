@@ -11,12 +11,7 @@ from ai.sourcing.journal.api.dependencies import (
     get_current_user,
     require_permission_dependency,
 )
-from ai.sourcing.journal.api.models.acquisition import (
-    AcquisitionInitiateRequest,
-    AcquisitionListResponse,
-    AcquisitionResponse,
-    AcquisitionUpdateRequest,
-)
+from ai.pipelines.data_processing.journal.api.models.acquisition import AcquisitionInitiateRequest, AcquisitionListResponse, AcquisitionResponse, AcquisitionUpdateRequest
 from ai.pipelines.data_processing.journal.api.models.common import PaginationParams
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,

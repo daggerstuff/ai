@@ -11,11 +11,7 @@ from ai.sourcing.journal.mcp.auth.authentication import (
     JWTAuth,
     create_auth_handler,
 )
-from ai.sourcing.journal.mcp.auth.authorization import (
-    RBAC,
-    AuthorizationHandler,
-    create_authorization_handler,
-)
+from ai.pipelines.data_processing.journal.mcp.auth.authorization import RBAC, AuthorizationHandler, create_authorization_handler
 
 __all__ = [
     "RBAC",

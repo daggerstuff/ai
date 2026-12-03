@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from ai.tools.utilities.platform.patient_psi.profiles import ClinicalProfile, ProfileRegistry
+from ai.pkg_mera.platform.patient_psi.profiles import ClinicalProfile, ProfileRegistry
 from ai.pkg_mera.platform.patient_psi.styles import ConversationalStyle, StyleRegistry
 
 # ---------------------------------------------------------------------------

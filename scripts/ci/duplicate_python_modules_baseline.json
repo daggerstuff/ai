@@ -1,82 +1,26 @@
 {
-  "generatedAt": "2026-12-03T16:00:51Z",
-  "groupCount": 11,
+  "generatedAt": "2026-12-03T16:01:54Z",
+  "groupCount": 3,
   "groups": [
     {
-      "blob": "0ac4a735ea6c393e7dae108f7f536c0ffb37f199",
+      "blob": "0809510e53b7bec2362e37aa95f92da1fd06d4e8",
       "paths": [
-        "pipelines/data_processing/journal/api/models/evaluation.py",
-        "sourcing/journal/api/models/evaluation.py"
+        "pkg_mera/platform/patient_psi/state_machine.py",
+        "tools/utilities/platform/patient_psi/state_machine.py"
       ]
     },
     {
-      "blob": "0e3838a7120adc6882442df3ddbe946058613405",
+      "blob": "0a4aab8f7a6b2224f43181127eaef1002cb605b0",
       "paths": [
-        "pipelines/data_processing/journal/api/models/discovery.py",
-        "sourcing/journal/api/models/discovery.py"
+        "pkg_mera/platform/patient_psi/coherence.py",
+        "tools/utilities/platform/patient_psi/coherence.py"
       ]
     },
     {
-      "blob": "36529556699c8c5432cd0b9626200e15bfb91047",
+      "blob": "b1044bb8072cadae147de3f31f71190a85ef2d55",
       "paths": [
-        "pipelines/data_processing/journal/mcp/auth/authorization.py",
-        "sourcing/journal/mcp/auth/authorization.py"
-      ]
-    },
-    {
-      "blob": "5ab25245e5c55f5259a95f2dee2dc6be008f489a",
-      "paths": [
-        "pipelines/data_processing/utils/validators.py",
-        "sourcing/utils/validators.py"
-      ]
-    },
-    {
-      "blob": "8354db70df41b4dbd27eb59b95e64b85d4fcbc27",
-      "paths": [
-        "pipelines/data_processing/journal/api/models/reports.py",
-        "sourcing/journal/api/models/reports.py"
-      ]
-    },
-    {
-      "blob": "84f49540cd23a3bf398dc17f74fcccfe5480a8e0",
-      "paths": [
-        "qa/validation/test_validation.py",
-        "safety/test_validation.py"
-      ]
-    },
-    {
-      "blob": "867e3706bac3f3e44dc9c98d19cec4a75103a57a",
-      "paths": [
-        "pipelines/data_processing/journal/api/models/sessions.py",
-        "sourcing/journal/api/models/sessions.py"
-      ]
-    },
-    {
-      "blob": "8bdf929c671b7916b7054bb23b8268621d3e72fd",
-      "paths": [
-        "pipelines/data_processing/journal/api/models/acquisition.py",
-        "sourcing/journal/api/models/acquisition.py"
-      ]
-    },
-    {
-      "blob": "94deb9b4a39da6198a46e77e0ba87779cc70f9f5",
-      "paths": [
-        "pipelines/data_processing/journal/api/models/integration.py",
-        "sourcing/journal/api/models/integration.py"
-      ]
-    },
-    {
-      "blob": "d04b148be7184f671d0125ce896a8c85129118b1",
-      "paths": [
-        "pkg_mera/platform/patient_psi/profiles.py",
-        "tools/utilities/platform/patient_psi/profiles.py"
-      ]
-    },
-    {
-      "blob": "d07cec646b7a7f18b45c375f09bc1341d910336b",
-      "paths": [
-        "pipelines/data_processing/journal/documentation/research_logger.py",
-        "sourcing/journal/documentation/research_logger.py"
+        "pipelines/data_processing/dataset_adapters/base_adapter.py",
+        "sourcing/dataset_adapters/base_adapter.py"
       ]
     }
   ]
