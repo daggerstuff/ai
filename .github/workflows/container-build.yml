@@ -145,12 +145,12 @@ jobs:
           fi
 
           # Update values files
-          sed -i "s|tag: .*|tag: \"$VERSION\"|" inference/deployment/helm/pixelated-empathy/values.yaml
+          sed -i "s|tag: .*|tag: \"$VERSION\"|" infrastructure/helm/pixelated-empathy/values.yaml
 
           # Commit changes
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add inference/deployment/helm/pixelated-empathy/values*.yaml
+          git add infrastructure/helm/pixelated-empathy/values*.yaml
           git commit -m "Update Helm chart image tag to $VERSION" || exit 0
           git push
 
@@ -182,5 +182,5 @@ jobs:
         run: |
           bash ops/scripts/check-redis-hardening.sh || true
           export KUBECONFIG=kubeconfig
-          cd inference/deployment/helm
+          cd infrastructure/helm
           ./deploy.sh prod upgrade
