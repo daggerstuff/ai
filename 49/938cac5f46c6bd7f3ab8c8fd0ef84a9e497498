@@ -1,0 +1,25 @@
+pipelines/data_processing/scripts/s3_atomic_sync.py
+  s_05fa2bd8913398::t_7f9c8a0b320cf4 19,28-29,98,103,127-141,148-154,249-251,302,379-398,420-421
+pipelines/data_processing/scripts/test_s3_atomic_sync.py
+  s_05fa2bd8913398::t_9df1fd5ea14507 125,133,147,158,201,210,230,249,282-283,311,322,351,382,410,424,441,454,466,484,497,516,539
+qa/testing/dataset_pipeline/extractors/test_book_extractor.py
+  s_05fa2bd8913398::t_ed87e0b422e1cb 3,6,22,46-47,72,98-99
+qa/testing/safety/test_derived_identifier_hardening.py
+  s_05fa2bd8913398::t_01f9e05fb9a29c 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "49938cac5f46c6bd7f3ab8c8fd0ef84a9e497498",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

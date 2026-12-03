@@ -1,0 +1,18 @@
+.gitignore
+  h_07d84030f79d30 322
+training/append_means_securing_rows.py
+  h_07d84030f79d30 1-413
+training/tests/test_append_means_securing_rows.py
+  h_07d84030f79d30 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "560472dfc88737a01c26026b93d444c82e351215",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

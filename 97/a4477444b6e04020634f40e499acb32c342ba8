@@ -1,0 +1,34 @@
+training/control_plane/recipes.py
+  s_0c0eef463d12f5::t_fc8fde1a05c37f 105
+  s_0c0eef463d12f5::t_9f7fb2815e4c87 76-78,80
+  s_0c0eef463d12f5::t_2a3f84e9bac958 18
+  s_0c0eef463d12f5::t_3b1fb7b6ed3ec2 126
+training/ovh_v22_eval/submit.py
+  s_0c0eef463d12f5::t_e5db5e3e861b12 365
+training/control_plane/db.py
+  s_0c0eef463d12f5::t_696a58873857d6 384
+  s_0c0eef463d12f5::t_cabafdfb2b2e99 196
+training/control_plane/.env.example
+  s_0c0eef463d12f5::t_948e200c8fdea9 9
+  s_0c0eef463d12f5::t_3f578824bda0fd 12
+training/control_plane/RUNBOOK.md
+  s_0c0eef463d12f5::t_0fae9bf1be4313 252-266
+training/ovh_v23_qwen3_8b/submit.py
+  s_0c0eef463d12f5::t_a7a36c50f45b3a 348
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "97a4477444b6e04020634f40e499acb32c342ba8",
+  "prompts": {},
+  "sessions": {
+    "s_0c0eef463d12f5": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "faithful-scowl",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+HANDOFF.md
+  s_1f61f65538ac9d::t_04bb79f4e8568e 43,47-53,55-56,58,61
+pkg_mera/core/pipelines/processing/normalization_pipeline.py
+  s_1f61f65538ac9d::t_9fde62b736befc 191
+  s_1f61f65538ac9d::t_9280f21ddbace9 329
+tools/utilities/pipelines/processing/normalization_pipeline.py
+  s_1f61f65538ac9d::t_d355337635349d 191
+  s_1f61f65538ac9d::t_994de69c68fcca 329
+ops/HANDOFF.md
+  s_1f61f65538ac9d::t_bdf00bc6d676c7 43,47-53,55-56,58,61
+sourcing/academic.py
+  s_1f61f65538ac9d::t_c9729916fb693e 19,21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "939ed4702fbb50bece7213dd399c75a9d82e19db",
+  "prompts": {},
+  "sessions": {
+    "s_1f61f65538ac9d": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "2eea2ea6-6323-4772-ac71-d57a792e9fe7",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

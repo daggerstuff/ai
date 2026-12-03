@@ -1,0 +1,23 @@
+research/prioritization_service.py
+  s_bd70fc7b36a74a::t_76393fb9582bfa 8
+tests/test_therapeutic_response_generator.py
+  s_bd70fc7b36a74a::t_116fb99ebe831a 13-15
+memory/prioritization_service.py
+  s_bd70fc7b36a74a::t_d6ae2bbff2fd3c 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "609b489c607a54d5a7e0852c20892d87ce5d4fd4",
+  "prompts": {},
+  "sessions": {
+    "s_bd70fc7b36a74a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0ba9d3ec-bcca-4e35-be6e-63c8e5a3a0a7",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

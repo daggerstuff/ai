@@ -1,0 +1,19 @@
+training/tests/test_crisis_suite_v2.py
+  s_3a4a69412a3dbe::t_4d8859d794bffb 166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ac73998db89b265115103bdaea3de80a17de1d26",
+  "prompts": {},
+  "sessions": {
+    "s_3a4a69412a3dbe": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "f1b4357d-3883-45c5-8a42-fc7fae6fbd17",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

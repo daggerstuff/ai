@@ -1,0 +1,29 @@
+research/gates/__init__.py
+  s_1c2f5c469f0f1d::t_dd14722e7b0c8d 10
+.github/workflows/training-safety-coverage.yml
+  s_1c2f5c469f0f1d::t_adc72255461baa 41
+research/reprioritization_engine.py
+  s_1c2f5c469f0f1d::t_340762a34a6056 5
+memory/gates/__init__.py
+  s_1c2f5c469f0f1d::t_72d263d214cbdd 10
+.github/workflows/ci.yml
+  s_1c2f5c469f0f1d::t_f55fd03b79e976 40
+memory/reprioritization_engine.py
+  s_1c2f5c469f0f1d::t_d6b69d08ef783c 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8da239d0c941be1aa3bc8d5c3023735ca2365664",
+  "prompts": {},
+  "sessions": {
+    "s_1c2f5c469f0f1d": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "3b8e2ff8-8747-4db0-ada4-1705dffb9154",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
