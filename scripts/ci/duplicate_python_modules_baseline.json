@@ -1,13 +1,5 @@
 {
-  "generatedAt": "2026-12-03T16:02:28Z",
-  "groupCount": 1,
-  "groups": [
-    {
-      "blob": "69958e27e6ebed867d7f97383ffeb4d2262d51f9",
-      "paths": [
-        "pipelines/data_processing/dataset_adapters/kaggle_therapy_adapter.py",
-        "sourcing/dataset_adapters/kaggle_therapy_adapter.py"
-      ]
-    }
-  ]
+  "generatedAt": "2026-12-03T16:03:19Z",
+  "groupCount": 0,
+  "groups": []
 }
