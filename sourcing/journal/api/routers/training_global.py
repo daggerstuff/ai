@@ -9,12 +9,10 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from ai.pipelines.data_processing.journal.api.services.training_pipeline_service import TrainingPipelineService
 from ai.sourcing.journal.api.dependencies import (
     get_training_pipeline_service,
     require_permission_dependency,
-)
-from ai.sourcing.journal.api.services.training_pipeline_service import (
-    TrainingPipelineService,
 )
 
 logger = logging.getLogger(__name__)

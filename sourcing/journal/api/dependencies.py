@@ -113,8 +113,6 @@ def get_command_handler_service() -> CommandHandlerService:
 
 def get_training_pipeline_service():
     """Get TrainingPipelineService instance."""
-    from ai.sourcing.journal.api.services.training_pipeline_service import (
-        TrainingPipelineService,
-    )
+    from ai.pipelines.data_processing.journal.api.services.training_pipeline_service import TrainingPipelineService
 
     return TrainingPipelineService()

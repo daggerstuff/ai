@@ -9,6 +9,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from ai.pipelines.data_processing.journal.api.services.training_pipeline_service import TrainingPipelineService
 from ai.sourcing.journal.api.dependencies import (
     get_command_handler_service,
     get_training_pipeline_service,
@@ -17,9 +18,6 @@ from ai.sourcing.journal.api.dependencies import (
 from ai.sourcing.journal.api.models.responses import ErrorResponse
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,
-)
-from ai.sourcing.journal.api.services.training_pipeline_service import (
-    TrainingPipelineService,
 )
 
 logger = logging.getLogger(__name__)

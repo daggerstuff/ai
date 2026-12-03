@@ -11,9 +11,9 @@ from collections.abc import Callable
 from typing import Any
 
 from ai.pipelines.data_processing.journal.mcp.protocol import MCPError, MCPErrorCode
+from ai.pipelines.data_processing.journal.mcp.utils.async_execution import AsyncToolExecutor
 from ai.pipelines.data_processing.journal.mcp.utils.progress_streaming import ProgressStreamer, ProgressUpdate
 from ai.sourcing.journal.mcp.tools.registry import ToolRegistry
-from ai.sourcing.journal.mcp.utils.async_execution import AsyncToolExecutor
 
 logger = logging.getLogger(__name__)
 

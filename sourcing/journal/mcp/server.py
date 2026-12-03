@@ -45,9 +45,7 @@ from ai.sourcing.journal.mcp.tools.registry import ToolRegistry
 
 # Optional pipeline bridge integration
 try:
-    from ai.sourcing.journal.integration.mcp_pipeline_bridge import (
-        MCPPipelineBridge,
-    )
+    from ai.pipelines.data_processing.journal.integration.mcp_pipeline_bridge import MCPPipelineBridge
 
     PIPELINE_BRIDGE_AVAILABLE = True
 except ImportError:

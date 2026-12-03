@@ -14,7 +14,7 @@ def convert(namespace: str, format_name: str, turns: list[dict[str, Any]], **opt
     return cast("list[dict[str, Any]]", converter(rows, source="synthetic_role_boundary", **options))
 
 
-@pytest.fixture(params=["ai.sourcing", "ai.pipelines.data_processing"])
+@pytest.fixture(params=["ai.pipelines.data_processing"])
 def namespace(request: pytest.FixtureRequest) -> str:
     return str(request.param)
 
