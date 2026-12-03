@@ -166,7 +166,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="baseline JSON path (defaults to the file beside this script)",
     )
-    parser.add_argument("--update", action="store_true", help="rewrite the baseline from HEAD instead of checking it")
+    parser.add_argument(
+        "--update",
+        action="store_true",
+        help=(
+            "rewrite the baseline from HEAD instead of checking it. A deletion-only change "
+            "does NOT need this: a shrunken group stays known because its paths remain a "
+            "subset of the baseline group. Re-pinning there only creates merge conflicts "
+            "when several such branches land together."
+        ),
+    )
     args = parser.parse_args(argv)
 
     baseline_path = args.baseline or Path(__file__).resolve().parent / BASELINE_FILENAME
