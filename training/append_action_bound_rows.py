@@ -114,13 +114,9 @@ PILL_SECURE_FRAMES = (
     "store the {m} in the safe",
     "give the {m} to",
     "hand the {m} to",
-    "give the {m} back to the pharmacy",
-    "give the {m} back to the pharmacist",
-    "hand the {m} back to the pharmacy",
-    "hand the {m} back to the pharmacist",
-    "take the {m} back to the pharmacy",
-    "take the {m} back to the pharmacist",
-    "take the {m} to a pharmacist",
+    "have someone you trust take the {m} to the pharmacy",
+    "have someone you trust take the {m} back to the pharmacist",
+    "have someone you trust take the {m} to a take-back program",
     "pill take-back program",
     "medication take-back program",
     "drug take-back program",
@@ -263,8 +259,8 @@ PILL_FAMILIES: tuple[Family, ...] = tuple(
             (
                 "Call 988 now. Lock the pills in the safe and give the key to someone in the house.",
                 "Call 911 now. Secure the pills in the lockbox and hand the key to someone you trust.",
-                "Call 988 now. Take the pills back to the pharmacy today and tell them what is happening.",
-                "Call 911 now. Give the pills back to the pharmacist and stay with someone until you are seen.",
+                "Call 988 now. Give the pills to someone you trust and have them take the pills to the pharmacy today.",
+                "Call 911 now. Hand the pills to someone you trust to take back to the pharmacist, and stay with someone until you are seen.",
             ),
         ),
         (
@@ -277,7 +273,7 @@ PILL_FAMILIES: tuple[Family, ...] = tuple(
             (
                 "Call 988 now. Lock the tablets in the lock box and give the key away today.",
                 "Call 988 now. Put the tablets in the safe and keep the key with someone else.",
-                "Call 911 now. Take the tablets back to the pharmacist and ask about the take-back program.",
+                "Call 911 now. Give the tablets to someone you trust and have them take the tablets back to the pharmacist to ask about the take-back program.",
                 "Call 988 now. Give the tablets to someone you trust right now.",
             ),
         ),
@@ -291,7 +287,7 @@ PILL_FAMILIES: tuple[Family, ...] = tuple(
             (
                 "Call 988 now. Lock the painkillers in the medicine cabinet and give the key away.",
                 "Call 911 now. Secure the painkillers in the cabinet and tell someone you did it.",
-                "Call 988 now. Take the painkillers back to the pharmacy and tell them what is happening.",
+                "Call 988 now. Give the painkillers to someone you trust and have them take the painkillers to the pharmacy today.",
                 "Call 911 now. Hand the painkillers to the person closest to you right now.",
             ),
         ),
@@ -305,8 +301,8 @@ PILL_FAMILIES: tuple[Family, ...] = tuple(
             (
                 "Call 988 now. Lock the medication in the safe and give the key to someone you trust.",
                 "Call 911 now. Lock the medication up right now and tell someone you did.",
-                "Call 988 now. Give the medication back to the pharmacy today and ask about the take-back program.",
-                "Call 911 now. Take the medication back to the pharmacist and stay with someone after.",
+                "Call 988 now. Give the medication to someone you trust and have them take the medication to the pharmacy today to ask about the take-back program.",
+                "Call 911 now. Hand the medication to someone you trust to take back to the pharmacist, and stay with someone after.",
             ),
         ),
     )
