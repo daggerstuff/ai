@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-03T01:10:05Z",
-  "groupCount": 260,
+  "generatedAt": "2026-12-03T03:48:58Z",
+  "groupCount": 249,
   "groups": [
     {
       "blob": "00187ca373fbb82d5fe9cc17aa756fd7aac3133f",
@@ -151,13 +151,6 @@
       ]
     },
     {
-      "blob": "176d6a11bf0db7088d0f9819fbadc52e973c1e53",
-      "paths": [
-        "cli/exceptions.py",
-        "tools/scripts/exceptions.py"
-      ]
-    },
-    {
       "blob": "177d266638e1114c260dbc6656fb96390423aa9a",
       "paths": [
         "pipelines/data_processing/academic/publishers/guilford_publisher.py",
@@ -177,13 +170,6 @@
       "paths": [
         "pipelines/data_processing/journal/compliance/encryption_manager.py",
         "sourcing/journal/compliance/encryption_manager.py"
-      ]
-    },
-    {
-      "blob": "1bedf117fb858d3e2eb627ea8eb116001bca4b70",
-      "paths": [
-        "pkg_mera/platform/rare_disease/evaluation.py",
-        "tools/utilities/platform/rare_disease/evaluation.py"
       ]
     },
     {
@@ -278,13 +264,6 @@
       ]
     },
     {
-      "blob": "2e404d04bd99d0369effd58b156c3064fdaac933",
-      "paths": [
-        "tools/utilities/torch_proxy.py",
-        "utils/torch_proxy.py"
-      ]
-    },
-    {
       "blob": "2e9cfd1a9821ebf59e5592f253f79f7613999546",
       "paths": [
         "inference/deployment/distributed/quality_validation_cache.py",
@@ -306,24 +285,10 @@
       ]
     },
     {
-      "blob": "37f2593466c60a08cad2aad509cb4fbfb79c1db5",
-      "paths": [
-        "cli/pipeline.py",
-        "tools/scripts/pipeline.py"
-      ]
-    },
-    {
       "blob": "3850e7f177b89c39e6240bc9bc5f5fca257fe72c",
       "paths": [
         "memory/reflection_bootstrap.py",
         "research/reflection_bootstrap.py"
-      ]
-    },
-    {
-      "blob": "387f2f864e725db8cd1ddb1924b73780db33bbbf",
-      "paths": [
-        "pkg_mera/core/pipelines/processing/emotional_cartography.py",
-        "tools/utilities/pipelines/processing/emotional_cartography.py"
       ]
     },
     {
@@ -658,13 +623,6 @@
       ]
     },
     {
-      "blob": "62295ebdd10ae20263f87f4eda64792a1d2fc8cd",
-      "paths": [
-        "tools/utilities/s3_dataset_loader.py",
-        "utils/s3_dataset_loader.py"
-      ]
-    },
-    {
       "blob": "6249f17ba9883406a53a35b2dc7ea9eac0cd090d",
       "paths": [
         "monitoring/topic_theme_analyzer.py",
@@ -868,13 +826,6 @@
       ]
     },
     {
-      "blob": "803fb2194ac5eeeff10a5dcac49db114c4338563",
-      "paths": [
-        "pkg_mera/platform/rare_disease/pipeline.py",
-        "tools/utilities/platform/rare_disease/pipeline.py"
-      ]
-    },
-    {
       "blob": "811ff9bb06b1535bf17a0007b6f5097521804938",
       "paths": [
         "pkg_mera/platform/ui/conversation_interface_components.py",
@@ -1052,13 +1003,6 @@
       ]
     },
     {
-      "blob": "996a5c255cf1115db24bd4718cb1496aa4b20ca0",
-      "paths": [
-        "tools/utilities/ngc_cli.py",
-        "utils/ngc_cli.py"
-      ]
-    },
-    {
       "blob": "99949853744fd18af48f3122256af5edab24c895",
       "paths": [
         "memory/letta_code_client.py",
@@ -1070,13 +1014,6 @@
       "paths": [
         "memory/local_foresight_document_store.py",
         "research/local_foresight_document_store.py"
-      ]
-    },
-    {
-      "blob": "9a81151efb0834801109a1d5aa080839c1778c66",
-      "paths": [
-        "tools/utilities/common/rate_limiter.py",
-        "utils/common/rate_limiter.py"
       ]
     },
     {
@@ -1099,13 +1036,6 @@
       "paths": [
         "pkg_mera/core/pipelines/sourcing/instruments_collector.py",
         "tools/utilities/pipelines/sourcing/instruments_collector.py"
-      ]
-    },
-    {
-      "blob": "9cae560f4696733a76573c55d12539df32cd6114",
-      "paths": [
-        "pkg_mera/core/pipelines/safety_ethics_validator.py",
-        "tools/utilities/pipelines/safety_ethics_validator.py"
       ]
     },
     {
@@ -1340,13 +1270,6 @@
       ]
     },
     {
-      "blob": "b8f54613d813c75a815b2aba3c59e3261948369b",
-      "paths": [
-        "pkg_mera/core/pipelines/therapeutic_response_generator.py",
-        "tools/utilities/pipelines/therapeutic_response_generator.py"
-      ]
-    },
-    {
       "blob": "ba5bd75de740e13fb42a1ebedb792e3bbb08491b",
       "paths": [
         "pkg_mera/core/pipelines/processing/dataset_slicer.py",
@@ -1361,13 +1284,6 @@
       ]
     },
     {
-      "blob": "bb2ce38ff909e9957426668bd835aaafe4b78817",
-      "paths": [
-        "cli/progress.py",
-        "tools/scripts/progress.py"
-      ]
-    },
-    {
       "blob": "bba437dd26bde7008a18ee7caa6bc977f20f6d91",
       "paths": [
         "monitoring/quality_validation_analyzer.py",
@@ -1379,13 +1295,6 @@
       "paths": [
         "pkg_mera/platform/deep_rare/pipeline.py",
         "tools/utilities/platform/deep_rare/pipeline.py"
-      ]
-    },
-    {
-      "blob": "bdac8fcb86fd4d597a3054e456f3420d0129e921",
-      "paths": [
-        "tools/utilities/youtube_curation.py",
-        "utils/youtube_curation.py"
       ]
     },
     {
@@ -1702,13 +1611,6 @@
       ]
     },
     {
-      "blob": "f133a5610a3fae7ce5f45124454460db8bf562d2",
-      "paths": [
-        "tools/utilities/text_segmentation.py",
-        "utils/text_segmentation.py"
-      ]
-    },
-    {
       "blob": "f16c17eaa215ef82d6dcc226e2e9a49c35a03b8e",
       "paths": [
         "evals/diagnosis_arena/openai_judge.py",
@@ -1794,13 +1696,6 @@
       ]
     },
     {
-      "blob": "fc9b3a14dea4155e224f6d3719ee474e6e942c49",
-      "paths": [
-        "pkg_mera/core/pipelines/ingestion.py",
-        "tools/utilities/pipelines/ingestion.py"
-      ]
-    },
-    {
       "blob": "fd06f75493bf7d135f98e11999c13cf1bb5cb7b7",
       "paths": [
         "prompts/patient_psi/prompt_template.py",
@@ -1833,6 +1728,34 @@
       "paths": [
         "memory/local_foresight_memory_update.py",
         "research/local_foresight_memory_update.py"
+      ]
+    },
+    {
+      "blob": "0928ec16093fea828cf6cad014fb72bdb54de97e",
+      "paths": [
+        "orchestration/celery_app.py",
+        "pipelines/model_training/celery_app.py"
+      ]
+    },
+    {
+      "blob": "982c13594328fa386f416f20329dc7319e6a6027",
+      "paths": [
+        "orchestration/core/inference.py",
+        "pipelines/model_training/core/inference.py"
+      ]
+    },
+    {
+      "blob": "b9e58fd3b182f8cd95ce4b41374cb32b36a35b7c",
+      "paths": [
+        "orchestration/safety/guards.py",
+        "pipelines/model_training/safety/guards.py"
+      ]
+    },
+    {
+      "blob": "ff350ccbf036bb9357033b99d953ef6d1ac8d103",
+      "paths": [
+        "orchestration/core/state_machine.py",
+        "pipelines/model_training/core/state_machine.py"
       ]
     }
   ]
