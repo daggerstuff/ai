@@ -4,6 +4,7 @@ Validation & Quality Assurance System - Task 5.7.2 Complete Implementation
 Comprehensive system implementing all remaining subtasks for Task 5.7.2.
 """
 
+from pathlib import Path
 import hashlib
 import json
 import logging
@@ -14,6 +15,8 @@ from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 # Import our previously created components
 from clinical_standards_validator import ClinicalStandardsValidator
@@ -687,7 +690,7 @@ def main():
     report["performance_metrics"]["conversations_per_second"]
 
     # Export results
-    output_path = "/home/vivi/pixelated/ai/validation_quality_assurance/qa_results_test.json"
+    output_path = str(_PROJECT_ROOT / "ai" / "validation_quality_assurance" / "qa_results_test.json")
     qa_system.export_qa_results(results, output_path)
 
 

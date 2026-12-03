@@ -34,6 +34,8 @@ from typing import Any
 import httpx
 import numpy as np
 
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -593,7 +595,7 @@ class EnterpriseValidator:
     """Main enterprise validation system"""
 
     def __init__(self):
-        self.validation_path = Path("/home/vivi/pixelated/ai/infrastructure/qa/validation_results")
+        self.validation_path = Path(_PROJECT_ROOT / "ai" / "infrastructure" / "qa" / "validation_results")
         self.validation_path.mkdir(parents=True, exist_ok=True)
 
         # Initialize validators
