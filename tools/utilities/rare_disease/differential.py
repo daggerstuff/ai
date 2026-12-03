@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 
-from .state import RareDiseaseState
+from tools.utilities.platform.rare_disease.state import RareDiseaseState
 from .types import (
     DifferentialEntry,
     Evidence,

@@ -24,7 +24,7 @@ from typing import Any
 
 from ai.inference.api.ift_inference import ABTestConfig, ABTestRouter
 from ai.qa.reports.bias_audit import BiasAuditor
-from evals.ift_comparison import IFTComparisonStudy
+from qa.validation.ift_comparison import IFTComparisonStudy
 from training.mental_health_instruction_dataset import (
     MentalHealthInstructionDatasetBuilder,
 )

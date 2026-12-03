@@ -16,11 +16,7 @@ from typing import Any
 from ..monitoring.observability import observability
 
 # Import our existing systems
-from .enhanced_safety_filter import (
-    EnhancedSafetyFilter,
-    SafetyCategory,
-    SafetyLevel,
-)
+from qa.validation.enhanced_safety_filter import EnhancedSafetyFilter, SafetyCategory, SafetyLevel
 
 # R1: Receipt emission
 try:

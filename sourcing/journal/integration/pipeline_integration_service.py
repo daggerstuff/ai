@@ -22,10 +22,7 @@ from ai.sourcing.journal.integration.pipeline_integrator import (
     PipelineSchemaValidator,
     QualityChecker,
 )
-from ai.sourcing.journal.models.dataset_models import (
-    AcquiredDataset,
-    IntegrationPlan,
-)
+from ai.pipelines.data_processing.journal.models.dataset_models import AcquiredDataset, IntegrationPlan
 
 logger = logging.getLogger(__name__)
 

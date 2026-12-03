@@ -24,10 +24,7 @@ from typing import Any
 
 import pandas as pd
 
-from ai.sourcing.journal.models.dataset_models import (
-    AcquiredDataset,
-    IntegrationPlan,
-)
+from ai.pipelines.data_processing.journal.models.dataset_models import AcquiredDataset, IntegrationPlan
 
 # Import training pipeline schemas
 try:

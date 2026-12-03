@@ -167,7 +167,7 @@ class TestContentAnonymizer:
     def test_pipelines_and_sourcing_copies_stay_byte_identical(self) -> None:
         pipelines_copy = Path(str(anonymizer_module.__file__)).resolve()
         repo_root = pipelines_copy.parents[4]
-        sourcing_copy = repo_root / "sourcing/academic/anonymization/anonymizer.py"
+        sourcing_copy = repo_root / "pipelines/data_processing/academic/anonymization/anonymizer.py"
         assert sourcing_copy.is_file()
         assert pipelines_copy.read_bytes() == sourcing_copy.read_bytes()
 

@@ -17,7 +17,7 @@ from ai.sourcing.journal.api.models.acquisition import (
     AcquisitionResponse,
     AcquisitionUpdateRequest,
 )
-from ai.sourcing.journal.api.models.common import PaginationParams
+from ai.pipelines.data_processing.journal.api.models.common import PaginationParams
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,
 )

@@ -10,10 +10,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from ai.sourcing.journal.models.dataset_models import (
-    DatasetEvaluation,
-    DatasetSource,
-)
+from ai.pipelines.data_processing.journal.models.dataset_models import DatasetEvaluation, DatasetSource
 
 # Optional compliance module imports
 try:

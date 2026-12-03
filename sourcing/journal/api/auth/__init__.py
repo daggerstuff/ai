@@ -10,11 +10,7 @@ from ai.sourcing.journal.api.auth.jwt import (
     decode_access_token,
     verify_token,
 )
-from ai.sourcing.journal.api.auth.rbac import (
-    check_permission,
-    get_user_role,
-    require_role,
-)
+from ai.pipelines.data_processing.journal.api.auth.rbac import check_permission, get_user_role, require_role
 
 __all__ = [
     "check_permission",

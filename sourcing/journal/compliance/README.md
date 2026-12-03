@@ -138,7 +138,7 @@ reports.
 
 ```python
 from ai.sourcing.journal.compliance import ComplianceChecker, AuditLogger, EncryptionManager
-from ai.sourcing.journal.models.dataset_models import DatasetSource
+from ai.pipelines.data_processing.journal.models.dataset_models import DatasetSource
 
 # Initialize components
 audit_logger = AuditLogger()

@@ -56,13 +56,7 @@ from ai.evals.diagnosis_arena import (
     write_report,
 )
 from ai.evals.diagnosis_arena.benchmark import DiagnosisArenaBenchmark
-from ai.evals.diagnosis_arena.openai_judge import (
-    _majority_dimensions,
-    _majority_tier,
-    _normalize_dimension_scores,
-    _parse_judge_output,
-    _score_for,
-)
+from ai.qa.validation.diagnosis_arena.openai_judge import _majority_dimensions, _majority_tier, _normalize_dimension_scores, _parse_judge_output, _score_for
 
 # ---------------------------------------------------------------------------
 # Fixtures

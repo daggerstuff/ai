@@ -22,7 +22,7 @@ from ai.tools.utilities.platform.patient_psi.state_machine import (
     ConversationState,
     StateMachine,
 )
-from ai.tools.utilities.platform.patient_psi.styles import ConversationalStyle, StyleRegistry
+from ai.pkg_mera.platform.patient_psi.styles import ConversationalStyle, StyleRegistry
 
 
 class SimulationConfig(BaseModel):

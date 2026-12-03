@@ -8,10 +8,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from ai.sourcing.journal.api.auth.jwt import get_user_from_token
-from ai.sourcing.journal.api.auth.rbac import (
-    require_permission,
-    require_role,
-)
+from ai.pipelines.data_processing.journal.api.auth.rbac import require_permission, require_role
 from ai.sourcing.journal.api.config import get_settings
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,

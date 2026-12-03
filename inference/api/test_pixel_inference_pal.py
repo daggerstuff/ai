@@ -94,7 +94,7 @@ class _MockTorch:
 # the real ``ai`` package for every subsequently imported test module.
 _PIXEL_BASE_MOD = type(sys)("pixel_base_model")
 _PIXEL_BASE_MOD.PixelBaseModel = _MockPixelBaseModel
-_PIXEL_BASE_MOD.__name__ = "pixel.models.pixel_base_model"
+_PIXEL_BASE_MOD.__name__ = "models.pixel_base_model"
 
 _PIXEL_MODELS_MOD = type(sys)("models")
 _PIXEL_MODELS_MOD.pixel_base_model = _PIXEL_BASE_MOD
@@ -108,7 +108,7 @@ _PIXEL_MOD.__name__ = "pixel"
 for mod_name, mod_val in [
     ("pixel", _PIXEL_MOD),
     ("pixel.models", _PIXEL_MODELS_MOD),
-    ("pixel.models.pixel_base_model", _PIXEL_BASE_MOD),
+    ("models.pixel_base_model", _PIXEL_BASE_MOD),
 ]:
     sys.modules[mod_name] = mod_val
 

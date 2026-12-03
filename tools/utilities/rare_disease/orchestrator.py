@@ -7,7 +7,7 @@ import time
 from typing import Any
 
 from .differential import DifferentialDiagnosisManager
-from .state import ConvergenceStatus
+from tools.utilities.platform.rare_disease.state import ConvergenceStatus
 from .types import (
     DifferentialEntry,
     DiseaseRarity,

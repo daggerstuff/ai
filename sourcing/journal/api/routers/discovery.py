@@ -11,7 +11,7 @@ from ai.sourcing.journal.api.dependencies import (
     get_current_user,
     require_permission_dependency,
 )
-from ai.sourcing.journal.api.models.common import PaginationParams
+from ai.pipelines.data_processing.journal.api.models.common import PaginationParams
 from ai.sourcing.journal.api.models.discovery import (
     DiscoveryInitiateRequest,
     DiscoveryResponse,

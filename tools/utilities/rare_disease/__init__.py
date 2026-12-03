@@ -33,7 +33,7 @@ from .knowledge_base import (
 )
 from .orchestrator import ControllerOrchestrator, OrchestrationResult
 from .pipeline import RareDiseasePipeline, build_default_pipeline
-from .state import ConvergenceStatus, RareDiseaseState
+from tools.utilities.platform.rare_disease.state import ConvergenceStatus, RareDiseaseState
 from .types import (
     DifferentialEntry,
     DiseaseRarity,

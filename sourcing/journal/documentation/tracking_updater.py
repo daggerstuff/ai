@@ -9,11 +9,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from ai.sourcing.journal.models.dataset_models import (
-    ResearchProgress,
-    ResearchSession,
-    WeeklyReport,
-)
+from ai.pipelines.data_processing.journal.models.dataset_models import ResearchProgress, ResearchSession, WeeklyReport
 
 MARKER_PATTERNS = {
     "progress_section": r"<!-- PROGRESS_METRICS_START -->(.*?)<!-- PROGRESS_METRICS_END -->",

@@ -26,12 +26,7 @@ from ai.sourcing.dataset_adapters.adapter_factory import (
     register_adapter,
 )
 from ai.sourcing.dataset_adapters.base_adapter import BaseDatasetAdapter
-from ai.sourcing.utils.converters import (
-    csv_to_chatml,
-    json_conversation_to_chatml,
-    save_jsonl,
-    sharegpt_to_chatml,
-)
+from ai.pipelines.data_processing.utils.converters import csv_to_chatml, json_conversation_to_chatml, save_jsonl, sharegpt_to_chatml
 from ai.sourcing.utils.validators import filter_valid, validate_record
 
 # ---------------------------------------------------------------------------

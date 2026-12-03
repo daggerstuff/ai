@@ -18,10 +18,7 @@ from ai.sourcing.journal.api.dependencies import (
     get_current_user,
     get_optional_user,
 )
-from ai.sourcing.journal.api.models.progress import (
-    ProgressMetricsResponse,
-    ProgressResponse,
-)
+from ai.pipelines.data_processing.journal.api.models.progress import ProgressMetricsResponse, ProgressResponse
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,
 )

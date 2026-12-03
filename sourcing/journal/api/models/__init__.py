@@ -10,12 +10,7 @@ from ai.sourcing.journal.api.models.acquisition import (
     AcquisitionResponse,
     AcquisitionUpdateRequest,
 )
-from ai.sourcing.journal.api.models.common import (
-    ErrorResponse,
-    MessageResponse,
-    PaginatedResponse,
-    SuccessResponse,
-)
+from ai.pipelines.data_processing.journal.api.models.common import ErrorResponse, MessageResponse, PaginatedResponse, SuccessResponse
 from ai.sourcing.journal.api.models.discovery import (
     DiscoveryInitiateRequest,
     DiscoveryResponse,
@@ -33,10 +28,7 @@ from ai.sourcing.journal.api.models.integration import (
     IntegrationPlanListResponse,
     IntegrationPlanResponse,
 )
-from ai.sourcing.journal.api.models.progress import (
-    ProgressMetricsResponse,
-    ProgressResponse,
-)
+from ai.pipelines.data_processing.journal.api.models.progress import ProgressMetricsResponse, ProgressResponse
 from ai.sourcing.journal.api.models.reports import (
     ReportGenerateRequest,
     ReportListResponse,
