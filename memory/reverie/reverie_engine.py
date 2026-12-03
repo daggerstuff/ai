@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import time
 
-from ai.memory.reverie_types import (
+from ai.research.reverie_types import (
     DEFAULT_REVERIE_CONFIG,
     FishhookMatch,
     ReverieConfig,

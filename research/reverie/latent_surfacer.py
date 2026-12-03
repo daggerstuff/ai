@@ -14,7 +14,7 @@ TS/Python parity: src/lib/memory/reverie/latent-surfacer.ts
 
 from __future__ import annotations
 
-from memory.reverie_types import (
+from ai.research.reverie_types import (
     DEFAULT_REVERIE_CONFIG,
     EmotionalTone,
     FishhookMatch,

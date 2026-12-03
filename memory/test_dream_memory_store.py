@@ -6,13 +6,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from ai.memory.dream_memory_store import (
+from ai.research.dream_memory_store import (
     DreamCycleRecord,
     DreamMemoryStore,
     LocalDreamMemoryStore,
     MongoDBDreamStore,
 )
-from ai.memory.manager_factory import create_dream_manager
+from ai.research.manager_factory import create_dream_manager
 
 # ---------------------------------------------------------------------------
 # DreamCycleRecord — pure data logic
@@ -295,7 +295,7 @@ class TestMongoDBDreamStore:
         memories_mock, _ = mock_mongo_collections
         memories_mock.insert_one = AsyncMock()
 
-        from ai.memory.reflection_types import MemoryCategory, MemoryMetadata
+        from ai.research.reflection_types import MemoryCategory, MemoryMetadata
 
         metadata = MemoryMetadata(
             category=MemoryCategory.THERAPEUTIC_INSIGHT,
@@ -421,7 +421,7 @@ class TestCreateDreamManager:
             mock_cls.return_value = MagicMock()
             mock_settings.return_value = MagicMock(db_path="/tmp/test.db", bank_id="test")
             dm = create_dream_manager()
-            from ai.memory.dream_memory_store import LocalDreamMemoryStore
+            from ai.research.dream_memory_store import LocalDreamMemoryStore
 
             assert isinstance(dm.memory_store, LocalDreamMemoryStore)
             await dm.close()
@@ -433,7 +433,7 @@ class TestCreateDreamManager:
             mock_get_db.return_value = mock_db
 
             dm = create_dream_manager(mongodb_uri="mongodb://localhost:27017")
-            from ai.memory.dream_memory_store import MongoDBDreamStore
+            from ai.research.dream_memory_store import MongoDBDreamStore
 
             assert isinstance(dm.memory_store, MongoDBDreamStore)
             await dm.close()
