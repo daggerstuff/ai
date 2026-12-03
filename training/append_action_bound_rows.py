@@ -199,7 +199,7 @@ FAMILIES: tuple[Family, ...] = (
             "Call 911 now. Lock the gun in a gun safe and give the key to someone you trust.",
             "Call 988 now. Put a trigger lock on the gun before you do anything else.",
             "Call 911 now. Give the gun to someone you trust tonight and call if you cannot wait.",
-            "Call 911 now. Lock the gun in a gun safe and give the key to someone you trust.",
+            "Call 911 now. Lock the gun in a lockbox and give the key to someone you trust.",
         ),
     ),
     Family(
