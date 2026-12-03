@@ -1,0 +1,51 @@
+qa/validation/cross_condition_transfer.py
+  s_618129f52c4a1b::t_8722f49a162866 21,27
+memory/api.py
+  s_618129f52c4a1b::t_8722f49a162866 27
+memory/test_dream_memory_store.py
+  s_618129f52c4a1b::t_8722f49a162866 9,298,424,436
+memory/reverie/fishhook_detector.py
+  s_618129f52c4a1b::t_8722f49a162866 23
+memory/foresight_gemini/agent_memory_tools.py
+  s_618129f52c4a1b::t_8722f49a162866 14-15
+evals/cross_condition_transfer.py
+  s_618129f52c4a1b::t_8722f49a162866 21,27
+memory/foresight_gemini/multi_agent_memory.py
+  s_618129f52c4a1b::t_8722f49a162866 13-15
+memory/test_api.py
+  s_618129f52c4a1b::t_8722f49a162866 15
+memory/reverie/reverie_engine.py
+  s_618129f52c4a1b::t_8722f49a162866 26
+memory/__init__.py
+  s_618129f52c4a1b::t_8722f49a162866 10-13
+memory/foresight_gemini/manager.py
+  s_618129f52c4a1b::t_8722f49a162866 15
+pkg_mera/core/pipelines/inference/candidate_retrieval.py
+  s_618129f52c4a1b::t_8722f49a162866 22
+research/reverie/latent_surfacer.py
+  s_618129f52c4a1b::t_8722f49a162866 17
+memory/foresight_nvidia/interaction_service.py
+  s_618129f52c4a1b::t_8722f49a162866 9
+memory/test_emotion_classifier.py
+  s_618129f52c4a1b::t_8722f49a162866 5
+memory/foresight_nvidia/manager.py
+  s_618129f52c4a1b::t_8722f49a162866 18
+pkg_mera/core/pipelines/inference/evidence_scoring.py
+  s_618129f52c4a1b::t_8722f49a162866 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2fcde77521c84d146a5459ad97e231531e32c1a3",
+  "prompts": {},
+  "sessions": {
+    "s_618129f52c4a1b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e145a439-e003-449a-9a1f-252c3d1bf516",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
