@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ai.memory.emotion_classifier import (
+from ai.research.emotion_classifier import (
     ALL_EMOTION_CATEGORIES,
     EMOTION_MULTIPLIER,
     EmotionClassificationResult,

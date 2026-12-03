@@ -18,13 +18,13 @@ from dataclasses import dataclass, field
 import numpy as np
 from sklearn.metrics import accuracy_score
 
-from memory.hierarchical_contrastive_learning import (
+from ai.research.hierarchical_contrastive_learning import (
     HCLConfig,
     HCLTrainer,
     HierarchicalConceptDataset,
     HierarchicalContrastiveLearner,
 )
-from memory.therapeutic_concept_hierarchy import TherapeuticConceptHierarchy
+from ai.research.therapeutic_concept_hierarchy import TherapeuticConceptHierarchy
 
 
 @dataclass

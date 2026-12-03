@@ -7,10 +7,10 @@ from importlib import import_module
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ai.memory.base import BaseMemoryManager
-    from ai.memory.local_foresight_manager import LocalForesightMemoryManager
-    from ai.memory.local_foresight_repository import LocalForesightRepository
-    from ai.memory.local_foresight_schema import LocalForesightSchemaManager
+    from ai.research.base import BaseMemoryManager
+    from ai.research.local_foresight_manager import LocalForesightMemoryManager
+    from ai.research.local_foresight_repository import LocalForesightRepository
+    from ai.research.local_foresight_schema import LocalForesightSchemaManager
     from ai.memory.manager_factory import (
         MemoryManagerFactory,
         get_required_memory_manager,
