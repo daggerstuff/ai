@@ -23,6 +23,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Protocol, TypeVar, cast
 
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
 # Schema imports
 from ai.infrastructure.database.conversation_schema import (
     ConversationSchema,
@@ -86,7 +88,7 @@ class ConversationDatabase:
 
         # Database configuration
         self.db_config = db_config or DatabaseConfig(
-            database_path="/home/vivi/pixelated/ai/database/conversations.db",
+            database_path=str(_PROJECT_ROOT / "ai" / "database" / "conversations.db"),
             connection_pool_size=10,
             timeout_seconds=30,
         )
