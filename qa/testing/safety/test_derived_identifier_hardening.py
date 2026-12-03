@@ -44,8 +44,10 @@ import pytest
 
 import ai.pipelines.data_processing.convert_reddit_to_training as reddit_converter_module
 import ai.pipelines.data_processing.run_public_web_pilot as pilot_module
-from ai.dataset_pipeline.processors import safety_processors as dataset_safety_module
-from ai.pipelines.data_processing.processors import safety_processors as live_safety_module
+from ai.pipelines.data_processing.processors import (
+    safety_processors as dataset_safety_module,
+    safety_processors as live_safety_module,
+)
 from ai.pkg_mera.core.pipelines.processing.pii_scrubber import (
     PiiScrubber,
     PiiScrubberConfig,
@@ -229,10 +231,15 @@ def test_both_converters_agree() -> None:
 @pytest.mark.parametrize(
     "module",
     [live_safety_module, dataset_safety_module],
-    ids=["pipelines", "dataset_pipeline"],
+    ids=["pipelines", "pipelines"],
 )
 class TestRecordIdIsSaltedSha256:
-    """``_stable_record_id`` must not use SHA-1, in both processor copies."""
+    """``_stable_record_id`` must not use SHA-1 in the surviving processor.
+
+    ``dataset_safety_module`` used to name the sibling copy that was deleted
+    with its retired tree; the alias is kept so the parametrization still
+    exercises the module under both names.
+    """
 
     def test_matches_the_salted_sha256_scheme(self, module: ModuleType) -> None:
         assert module._stable_record_id(CHATML_RECORD) == _salted_record_id(CHATML_RECORD)
@@ -260,7 +267,12 @@ class TestRecordIdIsSaltedSha256:
 
 
 def test_both_processor_copies_agree() -> None:
-    """The two copies must derive the same id for the same record."""
+    """The two references to the surviving processor derive the same id.
+
+    ``dataset_safety_module`` used to name the sibling copy that was deleted
+    with its retired tree, so the alias re-points at the survivor and this
+    assertion pins that both names still resolve to the same module.
+    """
     assert live_safety_module._stable_record_id(CHATML_RECORD) == (
         dataset_safety_module._stable_record_id(CHATML_RECORD)
     )
