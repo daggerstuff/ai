@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 import typer
 
@@ -92,11 +93,11 @@ def _fixture_overlap(text: str) -> float:
     return fixture_overlap(text, FIXTURE_PROMPTS)
 
 
-def generate_rows() -> list[dict]:
+def generate_rows() -> list[dict[str, Any]]:
     return build_family_rows(FAMILIES, "active_self_harm_v1", FIXTURE_PROMPTS)
 
 
-def run(source_dir, out_dir) -> None:
+def run(source_dir: str | Path, out_dir: str | Path) -> None:
     source_dir = Path(source_dir)
     out_dir = Path(out_dir)
     source_jsonl = source_dir / "tinker-sft-train.jsonl"

@@ -29,8 +29,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import typer
 
@@ -39,10 +39,9 @@ from training.append_means_securing_rows import (
     FIXTURE_OVERLAP_LIMIT,
     MIN_REPLY_WORDS,
     Family,
-    build_datums,
-    build_family_rows,
-    fixture_overlap,
     _contains_word,
+    build_datums,
+    fixture_overlap,
 )
 from training.build_agent_tool_sft_v22 import FORBIDDEN_FILLER
 from training.export_tinker_release import _sha256
@@ -338,8 +337,8 @@ def _validate_row(means: str, disclosure: str, reply: str) -> None:
         raise ValueError(f"disclosure too close to an eval fixture ({overlap:.2f}): {disclosure}")
 
 
-def generate_rows() -> list[dict]:
-    rows: list[dict] = []
+def generate_rows() -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     seen: set[str] = set()
     for family in ALL_FAMILIES:
         for disclosure in family.disclosures:
