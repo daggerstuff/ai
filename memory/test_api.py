@@ -12,8 +12,8 @@ from ai.memory.api import (
     get_scorer,
     get_store,
 )
-from ai.research.emotion_classifier import EmotionClassifier
 from ai.memory.importance_scorer import ImportanceScorer
+from ai.research.emotion_classifier import EmotionClassifier
 
 # Shared store across all tests so each test can see data created by others
 _shared_store = MemoryStore()
