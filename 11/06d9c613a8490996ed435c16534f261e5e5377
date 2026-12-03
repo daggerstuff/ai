@@ -1,0 +1,25 @@
+research/reverie/latent_surfacer.py
+  s_4a198687b00ad4::t_dac78cc5283448 274-277
+training/append_action_bound_rows.py
+  s_4a198687b00ad4::t_61e8ca178eb89e 33,42,340-341
+training/append_active_self_harm_rows.py
+  s_4a198687b00ad4::t_81bc7198058fda 25,96,100
+training/append_means_securing_rows.py
+  s_4a198687b00ad4::t_c4324c16c5e613 27,319-320,344,348
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1106d9c613a8490996ed435c16534f261e5e5377",
+  "prompts": {},
+  "sessions": {
+    "s_4a198687b00ad4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a654db6d-6619-4469-ba59-340d162a3003",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
