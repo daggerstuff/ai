@@ -8,7 +8,13 @@ and final research summaries.
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from ai.pipelines.data_processing.journal.models.dataset_models import DatasetEvaluation, DatasetSource, ResearchProgress, ResearchSession, WeeklyReport
+from ai.pipelines.data_processing.journal.models.dataset_models import (
+    DatasetEvaluation,
+    DatasetSource,
+    ResearchProgress,
+    ResearchSession,
+    WeeklyReport,
+)
 
 
 class ReportGenerator:

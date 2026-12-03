@@ -10,16 +10,16 @@ from dataclasses import dataclass
 
 from ai.pipelines.data_processing.journal.compliance.audit_logger import AuditLogger
 from ai.pipelines.data_processing.journal.compliance.encryption_manager import EncryptionManager
+from ai.pipelines.data_processing.journal.compliance.license_checker import LicenseChecker, LicenseCheckResult
+from ai.pipelines.data_processing.journal.models.dataset_models import DatasetSource
 from ai.sourcing.journal.compliance.hipaa_validator import (
     HIPAAComplianceResult,
     HIPAAValidator,
 )
-from ai.pipelines.data_processing.journal.compliance.license_checker import LicenseChecker, LicenseCheckResult
 from ai.sourcing.journal.compliance.privacy_verifier import (
     PrivacyAssessment,
     PrivacyVerifier,
 )
-from ai.pipelines.data_processing.journal.models.dataset_models import DatasetSource
 
 logger = logging.getLogger(__name__)
 

@@ -11,7 +11,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from ai.pipelines.data_processing.journal.models.dataset_models import DatasetEvaluation, ResearchProgress, ResearchSession
+from ai.pipelines.data_processing.journal.models.dataset_models import (
+    DatasetEvaluation,
+    ResearchProgress,
+    ResearchSession,
+)
 
 try:
     import matplotlib.dates as mdates

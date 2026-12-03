@@ -6,6 +6,7 @@ import logging
 from dataclasses import dataclass
 
 from tools.utilities.platform.rare_disease.state import RareDiseaseState
+
 from .types import (
     DifferentialEntry,
     Evidence,

@@ -21,7 +21,16 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from ai.pipelines.data_processing.journal.models.dataset_models import AccessRequest, AcquiredDataset, DatasetEvaluation, DatasetSource, IntegrationPlan, ResearchLog, ResearchProgress, ResearchSession
+from ai.pipelines.data_processing.journal.models.dataset_models import (
+    AccessRequest,
+    AcquiredDataset,
+    DatasetEvaluation,
+    DatasetSource,
+    IntegrationPlan,
+    ResearchLog,
+    ResearchProgress,
+    ResearchSession,
+)
 from ai.sourcing.journal.orchestrator.mixins import (
     ProgressReportingMixin,
     RetryMixin,

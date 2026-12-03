@@ -3,8 +3,8 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query
 
-from ai.sourcing.academic.academic_sourcing import AcademicSourcingEngine
 from ai.pipelines.data_processing.academic.therapy_dataset_sourcing import find_therapy_datasets
+from ai.sourcing.academic.academic_sourcing import AcademicSourcingEngine
 
 logger = logging.getLogger(__name__)
 

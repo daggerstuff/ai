@@ -15,8 +15,8 @@ import json
 import subprocess
 from typing import Any
 
-from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
+from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 
 _SOURCE_URL = (
     "https://github.com/BoPDdiseasescreening/Borderline-Personality-Disorder-BoPD-automatic-disease-screening-tool"

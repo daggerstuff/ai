@@ -10,7 +10,12 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from ai.pipelines.data_processing.journal.models.dataset_models import AcquiredDataset, DatasetEvaluation, DatasetSource, IntegrationPlan
+from ai.pipelines.data_processing.journal.models.dataset_models import (
+    AcquiredDataset,
+    DatasetEvaluation,
+    DatasetSource,
+    IntegrationPlan,
+)
 
 
 class DatasetCatalog:

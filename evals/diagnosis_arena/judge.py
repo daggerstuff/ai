@@ -19,7 +19,16 @@ import re
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 
-from qa.validation.diagnosis_arena.types import DIAGNOSTIC_DIMENSIONS, ClinicalCase, DimensionScore, GeneratedDiagnosis, Judgment, ModelResponse, ResponseFormat, TierScore
+from qa.validation.diagnosis_arena.types import (
+    DIAGNOSTIC_DIMENSIONS,
+    ClinicalCase,
+    DimensionScore,
+    GeneratedDiagnosis,
+    Judgment,
+    ModelResponse,
+    ResponseFormat,
+    TierScore,
+)
 
 
 class Judge(ABC):

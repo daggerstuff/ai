@@ -51,15 +51,35 @@ Sub-modules::
 
 from __future__ import annotations
 
-from .benchmark import DiagnosisArenaBenchmark, case_from_dict
 from qa.validation.diagnosis_arena.error_taxonomy import ERROR_TAXONOMY, ErrorTaxonomy, classify_errors
-from .judge import ClinicalDiagnosisJudge, HeuristicJudge, Judge, Judgment, LLMJudge
 from qa.validation.diagnosis_arena.leaderboard import Leaderboard, SystemEvaluation, top_errors, write_leaderboard
 from qa.validation.diagnosis_arena.openai_judge import OpenAIDiagnosisJudge, inter_rater_agreement
-from qa.validation.diagnosis_arena.pipeline import OpenAIBenchmarkPipeline, run_multi_system_benchmark, solve_case_for_system
+from qa.validation.diagnosis_arena.pipeline import (
+    OpenAIBenchmarkPipeline,
+    run_multi_system_benchmark,
+    solve_case_for_system,
+)
 from qa.validation.diagnosis_arena.reporter import summarize, to_json, to_markdown, write_report
 from qa.validation.diagnosis_arena.runner import ResponseProducer, evaluate_case, run
-from qa.validation.diagnosis_arena.types import DIAGNOSTIC_DIMENSIONS, DIMENSION_WEIGHTS, BenchmarkArtifactStore, BenchmarkSummary, CaseScore, ClinicalCase, Difficulty, DimensionScore, EvaluationReport, GeneratedDiagnosis, JudgmentResult, ModelResponse, ResponseFormat, TierScore
+from qa.validation.diagnosis_arena.types import (
+    DIAGNOSTIC_DIMENSIONS,
+    DIMENSION_WEIGHTS,
+    BenchmarkArtifactStore,
+    BenchmarkSummary,
+    CaseScore,
+    ClinicalCase,
+    Difficulty,
+    DimensionScore,
+    EvaluationReport,
+    GeneratedDiagnosis,
+    JudgmentResult,
+    ModelResponse,
+    ResponseFormat,
+    TierScore,
+)
+
+from .benchmark import DiagnosisArenaBenchmark, case_from_dict
+from .judge import ClinicalDiagnosisJudge, HeuristicJudge, Judge, Judgment, LLMJudge
 
 __all__ = [
     "DIAGNOSTIC_DIMENSIONS",

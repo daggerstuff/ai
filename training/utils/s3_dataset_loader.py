@@ -13,7 +13,11 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any
 
-from ai.pkg_mera.core.utils.s3_dataset_loader import S3DatasetLoader as _CanonicalS3DatasetLoader, get_s3_dataset_path, load_dataset_from_s3
+from ai.pkg_mera.core.utils.s3_dataset_loader import (
+    S3DatasetLoader as _CanonicalS3DatasetLoader,
+    get_s3_dataset_path,
+    load_dataset_from_s3,
+)
 
 
 class S3DatasetLoader(_CanonicalS3DatasetLoader):

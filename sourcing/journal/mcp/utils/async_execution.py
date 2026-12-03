@@ -15,7 +15,11 @@ from datetime import UTC, datetime
 from typing import Any
 
 from ai.pipelines.data_processing.journal.mcp.protocol import MCPError, MCPErrorCode
-from ai.pipelines.data_processing.journal.mcp.utils.progress_streaming import ProgressStatus, ProgressStreamer, ProgressUpdate
+from ai.pipelines.data_processing.journal.mcp.utils.progress_streaming import (
+    ProgressStatus,
+    ProgressStreamer,
+    ProgressUpdate,
+)
 
 logger = logging.getLogger(__name__)
 

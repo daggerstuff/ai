@@ -9,7 +9,11 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from ai.pipelines.data_processing.journal.models.dataset_models import AcquiredDataset, DatasetEvaluation, IntegrationPlan
+from ai.pipelines.data_processing.journal.models.dataset_models import (
+    AcquiredDataset,
+    DatasetEvaluation,
+    IntegrationPlan,
+)
 
 logger = logging.getLogger(__name__)
 

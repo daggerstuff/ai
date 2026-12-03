@@ -12,14 +12,6 @@ This consolidates:
 - ai/sourcing/academic/ (original OOP design)
 """
 
-from .academic_sourcing import (
-    AcademicSourcingEngine,
-    BookMetadata,
-    SourceType,
-    SourcingStrategy,
-    create_academic_sourcing_engine,
-)
-
 # Note: The following modules are planned but not yet implemented in the directory structure:
 # from .metadata_extraction.metadata_extractor import MetadataExtractor
 # from .anonymization.anonymizer import ContentAnonymizer
@@ -27,10 +19,6 @@ from pipelines.data_processing.academic.anonymization.anonymizer import Anonymiz
 
 # API Integration
 from pipelines.data_processing.academic.api.main import app as AcademicSourcingAPI
-
-# DOI Resolution
-from .doi_resolution.doi_resolver import DOIResolver, DOISearcher
-from .metadata_extraction.metadata_extractor import ExtractedMetadata, MetadataExtractor
 from pipelines.data_processing.academic.publishers.apa_publisher import APAPublisher
 from pipelines.data_processing.academic.publishers.base_publisher import BasePublisher, BookContent, BookFormat
 from pipelines.data_processing.academic.publishers.cambridge_publisher import CambridgePublisher
@@ -39,7 +27,25 @@ from pipelines.data_processing.academic.publishers.oxford_publisher import Oxfor
 from pipelines.data_processing.academic.publishers.springer_publisher import SpringerPublisher
 from pipelines.data_processing.academic.publishers.taylor_francis_publisher import TaylorFrancisPublisher
 from pipelines.data_processing.academic.publishers.wiley_publisher import WileyPublisher
-from pipelines.data_processing.academic.therapy_dataset_sourcing import ConversationFormat, DatasetMetadata, DatasetSource, TherapyDatasetSourcing, find_therapy_datasets
+from pipelines.data_processing.academic.therapy_dataset_sourcing import (
+    ConversationFormat,
+    DatasetMetadata,
+    DatasetSource,
+    TherapyDatasetSourcing,
+    find_therapy_datasets,
+)
+
+from .academic_sourcing import (
+    AcademicSourcingEngine,
+    BookMetadata,
+    SourceType,
+    SourcingStrategy,
+    create_academic_sourcing_engine,
+)
+
+# DOI Resolution
+from .doi_resolution.doi_resolver import DOIResolver, DOISearcher
+from .metadata_extraction.metadata_extractor import ExtractedMetadata, MetadataExtractor
 
 __all__ = [
     "AnonymizationResult",

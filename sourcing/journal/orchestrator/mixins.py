@@ -11,7 +11,14 @@ from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ai.pipelines.data_processing.journal.models.dataset_models import AcquiredDataset, DatasetEvaluation, DatasetSource, IntegrationPlan, ResearchProgress, WeeklyReport
+from ai.pipelines.data_processing.journal.models.dataset_models import (
+    AcquiredDataset,
+    DatasetEvaluation,
+    DatasetSource,
+    IntegrationPlan,
+    ResearchProgress,
+    WeeklyReport,
+)
 from ai.sourcing.journal.orchestrator.types import (
     ProgressSnapshot,
     SessionState,

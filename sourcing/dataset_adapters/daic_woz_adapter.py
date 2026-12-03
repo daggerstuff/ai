@@ -18,8 +18,8 @@ from typing import Any
 
 import datasets
 
-from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
+from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 
 _HF_REPO_ID = "saeedzou/DAIC-WOZ"
 _PHQ8_BANDS = (

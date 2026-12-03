@@ -16,8 +16,8 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 
 from configs.case_flag import CaseFlag
-from triggers.flag_store import FlagStore
 from configs.jit_scenario_injector import TriggerDecision
+from triggers.flag_store import FlagStore
 
 logger = logging.getLogger(__name__)
 

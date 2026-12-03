@@ -9,6 +9,15 @@ import json
 import time
 from typing import Any
 
+from ai.pipelines.data_processing.journal.mcp.protocol import (
+    JSONRPCErrorCode,
+    MCPError,
+    MCPErrorCode,
+    MCPProtocolHandler,
+    MCPRequest,
+    MCPResponse,
+)
+from ai.pipelines.data_processing.journal.mcp.utils.progress_streaming import ProgressStreamer
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,
 )
@@ -18,7 +27,6 @@ from ai.sourcing.journal.mcp.prompts.acquisition import AcquireDatasetsPrompt
 from ai.sourcing.journal.mcp.prompts.discovery import DiscoverSourcesPrompt
 from ai.sourcing.journal.mcp.prompts.evaluation import EvaluateSourcesPrompt
 from ai.sourcing.journal.mcp.prompts.integration import CreateIntegrationPlansPrompt
-from ai.pipelines.data_processing.journal.mcp.protocol import JSONRPCErrorCode, MCPError, MCPErrorCode, MCPProtocolHandler, MCPRequest, MCPResponse
 from ai.sourcing.journal.mcp.resources import (
     ProgressHistoryResource,
     ProgressMetricsResource,
@@ -34,7 +42,6 @@ from ai.sourcing.journal.mcp.tools.acquisition import (
 )
 from ai.sourcing.journal.mcp.tools.executor import ToolExecutor
 from ai.sourcing.journal.mcp.tools.registry import ToolRegistry
-from ai.pipelines.data_processing.journal.mcp.utils.progress_streaming import ProgressStreamer
 
 # Optional pipeline bridge integration
 try:
@@ -46,6 +53,11 @@ try:
 except ImportError:
     PIPELINE_BRIDGE_AVAILABLE = False
     MCPPipelineBridge = None
+from ai.pipelines.data_processing.journal.mcp.utils.security import (
+    SecurityError,
+    sanitize_json_output,
+    validate_and_sanitize_input,
+)
 from ai.sourcing.journal.mcp.auth import (
     create_auth_handler,
     create_authorization_handler,
@@ -89,7 +101,6 @@ from ai.sourcing.journal.mcp.utils.rate_limiting import (
     RateLimitManager,
     check_rate_limit as check_rate_limit_request,
 )
-from ai.pipelines.data_processing.journal.mcp.utils.security import SecurityError, sanitize_json_output, validate_and_sanitize_input
 
 logger = get_logger(__name__)
 

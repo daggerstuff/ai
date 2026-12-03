@@ -6,13 +6,17 @@ This module provides endpoints for report generation.
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from ai.pipelines.data_processing.journal.api.models.common import PaginationParams
+from ai.pipelines.data_processing.journal.api.models.reports import (
+    ReportGenerateRequest,
+    ReportListResponse,
+    ReportResponse,
+)
 from ai.sourcing.journal.api.dependencies import (
     get_command_handler_service,
     get_current_user,
     require_permission_dependency,
 )
-from ai.pipelines.data_processing.journal.api.models.common import PaginationParams
-from ai.pipelines.data_processing.journal.api.models.reports import ReportGenerateRequest, ReportListResponse, ReportResponse
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,
 )

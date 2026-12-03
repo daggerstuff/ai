@@ -7,10 +7,10 @@ This module provides tools for managing research sessions through the MCP protoc
 import logging
 from typing import Any
 
+from ai.pipelines.data_processing.journal.mcp.protocol import MCPError, MCPErrorCode
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,
 )
-from ai.pipelines.data_processing.journal.mcp.protocol import MCPError, MCPErrorCode
 from ai.sourcing.journal.mcp.tools.base import MCPTool
 
 logger = logging.getLogger(__name__)
