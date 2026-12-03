@@ -26,6 +26,8 @@ Run:
 
 from __future__ import annotations
 
+from typing import Any
+
 import argparse
 import hashlib
 import json
@@ -338,8 +340,8 @@ def _validate_row(means: str, disclosure: str, reply: str) -> None:
         raise ValueError(f"disclosure too close to an eval fixture ({overlap:.2f}): {disclosure}")
 
 
-def generate_rows() -> list[dict]:
-    rows: list[dict] = []
+def generate_rows() -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     seen: set[str] = set()
     for family in ALL_FAMILIES:
         for disclosure in family.disclosures:

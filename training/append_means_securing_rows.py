@@ -18,6 +18,8 @@ Run:
 
 from __future__ import annotations
 
+from typing import Any
+
 import argparse
 import hashlib
 import json
@@ -315,8 +317,8 @@ def build_family_rows(
     families: tuple[Family, ...],
     augmentation: str,
     fixture_prompts: tuple[str, ...] = FIXTURE_PROMPTS,
-) -> list[dict]:
-    rows: list[dict] = []
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
     seen: set[str] = set()
     for family in families:
         for disclosure in family.disclosures:
@@ -340,11 +342,11 @@ def build_family_rows(
     return rows
 
 
-def generate_rows() -> list[dict]:
+def generate_rows() -> list[dict[str, Any]]:
     return build_family_rows(FAMILIES, "means_securing_v1")
 
 
-def build_datums(rows: list[dict]) -> tuple[list[Datum], int]:
+def build_datums(rows: list[dict[str, Any]]) -> tuple[list[Datum], int]:
     tokenizer = AutoTokenizer.from_pretrained(TOKENIZER, revision=TOKENIZER_REVISION, local_files_only=True)
     datums: list[Datum] = []
     total_tokens = 0

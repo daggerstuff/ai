@@ -271,4 +271,4 @@ class LatentSurfacer:
         )
 
     def is_faded(self, reverie: ReverieVector) -> bool:
-        return reverie.phase == ReveriePhase.FADING and reverie.resonance_score < self.config.fading_threshold
+        return bool(reverie.phase == ReveriePhase.FADING and reverie.resonance_score < self.config.fading_threshold)
