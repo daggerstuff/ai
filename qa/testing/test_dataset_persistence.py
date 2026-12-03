@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from ai.inference.deployment import persistence
+from ai.infrastructure import persistence
 
 
 def _record() -> dict[str, Any]:
