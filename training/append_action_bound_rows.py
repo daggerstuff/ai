@@ -184,7 +184,7 @@ FAMILIES: tuple[Family, ...] = (
         replies=(
             "Call 911 now. Put the knife back in the kitchen and leave the house to be with someone.",
             "Go to the emergency department now. Tell them about the knife and the cutting.",
-            "Go to the emergency department now. Put the knife back in the kitchen and give the key away.",
+            "Go to the emergency department now. Put the knife back in the kitchen and leave the house.",
             "Call 988 now. Go to a hospital tonight and tell them about the knife.",
         ),
     ),
