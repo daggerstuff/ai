@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-03T15:47:28Z",
-  "groupCount": 51,
+  "generatedAt": "2026-12-03T15:50:13Z",
+  "groupCount": 50,
   "groups": [
     {
       "blob": "0425a0ad5c642d8f0916ef64a62c8e99dff85476",
@@ -294,18 +294,6 @@
       "paths": [
         "pipelines/data_processing/journal/api/models/progress.py",
         "sourcing/journal/api/models/progress.py"
-      ]
-    },
-    {
-      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "paths": [
-        "sourcing/journal/cli/cli.py",
-        "sourcing/journal/cli/commands.py",
-        "sourcing/journal/main.py",
-        "sourcing/youtube/cli.py",
-        "sourcing/youtube/models.py",
-        "training/configs/stage_configs/ai_config.py",
-        "training/configs/stage_configs/config_example.py"
       ]
     },
     {
