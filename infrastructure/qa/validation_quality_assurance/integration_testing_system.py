@@ -16,10 +16,10 @@ from clinical_standards_validator import ClinicalStandardsValidator
 from manual_review_system import ManualReviewSystem
 from quality_assurance_workflows import QualityAssuranceWorkflow
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[4]
-
 # Import all QA system components
 from validation_quality_assurance_system import ValidationQualityAssuranceSystem
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)

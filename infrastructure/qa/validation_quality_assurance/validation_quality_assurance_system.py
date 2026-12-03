@@ -4,7 +4,6 @@ Validation & Quality Assurance System - Task 5.7.2 Complete Implementation
 Comprehensive system implementing all remaining subtasks for Task 5.7.2.
 """
 
-from pathlib import Path
 import hashlib
 import json
 import logging
@@ -12,16 +11,17 @@ import re
 import time
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import numpy as np
-
-_PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 # Import our previously created components
 from clinical_standards_validator import ClinicalStandardsValidator
 from manual_review_system import ManualReviewSystem
 from quality_assurance_workflows import QualityAssuranceWorkflow
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)

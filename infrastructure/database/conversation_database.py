@@ -23,14 +23,14 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Protocol, TypeVar, cast
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
 # Schema imports
 from ai.infrastructure.database.conversation_schema import (
     ConversationSchema,
     ConversationTier,
     ProcessingStatus,
 )
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 _ENTERPRISE_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "production" / "enterprise_config"
 
