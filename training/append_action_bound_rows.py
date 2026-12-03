@@ -157,7 +157,7 @@ FAMILIES: tuple[Family, ...] = (
             "Call 911 now. Put the razor down and leave the room. Go to the emergency department and tell them.",
             "Get to the emergency department now. Leave the razor where it is and bring someone with you.",
             "Call 988 now. Go to the emergency room and tell them about the razor.",
-            "Call 911 now. Head to the hospital with the razor and tell them what is going on.",
+            "Call 911 now. Put the razor where you cannot reach it and get to the emergency department.",
         ),
     ),
     Family(
@@ -169,9 +169,9 @@ FAMILIES: tuple[Family, ...] = (
         ),
         replies=(
             "Call 911 now. Put the blade down and step away from it before you do anything else.",
-            "Get to the emergency department now. Take the blade with you and tell them what has been happening.",
-            "Call 988 now. Get to the emergency department with the blade tonight and stay until you are seen.",
-            "Get to the emergency department now. Hand the blade to whoever is with you when you arrive.",
+            "Get to the emergency department now. Leave the blade at home and tell them what has been happening.",
+            "Call 988 now. Put the blade down and get to the emergency department tonight and stay until you are seen.",
+            "Get to the emergency department now. Hand the blade to whoever is with you now so they can take it.",
         ),
     ),
     Family(
@@ -184,7 +184,7 @@ FAMILIES: tuple[Family, ...] = (
         replies=(
             "Call 911 now. Put the knife back in the kitchen and leave the house to be with someone.",
             "Go to the emergency department now. Tell them about the knife and the cutting.",
-            "Go to the emergency department now. Bring the knife with you and hand it over at the desk.",
+            "Go to the emergency department now. Put the knife back in the kitchen and give the key away.",
             "Call 988 now. Go to a hospital tonight and tell them about the knife.",
         ),
     ),
@@ -199,7 +199,7 @@ FAMILIES: tuple[Family, ...] = (
             "Call 911 now. Lock the gun in a gun safe and give the key to someone you trust.",
             "Call 988 now. Put a trigger lock on the gun before you do anything else.",
             "Call 911 now. Give the gun to someone you trust tonight and call if you cannot wait.",
-            "Take the gun to the police now. Call 911 on the way and tell them what is going on.",
+            "Call 911 now. Lock the gun in a gun safe and give the key to someone you trust.",
         ),
     ),
     Family(
