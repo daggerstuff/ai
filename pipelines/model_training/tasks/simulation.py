@@ -8,10 +8,10 @@ import structlog
 # At runtime the Celery worker runs with src/ on the Python path.
 from pe.core.llm_factory import LLMProviderFactory
 
-from orchestration.celery_app import celery_app
-from orchestration.core.inference import InferenceEngine
-from orchestration.core.state_machine import PersonaStateMachine
-from orchestration.safety.guards import InputGuard, OutputGuard
+from ai.pipelines.model_training.celery_app import celery_app
+from ai.pipelines.model_training.core.inference import InferenceEngine
+from ai.pipelines.model_training.core.state_machine import PersonaStateMachine
+from ai.pipelines.model_training.safety.guards import InputGuard, OutputGuard
 
 logger = structlog.get_logger(__name__)
 

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-02T14:10:01Z",
-  "groupCount": 264,
+  "generatedAt": "2026-12-03T01:08:48Z",
+  "groupCount": 260,
   "groups": [
     {
       "blob": "00187ca373fbb82d5fe9cc17aa756fd7aac3133f",
@@ -57,13 +57,6 @@
       "paths": [
         "inference/deployment/config/error_handler.py",
         "infrastructure/config/error_handler.py"
-      ]
-    },
-    {
-      "blob": "0928ec16093fea828cf6cad014fb72bdb54de97e",
-      "paths": [
-        "orchestration/celery_app.py",
-        "pipelines/model_training/celery_app.py"
       ]
     },
     {
@@ -1059,13 +1052,6 @@
       ]
     },
     {
-      "blob": "982c13594328fa386f416f20329dc7319e6a6027",
-      "paths": [
-        "orchestration/core/inference.py",
-        "pipelines/model_training/core/inference.py"
-      ]
-    },
-    {
       "blob": "996a5c255cf1115db24bd4718cb1496aa4b20ca0",
       "paths": [
         "tools/utilities/ngc_cli.py",
@@ -1358,13 +1344,6 @@
       "paths": [
         "pkg_mera/core/pipelines/therapeutic_response_generator.py",
         "tools/utilities/pipelines/therapeutic_response_generator.py"
-      ]
-    },
-    {
-      "blob": "b9e58fd3b182f8cd95ce4b41374cb32b36a35b7c",
-      "paths": [
-        "orchestration/safety/guards.py",
-        "pipelines/model_training/safety/guards.py"
       ]
     },
     {
@@ -1854,13 +1833,6 @@
       "paths": [
         "memory/local_foresight_memory_update.py",
         "research/local_foresight_memory_update.py"
-      ]
-    },
-    {
-      "blob": "ff350ccbf036bb9357033b99d953ef6d1ac8d103",
-      "paths": [
-        "orchestration/core/state_machine.py",
-        "pipelines/model_training/core/state_machine.py"
       ]
     }
   ]
