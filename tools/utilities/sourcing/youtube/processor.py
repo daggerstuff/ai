@@ -8,10 +8,8 @@ from typing import Any
 
 def _load_core_processor():
     """Import the actual processor module lazily to avoid hard dependency errors."""
-    from ai.pipelines.data_processing.youtube.models import (
-        ChannelHunterConfig,
-        ChannelQualityThresholds,
-    )
+    from ai.pipelines.data_processing.youtube.api import ChannelHunterConfig
+    from ai.pipelines.data_processing.youtube.models import ChannelQualityThresholds
     from ai.pipelines.data_processing.youtube.processor import (
         ChannelProcessor,
         run_pipeline,
