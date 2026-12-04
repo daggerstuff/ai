@@ -1,0 +1,19 @@
+sourcing/journal/api/services/command_handler_service.py
+  s_71c3747792819a::t_590dd1e6582a04 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "162a6dc7bfbe0833d8e1513307975c6e0bd426b8",
+  "prompts": {},
+  "sessions": {
+    "s_71c3747792819a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "d8a6296c-e7b1-4647-9210-5a11f1eac292",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
