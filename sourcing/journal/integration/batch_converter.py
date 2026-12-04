@@ -9,12 +9,9 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from ai.pipelines.data_processing.journal.models.dataset_models import AcquiredDataset, IntegrationPlan
 from ai.sourcing.journal.integration.pipeline_integration_service import (
     PipelineIntegrationService,
-)
-from ai.sourcing.journal.models.dataset_models import (
-    AcquiredDataset,
-    IntegrationPlan,
 )
 
 logger = logging.getLogger(__name__)

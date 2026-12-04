@@ -12,15 +12,11 @@ from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
+# Import our existing systems
+from qa.validation.enhanced_safety_filter import EnhancedSafetyFilter, SafetyCategory, SafetyLevel
+
 # from ..dataset_pipeline.traceability_system import TraceabilityManager  # TODO: fix import
 from ..monitoring.observability import observability
-
-# Import our existing systems
-from .enhanced_safety_filter import (
-    EnhancedSafetyFilter,
-    SafetyCategory,
-    SafetyLevel,
-)
 
 # R1: Receipt emission
 try:

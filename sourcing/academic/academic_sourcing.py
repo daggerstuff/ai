@@ -26,8 +26,8 @@ import requests
 from bs4 import BeautifulSoup
 
 # Import publisher integrations
-from .publishers.apa_publisher import APAPublisher
-from .publishers.base_publisher import BasePublisher
+from pipelines.data_processing.academic.publishers.apa_publisher import APAPublisher
+from pipelines.data_processing.academic.publishers.base_publisher import BasePublisher
 
 logger = logging.getLogger(__name__)
 

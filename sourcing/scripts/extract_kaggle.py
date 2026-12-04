@@ -19,7 +19,7 @@ _ai_root = Path(__file__).resolve().parent.parent.parent
 if str(_ai_root) not in sys.path:
     sys.path.insert(0, str(_ai_root))
 
-from ai.sourcing.dataset_adapters.kaggle_therapy_adapter import KaggleTherapyAdapter
+from ai.pipelines.data_processing.dataset_adapters.kaggle_therapy_adapter import KaggleTherapyAdapter
 
 
 def main() -> None:

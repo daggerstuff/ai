@@ -18,8 +18,8 @@ import urllib.request
 from contextlib import suppress
 from typing import Any
 
+from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
-from ai.sourcing.dataset_adapters.base_adapter import BaseDatasetAdapter
 
 _SOURCE_URL = "https://github.com/uccollab/AnnoMI"
 

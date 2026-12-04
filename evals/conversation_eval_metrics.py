@@ -289,7 +289,7 @@ from ai.evals.diagnosis_arena import (
     run_multi_system_benchmark,
     write_leaderboard,
 )
-from ai.evals.diagnosis_arena.pipeline import solve_case_for_system
+from ai.qa.validation.diagnosis_arena.pipeline import solve_case_for_system
 
 logger = logging.getLogger(__name__)
 

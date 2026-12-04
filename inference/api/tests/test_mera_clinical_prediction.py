@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 # Mock pixel module before importing service
-_PIXEL_BASE_MOD = types.ModuleType("pixel.models.pixel_base_model")
+_PIXEL_BASE_MOD = types.ModuleType("models.pixel_base_model")
 _PIXEL_BASE_MOD.PixelBaseModel = object
-sys.modules["pixel.models.pixel_base_model"] = _PIXEL_BASE_MOD
+sys.modules["models.pixel_base_model"] = _PIXEL_BASE_MOD
 sys.modules["pixel.models"] = types.ModuleType("pixel.models")
 sys.modules["pixel"] = types.ModuleType("pixel")
 

@@ -1,3 +1,3 @@
-from .anonymizer import AnonymizationResult, ContentAnonymizer
+from pipelines.data_processing.academic.anonymization.anonymizer import AnonymizationResult, ContentAnonymizer
 
 __all__ = ["ContentAnonymizer", "AnonymizationResult"]

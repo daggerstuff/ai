@@ -12,6 +12,29 @@ This consolidates:
 - ai/sourcing/academic/ (original OOP design)
 """
 
+# Note: The following modules are planned but not yet implemented in the directory structure:
+# from .metadata_extraction.metadata_extractor import MetadataExtractor
+# from .anonymization.anonymizer import ContentAnonymizer
+from pipelines.data_processing.academic.anonymization.anonymizer import AnonymizationResult, ContentAnonymizer
+
+# API Integration
+from pipelines.data_processing.academic.api.main import app as AcademicSourcingAPI
+from pipelines.data_processing.academic.publishers.apa_publisher import APAPublisher
+from pipelines.data_processing.academic.publishers.base_publisher import BasePublisher, BookContent, BookFormat
+from pipelines.data_processing.academic.publishers.cambridge_publisher import CambridgePublisher
+from pipelines.data_processing.academic.publishers.elsevier_publisher import ElsevierPublisher
+from pipelines.data_processing.academic.publishers.oxford_publisher import OxfordPublisher
+from pipelines.data_processing.academic.publishers.springer_publisher import SpringerPublisher
+from pipelines.data_processing.academic.publishers.taylor_francis_publisher import TaylorFrancisPublisher
+from pipelines.data_processing.academic.publishers.wiley_publisher import WileyPublisher
+from pipelines.data_processing.academic.therapy_dataset_sourcing import (
+    ConversationFormat,
+    DatasetMetadata,
+    DatasetSource,
+    TherapyDatasetSourcing,
+    find_therapy_datasets,
+)
+
 from .academic_sourcing import (
     AcademicSourcingEngine,
     BookMetadata,
@@ -20,32 +43,9 @@ from .academic_sourcing import (
     create_academic_sourcing_engine,
 )
 
-# Note: The following modules are planned but not yet implemented in the directory structure:
-# from .metadata_extraction.metadata_extractor import MetadataExtractor
-# from .anonymization.anonymizer import ContentAnonymizer
-from .anonymization.anonymizer import AnonymizationResult, ContentAnonymizer
-
-# API Integration
-from .api.main import app as AcademicSourcingAPI
-
 # DOI Resolution
 from .doi_resolution.doi_resolver import DOIResolver, DOISearcher
 from .metadata_extraction.metadata_extractor import ExtractedMetadata, MetadataExtractor
-from .publishers.apa_publisher import APAPublisher
-from .publishers.base_publisher import BasePublisher, BookContent, BookFormat
-from .publishers.cambridge_publisher import CambridgePublisher
-from .publishers.elsevier_publisher import ElsevierPublisher
-from .publishers.oxford_publisher import OxfordPublisher
-from .publishers.springer_publisher import SpringerPublisher
-from .publishers.taylor_francis_publisher import TaylorFrancisPublisher
-from .publishers.wiley_publisher import WileyPublisher
-from .therapy_dataset_sourcing import (
-    ConversationFormat,
-    DatasetMetadata,
-    DatasetSource,
-    TherapyDatasetSourcing,
-    find_therapy_datasets,
-)
 
 __all__ = [
     "AnonymizationResult",

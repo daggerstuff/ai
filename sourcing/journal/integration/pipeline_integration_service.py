@@ -13,6 +13,7 @@ into the training pipeline.
 
 import logging
 
+from ai.pipelines.data_processing.journal.models.dataset_models import AcquiredDataset, IntegrationPlan
 from ai.sourcing.journal.integration.integration_planning_engine import (
     IntegrationPlanningEngine,
 )
@@ -21,10 +22,6 @@ from ai.sourcing.journal.integration.pipeline_integrator import (
     PipelineFormatConverter,
     PipelineSchemaValidator,
     QualityChecker,
-)
-from ai.sourcing.journal.models.dataset_models import (
-    AcquiredDataset,
-    IntegrationPlan,
 )
 
 logger = logging.getLogger(__name__)

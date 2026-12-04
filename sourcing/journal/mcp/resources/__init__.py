@@ -8,7 +8,7 @@ import fnmatch
 import logging
 from typing import Dict, List, Optional
 
-from ai.sourcing.journal.mcp.resources.base import MCPResource
+from ai.pipelines.data_processing.journal.mcp.resources.base import MCPResource
 from ai.sourcing.journal.mcp.resources.metrics import SessionMetricsResource
 from ai.sourcing.journal.mcp.resources.progress import (
     ProgressHistoryResource,

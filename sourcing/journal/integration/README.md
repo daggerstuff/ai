@@ -154,7 +154,7 @@ Complexity is calculated based on:
 
 ```python
 from ai.sourcing.journal.integration import IntegrationPlanningEngine
-from ai.sourcing.journal.models.dataset_models import AcquiredDataset
+from ai.pipelines.data_processing.journal.models.dataset_models import AcquiredDataset
 
 # Initialize engine
 engine = IntegrationPlanningEngine()

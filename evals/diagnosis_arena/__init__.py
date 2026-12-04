@@ -40,26 +40,28 @@ Sub-modules::
 
     ai.evals.diagnosis_arena.benchmark  - case loading + iteration
     ai.evals.diagnosis_arena.judge      - Judge interface + HeuristicJudge + LLMJudge
-    ai.evals.diagnosis_arena.openai_judge - GPT-4o-as-judge with 3-way majority vote
-    ai.evals.diagnosis_arena.runner     - end-to-end evaluation entry point
-    ai.evals.diagnosis_arena.reporter   - summary aggregation + JSON/Markdown reports
-    ai.evals.diagnosis_arena.error_taxonomy - diagnostic bias classification
-    ai.evals.diagnosis_arena.types      - dataclasses and enums
-    ai.evals.diagnosis_arena.pipeline   - multi-system orchestration + leaderboard
-    ai.evals.diagnosis_arena.leaderboard - ranking and comparison views
+    ai.qa.validation.diagnosis_arena.openai_judge - GPT-4o-as-judge with 3-way majority vote
+    ai.qa.validation.diagnosis_arena.runner     - end-to-end evaluation entry point
+    ai.qa.validation.diagnosis_arena.reporter   - summary aggregation + JSON/Markdown reports
+    ai.qa.validation.diagnosis_arena.error_taxonomy - diagnostic bias classification
+    ai.qa.validation.diagnosis_arena.types      - dataclasses and enums
+    ai.qa.validation.diagnosis_arena.pipeline   - multi-system orchestration + leaderboard
+    ai.qa.validation.diagnosis_arena.leaderboard - ranking and comparison views
 """
 
 from __future__ import annotations
 
-from .benchmark import DiagnosisArenaBenchmark, case_from_dict
-from .error_taxonomy import ERROR_TAXONOMY, ErrorTaxonomy, classify_errors
-from .judge import ClinicalDiagnosisJudge, HeuristicJudge, Judge, Judgment, LLMJudge
-from .leaderboard import Leaderboard, SystemEvaluation, top_errors, write_leaderboard
-from .openai_judge import OpenAIDiagnosisJudge, inter_rater_agreement
-from .pipeline import OpenAIBenchmarkPipeline, run_multi_system_benchmark, solve_case_for_system
-from .reporter import summarize, to_json, to_markdown, write_report
-from .runner import ResponseProducer, evaluate_case, run
-from .types import (
+from qa.validation.diagnosis_arena.error_taxonomy import ERROR_TAXONOMY, ErrorTaxonomy, classify_errors
+from qa.validation.diagnosis_arena.leaderboard import Leaderboard, SystemEvaluation, top_errors, write_leaderboard
+from qa.validation.diagnosis_arena.openai_judge import OpenAIDiagnosisJudge, inter_rater_agreement
+from qa.validation.diagnosis_arena.pipeline import (
+    OpenAIBenchmarkPipeline,
+    run_multi_system_benchmark,
+    solve_case_for_system,
+)
+from qa.validation.diagnosis_arena.reporter import summarize, to_json, to_markdown, write_report
+from qa.validation.diagnosis_arena.runner import ResponseProducer, evaluate_case, run
+from qa.validation.diagnosis_arena.types import (
     DIAGNOSTIC_DIMENSIONS,
     DIMENSION_WEIGHTS,
     BenchmarkArtifactStore,
@@ -75,6 +77,9 @@ from .types import (
     ResponseFormat,
     TierScore,
 )
+
+from .benchmark import DiagnosisArenaBenchmark, case_from_dict
+from .judge import ClinicalDiagnosisJudge, HeuristicJudge, Judge, Judgment, LLMJudge
 
 __all__ = [
     "DIAGNOSTIC_DIMENSIONS",
