@@ -1,0 +1,25 @@
+sourcing/youtube/processor.py
+  s_71c3747792819a::t_08704715baaa28 11-12
+pkg_mera/core/sourcing/youtube/processor.py
+  s_71c3747792819a::t_182d994f442319 11-13
+  s_71c3747792819a::t_4b43740869ea57 69
+  s_71c3747792819a::t_4bec7cff477a54 26
+tools/utilities/sourcing/youtube/processor.py
+  s_71c3747792819a::t_c25d87c028ad0f 11-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fa23ae111687958a64deb35a11982d10b76ab709",
+  "prompts": {},
+  "sessions": {
+    "s_71c3747792819a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "d8a6296c-e7b1-4647-9210-5a11f1eac292",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": null
+    }
+  }
+}
