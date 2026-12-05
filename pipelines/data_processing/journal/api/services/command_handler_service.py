@@ -32,7 +32,7 @@ class CommandHandlerService:
     """Service layer for CommandHandler operations."""
 
     def __init__(self, config: dict[str, Any] | None = None, dry_run: bool = False):
-        self._broadcast_tasks: set[asyncio.Task] = set()
+        self._broadcast_tasks: set[asyncio.Task[None]] = set()
         """Initialize the service with configuration."""
         self.config = config or load_config()
         self.dry_run = dry_run
