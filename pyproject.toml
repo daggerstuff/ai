@@ -271,6 +271,27 @@ ignore = []
     "B008",
     "ARG001",
 ]
+# FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
+"pipelines/data_processing/journal/api/**/*.py" = [
+    "B008",
+]
+"sourcing/journal/api/**/*.py" = [
+    "B008",
+]
+# Test-file assertion literals and factory signatures; matches the
+# training/tests/test_judge_eval_run.py precedent.
+"evals/test_diagnosis_arena.py" = [
+    "A002",
+    "PLR0913",
+    "PLR0917",
+    "PLR2004",
+]
+# The safety filter is a single dispatch-heavy function; splitting it is a
+# redesign, not a lint fix.
+"safety/inference_safety_filter.py" = [
+    "PLR0912",
+    "PLR0915",
+]
 "training/launch/judge_eval_run.py" = [
     "E402",
     "PLC0415",

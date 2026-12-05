@@ -13,7 +13,7 @@ from ai.pipelines.data_processing.journal.mcp.protocol import MCPError, MCPError
 from ai.sourcing.journal.mcp.config import RateLimitConfig
 
 # Global rate limiters per identifier (e.g., user_id, IP address)
-_rate_limiters: dict[str, "RateLimiter"] = {}
+_rate_limiters: dict[str, RateLimiter] = {}
 _rate_limiters_lock = asyncio.Lock()
 
 
