@@ -1,0 +1,59 @@
+pkg_mera/platform/deep_rare/agents/__init__.py
+  s_489abfc3bb66fa::t_0eccb8b2fc32ff 1-15
+pkg_mera/platform/deep_rare/agents/test_interpreter.py
+  s_489abfc3bb66fa::t_0eccb8b2fc32ff 1-395
+pkg_mera/platform/deep_rare/agents/symptom_analyzer.py
+  s_489abfc3bb66fa::t_0eccb8b2fc32ff 1-417
+pytest.ini
+  s_489abfc3bb66fa::t_c42fdca9e19cba 55-57
+pkg_mera/platform/deep_rare/agents/literature_matcher.py
+  s_489abfc3bb66fa::t_0eccb8b2fc32ff 1-644
+conftest.py
+  s_489abfc3bb66fa::t_a5c880b8a16017 26-29,32-33
+inference/api/techdeck_integration/communication/tests/conftest.py
+  s_489abfc3bb66fa::t_203a86010c3c68 16,125,133,139,145,151,159,165,171,678
+inference/api/techdeck_integration/communication/tests/test_pipeline_communication.py
+  s_489abfc3bb66fa::t_f7a44a29a8f5f0 16,38,50,130,506
+inference/api/tests/test_mera_clinical_prediction.py
+  s_f2335979425d81::t_97cd437ef4008c 19,36-42
+inference/api/tests/test_pal_inference_api.py
+  s_489abfc3bb66fa::t_8046bbf652c2ba 14,18
+inference/deployment/distributed/test_result_aggregator.py
+  s_489abfc3bb66fa::t_d4e86f7ccd21d4 15
+infrastructure/distributed/test_health_and_recovery.py
+  s_489abfc3bb66fa::t_039e69d428acc9 17,22
+sourcing/academic/__init__.py
+  s_489abfc3bb66fa::t_1c4583b779bbfc 47-48
+tests/sourcing/journal/compliance/test_hipaa_validator.py
+  s_489abfc3bb66fa::t_10a4fded9ccf83 9
+tests/sourcing/journal/compliance/test_privacy_verifier_sampling.py
+  s_489abfc3bb66fa::t_cd19e2e0dd5e2e 11
+tools/scripts/test_full_segment.py
+  s_489abfc3bb66fa::t_cf3daf30fee187 7,9
+tools/utilities/pipelines/inference/rare_disease_pipeline.py
+  s_489abfc3bb66fa::t_6c3f686be008cf 21-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b349c93664c0e282b5279ffd4c3e6491b691c754",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_f2335979425d81": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "143b1e48-bce7-4547-acd6-6ceb4955b7f1",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
