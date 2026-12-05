@@ -1,0 +1,47 @@
+pipelines/data_processing/journal/tests/test_acquisition_manager.py
+  s_f932286ccfa153::t_a78402683fc582 232
+  s_489abfc3bb66fa::t_41dad1ba593274 307,324
+  s_489abfc3bb66fa::t_90955088e130a7 207
+pipelines/data_processing/journal/models/dataset_models.py
+  s_489abfc3bb66fa::t_4ca1bc513fc407 204
+pipelines/data_processing/journal/tests/test_e2e.py
+  s_489abfc3bb66fa::t_10fd04c10a8822 208
+pipelines/data_processing/journal/documentation/research_logger.py
+  s_489abfc3bb66fa::t_5501b79364cd46 313
+pipelines/data_processing/journal/tests/mcp/test_tools.py
+  s_489abfc3bb66fa::t_7577c2398a0990 113
+  s_489abfc3bb66fa::t_95b58c234b7150 82
+pipelines/data_processing/journal/tests/test_documentation.py
+  s_489abfc3bb66fa::t_20b3d77988fa02 179
+  s_489abfc3bb66fa::t_3169c2d9874e75 316
+pipelines/data_processing/journal/tests/mcp/test_resources.py
+  s_489abfc3bb66fa::t_eaa609e5a373bf 106
+pipelines/data_processing/journal/tests/test_integration.py
+  s_489abfc3bb66fa::t_a8fad7fd288c81 32,47,62
+pipelines/data_processing/journal/tests/test_research_orchestrator.py
+  s_489abfc3bb66fa::t_fa0b0c291d09b8 372,407
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "24867ded173b5afa92713ad047b43ec310565ee0",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_f932286ccfa153": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9aa07cd3-8268-43f7-a8d5-9cdef43eabe9",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
