@@ -8,6 +8,7 @@ information (PHI). Validates encryption, access controls, and audit logging requ
 import logging
 from dataclasses import dataclass
 from enum import Enum
+from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +57,7 @@ class HIPAAValidator:
     """
 
     # PHI indicators
-    PHI_INDICATORS = [
+    PHI_INDICATORS: ClassVar = [
         "patient",
         "medical record",
         "health information",
@@ -72,7 +73,7 @@ class HIPAAValidator:
     ]
 
     # Required HIPAA checklist items
-    REQUIRED_CHECKLIST_ITEMS = [
+    REQUIRED_CHECKLIST_ITEMS: ClassVar = [
         "encryption_at_rest",
         "encryption_in_transit",
         "access_controls",

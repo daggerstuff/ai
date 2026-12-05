@@ -4,9 +4,10 @@ Configuration management for CLI.
 
 import json
 import os
+from contextlib import suppress
 from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 try:
     import yaml
@@ -21,7 +22,7 @@ class ConfigManager:
     """Manages configuration for the research system."""
 
     DEFAULT_CONFIG_PATH = Path.home() / ".journal_research" / "config.yaml"
-    DEFAULT_CONFIG = {
+    DEFAULT_CONFIG: ClassVar = {
         "orchestrator": {
             "max_retries": 3,
             "retry_delay_seconds": 1.0,
@@ -82,11 +83,9 @@ class ConfigManager:
             config_path = Path(config_path)
         self.config_path = config_path or self.DEFAULT_CONFIG_PATH
         # Only create parent directory if it's writable
-        try:
-            self.config_path.parent.mkdir(parents=True, exist_ok=True)
-        except PermissionError, OSError:
+        with suppress(PermissionError, OSError):
             # If we can't create the directory, that's okay - we'll handle it in load/save
-            pass
+            self.config_path.parent.mkdir(parents=True, exist_ok=True)
 
     def load(self) -> dict[str, Any]:
         """Load configuration from file or return defaults."""

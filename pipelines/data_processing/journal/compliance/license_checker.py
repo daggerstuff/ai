@@ -9,6 +9,7 @@ import logging
 import re
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any, ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +57,7 @@ class LicenseChecker:
     """
 
     # License patterns and their compatibility
-    LICENSE_PATTERNS: dict[str, dict[str, any]] = {
+    LICENSE_PATTERNS: ClassVar[dict[str, dict[str, Any]]] = {
         # Permissive licenses - fully compatible
         "MIT": {
             "patterns": [r"\bmit\b", r"mit\s+license"],
@@ -233,7 +234,7 @@ class LicenseChecker:
     }
 
     # Keywords that indicate AI training restrictions
-    AI_TRAINING_RESTRICTIONS = [
+    AI_TRAINING_RESTRICTIONS: ClassVar = [
         r"no\s+ai\s+training",
         r"prohibits?\s+ai\s+training",
         r"restricts?\s+machine\s+learning",
@@ -243,7 +244,7 @@ class LicenseChecker:
     ]
 
     # Keywords that indicate commercial use restrictions
-    COMMERCIAL_RESTRICTIONS = [
+    COMMERCIAL_RESTRICTIONS: ClassVar = [
         r"non[\s-]?commercial",
         r"no\s+commercial\s+use",
         r"research\s+use\s+only",

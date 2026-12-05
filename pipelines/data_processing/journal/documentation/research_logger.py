@@ -350,7 +350,7 @@ class ResearchLogger:
             if log_file == self._current_log_file:
                 continue
 
-            file_age = datetime.fromtimestamp(log_file.stat().st_mtime)
+            file_age = datetime.fromtimestamp(log_file.stat().st_mtime, UTC)
             if file_age < cutoff_date:
                 try:
                     archived_path = self.archival_directory / log_file.name

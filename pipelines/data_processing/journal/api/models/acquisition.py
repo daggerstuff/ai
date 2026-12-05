@@ -60,4 +60,3 @@ class AcquisitionResponse(BaseModel):
 class AcquisitionListResponse(PaginatedResponse[AcquisitionResponse]):
     """Response model for acquisition list."""
 
-    pass

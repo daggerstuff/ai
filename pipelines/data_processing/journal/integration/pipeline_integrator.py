@@ -628,9 +628,9 @@ class PipelineSchemaValidator:
         """Validate a ChatML format record."""
         # Check required fields (source is optional for validation purposes)
         required_fields = ["messages", "id"]  # source is optional
-        for field in required_fields:
-            if field not in record:
-                raise ValueError(f"Missing required field: {field}")
+        for required_field in required_fields:
+            if required_field not in record:
+                raise ValueError(f"Missing required field: {required_field}")
 
         # Source is recommended but not strictly required
         if "source" not in record:
@@ -670,9 +670,9 @@ class PipelineSchemaValidator:
         """Validate a ConversationRecord format record."""
         # Check required fields
         required_fields = self.pipeline_schema["alternate_format"]["required_fields"]
-        for field in required_fields:
-            if field not in record:
-                raise ValueError(f"Missing required field: {field}")
+        for required_field in required_fields:
+            if required_field not in record:
+                raise ValueError(f"Missing required field: {required_field}")
 
         # Validate turns structure
         turns = record.get("turns", [])

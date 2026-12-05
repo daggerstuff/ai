@@ -154,7 +154,8 @@ class IntegrationPlanningEngine:
         try:
             # Read first chunk to analyze structure
             df_sample = pd.read_csv(file_path, nrows=1000)
-            total_records = sum(1 for _ in open(file_path)) - 1  # Subtract header
+            with open(file_path, encoding="utf-8") as count_file:
+                total_records = sum(1 for _ in count_file) - 1  # Subtract header
 
             schema = {}
             field_types = {}
@@ -267,7 +268,7 @@ class IntegrationPlanningEngine:
                         }
                     else:
                         field_distributions[field] = {
-                            "unique_count": len(set(str(v) for v in values)),
+                            "unique_count": len({str(v) for v in values}),
                             "null_count": len(sample_records) - len(values),
                         }
 
@@ -386,11 +387,8 @@ class IntegrationPlanningEngine:
         current = obj
         for part in parts:
             if part.endswith("[0]") and isinstance(current, list):
-                part = part[:-3]
-                if part:
-                    current = current[0].get(part) if current else None
-                else:
-                    current = current[0] if current else None
+                key = part[:-3]
+                current = (current[0].get(key) if key else current[0]) if current else None
             elif isinstance(current, dict):
                 current = current.get(part)
             else:
@@ -925,13 +923,13 @@ if __name__ == "__main__":
         mapped_fields = set(plan.schema_mapping.values())
 
         missing_critical = []
-        for field in required_fields:
-            if field not in mapped_fields:
+        for required_field in required_fields:
+            if required_field not in mapped_fields:
                 # Check if field can be generated
-                if field == "id":
+                if required_field == "id":
                     # ID can be generated
                     continue
-                missing_critical.append(field)
+                missing_critical.append(required_field)
 
         if missing_critical:
             logger.warning(f"Missing critical fields: {missing_critical} - integration may not be feasible")

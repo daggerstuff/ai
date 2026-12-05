@@ -5,6 +5,8 @@ Tests component communication, workflow state transitions, error handling,
 and progress tracking across multiple components.
 """
 
+from contextlib import suppress
+
 import pytest
 
 from ai.pipelines.data_processing.journal.acquisition.acquisition_manager import (
@@ -207,11 +209,9 @@ class TestErrorHandling:
         )
 
         # Should recover after retries
-        try:
+        # If it still fails after retries, that's expected
+        with suppress(RuntimeError):
             orchestrator.run_session(session.session_id)
-        except RuntimeError:
-            # If it still fails after retries, that's expected
-            pass
 
         # Check that retries were attempted
         error_log = orchestrator.get_error_log(session.session_id)

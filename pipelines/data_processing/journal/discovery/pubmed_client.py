@@ -8,6 +8,7 @@ therapeutic datasets from PubMed Central.
 import logging
 import time
 from datetime import UTC, datetime
+from typing import ClassVar
 from xml.etree import ElementTree as ET
 
 import requests
@@ -21,7 +22,7 @@ class PubMedClient:
     """Client for searching PubMed Central using NCBI E-utilities API."""
 
     # MeSH terms for mental health and therapy
-    MENTAL_HEALTH_MESH_TERMS = [
+    MENTAL_HEALTH_MESH_TERMS: ClassVar = [
         "Mental Health",
         "Psychotherapy",
         "Counseling",

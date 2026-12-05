@@ -4,11 +4,9 @@ Common Pydantic models for API requests and responses.
 This module provides common request and response models used across all endpoints.
 """
 
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from pydantic import BaseModel, Field
-
-T = TypeVar("T")
 
 
 class MessageResponse(BaseModel):
@@ -42,7 +40,7 @@ class PaginationParams(BaseModel):
     page_size: int = Field(default=10, ge=1, le=100, description="Items per page")
 
 
-class PaginatedResponse(BaseModel, Generic[T]):
+class PaginatedResponse[T](BaseModel):
     """Paginated response with metadata."""
 
     items: list[T]
@@ -58,7 +56,7 @@ class PaginatedResponse(BaseModel, Generic[T]):
         total: int,
         page: int,
         page_size: int,
-    ) -> "PaginatedResponse[T]":
+    ) -> PaginatedResponse[T]:
         """Create a paginated response."""
         total_pages = (total + page_size - 1) // page_size if total > 0 else 0
         return cls(

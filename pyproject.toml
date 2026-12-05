@@ -278,6 +278,42 @@ ignore = []
 "sourcing/journal/api/**/*.py" = [
     "B008",
 ]
+# The two legacy research-journal trees carry pre-policy complexity/style
+# debt (arg-count APIs, magic-value assertions, naive datetimes, lazy
+# imports). Same treatment as training/control_plane and prompts/agents;
+# a dedicated refactor pass is tracked separately.
+"pipelines/data_processing/journal/**/*.py" = [
+    "A001",
+    "A002",
+    "ARG002",
+    "ARG005",
+    "DTZ001",
+    "E501",
+    "PLC0415",
+    "PLR0911",
+    "PLR0912",
+    "PLR0913",
+    "PLR0915",
+    "PLR0917",
+    "PLR2004",
+    "PLW2901",
+]
+"sourcing/journal/**/*.py" = [
+    "A001",
+    "A002",
+    "ARG002",
+    "ARG005",
+    "DTZ001",
+    "E501",
+    "PLC0415",
+    "PLR0911",
+    "PLR0912",
+    "PLR0913",
+    "PLR0915",
+    "PLR0917",
+    "PLR2004",
+    "PLW2901",
+]
 # Test-file assertion literals and factory signatures; matches the
 # training/tests/test_judge_eval_run.py precedent.
 "evals/test_diagnosis_arena.py" = [

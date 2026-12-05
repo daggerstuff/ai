@@ -63,4 +63,3 @@ class ReportResponse(BaseModel):
 class ReportListResponse(PaginatedResponse[ReportResponse]):
     """Response model for report list."""
 
-    pass

@@ -337,7 +337,6 @@ class ParameterValidator:
         Args:
             params: Parameters to validate
             schema: JSON Schema definition
-            context: Context for error messages
 
         Raises:
             ValidationError: If validation fails
@@ -361,14 +360,13 @@ class ParameterValidator:
                 continue
 
             prop_schema = properties[field_name]
-            ParameterValidator._validate_property(field_name, value, prop_schema, context)
+            ParameterValidator._validate_property(field_name, value, prop_schema)
 
     @staticmethod
     def _validate_property(
         field_name: str,
         value: Any,
         prop_schema: dict[str, Any],
-        context: str = "parameter",
     ) -> None:
         """
         Validate a single property against its schema.
@@ -377,7 +375,6 @@ class ParameterValidator:
             field_name: Field name
             value: Field value
             prop_schema: Property schema definition
-            context: Context for error messages
 
         Raises:
             ValidationError: If validation fails
@@ -442,14 +439,13 @@ class ParameterValidator:
                 if not prop_schema.get("additionalProperties", True)
                 else None,
             )
-        elif prop_type:
+        elif prop_type and value is None:
             # Unknown type - just check it's not None
-            if value is None:
-                raise ValidationError(
-                    f"{field_name} cannot be None",
-                    field=field_name,
-                    value=value,
-                )
+            raise ValidationError(
+                f"{field_name} cannot be None",
+                field=field_name,
+                value=value,
+            )
 
         # Validate enum if specified
         if "enum" in prop_schema:

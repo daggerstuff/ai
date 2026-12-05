@@ -6,7 +6,7 @@ This module provides prompt templates for common research workflows.
 
 import fnmatch
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from ai.pipelines.data_processing.journal.mcp.prompts.base import MCPPrompt
 
@@ -14,10 +14,7 @@ logger = logging.getLogger(__name__)
 
 __all__ = [
     "Any",
-    "Dict",
-    "List",
     "MCPPrompt",
-    "Optional",
     "PromptRegistry",
     "fnmatch",
     "logger",

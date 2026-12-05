@@ -640,10 +640,9 @@ class AccessAcquisitionManager:
         cutoff_date = datetime.now(UTC) - timedelta(days=self.config.follow_up_reminder_days)
 
         for request in self.access_requests.values():
-            if request.status == "pending":
-                # Check if request is old enough to need follow-up
-                if request.request_date < cutoff_date:
-                    pending_requests.append(request)
+            # Check if request is old enough to need follow-up
+            if request.status == "pending" and request.request_date < cutoff_date:
+                pending_requests.append(request)
 
         return pending_requests
 

@@ -91,7 +91,7 @@ class MCPRequest:
         self.jsonrpc = jsonrpc
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "MCPRequest":
+    def from_dict(cls, data: dict[str, Any]) -> MCPRequest:
         """
         Create MCPRequest from dictionary.
 
@@ -178,7 +178,7 @@ class MCPResponse:
         cls,
         result: Any,
         id: str | int | None = None,
-    ) -> "MCPResponse":
+    ) -> MCPResponse:
         """
         Create success response.
 
@@ -198,7 +198,7 @@ class MCPResponse:
         message: str,
         data: Any | None = None,
         id: str | int | None = None,
-    ) -> "MCPResponse":
+    ) -> MCPResponse:
         """
         Create error response.
 
