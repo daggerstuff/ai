@@ -373,7 +373,7 @@ class PubMedClient(BaseAPIClient):
 
             day = int(day_elem.text) if day_elem is not None else 1
 
-            return datetime(year, month, day)
+            return datetime(year, month, day, tzinfo=UTC)
 
         except ValueError, TypeError:
             return datetime.now(UTC)

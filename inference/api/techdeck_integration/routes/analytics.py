@@ -503,8 +503,6 @@ def export_analytics():
 
     except (ValidationError, ValueError) as e:
         raise ValidationError(f"Invalid request: {e!s}") from e
-    except ValidationError:
-        raise
     except Exception as e:
         request_logger.error(f"Error creating analytics export: {e}")
         raise AnalyticsError(f"Failed to create analytics export: {e!s}") from e

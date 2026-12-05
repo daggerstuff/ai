@@ -8,9 +8,9 @@ import json
 import sqlite3
 import statistics
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 class EmotionalState(Enum):
@@ -38,9 +38,9 @@ class TherapeuticGoal:
 
     goal_id: str
     description: str
-    target_date: Optional[datetime] = None
+    target_date: datetime | None = None
     completion_percentage: float = 0.0
-    milestones: List[str] = field(default_factory=list)
+    milestones: list[str] = field(default_factory=list)
     notes: str = ""
     created_at: datetime = field(default_factory=datetime.now)
     updated_at: datetime = field(default_factory=datetime.now)
@@ -55,15 +55,15 @@ class SessionLog:
     timestamp: datetime
     conversation_summary: str
     emotional_state: EmotionalState
-    therapeutic_goals: List[str]  # Goal IDs
+    therapeutic_goals: list[str]  # Goal IDs
     progress_notes: str
     therapist_observations: str
     next_session_focus: str
     session_duration_minutes: int = 60
-    techniques_used: List[str] = field(default_factory=list)
+    techniques_used: list[str] = field(default_factory=list)
     homework_assigned: str = ""
-    crisis_flags: List[str] = field(default_factory=list)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    crisis_flags: list[str] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -85,7 +85,7 @@ class Milestone:
     milestone_id: str
     goal_id: str
     description: str
-    achieved_date: Optional[datetime] = None
+    achieved_date: datetime | None = None
     significance: str = ""  # "minor", "moderate", "major"
 
 
@@ -98,11 +98,11 @@ class ProgressReport:
     timeframe_start: datetime
     timeframe_end: datetime
     sessions_count: int
-    goal_progress: Dict[str, float]  # goal_id -> completion %
-    emotional_trends: List[EmotionalTrend]
-    key_milestones: List[Milestone]
+    goal_progress: dict[str, float]  # goal_id -> completion %
+    emotional_trends: list[EmotionalTrend]
+    key_milestones: list[Milestone]
     overall_trajectory: ProgressTrajectory
-    recommendations: List[str]
+    recommendations: list[str]
     summary: str
 
 
@@ -254,7 +254,7 @@ class TherapeuticProgressTracker:
                 updated_at = ?
             WHERE goal_id = ?
                        """,
-            (completion_percentage, notes, datetime.now(timezone.utc).isoformat(), goal_id),
+            (completion_percentage, notes, datetime.now(UTC).isoformat(), goal_id),
         )
 
         conn.commit()
@@ -288,10 +288,10 @@ class TherapeuticProgressTracker:
     def get_sessions(
         self,
         client_id: str,
-        start_date: Optional[datetime] = None,
-        end_date: Optional[datetime] = None,
-        limit: Optional[int] = None,
-    ) -> List[SessionLog]:
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        limit: int | None = None,
+    ) -> list[SessionLog]:
         """Retrieve sessions for a client"""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
@@ -340,7 +340,7 @@ class TherapeuticProgressTracker:
 
         return sessions
 
-    def get_goals(self, client_id: str, active_only: bool = True) -> List[TherapeuticGoal]:
+    def get_goals(self, client_id: str, active_only: bool = True) -> list[TherapeuticGoal]:
         """Get therapeutic goals for a client"""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
@@ -376,7 +376,7 @@ class TherapeuticProgressTracker:
 
     def analyze_emotional_trends(
         self, client_id: str, start_date: datetime, end_date: datetime
-    ) -> List[EmotionalTrend]:
+    ) -> list[EmotionalTrend]:
         """Analyze emotional trends over time"""
         sessions = self.get_sessions(client_id, start_date, end_date)
 
@@ -427,7 +427,7 @@ class TherapeuticProgressTracker:
 
     def generate_progress_report(self, client_id: str, timeframe_days: int = 30) -> ProgressReport:
         """Generate comprehensive progress report"""
-        end_date = datetime.now(timezone.utc)
+        end_date = datetime.now(UTC)
         start_date = end_date - timedelta(days=timeframe_days)
 
         # Get sessions
@@ -454,7 +454,7 @@ class TherapeuticProgressTracker:
 
         return ProgressReport(
             client_id=client_id,
-            report_date=datetime.now(timezone.utc),
+            report_date=datetime.now(UTC),
             timeframe_start=start_date,
             timeframe_end=end_date,
             sessions_count=len(sessions),
@@ -466,7 +466,7 @@ class TherapeuticProgressTracker:
             summary=summary,
         )
 
-    def _get_milestones(self, client_id: str, start_date: datetime, end_date: datetime) -> List[Milestone]:
+    def _get_milestones(self, client_id: str, start_date: datetime, end_date: datetime) -> list[Milestone]:
         """Get milestones achieved in timeframe"""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
@@ -501,7 +501,7 @@ class TherapeuticProgressTracker:
         return milestones
 
     def _determine_trajectory(
-        self, sessions: List[SessionLog], goals: List[TherapeuticGoal], emotional_trends: List[EmotionalTrend]
+        self, sessions: list[SessionLog], goals: list[TherapeuticGoal], emotional_trends: list[EmotionalTrend]
     ) -> ProgressTrajectory:
         """Determine overall progress trajectory"""
         if not sessions or not emotional_trends:
@@ -520,16 +520,15 @@ class TherapeuticProgressTracker:
         # Determine trajectory
         if trend.trend_direction == "improving" and avg_goal_progress > 50:
             return ProgressTrajectory.IMPROVING
-        elif trend.trend_direction == "declining":
+        if trend.trend_direction == "declining":
             return ProgressTrajectory.REGRESSING
-        elif trend.volatility > 1.0:
+        if trend.volatility > 1.0:
             return ProgressTrajectory.FLUCTUATING
-        else:
-            return ProgressTrajectory.STABLE
+        return ProgressTrajectory.STABLE
 
     def _generate_recommendations(
-        self, sessions: List[SessionLog], goals: List[TherapeuticGoal], emotional_trends: List[EmotionalTrend]
-    ) -> List[str]:
+        self, sessions: list[SessionLog], goals: list[TherapeuticGoal], emotional_trends: list[EmotionalTrend]
+    ) -> list[str]:
         """Generate recommendations based on progress"""
         recommendations = []
 
@@ -548,7 +547,7 @@ class TherapeuticProgressTracker:
 
         # Check goal progress
         stalled_goals = [
-            g for g in goals if g.completion_percentage < 20 and (datetime.now(timezone.utc) - g.created_at).days > 30
+            g for g in goals if g.completion_percentage < 20 and (datetime.now(UTC) - g.created_at).days > 30
         ]
         if stalled_goals:
             recommendations.append("Re-evaluate stalled therapeutic goals")
@@ -566,9 +565,9 @@ class TherapeuticProgressTracker:
 
     def _generate_summary(
         self,
-        sessions: List[SessionLog],
-        goals: List[TherapeuticGoal],
-        emotional_trends: List[EmotionalTrend],
+        sessions: list[SessionLog],
+        goals: list[TherapeuticGoal],
+        emotional_trends: list[EmotionalTrend],
         trajectory: ProgressTrajectory,
     ) -> str:
         """Generate progress summary"""
@@ -611,7 +610,7 @@ class TherapeuticProgressTracker:
 
         data = {
             "client_id": client_id,
-            "export_date": datetime.now(timezone.utc).isoformat(),
+            "export_date": datetime.now(UTC).isoformat(),
             "sessions": [asdict(s) for s in sessions],
             "goals": [asdict(g) for g in goals],
         }
@@ -620,11 +619,11 @@ class TherapeuticProgressTracker:
         def convert_datetimes(obj):
             if isinstance(obj, datetime):
                 return obj.isoformat()
-            elif isinstance(obj, dict):
+            if isinstance(obj, dict):
                 return {k: convert_datetimes(v) for k, v in obj.items()}
-            elif isinstance(obj, list):
+            if isinstance(obj, list):
                 return [convert_datetimes(item) for item in obj]
-            elif isinstance(obj, Enum):
+            if isinstance(obj, Enum):
                 return obj.value
             return obj
 
@@ -645,7 +644,7 @@ if __name__ == "__main__":
     session = SessionLog(
         session_id="session_001",
         client_id="client_123",
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
         conversation_summary="Discussed anxiety management techniques",
         emotional_state=EmotionalState.NEUTRAL,
         therapeutic_goals=["goal_001"],
@@ -661,7 +660,7 @@ if __name__ == "__main__":
     goal = TherapeuticGoal(
         goal_id="goal_001",
         description="Reduce anxiety symptoms",
-        target_date=datetime.now(timezone.utc) + timedelta(days=90),
+        target_date=datetime.now(UTC) + timedelta(days=90),
         completion_percentage=25.0,
     )
 
@@ -670,7 +669,7 @@ if __name__ == "__main__":
 
     # Example: Generate progress report
     report = tracker.generate_progress_report("client_123", timeframe_days=30)
-    print(f"\n📊 Progress Report:")
+    print("\n📊 Progress Report:")
     print(f"   Sessions: {report.sessions_count}")
     print(f"   Trajectory: {report.overall_trajectory.value}")
     print(f"   Summary: {report.summary}")

@@ -95,8 +95,7 @@ def _minhash_signature(text: str, num_perm: int = 128, seed: int = 42) -> list[i
     for token in tokens:
         for i in range(num_perm):
             h = _hash_token_perm(token, i, seed)
-            if h < sig[i]:
-                sig[i] = h
+            sig[i] = min(sig[i], h)
     return [0 if s == float("inf") else int(s) for s in sig]
 
 
@@ -111,7 +110,7 @@ def _minhash_jaccard(sig_a: list[int], sig_b: list[int]) -> float:
         return 0.0
     if len(sig_a) != len(sig_b):
         return 0.0
-    matches = sum(1 for a, b in zip(sig_a, sig_b) if a == b)
+    matches = sum(1 for a, b in zip(sig_a, sig_b, strict=False) if a == b)
     return matches / len(sig_a)
 
 

@@ -1000,6 +1000,6 @@ def _get_uptime_seconds() -> float:
     """Get system uptime in seconds."""
     try:
         # Placeholder - in real implementation, this would track actual uptime
-        return (datetime.now(UTC) - datetime(2024, 1, 1)).total_seconds()
+        return (datetime.now(UTC) - datetime(2024, 1, 1, tzinfo=UTC)).total_seconds()
     except Exception:
         return 0.0

@@ -22,11 +22,10 @@ Example:
 
 import math
 from dataclasses import dataclass
-from typing import Dict, Optional, Tuple
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 
 @dataclass
@@ -37,7 +36,7 @@ class CNNFeatureConfig:
     hidden_size: int = 256
     embedding_dim: int = 128
     num_filters: int = 64
-    kernel_sizes: Tuple[int, ...] = (1, 2, 3, 4, 5)
+    kernel_sizes: tuple[int, ...] = (1, 2, 3, 4, 5)
     num_rhythm_layers: int = 3
     dropout: float = 0.1
     output_dim: int = 3
@@ -93,7 +92,7 @@ class MultiScaleConvLayer(nn.Module):
         self,
         embedding_dim: int,
         num_filters: int,
-        kernel_sizes: Tuple[int, ...],
+        kernel_sizes: tuple[int, ...],
         dropout: float = 0.1,
     ):
         super().__init__()
@@ -123,7 +122,7 @@ class MultiScaleConvLayer(nn.Module):
         conv_outputs = []
         target_len = x.size(2)
 
-        for conv, bn in zip(self.convs, self.batch_norms):
+        for conv, bn in zip(self.convs, self.batch_norms, strict=False):
             conv_out = conv(x)
             conv_out = bn(conv_out)
             conv_out = F.gelu(conv_out)
@@ -246,7 +245,7 @@ class HierarchicalAggregator(nn.Module):
 
         self.output_layer = nn.Linear(input_dim * 3, input_dim)
 
-    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, attention_mask: torch.Tensor | None = None) -> torch.Tensor:
         token_weights = F.softmax(self.token_attention(x), dim=1)
         token_features = (x * token_weights).sum(dim=1)
 
@@ -353,9 +352,9 @@ class CNNFeatureExtractor(nn.Module):
     def forward(
         self,
         input_ids: torch.Tensor,
-        attention_mask: Optional[torch.Tensor] = None,
+        attention_mask: torch.Tensor | None = None,
         return_dict: bool = True,
-    ) -> Dict[str, torch.Tensor] | Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> dict[str, torch.Tensor] | tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """
         Forward pass through the CNN feature extractor.
 

@@ -187,7 +187,7 @@ class ErrorRecoveryManager:
         }
 
     async def attempt_stage_recovery(
-        self, context: "PipelineContext", stage_name: str, error: Exception
+        self, context: PipelineContext, stage_name: str, error: Exception
     ) -> RecoveryResult:
         """
         Attempt recovery for a failed stage.
@@ -286,7 +286,7 @@ class ErrorRecoveryManager:
 
     async def _execute_recovery_strategy(
         self,
-        context: "PipelineContext",
+        context: PipelineContext,
         stage_name: str,
         original_error: Exception,
         strategy: RecoveryStrategy,
@@ -374,7 +374,7 @@ class ErrorRecoveryManager:
 
     async def _execute_retry_strategy(
         self,
-        _context: "PipelineContext",
+        _context: PipelineContext,
         stage_name: str,
         error: Exception,
         attempt_number: int,
@@ -403,7 +403,7 @@ class ErrorRecoveryManager:
 
     async def _execute_fallback_strategy(
         self,
-        _context: "PipelineContext",
+        _context: PipelineContext,
         stage_name: str,
         error: Exception,
         attempt_number: int,
@@ -436,7 +436,7 @@ class ErrorRecoveryManager:
 
     async def _execute_skip_strategy(
         self,
-        _context: "PipelineContext",
+        _context: PipelineContext,
         stage_name: str,
         _error: Exception,
         attempt_number: int,
@@ -459,7 +459,7 @@ class ErrorRecoveryManager:
 
     async def _execute_rollback_strategy(
         self,
-        _context: "PipelineContext",
+        _context: PipelineContext,
         stage_name: str,
         _error: Exception,
         attempt_number: int,
@@ -483,7 +483,7 @@ class ErrorRecoveryManager:
 
     async def _execute_escalation_strategy(
         self,
-        context: "PipelineContext",
+        context: PipelineContext,
         stage_name: str,
         error: Exception,
         attempt_number: int,
@@ -568,7 +568,7 @@ class ErrorRecoveryManager:
         return recommendations
 
     async def _publish_recovery_event(
-        self, context: "PipelineContext", stage_name: str, recovery_result: RecoveryResult
+        self, context: PipelineContext, stage_name: str, recovery_result: RecoveryResult
     ) -> None:
         """Publish recovery event for monitoring and alerting."""
         try:

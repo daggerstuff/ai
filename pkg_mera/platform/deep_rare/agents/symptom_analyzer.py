@@ -294,7 +294,7 @@ class SymptomAnalyzer:
         sex_lower = patient_sex.lower() if patient_sex else ""
         if sex_lower == "male":
             return 1.0
-        elif sex_lower == "female":
+        if sex_lower == "female":
             return 0.1  # X-linked recessive: females are carriers, rarely affected
         return 0.5  # Unknown sex — neutral
 

@@ -111,10 +111,10 @@ def main() -> None:
 
         # Aggregate numeric scores across all clinicians (mean, skip None)
         dim_scores: dict[str, float] = {}
-        for label, raw_dim in zip(DIM_LABELS, DIMS):
+        for label, raw_dim in zip(DIM_LABELS, DIMS, strict=False):
             vals = []
             for r in rating_rows:
-                v = RATING_MAP.get(r.get(raw_dim, ""), None)
+                v = RATING_MAP.get(r.get(raw_dim, ""))
                 if v is not None:
                     vals.append(v)
             dim_scores[label] = round(sum(vals) / len(vals), 4) if vals else 0.65

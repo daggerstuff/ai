@@ -51,8 +51,8 @@ from .types import (
 )
 
 __all__ = [
-    "ConvergenceStatus",
     "ControllerOrchestrator",
+    "ConvergenceStatus",
     "DiagnosisArenaAdapter",
     "DiagnosisArenaMetrics",
     "DifferentialDiagnosisManager",

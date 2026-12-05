@@ -23,7 +23,7 @@ AI_ROOT = Path(__file__).resolve().parents[3]
 if str(AI_ROOT) not in sys.path:
     sys.path.insert(0, str(AI_ROOT))
 
-from training.control_plane import (  # noqa: E402
+from training.control_plane import (
     backends,
     config as control_config,
     db,
@@ -34,8 +34,8 @@ from training.control_plane import (  # noqa: E402
     server,
     sync,
 )
-from training.control_plane.config import IMPORT_ACTOR, Settings  # noqa: E402
-from training.control_plane.server import count_toward_daily_cap  # noqa: E402
+from training.control_plane.config import IMPORT_ACTOR, Settings
+from training.control_plane.server import count_toward_daily_cap
 
 VALID_ENTRY = {
     "id": "eval-draft-v1",

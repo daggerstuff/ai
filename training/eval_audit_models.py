@@ -45,12 +45,12 @@ _AI_DIR = _HERE.parents[1]
 _REPO_DIR = _HERE.parents[2]
 sys.path.insert(0, str(_AI_DIR))
 
-import aiohttp  # noqa: E402
-from dotenv import load_dotenv  # noqa: E402
+import aiohttp
+from dotenv import load_dotenv
 
 load_dotenv(_REPO_DIR / ".env", override=True)
 
-from audit_arc_corpus import (  # noqa: E402
+from audit_arc_corpus import (
     SYSTEM_PROMPT,
     parse_verdict,
     render_beats,

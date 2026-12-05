@@ -95,7 +95,7 @@ class StateManager:
 
         self.logger.info("StateManager initialized with HIPAA++ compliance")
 
-    async def initialize_pipeline_state(self, context: "PipelineContext") -> PipelineState:
+    async def initialize_pipeline_state(self, context: PipelineContext) -> PipelineState:
         """
         Initialize pipeline state for new execution.
 

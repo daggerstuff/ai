@@ -12,7 +12,7 @@ import pytest
 TRAINING_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TRAINING_DIR))
 
-import build_agent_tool_sft_v11 as v11  # noqa: E402
+import build_agent_tool_sft_v11 as v11
 
 
 def rows() -> dict[str, list[dict[str, Any]]]:

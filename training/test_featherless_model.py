@@ -35,12 +35,12 @@ if env_file.exists():
             k, _, v = line.partition("=")
             os.environ.setdefault(k.strip(), v.strip())
 
-from training.build_edge_and_nightmare_dataset import (  # noqa: E402
+from training.build_edge_and_nightmare_dataset import (
     _THERAPIST_VOICE_SPEC,
     _banned_cliches,
 )
-from training.cliche_gate import is_sycophantic  # noqa: E402
-from training.generation_backend import resolve_backend  # noqa: E402
+from training.cliche_gate import is_sycophantic
+from training.generation_backend import resolve_backend
 
 HEADER = "You are generating a realistic therapy session dialogue. Each turn must be a single utterance by one speaker."
 

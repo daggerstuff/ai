@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import Enum
 
 from pydantic import BaseModel, Field
@@ -187,7 +187,7 @@ class PatientPsiEngine:
             coherence_score=coherence_score,
         )
         session.turns.append(turn)
-        session.updated_at = datetime.now()
+        session.updated_at = datetime.now(UTC)
 
         if session.state_machine.state.turn_count >= session.config.max_turns or new_phase == ConversationPhase.CLOSURE:
             session.status = SimulationStatus.COMPLETED
@@ -213,7 +213,7 @@ class PatientPsiEngine:
             if session is None:
                 return False
             session.status = SimulationStatus.TERMINATED
-            session.updated_at = datetime.now()
+            session.updated_at = datetime.now(UTC)
             return True
 
     def list_active_sessions(self) -> list[SessionInfo]:

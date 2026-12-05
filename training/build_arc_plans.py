@@ -39,9 +39,9 @@ _REPO_DIR = _HERE.parents[2]  # pixelated
 sys.path.insert(0, str(_AI_DIR))
 load_dotenv(_REPO_DIR / ".env", override=True)
 
-from training.featherless_keys import KeyPool, is_rotate_status  # noqa: E402
-from training.judge_edge_and_nightmare import record_key  # noqa: E402
-from training.lint_arc_plans import lint_batch, lint_plan  # noqa: E402
+from training.featherless_keys import KeyPool, is_rotate_status
+from training.judge_edge_and_nightmare import record_key
+from training.lint_arc_plans import lint_batch, lint_plan
 
 PLAN_URL = os.environ.get("ARC_PLAN_URL", "https://api.cheaperinference.com/v1/chat/completions")
 PLAN_MODEL = os.environ.get("ARC_PLAN_MODEL", "deepseek-v4.1-flash")
@@ -359,7 +359,7 @@ async def call_planner(
 
 
 async def _call_with_retry(
-    session: aiohttp.ClientSession, pool: "KeyPool", job: Job, user_prompt: str
+    session: aiohttp.ClientSession, pool: KeyPool, job: Job, user_prompt: str
 ) -> tuple[str, dict]:
     backoff = 5.0
     for attempt in range(1, TRANSPORT_ATTEMPTS + 1):
@@ -423,7 +423,7 @@ def _scope_variation_keys(seeds: list[dict[str, Any]], claimed: set[str], variat
 
 async def _attempt_plan(
     session: aiohttp.ClientSession,
-    pool: "KeyPool",
+    pool: KeyPool,
     job: Job,
     user_prompt: str,
     counters: dict[str, int],
@@ -446,7 +446,7 @@ async def _attempt_plan(
 
 
 async def build_one(
-    session: aiohttp.ClientSession, pool: "KeyPool", semaphore: asyncio.Semaphore, job: Job, counters: dict[str, int]
+    session: aiohttp.ClientSession, pool: KeyPool, semaphore: asyncio.Semaphore, job: Job, counters: dict[str, int]
 ) -> str:
     path = job.out_dir / f"{job.arc_id}.json"
     async with semaphore:
@@ -475,7 +475,7 @@ async def build_one(
         return "failed"
 
 
-async def _generate(jobs: list[Job], pool: "KeyPool", counters: dict[str, int], concurrency: int) -> list[str]:
+async def _generate(jobs: list[Job], pool: KeyPool, counters: dict[str, int], concurrency: int) -> list[str]:
     semaphore = asyncio.Semaphore(concurrency)
     async with aiohttp.ClientSession() as session:
         return list(

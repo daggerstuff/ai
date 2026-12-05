@@ -346,7 +346,6 @@ class TestSaveChannelOutput:
                 "profile_raw": {
                     "sentence_starters": {"I think": 2},
                     "empathy_markers": {"I understand": 1},
-                    "common_phrases": {"the key is": 3},
                     "transition_phrases": {"So": 1},
                     "analogies": [],
                     "examples": [],

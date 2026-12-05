@@ -79,7 +79,7 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
         # Insert test data
         from datetime import timedelta
 
-        base_time = datetime.now() - timedelta(days=15)
+        base_time = datetime.now(UTC) - timedelta(days=15)
         test_conversations = [
             (
                 "conv_1",
@@ -293,7 +293,7 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
         # Test date range filter
         from datetime import timedelta
 
-        base_time = datetime.now() - timedelta(days=15)
+        base_time = datetime.now(UTC) - timedelta(days=15)
         start_date = base_time + timedelta(days=1)
         end_date = base_time + timedelta(days=3)
         df_date = self.dashboard.load_quality_data(date_range=(start_date, end_date))

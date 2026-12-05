@@ -116,8 +116,7 @@ def optimize_for_dataset(
     if not fits_in_window:
         hours_per_epoch = estimated_hours / num_epochs
         max_epochs = int(max_hours / hours_per_epoch)
-        if max_epochs < 1:
-            max_epochs = 1
+        max_epochs = max(max_epochs, 1)
         if max_epochs < num_epochs:
             recommended_adjustments["new_num_epochs"] = float(max_epochs)
             estimated_hours = hours_per_epoch * max_epochs

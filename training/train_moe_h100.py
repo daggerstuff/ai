@@ -82,7 +82,6 @@ class TimeConstraintCallback(TrainerCallback):
         self.last_checkpoint_time = self.start_time
 
     def on_step_end(self, args, state, control, **kwargs):
-        global shutdown_requested
 
         if shutdown_requested:
             control.should_training_stop = True
@@ -137,7 +136,6 @@ class MoETrainingCallback(TrainerCallback):
         self.edge_case_bypass_count = 0
 
     def on_log(self, args, state, control, model=None, logs=None, **kwargs):
-        global shutdown_requested
 
         if shutdown_requested:
             control.should_training_stop = True
@@ -363,7 +361,7 @@ def create_h100_training_args(
 
 
 def main():
-    global shutdown_requested, training_start_time
+    global training_start_time
 
     training_start_time = datetime.now(UTC)
     wandb_run = None

@@ -67,8 +67,7 @@ def tfidf_vector(text: str, idf: dict[str, float]) -> dict[str, float]:
     for t in tokens:
         c = tf.get(t, 0) + 1
         tf[t] = c
-        if c > max_tf:
-            max_tf = c
+        max_tf = max(max_tf, c)
 
     vec: dict[str, float] = {}
     for term, freq in tf.items():

@@ -459,9 +459,8 @@ class TestEvidenceCollector(unittest.TestCase):
         self.assertEqual(ranked[0].tier, "urgent")
 
     def test_postgres_adapter_requires_psycopg2(self):
-        with mock.patch.dict("sys.modules", {"psycopg2": None}):
-            with self.assertRaises(RuntimeError) as ctx:
-                PostgresEvidenceCollector("postgres://localhost/test")
+        with mock.patch.dict("sys.modules", {"psycopg2": None}), self.assertRaises(RuntimeError) as ctx:
+            PostgresEvidenceCollector("postgres://localhost/test")
         self.assertIn("psycopg2", str(ctx.exception))
 
 

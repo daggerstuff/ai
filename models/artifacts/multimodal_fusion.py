@@ -345,7 +345,7 @@ class TextToSpeechGenerator:
         if self._model_loaded:
             return
         try:
-            from transformers import pipeline  # noqa: PLC0415 - heavy SDK, loaded on first synthesis
+            from transformers import pipeline
 
             self.model = pipeline(
                 "text-to-audio",

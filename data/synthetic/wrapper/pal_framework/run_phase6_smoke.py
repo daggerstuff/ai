@@ -60,14 +60,14 @@ logger = logging.getLogger("phase6_smoke")
 # ---------------------------------------------------------------------------
 # Imports from pal_framework + training
 # ---------------------------------------------------------------------------
-from inference_wrapper import (  # noqa: E402
+from inference_wrapper import (
     PalInferenceWrapper,
 )
-from meddies_to_pal import format_persona  # noqa: E402
+from meddies_to_pal import format_persona
 
 # pal_dataloader lives in training/ (added to sys.path above), not pal_framework/
-from pal_dataloader import PalSftDataset  # noqa: E402
-from pal_persona_consistency_eval import (  # noqa: E402
+from pal_dataloader import PalSftDataset
+from pal_persona_consistency_eval import (
     build_nli_backend,
     score_records,
 )
@@ -131,7 +131,7 @@ RESPONSES_REJECTED = [
 
 def _build_sft_jsonl(path: Path, n: int) -> int:
     """Write n SFT ChatML records (Task 2 dialogue shape)."""
-    from generate_sft_dialogue import build_sft_example  # noqa: PLC0415
+    from generate_sft_dialogue import build_sft_example
 
     count = 0
     with path.open("w", encoding="utf-8") as fout:
@@ -151,7 +151,7 @@ def _build_sft_jsonl(path: Path, n: int) -> int:
 
 def _build_dpo_jsonl(path: Path, n: int) -> int:
     """Write n DPO records in TRL conversational form."""
-    from generate_dpo_pairs import build_dpo_pair  # noqa: PLC0415
+    from generate_dpo_pairs import build_dpo_pair
 
     count = 0
     with path.open("w", encoding="utf-8") as fout:
@@ -185,10 +185,10 @@ def _build_dpo_jsonl(path: Path, n: int) -> int:
 # ---------------------------------------------------------------------------
 def run_sft(model_id: str, sft_jsonl: Path, output_dir: Path) -> dict[str, Any]:
     """Run SFT with transformers.Trainer + LoRA on CPU. Returns metrics."""
-    import torch  # noqa: PLC0415
-    from datasets import Dataset  # noqa: PLC0415
-    from peft import LoraConfig, get_peft_model  # noqa: PLC0415
-    from transformers import (  # noqa: PLC0415
+    import torch
+    from datasets import Dataset
+    from peft import LoraConfig, get_peft_model
+    from transformers import (
         AutoModelForCausalLM,
         AutoTokenizer,
         Trainer,
@@ -294,10 +294,10 @@ def run_sft(model_id: str, sft_jsonl: Path, output_dir: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 def run_dpo(model_id: str, base_checkpoint: Path, dpo_jsonl: Path, output_dir: Path) -> dict[str, Any]:
     """Run DPO with TRL DPOTrainer + LoRA on CPU. Base model = SFT checkpoint."""
-    from datasets import Dataset  # noqa: PLC0415
-    from peft import LoraConfig  # noqa: PLC0415
-    from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
-    from trl import DPOConfig, DPOTrainer  # noqa: PLC0415
+    from datasets import Dataset
+    from peft import LoraConfig
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from trl import DPOConfig, DPOTrainer
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -312,7 +312,7 @@ def run_dpo(model_id: str, base_checkpoint: Path, dpo_jsonl: Path, output_dir: P
     # original tiny model and merge the adapter so DPO starts from SFT weights.
     model = AutoModelForCausalLM.from_pretrained(model_id, revision="main")
     try:
-        from peft import PeftModel  # noqa: PLC0415
+        from peft import PeftModel
 
         model = PeftModel.from_pretrained(model, str(base_checkpoint))
         model = model.merge_and_unload()
@@ -422,8 +422,8 @@ class _TinyGpt2Client:
     """Wraps a tiny-gpt2 HF model as a callable LLM client for PalInferenceWrapper."""
 
     def __init__(self, model_id: str, checkpoint_dir: Path | None = None) -> None:
-        import torch  # noqa: PLC0415
-        from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.torch = torch
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -438,7 +438,7 @@ class _TinyGpt2Client:
         base = AutoModelForCausalLM.from_pretrained(model_id, revision="main").to(self.device)
         if checkpoint_dir is not None:
             try:
-                from peft import PeftModel  # noqa: PLC0415
+                from peft import PeftModel
 
                 base = PeftModel.from_pretrained(base, str(checkpoint_dir))
                 base = base.merge_and_unload()
@@ -449,7 +449,7 @@ class _TinyGpt2Client:
         self.model = base
 
     def __call__(self, messages: list[dict[str, str]]) -> str:
-        import torch  # noqa: PLC0415
+        import torch
 
         # Render messages to a prompt string (tiny-gpt2 has no chat template)
         prompt = ""

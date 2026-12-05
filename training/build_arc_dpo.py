@@ -47,12 +47,12 @@ _AI_DIR = _HERE.parents[1]  # ai
 _REPO_DIR = _HERE.parents[2]  # pixelated
 sys.path.insert(0, str(_AI_DIR))
 
-from dotenv import load_dotenv  # noqa: E402
+from dotenv import load_dotenv
 
 load_dotenv(_REPO_DIR / ".env", override=True)
 
-from training.build_arc_plans import DEFAULT_SEED_FILES, _load_seeds  # noqa: E402
-from training.generate_arc_corpus import SYSTEM_PROMPT, build_session_prompt  # noqa: E402
+from training.build_arc_plans import DEFAULT_SEED_FILES, _load_seeds
+from training.generate_arc_corpus import SYSTEM_PROMPT, build_session_prompt
 
 OUT_DIR = _TRAIN_DIR / "output" / "arc_corpus"
 PLANS_DIR = _TRAIN_DIR / "arc_plans"

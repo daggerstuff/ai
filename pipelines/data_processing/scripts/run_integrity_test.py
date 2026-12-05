@@ -85,7 +85,7 @@ def main() -> None:
     )
 
     # Print human-readable report
-    print(format_report(report))  # noqa: T201
+    print(format_report(report))
 
     # Write JSON report if requested
     if args.output:

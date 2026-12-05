@@ -1009,7 +1009,7 @@ class TestCrossStageDataFlow:
         output_records = _load_jsonl(sel_output)
         assert len(input_records) == len(output_records)
 
-        for i, (inp, out) in enumerate(zip(input_records, output_records)):
+        for i, (inp, out) in enumerate(zip(input_records, output_records, strict=False)):
             inp_idx = inp["correct_index"]
             out_option = out["metadata"]["correct_option"]
             # The correct_option in metadata is 1-indexed
@@ -1033,7 +1033,7 @@ class TestCrossStageDataFlow:
 
         from meddies_to_pal import format_persona
 
-        for i, (inp, out) in enumerate(zip(input_records, output_records)):
+        for i, (inp, out) in enumerate(zip(input_records, output_records, strict=False)):
             expected_persona = format_persona(inp["persona"])
             user_msg = out["messages"][1]["content"]
             assert expected_persona[:30] in user_msg, f"record {i}: persona not found in user message"
@@ -1053,7 +1053,7 @@ class TestCrossStageDataFlow:
         output_records = _load_jsonl(dpo_output)
         assert len(input_records) == len(output_records)
 
-        for i, (inp, out) in enumerate(zip(input_records, output_records)):
+        for i, (inp, out) in enumerate(zip(input_records, output_records, strict=False)):
             # The DPO pair references the original dialogue
             assert inp["dialogue"][:40] in out["prompt"] or out["prompt"].startswith("You are roleplaying"), (
                 f"record {i}: dialogue not found in prompt"

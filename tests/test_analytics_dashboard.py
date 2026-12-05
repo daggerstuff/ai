@@ -49,7 +49,7 @@ class TestAnalyticsDashboard(unittest.TestCase):
 
     def test_error_handling(self):
         """Test error handling."""
-        with pytest.raises(Exception):
+        with pytest.raises((TypeError, ValueError, AttributeError)):
             self.module.process(None)
 
     @patch("builtins.print")

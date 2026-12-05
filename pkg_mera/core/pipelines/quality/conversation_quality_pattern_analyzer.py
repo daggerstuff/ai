@@ -55,13 +55,13 @@ from ai.pkg_mera.core.pipelines.schemas.conversation_schema import Conversation,
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    "RECOMMENDED_RATIOS",
     "ClassificationResult",
     "HallucinationDetector",
     "HallucinationFinding",
     "HallucinationReport",
     "HallucinationSeverity",
     "InquiryTypeClassifier",
-    "RECOMMENDED_RATIOS",
     "SessionClassification",
     "UtteranceClassification",
     "liebig_bottleneck",
@@ -340,7 +340,7 @@ class InquiryTypeClassifier:
             if self._llm_judge is not None:
                 try:
                     judged = self._llm_judge(text)
-                except Exception:  # noqa: BLE001 - judge failures must not crash
+                except Exception:
                     judged = InquiryType.UNKNOWN
                 if judged != InquiryType.UNKNOWN and judged in scores:
                     return ClassificationResult(

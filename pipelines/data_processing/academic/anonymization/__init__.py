@@ -1,3 +1,3 @@
 from .anonymizer import AnonymizationResult, ContentAnonymizer
 
-__all__ = ["ContentAnonymizer", "AnonymizationResult"]
+__all__ = ["AnonymizationResult", "ContentAnonymizer"]

@@ -280,8 +280,7 @@ class SoftInjector:
     ) -> float:
         """Calculate current influence of a reverie at given message count."""
         messages_since = message_count - reverie.last_triggered_at
-        if messages_since < 0:
-            messages_since = 0
+        messages_since = max(messages_since, 0)
 
         decay_factor = math.pow(2, -messages_since / reverie.decay_half_life)
         phase_weight = PHASE_TO_INFLUENCE.get(reverie.phase, 0.0)

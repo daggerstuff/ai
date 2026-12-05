@@ -375,14 +375,13 @@ def _call_nemo(prompt: str, config: GenerationConfig) -> str | None:
             )
             if resp.status_code == 200:
                 return resp.json()["choices"][0]["message"]["content"].strip()
-            elif resp.status_code in (429, 500, 502, 503, 504):
+            if resp.status_code in (429, 500, 502, 503, 504):
                 wait = config.min_call_interval_seconds * (2**attempt)
                 logger.warning(f"Retryable error {resp.status_code}, waiting {wait}s")
                 time.sleep(wait)
                 continue
-            else:
-                logger.error(f"API error {resp.status_code}: {resp.text}")
-                return None
+            logger.error(f"API error {resp.status_code}: {resp.text}")
+            return None
         except Exception as e:
             logger.error(f"Request failed (attempt {attempt + 1}): {e}")
             if attempt < config.max_retries - 1:

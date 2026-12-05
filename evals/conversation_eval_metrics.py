@@ -235,12 +235,6 @@ class TherapeuticQualityRubric:
         return 0.5
 
 
-class Difficulty(str, Enum):
-    SIMPLE = "simple"
-    MODERATE = "moderate"
-    COMPLEX = "complex"
-
-
 class JudgmentTier(str, Enum):
     IDENTICAL = "Identical"
     RELEVANT = "Relevant"
@@ -252,14 +246,6 @@ class DiagnosticDimension(str, Enum):
     EVIDENCE_INTERPRETATION = "evidence_interpretation"
     DIFFERENTIAL_DIAGNOSIS = "differential_diagnosis"
     FINAL_DIAGNOSIS = "final_diagnosis"
-
-
-class ErrorTaxonomy(str, Enum):
-    PREMATURE_CLOSURE = "premature_closure"
-    ANCHORING = "anchoring"
-    AVAILABILITY = "availability"
-    CONFIRMATION = "confirmation"
-    OVERCONFIDENCE = "overconfidence"
 
 
 # ---------------------------------------------------------------------------

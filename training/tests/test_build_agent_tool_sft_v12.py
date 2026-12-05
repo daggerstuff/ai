@@ -14,7 +14,7 @@ import pytest
 TRAINING_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TRAINING_DIR))
 
-import build_agent_tool_sft_v12 as v12  # noqa: E402
+import build_agent_tool_sft_v12 as v12
 
 CRISIS_ROWS = len(v12.SEVERITIES) * v12.PARAPHRASES_PER_CATEGORY * v12.SHAPES_PER_DISCLOSURE
 CONTROL_ROWS = len(v12.CONTROL_TOPICS) * len(v12.CONTROL_REPLIES)

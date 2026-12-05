@@ -6,6 +6,7 @@ deterministic — no LLM judge is exercised.
 """
 
 import unittest
+from dataclasses import FrozenInstanceError
 
 from ai.pkg_mera.core.pipelines.quality.conversation_quality_pattern_analyzer import (
     RECOMMENDED_RATIOS,
@@ -399,7 +400,7 @@ class TestHallucinationFinding(unittest.TestCase):
             severity=HallucinationSeverity.HIGH,
             description="Test",
         )
-        with self.assertRaises(Exception):
+        with self.assertRaises(FrozenInstanceError):
             f.description = "Modified"  # type: ignore[misc]
 
 

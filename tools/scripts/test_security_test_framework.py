@@ -167,7 +167,7 @@ class TestSecurityTestFramework:
 
     def test_error_handling(self):
         """Test error handling scenarios"""
-        with pytest.raises(Exception):
+        with pytest.raises((TypeError, ValueError, AttributeError)):
             # Test code that should raise an exception
             pass
 

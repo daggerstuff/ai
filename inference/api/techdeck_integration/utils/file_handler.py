@@ -143,9 +143,9 @@ class FileHandler:
             return {
                 "size_bytes": stat.st_size,
                 "size_human": self._format_file_size(stat.st_size),
-                "created_at": datetime.fromtimestamp(stat.st_ctime).isoformat(),
-                "modified_at": datetime.fromtimestamp(stat.st_mtime).isoformat(),
-                "accessed_at": datetime.fromtimestamp(stat.st_atime).isoformat(),
+                "created_at": datetime.fromtimestamp(stat.st_ctime, tz=UTC).isoformat(),
+                "modified_at": datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat(),
+                "accessed_at": datetime.fromtimestamp(stat.st_atime, tz=UTC).isoformat(),
                 "permissions": oct(stat.st_mode)[-3:],
                 "inode": stat.st_ino,
             }
@@ -211,7 +211,7 @@ class FileHandler:
 
                 if os.path.isfile(file_path):
                     # Check file age
-                    file_mtime = datetime.fromtimestamp(os.path.getmtime(file_path))
+                    file_mtime = datetime.fromtimestamp(os.path.getmtime(file_path), tz=UTC)
                     age_hours = (current_time - file_mtime).total_seconds() / 3600
 
                     if age_hours > max_age_hours:

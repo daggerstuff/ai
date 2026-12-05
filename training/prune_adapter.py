@@ -79,16 +79,13 @@ def _iter_lora_linear_modules(model: Any) -> list[tuple[str, Any]]:
     Works with both PEFT LoraModel wrappers and plain nn.Module trees where
     LoRA layers are identified by the ``lora_A`` / ``lora_B`` attribute pattern.
     """
-    import torch.nn as nn
+    from torch import nn
 
     modules: list[tuple[str, Any]] = []
 
     for name, module in model.named_modules():
         # PEFT LoRA layers expose ``lora_A`` and ``lora_B`` as ModuleDict.
-        if hasattr(module, "lora_A") and hasattr(module, "lora_B"):
-            modules.append((name, module))
-        # Fallback: detect by class name for non-PEFT LoRA implementations.
-        elif isinstance(module, nn.Linear) and (hasattr(module, "lora_A") or "lora" in name.lower()):
+        if (hasattr(module, "lora_A") and hasattr(module, "lora_B")) or (isinstance(module, nn.Linear) and (hasattr(module, "lora_A") or "lora" in name.lower())):
             modules.append((name, module))
 
     return modules
@@ -185,7 +182,7 @@ def _prune_linear(
     pruned_ref: list[int],
 ) -> None:
     """Prune a single nn.Linear's weight tensor and make it permanent."""
-    import torch.nn.utils.prune as prune
+    from torch.nn.utils import prune
 
     weight = lin.weight
     n_params = weight.numel()

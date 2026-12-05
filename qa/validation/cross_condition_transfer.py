@@ -189,7 +189,7 @@ class CrossConditionTransferEvaluator:
                 baseline_preds.append(baseline_pred)
 
             # Per-condition metrics
-            cond_hier = [p for p, t in zip(hierarchical_preds, true_labels) if t == true_cid]
+            cond_hier = [p for p, t in zip(hierarchical_preds, true_labels, strict=False) if t == true_cid]
             cond_true = [t for t in true_labels if t == true_cid]
             if cond_true:
                 per_condition[true_cid] = {

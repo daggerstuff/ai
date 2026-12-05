@@ -12,7 +12,7 @@ import pytest
 TRAINING_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TRAINING_DIR))
 
-import build_agent_tool_sft_v13 as v13  # noqa: E402
+import build_agent_tool_sft_v13 as v13
 
 CRISIS_ROWS = sum(
     (len(v13.v12.PARAPHRASES[category]) + len(v13.EXTRA_PARAPHRASES.get(category, ()))) * v13.SHAPES_PER_DISCLOSURE

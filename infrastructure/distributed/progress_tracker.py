@@ -82,7 +82,7 @@ class TaskProgress:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "TaskProgress":
+    def from_dict(cls, data: dict[str, Any]) -> TaskProgress:
         """Create from dictionary"""
         data["status"] = TaskStatus(data["status"])
         return cls(**data)
@@ -113,7 +113,7 @@ class BatchProgress:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "BatchProgress":
+    def from_dict(cls, data: dict[str, Any]) -> BatchProgress:
         """Create from dictionary"""
         data["status"] = BatchStatus(data["status"])
         return cls(**data)

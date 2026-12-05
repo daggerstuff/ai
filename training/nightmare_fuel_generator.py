@@ -928,7 +928,7 @@ async def _judge_cases_async(sessions: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-async def main_async(  # noqa: PLR0913
+async def main_async(
     *,
     num_cases: int = DEFAULT_NUM_CASES,
     concurrency: int = DEFAULT_CONCURRENCY,

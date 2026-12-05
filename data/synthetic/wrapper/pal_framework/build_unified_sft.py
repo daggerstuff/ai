@@ -141,7 +141,7 @@ class UnifiedStats:
     dropped: int
 
 
-def build_unified_dataset(  # noqa: PLR0913 — all 6 params are necessary for the public API
+def build_unified_dataset(
     selection_path: Path,
     dialogue_path: Path,
     output_path: Path,
@@ -248,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
         (args.dialogue_input, "dialogue_input"),
     ):
         if not p.exists():
-            print(f"{label} not found: {p}", file=sys.stderr)  # noqa: T201 — CLI entry point
+            print(f"{label} not found: {p}", file=sys.stderr)
             return 1
 
     stats = build_unified_dataset(
@@ -259,12 +259,12 @@ def main(argv: list[str] | None = None) -> int:
         seed=args.seed,
         max_tokens=args.max_tokens,
     )
-    print(  # noqa: T201 — CLI entry point
+    print(
         f"wrote {stats.total} records to {args.output} "
         f"(selection={stats.selection}, dialogue={stats.dialogue}, dropped={stats.dropped})"
     )
     if stats.total < args.target_records:
-        print(  # noqa: T201 — CLI entry point
+        print(
             f"WARNING: wrote {stats.total} < target {args.target_records}",
             file=sys.stderr,
         )

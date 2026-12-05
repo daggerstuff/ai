@@ -106,7 +106,7 @@ class EmotionAnalyzer:
         self._fallback_classifier: Any = None
 
     def _client(self) -> Any:
-        from openai import OpenAI  # noqa: PLC0415 - heavy SDK, imported on first use
+        from openai import OpenAI
 
         cached_client = _client_cache["client"]
         cache_key = (self.api_key, self.base_url)
@@ -119,7 +119,7 @@ class EmotionAnalyzer:
 
     def _fallback(self) -> Any:
         if self._fallback_classifier is None:
-            from ai.research.emotion_classifier import EmotionClassifier  # noqa: PLC0415 - optional fallback path
+            from ai.research.emotion_classifier import EmotionClassifier
 
             self._fallback_classifier = EmotionClassifier()
         return self._fallback_classifier
@@ -252,7 +252,7 @@ def _scrub_input_text(text: str) -> tuple[str, bool]:
 
     Returns the scrubbed text and whether redaction occurred.
     """
-    from ai.inference.services.security.pii_scrubber import scrub_pii  # noqa: PLC0415 - keeps FastAPI app import light
+    from ai.inference.services.security.pii_scrubber import scrub_pii
 
     scrubbed = scrub_pii(text)
     return scrubbed, scrubbed != text

@@ -407,7 +407,7 @@ class DifficultClientGenerator:
         """Create detailed AI behavior instructions"""
         return {
             "personality_adherence": f"Consistently embody {personality_type.value} traits throughout session",
-            "difficulty_calibration": f"Maintain level {difficulty_level.value} difficulty - challenging but not impossible",  # noqa: E501
+            "difficulty_calibration": f"Maintain level {difficulty_level.value} difficulty - challenging but not impossible",
             "response_authenticity": "Respond as a real person with this personality would, not as an AI",
             "therapeutic_realism": "Create realistic therapeutic challenges that therapists encounter",
             "escalation_management": "Escalate resistance when therapist makes common mistakes",

@@ -139,7 +139,7 @@ class QualityTrendDemo:
                 metric_value = self._calculate_metric_value(records, metric)
                 if metric_value is not None:
                     period_values.append(metric_value)
-                    timestamps.append(datetime.strptime(date_key, "%Y-%m-%d"))
+                    timestamps.append(datetime.strptime(date_key, "%Y-%m-%d").replace(tzinfo=UTC))
 
             if len(period_values) < self.min_data_points:
                 return None

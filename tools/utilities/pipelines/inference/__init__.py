@@ -12,8 +12,8 @@ from .evidence_scoring import EvidenceFinding, EvidenceScoringEngine, ScoredDiag
 __all__ = [
     "CandidateDiagnosis",
     "CandidateRetrievalEngine",
-    "RetrievalEvidence",
     "EvidenceFinding",
     "EvidenceScoringEngine",
+    "RetrievalEvidence",
     "ScoredDiagnosis",
 ]

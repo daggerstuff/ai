@@ -37,7 +37,7 @@ _REPO_DIR = _HERE.parents[2]  # pixelated
 sys.path.insert(0, str(_AI_DIR))
 load_dotenv(_REPO_DIR / ".env", override=True)
 
-from training.featherless_keys import KeyPool, is_rotate_status  # noqa: E402
+from training.featherless_keys import KeyPool, is_rotate_status
 
 FEATHERLESS_URL = os.environ.get("ARC_AUDITOR_URL", "https://ai-gateway.vercel.sh/v1/chat/completions")
 AUDITOR_MODEL = os.environ.get("ARC_AUDITOR_MODEL", "moonshotai/kimi-k3")

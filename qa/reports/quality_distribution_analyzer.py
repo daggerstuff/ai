@@ -442,7 +442,7 @@ class QualityDistributionAnalyzer:
                 if n_rows == 1 and n_cols == 1:
                     axes = [axes]
                 elif n_rows == 1:
-                    axes = axes
+                    pass
                 else:
                     axes = axes.flatten()
 

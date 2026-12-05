@@ -40,9 +40,9 @@ class DiagnosisArenaAdapter:
         if not self._hits:
             return DiagnosisArenaMetrics()
 
-        r1 = sum(1 for h, g in zip(self._hits, self._ground_truth) if h and h[0] == g)
-        r5 = sum(1 for h, g in zip(self._hits, self._ground_truth) if g in h[:5])
-        r10 = sum(1 for h, g in zip(self._hits, self._ground_truth) if g in h[:10])
+        r1 = sum(1 for h, g in zip(self._hits, self._ground_truth, strict=False) if h and h[0] == g)
+        r5 = sum(1 for h, g in zip(self._hits, self._ground_truth, strict=False) if g in h[:5])
+        r10 = sum(1 for h, g in zip(self._hits, self._ground_truth, strict=False) if g in h[:10])
         mrr = self._compute_mrr()
 
         return DiagnosisArenaMetrics(
@@ -58,7 +58,7 @@ class DiagnosisArenaAdapter:
 
     def _compute_mrr(self) -> float:
         recips = []
-        for h, g in zip(self._hits, self._ground_truth):
+        for h, g in zip(self._hits, self._ground_truth, strict=False):
             for rank, pred in enumerate(h, start=1):
                 if pred == g:
                     recips.append(1.0 / rank)

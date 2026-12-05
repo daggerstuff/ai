@@ -394,7 +394,7 @@ def _call_rejected_with_dialogue(
     build_dpo_input generator only knows the rejected_fn came from
     ``_make_synthesizers``, so it dispatches based on declared arity.
     """
-    import inspect  # noqa: PLC0415
+    import inspect
 
     try:
         params = list(inspect.signature(fn).parameters.values())
@@ -462,7 +462,7 @@ def run(
     return values fall back to the rule-based generators so a single failed
     call cannot corrupt the entire batch.
     """
-    from datasets import load_dataset  # noqa: PLC0415
+    from datasets import load_dataset
 
     rng = random.Random(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -539,13 +539,13 @@ def _build_llm_client_from_env(model: str | None = None) -> LlmCallable | None:
         os.environ.setdefault("LLM_MODEL", "openai/gpt-oss-120b")
 
     try:
-        from ai.tools.utilities.common.llm_client import LLMClient  # noqa: PLC0415
+        from ai.tools.utilities.common.llm_client import LLMClient
     except ImportError:
         # Synthesizer is invoked with PYTHONPATH=training_corpus/pal_framework.
         # Add the repo root so the import resolves.
         repo_root = str(Path(__file__).resolve().parents[3])
         sys.path.insert(0, repo_root)
-        from ai.tools.utilities.common.llm_client import LLMClient  # type: ignore[import-not-found]  # noqa: PLC0415
+        from ai.tools.utilities.common.llm_client import LLMClient  # type: ignore[import-not-found]
 
     client = LLMClient(driver="nvidia")
     logger.info(

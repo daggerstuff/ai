@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import re
 
-from tools.utilities.platform.rare_disease.state import RareDiseaseState  # noqa: F401 — re-exported by __init__
-
 from .types import (
     KnowledgeMatch,
     OrganSystem,

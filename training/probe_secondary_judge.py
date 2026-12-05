@@ -31,7 +31,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=True)
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from training.dual_judge import (  # noqa: E402
+from training.dual_judge import (
     SECONDARY_MODEL,
     JudgeVerdict,
     _call_judge_model,

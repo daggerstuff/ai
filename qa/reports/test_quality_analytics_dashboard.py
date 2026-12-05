@@ -408,8 +408,8 @@ class TestQualityAnalyticsDashboard:
         df = dashboard.load_quality_data()
 
         # Filter for specific date range
-        start_date = datetime(2024, 8, 2)
-        end_date = datetime(2024, 8, 4)
+        start_date = datetime(2024, 8, 2, tzinfo=UTC)
+        end_date = datetime(2024, 8, 4, tzinfo=UTC)
 
         filtered_df = df[(df["created_at"] >= start_date) & (df["created_at"] <= end_date)]
 

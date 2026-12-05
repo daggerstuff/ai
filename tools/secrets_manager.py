@@ -4,7 +4,6 @@ Supports retrieving API keys and model tokens via AWS Secrets Manager or HashiCo
 """
 
 import os
-from typing import Optional
 
 
 class SecretsManager:
@@ -13,7 +12,7 @@ class SecretsManager:
     def __init__(self, backend: str = "env"):
         self.backend = backend
 
-    def get_secret(self, secret_name: str, default: Optional[str] = None) -> Optional[str]:
+    def get_secret(self, secret_name: str, default: str | None = None) -> str | None:
         """Fetch secret from configured vault or secretsmanager provider."""
         # Check standard environment variables first
         val = os.getenv(secret_name)

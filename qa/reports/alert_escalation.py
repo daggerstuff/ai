@@ -94,7 +94,7 @@ class Alert:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Alert":
+    def from_dict(cls, data: dict[str, Any]) -> Alert:
         """Create from dictionary"""
         data["severity"] = AlertSeverity(data["severity"])
         data["status"] = AlertStatus(data["status"])

@@ -205,7 +205,7 @@ async def call_therapist(
                     "completion_tokens": usage.get("completion_tokens"),
                     "latency_s": round(time.monotonic() - t0, 1),
                 }
-        except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
+        except (TimeoutError, aiohttp.ClientError) as exc:
             if tries_left == 2:
                 return "", {"error": str(exc)[:80], "latency_s": round(time.monotonic() - t0, 1)}
             await asyncio.sleep(4 * (tries_left + 1))

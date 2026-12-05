@@ -29,14 +29,14 @@ if TYPE_CHECKING:
     from .schema import DiagnosisResult, EvaluationMetrics, PatientCase
 
 __all__ = [
-    "StructuredFormatter",
-    "configure_logging",
-    "MetricsCollector",
-    "MetricEntry",
-    "TraceContext",
     "AuditExporter",
     "HealthSnapshot",
+    "MetricEntry",
+    "MetricsCollector",
     "ObservabilityContext",
+    "StructuredFormatter",
+    "TraceContext",
+    "configure_logging",
 ]
 
 __version__ = "1.0.0"
@@ -702,9 +702,9 @@ class ObservabilityContext:
         """
         if fmt == "json":
             return AuditExporter.to_json(audit_trail, case_id)
-        elif fmt == "csv":
+        if fmt == "csv":
             return AuditExporter.to_csv(audit_trail, case_id)
-        elif fmt == "fhir":
+        if fmt == "fhir":
             return AuditExporter.to_fhir_audit_events(audit_trail, case_id)
         raise ValueError(f"Unknown export format: {fmt}")
 

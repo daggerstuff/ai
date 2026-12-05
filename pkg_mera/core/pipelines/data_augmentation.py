@@ -154,7 +154,7 @@ class DataAugmenter:
         for source, replacement in self._DEMOGRAPHIC_MAP.items():
             pattern = re.compile(rf"\b{re.escape(source)}\b", flags=re.IGNORECASE)
             if pattern.search(output):
-                output = pattern.sub(lambda m: self._match_case(replacement, m.group(0)), output)
+                output = pattern.sub(lambda m, r=replacement: self._match_case(r, m.group(0)), output)
         return output
 
     def _match_case(self, replacement: str, original: str) -> str:

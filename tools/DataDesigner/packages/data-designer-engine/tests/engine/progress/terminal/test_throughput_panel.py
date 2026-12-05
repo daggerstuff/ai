@@ -191,7 +191,7 @@ def test_model_usage_rates_render_in_separate_table(tty_stream: FakeTTY) -> None
     with TerminalThroughputPanel(stream=tty_stream) as bar:
         bar.add_bar("a", "column 'a'", 100)
         bar.update("a", completed=10, success=10, force=True)
-        bar._start_time = time.perf_counter() - 10.0  # noqa: SLF001
+        bar._start_time = time.perf_counter() - 10.0
         bar.record_model_usage(
             model_alias="test",
             model_name="test-model",
@@ -290,16 +290,16 @@ def test_fit_ansi_closes_style_after_truncation() -> None:
 def test_feedback_marker_reprojects_as_elapsed_time_grows(tty_stream: FakeTTY) -> None:
     with TerminalThroughputPanel(stream=tty_stream) as bar:
         bar.add_bar("a", "column_a", 100)
-        state = bar._bars["a"]  # noqa: SLF001
+        state = bar._bars["a"]
         state.rates = [0.0, 10.0, 20.0]
         state.latest_rate = 12.0
-        bar._start_time = time.perf_counter() - 10.0  # noqa: SLF001
+        bar._start_time = time.perf_counter() - 10.0
 
         bar.record_feedback_signal(force=True)
         before_positions = _marker_positions(_last_panel_lines(tty_stream.getvalue()))
         assert before_positions
 
-        bar._start_time = time.perf_counter() - 100.0  # noqa: SLF001
+        bar._start_time = time.perf_counter() - 100.0
         bar.update("a", completed=20, success=20, force=True)
         after_positions = _marker_positions(_last_panel_lines(tty_stream.getvalue()))
 
@@ -503,7 +503,7 @@ def test_reporter_initializes_panel_from_resumed_progress() -> None:
     bar = TerminalThroughputPanel(stream=io.StringIO())
     reporter = AsyncProgressReporter({"col_a": tracker}, progress_bar=bar)
     try:
-        state = bar._bars["col_a"]  # noqa: SLF001
+        state = bar._bars["col_a"]
         assert state.completed == 90
         assert state.last_completed == 90
 
@@ -523,7 +523,7 @@ def test_reporter_sanitizes_column_labels_in_logs(caplog: pytest.LogCaptureFixtu
 
     with caplog.at_level(logging.INFO):
         reporter.log_start(num_row_groups=1)
-        reporter._emit()  # noqa: SLF001
+        reporter._emit()
 
     assert caplog.records
     assert all(record.getMessage().isprintable() for record in caplog.records)
@@ -559,8 +559,8 @@ def test_reporter_updates_and_logs_keep_drawn_lines_in_sync(tty_stream: FakeTTY)
                     output_tokens=30,
                 )
             )
-            assert bar._model_usage["test"].input_tokens == 120  # noqa: SLF001
-            assert bar._model_usage["test"].output_tokens == 30  # noqa: SLF001
+            assert bar._model_usage["test"].input_tokens == 120
+            assert bar._model_usage["test"].output_tokens == 30
 
             snapshot = tty_stream.getvalue()
             reporter.record_success("col_a")
@@ -592,19 +592,19 @@ def test_reporter_records_feedback_markers_from_request_events(tty_stream: FakeT
             emit_request_admission_event(
                 RequestAdmissionEvent.capture("request_rate_limited", sequence=1),
             )
-            assert len(bar._feedback_markers) == 1  # noqa: SLF001
+            assert len(bar._feedback_markers) == 1
 
             emit_request_admission_event(
                 RequestAdmissionEvent.capture("request_wait_started", sequence=2),
             )
-            assert len(bar._feedback_markers) == 1  # noqa: SLF001
+            assert len(bar._feedback_markers) == 1
         finally:
             reporter.close()
 
         emit_request_admission_event(
             RequestAdmissionEvent.capture("request_rate_limited", sequence=3),
         )
-        assert len(bar._feedback_markers) == 1  # noqa: SLF001
+        assert len(bar._feedback_markers) == 1
 
 
 def test_inactive_reporter_does_not_subscribe_to_global_events() -> None:
@@ -622,9 +622,9 @@ def test_inactive_reporter_does_not_subscribe_to_global_events() -> None:
         )
         emit_request_admission_event(RequestAdmissionEvent.capture("request_rate_limited", sequence=1))
 
-        assert reporter._bar is not None  # noqa: SLF001
-        assert not reporter._bar._model_usage  # noqa: SLF001
-        assert not reporter._bar._feedback_markers  # noqa: SLF001
+        assert reporter._bar is not None
+        assert not reporter._bar._model_usage
+        assert not reporter._bar._feedback_markers
     finally:
         reporter.close()
 
@@ -652,7 +652,7 @@ def test_reporter_filters_global_events_by_run_id(tty_stream: FakeTTY) -> None:
                     output_tokens=10,
                 )
             )
-            assert not bar._model_usage  # noqa: SLF001
+            assert not bar._model_usage
 
             emit_token_usage_event(
                 TokenUsageEvent(
@@ -663,17 +663,17 @@ def test_reporter_filters_global_events_by_run_id(tty_stream: FakeTTY) -> None:
                     correlation=_correlation("run-a"),
                 )
             )
-            assert set(bar._model_usage) == {"owned"}  # noqa: SLF001
+            assert set(bar._model_usage) == {"owned"}
 
             emit_request_admission_event(
                 RequestAdmissionEvent.capture("request_rate_limited", sequence=1, correlation=_correlation("run-b"))
             )
             emit_request_admission_event(RequestAdmissionEvent.capture("request_rate_limited", sequence=2))
-            assert not bar._feedback_markers  # noqa: SLF001
+            assert not bar._feedback_markers
 
             emit_request_admission_event(
                 RequestAdmissionEvent.capture("request_rate_limited", sequence=3, correlation=_correlation("run-a"))
             )
-            assert len(bar._feedback_markers) == 1  # noqa: SLF001
+            assert len(bar._feedback_markers) == 1
         finally:
             reporter.close()
