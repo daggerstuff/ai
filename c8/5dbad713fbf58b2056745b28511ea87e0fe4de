@@ -1,0 +1,365 @@
+tools/utilities/pipelines/training_readiness_gates.py
+  s_489abfc3bb66fa::t_3542a288fbd4a5 288-289,291
+data/synthetic/wrapper/pal_framework/build_unified_sft.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 144,251,262,267
+training/tests/test_build_agent_tool_sft_v13.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 15
+models/pixel_base_model.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 22
+pipelines/edge_case/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 14,17-18
+tools/scripts/test_safety_monitoring_system.py
+  s_489abfc3bb66fa::t_fc6ba62c003c51 170
+models/moe_architecture.py
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 333
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 12,21,31,65,187,271-272,340,381
+research/manager_factory.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 72
+pipelines/edge_case/generator.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 378,383-384
+pipelines/data_processing/research_system/source_discovery/repository_clients.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 455
+pkg_mera/core/pipelines/processing/stage_slicer_enhanced.py
+  s_489abfc3bb66fa::t_ea0afc81bdeeaa 486
+tools/utilities/platform/therapeutic_simulation_engine.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 350
+training/pixelated_production_pilot.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 533-534
+pipelines/data_processing/research_system/tests/unit/test_models.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 23,45
+infrastructure/distributed/progress_tracker.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 85,116
+training/format_chatml.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 39
+qa/reports/quality_trend_demo.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 142
+training/prune_adapter.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 82,88,185
+tools/utilities/pipelines/processing/stage_slicer_enhanced.py
+  s_489abfc3bb66fa::t_ea0afc81bdeeaa 486
+research/reverie/soft_injector.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 283
+tests/dataset_pipeline/quality/test_conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_730f1ee142f5e0 9,403
+pipelines/data_processing/academic/metadata_extraction/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 3
+inference/api/mcp_server/config.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 296
+pipelines/data_processing/scripts/run_integrity_test.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 88
+tools/utilities/platform/pixelated_empathy_core.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 410
+qa/validation/diagnosis_arena/runner.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 81
+pipelines/model_training/core/state_machine.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 75
+training/build_arc_plans.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 42-44
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 362,426,449,478
+training/build_vera_mh_golden.py
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 114
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 117
+qa/validation/diagnosis_arena/reporter.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 161
+training/utils/ngc_resources.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 10
+training/generate_arc_corpus.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 45,53-54
+infrastructure/distributed/auto_resume_engine.py
+  s_489abfc3bb66fa::t_eb72c7728c6dbf 289-291
+  s_489abfc3bb66fa::t_00e114ea6a0878 278
+  s_489abfc3bb66fa::t_df0dc7245e376f 410-412
+training/train_optimized.py
+  s_489abfc3bb66fa::t_98f14468704a09 98
+infrastructure/qa/clinical_safety_certifier.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 173,185,197
+tests/test_analytics_dashboard.py
+  s_489abfc3bb66fa::t_fc6ba62c003c51 52
+training/eval_boulesis_vs_ornith.py
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 385,634
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 432
+  s_489abfc3bb66fa::t_bdb8bab603e462 66,71-72,79
+pkg_mera/platform/deep_rare/observability.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 34-35,37-39,705,707
+infrastructure/production/export_to_ready_packages.py
+  s_489abfc3bb66fa::t_3542a288fbd4a5 180-181
+  s_489abfc3bb66fa::t_761dccfa6b52f7 182
+tests/sourcing/journal/compliance/test_privacy_verifier_sampling.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 14
+training/nightmare_fuel_generator.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 931
+qa/reports/test_quality_analytics_dashboard_v2.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 82,296
+research/letta_code_client.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 290
+infrastructure/database/cms_connection_manager.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 44
+sourcing/academic/anonymization/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 3
+tools/utilities/patient_psi/engine.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 12,190,216
+inference/api/techdeck_integration/config.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 246
+inference/api/emotions_service.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 109,122,255
+infrastructure/config/config_tracker.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 46,67
+tools/utilities/pipelines/data_augmentation.py
+  s_489abfc3bb66fa::t_c9c07f14dc6b76 157
+tools/scripts/test_security_test_framework.py
+  s_489abfc3bb66fa::t_fc6ba62c003c51 170
+training/tests/test_build_arc_dpo.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 15-16
+training/dedup_normalize.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 98
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 113
+inference/api/mcp_server/app.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 38,42,46
+training/probe_new_judges.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 22-23
+annotation/scripts/lazy_loader.py
+  s_489abfc3bb66fa::t_709c9e8a4670db 28,33
+training/reconstruct_missing_plans.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 56,58
+  s_489abfc3bb66fa::t_ea0afc81bdeeaa 2090
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 25,28,416,657,756,834,849,888-893,895,950,1194,1196,1299,1914,2058,2066-2067
+qa/reports/quality_trend_analyzer.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 184,186,190
+training/train_moe_h100.py
+  s_489abfc3bb66fa::t_98f14468704a09 364
+inference/api/techdeck_integration/communication/error_recovery.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 190,289,377,406,439,462,486,571
+training/tests/test_build_agent_tool_sft_v11.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 15
+pipelines/orchestration/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 7
+training/tests/test_build_agent_tool_sft_v12.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 17
+pkg_mera/platform/patient_psi/engine.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 252
+tools/utilities/rare_disease/evaluation.py
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 43-45,61
+infrastructure/distributed/quality_validation_cache.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 136,271
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 48
+inference/api/techdeck_integration/routes/system.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 1003
+tools/utilities/sourcing/academic.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 770,1196
+inference/deployment/distributed/test_result_aggregator.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 15
+inference/api/mcp_server/utils/logger.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 4,13
+training/test_featherless_model.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 38,42-43
+infrastructure/distributed/test_auto_resume.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 15,119,253,344,411,493,548,613,669,736
+tools/scripts/fixed_refined_agent.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 19
+training/build_edge_and_nightmare_dataset.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 27
+  s_489abfc3bb66fa::t_bdb8bab603e462 36,46
+  s_489abfc3bb66fa::t_6bd1bcc7f78800 28
+sourcing/academic/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 22-28
+tests/test_safety_ethics_validator.py
+  s_489abfc3bb66fa::t_fc6ba62c003c51 52
+qa/reports/clinical_validity_dashboard.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 564
+qa/testing/api_tests/test_dataset_api_validation.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 10
+  s_489abfc3bb66fa::t_bdb8bab603e462 37
+tools/utilities/common/llm_client.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 138
+pkg_mera/core/pipelines/data_augmentation.py
+  s_489abfc3bb66fa::t_c9c07f14dc6b76 157
+tools/scripts/test_safety_validation_system.py
+  s_489abfc3bb66fa::t_fc6ba62c003c51 170
+inference/api/pal_inference_service.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 37
+tools/utilities/platform/patient_psi/engine.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 248
+qa/testing/test_emotions_service.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 198-199
+research/reverie/fishhook_detector.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 70
+infrastructure/database/dal/postgres_repository.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 55,59,64
+pkg_mera/platform/deep_rare/agents/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 15
+training/probe_arc_writer.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 30
+models/therapeutic_progress_tracker.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 11,13,41,43,58,63,65-66,88,101-103,105,257,291-294,343,379,430,457,469,504,523,525,527,530-531,550,568-570,613,622,624,626,647,663,672
+evals/therapy_bench/therapy_bench.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 35
+data/synthetic/wrapper/pal_framework/meddies_synthesizer.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 397,465,542,548
+infrastructure/database/persistence.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 447,515
+pipelines/data_processing/research_system/source_discovery/doaj_client.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 79
+pkg_mera/core/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 58,343
+training/pal_persona_consistency_eval.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 131
+training/tiebreak_hr.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 61,67
+pkg_mera/platform/deep_rare/pipeline.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 34
+sourcing/academic.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 770,1196
+qa/reports/test_quality_analytics_dashboard.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 411-412
+qa/reports/quality_distribution_analyzer.py
+  s_489abfc3bb66fa::t_ea0afc81bdeeaa 445
+training/build_agent_tool_sft_v6.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 45
+inference/api/mcp_server/core/agent_manager.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 51
+data/synthetic/wrapper/pal_framework/run_phase6_smoke.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 63,66,69-70,134,154,188-191,297-300,315,425-426,441,452
+inference/api/mcp_server/core/task_orchestrator.py
+  s_489abfc3bb66fa::t_bf0ded417af48e 190-192
+  s_489abfc3bb66fa::t_76d8084c79e195 172
+pipelines/dpo_ingestion.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 33,38,43
+models/artifacts/multimodal_fusion.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 348
+inference/api/pixel_inference_service.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 177
+pipelines/data_processing/research_system/source_discovery/metadata_parser.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 9,145,154
+pipelines/data_processing/research_system/source_discovery/pubmed_client.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 376
+qa/testing/utils/test_transcript_corrector.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 8,19,33,42,78,89,119
+training/curate_pipeline.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 80
+tools/scripts/dataset_sync_verification.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 106
+tools/DataDesigner/packages/data-designer-engine/tests/engine/progress/terminal/test_throughput_panel.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 194,293,296,302,506,526,562-563,595,600,607,625-627,655,666,672,677
+training/build_arc_dpo.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 50,54-55
+inference/api/techdeck_integration/communication/tests/test_pipeline_communication.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 44
+pkg_mera/platform/pixelated_empathy_platform.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 155
+qa/reports/alert_escalation.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 97
+training/clinical_validity_judge.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 291,394
+pipelines/data_processing/processors/toxicity_detector.py
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 427
+tests/sourcing/journal/compliance/test_hipaa_validator.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 12
+qa/reports/quality_trend_analyzer_fixed.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 173,175
+training/audit_arc_corpus.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 40
+qa/validation/cross_condition_transfer.py
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 192
+inference/api/techdeck_integration/utils/file_handler.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 146-148,214
+training/eval_audit_models.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 48-49,53
+inference/api/techdeck_integration/communication/state_manager.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 98
+pyproject.toml
+  s_489abfc3bb66fa::t_ea35484d188f26 727-733
+  s_489abfc3bb66fa::t_ac7dd4c0a0b1d9 721-723
+  s_489abfc3bb66fa::t_ae933d1eb00396 214-215
+  s_489abfc3bb66fa::t_a0e96e4aea7da5 716-720
+  s_489abfc3bb66fa::t_8c26152fb67126 724-726
+  s_489abfc3bb66fa::t_ac877421f54302 687-715,734-736
+training/backup_wandb_full_corpus_train_state.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 17
+tools/DataDesigner/packages/data-designer-config/src/data_designer/config/__init__.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 12,15-16,31-35,40,58,63,70,76,93-95,101,109-114,120
+models/base/resnet_emotional_memory.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 29,185-186,280-281,412,414
+data/synthetic/wrapper/pal_framework/test_pal_pipeline_integration.py
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 1012,1036,1056
+tools/DataDesigner/packages/data-designer-config/src/data_designer/config/utils/misc.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 45,54
+inference/api/tests/test_pal_inference_api.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 17-18
+tools/utilities/rare_disease/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 55
+models/base/cnn_feature_extractor.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 28,39,95,248,355,357
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 125
+tools/utilities/pipelines/test_prioritizer.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 462-463
+training/training_optimizer.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 119
+tools/DataDesigner/packages/data-designer/src/data_designer/interface/__init__.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 10-11,17-18,24
+training/eval_clef.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 64-65,72-73
+training/tests/test_build_agent_tool_sft_v9.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 15
+qa/validation/diagnosis_arena/judge.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 245
+training/tests/test_build_v14_release.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 17
+training/tests/test_build_agent_tool_sft_v10.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 16
+pkg_mera/core/pipelines/inference/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 19-20
+tools/utilities/pipelines/inference/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 17
+infrastructure/distributed/quality_validator.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 103,128
+training/judge_edge_and_nightmare.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 39,43
+tests/training/control_plane/test_control_plane.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 26,37-38
+training/test_backslide_ornith.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 208
+training/mental_ift_trainer.py
+  s_489abfc3bb66fa::t_ea35484d188f26 15,133,135
+  s_489abfc3bb66fa::t_ed9c81adf4bee2 255
+tests/test_therapeutic_response_generator.py
+  s_489abfc3bb66fa::t_fc6ba62c003c51 37
+tools/secrets_manager.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 15
+training/probe_arc_bakeoff.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 32
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 214
+training/probe_secondary_judge.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 34
+pkg_mera/core/pipelines/training_readiness_gates.py
+  s_489abfc3bb66fa::t_3542a288fbd4a5 292-293,295
+inference/deployment/production_deployer.py
+  s_489abfc3bb66fa::t_3611d4eb98c543 616
+training/dataset_splitter_stratified.py
+  s_489abfc3bb66fa::t_bdb8bab603e462 307-308
+tests/test_pipeline_orchestrator.py
+  s_489abfc3bb66fa::t_fc6ba62c003c51 52
+tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 58,251,343
+pkg_mera/platform/deep_rare/agents/symptom_analyzer.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 297
+tests/test_crisis_intervention_detector.py
+  s_489abfc3bb66fa::t_fc6ba62c003c51 56
+pipelines/data_processing/academic/anonymization/__init__.py
+  s_489abfc3bb66fa::t_c2d86abc8ce0d3 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c85dbad713fbf58b2056745b28511ea87e0fe4de",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
