@@ -12,7 +12,7 @@ from typing import Any
 
 import aiohttp
 
-from ai.qa.validation.therapy_bench import paired_eval
+from qa.validation.therapy_bench import paired_eval
 
 HTTP_ERROR_STATUS = 400
 
