@@ -40,7 +40,7 @@ class TestPipelineMetricsCollector(unittest.TestCase):
         assert throughput.total_records_out == 95
         assert "normalize" in throughput.stage_metrics
         assert throughput.stage_metrics["normalize"]["count"] == 1
-        self.assertAlmostEqual(throughput.stage_metrics["normalize"]["avg_ms"], 45.5, places=1)
+        assert round(abs(throughput.stage_metrics["normalize"]["avg_ms"] - 45.5), 1) == 0
 
     def test_record_stage_execution_tracks_failures(self):
         """Test that stage failures are tracked."""
@@ -102,7 +102,7 @@ class TestPipelineMetricsCollector(unittest.TestCase):
 
         throughput = self.collector.get_throughput_metrics()
         assert throughput.stage_metrics["normalize"]["count"] == 5
-        self.assertAlmostEqual(throughput.stage_metrics["normalize"]["avg_ms"], 50.0, places=0)
+        assert round(abs(throughput.stage_metrics["normalize"]["avg_ms"] - 50.0), 0) == 0
 
     def test_throughput_metrics_with_time_window(self):
         """Test that time window filtering includes recent metrics.
@@ -128,7 +128,7 @@ class TestPipelineMetricsCollector(unittest.TestCase):
         assert throughput.total_records_out == 90
         assert "normalize" in throughput.stage_metrics
         assert throughput.stage_metrics["normalize"]["count"] == 1
-        self.assertAlmostEqual(throughput.stage_metrics["normalize"]["avg_ms"], 50.0, places=1)
+        assert round(abs(throughput.stage_metrics["normalize"]["avg_ms"] - 50.0), 1) == 0
 
         throughput_no_window = self.collector.get_throughput_metrics()
         assert throughput_no_window.total_records_in == 100

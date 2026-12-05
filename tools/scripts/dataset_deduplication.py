@@ -486,7 +486,7 @@ def main():
 
         stats = results["statistics"]
 
-        for _dataset_name, result in results["dataset_results"].items():
+        for result in results["dataset_results"].values():
             if "error" in result:
                 pass
             else:

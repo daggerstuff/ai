@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_ACTION_THRESHOLD = Decimal("0.3")
 
 # Helpers for Decimal-aware formatting in to_dict()
-_DECIMAL_ZERO = Decimal("0")
+_DECIMAL_ZERO = Decimal(0)
 
 
 def _decimal_to_float(d: Decimal) -> float:
@@ -132,7 +132,7 @@ class EvidenceAccumulation:
     pattern_id: str
     domain: UpstreamDomain
     description: str
-    total_weight: Decimal = Decimal("0")
+    total_weight: Decimal = Decimal(0)
     last_updated: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     action_threshold: Decimal = DEFAULT_ACTION_THRESHOLD
     evidence_decay_rate: Decimal = Decimal("0.05")
@@ -160,7 +160,7 @@ class EvidenceAccumulation:
 
     def _recalculate_weight(self) -> None:
         now = datetime.now(UTC)
-        total = Decimal("0")
+        total = Decimal(0)
         for point in self.evidence_points:
             point_time = datetime.fromisoformat(point.timestamp)
             age_days = (now - point_time).total_seconds() / 86400.0
@@ -452,7 +452,7 @@ class PriorityCalculator:
         severity: EvidenceSeverity,
         frequency: float,
         domain: UpstreamDomain,
-        coverage_gap: Decimal = Decimal("0"),
+        coverage_gap: Decimal = Decimal(0),
     ) -> tuple[Decimal, PriorityTier]:
         urgency_score = _severity_weight(severity) * self.DOMAIN_URGENCY.get(domain, Decimal("1.0"))
         evidence_component = evidence_weight * Decimal("0.4")
@@ -636,8 +636,8 @@ class ReprioritizationEngine:
         if existing.priority_tier != new_tier:
             return True
         # If the existing score is zero, any positive new score triggers reprioritization
-        if existing.priority_score == Decimal("0"):
-            return new_score > Decimal("0")
+        if existing.priority_score == Decimal(0):
+            return new_score > Decimal(0)
         # Calculate relative change in score
         score_change = abs(new_score - existing.priority_score) / existing.priority_score
         # Reprioritize if the relative change exceeds the configured threshold

@@ -556,8 +556,7 @@ if __name__ == "__main__":
     # Write sample JSONL
     sample_path = Path("/tmp/sample_dataset.jsonl")
     with open(sample_path, "w") as f:
-        for record in sample_data:
-            f.write(json.dumps(record) + "\n")
+        f.writelines(json.dumps(record) + "\n" for record in sample_data)
 
     # Export to all formats
     exporter = MultiFormatExporter()

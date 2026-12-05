@@ -99,7 +99,7 @@ def run_slicer():
         for f in out_files.values():
             f.close()
 
-    for stage, _c in stage_counts.items():
+    for stage in stage_counts:
         pass
 
     # Generate enhanced metadata

@@ -95,7 +95,7 @@ def analyze_dataset(dataset_path: str | None = None, s3_path: str | None = None)
 
 
 def main():
-    global shutdown_requested, training_start_time
+    global training_start_time
 
     training_start_time = datetime.now(UTC)
     wandb_run = None

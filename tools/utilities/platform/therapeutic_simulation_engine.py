@@ -347,7 +347,7 @@ class TherapeuticSimulationEngine:
 
         return analysis
 
-    def _identify_therapist_mistakes(  # noqa: PLR0912
+    def _identify_therapist_mistakes(
         self,
         therapist_input: str,
         client_profile: DifficultClientProfile,

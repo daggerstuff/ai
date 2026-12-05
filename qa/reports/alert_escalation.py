@@ -94,7 +94,7 @@ class Alert:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Alert":
+    def from_dict(cls, data: dict[str, Any]) -> Alert:
         """Create from dictionary"""
         data["severity"] = AlertSeverity(data["severity"])
         data["status"] = AlertStatus(data["status"])
@@ -739,7 +739,7 @@ Please acknowledge this alert in the monitoring system.
                         continue
 
                     # Check if alert has been active too long without escalation
-                    created_time = datetime.fromisoformat(alert.created_at.replace("Z", "+00:00"))
+                    created_time = datetime.fromisoformat(alert.created_at)
                     time_since_created = (current_time - created_time).total_seconds() / 60
 
                     # Find appropriate escalation rule

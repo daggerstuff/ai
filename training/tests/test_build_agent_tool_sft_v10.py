@@ -13,7 +13,7 @@ import pytest
 TRAINING_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TRAINING_DIR))
 
-import build_agent_tool_sft_v10 as v10  # noqa: E402
+import build_agent_tool_sft_v10 as v10
 
 ACTIONS_BY_DISCLOSURE: dict[str, tuple[str, str]] = {
     disclosure: (severity, action)

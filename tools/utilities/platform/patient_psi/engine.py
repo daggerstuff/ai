@@ -245,7 +245,7 @@ class PatientPsiEngine:
                 raise SessionNotActiveError(session_id, session.status.value)
             return session
 
-    def _detect_trigger(self, therapist_utterance: str) -> str:  # noqa: PLR0911
+    def _detect_trigger(self, therapist_utterance: str) -> str:
         """Map therapist input to a state machine trigger keyword.
 
         Uses case-insensitive keyword matching in priority order.

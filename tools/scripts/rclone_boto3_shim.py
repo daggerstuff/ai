@@ -32,8 +32,7 @@ class RcloneBody:
 
     def iter_lines(self):
         assert self.proc.stdout is not None
-        for line in self.proc.stdout:
-            yield line
+        yield from self.proc.stdout
 
     def read(self):
         assert self.proc.stdout is not None

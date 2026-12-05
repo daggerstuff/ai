@@ -298,7 +298,7 @@ class DOAJClient:
             # Try start_date
             start_date = bibjson.get("start_date")
             if start_date:
-                return datetime.fromisoformat(start_date.replace("Z", "+00:00"))
+                return datetime.fromisoformat(start_date)
 
         except ValueError, TypeError, AttributeError:
             pass

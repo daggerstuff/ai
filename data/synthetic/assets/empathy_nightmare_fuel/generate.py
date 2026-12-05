@@ -2913,8 +2913,7 @@ def main():
             errors.append(f"{sid}: {e}")
 
     with open(output_path, "w") as f:
-        for s in valid:
-            f.write(s.model_dump_json() + "\n")
+        f.writelines(s.model_dump_json() + "\n" for s in valid)
 
     print(f"Generated {len(valid)} valid scenarios out of {len(S)} total")
     if errors:

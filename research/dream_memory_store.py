@@ -354,7 +354,6 @@ class MongoDBDreamStore:
     # ------------------------------------------------------------------
 
     async def close(self) -> None:
-        global _motor_client
         if _motor_client is not None:
             _motor_client.close()
             logger.info("MongoDBDreamStore closed")

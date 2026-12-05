@@ -419,7 +419,7 @@ class TestUtilityFunctions(unittest.TestCase):
 
         def parse_datetime(date_string):
             try:
-                return datetime.fromisoformat(date_string.replace("Z", "+00:00"))
+                return datetime.fromisoformat(date_string)
             except Exception:
                 return None
 

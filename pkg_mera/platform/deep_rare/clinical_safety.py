@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field, field_validator
@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-class SafetyLevel(str, Enum):
+class SafetyLevel(StrEnum):
     """Severity level for safety violations."""
 
     INFO = "info"
@@ -43,7 +43,7 @@ class SafetyLevel(str, Enum):
     BLOCKING = "blocking"  # System must halt
 
 
-class AuditAction(str, Enum):
+class AuditAction(StrEnum):
     """Types of auditable clinical actions."""
 
     HYPOTHESIS_CREATED = "hypothesis_created"
@@ -655,7 +655,7 @@ class ClinicalSafetyContext:
         # Register life-threatening diseases as protected
         for flag in flags:
             if flag.flag_type == "life_threatening":
-                for symptom in flag.matching_symptoms:
+                for _symptom in flag.matching_symptoms:
                     # The orchestrator should map these to diseases
                     pass
             self.audit_trail.record(

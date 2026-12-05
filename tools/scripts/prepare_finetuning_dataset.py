@@ -163,8 +163,10 @@ class Anonymizer:
 
     # Common name patterns that might indicate PII
     NAME_PATTERNS = [
-        re.compile(r"\b(?:my name is|i am called|they call me|call me)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", re.I),
-        re.compile(r"\bI'm\s+([A-Z][a-z]+)", re.I),
+        re.compile(
+            r"\b(?:my name is|i am called|they call me|call me)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", re.IGNORECASE
+        ),
+        re.compile(r"\bI'm\s+([A-Z][a-z]+)", re.IGNORECASE),
     ]
 
     def __init__(self, seed: str | None = None):
@@ -757,8 +759,7 @@ class FineTuningDatasetPreparer:
             output_path = self.output_dir / filename
 
             with open(output_path, "w", encoding="utf-8") as f:
-                for example in examples:
-                    f.write(json.dumps(example.to_dict(), ensure_ascii=False) + "\n")
+                f.writelines(json.dumps(example.to_dict(), ensure_ascii=False) + "\n" for example in examples)
 
             output_files[split.value] = output_path
             logger.info(f"Saved {len(examples)} examples to {output_path}")

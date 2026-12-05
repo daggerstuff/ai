@@ -118,8 +118,7 @@ class TherapeuticPairGenerator:
                 valid_pairs = self.extract_pairs(segments)
 
                 with open(out_file, "w", encoding="utf-8") as f:
-                    for pair in valid_pairs:
-                        f.write(json.dumps(pair) + "\n")
+                    f.writelines(json.dumps(pair) + "\n" for pair in valid_pairs)
 
                 logger.info(f"Saved {len(valid_pairs)} high-quality therapeutic pairs to {out_file}")
 

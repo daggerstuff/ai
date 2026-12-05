@@ -444,7 +444,7 @@ class SimpleCache:
 class BaseModelRepository[ModelT](ABC):
     """Abstract base class for model repositories."""
 
-    def __init__(self, db_manager: "DatabaseManager", table_name: str):
+    def __init__(self, db_manager: DatabaseManager, table_name: str):
         self.db_manager = db_manager
         self.table_name = table_name
         self.logger = logging.getLogger(f"persistence.{table_name}")
@@ -512,7 +512,7 @@ class BaseModelRepository[ModelT](ABC):
 class ConversationRepository(BaseModelRepository[dict]):
     """Repository for conversation data."""
 
-    def __init__(self, db_manager: "DatabaseManager"):
+    def __init__(self, db_manager: DatabaseManager):
         super().__init__(db_manager, "conversations")
 
     async def create(self, data: dict[str, Any]) -> dict:

@@ -19,6 +19,7 @@ Blueprint ref: docs/training-pipeline-blueprint-2026-08-10.md Sprint 8 Lane B.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import sys
 from dataclasses import dataclass
@@ -74,7 +75,7 @@ def _check_gpu_env() -> tuple[bool, list[str]]:
             n = torch.cuda.device_count()
             notes.append(f"CUDA available, device_count={n}")
             if n == 0:
-                return False, notes + ["0 devices visible"]
+                return False, [*notes, "0 devices visible"]
             # H100 check
             for i in range(min(n, 1)):
                 name = torch.cuda.get_device_name(i)
@@ -221,7 +222,7 @@ def run_fsdp2_trial(cfg: FSDP2TrialConfig) -> int:
         print("[PIX-4349] WARN: no GPU - running CPU mock (validates API path only)")
 
     # 3. Init distributed (torchrun sets env; single-proc skip)
-    dist_ok, dist_note = init_distributed_if_possible(cfg)
+    _dist_ok, dist_note = init_distributed_if_possible(cfg)
     print(f"[PIX-4349] distributed: {dist_note}")
 
     # 4. Init wandb (best-effort)
@@ -277,10 +278,8 @@ def run_fsdp2_trial(cfg: FSDP2TrialConfig) -> int:
 
     # 8. Teardown
     if wandb_run is not None:
-        try:
+        with contextlib.suppress(Exception):
             wandb_run.finish()
-        except Exception:
-            pass
     try:
         import torch.distributed as dist
 

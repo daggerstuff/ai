@@ -22,8 +22,9 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
-import wandb
 from dotenv import load_dotenv
+
+import wandb
 
 # Cwd-independent bootstrap (same convention as generate_arc_corpus.py): make
 # ai/ importable and load the repo .env so backend/model selection is
@@ -32,7 +33,7 @@ _HERE = Path(__file__).resolve()
 sys.path.insert(0, str(_HERE.parents[1]))
 load_dotenv(_HERE.parents[2] / ".env", override=True)
 
-from training.cliche_gate import (  # noqa: E402
+from training.cliche_gate import (
     BANNED_OPENERS,
     CAVING_PHRASES,
     PARROTING_OPENERS,
@@ -42,7 +43,7 @@ from training.cliche_gate import (  # noqa: E402
     is_sycophantic,
     reject_reason_for_record,
 )
-from training.generation_backend import (  # noqa: E402
+from training.generation_backend import (
     GenerationLimitExceededError,
     ModerateGuard,
     RateLimitError,

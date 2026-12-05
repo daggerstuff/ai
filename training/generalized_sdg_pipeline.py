@@ -119,13 +119,15 @@ def main():
 
     import glob
 
-    final_file = sorted(glob.glob("./sdg_cache/sdg_eval_step*.jsonl"))[-1]
+    final_file = max(glob.glob("./sdg_cache/sdg_eval_step*.jsonl"))
     final_df = pd.read_json(final_file, lines=True)
 
     out_path = "ai/training/output/generalized_sdg/verified_timelines.jsonl"
     with open(out_path, "w") as f:
-        for _, row in final_df.iterrows():
-            f.write(json.dumps({"topic": row.get("topic"), "timeline": row.get("timeline")}) + "\n")
+        f.writelines(
+            json.dumps({"topic": row.get("topic"), "timeline": row.get("timeline")}) + "\n"
+            for _, row in final_df.iterrows()
+        )
 
     print(
         f"\nSUCCESS! {len(final_df)} generalized multi-session timelines passed the Quality & Bias gate and were exported to {out_path}!"

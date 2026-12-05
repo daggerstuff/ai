@@ -43,8 +43,7 @@ def make_json(path: Path, data: list[dict[str, Any]]):
 
 def make_jsonl(path: Path, data: list[dict[str, Any]]):
     with open(path, "w", encoding="utf-8") as f:
-        for rec in data:
-            f.write(pd.Series(rec).to_json(force_ascii=False) + "\n")
+        f.writelines(pd.Series(rec).to_json(force_ascii=False) + "\n" for rec in data)
 
 
 def make_parquet(path: Path, data: list[dict[str, Any]]):

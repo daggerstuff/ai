@@ -223,8 +223,7 @@ class DatasetPackager:
         # Write data.jsonl
         data_path = stage_dir / "data.jsonl"
         with open(data_path, "w") as f:
-            for record in records:
-                f.write(json.dumps(record) + "\n")
+            f.writelines(json.dumps(record) + "\n" for record in records)
 
         # Compute data hash
         data_hash = self._compute_file_hash(data_path)

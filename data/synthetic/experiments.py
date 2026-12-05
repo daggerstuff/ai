@@ -920,7 +920,7 @@ def _score_release_candidate(_variant: ExperimentVariant, metrics: dict[str, Any
 
 
 def _pick_winner(results: list[VariantOutcome]) -> VariantOutcome:
-    return sorted(results, key=lambda result: (-result.score, result.variant.variant_id))[0]
+    return min(results, key=lambda result: (-result.score, result.variant.variant_id))
 
 
 def _group_outcomes(outcomes: list[VariantOutcome]) -> dict[str, list[VariantOutcome]]:
@@ -1550,8 +1550,7 @@ def _write_json(path: Path, payload: Any) -> None:
 
 def _write_jsonl(path: Path, rows: tuple[dict[str, Any], ...]) -> None:
     with open(path, "w", encoding="utf-8") as handle:
-        for row in rows:
-            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        handle.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
 
 
 def main() -> None:

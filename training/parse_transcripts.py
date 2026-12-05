@@ -304,8 +304,7 @@ def main():
         )
 
     with open(MERGED_OUT, "w") as f:
-        for rec in all_records:
-            f.write(json.dumps(rec) + "\n")
+        f.writelines(json.dumps(rec) + "\n" for rec in all_records)
 
     ok_count = sum(1 for s in stats if s["status"] == "ok")
     fail_count = sum(1 for s in stats if s["status"] == "failed")

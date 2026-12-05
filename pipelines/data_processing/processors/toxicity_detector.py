@@ -424,7 +424,7 @@ class HeuristicToxicityDetector:
             meta = self._pattern_meta[cat_name]
             cat = CategoryResult(name=cat_name, triggered=False, score=0.0)
 
-            for compiled, (source, weight) in zip(compiled_patterns, meta):
+            for compiled, (source, weight) in zip(compiled_patterns, meta, strict=False):
                 for match in compiled.finditer(text):
                     start, end = match.start(), match.end()
                     matched_text = match.group()
@@ -453,14 +453,13 @@ class HeuristicToxicityDetector:
 
             category_results[cat_name] = cat
 
-        result = ToxicityResult(
+        return ToxicityResult(
             is_toxic=False,  # __post_init__ will recompute from categories
             score=0.0,  # __post_init__ will recompute
             categories=category_results,
             findings=all_findings,
             text_length=len(text),
         )
-        return result
 
     def detect_record(self, chatml_record: dict[str, Any]) -> ToxicityResult:
         """

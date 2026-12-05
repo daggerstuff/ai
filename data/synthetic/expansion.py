@@ -304,8 +304,7 @@ def materialize_expansion_authoring_packets(
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as handle:
-        for packet in packets:
-            handle.write(json.dumps(packet, ensure_ascii=False) + "\n")
+        handle.writelines(json.dumps(packet, ensure_ascii=False) + "\n" for packet in packets)
 
     if manifest_path is not None:
         packet_rows_by_output: Counter[str] = Counter()

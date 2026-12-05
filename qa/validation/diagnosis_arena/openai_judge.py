@@ -157,7 +157,7 @@ async def _single_judgment(
         tier = TierScore[tier_name]
     except KeyError:
         tier = TierScore.IRRELEVANT
-    dim_scores = {name: score for name, score in _normalize_dimension_scores(parsed.get("dimensions", {}))}
+    dim_scores = dict(_normalize_dimension_scores(parsed.get("dimensions", {})))
     return Judgment(
         response_id=response.response_id,
         case_id=case.case_id,

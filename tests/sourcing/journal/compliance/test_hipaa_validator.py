@@ -9,7 +9,7 @@ import pytest
 _compliance_dir = Path(__file__).resolve().parents[4] / "pipelines" / "data_processing" / "journal" / "compliance"
 sys.path.insert(0, str(_compliance_dir))
 
-from hipaa_validator import (  # noqa: E402
+from hipaa_validator import (
     HIPAAComplianceError,
     HIPAAComplianceStatus,
     HIPAAValidator,

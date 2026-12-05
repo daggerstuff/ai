@@ -287,7 +287,7 @@ class LettaCodeClient:
             logger.error(f"Failed to create agent: {e}")
             raise
 
-    async def resume_session(self, agent_id: str) -> "LettaSession":
+    async def resume_session(self, agent_id: str) -> LettaSession:
         """
         Resume a session with an existing agent.
 

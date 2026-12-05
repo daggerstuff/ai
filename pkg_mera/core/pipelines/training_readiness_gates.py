@@ -289,10 +289,12 @@ class TrainingReadinessGates:
         """Check that required metadata fields are present."""
         missing_fields: dict[str, int] = {}
 
-        for field in REQUIRED_METADATA_FIELDS:
-            missing_count = sum(1 for r in records if not r.get(field) and not r.get("metadata", {}).get(field))
+        for field_name in REQUIRED_METADATA_FIELDS:
+            missing_count = sum(
+                1 for r in records if not r.get(field_name) and not r.get("metadata", {}).get(field_name)
+            )
             if missing_count > 0:
-                missing_fields[field] = missing_count
+                missing_fields[field_name] = missing_count
 
         if missing_fields:
             return GateResult(
@@ -354,7 +356,6 @@ class TrainingReadinessGates:
                     "clinical": clinical,
                     "safety": safety,
                     "clinical_validity": clinical_validity,
-                    "safety": clinical_validity,
                     "thresholds": thresholds,
                 },
             )
@@ -368,7 +369,6 @@ class TrainingReadinessGates:
                 "clinical": clinical,
                 "safety": safety,
                 "clinical_validity": clinical_validity,
-                "safety": clinical_validity,
             },
         )
 
@@ -488,7 +488,7 @@ class TrainingReadinessGates:
         blocked = False
         escalated = False
 
-        for _gate_name, gate_data in gates.items():
+        for gate_data in gates.values():
             if not gate_data:
                 continue
             decision = gate_data.get("decision", "").lower()

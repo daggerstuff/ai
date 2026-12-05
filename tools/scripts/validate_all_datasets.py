@@ -197,7 +197,7 @@ def run_validation() -> dict[str, Any]:
             if file_path.is_dir():
                 continue
 
-            if file_path.suffix == ".json" and file_path.name not in ("acquisition_summary.json",):
+            if file_path.suffix == ".json" and file_path.name != "acquisition_summary.json":
                 # Skip stats/report files, only validate actual datasets
                 if "_stats" in file_path.name or "_report" in file_path.name:
                     continue

@@ -43,7 +43,7 @@ class ConfigChange:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ConfigChange":
+    def from_dict(cls, data: dict[str, Any]) -> ConfigChange:
         """Create from dictionary"""
         return cls(**data)
 
@@ -64,7 +64,7 @@ class ConfigSnapshot:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ConfigSnapshot":
+    def from_dict(cls, data: dict[str, Any]) -> ConfigSnapshot:
         """Create from dictionary"""
         return cls(**data)
 

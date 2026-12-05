@@ -22,7 +22,7 @@ logger = get_logger(__name__)
 @click.pass_context
 def mcp_connect_group(ctx):
     """MCP agent connection and management commands."""
-    setup_logging(ctx.obj.get("verbose", False))
+    setup_logging(ctx.obj.get("log_level", "INFO"))
     logger.info("MCP connect command group initialized")
 
 

@@ -12,6 +12,7 @@ following Mental-LLM's methodology:
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import logging
 import os
@@ -129,11 +130,9 @@ class MentalHealthIFTTrainer:
 
         attn_impl = None
         if torch.cuda.is_available():
-            try:
-                import flash_attn  # noqa: F401
-
+            if importlib.util.find_spec("flash_attn") is not None:
                 attn_impl = "flash_attention_2"
-            except ImportError:
+            else:
                 logger.warning("flash_attn not installed; falling back to default attention")
 
         self.model = AutoModelForCausalLM.from_pretrained(
@@ -187,7 +186,7 @@ class MentalHealthIFTTrainer:
         logger.info("Building default mental health IFT dataset")
         builder = MentalHealthInstructionDatasetBuilder(seed=self.config.seed)
         builder.build_from_seed_vignettes(augment_per_vignette=400)
-        train, val = builder.stratified_split(train_ratio=0.9)
+        train, _val = builder.stratified_split(train_ratio=0.9)
         return Dataset.from_list([ex.to_alpaca() for ex in train])
 
     def _split_by_task(self, examples: list[Any]) -> dict[str, list[dict[str, Any]]]:
@@ -253,7 +252,9 @@ class MentalHealthIFTTrainer:
                 prompts.append(formatted)
         elif "instruction" in examples and "output" in examples:
             inputs = examples.get("input", [""] * len(examples["instruction"]))
-            for instruction, input_text, output in zip(examples["instruction"], inputs, examples["output"]):
+            for instruction, input_text, output in zip(
+                examples["instruction"], inputs, examples["output"], strict=False
+            ):
                 if input_text:
                     prompt = f"### Instruction:\n{instruction}\n\n### Input:\n{input_text}\n\n### Response:\n{output}"
                 else:

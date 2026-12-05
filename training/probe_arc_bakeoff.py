@@ -29,7 +29,7 @@ _REPO_DIR = _HERE.parents[2]  # pixelated
 sys.path.insert(0, str(_AI_DIR))
 load_dotenv(_REPO_DIR / ".env", override=True)
 
-from training.cliche_gate import (  # noqa: E402
+from training.cliche_gate import (
     BANNED_OPENERS,
     CAVING_PHRASES,
     PARROTING_OPENERS,
@@ -211,7 +211,7 @@ async def main() -> None:
             t0 = time.monotonic()
             try:
                 status, body = await call_model(session, api_key, model, extra)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 print(f"[{label}] TIMEOUT after {CALL_TIMEOUT}s")
                 results.append({"label": label, "error": "timeout"})
                 continue

@@ -449,14 +449,12 @@ class StageOrganizer:
                     continue
                 split_file = self.output_dir / f"{config.manifest_filename.replace('.jsonl', f'_{split_name}.jsonl')}"
                 with open(split_file, "w") as f:
-                    for record in split_records:
-                        f.write(json.dumps(record) + "\n")
+                    f.writelines(json.dumps(record) + "\n" for record in split_records)
 
             # Write consolidated manifest file
             manifest_path = self.output_dir / config.manifest_filename
             with open(manifest_path, "w") as f:
-                for record in records:
-                    f.write(json.dumps(record) + "\n")
+                f.writelines(json.dumps(record) + "\n" for record in records)
 
             # Create manifest metadata
             manifest = StageManifest(

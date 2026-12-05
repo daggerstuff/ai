@@ -52,16 +52,16 @@ class PgQuery:
     limit: int | None = None
     offset: int | None = None
 
-    def where(self, column: str, operator: str = "=", value: Any = None) -> "PgQuery":
+    def where(self, column: str, operator: str = "=", value: Any = None) -> PgQuery:
         self.filters.append(PgFilter(column, operator, value))
         return self
 
-    def order(self, column: str, desc: bool = False) -> "PgQuery":
+    def order(self, column: str, desc: bool = False) -> PgQuery:
         self.order_by = column
         self.order_desc = desc
         return self
 
-    def page(self, limit: int, offset: int = 0) -> "PgQuery":
+    def page(self, limit: int, offset: int = 0) -> PgQuery:
         self.limit = limit
         self.offset = offset
         return self

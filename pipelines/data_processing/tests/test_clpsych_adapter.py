@@ -107,7 +107,7 @@ class TestCLPsychAdapter:
 
     def test_convert_adhd(self, adapter, sample_posts):
         records = adapter.convert_to_chatml(sample_posts)
-        adhd_rec = [r for r in records if r.get("clpsych_label", "").startswith("adhd")][0]
+        adhd_rec = next(r for r in records if r.get("clpsych_label", "").startswith("adhd"))
         assert adhd_rec["task_type"] == "symptom_classification"
         assert adhd_rec["diagnostic_tag"] == "adhd_symptoms"
         # Label used as assistant answer

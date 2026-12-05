@@ -128,7 +128,7 @@ class _CrossEncoderNli:
     name = "cross-encoder-nli"
 
     def __init__(self, model_name: str = DEFAULT_NLI_MODEL) -> None:
-        from sentence_transformers import CrossEncoder  # noqa: PLC0415
+        from sentence_transformers import CrossEncoder
 
         self._model = CrossEncoder(model_name)
         self._model_name = model_name

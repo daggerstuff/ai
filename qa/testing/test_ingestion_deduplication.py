@@ -171,7 +171,7 @@ class TestDeduplication:
                     "metadata": {"stage": "stage2_therapeutic_expertise"},
                 }
             )
-        deduped, stats = deduplicate_records(records)
+        _deduped, stats = deduplicate_records(records)
         loss_rate = (stats.total_records - stats.unique_records) / stats.total_records
         assert loss_rate < 0.01, f"Dedup loss {loss_rate:.2%} exceeds 1% target"
 
@@ -213,8 +213,7 @@ class TestProcessJsonlFile:
             },
         ]
         with open(input_path, "w") as f:
-            for record in records:
-                f.write(json.dumps(record) + "\n")
+            f.writelines(json.dumps(record) + "\n" for record in records)
 
         stats = process_jsonl_file(input_path, output_path)
 

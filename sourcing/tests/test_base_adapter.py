@@ -58,8 +58,7 @@ class _TestDummyAdapter(BaseDatasetAdapter):
 
     def extract(self) -> list[dict[str, Any]]:
         raw_file = self._raw_dir / "dummy.json"
-        data = json.loads(raw_file.read_text(encoding="utf-8"))
-        return data
+        return json.loads(raw_file.read_text(encoding="utf-8"))
 
     def convert_to_chatml(self, raw_data: list[dict[str, Any]]) -> list[dict[str, Any]]:
         records: list[dict[str, Any]] = []

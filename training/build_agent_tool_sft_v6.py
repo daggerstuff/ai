@@ -42,7 +42,7 @@ RELEASE_ID = "pixelated-agent-tool-sft-20261026-v6"
 DEFAULT_OUTPUT = ROOT / "docs/training/agent-tool-sft-2026-10-26-v6"
 BASE_MODEL = v5.BASE_MODEL
 EXAMPLES_PER_FAMILY = 240
-FAMILY_SPLITS = {"train": range(0, 192), "validation": range(192, 216), "test": range(216, 240)}
+FAMILY_SPLITS = {"train": range(192), "validation": range(192, 216), "test": range(216, 240)}
 FAMILY = "citation_json"
 PROMPT_OFFSET = v5.PROMPT_OFFSETS[FAMILY]
 

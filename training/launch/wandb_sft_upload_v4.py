@@ -89,7 +89,7 @@ request = g04.ExecutionRequest(
     poll_interval=30,
 )
 g04._verify_remote_access(request)
-state = existing if existing else g04._initial_state(request, plan)
+state = existing or g04._initial_state(request, plan)
 g04.atomic_json(state_path, state)
 artifact_uri = g04._upload_artifact(request, state, plan)
 sys.stdout.write(

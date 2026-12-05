@@ -5,12 +5,11 @@ Implements domain-specific expert routing for psychology, mental health, and bia
 """
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from peft import LoraConfig, TaskType, get_peft_model
+from torch import nn
 from transformers import PreTrainedModel
 
 
@@ -19,7 +18,7 @@ class MoEConfig:
     """Configuration for MoE architecture"""
 
     num_experts: int = 4
-    expert_domains: List[str] = None
+    expert_domains: list[str] = None
     hidden_size: int = 4096
     expert_capacity: int = 2  # Number of experts per token
     load_balancing_weight: float = 0.01
@@ -29,7 +28,7 @@ class MoEConfig:
     lora_r: int = 16
     lora_alpha: int = 32
     lora_dropout: float = 0.1
-    lora_target_modules: List[str] = None
+    lora_target_modules: list[str] = None
 
     # Extended context
     max_position_embeddings: int = 8192
@@ -63,7 +62,7 @@ class ExpertRouter(nn.Module):
 
     def forward(
         self, hidden_states: torch.Tensor, return_routing_weights: bool = False
-    ) -> Tuple[torch.Tensor, torch.Tensor, Optional[Dict]]:
+    ) -> tuple[torch.Tensor, torch.Tensor, dict | None]:
         """
         Route tokens to experts
 
@@ -76,7 +75,7 @@ class ExpertRouter(nn.Module):
             routing_weights: [batch_size, seq_len, expert_capacity]
             routing_info: Optional dict with routing statistics
         """
-        batch_size, seq_len, hidden_size = hidden_states.shape
+        _batch_size, _seq_len, _hidden_size = hidden_states.shape
 
         # Compute routing logits
         router_logits = self.router(hidden_states)  # [batch, seq_len, num_experts]
@@ -124,9 +123,7 @@ class ExpertRouter(nn.Module):
         uniform_probs = torch.ones_like(expert_probs) / self.num_experts
 
         # KL divergence from uniform distribution
-        load_balancing_loss = F.kl_div(expert_probs.log(), uniform_probs, reduction="batchmean")
-
-        return load_balancing_loss
+        return F.kl_div(expert_probs.log(), uniform_probs, reduction="batchmean")
 
 
 class DomainExpert(nn.Module):
@@ -185,7 +182,7 @@ class MoELayer(nn.Module):
 
     def forward(
         self, hidden_states: torch.Tensor, return_routing_info: bool = False
-    ) -> Tuple[torch.Tensor, Optional[Dict]]:
+    ) -> tuple[torch.Tensor, dict | None]:
         """
         Forward pass through MoE layer
 
@@ -197,7 +194,7 @@ class MoELayer(nn.Module):
             output: [batch_size, seq_len, hidden_size]
             routing_info: Optional routing information
         """
-        batch_size, seq_len, hidden_size = hidden_states.shape
+        _batch_size, _seq_len, _hidden_size = hidden_states.shape
 
         # Route to experts
         expert_indices, routing_weights, routing_info = self.router(
@@ -269,8 +266,8 @@ class TherapeuticMoEModel(nn.Module):
     def forward(
         self,
         input_ids: torch.Tensor,
-        attention_mask: Optional[torch.Tensor] = None,
-        labels: Optional[torch.Tensor] = None,
+        attention_mask: torch.Tensor | None = None,
+        labels: torch.Tensor | None = None,
         return_routing_info: bool = False,
         **kwargs,
     ):
@@ -331,14 +328,14 @@ class TherapeuticMoEModel(nn.Module):
         model = cls(base_model, config)
 
         # Load MoE layer weights
-        for layer, state_dict in zip(model.moe_layers, moe_state["moe_layers"]):
+        for layer, state_dict in zip(model.moe_layers, moe_state["moe_layers"], strict=False):
             layer.load_state_dict(state_dict)
 
         return model
 
 
 def create_therapeutic_moe_model(
-    base_model_name: str, moe_config: Optional[MoEConfig] = None, device: str = "auto"
+    base_model_name: str, moe_config: MoEConfig | None = None, device: str = "auto"
 ) -> TherapeuticMoEModel:
     """
     Create a therapeutic MoE model from a base model
@@ -361,9 +358,7 @@ def create_therapeutic_moe_model(
         moe_config = MoEConfig()
 
     # Create therapeutic MoE model
-    model = TherapeuticMoEModel(base_model, moe_config)
-
-    return model
+    return TherapeuticMoEModel(base_model, moe_config)
 
 
 if __name__ == "__main__":
@@ -379,7 +374,7 @@ if __name__ == "__main__":
         max_position_embeddings=8192,
     )
 
-    print(f"✅ Configuration:")
+    print("✅ Configuration:")
     print(f"   - Experts: {config.num_experts}")
     print(f"   - Domains: {', '.join(config.expert_domains)}")
     print(f"   - LoRA rank: {config.lora_r}")

@@ -315,7 +315,7 @@ class ChannelProcessor:
         if hasattr(value, "astimezone"):
             return value
         try:
-            return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            return datetime.fromisoformat(str(value))
         except ValueError:
             return None
 

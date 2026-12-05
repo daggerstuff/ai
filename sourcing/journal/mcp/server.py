@@ -672,7 +672,7 @@ class MCPServer:
 
                 # Read resource content
                 try:
-                    result = await resource.read(read_params if read_params else None)
+                    result = await resource.read(read_params or None)
                     # Log successful resource access
                     if self.current_user:
                         self.audit_logger.log_resource_access(

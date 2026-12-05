@@ -483,7 +483,7 @@ def slice_datasets(
             "records_written": 0,
             "output_file": str(output_dir / config.output_file),
             "size_bytes": 0,
-            "validation_passed": None if validate else None,
+            "validation_passed": None,
         }
 
         all_records = []

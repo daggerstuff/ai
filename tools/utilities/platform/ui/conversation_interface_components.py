@@ -611,7 +611,7 @@ export const MessageComposer = ({
         components_dir.mkdir(exist_ok=True)
 
         # Save React components
-        for _component_name, component_data in self.conversation_components.items():
+        for component_data in self.conversation_components.values():
             # Save React component
             react_file = components_dir / f"{component_data['component_type']}.jsx"
             with open(react_file, "w") as f:

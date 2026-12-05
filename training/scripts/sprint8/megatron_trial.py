@@ -278,7 +278,7 @@ def _timed_train_steps(
 
     start = time.perf_counter()
     last_loss = 0.0
-    for step in range(cfg.train_steps):
+    for _step in range(cfg.train_steps):
         optimizer.zero_grad(set_to_none=True)
         if is_pp:
             out = run_pp_forward(model_or_stages, x, cfg.pp_microbatch_size)
@@ -315,7 +315,7 @@ def run_megatron_trial(cfg: MegatronTrialConfig) -> int:
         print("[PIX-4351] FAIL: torch not installed")
         return 3
 
-    dist_ok, dist_note = init_distributed_if_possible(cfg)
+    _dist_ok, dist_note = init_distributed_if_possible(cfg)
     print(f"[PIX-4351] distributed: {dist_note}")
 
     wandb_run, wandb_note = init_wandb(cfg)

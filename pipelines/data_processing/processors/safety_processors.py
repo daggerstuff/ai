@@ -256,8 +256,7 @@ def _safe_prefix(text: str, n: int) -> str:
     # Mask any digits that look like phone/ssn/cc fragments
     import re
 
-    masked = re.sub(r"\d", "X", truncated)
-    return masked
+    return re.sub(r"\d", "X", truncated)
 
 
 __all__ = [

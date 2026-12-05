@@ -329,8 +329,7 @@ class TestRunIntegration:
         adapter._raw_dir.mkdir(parents=True, exist_ok=True)
         target = adapter._raw_dir / "data_records.jsonl"
         with open(target, "w", encoding="utf-8") as f:
-            for item in sample_json_classification:
-                f.write(json.dumps(item) + "\n")
+            f.writelines(json.dumps(item) + "\n" for item in sample_json_classification)
         adapter._file_list = [
             {"path": "data/records.jsonl", "local_file": "data_records.jsonl", "size": 300, "sha": "ghi"}
         ]

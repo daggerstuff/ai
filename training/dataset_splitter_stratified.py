@@ -304,8 +304,8 @@ def integrity_gates(
     return len(issues) == 0, issues
 
 
-def main() -> int:  # noqa: PLR0915
-    from training.release_manifest import build_release_manifest  # noqa: PLC0415  (lazy import avoids circular dep)
+def main() -> int:
+    from training.release_manifest import build_release_manifest
 
     parser = argparse.ArgumentParser(description="Stratified dataset splitter (PIX-4345 §B.4, PIX-4584)")
     parser.add_argument("input_dir", nargs="?", default="ai/training/output/books/chatml")
@@ -373,8 +373,7 @@ def main() -> int:  # noqa: PLR0915
     for name in SPLIT_NAMES:
         path = out_dir / f"{name}.jsonl"
         with open(path, "w", encoding="utf-8") as f:
-            for item in splits[name]:
-                f.write(json.dumps(item, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(item, ensure_ascii=False) + "\n" for item in splits[name])
         print(f"Wrote {len(splits[name])} records to {path}")
 
     # Build release manifest (PIX-4584 P13 evidence)

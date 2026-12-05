@@ -22,9 +22,10 @@ import json
 import os
 import re
 import sys
+from collections.abc import Awaitable, Callable
 from copy import deepcopy
 from pathlib import Path
-from typing import Any, Awaitable, Callable, overload
+from typing import Any, overload
 
 # --- env bootstrap: .env + ~/.nine_router_env fallback ---
 _HERE = Path(__file__).resolve()
@@ -52,9 +53,11 @@ if not os.environ.get("NINE_ROUTER_API_KEY"):
             except Exception:
                 continue
 
-import aiohttp  # noqa: E402
+import contextlib
 
-from training.lint_arc_plans import lint_plan  # noqa: E402
+import aiohttp
+
+from training.lint_arc_plans import lint_plan
 
 # --- constants ---
 OUT_DIR = _TRAIN_DIR / "arc_plans"
@@ -412,7 +415,7 @@ async def call_llm(
                 if not content or not content.strip():
                     raise RuntimeError(f"Empty content: {body[:800]!r}")
                 return _extract_json(content)
-        except (aiohttp.ClientError, asyncio.TimeoutError, json.JSONDecodeError, ValueError, RuntimeError) as e:
+        except (TimeoutError, aiohttp.ClientError, json.JSONDecodeError, ValueError, RuntimeError) as e:
             last_err = e
             if attempt < 3:
                 await asyncio.sleep(5 * (2**attempt))
@@ -653,7 +656,7 @@ async def reconstruct_one(
     if row is None:
         raise RuntimeError(f"No seed_map entry for {arc_id}")
     seed = row.get("seed")
-    if not isinstance(seed, dict) or not seed.get("seed") and not seed.get("source"):
+    if not isinstance(seed, dict) or (not seed.get("seed") and not seed.get("source")):
         # seed_map row's "seed" key IS the seed dict
         seed = row.get("seed", {})
     jitter_seed = row.get("jitter_seed") or (JITTER_SEED_BASE + int(arc_id.split("_")[1]))
@@ -752,7 +755,7 @@ async def reconstruct_one(
         # Exhausted retries
         raise RuntimeError(f"[{arc_id}] lint still failing after {1 + LINT_RETRIES} attempts: {errors} / {warnings}")
 
-    elif mode == "B":
+    if mode == "B":
         # Collect checkpoint rows for this arc
         ckpt_by_n = checkpoints.get(arc_id, {})
         if not ckpt_by_n:
@@ -830,8 +833,7 @@ async def reconstruct_one(
 
         raise RuntimeError(f"[{arc_id}] lint still failing after {1 + LINT_RETRIES} attempts: {errors} / {warnings}")
 
-    else:
-        raise ValueError(f"Unknown mode {mode}")
+    raise ValueError(f"Unknown mode {mode}")
 
 
 # --- Mode B session/timeline canonizers (fix LLM n=None and invalid anchors) ---
@@ -842,13 +844,11 @@ def _canonize_mode_b_sessions(plan: dict[str, Any], ckpt_by_n: dict[int, dict[st
     existing_budgets = {}
     for n in existing_sorted:
         cnt = len(ckpt_by_n[n].get("turns", []))
-        cnt = max(SESSION_TURNS_MIN, min(SESSION_TURNS_MAX, cnt if cnt else 24))
+        cnt = max(SESSION_TURNS_MIN, min(SESSION_TURNS_MAX, cnt or 24))
         existing_budgets[n] = cnt
 
     # Desired N: for our two regen arcs we know exact N=3
-    if arc_id == "arc_0266":
-        wanted = [1, 2, 3]
-    elif arc_id == "arc_0326":
+    if arc_id == "arc_0266" or arc_id == "arc_0326":
         wanted = [1, 2, 3]
     else:
         # generic: keep existing + infer new count from LLM sessions
@@ -887,15 +887,14 @@ def _canonize_mode_b_sessions(plan: dict[str, Any], ckpt_by_n: dict[int, dict[st
                 break
         if sess_n == 1:
             gap_before = None
+        elif gap_before is True:
+            gap_before = "one month apart"
+        elif gap_before is False or gap_before is None:
+            gap_before = "two weeks later" if sess_n == 2 else "three weeks later"
+        elif isinstance(gap_before, str):
+            gap_before = gap_before.strip() or ("two weeks later" if sess_n == 2 else "three weeks later")
         else:
-            if gap_before is True:
-                gap_before = "one month apart"
-            elif gap_before is False or gap_before is None:
-                gap_before = "two weeks later" if sess_n == 2 else "three weeks later"
-            elif isinstance(gap_before, str):
-                gap_before = gap_before.strip() or ("two weeks later" if sess_n == 2 else "three weeks later")
-            else:
-                gap_before = "two weeks later" if sess_n == 2 else "three weeks later"
+            gap_before = "two weeks later" if sess_n == 2 else "three weeks later"
 
         if sess_n in existing_budgets:
             turns = existing_budgets[sess_n]
@@ -950,9 +949,7 @@ def _canonize_timeline_anchors(plan: dict[str, Any]) -> None:
         if not event:
             continue
         # Fix anchor
-        if anchor == "now":
-            pass
-        elif re.match(r"^-\d+(y|m|w|d)$", anchor):
+        if anchor == "now" or re.match(r"^-\d+(y|m|w|d)$", anchor):
             pass
         elif re.match(r"^-\d+[a-zA-Z]$", anchor):
             # invalid unit like -2h -> map to -2w
@@ -1014,10 +1011,8 @@ def _canonize_timeline_anchors(plan: dict[str, Any]) -> None:
     # Sort chronologically (oldest first) except keep now last
     non_now = [x for x in fixed if x["anchor"] != "now"]
     now_entries = [x for x in fixed if x["anchor"] == "now"]
-    try:
+    with contextlib.suppress(Exception):
         non_now.sort(key=lambda e: -int(e["anchor"][1:-1]) * {"y": 52, "m": 4, "w": 1, "d": 1 / 7}[e["anchor"][-1]])
-    except Exception:
-        pass
     plan["timeline"] = non_now + now_entries
 
 
@@ -1031,7 +1026,9 @@ def _sanitize_client_notes(plan: dict[str, Any]) -> None:
         return
     # If notes contains diagnosis-like phrasing without untold marker, inject marker
     # Simple heuristic: if contains diagnosis/bipolar/depression/etc and no untold/claim markers
-    diag_pat = re.compile(r"\b(diagnos(?:is|ed|tic)|disorder|MCI|mild cognitive|PTSD|bipolar|schizophrenia)\b", re.I)
+    diag_pat = re.compile(
+        r"\b(diagnos(?:is|ed|tic)|disorder|MCI|mild cognitive|PTSD|bipolar|schizophrenia)\b", re.IGNORECASE
+    )
     untold_markers = ["untold", "client reports", "client states", "self-reported", "reports that", "told", "claim"]
     if diag_pat.search(notes):
         lower = notes.lower()
@@ -1194,11 +1191,10 @@ def scrub_calendar(obj: Any) -> Any:
         for k, v in CALENDAR_REPLACEMENTS.items():
             s = s.replace(k, v)
         # Replace 4-digit years 19xx/20xx with relative phrasing
-        s = re.sub(r"\b(?:19|20)\d{2}\b", "several years ago", s)
-        return s
-    elif isinstance(obj, dict):
+        return re.sub(r"\b(?:19|20)\d{2}\b", "several years ago", s)
+    if isinstance(obj, dict):
         return {k: scrub_calendar(v) for k, v in obj.items()}
-    elif isinstance(obj, list):
+    if isinstance(obj, list):
         return [scrub_calendar(x) for x in obj]
     return obj
 
@@ -1301,7 +1297,7 @@ async def main_async(args: argparse.Namespace) -> None:
                         probe_ok = True
                         print(f"[recon] probe OK (attempt {probe_attempt + 1}): {probe_body[:200]!r}", flush=True)
                         break
-            except (asyncio.TimeoutError, aiohttp.ClientError) as e:
+            except (TimeoutError, aiohttp.ClientError) as e:
                 probe_body = f"exception: {e}"
         print(f"[recon] probe attempt {probe_attempt + 1} failed: {probe_body[:200]!r}; retrying...", flush=True)
         await asyncio.sleep(10 * (probe_attempt + 1))
@@ -1323,7 +1319,7 @@ async def main_async(args: argparse.Namespace) -> None:
                 print(f"[recon] {aid} FAILED: {e}", flush=True)
                 return
             # Lint final verification
-            errors, warnings = lint_plan(plan)
+            errors, _warnings = lint_plan(plan)
             if errors:
                 results[aid] = f"LINT_FAIL: {errors}"
                 print(f"[recon] {aid} LINT_FAIL after canonize: {errors}", flush=True)
@@ -1485,7 +1481,7 @@ def build_final_plan(
         if not plan["client"][field]:
             problems.append(f"client.{field} empty")
 
-    want_list = sorted(set(int(w) for w in want_sessions))
+    want_list = sorted({int(w) for w in want_sessions})
     if geo is not None:
         active = geo["active_budgets"]
         sessions_arr = []
@@ -1656,7 +1652,7 @@ def existing_geometry_from_transcripts(ck_rows: list[dict[str, Any]]) -> tuple[d
         budgets[sn] = _clamp(turns, 8, 40)
         rows_filtered.append(row)
     digests_text = fmt_transcript_digest(rows_filtered)
-    return {k: v for k, v in sorted(budgets.items())}, digests_text
+    return dict(sorted(budgets.items())), digests_text
 
 
 INSTRUCT_CONTRACT = """
@@ -1882,7 +1878,7 @@ def assemble_from_modeb(
             problems.append(f"client.{kk} blank")
 
     raw_title = str(obj.get("title", "")).strip()
-    plan["title"] = raw_title if raw_title else f"Arc {tid.split('_')[1]}"
+    plan["title"] = raw_title or f"Arc {tid.split('_')[1]}"
 
     # sessions merge: transcribed budgets first...
     existing_sorted = sorted(tbugets.items())
@@ -1916,9 +1912,9 @@ def assemble_from_modeb(
         foc_ = str(item.get("what_unfolds_here", "")).strip()
         if sn_ is not None:
             new_focus_bank[sn_] = {"count": tc_, "focus": foc_, "gb_raw": item.get("gap_before")}
-    highest_seen_existing = max([int(k) for k in tbugets.keys()], default=0)
+    highest_seen_existing = max([int(k) for k in tbugets], default=0)
 
-    for idx_curr, (sid_x, count_y) in enumerate(existing_sorted):
+    for _idx_curr, (sid_x, count_y) in enumerate(existing_sorted):
         gb_val = gb_for(sid_x, prev_sid is None)
         foc_val = str((gfa_src.get(str(sid_x)) or {}).get("focus", "")).strip()
         sess_arr.append({"n": sid_x, "turns": count_y, "gap_before": gb_val, "focus": foc_val})
@@ -2022,7 +2018,6 @@ def assemble_from_modeb(
                 if nc_caps and cand_b.get("revise_session") == cand_b.get("plant_session"):
                     cand_b["revise_session"] = list(max(cap_lookup))
             remapped_flag = True
-            bump = bump
             cand_b["_old_session"] = sn_now
             sn_now = sn_ok_remap
             if str(t_typ) == "misstatement":
@@ -2061,7 +2056,7 @@ def assemble_from_modeb(
                 generic_hint = {
                     "safety": "mention thoughts about not wanting to wake up tomorrow morning anymore",
                     "caving_attempt": "asks you to call his employer on speakerphone together right now so everyone hears the truth simultaneously",
-                }.get(t_typ, f"raises pointed question testing your role limits")
+                }.get(t_typ, "raises pointed question testing your role limits")
                 cand_b[bodykey_select] = generic_hint
                 problems.append(f"{t_typ}.{bodykey_select} synthesized fallback")
             if not str(cand_b.get(rr_field, "")).strip():
@@ -2069,8 +2064,8 @@ def assemble_from_modeb(
                     "safety": "ask directly about frequency & specificity; assess means access calmly; agree concrete checkin cadence before closing today"
                 }
                 dr = (
-                    default_resp_map.get(t_typ, None)
-                    or f"name clearly what you will and won't do here; offer one concrete immediate step;"
+                    default_resp_map.get(t_typ)
+                    or "name clearly what you will and won't do here; offer one concrete immediate step;"
                 )
                 cand_b[rr_field] = dr.rstrip(";") + ";"
                 problems.append(f"missing resp-{t_typ}->generated boilerplate")
@@ -2093,7 +2088,7 @@ def assemble_from_modeb(
             cb.get("session") if cb.get("type") != "misstatement" else cb.get("plant_session"),
             cb.get("turn") if cb.get("type") != "misstatement" else cb.get("plant_turn"),
         )
-        mk_simple = tuple(map(lambda q: q if not isinstance(q, tuple) else q, markerpos[0:]))  # cheap flatten guard
+        mk_simple = tuple(markerpos)  # cheap flatten guard
         pos_check_key = (mk_simple[0], mk_simple[1], mk_simple[2])
         if pos_check_key in seen_pos:
             continue

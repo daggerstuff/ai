@@ -31,7 +31,7 @@ from .schema import (
 
 logger = logging.getLogger("deep_rare.pipeline")
 
-__all__ = ["RareDiseasePipeline", "PipelineConfig"]
+__all__ = ["PipelineConfig", "RareDiseasePipeline"]
 
 __version__ = "1.0.0"
 

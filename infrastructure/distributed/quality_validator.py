@@ -100,7 +100,7 @@ class ValidationTask:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ValidationTask":
+    def from_dict(cls, data: dict[str, Any]) -> ValidationTask:
         """Create from dictionary"""
         data["priority"] = ValidationPriority(data["priority"])
         data["status"] = ValidationStatus(data["status"])
@@ -125,7 +125,7 @@ class ValidationResult:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ValidationResult":
+    def from_dict(cls, data: dict[str, Any]) -> ValidationResult:
         """Create from dictionary"""
         return cls(**data)
 

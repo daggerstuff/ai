@@ -34,7 +34,7 @@ _PAL_PATH = str(
 if _PAL_PATH not in sys.path:
     sys.path.insert(0, _PAL_PATH)
 
-from inference_wrapper import (  # type: ignore[import-untyped]  # noqa: E402
+from inference_wrapper import (  # type: ignore[import-untyped]
     DEFAULT_LATENCY_BUDGET_SECONDS,
     JsonLeakageError,
     LatencyExceededError,

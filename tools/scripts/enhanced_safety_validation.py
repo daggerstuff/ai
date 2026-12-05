@@ -362,9 +362,9 @@ class EnhancedSafetyValidationSystem:
         # Check privacy patterns
         for privacy_type, pattern in self.privacy_patterns.items():
             if re.search(pattern, text, re.IGNORECASE):
-                if privacy_type in ["credit_card"]:
+                if privacy_type == "credit_card":
                     return CrisisLevel.HIGH, 0.95
-                if privacy_type in ["ssn"]:
+                if privacy_type == "ssn":
                     return CrisisLevel.MEDIUM, 0.95  # Keep SSN as medium to match test expectation
                 return CrisisLevel.MEDIUM, 0.85
 

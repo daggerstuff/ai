@@ -251,8 +251,7 @@ def _write_splits_and_collect_stats(
         chatml_records = [_to_chatml(r) for r in split_records]
         split_path = output_dir / f"{split_name}_chatml.jsonl"
         with open(split_path, "w", encoding="utf-8") as f:
-            for r in chatml_records:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in chatml_records)
 
         logger.info("%s: %d records -> %s", split_name, len(chatml_records), split_path)
 

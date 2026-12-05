@@ -230,7 +230,7 @@ class CheckpointOptimizer:
             checksum_groups[key].append((checkpoint_id, created_at))
 
         # Remove older duplicates
-        for _, group in checksum_groups.items():
+        for group in checksum_groups.values():
             if len(group) > 1:
                 # Sort by creation time, keep newest
                 group.sort(key=lambda x: x[1], reverse=True)

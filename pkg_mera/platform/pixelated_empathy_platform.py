@@ -152,7 +152,7 @@ class PixelatedEmpathyPlatform:
             "crisis_intervention_specialist": crisis_program,
         }
 
-    async def create_training_session(  # noqa: PLR0913
+    async def create_training_session(
         self,
         trainee_id: str,
         supervisor_id: str,

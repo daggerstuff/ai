@@ -314,7 +314,7 @@ class QualityDistributionAnalysisLauncher:
             for _file_path in summary["visualization_files"]:
                 pass
 
-        for _name, comp_summary in summary["comparative_analyses"].items():
+        for comp_summary in summary["comparative_analyses"].values():
             (
                 "✅ Significant differences"
                 if comp_summary["significant_differences"]

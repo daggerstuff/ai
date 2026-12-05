@@ -69,7 +69,7 @@ def get_required_memory_manager() -> BaseMemoryManager:
 
 def create_dream_manager(
     mongodb_uri: str | None = None,
-) -> "DreamManager":
+) -> DreamManager:
     """Create a DreamManager configured for the runtime environment.
 
     When MongoDB is available (via *mongodb_uri* or the ``MONGODB_URI``

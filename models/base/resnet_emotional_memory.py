@@ -23,11 +23,10 @@ Example:
 
 import math
 from dataclasses import dataclass
-from typing import Dict, Optional, Tuple
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 
 @dataclass
@@ -183,8 +182,8 @@ class EmotionalMemoryPool(nn.Module):
     def forward(
         self,
         x: torch.Tensor,
-        attention_mask: Optional[torch.Tensor] = None,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        attention_mask: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         batch_size, seq_len, _ = x.shape
 
         memory = self.memory.expand(batch_size, -1, -1)
@@ -278,8 +277,8 @@ class HumanContextLayer(nn.Module):
     def forward(
         self,
         x: torch.Tensor,
-        attention_mask: Optional[torch.Tensor] = None,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        attention_mask: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         residual = x
 
         x = self.norm1(x)
@@ -410,10 +409,10 @@ class ResNetEmotionalMemory(nn.Module):
     def forward(
         self,
         input_ids: torch.Tensor,
-        attention_mask: Optional[torch.Tensor] = None,
+        attention_mask: torch.Tensor | None = None,
         return_dict: bool = True,
-    ) -> Dict[str, torch.Tensor] | Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        batch_size, seq_len = input_ids.shape
+    ) -> dict[str, torch.Tensor] | tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        _batch_size, seq_len = input_ids.shape
 
         if attention_mask is None:
             attention_mask = (input_ids != self.config.pad_token_id).float()

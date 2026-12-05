@@ -158,4 +158,4 @@ def write_report(
     return md_path, json_path
 
 
-__all__ = ["summarize", "to_json", "to_markdown", "write_report", "case_score_from_judgment"]
+__all__ = ["case_score_from_judgment", "summarize", "to_json", "to_markdown", "write_report"]

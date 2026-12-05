@@ -46,12 +46,12 @@ from .therapy_dataset_sourcing import (
 )
 
 __all__ = [
-    "AnonymizationResult",
     "APAPublisher",
     # API
     "AcademicSourcingAPI",
     # Main engine
     "AcademicSourcingEngine",
+    "AnonymizationResult",
     # Publisher base classes
     "BasePublisher",
     "BookContent",

@@ -23,7 +23,7 @@ AI_ROOT = Path(__file__).resolve().parents[3]
 if str(AI_ROOT) not in sys.path:
     sys.path.insert(0, str(AI_ROOT))
 
-from training.control_plane import (  # noqa: E402
+from training.control_plane import (
     backends,
     config as control_config,
     db,
@@ -34,8 +34,8 @@ from training.control_plane import (  # noqa: E402
     server,
     sync,
 )
-from training.control_plane.config import IMPORT_ACTOR, Settings  # noqa: E402
-from training.control_plane.server import count_toward_daily_cap  # noqa: E402
+from training.control_plane.config import IMPORT_ACTOR, Settings
+from training.control_plane.server import count_toward_daily_cap
 
 VALID_ENTRY = {
     "id": "eval-draft-v1",
@@ -1256,7 +1256,14 @@ def test_submit_enforces_the_concurrency_cap(server_env):
     server, cfg, spawned = server_env
     db.upsert_job(
         cfg.db_path,
-        {"job_id": "job-busy", "kind": "eval_paired", "source": "local", "name": "b", "status": "running", "cost_estimate": 0.0},
+        {
+            "job_id": "job-busy",
+            "kind": "eval_paired",
+            "source": "local",
+            "name": "b",
+            "status": "running",
+            "cost_estimate": 0.0,
+        },
     )
     planned = server.plan_job("curate-sft-v30", {"corpus": "x"}, {"dry_run": True}, "operator")
     result = server.submit_job(plan_hash=planned["plan_hash"], requested_by="operator")
@@ -1531,7 +1538,14 @@ def test_submit_counts_every_in_flight_phase_against_the_cap(server_env, status)
     server, cfg, spawned = server_env
     db.upsert_job(
         cfg.db_path,
-        {"job_id": "job-phase", "kind": "eval_paired", "source": "local", "name": "b", "status": status, "cost_estimate": 0.0},
+        {
+            "job_id": "job-phase",
+            "kind": "eval_paired",
+            "source": "local",
+            "name": "b",
+            "status": status,
+            "cost_estimate": 0.0,
+        },
     )
     planned = server.plan_job("curate-sft-v30", {"corpus": "x"}, {"dry_run": True}, "operator")
     result = server.submit_job(plan_hash=planned["plan_hash"], requested_by="operator")

@@ -242,4 +242,4 @@ class ClinicalDiagnosisJudge(Judge):
         return len(gt & pred) / len(gt)
 
 
-__all__ = ["Judge", "HeuristicJudge", "LLMJudge", "ClinicalDiagnosisJudge"]
+__all__ = ["ClinicalDiagnosisJudge", "HeuristicJudge", "Judge", "LLMJudge"]

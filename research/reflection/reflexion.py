@@ -125,7 +125,7 @@ class ReflexionEngine:
 
     @staticmethod
     def _parse_reflection(raw: str, pairs: list[ActionFeedbackPair]) -> VerbalReflection:
-        lines = [l.strip() for l in raw.splitlines() if l.strip()]
+        lines = [line.strip() for line in raw.splitlines() if line.strip()]
         went_well = []
         went_wrong = []
         to_change = []

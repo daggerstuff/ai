@@ -26,6 +26,7 @@ Blueprint ref: docs/training-pipeline-blueprint-2026-08-10.md @167, @259-264,
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import sys
 from dataclasses import dataclass
@@ -200,10 +201,8 @@ def apply_hsdp_sharding(model: Any, mesh: Any, cfg: HSDPCPTrialConfig) -> tuple[
 
     try:
         for child in model.children():
-            try:
+            with contextlib.suppress(TypeError, ValueError):
                 fully_shard(child, mesh=mesh, reshard_after_forward=cfg.context_length > 32_768)
-            except TypeError, ValueError:
-                pass
         fully_shard(model, mesh=mesh, reshard_after_forward=cfg.context_length > 32_768)
         return True, f"HSDP fully_shard applied mesh={mesh.mesh_dim_names}"
     except Exception as e:
@@ -265,7 +264,7 @@ def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
         print("[PIX-4350] FAIL: torch not installed")
         return 3
 
-    dist_ok, dist_note = init_distributed_if_possible(cfg)
+    _dist_ok, dist_note = init_distributed_if_possible(cfg)
     print(f"[PIX-4350] distributed: {dist_note}")
 
     # CP check: per @167 context > 32K triggers CP
@@ -339,10 +338,8 @@ def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
             print(f"[PIX-4350] wandb log failed: {e}")
 
     if wandb_run is not None:
-        try:
+        with contextlib.suppress(Exception):
             wandb_run.finish()
-        except Exception:
-            pass
     try:
         import torch.distributed as dist
 

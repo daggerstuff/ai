@@ -100,6 +100,7 @@ def cli(
         config = CLIConfig(config_file=config_file, profile=profile)
         ctx.obj["config"] = config
         ctx.obj["logger"] = logger
+        ctx.obj["log_level"] = log_level
     except Exception as e:
         click.echo(f"Failed to initialize configuration: {e}", err=True)
         sys.exit(1)
@@ -107,7 +108,7 @@ def cli(
     # Initialize managers
     try:
         ctx.obj["auth_manager"] = AuthManager(config)
-        ctx.obj["pipeline_manager"] = PipelineManager(config)
+        ctx.obj["pipeline_manager"] = PipelineManager(config, ctx.obj["auth_manager"])
         ctx.obj["progress_tracker"] = ProgressTracker(config)
     except Exception as e:
         click.echo(f"Failed to initialize managers: {e}", err=True)

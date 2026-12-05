@@ -151,8 +151,8 @@ class TestQuotaEnforcement:
         # original stage (no silent reshuffling or replacement).
         stage1_ids = {r["id"] for r in result[Stage.STAGE1_FOUNDATION]}
         stage2_ids = {r["id"] for r in result[Stage.STAGE2_THERAPEUTIC_EXPERTISE]}
-        assert stage1_ids == {i for i in range(100)}
-        assert stage2_ids == {i for i in range(10)}
+        assert stage1_ids == set(range(100))
+        assert stage2_ids == set(range(10))
 
     def test_enforce_quotas_preserves_underrepresented(self):
         """Quotas preserve under-represented stages."""
@@ -188,8 +188,7 @@ class TestStageOrganizer:
 
         shard_path = input_dir / "shard_001.jsonl"
         with open(shard_path, "w") as f:
-            for record in records:
-                f.write(json.dumps(record) + "\n")
+            f.writelines(json.dumps(record) + "\n" for record in records)
 
         return input_dir
 

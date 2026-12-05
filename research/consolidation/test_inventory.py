@@ -35,7 +35,7 @@ class TestInventoryEngine(unittest.TestCase):
         self.engine.add_item(name="two")
         assert self.engine.count() == 2
         names = [i.name for i in self.engine.list_items()]
-        self.assertCountEqual(names, ["one", "two"])
+        assert sorted(names) == sorted(["one", "two"])
 
 
 if __name__ == "__main__":

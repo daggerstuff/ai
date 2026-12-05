@@ -15,7 +15,7 @@ Python/TypeScript parity: src/types/reverie.ts mirrors this file.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 # ─── Reverie Phase ──────────────────────────────────────────────────────
 # Tracks where a memory sits in the reverie lifecycle.
@@ -26,7 +26,7 @@ from enum import Enum
 # fading: resonance decaying, soon to return to dormant/seeded
 
 
-class ReveriePhase(str, Enum):
+class ReveriePhase(StrEnum):
     DORMANT = "dormant"
     SEEDED = "seeded"
     SURFACING = "surfacing"
@@ -40,7 +40,7 @@ class ReveriePhase(str, Enum):
 # access memories that were supposed to be purged.
 
 
-class FishhookMatchType(str, Enum):
+class FishhookMatchType(StrEnum):
     LEXICAL = "lexical"
     EMOTIONAL = "emotional"
     PATTERN = "pattern"

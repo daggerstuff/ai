@@ -767,7 +767,7 @@ class PubMedClient(AcademicAPIClient):
                 if year:
                     month_str = f"{month:02d}" if month else "01"
                     day_str = f"{day:02d}" if day else "01"
-                    return datetime.strptime(f"{year}-{month_str}-{day_str}", "%Y-%m-%d")
+                    return datetime.strptime(f"{year}-{month_str}-{day_str}", "%Y-%m-%d").replace(tzinfo=UTC)
         return None
 
     def _extract_keywords(self, medline_citation: dict[str, Any]) -> list[str]:
@@ -892,7 +892,7 @@ class ArXivClient(AcademicAPIClient):
             publication_date = None
             if published:
                 with suppress(ValueError):
-                    publication_date = datetime.fromisoformat(published.replace("Z", "+00:00"))
+                    publication_date = datetime.fromisoformat(published)
 
             # Extract categories as keywords
             categories = [
@@ -1193,7 +1193,7 @@ class DOIResolver(AcademicAPIClient):
                     year, month, day = date_parts[0]
                     month = month or 1
                     day = day or 1
-                    publication_date = datetime(year, month, day)
+                    publication_date = datetime(year, month, day, tzinfo=UTC)
 
             # Extract other metadata
             journal = data.get("container-title", "")

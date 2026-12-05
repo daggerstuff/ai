@@ -167,7 +167,7 @@ class QualityPerformanceOptimizer:
                 target_value = self.performance_targets.get(metric_name, current_value * 1.2)
 
                 # Calculate performance gap
-                if metric_name in ["response_time"]:  # Lower is better
+                if metric_name == "response_time":  # Lower is better
                     performance_gap = max(0, current_value - target_value)
                     optimization_potential = (performance_gap / current_value) * 100 if current_value > 0 else 0
                 else:  # Higher is better

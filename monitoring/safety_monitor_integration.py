@@ -338,7 +338,7 @@ class SafetyMonitor:
 
         # Get recent risk scores for this user
         recent_scores = []
-        for _key, metrics in self.active_sessions.items():
+        for metrics in self.active_sessions.values():
             if metrics.user_id == user_id:
                 recent_scores.append(metrics.risk_score)
 
@@ -354,7 +354,7 @@ class SafetyMonitor:
 
         # Get recent risk scores
         recent_scores = []
-        for _key, metrics in self.active_sessions.items():
+        for metrics in self.active_sessions.values():
             if metrics.user_id == user_id:
                 recent_scores.append(metrics.risk_score)
 

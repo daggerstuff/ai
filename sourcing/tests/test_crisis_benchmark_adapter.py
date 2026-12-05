@@ -41,8 +41,7 @@ def sample_records(sample_json_data):
 
 def _write_jsonl(path: Path, data: Any) -> None:
     with open(path, "w", encoding="utf-8") as f:
-        for item in data:
-            f.write(json.dumps(item) + "\n")
+        f.writelines(json.dumps(item) + "\n" for item in data)
 
 
 class TestCrisisBenchmarkAdapter:

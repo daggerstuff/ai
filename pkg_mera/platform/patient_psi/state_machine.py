@@ -278,7 +278,7 @@ class StateMachine:
         severity = sum(self.profile.severity_range) / 2.0
 
         # Styles with known high resistance
-        if str(style) in ("hostile",):
+        if str(style) == "hostile":
             base = 0.7
         elif str(style) in ("anxious", "melancholic"):
             base = 0.5

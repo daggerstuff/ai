@@ -8,7 +8,6 @@ import sys
 
 sys.path.append("/root/pixelated/ai/scripts")
 
-from typing import Dict
 
 from refined_intelligent_agent import RefinedIntelligentAgent
 
@@ -17,7 +16,7 @@ class FixedRefinedAgent(RefinedIntelligentAgent):
     def __init__(self):
         super().__init__()
 
-    def extract_question_patterns(self, text: str) -> Dict:
+    def extract_question_patterns(self, text: str) -> dict:
         """Fixed question extraction with proper punctuation handling"""
 
         # Fixed patterns that handle punctuation and sentence structure properly

@@ -14,7 +14,7 @@ AI_DIR = Path(__file__).resolve().parents[2]
 if str(AI_DIR) not in sys.path:
     sys.path.insert(0, str(AI_DIR))
 
-import training.build_v14_release as v14  # noqa: E402
+import training.build_v14_release as v14
 
 
 def message(role: str, content: str | None = None, **extra: object) -> dict[str, object]:

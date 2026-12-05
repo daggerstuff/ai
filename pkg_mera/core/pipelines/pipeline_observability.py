@@ -629,7 +629,7 @@ class PipelineMetricsCollector:
             return HealthStatus.UNHEALTHY
 
         # Check for critical stage failures
-        for _stage_name, metrics in throughput.stage_metrics.items():
+        for metrics in throughput.stage_metrics.values():
             if metrics.get("failures", 0) > 5:
                 return HealthStatus.UNHEALTHY
 

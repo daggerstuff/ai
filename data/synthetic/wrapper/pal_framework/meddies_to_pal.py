@@ -21,11 +21,10 @@ def format_persona(meddies_record: dict[str, Any]) -> str:
     health_literacy = health.get("health_literacy", "average")
     preference = health.get("preference", "standard medicine")
 
-    description = (
+    return (
         f"This patient is a {age}-year-old {gender} from {location} "
         f"with {health_literacy} health literacy who prefers {preference}."
     )
-    return description
 
 
 def process_file(input_path: str, output_path: str) -> None:

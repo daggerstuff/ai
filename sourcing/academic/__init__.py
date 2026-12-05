@@ -19,6 +19,13 @@ from pipelines.data_processing.academic.anonymization.anonymizer import Anonymiz
 
 # API Integration
 from pipelines.data_processing.academic.api.main import app as AcademicSourcingAPI
+
+# DOI Resolution
+from pipelines.data_processing.academic.doi_resolution.doi_resolver import DOIResolver, DOISearcher
+from pipelines.data_processing.academic.metadata_extraction.metadata_extractor import (
+    ExtractedMetadata,
+    MetadataExtractor,
+)
 from pipelines.data_processing.academic.publishers.apa_publisher import APAPublisher
 from pipelines.data_processing.academic.publishers.base_publisher import BasePublisher, BookContent, BookFormat
 from pipelines.data_processing.academic.publishers.cambridge_publisher import CambridgePublisher
@@ -43,17 +50,13 @@ from .academic_sourcing import (
     create_academic_sourcing_engine,
 )
 
-# DOI Resolution
-from pipelines.data_processing.academic.doi_resolution.doi_resolver import DOIResolver, DOISearcher
-from pipelines.data_processing.academic.metadata_extraction.metadata_extractor import ExtractedMetadata, MetadataExtractor
-
 __all__ = [
-    "AnonymizationResult",
     "APAPublisher",
     # API
     "AcademicSourcingAPI",
     # Main engine
     "AcademicSourcingEngine",
+    "AnonymizationResult",
     # Publisher base classes
     "BasePublisher",
     "BookContent",

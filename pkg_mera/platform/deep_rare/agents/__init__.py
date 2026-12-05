@@ -12,4 +12,4 @@ from .literature_matcher import LiteratureMatcher
 from .symptom_analyzer import SymptomAnalyzer
 from .test_interpreter import TestInterpreter
 
-__all__ = ["SymptomAnalyzer", "TestInterpreter", "LiteratureMatcher"]
+__all__ = ["LiteratureMatcher", "SymptomAnalyzer", "TestInterpreter"]

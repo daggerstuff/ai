@@ -380,8 +380,7 @@ def _write_json(path: Path, payload: object) -> None:
 
 def _write_jsonl(path: Path, entries: tuple[CorpusEntry, ...]) -> None:
     with open(path, "w", encoding="utf-8") as handle:
-        for entry in entries:
-            handle.write(json.dumps(_as_json(entry), ensure_ascii=False) + "\n")
+        handle.writelines(json.dumps(_as_json(entry), ensure_ascii=False) + "\n" for entry in entries)
 
 
 def _write_entry_partitions(

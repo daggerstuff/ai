@@ -6,7 +6,7 @@ Handles different metadata formats and provides unified parsing interface.
 
 import logging
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -56,7 +56,7 @@ class MetadataParser:
         # Remove whitespace
         doi = doi.strip()
 
-        return doi if doi else None
+        return doi or None
 
     @staticmethod
     def normalize_author_name(name: str) -> str:
@@ -142,7 +142,7 @@ class MetadataParser:
 
         for fmt in formats:
             try:
-                return datetime.strptime(date_str, fmt)
+                return datetime.strptime(date_str, fmt).replace(tzinfo=UTC)
             except ValueError:
                 continue
 
@@ -151,7 +151,7 @@ class MetadataParser:
         if year_match:
             try:
                 year = int(year_match.group(0))
-                return datetime(year, 1, 1)
+                return datetime(year, 1, 1, tzinfo=UTC)
             except ValueError:
                 pass
 

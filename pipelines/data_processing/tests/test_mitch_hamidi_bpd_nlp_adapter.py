@@ -84,9 +84,9 @@ class TestMitchHamidiAdapter:
         records = adapter.extract()
         chatml = adapter.convert_to_chatml(records)
         assert len(chatml) >= 1
-        comment_rec = [r for r in chatml if r["diagnostic_tag"] == "diagnosed" and r["linguistic_style"] == "informal"][
-            0
-        ]
+        comment_rec = next(
+            r for r in chatml if r["diagnostic_tag"] == "diagnosed" and r["linguistic_style"] == "informal"
+        )
         msgs = comment_rec["messages"]
         assert msgs[0]["role"] == "system"
         assert msgs[1]["role"] == "user"

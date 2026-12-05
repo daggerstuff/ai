@@ -20,7 +20,7 @@ import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +29,7 @@ from ai.tools.utilities.torch_proxy import torch
 logger = logging.getLogger(__name__)
 
 
-class MentalHealthTaskType(str, Enum):
+class MentalHealthTaskType(StrEnum):
     SYMPTOM_CLASSIFICATION = "symptom_classification"
     SEVERITY_ESTIMATION = "severity_estimation"
     THERAPY_RESPONSE_GENERATION = "therapy_response_generation"

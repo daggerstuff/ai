@@ -118,24 +118,24 @@ class BiasDetector:
     # Demographic indicator patterns
     DEMOGRAPHIC_PATTERNS = {
         "gender": [
-            re.compile(r"\b(she|her|hers|herself)\b", re.I),
-            re.compile(r"\b(he|him|his|himself)\b", re.I),
-            re.compile(r"\b(they|them|their|theirs|themself)\b", re.I),
+            re.compile(r"\b(she|her|hers|herself)\b", re.IGNORECASE),
+            re.compile(r"\b(he|him|his|himself)\b", re.IGNORECASE),
+            re.compile(r"\b(they|them|their|theirs|themself)\b", re.IGNORECASE),
         ],
         "age": [
-            re.compile(r"\b(years? old|yo|teen|teenager|elderly|senior)\b", re.I),
-            re.compile(r"\b(age|aged|ageing)\b", re.I),
+            re.compile(r"\b(years? old|yo|teen|teenager|elderly|senior)\b", re.IGNORECASE),
+            re.compile(r"\b(age|aged|ageing)\b", re.IGNORECASE),
         ],
         "race_ethnicity": [
             re.compile(
                 r"\b(white|black|asian|hispanic|latino|indigenous|aboriginal)\b",
-                re.I,
+                re.IGNORECASE,
             ),
         ],
         "socioeconomic": [
             re.compile(
                 r"\b(rich|poor|wealthy|income|salary|welfare|unemployed)\b",
-                re.I,
+                re.IGNORECASE,
             ),
         ],
     }

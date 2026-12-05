@@ -521,7 +521,7 @@ class ManualReviewSystem:
         if start_date or end_date:
             filtered_reviews = []
             for review in reviews:
-                review_date = datetime.fromisoformat(review.completed_at.replace("Z", "+00:00"))
+                review_date = datetime.fromisoformat(review.completed_at)
 
                 if start_date:
                     start = datetime.fromisoformat(start_date)

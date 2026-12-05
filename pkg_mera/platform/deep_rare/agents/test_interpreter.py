@@ -286,11 +286,10 @@ class TestInterpreter:
         # Check laboratory tests against diagnostic criteria
         elif test_type == "laboratory":
             for crit in profile.diagnostic_criteria:
-                if crit.test_type == "laboratory":
-                    if crit.name.lower() in test.test_name.lower():
-                        if test.status == "abnormal":
-                            criterion_met = crit.name
-                        break
+                if crit.test_type == "laboratory" and crit.name.lower() in test.test_name.lower():
+                    if test.status == "abnormal":
+                        criterion_met = crit.name
+                    break
 
             # Reference range checking for lab values
             is_ref_abnormal, ref_note = _check_reference_range(test)
@@ -302,13 +301,12 @@ class TestInterpreter:
         # Check imaging tests
         elif test_type == "imaging":
             for crit in profile.diagnostic_criteria:
-                if crit.test_type in ("imaging", "clinical"):
-                    if test.status == "abnormal":
-                        # Match on first 2 words of criteria description
-                        crit_words = crit.description.lower().split()[:2]
-                        if any(kw in test.interpretation.lower() for kw in crit_words):
-                            criterion_met = crit.name
-                            break
+                if crit.test_type in ("imaging", "clinical") and test.status == "abnormal":
+                    # Match on first 2 words of criteria description
+                    crit_words = crit.description.lower().split()[:2]
+                    if any(kw in test.interpretation.lower() for kw in crit_words):
+                        criterion_met = crit.name
+                        break
 
         # Check clinical/pathology tests
         elif test_type in ("clinical", "pathology"):

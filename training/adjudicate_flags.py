@@ -612,7 +612,7 @@ def write_report() -> dict[str, Any]:
         by_arc[arc_id][classification] += 1
     summary = {
         "total_judged": len(latest),
-        "by_classification": {cls: by_class.get(cls, 0) for cls in CLASSES + ("error",)},
+        "by_classification": {cls: by_class.get(cls, 0) for cls in (*CLASSES, "error")},
         "by_category": {cat: dict(counts) for cat, counts in sorted(by_cat.items())},
         "by_arc": {arc: dict(counts) for arc, counts in sorted(by_arc.items())},
         "model": ADJ_MODEL,
@@ -630,7 +630,7 @@ def write_report() -> dict[str, Any]:
         "## By classification",
         "",
     ]
-    for cls in CLASSES + ("error",):
+    for cls in (*CLASSES, "error"):
         lines.append(f"- **{cls}**: {by_class.get(cls, 0)}")
     lines.append("")
     lines.append("## Confirmed breakage")

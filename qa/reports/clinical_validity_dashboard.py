@@ -561,7 +561,7 @@ class ClinicalValidityDashboard:
         st.markdown(
             f"""
         <div style='text-align: center; color: #666; font-size: 0.9em;'>
-            Last updated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")} UTC<br>
+            Last updated: {datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")} UTC<br>
             Last updated: {datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")} UTC<br>
             Clinical Validity Dashboard v1.0 • Modern Dataset Project
         </div>

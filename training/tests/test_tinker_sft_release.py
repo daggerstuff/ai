@@ -120,7 +120,7 @@ def datum(input_ids: list[int], weights: list[int]) -> dict[str, Any]:
     """Build one exported datum line."""
     return {
         "input_ids": input_ids,
-        "target_ids": input_ids[1:] + [0],
+        "target_ids": [*input_ids[1:], 0],
         "weights": weights,
     }
 

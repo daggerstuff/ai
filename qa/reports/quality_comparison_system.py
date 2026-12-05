@@ -494,7 +494,7 @@ def main():
     sum(len(comps) for comps in comparisons.values())
 
     # Show key findings
-    for _category, category_comparisons in comparisons.items():
+    for category_comparisons in comparisons.values():
         len([c for c in category_comparisons if c.statistical_significance < 0.05])
         np.mean([c.percentage_difference for c in category_comparisons])
 

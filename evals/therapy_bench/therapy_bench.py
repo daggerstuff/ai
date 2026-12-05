@@ -32,7 +32,7 @@ class GenerativeModel(Protocol):
 
     name: str
 
-    def generate(self, prompt: str) -> str:  # noqa: D401 - simple protocol
+    def generate(self, prompt: str) -> str:
         """Generate a response for ``prompt``."""
         ...
 

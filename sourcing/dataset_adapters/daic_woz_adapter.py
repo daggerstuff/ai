@@ -80,8 +80,7 @@ class DAICWozAdapter(BaseDatasetAdapter):
             for split in ds:
                 path = self._raw_dir / f"{split}.jsonl"
                 with open(path, "w", encoding="utf-8") as f:
-                    for row in ds[split]:
-                        f.write(json.dumps(row) + "\n")
+                    f.writelines(json.dumps(row) + "\n" for row in ds[split])
         except Exception:
             if not readme.exists():
                 readme.write_text(_README_TEXT, encoding="utf-8")

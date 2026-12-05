@@ -527,11 +527,11 @@ class DocumentExtractor:
         path = Path(source_ref)
         suffix = path.suffix.lower()
 
-        if suffix in {".pdf"}:
+        if suffix == ".pdf":
             return self._extract_pdf(path)
-        if suffix in {".epub"}:
+        if suffix == ".epub":
             return self._extract_epub(path)
-        if suffix in {".docx"}:
+        if suffix == ".docx":
             return self._extract_docx(path)
         if suffix in {".html", ".htm"}:
             return await self._extract_html(path)

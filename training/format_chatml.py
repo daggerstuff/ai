@@ -36,4 +36,4 @@ for file_name in ["processing_report.json", "manifest.json"]:
     if src.exists():
         shutil.copy2(src, target_dir / file_name)
 
-print("Finished converting and moving files to data/therapeutic/")  # noqa: T201
+print("Finished converting and moving files to data/therapeutic/")

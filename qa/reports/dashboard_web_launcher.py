@@ -439,7 +439,7 @@ def view_dashboard(dashboard_type):
         files = os.listdir(dashboard_dir)
         png_files = [f for f in files if f.endswith(".png")]
         if png_files:
-            latest_file = sorted(png_files)[-1]
+            latest_file = max(png_files)
             return send_file(f"{dashboard_dir}/{latest_file}")
         return jsonify({"error": "No dashboard files found"}), 404
     except FileNotFoundError:

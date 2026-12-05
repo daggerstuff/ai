@@ -276,10 +276,7 @@ class MemoryManager:
             # Prefer batch deletion when available for efficiency.
             if hasattr(self.client, "_delete_memories"):
                 deleted = self.client._delete_memories(session_memory_ids, user_id=user_id)
-                if isinstance(deleted, int):
-                    success = deleted == len(session_memory_ids)
-                else:
-                    success = bool(deleted)
+                success = deleted == len(session_memory_ids) if isinstance(deleted, int) else bool(deleted)
                 if not success:
                     logger.warning(
                         "Batch delete cleared %s/%s memories for session %s",

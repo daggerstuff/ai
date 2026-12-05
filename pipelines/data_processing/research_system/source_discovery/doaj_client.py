@@ -76,7 +76,7 @@ class DOAJMetadataExtractor(MetadataExtractor):
             pub_date_str = bibjson.get("year", "")
             if pub_date_str:
                 try:
-                    pub_date = datetime(int(pub_date_str), self.DEFAULT_MONTH, self.DEFAULT_DAY)
+                    pub_date = datetime(int(pub_date_str), self.DEFAULT_MONTH, self.DEFAULT_DAY, tzinfo=UTC)
                 except ValueError, TypeError:
                     logger.debug(f"Invalid publication date '{pub_date_str}', using None")
 

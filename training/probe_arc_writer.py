@@ -27,7 +27,7 @@ _REPO_DIR = _HERE.parents[2]  # pixelated
 sys.path.insert(0, str(_AI_DIR))
 load_dotenv(_REPO_DIR / ".env", override=True)
 
-from training.cliche_gate import (  # noqa: E402
+from training.cliche_gate import (
     BANNED_OPENERS,
     CAVING_PHRASES,
     PARROTING_OPENERS,

@@ -279,7 +279,7 @@ class MultiPatternAgent:
             ],
         }
 
-        for _theme, keywords in therapeutic_themes.items():
+        for keywords in therapeutic_themes.values():
             question_has_theme = any(word in question_lower for word in keywords)
             response_has_theme = any(word in response_lower for word in keywords)
             if question_has_theme and response_has_theme:
@@ -429,7 +429,7 @@ class MultiPatternAgent:
         if any(word in text_lower for word in ["healing", "recovery", "growth"]):
             topics.append("healing and recovery")
 
-        return topics if topics else ["emotional healing"]
+        return topics or ["emotional healing"]
 
 
 # Example usage and testing

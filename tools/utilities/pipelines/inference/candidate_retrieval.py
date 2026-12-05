@@ -137,8 +137,7 @@ class CandidateRetrievalEngine:
         """
         if query_condition_id is None or query_condition_id not in self.hierarchy:
             return 0.5
-        sim = self.hierarchy.similarity(query_condition_id, candidate_id)
-        return sim
+        return self.hierarchy.similarity(query_condition_id, candidate_id)
 
     def retrieve(
         self,

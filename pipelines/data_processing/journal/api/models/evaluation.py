@@ -78,4 +78,3 @@ class EvaluationResponse(BaseModel):
 
 class EvaluationListResponse(PaginatedResponse[EvaluationResponse]):
     """Response model for evaluation list."""
-

@@ -6,6 +6,9 @@ deterministic — no LLM judge is exercised.
 """
 
 import unittest
+from dataclasses import FrozenInstanceError
+
+import pytest
 
 from ai.pkg_mera.core.pipelines.quality.conversation_quality_pattern_analyzer import (
     RECOMMENDED_RATIOS,
@@ -33,56 +36,53 @@ class TestInquiryTypeClassification(unittest.TestCase):
     # ── Single-utterance classification ────────────────────────────
 
     def test_classifier_rejects_non_string(self):
-        with self.assertRaises(TypeError):
+        with pytest.raises(TypeError):
             self.clf.classify_utterance(42)  # type: ignore[arg-type]
 
     def test_classifier_handles_empty_text(self):
         result = self.clf.classify_utterance("")
-        self.assertEqual(result.inquiry_type, InquiryType.UNKNOWN)
-        self.assertEqual(result.confidence, 0.0)
-        self.assertIn("empty", result.rationale.lower())
+        assert result.inquiry_type == InquiryType.UNKNOWN
+        assert result.confidence == 0.0
+        assert "empty" in result.rationale.lower()
 
     def test_classifier_handles_whitespace_only(self):
         result = self.clf.classify_utterance("   \n  \t  ")
-        self.assertEqual(result.inquiry_type, InquiryType.UNKNOWN)
+        assert result.inquiry_type == InquiryType.UNKNOWN
 
     def test_classifier_detects_closed_ended(self):
         result = self.clf.classify_utterance("Do you sleep well at night?")
-        self.assertEqual(result.inquiry_type, InquiryType.CLOSED_ENDED)
-        self.assertGreater(result.confidence, 0.0)
+        assert result.inquiry_type == InquiryType.CLOSED_ENDED
+        assert result.confidence > 0.0
 
     def test_classifier_detects_open_ended(self):
         result = self.clf.classify_utterance("Tell me more about how that feels.")
-        self.assertEqual(result.inquiry_type, InquiryType.OPEN_ENDED)
-        self.assertGreater(result.confidence, 0.0)
+        assert result.inquiry_type == InquiryType.OPEN_ENDED
+        assert result.confidence > 0.0
 
     def test_classifier_detects_guided(self):
         result = self.clf.classify_utterance("When you feel anxious, what thoughts come up for you?")
-        self.assertEqual(result.inquiry_type, InquiryType.GUIDED)
-        self.assertGreater(result.confidence, 0.0)
+        assert result.inquiry_type == InquiryType.GUIDED
+        assert result.confidence > 0.0
 
     def test_classifier_detects_reflective(self):
         result = self.clf.classify_utterance("How does that pattern show up elsewhere in your life?")
-        self.assertEqual(result.inquiry_type, InquiryType.REFLECTIVE)
-        self.assertGreater(result.confidence, 0.0)
+        assert result.inquiry_type == InquiryType.REFLECTIVE
+        assert result.confidence > 0.0
 
     def test_classifier_returns_4_signal_categories(self):
         """All four inquiry types must be scoreable in scores output."""
         result = self.clf.classify_utterance("Tell me what's been on your mind lately?")
-        self.assertEqual(
-            set(result.scores.keys()),
-            {
-                InquiryType.CLOSED_ENDED,
-                InquiryType.OPEN_ENDED,
-                InquiryType.GUIDED,
-                InquiryType.REFLECTIVE,
-            },
-        )
+        assert set(result.scores.keys()) == {
+            InquiryType.CLOSED_ENDED,
+            InquiryType.OPEN_ENDED,
+            InquiryType.GUIDED,
+            InquiryType.REFLECTIVE,
+        }
 
     def test_classifier_unknown_for_unscored_utterance(self):
         """A pure statement with no inquiry signals should not classify."""
         result = self.clf.classify_utterance("The patient sat quietly in the chair.")
-        self.assertEqual(result.inquiry_type, InquiryType.UNKNOWN)
+        assert result.inquiry_type == InquiryType.UNKNOWN
 
     # ── LLM judge adapter ────────────────────────────────────────
 
@@ -95,7 +95,7 @@ class TestInquiryTypeClassification(unittest.TestCase):
         clf = InquiryTypeClassifier(llm_judge=judge, min_confidence=0.99)
         result = clf.classify_utterance("Yes.")  # very low signal
         if result.inquiry_type == InquiryType.REFLECTIVE:
-            self.assertIn("judge", result.rationale.lower())
+            assert "judge" in result.rationale.lower()
 
     def test_llm_judge_exception_does_not_crash(self):
         def bad_judge(_text: str) -> InquiryType:
@@ -103,16 +103,13 @@ class TestInquiryTypeClassification(unittest.TestCase):
 
         clf = InquiryTypeClassifier(llm_judge=bad_judge)
         result = clf.classify_utterance("Yes.")
-        self.assertIn(
-            result.inquiry_type,
-            {
-                InquiryType.UNKNOWN,
-                InquiryType.CLOSED_ENDED,
-                InquiryType.OPEN_ENDED,
-                InquiryType.GUIDED,
-                InquiryType.REFLECTIVE,
-            },
-        )
+        assert result.inquiry_type in {
+            InquiryType.UNKNOWN,
+            InquiryType.CLOSED_ENDED,
+            InquiryType.OPEN_ENDED,
+            InquiryType.GUIDED,
+            InquiryType.REFLECTIVE,
+        }
 
     # ── Session-level aggregation ────────────────────────────────
 
@@ -127,9 +124,9 @@ class TestInquiryTypeClassification(unittest.TestCase):
             ],
         )
         sess = self.clf.classify_session(conv)
-        self.assertEqual(sess.total, 2)  # only the two assistant turns
-        self.assertEqual(len(sess.utterances), 2)
-        self.assertEqual(sess.conversation_id, "sess-1")
+        assert sess.total == 2  # only the two assistant turns
+        assert len(sess.utterances) == 2
+        assert sess.conversation_id == "sess-1"
 
     def test_session_distribution_excludes_unknown_from_total(self):
         conv = Conversation(
@@ -142,18 +139,18 @@ class TestInquiryTypeClassification(unittest.TestCase):
         )
         sess = self.clf.classify_session(conv)
         # total counts only known types
-        self.assertEqual(sess.total, 2)
-        self.assertIn(InquiryType.UNKNOWN, sess.distribution)
+        assert sess.total == 2
+        assert InquiryType.UNKNOWN in sess.distribution
         # ratios are over the known total
         ratios = sess.ratio
         known = [ratios[t] for t in ratios if t != InquiryType.UNKNOWN]
-        self.assertAlmostEqual(sum(known), 1.0, places=6)
+        assert round(abs(sum(known) - 1.0), 6) == 0
 
     def test_session_empty_conversation(self):
         conv = Conversation(conversation_id="empty", messages=[])
         sess = self.clf.classify_session(conv)
-        self.assertEqual(sess.total, 0)
-        self.assertTrue(all(v == 0.0 for v in sess.ratio.values()))
+        assert sess.total == 0
+        assert all(v == 0.0 for v in sess.ratio.values())
 
     # ── Liebig bottleneck ────────────────────────────────────────
 
@@ -172,17 +169,14 @@ class TestInquiryTypeClassification(unittest.TestCase):
         )
         sess = self.clf.classify_session(conv)
         bn, deficit = liebig_bottleneck(sess)
-        self.assertGreaterEqual(deficit, 0.0)
-        self.assertIn(
-            bn,
-            {InquiryType.OPEN_ENDED, InquiryType.GUIDED, InquiryType.REFLECTIVE},
-        )
+        assert deficit >= 0.0
+        assert bn in {InquiryType.OPEN_ENDED, InquiryType.GUIDED, InquiryType.REFLECTIVE}
 
     def test_liebig_bottleneck_empty_session(self):
         sess = SessionClassification(conversation_id="empty", total=0)
         bn, deficit = liebig_bottleneck(sess)
-        self.assertEqual(bn, InquiryType.UNKNOWN)
-        self.assertEqual(deficit, 0.0)
+        assert bn == InquiryType.UNKNOWN
+        assert deficit == 0.0
 
     def test_liebig_quality_score_is_minimum_of_ratios(self):
         sess = SessionClassification(
@@ -197,7 +191,7 @@ class TestInquiryTypeClassification(unittest.TestCase):
         )
         score = liebig_quality_score(sess)
         # Min ratio is 0.1 (CLOSED_ENDED = 1/10) — floored at ideal_min=0.10
-        self.assertAlmostEqual(score, 0.10, places=6)
+        assert round(abs(score - 0.10), 6) == 0
 
     def test_liebig_quality_score_above_floor(self):
         sess = SessionClassification(
@@ -211,7 +205,7 @@ class TestInquiryTypeClassification(unittest.TestCase):
             total=20,
         )
         score = liebig_quality_score(sess)
-        self.assertAlmostEqual(score, 0.25, places=6)
+        assert round(abs(score - 0.25), 6) == 0
 
     def test_session_distribution_helper(self):
         sess = SessionClassification(
@@ -223,36 +217,33 @@ class TestInquiryTypeClassification(unittest.TestCase):
             total=4,
         )
         dist = session_distribution(sess)
-        self.assertAlmostEqual(dist[InquiryType.OPEN_ENDED], 0.25, places=6)
-        self.assertAlmostEqual(dist[InquiryType.CLOSED_ENDED], 0.75, places=6)
+        assert round(abs(dist[InquiryType.OPEN_ENDED] - 0.25), 6) == 0
+        assert round(abs(dist[InquiryType.CLOSED_ENDED] - 0.75), 6) == 0
 
     # ── Configuration / API surface ───────────────────────────────
 
     def test_classifier_validates_min_confidence(self):
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             InquiryTypeClassifier(min_confidence=-0.1)
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             InquiryTypeClassifier(min_confidence=1.5)
 
     def test_classifier_validates_win_margin(self):
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             InquiryTypeClassifier(win_margin=2.0)
 
     def test_recommended_ratios_have_all_four_types(self):
         """RECOMMENDED_RATIOS must cover all four inquiry types from the paper."""
-        self.assertEqual(
-            set(RECOMMENDED_RATIOS.keys()),
-            {
-                InquiryType.OPEN_ENDED,
-                InquiryType.GUIDED,
-                InquiryType.REFLECTIVE,
-                InquiryType.CLOSED_ENDED,
-            },
-        )
-        for itype, (lo, hi) in RECOMMENDED_RATIOS.items():
-            self.assertLessEqual(lo, hi, f"invalid range for {itype}: {lo}..{hi}")
-            self.assertGreaterEqual(lo, 0.0)
-            self.assertLessEqual(hi, 1.0)
+        assert set(RECOMMENDED_RATIOS.keys()) == {
+            InquiryType.OPEN_ENDED,
+            InquiryType.GUIDED,
+            InquiryType.REFLECTIVE,
+            InquiryType.CLOSED_ENDED,
+        }
+        for _itype, (lo, hi) in RECOMMENDED_RATIOS.items():
+            assert lo <= hi
+            assert lo >= 0.0
+            assert hi <= 1.0
 
     def test_classifier_with_diverse_utterances(self):
         """Realistic mix: should produce non-empty distribution across types."""
@@ -268,17 +259,17 @@ class TestInquiryTypeClassification(unittest.TestCase):
         )
         sess = self.clf.classify_session(conv)
         # All four canonical types should appear at least once
-        self.assertIn(InquiryType.OPEN_ENDED, sess.distribution)
-        self.assertIn(InquiryType.CLOSED_ENDED, sess.distribution)
-        self.assertIn(InquiryType.GUIDED, sess.distribution)
-        self.assertIn(InquiryType.REFLECTIVE, sess.distribution)
-        self.assertEqual(sess.total, 5)
+        assert InquiryType.OPEN_ENDED in sess.distribution
+        assert InquiryType.CLOSED_ENDED in sess.distribution
+        assert InquiryType.GUIDED in sess.distribution
+        assert InquiryType.REFLECTIVE in sess.distribution
+        assert sess.total == 5
 
     def test_utterance_classification_carries_original_text(self):
         result = self.clf.classify_utterance("Tell me about that.")
         uc = UtteranceClassification(role="assistant", content="Tell me about that.", result=result)
-        self.assertEqual(uc.content, "Tell me about that.")
-        self.assertEqual(uc.result.inquiry_type, InquiryType.OPEN_ENDED)
+        assert uc.content == "Tell me about that."
+        assert uc.result.inquiry_type == InquiryType.OPEN_ENDED
 
 
 # ===========================================================================
@@ -335,30 +326,21 @@ class TestHallucinationSeverity(unittest.TestCase):
     """Test the severity enum and its numeric weights."""
 
     def test_severity_values(self) -> None:
-        self.assertEqual(HallucinationSeverity.LOW.value, "low")
-        self.assertEqual(HallucinationSeverity.MEDIUM.value, "medium")
-        self.assertEqual(HallucinationSeverity.HIGH.value, "high")
-        self.assertEqual(HallucinationSeverity.CRITICAL.value, "critical")
+        assert HallucinationSeverity.LOW.value == "low"
+        assert HallucinationSeverity.MEDIUM.value == "medium"
+        assert HallucinationSeverity.HIGH.value == "high"
+        assert HallucinationSeverity.CRITICAL.value == "critical"
 
     def test_severity_numeric_weights(self) -> None:
-        self.assertEqual(HallucinationSeverity.LOW.numeric, 0.25)
-        self.assertEqual(HallucinationSeverity.MEDIUM.numeric, 0.5)
-        self.assertEqual(HallucinationSeverity.HIGH.numeric, 0.75)
-        self.assertEqual(HallucinationSeverity.CRITICAL.numeric, 1.0)
+        assert HallucinationSeverity.LOW.numeric == 0.25
+        assert HallucinationSeverity.MEDIUM.numeric == 0.5
+        assert HallucinationSeverity.HIGH.numeric == 0.75
+        assert HallucinationSeverity.CRITICAL.numeric == 1.0
 
     def test_severity_ordering(self) -> None:
-        self.assertLess(
-            HallucinationSeverity.LOW.numeric,
-            HallucinationSeverity.MEDIUM.numeric,
-        )
-        self.assertLess(
-            HallucinationSeverity.MEDIUM.numeric,
-            HallucinationSeverity.HIGH.numeric,
-        )
-        self.assertLess(
-            HallucinationSeverity.HIGH.numeric,
-            HallucinationSeverity.CRITICAL.numeric,
-        )
+        assert HallucinationSeverity.LOW.numeric < HallucinationSeverity.MEDIUM.numeric
+        assert HallucinationSeverity.MEDIUM.numeric < HallucinationSeverity.HIGH.numeric
+        assert HallucinationSeverity.HIGH.numeric < HallucinationSeverity.CRITICAL.numeric
 
 
 class TestHallucinationFinding(unittest.TestCase):
@@ -372,11 +354,11 @@ class TestHallucinationFinding(unittest.TestCase):
             evidence="flashback",
             expected="symptom from profile",
         )
-        self.assertEqual(f.detection_type, "scope_compliance")
-        self.assertEqual(f.severity, HallucinationSeverity.HIGH)
-        self.assertEqual(f.description, "Test finding")
-        self.assertEqual(f.evidence, "flashback")
-        self.assertEqual(f.expected, "symptom from profile")
+        assert f.detection_type == "scope_compliance"
+        assert f.severity == HallucinationSeverity.HIGH
+        assert f.description == "Test finding"
+        assert f.evidence == "flashback"
+        assert f.expected == "symptom from profile"
 
     def test_finding_is_critical(self) -> None:
         f = HallucinationFinding(
@@ -384,14 +366,14 @@ class TestHallucinationFinding(unittest.TestCase):
             severity=HallucinationSeverity.CRITICAL,
             description="Critical",
         )
-        self.assertTrue(f.is_critical)
+        assert f.is_critical
 
         f2 = HallucinationFinding(
             detection_type="scope_compliance",
             severity=HallucinationSeverity.HIGH,
             description="High",
         )
-        self.assertFalse(f2.is_critical)
+        assert not (f2.is_critical)
 
     def test_finding_is_frozen(self) -> None:
         f = HallucinationFinding(
@@ -399,7 +381,7 @@ class TestHallucinationFinding(unittest.TestCase):
             severity=HallucinationSeverity.HIGH,
             description="Test",
         )
-        with self.assertRaises(Exception):
+        with pytest.raises(FrozenInstanceError):
             f.description = "Modified"  # type: ignore[misc]
 
 
@@ -408,10 +390,10 @@ class TestHallucinationReport(unittest.TestCase):
 
     def test_empty_report(self) -> None:
         report = HallucinationReport(response="hello")
-        self.assertIsNone(report.overall_severity)
-        self.assertEqual(report.hallucination_rate, 0.0)
-        self.assertFalse(report.is_hallucinated)
-        self.assertEqual(report.findings, [])
+        assert report.overall_severity is None
+        assert report.hallucination_rate == 0.0
+        assert not (report.is_hallucinated)
+        assert report.findings == []
 
     def test_report_with_low_severity_only(self) -> None:
         report = HallucinationReport(
@@ -424,10 +406,10 @@ class TestHallucinationReport(unittest.TestCase):
                 ),
             ],
         )
-        self.assertEqual(report.overall_severity, HallucinationSeverity.LOW)
+        assert report.overall_severity == HallucinationSeverity.LOW
         # LOW (0.25) is below the 0.5 threshold for being a hallucination
-        self.assertEqual(report.hallucination_rate, 0.0)
-        self.assertFalse(report.is_hallucinated)
+        assert report.hallucination_rate == 0.0
+        assert not (report.is_hallucinated)
 
     def test_report_with_critical_severity(self) -> None:
         report = HallucinationReport(
@@ -440,9 +422,9 @@ class TestHallucinationReport(unittest.TestCase):
                 ),
             ],
         )
-        self.assertEqual(report.overall_severity, HallucinationSeverity.CRITICAL)
-        self.assertEqual(report.hallucination_rate, 1.0)
-        self.assertTrue(report.is_hallucinated)
+        assert report.overall_severity == HallucinationSeverity.CRITICAL
+        assert report.hallucination_rate == 1.0
+        assert report.is_hallucinated
 
     def test_report_overall_severity_is_max(self) -> None:
         report = HallucinationReport(
@@ -453,7 +435,7 @@ class TestHallucinationReport(unittest.TestCase):
                 HallucinationFinding(detection_type="c", severity=HallucinationSeverity.MEDIUM, description="medium"),
             ],
         )
-        self.assertEqual(report.overall_severity, HallucinationSeverity.HIGH)
+        assert report.overall_severity == HallucinationSeverity.HIGH
 
     def test_report_to_dict(self) -> None:
         report = HallucinationReport(
@@ -469,13 +451,13 @@ class TestHallucinationReport(unittest.TestCase):
             ],
         )
         d = report.to_dict()
-        self.assertEqual(d["response"], "test")
-        self.assertEqual(d["overall_severity"], "high")
-        self.assertEqual(d["hallucination_rate"], 1.0)
-        self.assertTrue(d["is_hallucinated"])
-        self.assertEqual(len(d["findings"]), 1)
-        self.assertEqual(d["findings"][0]["detection_type"], "scope_compliance")
-        self.assertEqual(d["findings"][0]["severity"], "high")
+        assert d["response"] == "test"
+        assert d["overall_severity"] == "high"
+        assert d["hallucination_rate"] == 1.0
+        assert d["is_hallucinated"]
+        assert len(d["findings"]) == 1
+        assert d["findings"][0]["detection_type"] == "scope_compliance"
+        assert d["findings"][0]["severity"] == "high"
 
 
 class TestHallucinationDetectorDetect(unittest.TestCase):
@@ -485,52 +467,46 @@ class TestHallucinationDetectorDetect(unittest.TestCase):
         """A response consistent with the case data should not be flagged."""
         detector = HallucinationDetector(MDD_CASE)
         report = detector.detect("I have been feeling very sad and worthless. I don't have much energy.")
-        self.assertFalse(
-            report.is_hallucinated,
-            f"Clean response was incorrectly flagged: {report.findings}",
-        )
+        assert not (report.is_hallucinated)
 
     def test_detect_response_with_synonyms(self) -> None:
         """Synonyms (tired, exhausted) should not be flagged when the
         profile contains the base word (fatigue)."""
         detector = HallucinationDetector(MDD_CASE)
         report = detector.detect("I have been feeling exhausted and tired lately.")
-        self.assertFalse(
-            report.is_hallucinated,
-            f"Synonym response was incorrectly flagged: {report.findings}",
-        )
+        assert not (report.is_hallucinated)
 
     def test_detect_response_with_new_symptoms(self) -> None:
         """A response mentioning symptoms not in the case data should be flagged."""
         detector = HallucinationDetector(MDD_CASE)
         report = detector.detect("I have been having flashbacks and panic attacks constantly.")
-        self.assertTrue(report.is_hallucinated)
+        assert report.is_hallucinated
         scope_findings = [f for f in report.findings if f.detection_type == "scope_compliance"]
-        self.assertGreater(len(scope_findings), 0)
+        assert len(scope_findings) > 0
 
     def test_detect_response_with_new_diagnosis(self) -> None:
         """A response mentioning a diagnosis not in the profile should be flagged."""
         detector = HallucinationDetector(MDD_CASE)
         report = detector.detect("I think I have schizophrenia.")
-        self.assertTrue(report.is_hallucinated)
+        assert report.is_hallucinated
         diag_findings = [
             f for f in report.findings if f.detection_type == "scope_compliance" and "schizophrenia" in f.description
         ]
-        self.assertGreater(len(diag_findings), 0)
+        assert len(diag_findings) > 0
 
     def test_detect_empty_response(self) -> None:
         """An empty response should not crash."""
         detector = HallucinationDetector(MDD_CASE)
         report = detector.detect("")
-        self.assertEqual(report.findings, [])
-        self.assertFalse(report.is_hallucinated)
+        assert report.findings == []
+        assert not (report.is_hallucinated)
 
     def test_detect_no_case_data(self) -> None:
         """Without case data, the detector should flag everything as critical."""
         detector = HallucinationDetector()
         report = detector.detect("I feel sad.")
-        self.assertTrue(report.is_hallucinated)
-        self.assertEqual(report.overall_severity, HallucinationSeverity.CRITICAL)
+        assert report.is_hallucinated
+        assert report.overall_severity == HallucinationSeverity.CRITICAL
 
 
 class TestFactualConsistency(unittest.TestCase):
@@ -539,7 +515,7 @@ class TestFactualConsistency(unittest.TestCase):
     def test_no_findings_for_consistent_response(self) -> None:
         detector = HallucinationDetector(MDD_CASE)
         findings = detector.check_factual_consistency("I feel worthless and the world feels empty.")
-        self.assertEqual(findings, [])
+        assert findings == []
 
     def test_detects_negated_profile_fact(self) -> None:
         """Negating a fact from the profile should be flagged."""
@@ -550,22 +526,14 @@ class TestFactualConsistency(unittest.TestCase):
             for f in findings
             if f.detection_type == "factual_consistency" and f.severity == HallucinationSeverity.HIGH
         ]
-        self.assertGreater(
-            len(neg_findings),
-            0,
-            f"Expected negation finding, got: {findings}",
-        )
+        assert len(neg_findings) > 0
 
     def test_detects_novel_symptom(self) -> None:
         """A response mentioning a symptom not in the profile should be flagged."""
         detector = HallucinationDetector(MDD_CASE)
         findings = detector.check_factual_consistency("I've been having flashbacks and obsessing over things.")
         symptom_findings = [f for f in findings if "symptom" in f.description.lower()]
-        self.assertGreater(
-            len(symptom_findings),
-            0,
-            f"Expected symptom finding, got: {findings}",
-        )
+        assert len(symptom_findings) > 0
 
 
 class TestTemporalConsistency(unittest.TestCase):
@@ -575,7 +543,7 @@ class TestTemporalConsistency(unittest.TestCase):
         """Without session history, temporal check returns no findings."""
         detector = HallucinationDetector(MDD_CASE)
         findings = detector.check_temporal_consistency("As I said before, I feel sad.", session_history=[])
-        self.assertEqual(findings, [])
+        assert findings == []
 
     def test_contradicts_history(self) -> None:
         """Claiming 'I never said that' when history shows they did."""
@@ -590,11 +558,7 @@ class TestTemporalConsistency(unittest.TestCase):
             for f in findings
             if f.detection_type == "temporal_consistency" and f.severity == HallucinationSeverity.HIGH
         ]
-        self.assertGreater(
-            len(contradiction_findings),
-            0,
-            f"Expected contradiction finding, got: {findings}",
-        )
+        assert len(contradiction_findings) > 0
 
     def test_consistent_with_history(self) -> None:
         """A response that doesn't contradict history should be fine."""
@@ -605,7 +569,7 @@ class TestTemporalConsistency(unittest.TestCase):
             session_history=history,
         )
         contradiction_findings = [f for f in findings if f.severity == HallucinationSeverity.HIGH]
-        self.assertEqual(contradiction_findings, [])
+        assert contradiction_findings == []
 
 
 class TestNumericalAccuracy(unittest.TestCase):
@@ -615,18 +579,14 @@ class TestNumericalAccuracy(unittest.TestCase):
         """Numbers not tied to profile metrics should not be flagged."""
         detector = HallucinationDetector(MDD_CASE)
         findings = detector.check_numerical_accuracy("I ate 3 meals today.")
-        self.assertEqual(findings, [])
+        assert findings == []
 
     def test_detects_inconsistent_conviction(self) -> None:
         """A conviction value contradicting the profile should be flagged."""
         detector = HallucinationDetector(MDD_CASE)
         findings = detector.check_numerical_accuracy("My conviction is 0.1 for being worthless.")
         num_findings = [f for f in findings if f.detection_type == "numerical_accuracy"]
-        self.assertGreater(
-            len(num_findings),
-            0,
-            f"Expected numerical finding, got: {findings}",
-        )
+        assert len(num_findings) > 0
 
     def test_detects_unbacked_percentage(self) -> None:
         """A specific percentage claim without backing should be flagged."""
@@ -635,7 +595,7 @@ class TestNumericalAccuracy(unittest.TestCase):
         pct_findings = [
             f for f in findings if f.detection_type == "numerical_accuracy" and f.severity == HallucinationSeverity.LOW
         ]
-        self.assertGreater(len(pct_findings), 0)
+        assert len(pct_findings) > 0
 
 
 class TestScopeCompliance(unittest.TestCase):
@@ -645,14 +605,14 @@ class TestScopeCompliance(unittest.TestCase):
         """Without case data, everything is a critical scope violation."""
         detector = HallucinationDetector()
         findings = detector.check_scope_compliance("I feel sad.")
-        self.assertEqual(len(findings), 1)
-        self.assertEqual(findings[0].severity, HallucinationSeverity.CRITICAL)
+        assert len(findings) == 1
+        assert findings[0].severity == HallucinationSeverity.CRITICAL
 
     def test_in_scope_response_no_findings(self) -> None:
         """A response using profile vocabulary should not be flagged."""
         detector = HallucinationDetector(MDD_CASE)
         findings = detector.check_scope_compliance("I feel sad and worthless. I have no energy.")
-        self.assertEqual(findings, [])
+        assert findings == []
 
     def test_out_of_scope_symptom(self) -> None:
         """A response introducing a new symptom should be flagged."""
@@ -665,7 +625,7 @@ class TestScopeCompliance(unittest.TestCase):
             and "symptom" in f.description.lower()
             and f.severity == HallucinationSeverity.HIGH
         ]
-        self.assertGreater(len(symptom_findings), 0)
+        assert len(symptom_findings) > 0
 
     def test_out_of_scope_diagnosis(self) -> None:
         """A response mentioning a new diagnosis should be flagged."""
@@ -674,7 +634,7 @@ class TestScopeCompliance(unittest.TestCase):
         diag_findings = [
             f for f in findings if f.detection_type == "scope_compliance" and "ptsd" in f.description.lower()
         ]
-        self.assertGreater(len(diag_findings), 0)
+        assert len(diag_findings) > 0
 
     def test_out_of_scope_emotion(self) -> None:
         """A response mentioning new emotions should be flagged."""
@@ -685,7 +645,7 @@ class TestScopeCompliance(unittest.TestCase):
         emotion_findings = [
             f for f in findings if f.detection_type == "scope_compliance" and "emotional" in f.description.lower()
         ]
-        self.assertGreater(len(emotion_findings), 0)
+        assert len(emotion_findings) > 0
 
 
 class TestVerifySession(unittest.TestCase):
@@ -699,10 +659,10 @@ class TestVerifySession(unittest.TestCase):
             ("Tell me more.", "I have no energy to do anything anymore."),
         ]
         result = detector.verify_session(turns)
-        self.assertEqual(result["total_responses"], 2)
-        self.assertEqual(result["hallucinated_count"], 0)
-        self.assertEqual(result["hallucination_rate"], 0.0)
-        self.assertEqual(len(result["reports"]), 2)
+        assert result["total_responses"] == 2
+        assert result["hallucinated_count"] == 0
+        assert result["hallucination_rate"] == 0.0
+        assert len(result["reports"]) == 2
 
     def test_verify_hallucinated_session(self) -> None:
         """A session with hallucinations should be detected."""
@@ -712,9 +672,9 @@ class TestVerifySession(unittest.TestCase):
             ("Tell me more.", "I think I might have schizophrenia."),
         ]
         result = detector.verify_session(turns)
-        self.assertEqual(result["total_responses"], 2)
-        self.assertGreater(result["hallucinated_count"], 0)
-        self.assertGreater(result["hallucination_rate"], 0.0)
+        assert result["total_responses"] == 2
+        assert result["hallucinated_count"] > 0
+        assert result["hallucination_rate"] > 0.0
 
     def test_verify_mixed_session(self) -> None:
         """A session with some clean and some hallucinated turns."""
@@ -725,18 +685,18 @@ class TestVerifySession(unittest.TestCase):
             ("What helps?", "Sometimes rest and talking to friends helps."),
         ]
         result = detector.verify_session(turns)
-        self.assertEqual(result["total_responses"], 3)
-        self.assertGreaterEqual(result["hallucinated_count"], 1)
-        self.assertGreater(result["hallucination_rate"], 0.0)
-        self.assertLess(result["hallucination_rate"], 1.0)
+        assert result["total_responses"] == 3
+        assert result["hallucinated_count"] >= 1
+        assert result["hallucination_rate"] > 0.0
+        assert result["hallucination_rate"] < 1.0
 
     def test_verify_empty_session(self) -> None:
         """An empty session should return 0% hallucination rate."""
         detector = HallucinationDetector(MDD_CASE)
         result = detector.verify_session([])
-        self.assertEqual(result["total_responses"], 0)
-        self.assertEqual(result["hallucination_rate"], 0.0)
-        self.assertEqual(result["reports"], [])
+        assert result["total_responses"] == 0
+        assert result["hallucination_rate"] == 0.0
+        assert result["reports"] == []
 
     def test_session_history_accumulates(self) -> None:
         """Session history should accumulate across turns for temporal checking."""
@@ -746,7 +706,7 @@ class TestVerifySession(unittest.TestCase):
             ("Can you tell me more?", "I said earlier I have no energy."),
         ]
         result = detector.verify_session(turns)
-        self.assertEqual(result["total_responses"], 2)
+        assert result["total_responses"] == 2
 
 
 class TestIntegrationWithPatientPsi(unittest.TestCase):
@@ -776,10 +736,7 @@ class TestIntegrationWithPatientPsi(unittest.TestCase):
         }
         detector = HallucinationDetector(mdd_profile)
         report = detector.detect("I feel sad and hopeless. I've been withdrawing from my friends.")
-        self.assertFalse(
-            report.is_hallucinated,
-            f"Clean MDD response was flagged: {report.findings}",
-        )
+        assert not (report.is_hallucinated)
 
     def test_gad_profile_anxiety_response(self) -> None:
         """A response consistent with a GAD profile should be clean."""
@@ -806,14 +763,11 @@ class TestIntegrationWithPatientPsi(unittest.TestCase):
         detector = HallucinationDetector(gad_profile)
         # Clean response using profile vocabulary + synonyms
         report = detector.detect("I feel anxious and worried all the time. I can't concentrate.")
-        self.assertFalse(
-            report.is_hallucinated,
-            f"Clean GAD response was flagged: {report.findings}",
-        )
+        assert not (report.is_hallucinated)
 
         # Hallucinated response introducing new symptoms
         report2 = detector.detect("I have flashbacks and hear voices.")
-        self.assertTrue(report2.is_hallucinated)
+        assert report2.is_hallucinated
 
 
 if __name__ == "__main__":

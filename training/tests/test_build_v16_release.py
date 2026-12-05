@@ -235,7 +235,7 @@ def test_the_evaluation_cap_is_the_train_admission_rule() -> None:
     assert CAP == v14.DUPLICATE_TARGET_CAP
     assert set(v16.EVALUATION_SPLITS) == {"validation", "test"}
     assert set(v16.EXPECTED_EVALUATION_PURGED) == set(v16.EVALUATION_SPLITS)
-    assert v16.EVALUATION_PURGE_REASON not in {v14.PURGE_REASON}
+    assert v16.EVALUATION_PURGE_REASON != v14.PURGE_REASON
 
 
 def test_purge_keeps_the_lowest_hash_rows_per_target(monkeypatch: Any, tmp_path: Path) -> None:

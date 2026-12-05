@@ -45,7 +45,7 @@ class CacheEntry:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "CacheEntry":
+    def from_dict(cls, data: dict[str, Any]) -> CacheEntry:
         """Create from dictionary"""
         return cls(**data)
 
@@ -133,7 +133,7 @@ class QualityValidationCache:
         if cache_file.exists():
             try:
                 # Check if file is expired
-                file_age = datetime.now(UTC) - datetime.fromtimestamp(cache_file.stat().st_mtime)
+                file_age = datetime.now(UTC) - datetime.fromtimestamp(cache_file.stat().st_mtime, tz=UTC)
                 if file_age < timedelta(seconds=self.cache_ttl):
                     with open(cache_file, "rb") as f:
                         cached_data = f.read()
@@ -268,7 +268,7 @@ class QualityValidationCache:
 
         try:
             for cache_file in self.cache_dir.glob("*.pkl"):
-                file_age = current_time - datetime.fromtimestamp(cache_file.stat().st_mtime)
+                file_age = current_time - datetime.fromtimestamp(cache_file.stat().st_mtime, tz=UTC)
                 if file_age > timedelta(seconds=self.cache_ttl):
                     cache_file.unlink()
                     cleaned_count += 1

@@ -15,7 +15,7 @@ import logging
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +48,7 @@ LANDIS_KOCH_THRESHOLDS: dict[str, tuple[float, float]] = {
 # ---------------------------------------------------------------------------
 
 
-class AnnotationStage(str, Enum):
+class AnnotationStage(StrEnum):
     """Annotation pipeline stages."""
 
     INITIAL = "v1_initial"
@@ -155,8 +155,7 @@ def fleiss_kappa(n: int, N: int, k: int, n_i: list[int]) -> float:
         # All annotators agree perfectly → kappa = 1
         return 1.0
 
-    kappa = (mean_P - Pe) / (1.0 - Pe)
-    return kappa
+    return (mean_P - Pe) / (1.0 - Pe)
 
 
 # ---------------------------------------------------------------------------
@@ -200,8 +199,7 @@ def cohen_kappa_simple(a: list[Any], b: list[Any]) -> float:
     if abs(1.0 - P_e) < 1e-12:
         return 1.0 if P_o == 1.0 else 0.0
 
-    kappa = (P_o - P_e) / (1.0 - P_e)
-    return kappa
+    return (P_o - P_e) / (1.0 - P_e)
 
 
 # ---------------------------------------------------------------------------
@@ -530,7 +528,7 @@ def compute_iaa_from_labels(
         per_sample_kappas[sid] = kappa
 
         # Quality score = mean of annotator quality_scores
-        scores = [l.quality_score for l in sample_labels]
+        scores = [label.quality_score for label in sample_labels]
         quality_scores[sid] = sum(scores) / len(scores) if scores else 0.0
 
         # Bucket by kappa
@@ -550,7 +548,7 @@ def compute_iaa_from_labels(
         flat_n_i: list[int] = []
         for sid in sample_ids:
             sample_labels = by_sample[sid]
-            cat_counts = Counter(l.metadata.get("category", "unknown") for l in sample_labels)
+            cat_counts = Counter(label.metadata.get("category", "unknown") for label in sample_labels)
             for cat in all_categories:
                 flat_n_i.append(cat_counts.get(cat, 0))
         overall_kappa = fleiss_kappa(n, N, k, flat_n_i)
@@ -559,21 +557,21 @@ def compute_iaa_from_labels(
 
     # Reviewer overrides
     reviewer_overrides = sum(
-        1 for l in labels if l.metadata.get("annotation_stage") == AnnotationStage.ADJUDICATED.value
+        1 for label in labels if label.metadata.get("annotation_stage") == AnnotationStage.ADJUDICATED.value
     )
 
     # Stages distribution
     stages_distribution: Counter = Counter()
-    for l in labels:
-        stage = l.metadata.get("annotation_stage")
+    for label in labels:
+        stage = label.metadata.get("annotation_stage")
         if stage:
             stages_distribution[stage] += 1
 
     # Reject reasons
     reject_reasons: Counter = Counter()
-    for l in labels:
-        if l.reject_reason:
-            reject_reasons[l.reject_reason] += 1
+    for label in labels:
+        if label.reject_reason:
+            reject_reasons[label.reject_reason] += 1
 
     return IaaResult(
         num_samples=num_samples,
@@ -645,7 +643,7 @@ def main() -> int:
                 if ann_id and ann_id not in annotator_ids:
                     annotator_ids.append(ann_id)
 
-    all_labels, labels_by_sample = label_studio_export_to_iaa(
+    all_labels, _labels_by_sample = label_studio_export_to_iaa(
         args.ls_jsonl,
         annotator_ids,
     )

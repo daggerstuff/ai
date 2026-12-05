@@ -32,6 +32,7 @@ def _restore_session_environ():
     if current_test is not None:
         os.environ["PYTEST_CURRENT_TEST"] = current_test
 
+
 # CI fix: ignore broken test collections that fail on missing ai.tools imports
 # These are excluded via workflow ignores on staging, but workflow file cannot be updated
 # without `workflow` scope, so we enforce the same ignores via conftest collect_ignore.

@@ -530,8 +530,8 @@ class CheckpointVerificationCallback(TrainerCallback):
         self,
         args: TrainingArguments,
         state: TrainerState,
-        control: TrainerControl,  # noqa: ARG002
-        **kwargs,  # noqa: ARG002
+        control: TrainerControl,
+        **kwargs,
     ) -> None:
         checkpoint_dir = Path(args.output_dir or ".") / f"checkpoint-{state.global_step}"
         temp_dir = checkpoint_dir.with_suffix(".tmp")

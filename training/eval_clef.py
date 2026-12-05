@@ -61,16 +61,16 @@ _AI_DIR = _HERE.parents[1]  # ai
 _REPO_DIR = _HERE.parents[2]  # pixelated
 sys.path.insert(0, str(_AI_DIR))
 
-import aiohttp  # noqa: E402
-from dotenv import load_dotenv  # noqa: E402
+import aiohttp
+from dotenv import load_dotenv
 
 # NOTE: audit_arc_corpus imports load_dotenv(override=True) which clobbers shell
 # env; we load the repo .env WITHOUT override so an explicit shell CLEF_MODEL /
 # token still wins, and we never import that module (renderers inlined below).
 load_dotenv(_REPO_DIR / ".env", override=False)
 
-from training import clef_client  # noqa: E402
-from training.clef_client import (  # noqa: E402
+from training import clef_client
+from training.clef_client import (
     ClefConfig,
     ClefError,
     choice_of,

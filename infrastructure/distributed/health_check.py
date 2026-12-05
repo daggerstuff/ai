@@ -401,7 +401,7 @@ async def example_health_check():
         if check.message and check.message != "Health check passed":
             pass
 
-    for _category, metrics in report.system_metrics.items():
+    for metrics in report.system_metrics.values():
         if isinstance(metrics, dict) and "error" not in metrics:
             for _key, _value in metrics.items():
                 pass

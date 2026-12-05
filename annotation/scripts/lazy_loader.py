@@ -25,12 +25,12 @@ except (FileNotFoundError, json.JSONDecodeError, TypeError) as e:
 
 
 # Cache for loaded resources
-_resource_cache: ContextVar[dict[str, Any]] = ContextVar("resource_cache", default={})
+_resource_cache: ContextVar[dict[str, Any] | None] = ContextVar("resource_cache", default=None)
 
 
 def _load_resource(resource_type: str, resource_name: str) -> Any:
     """Actually load a resource from the registry."""
-    cache = _resource_cache.get()
+    cache = _resource_cache.get() or {}
     resource_key = f"{resource_type}:{resource_name}"
 
     if resource_key not in cache:

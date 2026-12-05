@@ -36,9 +36,7 @@ def fix_mojibake_regex(text: str) -> str:
         codepoint = ((b1 & 0x0F) << 12) | ((b2 & 0x3F) << 6) | (b3 & 0x3F)
         return chr(codepoint)
 
-    text = re.sub(r"(\xe2)([\x82])([\x80-\xbf])", replace_3byte, text)
-
-    return text
+    return re.sub(r"(\xe2)([\x82])([\x80-\xbf])", replace_3byte, text)
 
 
 def truncate_messages(messages: list[dict]) -> bool:

@@ -197,7 +197,7 @@ class HIPAAValidator:
             text_to_check = dataset_description.lower()
         if metadata:
             # Check metadata fields
-            for _key, value in metadata.items():
+            for value in metadata.values():
                 if isinstance(value, str):
                     text_to_check += f" {value.lower()}"
 
