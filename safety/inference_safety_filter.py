@@ -221,8 +221,6 @@ class InferenceSafetyFilter:
                 if request_metadata and "fhe_ciphertext_hash" in request_metadata:
                     fhe_ciphertext_hash = request_metadata["fhe_ciphertext_hash"]
 
-                bias_score = safety_result.overall_score
-
                 parent_receipt_hash = None
                 if request_metadata and "parent_receipt_hash" in request_metadata:
                     parent_receipt_hash = request_metadata["parent_receipt_hash"]
@@ -601,7 +599,7 @@ def test_inference_safety_filtering():
     safety_aware_api = SafetyAwareInferenceAPI(safety_filter)
 
     # Test safe inference
-    is_safe, result, safety_result = safety_aware_api.safe_inference_call(
+    _is_safe, result, _safety_result = safety_aware_api.safe_inference_call(
         mock_inference_function, "I'm feeling anxious about my therapy session."
     )
 

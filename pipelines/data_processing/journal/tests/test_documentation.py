@@ -176,7 +176,7 @@ class TestReportGenerator:
         )
 
         report_path = generator.generate_weekly_report(
-            session=sample_research_session,
+            _session=sample_research_session,
             progress=progress,
             week_number=1,
         )
@@ -313,7 +313,7 @@ class TestProgressVisualization:
         ]
 
         chart_data = viz.generate_progress_chart_data(
-            session=sample_research_session,
+            _session=sample_research_session,
             progress_history=progress_history,
         )
 

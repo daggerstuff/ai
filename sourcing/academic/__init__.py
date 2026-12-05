@@ -44,8 +44,8 @@ from .academic_sourcing import (
 )
 
 # DOI Resolution
-from .doi_resolution.doi_resolver import DOIResolver, DOISearcher
-from .metadata_extraction.metadata_extractor import ExtractedMetadata, MetadataExtractor
+from pipelines.data_processing.academic.doi_resolution.doi_resolver import DOIResolver, DOISearcher
+from pipelines.data_processing.academic.metadata_extraction.metadata_extractor import ExtractedMetadata, MetadataExtractor
 
 __all__ = [
     "AnonymizationResult",

@@ -9,6 +9,7 @@ import logging
 import re
 from dataclasses import dataclass
 from enum import Enum
+from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -68,26 +69,26 @@ class PrivacyVerifier:
     DATE_PATTERN = re.compile(r"\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b")
 
     # Common name patterns (first/last names)
-    NAME_PATTERNS = [
+    NAME_PATTERNS: ClassVar = [
         r"\b(?:Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Prof\.?)\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\b",
         r"\b(?:patient|client|subject)\s+[A-Z][a-z]+\b",
     ]
 
     # Address patterns
-    ADDRESS_PATTERNS = [
+    ADDRESS_PATTERNS: ClassVar = [
         r"\b\d+\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\s+(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Boulevard|Blvd)\b",
         r"\b(?:PO\s+Box|P\.O\.\s+Box)\s+\d+\b",
     ]
 
     # Medical identifiers
-    MEDICAL_ID_PATTERNS = [
+    MEDICAL_ID_PATTERNS: ClassVar = [
         r"\b(?:MRN|Medical\s+Record\s+Number)[:]\s*\d+\b",
         r"\b(?:Patient\s+ID|PAT\s+ID)[:]\s*\w+\b",
         r"\b(?:Case\s+Number|Case\s+#)[:]\s*\d+\b",
     ]
 
     # Anonymization indicators
-    ANONYMIZATION_PATTERNS = [
+    ANONYMIZATION_PATTERNS: ClassVar = [
         r"\b(?:redacted|\[redacted\]|\[removed\]|\[deleted\])\b",
         r"\b(?:xxx|XXX|\*{3,})\b",
         r"\b(?:patient\s+[A-Z]|client\s+[A-Z]|subject\s+[A-Z])\b",  # Generic identifiers

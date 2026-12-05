@@ -6,6 +6,7 @@ This module provides JWT token validation and authentication middleware.
 
 import logging
 from collections.abc import Callable
+from typing import ClassVar
 
 from fastapi import HTTPException, Request, status
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -22,7 +23,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
     """Authentication middleware for JWT token validation."""
 
     # Public endpoints that don't require authentication
-    PUBLIC_ENDPOINTS = [
+    PUBLIC_ENDPOINTS: ClassVar = [
         "/health",
         "/",
         "/api/docs",

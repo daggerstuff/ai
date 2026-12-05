@@ -5,6 +5,8 @@ Tests component communication, workflow state transitions, error handling,
 and progress tracking across multiple components.
 """
 
+from contextlib import suppress
+
 import pytest
 
 from ai.pipelines.data_processing.journal.acquisition.acquisition_manager import (
@@ -29,7 +31,7 @@ from ai.pipelines.data_processing.journal.orchestrator.types import Orchestrator
 class TestComponentCommunication:
     """Tests for component communication and data flow."""
 
-    def test_discovery_to_evaluation_flow(self, sample_dataset_source, _temp_dir):
+    def test_discovery_to_evaluation_flow(self, sample_dataset_source, temp_dir):
         """Test data flow from discovery to evaluation."""
         # Create evaluation engine
         evaluation_engine = DatasetEvaluationEngine()
@@ -44,7 +46,7 @@ class TestComponentCommunication:
         assert evaluation.overall_score >= 0
         assert evaluation.priority_tier in ["high", "medium", "low"]
 
-    def test_evaluation_to_acquisition_flow(self, sample_dataset_source, _sample_evaluation, temp_dir):
+    def test_evaluation_to_acquisition_flow(self, sample_dataset_source, sample_evaluation, temp_dir):
         """Test data flow from evaluation to acquisition."""
         # Create acquisition manager
         config = AcquisitionConfig(storage_base_path=str(temp_dir))
@@ -59,7 +61,7 @@ class TestComponentCommunication:
         assert access_request.source_id == sample_dataset_source.source_id
         assert access_request.status == "pending"
 
-    def test_acquisition_to_integration_flow(self, sample_acquired_dataset, _temp_dir):
+    def test_acquisition_to_integration_flow(self, sample_acquired_dataset, temp_dir):
         """Test data flow from acquisition to integration."""
         # Create integration planning engine
         integration_engine = IntegrationPlanningEngine()
@@ -207,11 +209,9 @@ class TestErrorHandling:
         )
 
         # Should recover after retries
-        try:
+        # If it still fails after retries, that's expected
+        with suppress(RuntimeError):
             orchestrator.run_session(session.session_id)
-        except RuntimeError:
-            # If it still fails after retries, that's expected
-            pass
 
         # Check that retries were attempted
         error_log = orchestrator.get_error_log(session.session_id)

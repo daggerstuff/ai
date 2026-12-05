@@ -21,7 +21,7 @@ class TestAuthManager:
         assert auth_manager.config == mock_config
         assert auth_manager._access_token is None
         assert auth_manager._refresh_token is None
-        assert auth_manager._token_expiry is None
+        assert auth_manager._token_expiry == 0.0
 
     def test_login_success(self, mock_config):
         """Test successful login"""

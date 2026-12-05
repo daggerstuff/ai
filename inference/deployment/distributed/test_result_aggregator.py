@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
-from result_aggregator import ResultAggregator, main
+from ai.infrastructure.distributed.result_aggregator import ResultAggregator, main
 
 
 def make_result(success=True, quality_score=0.95, worker_id="worker-1"):

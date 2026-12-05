@@ -16,6 +16,7 @@ sys.modules["pixel.models"] = types.ModuleType("pixel.models")
 sys.modules["pixel"] = types.ModuleType("pixel")
 
 # Mock inference_wrapper
+_REAL_INFERENCE_WRAPPER = sys.modules.get("inference_wrapper")
 _inference_wrapper = types.ModuleType("inference_wrapper")
 _inference_wrapper.DEFAULT_LATENCY_BUDGET_SECONDS = 30.0
 _inference_wrapper.JsonLeakageError = Exception
@@ -31,6 +32,13 @@ from ai.inference.api.pixel_inference_service import (
     ClinicalPredictionResponse,
     MeraClinicalPredictionEngine,
 )
+
+# Restore the real inference_wrapper (or drop the mock) so later test modules
+# that import it directly are not poisoned by this stub.
+if _REAL_INFERENCE_WRAPPER is not None:
+    sys.modules["inference_wrapper"] = _REAL_INFERENCE_WRAPPER
+else:
+    sys.modules.pop("inference_wrapper", None)
 
 
 class TestMeraClinicalPredictionEngine:

@@ -198,8 +198,7 @@ class TestInteractiveMode:
     """Tests for interactive mode."""
 
     @patch("ai.pipelines.data_processing.journal.cli.interactive.Prompt.ask")
-    @patch("ai.pipelines.data_processing.journal.cli.interactive.console")
-    def test_prompt_for_session_config(self, _mock_console, mock_prompt):
+    def test_prompt_for_session_config(self, mock_prompt):
         """Test prompting for session configuration."""
 
         mock_prompt.side_effect = [

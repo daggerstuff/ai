@@ -8,6 +8,7 @@ datasets from open access psychology journals.
 import logging
 import time
 from datetime import UTC, datetime
+from typing import ClassVar
 
 import requests
 
@@ -20,7 +21,7 @@ class DOAJClient:
     """Client for searching DOAJ for psychology and therapy journals."""
 
     # Psychology and therapy journal subject categories
-    PSYCHOLOGY_SUBJECTS = [
+    PSYCHOLOGY_SUBJECTS: ClassVar = [
         "Psychology",
         "Psychiatry",
         "Psychotherapy",

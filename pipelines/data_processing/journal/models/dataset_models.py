@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import ClassVar
 
 
 @dataclass
@@ -65,13 +66,13 @@ class DatasetSource:
     discovery_date: datetime | None = None
     discovery_method: str | None = None
 
-    VALID_SOURCE_TYPES = [
+    VALID_SOURCE_TYPES: ClassVar = [
         "journal",
         "repository",
         "clinical_trial",
         "training_material",
     ]
-    VALID_AVAILABILITY = ["available", "upon_request", "restricted", "unknown"]
+    VALID_AVAILABILITY: ClassVar = ["available", "upon_request", "restricted", "unknown"]
 
     def validate(self) -> list[str]:
         errors = []
@@ -115,7 +116,7 @@ class DatasetEvaluation:
     privacy_compliant: bool = False
     hipaa_compliant: bool = False
 
-    VALID_TIERS = ["high", "medium", "low"]
+    VALID_TIERS: ClassVar = ["high", "medium", "low"]
 
     def validate(self) -> list[str]:
         errors = []
@@ -150,8 +151,8 @@ class AccessRequest:
     institutional_affiliation_required: bool = False
     estimated_access_date: datetime | None = None
 
-    VALID_METHODS = ["direct", "api", "request_form", "collaboration", "registration"]
-    VALID_STATUSES = ["pending", "approved", "denied", "downloaded", "error"]
+    VALID_METHODS: ClassVar = ["direct", "api", "request_form", "collaboration", "registration"]
+    VALID_STATUSES: ClassVar = ["pending", "approved", "denied", "downloaded", "error"]
 
     def validate(self) -> list[str]:
         errors = []
@@ -201,8 +202,9 @@ class TransformationSpec:
     input_format: str
     output_format: str
     transformation_logic: str
+    validation_rules: list[str] = field(default_factory=list)
 
-    VALID_TYPES = ["format_conversion", "field_mapping", "cleaning", "validation"]
+    VALID_TYPES: ClassVar = ["format_conversion", "field_mapping", "cleaning", "validation"]
 
     def validate(self) -> list[str]:
         errors = []
@@ -228,7 +230,7 @@ class IntegrationPlan:
     integration_priority: int = 0
     created_date: datetime | None = None
 
-    VALID_COMPLEXITIES = ["low", "medium", "high"]
+    VALID_COMPLEXITIES: ClassVar = ["low", "medium", "high"]
 
     def validate(self) -> list[str]:
         errors = []
@@ -250,7 +252,7 @@ class ResearchLog:
     source_id: str | None = None
     duration_minutes: int = 0
 
-    ALLOWED_ACTIVITY_TYPES = [
+    ALLOWED_ACTIVITY_TYPES: ClassVar = [
         "search",
         "eval",
         "evaluation",
@@ -288,7 +290,7 @@ class ResearchSession:
     target_sources: list[str] = field(default_factory=list)
     search_keywords: dict = field(default_factory=dict)
 
-    VALID_PHASES = ["discovery", "evaluation", "acquisition", "integration"]
+    VALID_PHASES: ClassVar = ["discovery", "evaluation", "acquisition", "integration"]
 
     def validate(self) -> list[str]:
         errors = []

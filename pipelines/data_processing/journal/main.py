@@ -10,6 +10,7 @@ import argparse
 import logging
 import sys
 from pathlib import Path
+from typing import ClassVar
 
 from rich.console import Console
 
@@ -33,7 +34,7 @@ logger = logging.getLogger(__name__)
 class WorkflowExecutor:
     """Executes the research workflow with checkpointing and resume capability."""
 
-    PHASES = ["discovery", "evaluation", "acquisition", "integration"]
+    PHASES: ClassVar = ["discovery", "evaluation", "acquisition", "integration"]
 
     def __init__(
         self,

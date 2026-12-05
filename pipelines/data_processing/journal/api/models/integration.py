@@ -62,4 +62,3 @@ class IntegrationPlanResponse(BaseModel):
 class IntegrationPlanListResponse(PaginatedResponse[IntegrationPlanResponse]):
     """Response model for integration plan list."""
 
-    pass

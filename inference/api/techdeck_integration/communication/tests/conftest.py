@@ -13,6 +13,7 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+import pytest_asyncio
 
 from ai.inference.api.techdeck_integration.communication.bias_integration import BiasDetectionIntegration, BiasMetrics
 from ai.inference.api.techdeck_integration.communication.error_recovery import ErrorRecoveryManager
@@ -121,7 +122,7 @@ def test_config():
     }
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def event_bus(mock_redis_client, test_config):
     """Create EventBus instance for testing."""
     event_bus = EventBus(mock_redis_client, test_config["event_bus"])
@@ -129,25 +130,25 @@ async def event_bus(mock_redis_client, test_config):
     await event_bus.shutdown()
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def state_manager(mock_redis_client, test_config):
     """Create StateManager instance for testing."""
     return StateManager(mock_redis_client, test_config["redis"])
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def progress_tracker(mock_redis_client, event_bus, state_manager):
     """Create ProgressTracker instance for testing."""
     return ProgressTracker(mock_redis_client, event_bus, state_manager)
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def error_recovery_manager(test_config):
     """Create ErrorRecoveryManager instance for testing."""
     return ErrorRecoveryManager(test_config["error_recovery"])
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def bias_integration(test_config):
     """Create BiasDetectionIntegration instance for testing."""
     bias_integration = BiasDetectionIntegration(test_config["bias_detection"])
@@ -155,19 +156,19 @@ async def bias_integration(test_config):
     return bias_integration
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def performance_monitor(mock_redis_client, test_config):
     """Create PerformanceMonitor instance for testing."""
     return PerformanceMonitor(mock_redis_client, test_config["performance"])
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def graceful_degradation_manager(event_bus, test_config):
     """Create GracefulDegradationManager instance for testing."""
     return GracefulDegradationManager(event_bus, test_config["graceful_degradation"])
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def pipeline_coordinator(mock_redis_client, test_config):
     """Create PipelineCoordinator instance for testing."""
     return PipelineCoordinator(mock_redis_client, test_config)
@@ -674,7 +675,7 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "hipaa: mark test as HIPAA compliance test")
 
 
-def pytest_collection_modifyitems(items, _config):
+def pytest_collection_modifyitems(items, config):
     """Modify test collection to add markers based on test names."""
     for item in items:
         # Auto-mark performance tests

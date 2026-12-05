@@ -32,6 +32,7 @@ class CommandHandlerService:
     """Service layer for CommandHandler operations."""
 
     def __init__(self, config: dict[str, Any] | None = None, dry_run: bool = False):
+        self._broadcast_tasks: set[asyncio.Task] = set()
         """Initialize the service with configuration."""
         self.config = config or load_config()
         self.dry_run = dry_run
@@ -637,13 +638,17 @@ class CommandHandlerService:
             try:
                 loop = asyncio.get_running_loop()
                 # Schedule broadcast in background if loop is running
-                loop.create_task(self._async_broadcast_progress_update(session_id))
+                task = loop.create_task(self._async_broadcast_progress_update(session_id))
+                self._broadcast_tasks.add(task)
+                task.add_done_callback(self._broadcast_tasks.discard)
             except RuntimeError:
                 # No running loop, try to get event loop (may not be running)
                 try:
                     loop = asyncio.get_event_loop()
                     if loop.is_running():
-                        loop.create_task(self._async_broadcast_progress_update(session_id))
+                        task = loop.create_task(self._async_broadcast_progress_update(session_id))
+                        self._broadcast_tasks.add(task)
+                        task.add_done_callback(self._broadcast_tasks.discard)
                     else:
                         # No loop running, skip broadcast (can't create task without running loop)
                         logger.debug(f"No running event loop for WebSocket broadcast: {session_id}")

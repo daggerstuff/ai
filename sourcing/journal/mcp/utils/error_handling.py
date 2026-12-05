@@ -11,7 +11,7 @@ import time
 import traceback
 from collections.abc import Callable
 from enum import Enum
-from typing import Any
+from typing import Any, ClassVar
 
 from ai.pipelines.data_processing.journal.mcp.protocol import JSONRPCErrorCode, MCPError, MCPErrorCode
 
@@ -45,7 +45,7 @@ class MCPErrorHandler:
     """Handles MCP errors with classification, formatting, and recovery."""
 
     # Error type to category mapping
-    ERROR_CATEGORY_MAP: dict[str, ErrorCategory] = {
+    ERROR_CATEGORY_MAP: ClassVar[dict[str, ErrorCategory]] = {
         "ValueError": ErrorCategory.VALIDATION,
         "TypeError": ErrorCategory.VALIDATION,
         "KeyError": ErrorCategory.VALIDATION,
@@ -63,7 +63,7 @@ class MCPErrorHandler:
     }
 
     # Error category to severity mapping
-    CATEGORY_SEVERITY_MAP: dict[ErrorCategory, ErrorSeverity] = {
+    CATEGORY_SEVERITY_MAP: ClassVar[dict[ErrorCategory, ErrorSeverity]] = {
         ErrorCategory.VALIDATION: ErrorSeverity.LOW,
         ErrorCategory.TIMEOUT: ErrorSeverity.MEDIUM,
         ErrorCategory.AUTHENTICATION: ErrorSeverity.HIGH,

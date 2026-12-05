@@ -6,7 +6,7 @@ This module provides resource implementations for research data access.
 
 import fnmatch
 import logging
-from typing import Dict, List, Optional
+from typing import Any
 
 from ai.pipelines.data_processing.journal.mcp.resources.base import MCPResource
 from ai.sourcing.journal.mcp.resources.metrics import SessionMetricsResource
@@ -19,10 +19,7 @@ from ai.sourcing.journal.mcp.resources.sessions import SessionStateResource
 logger = logging.getLogger(__name__)
 
 __all__ = [
-    "Dict",
-    "List",
     "MCPResource",
-    "Optional",
     "ProgressHistoryResource",
     "ProgressMetricsResource",
     "ResourceRegistry",
@@ -98,7 +95,7 @@ class ResourceRegistry:
         """
         return list(self._resources.keys())
 
-    def get_resource_schemas(self) -> list[dict[str, any]]:
+    def get_resource_schemas(self) -> list[dict[str, Any]]:
         """
         Get resource schemas for all registered resources.
 
