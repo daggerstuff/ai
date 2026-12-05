@@ -83,8 +83,7 @@ class TestLoadVersioned:
         for split, data in [("train", train_data), ("val", val_data), ("test", test_data)]:
             data_path = curated / f"{split}.jsonl"
             with open(data_path, "w", encoding="utf-8") as f:
-                for rec in data:
-                    f.write(json.dumps(rec) + "\n")
+                f.writelines(json.dumps(rec) + "\n" for rec in data)
             # Create .dvc pointer with matching md5.
             md5 = _md5_file(data_path)
             dvc_path = curated / f"{split}.jsonl.dvc"

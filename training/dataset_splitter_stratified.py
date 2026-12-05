@@ -373,8 +373,7 @@ def main() -> int:
     for name in SPLIT_NAMES:
         path = out_dir / f"{name}.jsonl"
         with open(path, "w", encoding="utf-8") as f:
-            for item in splits[name]:
-                f.write(json.dumps(item, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(item, ensure_ascii=False) + "\n" for item in splits[name])
         print(f"Wrote {len(splits[name])} records to {path}")
 
     # Build release manifest (PIX-4584 P13 evidence)

@@ -360,10 +360,7 @@ class AuditExporter:
         Returns:
             JSON string of audit entries.
         """
-        if case_id:
-            entries = audit_trail.get_case_trail(case_id)
-        else:
-            entries = audit_trail.get_entries()
+        entries = audit_trail.get_case_trail(case_id) if case_id else audit_trail.get_entries()
         return json.dumps(
             {
                 "export_timestamp": datetime.now(UTC).isoformat(),

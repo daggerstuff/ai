@@ -81,8 +81,7 @@ class ClinicalValidityEnhancer:
         file_path.parent.mkdir(parents=True, exist_ok=True)
 
         with open(file_path, "w", encoding="utf-8") as f:
-            for record in records:
-                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
 
         logger.info(f"Saved {len(records)} records to {file_path}")
 

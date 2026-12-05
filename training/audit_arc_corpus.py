@@ -261,7 +261,7 @@ async def call_auditor(http: aiohttp.ClientSession, pool: KeyPool, user_prompt: 
 
 def parse_verdict(content: str) -> dict | None:
     text = content.strip()
-    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S).strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.DOTALL).strip()
     try:
         obj = json.loads(text)
     except json.JSONDecodeError:

@@ -853,8 +853,7 @@ async def _run_clinical_gate_async(sessions: list[dict]) -> pd.DataFrame:
     if rejected_rows:
         reject_path = "ai/training/output/nightmare_fuel/rejected.jsonl"
         with open(reject_path, "w") as f:
-            for r in rejected_rows:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rejected_rows)
         print(f"[Gate] Logged {len(rejected_rows)} rejected cases to {reject_path}")
 
     print(f"[Gate] {len(survivors)}/{len(sessions)} passed (score >= 4)")
@@ -923,7 +922,7 @@ async def _judge_cases_async(sessions: list[dict]) -> pd.DataFrame:
         if not case:
             continue
         case_row = dict(case)
-        case_row["score"] = max(1, min(5, int(round(item["eval"]["validity_score"] * 5))))
+        case_row["score"] = max(1, min(5, round(item["eval"]["validity_score"] * 5)))
         rows.append(case_row)
     return pd.DataFrame(rows)
 

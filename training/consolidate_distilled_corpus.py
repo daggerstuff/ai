@@ -89,8 +89,7 @@ def main() -> None:
     base_count = 0
     with open(CONSOLIDATED_OUT, "w", encoding="utf-8") as fout:
         # Write gold records first (T1_GOLD priority)
-        for r in gold_records:
-            fout.write(json.dumps(r, ensure_ascii=False) + "\n")
+        fout.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in gold_records)
 
         # Write existing base corpus
         if MASTER_TRAIN.exists():

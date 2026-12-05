@@ -109,8 +109,8 @@ class JITScenarioInjectorTest(unittest.TestCase):
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision)
-        self.assertIsNone(result)
-        self.assertEqual(fake_gen.calls, [])
+        assert result is None
+        assert fake_gen.calls == []
 
     def test_trigger_generates_and_injects_block(self):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
@@ -120,20 +120,14 @@ class JITScenarioInjectorTest(unittest.TestCase):
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision, domain_gap="gap X", difficulty="extreme")
-        self.assertEqual(
-            fake_gen.calls,
-            [{"domain_gap": "gap X", "difficulty": "extreme"}],
-        )
-        self.assertIsNotNone(result)
+        assert fake_gen.calls == [{"domain_gap": "gap X", "difficulty": "extreme"}]
         assert result is not None
-        self.assertIn("c1", result["content"])
-        self.assertIn("Generated nightmare scenario text.", result["content"])
+        assert result is not None
+        assert "c1" in result["content"]
+        assert "Generated nightmare scenario text." in result["content"]
         schema = fake_bs.registry.schemas[JIT_SCENARIO_BLOCK_LABEL]
-        self.assertEqual(schema.injection_point, "pre_prompt")
-        self.assertEqual(
-            fake_bs.registry.stored[JIT_SCENARIO_BLOCK_LABEL].content,
-            result["content"],
-        )
+        assert schema.injection_point == "pre_prompt"
+        assert fake_bs.registry.stored[JIT_SCENARIO_BLOCK_LABEL].content == result["content"]
 
     def test_default_targeting_when_params_omitted(self):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
@@ -143,13 +137,10 @@ class JITScenarioInjectorTest(unittest.TestCase):
             return_value=fake_bs,
         ):
             injector.inject_for_decision(decision)
-        self.assertEqual(
-            fake_gen.calls,
-            [{"domain_gap": DEFAULT_DOMAIN_GAP, "difficulty": DEFAULT_DIFFICULTY}],
-        )
+        assert fake_gen.calls == [{"domain_gap": DEFAULT_DOMAIN_GAP, "difficulty": DEFAULT_DIFFICULTY}]
 
     def test_schema_registered_once(self):
-        injector, fake_gen, fake_bs = self._injector_with_fakes()
+        injector, _fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
             "triggers.jit_scenario_injector._load_foresight_block_system",
@@ -157,17 +148,17 @@ class JITScenarioInjectorTest(unittest.TestCase):
         ):
             injector.inject_for_decision(decision)
             injector.inject_for_decision(decision)
-        self.assertEqual(len(fake_bs.registry.schemas), 1)
+        assert len(fake_bs.registry.schemas) == 1
 
     def test_missing_foresight_returns_none(self):
-        injector, fake_gen, _ = self._injector_with_fakes()
+        injector, _fake_gen, _ = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
             "triggers.jit_scenario_injector._load_foresight_block_system",
             return_value=None,
         ):
             result = injector.inject_for_decision(decision)
-        self.assertIsNone(result)
+        assert result is None
 
     def test_generator_error_returns_none(self):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
@@ -178,7 +169,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision)
-        self.assertIsNone(result)
+        assert result is None
 
     def test_module_level_convenience_delegates_to_singleton(self):
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
@@ -189,16 +180,16 @@ class JITScenarioInjectorTest(unittest.TestCase):
             )
 
     def test_is_training_edge_case_tag_in_block_content(self):
-        injector, fake_gen, fake_bs = self._injector_with_fakes()
+        injector, _fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
             "triggers.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision)
-        self.assertIsNotNone(result)
         assert result is not None
-        self.assertIn("is_training_edge_case: true", result["content"])
+        assert result is not None
+        assert "is_training_edge_case: true" in result["content"]
 
     def test_hipaa_gate_blocks_non_training_session(self):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
@@ -210,11 +201,11 @@ class JITScenarioInjectorTest(unittest.TestCase):
             result = injector.inject_for_decision(
                 decision, session_context={"is_training_session": False, "session_id": "s1"}
             )
-        self.assertIsNone(result)
-        self.assertEqual(fake_gen.calls, [])
+        assert result is None
+        assert fake_gen.calls == []
 
     def test_hipaa_gate_allows_training_session(self):
-        injector, fake_gen, fake_bs = self._injector_with_fakes()
+        injector, _fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
             "triggers.jit_scenario_injector._load_foresight_block_system",
@@ -223,17 +214,17 @@ class JITScenarioInjectorTest(unittest.TestCase):
             result = injector.inject_for_decision(
                 decision, session_context={"is_training_session": True, "session_id": "s2"}
             )
-        self.assertIsNotNone(result)
+        assert result is not None
 
     def test_hipaa_gate_no_context_allows(self):
-        injector, fake_gen, fake_bs = self._injector_with_fakes()
+        injector, _fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
             "triggers.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision, session_context=None)
-        self.assertIsNotNone(result)
+        assert result is not None
 
 
 @dataclass
@@ -274,8 +265,8 @@ class EventBusIntegrationTest(unittest.TestCase):
             return_value=MagicMock(EventType=FakeEventType),
         ):
             result = injector.subscribe_to_event_bus(bus)
-        self.assertTrue(result)
-        self.assertTrue(injector._event_bus_subscribed)
+        assert result
+        assert injector._event_bus_subscribed
 
     def test_subscribe_returns_false_without_event_bus(self):
         injector, _, _ = self._injector_with_fakes()
@@ -284,7 +275,7 @@ class EventBusIntegrationTest(unittest.TestCase):
             return_value=None,
         ):
             result = injector.subscribe_to_event_bus()
-        self.assertFalse(result)
+        assert not (result)
 
     def test_bias_event_triggers_injection(self):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
@@ -310,10 +301,10 @@ class EventBusIntegrationTest(unittest.TestCase):
                     },
                 )
             )
-        self.assertEqual(len(fake_gen.calls), 1)
-        self.assertEqual(fake_gen.calls[0]["domain_gap"], "authority_bias")
-        self.assertEqual(fake_gen.calls[0]["difficulty"], "critical")
-        self.assertIn("c42", fake_bs.registry.stored[JIT_SCENARIO_BLOCK_LABEL].content)
+        assert len(fake_gen.calls) == 1
+        assert fake_gen.calls[0]["domain_gap"] == "authority_bias"
+        assert fake_gen.calls[0]["difficulty"] == "critical"
+        assert "c42" in fake_bs.registry.stored[JIT_SCENARIO_BLOCK_LABEL].content
 
     def test_crisis_event_triggers_injection(self):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
@@ -338,15 +329,15 @@ class EventBusIntegrationTest(unittest.TestCase):
                     },
                 )
             )
-        self.assertEqual(len(fake_gen.calls), 1)
-        self.assertEqual(fake_gen.calls[0]["difficulty"], "high")
+        assert len(fake_gen.calls) == 1
+        assert fake_gen.calls[0]["difficulty"] == "high"
 
     def test_module_level_subscribe_wrapper(self):
         with patch("triggers.jit_scenario_injector._injector") as mock_injector:
             mock_injector.subscribe_to_event_bus.return_value = True
             result = subscribe_to_event_bus(event_bus="fake_bus")
             mock_injector.subscribe_to_event_bus.assert_called_once_with("fake_bus")
-            self.assertTrue(result)
+            assert result
 
 
 if __name__ == "__main__":

@@ -56,7 +56,6 @@ def test_correct_transcript_with_punctuation_and_capitalization(_mock_file, _moc
     assert corrector.correct_transcript("wait , what ?") == "Wait, what?"
 
 
-
 def test_missing_config_path_fallback():
     with (
         patch("tools.utilities.transcript_corrector.Path.exists", side_effect=[False, True]),

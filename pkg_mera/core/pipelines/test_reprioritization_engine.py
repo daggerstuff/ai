@@ -170,7 +170,7 @@ class TestEvidenceAccumulation(unittest.TestCase):
             pattern_id="p1",
             domain=UpstreamDomain.ACQUISITION,
             description="Test",
-            action_threshold=Decimal("10"),
+            action_threshold=Decimal(10),
         )
         point = EvidencePoint(
             pattern_id="p1",
@@ -212,7 +212,7 @@ class TestEvidenceAccumulation(unittest.TestCase):
             pattern_id="p1",
             domain=UpstreamDomain.CURATION,
             description="Test",
-            action_threshold=Decimal("1"),
+            action_threshold=Decimal(1),
         )
         point = EvidencePoint(
             pattern_id="p1",
@@ -399,7 +399,7 @@ class TestPriorityCalculator(unittest.TestCase):
 
     def test_urgent_priority(self):
         score, tier = self.calculator.calculate_priority(
-            evidence_weight=Decimal("5"),
+            evidence_weight=Decimal(5),
             severity=EvidenceSeverity.CRITICAL,
             frequency=0.8,
             domain=UpstreamDomain.PRIVACY,
@@ -409,7 +409,7 @@ class TestPriorityCalculator(unittest.TestCase):
 
     def test_high_priority(self):
         _score, tier = self.calculator.calculate_priority(
-            evidence_weight=Decimal("4"),
+            evidence_weight=Decimal(4),
             severity=EvidenceSeverity.HIGH,
             frequency=0.5,
             domain=UpstreamDomain.ACQUISITION,
@@ -445,14 +445,14 @@ class TestPriorityCalculator(unittest.TestCase):
 
     def test_coverage_gap_increases_priority(self):
         score_no_gap, _ = self.calculator.calculate_priority(
-            evidence_weight=Decimal("1"),
+            evidence_weight=Decimal(1),
             severity=EvidenceSeverity.MEDIUM,
             frequency=0.3,
             domain=UpstreamDomain.CURATION,
-            coverage_gap=Decimal("0"),
+            coverage_gap=Decimal(0),
         )
         score_with_gap, _ = self.calculator.calculate_priority(
-            evidence_weight=Decimal("1"),
+            evidence_weight=Decimal(1),
             severity=EvidenceSeverity.MEDIUM,
             frequency=0.3,
             domain=UpstreamDomain.CURATION,
@@ -462,13 +462,13 @@ class TestPriorityCalculator(unittest.TestCase):
 
     def test_privacy_domain_has_higher_urgency(self):
         score_privacy, _ = self.calculator.calculate_priority(
-            evidence_weight=Decimal("1"),
+            evidence_weight=Decimal(1),
             severity=EvidenceSeverity.MEDIUM,
             frequency=0.3,
             domain=UpstreamDomain.PRIVACY,
         )
         score_packaging, _ = self.calculator.calculate_priority(
-            evidence_weight=Decimal("1"),
+            evidence_weight=Decimal(1),
             severity=EvidenceSeverity.MEDIUM,
             frequency=0.3,
             domain=UpstreamDomain.PACKAGING,
@@ -545,7 +545,7 @@ class TestBacklogItem(unittest.TestCase):
             title="Test",
             description="Test",
             priority_tier=PriorityTier.MEDIUM,
-            priority_score=Decimal("1"),
+            priority_score=Decimal(1),
             evidence_pattern_ids=["p1"],
             root_cause_hypothesis="Test",
         )
@@ -561,7 +561,7 @@ class TestPriorityChange(unittest.TestCase):
             domain=UpstreamDomain.ACQUISITION,
             previous_tier=PriorityTier.MEDIUM,
             new_tier=PriorityTier.HIGH,
-            previous_score=Decimal("1"),
+            previous_score=Decimal(1),
             new_score=Decimal("2.5"),
             reason="Evidence accumulated",
             evidence_pattern_ids=["p1"],
@@ -577,7 +577,7 @@ class TestPriorityChange(unittest.TestCase):
             domain=UpstreamDomain.ACQUISITION,
             previous_tier=None,
             new_tier=PriorityTier.HIGH,
-            previous_score=Decimal("0"),
+            previous_score=Decimal(0),
             new_score=Decimal("2.5"),
             reason="New item",
             evidence_pattern_ids=["p1"],
@@ -760,8 +760,8 @@ class TestReprioritizationEngine(unittest.TestCase):
                 assert loaded["run_id"] == report.run_id
 
     def test_create_engine(self):
-        engine = create_engine(action_threshold=Decimal("2"), churn_prevention_window_days=14)
-        assert engine.accumulator._config.action_threshold == Decimal("2")
+        engine = create_engine(action_threshold=Decimal(2), churn_prevention_window_days=14)
+        assert engine.accumulator._config.action_threshold == Decimal(2)
         assert engine._churn_window.days == 14
 
     def test_empty_report_produces_empty_report(self):
@@ -924,7 +924,7 @@ class TestDecimalPrecision(unittest.TestCase):
             pattern_id="p1",
             domain=UpstreamDomain.ACQUISITION,
             description="High frequency",
-            action_threshold=Decimal("100"),
+            action_threshold=Decimal(100),
         )
         point = EvidencePoint(
             pattern_id="p1",
@@ -941,7 +941,7 @@ class TestDecimalPrecision(unittest.TestCase):
         for _ in range(99):
             acc.add_evidence(point)
         assert acc.total_weight > single_weight * 99
-        self.assertAlmostEqual(float(acc.total_weight), 100.0 * float(single_weight), delta=0.02 * float(single_weight))
+        assert abs(float(acc.total_weight) - 100.0 * float(single_weight)) <= 0.02 * float(single_weight)
 
     def test_to_dict_decimal_roundtrip(self):
         """to_dict() converts Decimal→float without exceptions."""
@@ -972,7 +972,7 @@ class TestDecimalPrecision(unittest.TestCase):
         """PriorityCalculator produces Decimal scores; to_dict handles large values."""
         calculator = PriorityCalculator()
         score, _ = calculator.calculate_priority(
-            evidence_weight=Decimal("1000"),
+            evidence_weight=Decimal(1000),
             severity=EvidenceSeverity.CRITICAL,
             frequency=1.0,
             domain=UpstreamDomain.PRIVACY,

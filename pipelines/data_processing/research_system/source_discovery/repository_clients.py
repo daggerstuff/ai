@@ -113,7 +113,7 @@ class DryadClient(BaseAPIClient):
             # Extract dates
             pub_date_str = dataset.get("publicationDate", "")
             try:
-                pub_date = datetime.fromisoformat(pub_date_str.replace("Z", "+00:00"))
+                pub_date = datetime.fromisoformat(pub_date_str)
             except ValueError, AttributeError:
                 pub_date = datetime.now(UTC)
 

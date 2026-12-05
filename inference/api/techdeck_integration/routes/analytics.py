@@ -57,11 +57,11 @@ def get_usage_analytics():
 
         # Parse and validate dates
         if start_date_str:
-            start_date = datetime.fromisoformat(start_date_str.replace("Z", "+00:00"))
+            start_date = datetime.fromisoformat(start_date_str)
         else:
             start_date = datetime.now(UTC) - timedelta(days=30)
 
-        end_date = datetime.fromisoformat(end_date_str.replace("Z", "+00:00")) if end_date_str else datetime.now(UTC)
+        end_date = datetime.fromisoformat(end_date_str) if end_date_str else datetime.now(UTC)
 
         if start_date >= end_date:
             raise ValidationError("Start date must be before end date")
@@ -136,12 +136,9 @@ def get_performance_analytics():
         service = request.args.get("service", "api")
 
         # Parse and validate dates
-        if start_date_str:
-            start_date = datetime.fromisoformat(start_date_str.replace("Z", "+00:00"))
-        else:
-            start_date = datetime.now(UTC) - timedelta(days=7)
+        start_date = datetime.fromisoformat(start_date_str) if start_date_str else datetime.now(UTC) - timedelta(days=7)
 
-        end_date = datetime.fromisoformat(end_date_str.replace("Z", "+00:00")) if end_date_str else datetime.now(UTC)
+        end_date = datetime.fromisoformat(end_date_str) if end_date_str else datetime.now(UTC)
 
         if start_date >= end_date:
             raise ValidationError("Start date must be before end date")
@@ -217,11 +214,11 @@ def get_pipeline_analytics():
 
         # Parse and validate dates
         if start_date_str:
-            start_date = datetime.fromisoformat(start_date_str.replace("Z", "+00:00"))
+            start_date = datetime.fromisoformat(start_date_str)
         else:
             start_date = datetime.now(UTC) - timedelta(days=30)
 
-        end_date = datetime.fromisoformat(end_date_str.replace("Z", "+00:00")) if end_date_str else datetime.now(UTC)
+        end_date = datetime.fromisoformat(end_date_str) if end_date_str else datetime.now(UTC)
 
         if start_date >= end_date:
             raise ValidationError("Start date must be before end date")
@@ -295,11 +292,11 @@ def get_dataset_analytics():
 
         # Parse and validate dates
         if start_date_str:
-            start_date = datetime.fromisoformat(start_date_str.replace("Z", "+00:00"))
+            start_date = datetime.fromisoformat(start_date_str)
         else:
             start_date = datetime.now(UTC) - timedelta(days=30)
 
-        end_date = datetime.fromisoformat(end_date_str.replace("Z", "+00:00")) if end_date_str else datetime.now(UTC)
+        end_date = datetime.fromisoformat(end_date_str) if end_date_str else datetime.now(UTC)
 
         if start_date >= end_date:
             raise ValidationError("Start date must be before end date")
@@ -458,11 +455,11 @@ def export_analytics():
 
         # Parse dates
         if start_date_str:
-            start_date = datetime.fromisoformat(start_date_str.replace("Z", "+00:00"))
+            start_date = datetime.fromisoformat(start_date_str)
         else:
             start_date = datetime.now(UTC) - timedelta(days=30)
 
-        end_date = datetime.fromisoformat(end_date_str.replace("Z", "+00:00")) if end_date_str else datetime.now(UTC)
+        end_date = datetime.fromisoformat(end_date_str) if end_date_str else datetime.now(UTC)
 
         # Sanitize inputs
         export_type = sanitize_input(export_type)
@@ -719,7 +716,7 @@ def _get_pipeline_metrics(
             if execution_date > end_date:
                 break
 
-            execution_status = status if status else ("completed" if i % 5 != 0 else "failed")
+            execution_status = status or ("completed" if i % 5 != 0 else "failed")
 
             executions.append(
                 {

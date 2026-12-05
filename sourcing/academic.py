@@ -892,7 +892,7 @@ class ArXivClient(AcademicAPIClient):
             publication_date = None
             if published:
                 with suppress(ValueError):
-                    publication_date = datetime.fromisoformat(published.replace("Z", "+00:00"))
+                    publication_date = datetime.fromisoformat(published)
 
             # Extract categories as keywords
             categories = [

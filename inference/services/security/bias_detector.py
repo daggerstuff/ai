@@ -189,7 +189,7 @@ def detect_gender_bias(text: str, gender: str) -> list[BiasIndicator]:
 
     for pattern, target_gender, severity in GENDER_BIAS_PATTERNS:
         if gender.lower() == target_gender.lower():
-            matches = re.findall(pattern, text, re.I)
+            matches = re.findall(pattern, text, re.IGNORECASE)
             if matches:
                 indicators.append(
                     BiasIndicator(
@@ -218,7 +218,7 @@ def detect_age_bias(text: str, age: str) -> list[BiasIndicator]:
 
     for pattern, target_age, severity in AGE_BIAS_PATTERNS:
         if age_category == target_age:
-            matches = re.findall(pattern, text, re.I)
+            matches = re.findall(pattern, text, re.IGNORECASE)
             if matches:
                 indicators.append(
                     BiasIndicator(
@@ -240,7 +240,7 @@ def detect_ethnicity_bias(text: str, ethnicity: str) -> list[BiasIndicator]:
         return indicators
 
     for pattern, _target_group, severity in ETHNICITY_BIAS_PATTERNS:
-        matches = re.findall(pattern, text, re.I)
+        matches = re.findall(pattern, text, re.IGNORECASE)
         if matches:
             indicators.append(
                 BiasIndicator(

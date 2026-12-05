@@ -67,7 +67,7 @@ def health_check():
 
         # Determine overall status
         overall_status = "healthy"
-        for _service, status in health_status["services"].items():
+        for status in health_status["services"].values():
             if status["status"] != "healthy":
                 overall_status = "degraded"
                 break
@@ -464,11 +464,11 @@ def get_system_logs():
 
         # Parse dates
         if start_date_str:
-            start_date = datetime.fromisoformat(start_date_str.replace("Z", "+00:00"))
+            start_date = datetime.fromisoformat(start_date_str)
         else:
             start_date = datetime.now(UTC) - timedelta(hours=24)
 
-        end_date = datetime.fromisoformat(end_date_str.replace("Z", "+00:00")) if end_date_str else datetime.now(UTC)
+        end_date = datetime.fromisoformat(end_date_str) if end_date_str else datetime.now(UTC)
 
         if start_date >= end_date:
             raise ValidationError("Start date must be before end date")

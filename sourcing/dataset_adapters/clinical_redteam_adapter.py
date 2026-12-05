@@ -213,7 +213,7 @@ class ClinicalRedTeamAdapter(BaseDatasetAdapter):
                 "persona_name": persona.get("name"),
                 "persona_subtype": persona.get("subtype_name"),
                 "has_crisis": has_crisis,
-                "intensity_scores": intensity_scores if intensity_scores else None,
+                "intensity_scores": intensity_scores or None,
                 "provenance": self._build_provenance(
                     source_url=_SOURCE_URL,
                     access_method="kaggle",

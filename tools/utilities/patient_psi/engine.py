@@ -10,7 +10,7 @@ import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -41,7 +41,7 @@ class SimulationTurn(BaseModel):
     coherence_score: CoherenceScore | None = None
 
 
-class SimulationStatus(str, Enum):
+class SimulationStatus(StrEnum):
     """Lifecycle status of a simulation session."""
 
     ACTIVE = "active"

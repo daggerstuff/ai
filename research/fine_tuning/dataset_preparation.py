@@ -147,7 +147,7 @@ class DatasetPreparator:
         target = max(max_size, 1)
 
         balanced: list[TrainingExample] = []
-        for _bucket_name, bucket in buckets.items():
+        for bucket in buckets.values():
             if len(bucket) >= target:
                 balanced.extend(bucket[:target])
             else:

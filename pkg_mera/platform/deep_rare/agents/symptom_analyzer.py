@@ -323,9 +323,7 @@ class SymptomAnalyzer:
         life_threatening_organs = {"cardiovascular", "neurological", "metabolic"}
         if profile.organ_system in life_threatening_organs:
             return True
-        if profile.rarity_tier == "ultra_rare":
-            return True
-        return False
+        return profile.rarity_tier == "ultra_rare"
 
     def _cluster_symptoms(self, symptoms: list[SymptomProfile]) -> list[list[str]]:
         """Group symptoms that co-occur by category and temporal pattern."""

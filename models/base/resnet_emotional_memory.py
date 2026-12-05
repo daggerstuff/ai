@@ -412,7 +412,7 @@ class ResNetEmotionalMemory(nn.Module):
         attention_mask: torch.Tensor | None = None,
         return_dict: bool = True,
     ) -> dict[str, torch.Tensor] | tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        batch_size, seq_len = input_ids.shape
+        _batch_size, seq_len = input_ids.shape
 
         if attention_mask is None:
             attention_mask = (input_ids != self.config.pad_token_id).float()

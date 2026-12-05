@@ -164,4 +164,4 @@ class RedditMentalNLPAdapter(BaseDatasetAdapter):
         for key, val in mapping.items():
             if key in l:
                 return val
-        return l if l else "unspecified"
+        return l or "unspecified"

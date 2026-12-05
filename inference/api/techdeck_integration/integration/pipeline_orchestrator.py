@@ -135,8 +135,8 @@ class PipelineOrchestrator:
             results["stages"]["output_generation"] = stage6_result
 
             # Calculate total duration
-            start_time = datetime.fromisoformat(results["start_time"].replace("Z", "+00:00"))
-            end_time = datetime.fromisoformat(stage6_result["end_time"].replace("Z", "+00:00"))
+            start_time = datetime.fromisoformat(results["start_time"])
+            end_time = datetime.fromisoformat(stage6_result["end_time"])
             results["total_duration_seconds"] = (end_time - start_time).total_seconds()
             results["end_time"] = stage6_result["end_time"]
             results["overall_status"] = "completed"

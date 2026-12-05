@@ -142,7 +142,7 @@ class MetadataParser:
                 try:
                     if isinstance(date_value, str):
                         # Try ISO format
-                        return datetime.fromisoformat(date_value.replace("Z", "+00:00"))
+                        return datetime.fromisoformat(date_value)
                     if isinstance(date_value, (int, float)):
                         # Assume it's a year
                         return datetime(int(date_value), 1, 1)

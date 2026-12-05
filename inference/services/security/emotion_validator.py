@@ -93,10 +93,10 @@ def validate_emotion_result(emotion_data: EmotionData) -> EmotionValidationResul
     authenticity_score = 0.5
     if emotion_data.response_text:
         # Higher score for first-person emotional statements
-        if re.search(r"\bI (feel|am|think)\b", emotion_data.response_text, re.I):
+        if re.search(r"\bI (feel|am|think)\b", emotion_data.response_text, re.IGNORECASE):
             authenticity_score += 0.3
         # Penalize generic text
-        if re.search(r"lorem ipsum|placeholder", emotion_data.response_text, re.I):
+        if re.search(r"lorem ipsum|placeholder", emotion_data.response_text, re.IGNORECASE):
             authenticity_score -= 0.4
 
     authenticity_score = max(0.0, min(1.0, authenticity_score))
@@ -208,7 +208,7 @@ def detect_bias_patterns(text: str, demographics: ParticipantDemographics) -> fl
 
     for pattern in BIAS_PATTERNS:
         if (
-            re.search(pattern["pattern"], text, re.I)
+            re.search(pattern["pattern"], text, re.IGNORECASE)
             and demographics.gender
             and demographics.gender.lower() == pattern["demographic"].lower()
         ):

@@ -171,12 +171,12 @@ class TestClinicalSafetyGate:
         hyp = Hypothesis(
             disease_name="Test Disease", disease_id="ORPHA:1", posterior_probability=0.0001, is_life_threatening=False
         )
-        can, reason = safety_gate.can_eliminate(hyp, evidence=[])
+        can, _reason = safety_gate.can_eliminate(hyp, evidence=[])
         assert can is True
 
     def test_cannot_eliminate_high_posterior(self, safety_gate: ClinicalSafetyGate):
         hyp = Hypothesis(disease_name="Test Disease", disease_id="ORPHA:1", posterior_probability=0.05)
-        can, reason = safety_gate.can_eliminate(hyp, evidence=[])
+        can, _reason = safety_gate.can_eliminate(hyp, evidence=[])
         assert can is False
 
     def test_cannot_eliminate_life_threatening_protected(self, safety_gate: ClinicalSafetyGate):
@@ -184,7 +184,7 @@ class TestClinicalSafetyGate:
         hyp = Hypothesis(
             disease_name="Test Disease", disease_id="ORPHA:1", posterior_probability=0.0001, is_life_threatening=True
         )
-        can, reason = safety_gate.can_eliminate(hyp, evidence=[])
+        can, _reason = safety_gate.can_eliminate(hyp, evidence=[])
         assert can is False
 
     def test_record_violation(self, safety_gate: ClinicalSafetyGate):

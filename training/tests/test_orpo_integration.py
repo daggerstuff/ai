@@ -124,8 +124,7 @@ class TestORPOIntegration:
             for i in range(num_samples)
         ]
         with open(path, "w", encoding="utf-8") as f:
-            for record in records:
-                f.write(json.dumps(record) + "\n")
+            f.writelines(json.dumps(record) + "\n" for record in records)
 
     @staticmethod
     def _write_fake_adapter(output_dir_path: str) -> None:

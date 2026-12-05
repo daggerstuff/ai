@@ -267,7 +267,7 @@ def _get_user_latest_dream(user_id: str) -> tuple[str, dict[str, Any]] | None:
                 if isinstance(dream_time, str):
                     try:
                         # Parse ISO timestamp
-                        dt = datetime.fromisoformat(dream_time.replace("Z", "+00:00"))
+                        dt = datetime.fromisoformat(dream_time)
                         dream_time = dt.timestamp()
                     except Exception:
                         dream_time = 0
@@ -306,7 +306,7 @@ def _get_user_latest_dream(user_id: str) -> tuple[str, dict[str, Any]] | None:
                 if isinstance(dream_time, str):
                     try:
                         # Parse ISO timestamp
-                        dt = datetime.fromisoformat(dream_time.replace("Z", "+00:00"))
+                        dt = datetime.fromisoformat(dream_time)
                         dream_time = dt.timestamp()
                     except Exception:
                         dream_time = 0

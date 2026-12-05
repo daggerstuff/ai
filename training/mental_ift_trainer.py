@@ -186,7 +186,7 @@ class MentalHealthIFTTrainer:
         logger.info("Building default mental health IFT dataset")
         builder = MentalHealthInstructionDatasetBuilder(seed=self.config.seed)
         builder.build_from_seed_vignettes(augment_per_vignette=400)
-        train, val = builder.stratified_split(train_ratio=0.9)
+        train, _val = builder.stratified_split(train_ratio=0.9)
         return Dataset.from_list([ex.to_alpaca() for ex in train])
 
     def _split_by_task(self, examples: list[Any]) -> dict[str, list[dict[str, Any]]]:
@@ -252,7 +252,9 @@ class MentalHealthIFTTrainer:
                 prompts.append(formatted)
         elif "instruction" in examples and "output" in examples:
             inputs = examples.get("input", [""] * len(examples["instruction"]))
-            for instruction, input_text, output in zip(examples["instruction"], inputs, examples["output"], strict=False):
+            for instruction, input_text, output in zip(
+                examples["instruction"], inputs, examples["output"], strict=False
+            ):
                 if input_text:
                     prompt = f"### Instruction:\n{instruction}\n\n### Input:\n{input_text}\n\n### Response:\n{output}"
                 else:

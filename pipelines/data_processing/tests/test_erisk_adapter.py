@@ -108,7 +108,7 @@ class TestERISKAdapter:
 
     def test_convert_self_harm(self, adapter, sample_users):
         records = adapter.convert_to_chatml(sample_users)
-        sh = [r for r in records if r["erisk_task"] == "self_harm"][0]
+        sh = next(r for r in records if r["erisk_task"] == "self_harm")
         assert sh["task_type"] == "risk_assessment"
         assert sh["diagnostic_tag"] == "self_harm"
 

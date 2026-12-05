@@ -747,7 +747,7 @@ def parse_transcript(text: str) -> dict:
     }
 
 
-_TL_ANCHOR_RE = re.compile(r"(?:^|[;,])\s*(now|[-+]?\d+[ymwd])(?=\s*:)", re.M)
+_TL_ANCHOR_RE = re.compile(r"(?:^|[;,])\s*(now|[-+]?\d+[ymwd])(?=\s*:)", re.MULTILINE)
 
 
 def _tl_anchor_keys(tl: str) -> set[str]:

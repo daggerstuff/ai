@@ -29,9 +29,9 @@ def _provider_for_driver(driver: str) -> str:
     name = driver.lower()
     if name in ("mock", "anthropic"):
         return name
-    if name in ("openai",):
+    if name == "openai":
         return PROVIDER_OPENAI
-    if name in ("fireworks",):
+    if name == "fireworks":
         return PROVIDER_FIREWORKS
     if name in ("nvidia", "nim"):
         return PROVIDER_NVIDIA
@@ -194,8 +194,7 @@ class FireworksDriver(OpenAIDriver):
         # Strip the accounts/fireworks/models/ prefix when callers pass
         # a fully-qualified Fireworks name (cubic #1).
         prefix = "accounts/fireworks/models/"
-        if resolved.startswith(prefix):
-            resolved = resolved[len(prefix) :]
+        resolved = resolved.removeprefix(prefix)
         self.model = resolved
         if not self.api_key:
             logger.warning("No FIREWORKS_API_KEY found. FireworksDriver may fail.")
@@ -261,7 +260,7 @@ class LLMClient:
         return max(text_len // 4 + extra, 256)
 
     def generate(self, prompt: str, system_prompt: str | None = None, **kwargs) -> str:
-        if self.provider not in ("mock",):
+        if self.provider != "mock":
             acquired = self.rate_limiter.acquire(
                 provider=self.provider,
                 model=self._resolved_model,
@@ -277,7 +276,7 @@ class LLMClient:
         try:
             return self.driver.generate(prompt, system_prompt, **kwargs)
         finally:
-            if self.provider not in ("mock",):
+            if self.provider != "mock":
                 self.rate_limiter.release_in_flight(self.provider, self._resolved_model)
 
     def generate_structured(
@@ -287,7 +286,7 @@ class LLMClient:
         system_prompt: str | None = None,
         **kwargs,
     ) -> dict[str, Any]:
-        if self.provider not in ("mock",):
+        if self.provider != "mock":
             base_estimate = self._estimated_tokens(prompt, system_prompt, {})
             try:
                 schema_budget = max(len(json.dumps(schema)) // 4, 256)
@@ -308,7 +307,7 @@ class LLMClient:
         try:
             return self.driver.generate_structured(prompt, schema, system_prompt, **kwargs)
         finally:
-            if self.provider not in ("mock",):
+            if self.provider != "mock":
                 self.rate_limiter.release_in_flight(self.provider, self._resolved_model)
 
 

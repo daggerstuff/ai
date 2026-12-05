@@ -582,7 +582,7 @@ class CheckpointCleanupOptimizer:
             process_groups[checkpoint.process_id].append(checkpoint)
 
         # Deduplicate within each process group
-        for _process_id, checkpoints in process_groups.items():
+        for checkpoints in process_groups.values():
             if len(checkpoints) > 3:  # Only deduplicate if more than 3 checkpoints
                 if self._deduplicate_checkpoint(checkpoints[0]):  # Use first as reference
                     results["checkpoints_deduplicated"] += len(checkpoints) - 1

@@ -107,7 +107,7 @@ def _parse_request_timestamp(raw_timestamp: str | None) -> tuple[str, float]:
         return value, float(int(value))
     except ValueError:
         try:
-            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            parsed = datetime.fromisoformat(value)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail="Invalid X-Memory-Timestamp header") from exc
         if parsed.tzinfo is None:
@@ -140,17 +140,7 @@ def _canonical_request(
     nonce: str,
 ) -> str:
     body_hash = hashlib.sha256(body).hexdigest()
-    return "\n".join(
-        [
-            actor_id,
-            user_id,
-            method.upper(),
-            target,
-            body_hash,
-            timestamp,
-            nonce,
-        ]
-    )
+    return f"{actor_id}\n{user_id}\n{method.upper()}\n{target}\n{body_hash}\n{timestamp}\n{nonce}"
 
 
 def _actor_tokens_from_json(raw_json: str | None) -> dict[str, str]:

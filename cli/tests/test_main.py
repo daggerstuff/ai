@@ -452,7 +452,9 @@ class TestCLIIntegration:
                 mock_auth_class.return_value.is_authenticated.return_value = True
 
                 # Test pipeline start
-                result = runner.invoke(cli, ["pipeline", "start", "--config", "test-config.yaml", "--input", "data.csv"])
+                result = runner.invoke(
+                    cli, ["pipeline", "start", "--config", "test-config.yaml", "--input", "data.csv"]
+                )
                 assert result.exit_code == 0
 
                 # Test pipeline status listing
@@ -492,7 +494,9 @@ class TestCLIIntegration:
             with patch("cli.commands.pipeline.AuthManager") as mock_auth_class:
                 mock_auth_class.return_value.is_authenticated.return_value = True
 
-                result = runner.invoke(cli, ["pipeline", "start", "--config", "test-config.yaml", "--input", "data.csv"])
+                result = runner.invoke(
+                    cli, ["pipeline", "start", "--config", "test-config.yaml", "--input", "data.csv"]
+                )
 
                 assert result.exit_code == 0
 

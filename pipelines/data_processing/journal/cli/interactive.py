@@ -56,7 +56,7 @@ def prompt_for_session_config() -> dict[str, Any]:
         "target_sources": target_sources,
         "search_keywords": search_keywords,
         "weekly_targets": weekly_targets,
-        "session_id": session_id if session_id else None,
+        "session_id": session_id or None,
     }
 
 
@@ -172,7 +172,7 @@ def prompt_for_manual_evaluation_override(
         if notes:
             override["ethical_notes"] = notes
 
-    return override if override else None
+    return override or None
 
 
 def display_progress(

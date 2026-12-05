@@ -573,8 +573,7 @@ def convert_book(
 
         # Write all pairs at once (order-independent)
         with open(output_file, "w", encoding="utf-8") as f:
-            for p in all_pairs:
-                f.write(json.dumps(p, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(p, ensure_ascii=False) + "\n" for p in all_pairs)
 
         return {
             "book": str(book_path),

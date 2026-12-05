@@ -74,7 +74,7 @@ class AuthManager:
             return None
         try:
             parsed = datetime.fromisoformat(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             logger.warning("Stored token expiry is not a valid timestamp: %r", value)
             return None
         if parsed.tzinfo is None:
@@ -717,7 +717,6 @@ def require_auth(auth_manager: AuthManager):
         return wrapper
 
     return decorator
-
 
 
 class TokenManager:

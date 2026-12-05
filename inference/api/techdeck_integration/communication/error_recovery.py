@@ -26,7 +26,6 @@ if TYPE_CHECKING:
     from ai.inference.api.techdeck_integration.communication.pipeline_coordinator import PipelineContext
 
 
-
 class RecoveryStrategy(Enum):
     """Available recovery strategies."""
 

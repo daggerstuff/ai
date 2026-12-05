@@ -47,7 +47,7 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 from ai.tools.utilities.pipelines.quality.quality_assessment_framework import InquiryType
 from ai.tools.utilities.pipelines.schemas.conversation_schema import Conversation, Message
@@ -552,7 +552,7 @@ def _paper_order(t: InquiryType) -> int:
 # without LLM calls, keeping the <1% hallucination target achievable.
 
 
-class HallucinationSeverity(str, Enum):
+class HallucinationSeverity(StrEnum):
     """Severity levels for hallucination findings.
 
     - LOW:    Minor factual drift that does not affect diagnostic utility.
@@ -1205,20 +1205,19 @@ class HallucinationDetector:
             r"i already told you",
         ]
         for pattern in retrospective_patterns:
-            if re.search(pattern, lowered):
-                if not history_text.strip():
-                    findings.append(
-                        HallucinationFinding(
-                            detection_type="temporal_consistency",
-                            severity=HallucinationSeverity.MEDIUM,
-                            description=(
-                                f"Response references prior discussion ('{pattern}') "
-                                f"but session history is empty or lacks context."
-                            ),
-                            evidence=pattern,
-                            expected="Prior session context matching the reference",
-                        )
+            if re.search(pattern, lowered) and not history_text.strip():
+                findings.append(
+                    HallucinationFinding(
+                        detection_type="temporal_consistency",
+                        severity=HallucinationSeverity.MEDIUM,
+                        description=(
+                            f"Response references prior discussion ('{pattern}') "
+                            f"but session history is empty or lacks context."
+                        ),
+                        evidence=pattern,
+                        expected="Prior session context matching the reference",
                     )
+                )
 
         # Check for temporal contradiction patterns
         contradiction_patterns = [
@@ -1227,21 +1226,20 @@ class HallucinationDetector:
             (r"that's not what i said", r"i said|i told|i mentioned"),
         ]
         for neg_pattern, pos_pattern in contradiction_patterns:
-            if re.search(neg_pattern, lowered):
-                if re.search(pos_pattern, history_text):
-                    findings.append(
-                        HallucinationFinding(
-                            detection_type="temporal_consistency",
-                            severity=HallucinationSeverity.HIGH,
-                            description=(
-                                f"Response contradicts session history: claims "
-                                f"'{neg_pattern}' but history contains prior "
-                                f"statement."
-                            ),
-                            evidence=neg_pattern,
-                            expected="Consistent with prior session statements",
-                        )
+            if re.search(neg_pattern, lowered) and re.search(pos_pattern, history_text):
+                findings.append(
+                    HallucinationFinding(
+                        detection_type="temporal_consistency",
+                        severity=HallucinationSeverity.HIGH,
+                        description=(
+                            f"Response contradicts session history: claims "
+                            f"'{neg_pattern}' but history contains prior "
+                            f"statement."
+                        ),
+                        evidence=neg_pattern,
+                        expected="Consistent with prior session statements",
                     )
+                )
 
         return findings
 

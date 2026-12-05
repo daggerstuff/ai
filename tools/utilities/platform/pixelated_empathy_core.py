@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from tools.utilities.pixelated_empathy_core import (  # noqa: F401
+from tools.utilities.pixelated_empathy_core import (
     ClientPersonality,
     DifficultClientGenerator,
     DifficultClientProfile,
@@ -21,3 +21,14 @@ from tools.utilities.pixelated_empathy_core import (  # noqa: F401
     TherapistSkillAssessment,
     TrainingSession,
 )
+
+__all__ = [
+    "ClientPersonality",
+    "DifficultClientGenerator",
+    "DifficultClientProfile",
+    "DifficultyLevel",
+    "SessionObjective",
+    "SupervisorEvaluation",
+    "TherapistSkillAssessment",
+    "TrainingSession",
+]

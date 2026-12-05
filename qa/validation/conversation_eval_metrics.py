@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import logging
 import sys
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 import numpy as np
@@ -235,13 +235,13 @@ class TherapeuticQualityRubric:
         return 0.5
 
 
-class JudgmentTier(str, Enum):
+class JudgmentTier(StrEnum):
     IDENTICAL = "Identical"
     RELEVANT = "Relevant"
     IRRELEVANT = "Irrelevant"
 
 
-class DiagnosticDimension(str, Enum):
+class DiagnosticDimension(StrEnum):
     HYPOTHESIS_GENERATION = "hypothesis_generation"
     EVIDENCE_INTERPRETATION = "evidence_interpretation"
     DIFFERENTIAL_DIAGNOSIS = "differential_diagnosis"

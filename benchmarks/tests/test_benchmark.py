@@ -249,7 +249,7 @@ class TestDeterminism:
         _rows, checksums = load_all_csvs()
 
         # Checksums should be consistent
-        for _name, checksum in checksums.items():
+        for checksum in checksums.values():
             assert isinstance(checksum, str)
             assert len(checksum) == 32  # MD5 hex length
 

@@ -56,7 +56,7 @@ class MetadataParser:
         # Remove whitespace
         doi = doi.strip()
 
-        return doi if doi else None
+        return doi or None
 
     @staticmethod
     def normalize_author_name(name: str) -> str:

@@ -228,7 +228,7 @@ class DatasetRegistryOrchestrator:
         self._process_report_stats(report["statistics"])
 
         all_success = True
-        for _operation, result in report["operation_results"].items():
+        for result in report["operation_results"].values():
             "✓" if result["success"] else "✗"
             if not result["success"]:
                 all_success = False

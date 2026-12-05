@@ -396,8 +396,8 @@ class ProgressTracker:
             total_time = 0
 
             for task in completed_tasks:
-                start_time = datetime.fromisoformat(task.started_at.replace("Z", "+00:00"))
-                end_time = datetime.fromisoformat(task.completed_at.replace("Z", "+00:00"))
+                start_time = datetime.fromisoformat(task.started_at)
+                end_time = datetime.fromisoformat(task.completed_at)
                 total_time += (end_time - start_time).total_seconds()
 
             avg_time = total_time / len(completed_tasks)
@@ -468,8 +468,8 @@ class ProgressTracker:
         for task in tasks:
             if task.started_at and task.completed_at:
                 try:
-                    start_time = datetime.fromisoformat(task.started_at.replace("Z", "+00:00"))
-                    end_time = datetime.fromisoformat(task.completed_at.replace("Z", "+00:00"))
+                    start_time = datetime.fromisoformat(task.started_at)
+                    end_time = datetime.fromisoformat(task.completed_at)
                     processing_times.append((end_time - start_time).total_seconds())
                 except Exception:
                     pass

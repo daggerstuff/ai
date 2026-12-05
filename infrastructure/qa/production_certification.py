@@ -661,7 +661,7 @@ async def main():
     if report.production_launch_date:
         pass
 
-    for _category, data in report.certification_categories.items():
+    for data in report.certification_categories.values():
         "✅ PASSED" if data["score"] >= 95 else "⚠️ NEEDS ATTENTION"
 
     for _signoff in report.stakeholder_signoffs:

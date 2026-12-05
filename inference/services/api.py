@@ -169,11 +169,10 @@ def _validate_training_payload(payload: dict) -> None:
         raise ValueError(f"batch_size must be an integer between 1 and {_MAX_BATCH_SIZE}, got {batch_size}")
 
     lr = payload.get("learning_rate")
-    if lr is not None:
-        if not isinstance(lr, (int, float)) or lr < _MIN_LEARNING_RATE or lr > _MAX_LEARNING_RATE:
-            raise ValueError(
-                f"learning_rate must be a number between {_MIN_LEARNING_RATE} and {_MAX_LEARNING_RATE}, got {lr}"
-            )
+    if lr is not None and (not isinstance(lr, (int, float)) or lr < _MIN_LEARNING_RATE or lr > _MAX_LEARNING_RATE):
+        raise ValueError(
+            f"learning_rate must be a number between {_MIN_LEARNING_RATE} and {_MAX_LEARNING_RATE}, got {lr}"
+        )
 
 
 def _drain_stream(stream, buffer: list):

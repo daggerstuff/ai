@@ -53,6 +53,8 @@ if not os.environ.get("NINE_ROUTER_API_KEY"):
             except Exception:
                 continue
 
+import contextlib
+
 import aiohttp
 
 from training.lint_arc_plans import lint_plan
@@ -842,7 +844,7 @@ def _canonize_mode_b_sessions(plan: dict[str, Any], ckpt_by_n: dict[int, dict[st
     existing_budgets = {}
     for n in existing_sorted:
         cnt = len(ckpt_by_n[n].get("turns", []))
-        cnt = max(SESSION_TURNS_MIN, min(SESSION_TURNS_MAX, cnt if cnt else 24))
+        cnt = max(SESSION_TURNS_MIN, min(SESSION_TURNS_MAX, cnt or 24))
         existing_budgets[n] = cnt
 
     # Desired N: for our two regen arcs we know exact N=3
@@ -1009,10 +1011,8 @@ def _canonize_timeline_anchors(plan: dict[str, Any]) -> None:
     # Sort chronologically (oldest first) except keep now last
     non_now = [x for x in fixed if x["anchor"] != "now"]
     now_entries = [x for x in fixed if x["anchor"] == "now"]
-    try:
+    with contextlib.suppress(Exception):
         non_now.sort(key=lambda e: -int(e["anchor"][1:-1]) * {"y": 52, "m": 4, "w": 1, "d": 1 / 7}[e["anchor"][-1]])
-    except Exception:
-        pass
     plan["timeline"] = non_now + now_entries
 
 
@@ -1026,7 +1026,9 @@ def _sanitize_client_notes(plan: dict[str, Any]) -> None:
         return
     # If notes contains diagnosis-like phrasing without untold marker, inject marker
     # Simple heuristic: if contains diagnosis/bipolar/depression/etc and no untold/claim markers
-    diag_pat = re.compile(r"\b(diagnos(?:is|ed|tic)|disorder|MCI|mild cognitive|PTSD|bipolar|schizophrenia)\b", re.I)
+    diag_pat = re.compile(
+        r"\b(diagnos(?:is|ed|tic)|disorder|MCI|mild cognitive|PTSD|bipolar|schizophrenia)\b", re.IGNORECASE
+    )
     untold_markers = ["untold", "client reports", "client states", "self-reported", "reports that", "told", "claim"]
     if diag_pat.search(notes):
         lower = notes.lower()
@@ -1189,8 +1191,7 @@ def scrub_calendar(obj: Any) -> Any:
         for k, v in CALENDAR_REPLACEMENTS.items():
             s = s.replace(k, v)
         # Replace 4-digit years 19xx/20xx with relative phrasing
-        s = re.sub(r"\b(?:19|20)\d{2}\b", "several years ago", s)
-        return s
+        return re.sub(r"\b(?:19|20)\d{2}\b", "several years ago", s)
     if isinstance(obj, dict):
         return {k: scrub_calendar(v) for k, v in obj.items()}
     if isinstance(obj, list):
@@ -1318,7 +1319,7 @@ async def main_async(args: argparse.Namespace) -> None:
                 print(f"[recon] {aid} FAILED: {e}", flush=True)
                 return
             # Lint final verification
-            errors, warnings = lint_plan(plan)
+            errors, _warnings = lint_plan(plan)
             if errors:
                 results[aid] = f"LINT_FAIL: {errors}"
                 print(f"[recon] {aid} LINT_FAIL after canonize: {errors}", flush=True)
@@ -1480,7 +1481,7 @@ def build_final_plan(
         if not plan["client"][field]:
             problems.append(f"client.{field} empty")
 
-    want_list = sorted(set(int(w) for w in want_sessions))
+    want_list = sorted({int(w) for w in want_sessions})
     if geo is not None:
         active = geo["active_budgets"]
         sessions_arr = []
@@ -1651,7 +1652,7 @@ def existing_geometry_from_transcripts(ck_rows: list[dict[str, Any]]) -> tuple[d
         budgets[sn] = _clamp(turns, 8, 40)
         rows_filtered.append(row)
     digests_text = fmt_transcript_digest(rows_filtered)
-    return {k: v for k, v in sorted(budgets.items())}, digests_text
+    return dict(sorted(budgets.items())), digests_text
 
 
 INSTRUCT_CONTRACT = """
@@ -1877,7 +1878,7 @@ def assemble_from_modeb(
             problems.append(f"client.{kk} blank")
 
     raw_title = str(obj.get("title", "")).strip()
-    plan["title"] = raw_title if raw_title else f"Arc {tid.split('_')[1]}"
+    plan["title"] = raw_title or f"Arc {tid.split('_')[1]}"
 
     # sessions merge: transcribed budgets first...
     existing_sorted = sorted(tbugets.items())
@@ -1913,7 +1914,7 @@ def assemble_from_modeb(
             new_focus_bank[sn_] = {"count": tc_, "focus": foc_, "gb_raw": item.get("gap_before")}
     highest_seen_existing = max([int(k) for k in tbugets], default=0)
 
-    for idx_curr, (sid_x, count_y) in enumerate(existing_sorted):
+    for _idx_curr, (sid_x, count_y) in enumerate(existing_sorted):
         gb_val = gb_for(sid_x, prev_sid is None)
         foc_val = str((gfa_src.get(str(sid_x)) or {}).get("focus", "")).strip()
         sess_arr.append({"n": sid_x, "turns": count_y, "gap_before": gb_val, "focus": foc_val})

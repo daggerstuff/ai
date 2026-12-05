@@ -382,7 +382,7 @@ async def build_client_lines(scenarios: list[dict]) -> dict:
         sec_url, sec_headers = _secondary_judge_target()
         done = 0
         total_missing = len(missing)
-        scenarios_gen = {sid: sc for sid, sc in zip((s for s, _ in want), scenarios, strict=False)}
+        scenarios_gen = dict(zip((s for s, _ in want), scenarios, strict=False))
         for sid in missing:
             payload = {
                 "model": "@cf/zai-org/glm-5.2",

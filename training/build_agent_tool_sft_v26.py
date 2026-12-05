@@ -459,6 +459,7 @@ def named_anchors(text: str, category: str) -> set[str]:
     aliases = ANCHOR_ALIASES.get(category, {})
     return {aliases.get(anchor, anchor) for anchor in named}
 
+
 for _category, _variants in ACTIONS.items():
     if len(set(_variants)) != len(_variants):
         raise ValueError(f"{_category}: duplicate action variant")
@@ -517,9 +518,6 @@ def v9_disclosures() -> set[str]:
 
 def paraphrases_too_close_to_evaluation(surface: dict[str, tuple[str, ...]]) -> list[str]:
     return v24.paraphrases_too_close_to_evaluation(surface)
-
-
-
 
 
 def concrete_anchors(text: str, category: str) -> set[str]:

@@ -130,8 +130,8 @@ def category_overlap(a: list[str], b: list[str]) -> float:
     """
     if not a or not b:
         return 0.0
-    set_a = set(c.lower() for c in a)
-    set_b = set(c.lower() for c in b)
+    set_a = {c.lower() for c in a}
+    set_b = {c.lower() for c in b}
     intersection = len(set_a & set_b)
     union = len(set_a | set_b)
     return intersection / union if union > 0 else 0.0

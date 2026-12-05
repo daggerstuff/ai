@@ -552,8 +552,7 @@ def run_ingestion(args: argparse.Namespace) -> None:
 
         channel_output = output_dir / f"{channel_name}.jsonl"
         with open(channel_output, "w", encoding="utf-8") as f:
-            for s in samples:
-                f.write(json.dumps(s, sort_keys=True) + "\n")
+            f.writelines(json.dumps(s, sort_keys=True) + "\n" for s in samples)
 
         logger.info(
             "Channel %s: %d samples (%d dup, %d total read), lang=%s",

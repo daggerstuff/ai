@@ -100,7 +100,7 @@ class RedditMentalHealthPostsAdapter(BaseDatasetAdapter):
         for row in raw_data:
             body = (row.get("body") or "").strip()
             title = (row.get("title") or "").strip()
-            text = body if body else title
+            text = body or title
             if not text:
                 continue
 

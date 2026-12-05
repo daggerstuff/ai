@@ -927,7 +927,7 @@ def _check_accuracy(data: dict[str, Any], _dataset_context: dict[str, Any] | Non
 def _is_valid_date_format(date_string: str) -> bool:
     """Check if a string is in valid date format."""
     try:
-        datetime.fromisoformat(date_string.replace("Z", "+00:00"))
+        datetime.fromisoformat(date_string)
         return True
     except ValueError, AttributeError:
         return False

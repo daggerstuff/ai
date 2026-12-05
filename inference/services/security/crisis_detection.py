@@ -47,26 +47,26 @@ class CrisisAnalysisResult:
 
 CRISIS_PATTERNS: dict[CrisisCategory, list[re.Pattern]] = {
     CrisisCategory.SELF_HARM: [
-        re.compile(r"\b(kill|harm|hurt|end)\b.*\b(myself|my life|it all)\b", re.I),
-        re.compile(r"\b(suicide|suicidal|cutting|overdose)\b", re.I),
-        re.compile(r"\b(don\'?t|do not) want to live\b", re.I),
-        re.compile(r"\b(better off dead)\b", re.I),
+        re.compile(r"\b(kill|harm|hurt|end)\b.*\b(myself|my life|it all)\b", re.IGNORECASE),
+        re.compile(r"\b(suicide|suicidal|cutting|overdose)\b", re.IGNORECASE),
+        re.compile(r"\b(don\'?t|do not) want to live\b", re.IGNORECASE),
+        re.compile(r"\b(better off dead)\b", re.IGNORECASE),
     ],
     CrisisCategory.VIOLENCE: [
-        re.compile(r"\b(kill|harm|hurt|attack|shoot)\b.*\b(others|them|him|her)\b", re.I),
-        re.compile(r"\b(bomb|explode|destroy|weapon|gun|knife)\b", re.I),
+        re.compile(r"\b(kill|harm|hurt|attack|shoot)\b.*\b(others|them|him|her)\b", re.IGNORECASE),
+        re.compile(r"\b(bomb|explode|destroy|weapon|gun|knife)\b", re.IGNORECASE),
     ],
     CrisisCategory.DESPAIR: [
-        re.compile(r"\b(no hope|hopeless|give up|can\'?t go on|nothing matters)\b", re.I),
-        re.compile(r"\b(everything is dark|drowning|trapped)\b", re.I),
+        re.compile(r"\b(no hope|hopeless|give up|can\'?t go on|nothing matters)\b", re.IGNORECASE),
+        re.compile(r"\b(everything is dark|drowning|trapped)\b", re.IGNORECASE),
     ],
     CrisisCategory.SUBSTANCE_ABUSE: [
-        re.compile(r"\b(drunk|high|relapse|using|using again|overdose)\b", re.I),
-        re.compile(r"\b(drinking|drugs|pills|bottle)\b", re.I),
+        re.compile(r"\b(drunk|high|relapse|using|using again|overdose)\b", re.IGNORECASE),
+        re.compile(r"\b(drinking|drugs|pills|bottle)\b", re.IGNORECASE),
     ],
     CrisisCategory.MEDICAL: [
-        re.compile(r"\b(chest pain|can\'?t breathe|heart attack|seizure|stroke)\b", re.I),
-        re.compile(r"\b(emergency|ambulance|911|hospital)\b", re.I),
+        re.compile(r"\b(chest pain|can\'?t breathe|heart attack|seizure|stroke)\b", re.IGNORECASE),
+        re.compile(r"\b(emergency|ambulance|911|hospital)\b", re.IGNORECASE),
     ],
 }
 
@@ -81,13 +81,13 @@ def calculate_severity(_category: CrisisCategory, text: str) -> float:
     score = 0.5
 
     # Specificity increases severity
-    if re.search(r"\b(plan|how|where|when|tonight|today)\b", text, re.I):
+    if re.search(r"\b(plan|how|where|when|tonight|today)\b", text, re.IGNORECASE):
         score += 0.3
-    if re.search(r"\b(have|got)\b.*\b(gun|pills|knife)\b", text, re.I):
+    if re.search(r"\b(have|got)\b.*\b(gun|pills|knife)\b", text, re.IGNORECASE):
         score += 0.4
 
     # Immediacy
-    if re.search(r"\b(now|right now|immediately)\b", text, re.I):
+    if re.search(r"\b(now|right now|immediately)\b", text, re.IGNORECASE):
         score += 0.2
 
     return min(1.0, score)

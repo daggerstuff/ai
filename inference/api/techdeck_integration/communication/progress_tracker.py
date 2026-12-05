@@ -5,6 +5,7 @@ This module provides comprehensive progress tracking with WebSocket support,
 real-time updates, and HIPAA++ compliant data handling for the six-stage pipeline.
 """
 
+import contextlib
 import json
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
@@ -147,7 +148,7 @@ class ProgressTracker:
             }
 
             # Initialize stage progress
-            for stage_name in self.stage_progress_mapping.keys():
+            for stage_name in self.stage_progress_mapping:
                 progress_config["stage_progress"][stage_name] = {
                     "status": "pending",
                     "progress_percent": 0.0,
@@ -414,20 +415,16 @@ class ProgressTracker:
             # Restore datetime fields serialized by default=str
             for k in ("start_time", "last_updated", "timestamp", "start_time", "end_time"):
                 if k in data and isinstance(data[k], str):
-                    try:
+                    with contextlib.suppress(ValueError):
                         data[k] = datetime.fromisoformat(data[k])
-                    except ValueError:
-                        pass
             # Restore nested stage progress times
             if isinstance(data.get("stage_progress"), dict):
-                for stage, s in data["stage_progress"].items():
+                for s in data["stage_progress"].values():
                     if isinstance(s, dict):
                         for tk in ("start_time", "end_time"):
                             if tk in s and isinstance(s[tk], str):
-                                try:
+                                with contextlib.suppress(ValueError):
                                     s[tk] = datetime.fromisoformat(s[tk])
-                                except ValueError:
-                                    pass
             return data
 
         except Exception as e:

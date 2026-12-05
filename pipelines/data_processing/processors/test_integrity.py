@@ -186,8 +186,7 @@ class TestCheckRecord:
 class TestRunIntegrityTest:
     def _write_jsonl(self, path, records):
         with open(path, "w", encoding="utf-8") as f:
-            for r in records:
-                f.write(json.dumps(r) + "\n")
+            f.writelines(json.dumps(r) + "\n" for r in records)
 
     def test_all_valid_records_pass(self, tmp_path):
         jsonl = tmp_path / "shard_0000.jsonl"

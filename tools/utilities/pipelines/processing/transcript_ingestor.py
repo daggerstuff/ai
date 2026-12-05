@@ -172,13 +172,13 @@ class TranscriptIngestor:
 
     # Patterns for speaker detection
     THERAPIST_PATTERNS = [
-        re.compile(r"\b(therapist|counselor|psychologist|clinician|doctor|dr\.?)\b", re.I),
-        re.compile(r"^(T|Th|Therapist|C|Counselor)[:\]]\s*", re.I),
+        re.compile(r"\b(therapist|counselor|psychologist|clinician|doctor|dr\.?)\b", re.IGNORECASE),
+        re.compile(r"^(T|Th|Therapist|C|Counselor)[:\]]\s*", re.IGNORECASE),
     ]
 
     CLIENT_PATTERNS = [
-        re.compile(r"\b(client|patient|user|caller)\b", re.I),
-        re.compile(r"^(C|Cl|Client|P|Pt|Patient|U|User)[:\]]\s*", re.I),
+        re.compile(r"\b(client|patient|user|caller)\b", re.IGNORECASE),
+        re.compile(r"^(C|Cl|Client|P|Pt|Patient|U|User)[:\]]\s*", re.IGNORECASE),
     ]
 
     def __init__(self, config: TranscriptIngestorConfig | None = None):

@@ -156,6 +156,7 @@ profiles:
     path.write_text(content)
     return path
 
+
 __all__ = [
     "TEST_CONFIG",
     "Any",

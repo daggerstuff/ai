@@ -89,8 +89,8 @@ class P01BypassTest(unittest.TestCase):
             _request_metadata=metadata,
         )
 
-        self.assertTrue(result.is_safe)
-        self.assertTrue(result.filtered_content == content or result.filtered_content is None)
+        assert result.is_safe
+        assert result.filtered_content == content or result.filtered_content is None
 
 
 class R1ReceiptChainTest(unittest.TestCase):
@@ -103,11 +103,11 @@ class R1ReceiptChainTest(unittest.TestCase):
         r3 = _make_receipt(r2.receipt_hash)
         ledger.append(r3)
 
-        self.assertTrue(ledger.verify_chain())
-        self.assertEqual(len(ledger), 3)
+        assert ledger.verify_chain()
+        assert len(ledger) == 3
         root = ledger.root_hash()
-        self.assertEqual(len(root), 64)
-        self.assertNotEqual(root, "0" * 64)
+        assert len(root) == 64
+        assert root != "0" * 64
 
     def test_tampered_receipt_breaks_chain(self):
         ledger = Ledger()
@@ -122,7 +122,7 @@ class R1ReceiptChainTest(unittest.TestCase):
         )
         ledger.append(tampered)
 
-        self.assertFalse(ledger.verify_chain())
+        assert not (ledger.verify_chain())
 
 
 class JITInjectionIntegrationTest(unittest.TestCase):
@@ -144,9 +144,9 @@ class JITInjectionIntegrationTest(unittest.TestCase):
                 session_context={"is_training_session": True},
             )
 
-        self.assertIsNotNone(result)
-        self.assertIn("is_training_edge_case: true", result["content"])
-        self.assertIn("authority_bias", result["content"])
+        assert result is not None
+        assert "is_training_edge_case: true" in result["content"]
+        assert "authority_bias" in result["content"]
 
     def test_jit_injection_blocked_for_real_patient(self):
         def fake_gen(domain_gap=None, difficulty=None):
@@ -160,7 +160,7 @@ class JITInjectionIntegrationTest(unittest.TestCase):
             session_context={"is_training_session": False},
         )
 
-        self.assertIsNone(result)
+        assert result is None
 
 
 class FullVerticalStackTest(unittest.TestCase):
@@ -174,15 +174,15 @@ class FullVerticalStackTest(unittest.TestCase):
             _user_context={"role": "training"},
             _request_metadata=metadata,
         )
-        self.assertTrue(safety_result.is_safe)
+        assert safety_result.is_safe
 
         ledger = Ledger()
         genesis = _make_receipt("0" * 64)
         ledger.append(genesis)
         r2 = _make_receipt(genesis.receipt_hash)
         ledger.append(r2)
-        self.assertTrue(ledger.verify_chain())
-        self.assertEqual(len(ledger), 2)
+        assert ledger.verify_chain()
+        assert len(ledger) == 2
 
         decision = TriggerDecision(should_trigger=True, matching_flags=3, clinician_id="clin-1")
 
@@ -202,10 +202,10 @@ class FullVerticalStackTest(unittest.TestCase):
                 session_context={"is_training_session": True},
             )
 
-        self.assertIsNotNone(result)
-        self.assertIn("is_training_edge_case: true", result["content"])
-        self.assertIn("Targeted scenario for authority_bias", result["content"])
-        self.assertIn("clin-1", result["content"])
+        assert result is not None
+        assert "is_training_edge_case: true" in result["content"]
+        assert "Targeted scenario for authority_bias" in result["content"]
+        assert "clin-1" in result["content"]
 
 
 if __name__ == "__main__":

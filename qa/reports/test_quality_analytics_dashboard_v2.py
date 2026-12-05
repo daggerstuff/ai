@@ -311,7 +311,7 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
 
         assert isinstance(analytics, QualityAnalytics)
         assert analytics.total_conversations == 5
-        self.assertAlmostEqual(analytics.average_quality, 0.73, places=2)  # (0.85+0.65+0.92+0.45+0.78)/5
+        assert round(abs(analytics.average_quality - 0.73), 2) == 0  # (0.85+0.65+0.92+0.45+0.78)/5
 
         # Check quality distribution
         assert isinstance(analytics.quality_distribution, dict)
@@ -432,7 +432,7 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
         assert isinstance(analytics.component_performance, dict)
 
         # Check that components are calculated correctly
-        for _component_name, metrics in analytics.component_performance.items():
+        for metrics in analytics.component_performance.values():
             assert "average_score" in metrics
             assert "sample_count" in metrics
             assert "coverage_percent" in metrics

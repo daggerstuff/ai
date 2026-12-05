@@ -632,7 +632,7 @@ class HealthCheckManager:
             weighted_scores = []
             total_weight = 0
 
-            for _comp_name, comp_health in component_results.items():
+            for comp_health in component_results.values():
                 # Assign weights based on component type
                 weight = 1.0
                 if comp_health.component_type:
@@ -706,7 +706,7 @@ class HealthCheckManager:
         """Get current health status (cached or new)"""
         if self.last_health_check:
             # Check if cached result is still valid (within 30 seconds)
-            last_check_time = datetime.fromisoformat(self.last_health_check.timestamp.replace("Z", "+00:00"))
+            last_check_time = datetime.fromisoformat(self.last_health_check.timestamp)
             if datetime.now(UTC) - last_check_time < timedelta(seconds=30):
                 return self.last_health_check
 
@@ -1348,7 +1348,7 @@ def test_health_check_system():
     # Perform health check
     health_result = manager.perform_health_check()
 
-    for _component_name, component_health in health_result.components.items():
+    for component_health in health_result.components.values():
         if component_health.details:
             pass
 

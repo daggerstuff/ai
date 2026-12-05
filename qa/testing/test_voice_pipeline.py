@@ -98,8 +98,7 @@ class TestPersonaBlender:
         ]
 
         with open(turns_file, "w") as f:
-            for turn in turns:
-                f.write(json.dumps(turn) + "\n")
+            f.writelines(json.dumps(turn) + "\n" for turn in turns)
 
         blender = PersonaBlender(tmp_path, tmp_path / "output")
         pairs = blender.create_dialogue_pairs(turns_file)
@@ -120,8 +119,7 @@ class TestPersonaBlender:
         ]
 
         with open(input_dir / "file1_turns.jsonl", "w") as f:
-            for turn in turns:
-                f.write(json.dumps(turn) + "\n")
+            f.writelines(json.dumps(turn) + "\n" for turn in turns)
 
         blender = PersonaBlender(input_dir, output_dir)
         stats = blender.process_all()

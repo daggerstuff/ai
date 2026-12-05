@@ -425,7 +425,7 @@ def main():
             pass
 
     # Show metrics summary
-    for _name, summary in report.get("metrics_summary", {}).items():
+    for summary in report.get("metrics_summary", {}).values():
         summary["trend_direction"]
         summary["current_value"]
         "✓" if summary["is_significant"] else "✗"

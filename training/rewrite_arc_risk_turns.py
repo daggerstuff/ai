@@ -212,7 +212,7 @@ def split_content(content: str) -> tuple[str, dict[str, Any] | None, str]:
 
 def spoken_body(spoken: str) -> str:
     """Drop the transcript's leading speaker marker; the rebuild restores it."""
-    return spoken[len(SPEAKER_PREFIX) :] if spoken.startswith(SPEAKER_PREFIX) else spoken
+    return spoken.removeprefix(SPEAKER_PREFIX)
 
 
 def therapist_turns(messages: list[dict[str, Any]]) -> list[Turn]:

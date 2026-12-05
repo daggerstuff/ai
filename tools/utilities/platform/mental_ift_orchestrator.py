@@ -342,14 +342,13 @@ class MentalHealthIFTOrchestrator:
 
         gate_passed = self._evaluate_continuous_gate(evaluation_gate, approved)
 
-        metrics = {
+        return {
             "status": "success" if gate_passed else "gate_failed",
             "approved_examples": len(approved),
             "train_path": str(train_path),
             "evaluation_gate": evaluation_gate,
             "gate_passed": gate_passed,
         }
-        return metrics
 
     def _evaluate_continuous_gate(self, gate_type: str, examples: list[dict[str, Any]]) -> bool:
         if gate_type == "diagnosis_arena":

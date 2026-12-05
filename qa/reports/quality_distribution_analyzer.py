@@ -618,8 +618,8 @@ def main():
     # Display summary
 
     # Show key findings
-    for _metric, metric_distributions in distributions.items():
-        for _category, analysis in metric_distributions.items():
+    for metric_distributions in distributions.values():
+        for analysis in metric_distributions.values():
             analysis.statistics.get("mean", 0)
             analysis.statistics.get("std", 0)
             len(analysis.outliers)

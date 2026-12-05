@@ -222,7 +222,7 @@ class CrossConditionTransferEvaluator:
             result = self.evaluate_split(train_c, test_c, split_name=f"split_{i + 1}")
             results.append(result)
 
-        report = TransferEvaluationReport(
+        return TransferEvaluationReport(
             num_splits=self.num_splits,
             results=results,
             mean_hierarchical_accuracy=np.mean([r.hierarchical_accuracy for r in results]),
@@ -231,7 +231,6 @@ class CrossConditionTransferEvaluator:
             mean_gain_vs_flat=np.mean([r.accuracy_gain_vs_flat for r in results]),
             mean_gain_vs_baseline=np.mean([r.accuracy_gain_vs_baseline for r in results]),
         )
-        return report
 
     def print_report(self, report: TransferEvaluationReport) -> None:
         print("=" * 60)

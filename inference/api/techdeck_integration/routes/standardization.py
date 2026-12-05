@@ -852,7 +852,7 @@ def _get_schema_statistics(_redis_client: RedisClient, schema_id: str) -> dict[s
 def _is_valid_date(date_string: str) -> bool:
     """Check if a string is a valid date."""
     try:
-        datetime.fromisoformat(date_string.replace("Z", "+00:00"))
+        datetime.fromisoformat(date_string)
         return True
     except ValueError, AttributeError:
         return False
@@ -874,7 +874,7 @@ def _matches_pattern(value: str, pattern: str) -> bool:
 def _format_date(date_string: str) -> str:
     """Format a date string to ISO format."""
     try:
-        dt = datetime.fromisoformat(date_string.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(date_string)
         return dt.isoformat()
     except ValueError, AttributeError:
         return date_string

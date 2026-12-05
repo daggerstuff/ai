@@ -24,7 +24,6 @@ if TYPE_CHECKING:
     from ai.inference.api.techdeck_integration.communication.pipeline_coordinator import PipelineContext
 
 
-
 @dataclass
 class PipelineState:
     """Comprehensive pipeline state with HIPAA++ compliance."""

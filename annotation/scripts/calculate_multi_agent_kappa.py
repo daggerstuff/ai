@@ -190,7 +190,7 @@ def calculate_consensus_quality(results: list[dict]) -> dict:
 def print_metrics_report(metrics: dict):
     """Print formatted metrics report"""
 
-    for _pair, scores in metrics["kappa_scores"].items():
+    for scores in metrics["kappa_scores"].values():
         # Interpret Kappa
         avg_kappa = scores["average_kappa"]
         if avg_kappa >= 0.85 or avg_kappa >= 0.70 or avg_kappa >= 0.50:

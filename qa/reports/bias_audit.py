@@ -17,7 +17,7 @@ import json
 import logging
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 import numpy as np
@@ -26,7 +26,7 @@ from scipy import stats
 logger = logging.getLogger(__name__)
 
 
-class BiasCategory(str, Enum):
+class BiasCategory(StrEnum):
     DEMOGRAPHIC = "demographic"
     DIAGNOSTIC = "diagnostic"
     LINGUISTIC = "linguistic"

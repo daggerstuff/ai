@@ -453,14 +453,13 @@ class HeuristicToxicityDetector:
 
             category_results[cat_name] = cat
 
-        result = ToxicityResult(
+        return ToxicityResult(
             is_toxic=False,  # __post_init__ will recompute from categories
             score=0.0,  # __post_init__ will recompute
             categories=category_results,
             findings=all_findings,
             text_length=len(text),
         )
-        return result
 
     def detect_record(self, chatml_record: dict[str, Any]) -> ToxicityResult:
         """

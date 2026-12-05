@@ -286,7 +286,9 @@ class TrainingReadinessGates:
         missing_fields: dict[str, int] = {}
 
         for field_name in REQUIRED_METADATA_FIELDS:
-            missing_count = sum(1 for r in records if not r.get(field_name) and not r.get("metadata", {}).get(field_name))
+            missing_count = sum(
+                1 for r in records if not r.get(field_name) and not r.get("metadata", {}).get(field_name)
+            )
             if missing_count > 0:
                 missing_fields[field_name] = missing_count
 
@@ -482,7 +484,7 @@ class TrainingReadinessGates:
         blocked = False
         escalated = False
 
-        for _gate_name, gate_data in gates.items():
+        for gate_data in gates.values():
             if not gate_data:
                 continue
             decision = gate_data.get("decision", "").lower()

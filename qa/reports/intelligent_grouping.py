@@ -167,7 +167,7 @@ class AlertFeatureExtractor:
         # Temporal features
         timestamp = alert.get("timestamp", datetime.now(UTC))
         if isinstance(timestamp, str):
-            timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+            timestamp = datetime.fromisoformat(timestamp)
 
         temporal_features = {
             "hour_of_day": timestamp.hour,
@@ -428,7 +428,7 @@ class IntelligentGroupingEngine:
         for i, alert in enumerate(alerts):
             timestamp = alert.get("timestamp", datetime.now(UTC))
             if isinstance(timestamp, str):
-                timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+                timestamp = datetime.fromisoformat(timestamp)
             alert_times.append((i, timestamp))
 
         alert_times.sort(key=lambda x: x[1])

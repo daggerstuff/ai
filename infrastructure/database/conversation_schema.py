@@ -520,13 +520,10 @@ if __name__ == "__main__":
         f.write("-- Generated for enterprise-grade conversation storage\n\n")
 
         f.write("-- Table Creation\n")
-        for statement in sql_schema["tables"]:
-            f.write(statement + "\n\n")
+        f.writelines(statement + "\n\n" for statement in sql_schema["tables"])
 
         f.write("-- Index Creation\n")
-        for statement in sql_schema["indexes"]:
-            f.write(statement + ";\n")
+        f.writelines(statement + ";\n" for statement in sql_schema["indexes"])
 
         f.write("\n-- Constraint Creation\n")
-        for statement in sql_schema["constraints"]:
-            f.write(statement + ";\n")
+        f.writelines(statement + ";\n" for statement in sql_schema["constraints"])

@@ -288,7 +288,7 @@ class ConversationSearchEngine:
 
         for exchange in conversations:
             if isinstance(exchange, dict):
-                for _role, text in exchange.items():
+                for text in exchange.values():
                     if isinstance(text, str) and text.strip():
                         content_parts.append(text.strip())
 

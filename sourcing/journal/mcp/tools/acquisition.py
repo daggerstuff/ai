@@ -81,7 +81,7 @@ class AcquireDatasetsTool(MCPTool):
             # Initiate acquisition
             result = self.service.initiate_acquisition(
                 session_id=session_id,
-                source_ids=source_ids if source_ids else None,
+                source_ids=source_ids or None,
             )
 
             # Get acquired datasets

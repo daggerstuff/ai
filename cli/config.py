@@ -442,7 +442,7 @@ class CLIConfig(BaseModel):
                         "backup_count",
                     ]:
                         value = int(value)
-                    elif key in ["retry_delay"]:
+                    elif key == "retry_delay":
                         value = float(value)
                     elif key in [
                         "verify_ssl",

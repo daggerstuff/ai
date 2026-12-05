@@ -169,7 +169,7 @@ def clean_and_deduplicate(
         working = remove_pii(working, pii_cols, logger=log)
 
     # Remove duplicate rows on dedup columns while preserving order.
-    normalized_dedup = dedup_columns if dedup_columns else working.columns.tolist()
+    normalized_dedup = dedup_columns or working.columns.tolist()
     valid_dedup = [c for c in normalized_dedup if c in working.columns]
     if valid_dedup:
         working = working.drop_duplicates(subset=valid_dedup, keep="first")

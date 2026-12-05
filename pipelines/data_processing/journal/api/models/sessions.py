@@ -81,4 +81,3 @@ class SessionResponse(BaseModel):
 
 class SessionListResponse(PaginatedResponse[SessionResponse]):
     """Response model for session list."""
-

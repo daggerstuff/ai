@@ -531,11 +531,9 @@ def write_output(samples: list[dict], gate1: Gate1Results, gate2: Gate2Results, 
     val_path = output_dir / "val.jsonl"
     split_idx = int(len(samples) * 0.9)
     with open(train_path, "w", encoding="utf-8") as f:
-        for s in samples[:split_idx]:
-            f.write(json.dumps(s, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(s, ensure_ascii=False) + "\n" for s in samples[:split_idx])
     with open(val_path, "w", encoding="utf-8") as f:
-        for s in samples[split_idx:]:
-            f.write(json.dumps(s, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(s, ensure_ascii=False) + "\n" for s in samples[split_idx:])
 
     # Gate results summary
     results = {
@@ -672,8 +670,7 @@ def main() -> None:
         cache_dir = Path("ai/data/pilot-cache")
         cache_dir.mkdir(parents=True, exist_ok=True)
         with open(cache_dir / "samples.jsonl", "w") as f:
-            for s in samples:
-                f.write(json.dumps(s, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(s, ensure_ascii=False) + "\n" for s in samples)
         log.info("Cached %d samples to %s", len(samples), cache_dir / "samples.jsonl")
 
     sys.exit(0 if (gate1.passed and gate2.passed) else 1)

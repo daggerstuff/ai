@@ -713,7 +713,7 @@ def _iso_datetime(value: Any, field: str, errors: list[str]) -> datetime | None:
         errors.append(f"{field} must be an ISO-8601 string")
         return None
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value)
     except ValueError:
         errors.append(f"{field} is not a valid ISO-8601 timestamp: {value!r}")
         return None

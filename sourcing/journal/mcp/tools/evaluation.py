@@ -69,7 +69,7 @@ class EvaluateSourcesTool(MCPTool):
             # Initiate evaluation
             result = self.service.initiate_evaluation(
                 session_id=session_id,
-                source_ids=source_ids if source_ids else None,
+                source_ids=source_ids or None,
             )
 
             # Result already contains evaluations as dicts

@@ -1139,7 +1139,7 @@ def main():
 
         # Display top recommendations
         recommendations = results["strategic_recommendations"]
-        for _category, recs in recommendations.items():
+        for recs in recommendations.values():
             if recs:
                 for _rec in recs[:2]:  # Top 2 per category
                     pass

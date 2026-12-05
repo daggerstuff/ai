@@ -512,10 +512,7 @@ class TherapeuticProgressTracker:
 
         # Check goal progress
         active_goals = [g for g in goals if g.completion_percentage < 100.0]
-        if active_goals:
-            avg_goal_progress = statistics.mean([g.completion_percentage for g in active_goals])
-        else:
-            avg_goal_progress = 100.0
+        avg_goal_progress = statistics.mean([g.completion_percentage for g in active_goals]) if active_goals else 100.0
 
         # Determine trajectory
         if trend.trend_direction == "improving" and avg_goal_progress > 50:

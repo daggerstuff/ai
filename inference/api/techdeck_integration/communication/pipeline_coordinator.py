@@ -670,7 +670,7 @@ class PipelineCoordinator:
         """Calculate overall quality score from stage results."""
         quality_scores = []
 
-        for _stage_name, result in stage_results.items():
+        for result in stage_results.values():
             if result.get("status") == "completed":
                 stage_score = result.get("result", {}).get("quality_score", 0)
                 if isinstance(stage_score, (int, float)):
@@ -697,7 +697,7 @@ class PipelineCoordinator:
         recommendations = []
 
         # Analyze each stage for recommendations
-        for _stage_name, result in stage_results.items():
+        for result in stage_results.values():
             if result.get("status") == "completed":
                 stage_recommendations = result.get("result", {}).get("recommendations", [])
                 if isinstance(stage_recommendations, list):

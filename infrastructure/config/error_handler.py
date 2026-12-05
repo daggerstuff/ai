@@ -240,7 +240,7 @@ class ConfigErrorHandler:
                     os.environ[error.field] = str(int_value)
                     logger.info(f"Converted {error.field} to integer: {int_value}")
                     return True
-                if error.field in ["DEBUG"]:
+                if error.field == "DEBUG":
                     # Should be boolean
                     bool_value = str(error.value).lower() in ["true", "1", "yes", "on"]
                     os.environ[error.field] = str(bool_value).lower()

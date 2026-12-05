@@ -87,8 +87,7 @@ def derive_thinking_markers(renderer: ChatTemplateRenderer) -> tuple[str, str]:
         messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
     )
     open_marker = thinking.rsplit("assistant\n", 1)[-1]
-    if open_marker.endswith("\n"):
-        open_marker = open_marker[:-1]
+    open_marker = open_marker.removesuffix("\n")
     close_marker = ""
     if no_thinking.startswith(thinking) and len(no_thinking) > len(thinking):
         close_marker = no_thinking[len(thinking) :].strip("\n")

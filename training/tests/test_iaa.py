@@ -159,8 +159,7 @@ class TestLabelStudioExport:
     def _write_ls_jsonl(self, tmp_path: Path, records: list[dict]) -> Path:
         p = tmp_path / "ls_export.jsonl"
         with open(p, "w", encoding="utf-8") as f:
-            for r in records:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
         return p
 
     def test_basic_conversion(self, tmp_path: Path) -> None:
@@ -573,8 +572,7 @@ class TestCLI:
     def _write_ls_jsonl(self, tmp_path: Path, records: list[dict]) -> Path:
         p = tmp_path / "ls_export.jsonl"
         with open(p, "w", encoding="utf-8") as f:
-            for r in records:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
         return p
 
     def test_cli_basic_run(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

@@ -517,21 +517,18 @@ def run_dedup(args: argparse.Namespace) -> None:
             shard = all_kept[i : i + shard_size]
             shard_path = output_dir / f"shard_{shard_count:04d}.jsonl"
             with open(shard_path, "w", encoding="utf-8") as f:
-                for record in shard:
-                    f.write(json.dumps(record) + "\n")
+                f.writelines(json.dumps(record) + "\n" for record in shard)
             shard_count += 1
     elif all_kept:
         shard_path = output_dir / "shard_0000.jsonl"
         with open(shard_path, "w", encoding="utf-8") as f:
-            for record in all_kept:
-                f.write(json.dumps(record) + "\n")
+            f.writelines(json.dumps(record) + "\n" for record in all_kept)
         shard_count = 1
 
     if rejection_log:
         rejection_path = output_dir / args.rejection_log
         with open(rejection_path, "w", encoding="utf-8") as f:
-            for entry in rejection_log:
-                f.write(json.dumps(entry) + "\n")
+            f.writelines(json.dumps(entry) + "\n" for entry in rejection_log)
 
     report = {
         "generated_at": datetime.now(UTC).isoformat(),

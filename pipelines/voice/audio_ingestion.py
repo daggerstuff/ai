@@ -133,8 +133,7 @@ class AudioDownloader:
 
 def _safe_qc(qc_results: dict) -> dict:
     """Return a copy of qc_results safe to log (no raw waveform / sample-rate)."""
-    safe = {k: v for k, v in qc_results.items() if k not in ("y", "sr")}
-    return safe
+    return {k: v for k, v in qc_results.items() if k not in ("y", "sr")}
 
 
 class QualityControl:

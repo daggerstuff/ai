@@ -704,7 +704,7 @@ class DeploymentManager:
 
             # Check expiration
             if rule.expires_at:
-                expire_time = datetime.fromisoformat(rule.expires_at.replace("Z", "+00:00"))
+                expire_time = datetime.fromisoformat(rule.expires_at)
                 if datetime.now(UTC) > expire_time:
                     continue
 

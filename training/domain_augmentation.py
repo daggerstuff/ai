@@ -326,8 +326,7 @@ def main() -> None:
 
     output_path = output_dir / "train.jsonl"
     with open(output_path, "w", encoding="utf-8") as f:
-        for record in synthetic:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(record, ensure_ascii=False) + "\n" for record in synthetic)
 
     print(f"[PIX-4345-DA] Wrote {len(synthetic)} records to {output_path}")
 

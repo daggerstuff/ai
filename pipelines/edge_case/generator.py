@@ -552,8 +552,7 @@ def main() -> int:
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_path, "w", encoding="utf-8") as f:
-        for sample in samples:
-            f.write(json.dumps(sample) + "\n")
+        f.writelines(json.dumps(sample) + "\n" for sample in samples)
 
     # Summary by category
     from collections import Counter

@@ -280,7 +280,7 @@ class TherapeuticConceptHierarchy:
             if root is not None:
                 medium_pool = [
                     n
-                    for n in self.get_descendants(root.id) + [root]
+                    for n in [*self.get_descendants(root.id), root]
                     if n.level == 1 and n.id != anchor_id and self.lowest_common_ancestor_level(n.id, anchor_id) == 0
                 ]
                 if medium_pool:
@@ -294,7 +294,7 @@ class TherapeuticConceptHierarchy:
             if condition_ancestor is not None:
                 hard_pool = [
                     n
-                    for n in self.get_descendants(condition_ancestor.id) + [condition_ancestor]
+                    for n in [*self.get_descendants(condition_ancestor.id), condition_ancestor]
                     if n.level == 2 and n.id != anchor_id
                 ]
                 if hard_pool:
@@ -341,7 +341,7 @@ class TherapeuticConceptHierarchy:
     def from_dict(cls, data: dict[str, Any]) -> TherapeuticConceptHierarchy:
         hierarchy = cls()
         # First pass: create nodes without children linkage
-        for nid, ndata in data["nodes"].items():
+        for ndata in data["nodes"].values():
             hierarchy.add_node(
                 node_id=ndata["id"],
                 name=ndata["name"],

@@ -75,7 +75,7 @@ class ExpertRouter(nn.Module):
             routing_weights: [batch_size, seq_len, expert_capacity]
             routing_info: Optional dict with routing statistics
         """
-        batch_size, seq_len, hidden_size = hidden_states.shape
+        _batch_size, _seq_len, _hidden_size = hidden_states.shape
 
         # Compute routing logits
         router_logits = self.router(hidden_states)  # [batch, seq_len, num_experts]
@@ -123,9 +123,7 @@ class ExpertRouter(nn.Module):
         uniform_probs = torch.ones_like(expert_probs) / self.num_experts
 
         # KL divergence from uniform distribution
-        load_balancing_loss = F.kl_div(expert_probs.log(), uniform_probs, reduction="batchmean")
-
-        return load_balancing_loss
+        return F.kl_div(expert_probs.log(), uniform_probs, reduction="batchmean")
 
 
 class DomainExpert(nn.Module):
@@ -196,7 +194,7 @@ class MoELayer(nn.Module):
             output: [batch_size, seq_len, hidden_size]
             routing_info: Optional routing information
         """
-        batch_size, seq_len, hidden_size = hidden_states.shape
+        _batch_size, _seq_len, _hidden_size = hidden_states.shape
 
         # Route to experts
         expert_indices, routing_weights, routing_info = self.router(
@@ -360,9 +358,7 @@ def create_therapeutic_moe_model(
         moe_config = MoEConfig()
 
     # Create therapeutic MoE model
-    model = TherapeuticMoEModel(base_model, moe_config)
-
-    return model
+    return TherapeuticMoEModel(base_model, moe_config)
 
 
 if __name__ == "__main__":

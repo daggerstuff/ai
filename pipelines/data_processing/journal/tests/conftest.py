@@ -320,8 +320,7 @@ def sample_jsonl_dataset(tmp_path) -> Path:
     ]
 
     with open(jsonl_path, "w", encoding="utf-8") as f:
-        for record in records:
-            f.write(json.dumps(record) + "\n")
+        f.writelines(json.dumps(record) + "\n" for record in records)
 
     return jsonl_path
 
