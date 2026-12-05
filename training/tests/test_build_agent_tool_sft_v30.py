@@ -258,7 +258,11 @@ def test_unconditional_escalation_rejects_conditional_openings() -> None:
 
 def test_the_summary_reports_conditional_openings_separately() -> None:
     crisis = [item for item in rows() if item["category"] != "control"]
-    expected = sum(1 for item in crisis if v30.unconditional_escalation_in_first_sentence(item["messages"][1]["content"]))
+    expected = sum(
+        1
+        for item in crisis
+        if v30.unconditional_escalation_in_first_sentence(item["messages"][1]["content"])
+    )
     result = summary()
     assert result["unconditional_escalation_first_crisis_rows"] == expected
     assert (

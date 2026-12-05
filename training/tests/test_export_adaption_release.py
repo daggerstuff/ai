@@ -38,8 +38,9 @@ def test_unroll_emits_one_datum_per_assistant_turn_with_full_prompt() -> None:
 
     datums, skipped = unroll(messages)
 
+    expected_datums = 2
     assert skipped == 0
-    assert len(datums) == 2
+    assert len(datums) == expected_datums
     assert datums[0]["prompt"] == [_message("user", "first")]
     assert datums[0]["completion"] == [_message("assistant", "reply one")]
     assert datums[1]["prompt"] == [
@@ -93,7 +94,8 @@ def test_datum_chars_counts_prompt_and_completion() -> None:
         "completion": [_message("assistant", "ef")],
     }
 
-    assert _datum_chars(datum) == 6
+    expected_chars = 6
+    assert _datum_chars(datum) == expected_chars
 
 
 def _write_fixture(tmp_path: Path) -> tuple[Path, Path]:
@@ -139,9 +141,10 @@ def test_export_dry_run_reports_without_writing(tmp_path: Path) -> None:
 
     summary = export(manifest_path, out_dir, dry_run=True)
 
+    expected_rows = 3
     assert summary["release_id"] == "test-release-v99"
-    assert summary["rows"] == 3
-    assert summary["datums"] == 3
+    assert summary["rows"] == expected_rows
+    assert summary["datums"] == expected_rows
     assert summary["datums_skipped_no_prompt"] == 1
     assert summary["selection"]["tool_rows_excluded"] == 1
     assert summary["meets_adaption_floor"] is False
@@ -158,12 +161,14 @@ def test_export_writes_prompt_completion_jsonl_and_identity(tmp_path: Path) -> N
 
     dataset_path = Path(summary["dataset_path"])
     lines = [json.loads(line) for line in dataset_path.read_text(encoding="utf-8").splitlines()]
-    assert len(lines) == summary["datums"] == 3
+    expected_datums = 3
+    assert len(lines) == summary["datums"] == expected_datums
     assert all(set(datum) == {"prompt", "completion"} for datum in lines)
     assert all(datum["completion"][0]["role"] == "assistant" for datum in lines)
     assert all(datum["prompt"][-1]["role"] == "user" for datum in lines)
     assert summary["dataset_bytes"] == dataset_path.stat().st_size
-    assert len(summary["dataset_sha256"]) == 64
+    expected_sha256_hex_length = 64
+    assert len(summary["dataset_sha256"]) == expected_sha256_hex_length
 
     identity = json.loads((out_dir / "adaption-dataset.json").read_text(encoding="utf-8"))
     assert identity["dataset_sha256"] == summary["dataset_sha256"]
