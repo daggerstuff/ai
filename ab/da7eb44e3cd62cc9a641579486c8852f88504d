@@ -1,0 +1,19 @@
+safety/inference_safety_filter.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "abda7eb44e3cd62cc9a641579486c8852f88504d",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
