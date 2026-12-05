@@ -6,8 +6,25 @@ imports remain stable when optional ML dependencies are unavailable or broken.
 
 import os
 
+import pytest
+
 os.environ.setdefault("AI_DISABLE_SAFETY_ML_MODELS", "1")
 os.environ.setdefault("BIAS_DETECTION_DISABLE_SENTRY", "1")
+
+_SESSION_ENV = dict(os.environ)
+
+
+@pytest.fixture(autouse=True)
+def _restore_session_environ():
+    """Reset ``os.environ`` to the session-start snapshot before each test.
+
+    Several training scripts call ``load_dotenv(..., override=True)`` at module
+    import time, so collecting their test modules leaks variables such as
+    ``NF_BACKEND`` from a developer's local ``.env`` into the rest of the pytest
+    process and breaks unrelated tests that resolve backends at runtime.
+    """
+    os.environ.clear()
+    os.environ.update(_SESSION_ENV)
 
 # CI fix: ignore broken test collections that fail on missing ai.tools imports
 # These are excluded via workflow ignores on staging, but workflow file cannot be updated
