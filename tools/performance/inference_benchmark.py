@@ -247,8 +247,8 @@ class InferenceBenchmark:
         p99 = np.percentile(latencies, 99)
 
         # SLO compliance
-        under_2s = sum(1 for l in latencies if l < 2.0)
-        under_3s = sum(1 for l in latencies if l < 3.0)
+        under_2s = sum(1 for lat in latencies if lat < 2.0)
+        under_3s = sum(1 for lat in latencies if lat < 3.0)
 
         slo_2s_compliance = (under_2s / len(latencies)) * 100
         slo_3s_compliance = (under_3s / len(latencies)) * 100

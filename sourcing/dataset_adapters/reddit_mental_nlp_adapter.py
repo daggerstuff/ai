@@ -146,7 +146,7 @@ class RedditMentalNLPAdapter(BaseDatasetAdapter):
 
     @staticmethod
     def _map_diagnosis(label: str) -> str:
-        l = label.lower().replace(" ", "_").replace("-", "_")
+        normalized = label.lower().replace(" ", "_").replace("-", "_")
         mapping = {
             "depression": "major_depressive_disorder",
             "adhd": "adhd",
@@ -162,6 +162,6 @@ class RedditMentalNLPAdapter(BaseDatasetAdapter):
             "asd": "autism_spectrum_disorder",
         }
         for key, val in mapping.items():
-            if key in l:
+            if key in normalized:
                 return val
-        return l or "unspecified"
+        return normalized or "unspecified"

@@ -982,7 +982,7 @@ class DatasetPerformanceImpactAnalyzer:
 
         axes[1, 0].pie(
             volume_data.values,
-            labels=[l[:15] + "..." if len(l) > 15 else l for l in volume_data.index],
+            labels=[name[:15] + "..." if len(name) > 15 else name for name in volume_data.index],
             autopct="%1.1f%%",
             startangle=90,
         )

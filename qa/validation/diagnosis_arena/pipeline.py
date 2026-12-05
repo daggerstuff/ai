@@ -75,7 +75,7 @@ class OpenAIBenchmarkPipeline:
         """Return a ranked leaderboard across systems (best format per system)."""
         entries: list[SystemEvaluation] = []
         for label in self.systems:
-            summaries = [s for (l, _), (_, s) in self._results.items() if l == label]
+            summaries = [s for (name, _), (_, s) in self._results.items() if name == label]
             if not summaries:
                 continue
             best = max(summaries, key=lambda s: s.overall_accuracy)
