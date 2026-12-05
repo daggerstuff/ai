@@ -23,8 +23,14 @@ def _restore_session_environ():
     ``NF_BACKEND`` from a developer's local ``.env`` into the rest of the pytest
     process and breaks unrelated tests that resolve backends at runtime.
     """
+    # PYTEST_CURRENT_TEST is managed by pytest itself per phase; wiping it
+    # breaks teardown bookkeeping (KeyError) for fixtures that snapshot
+    # os.environ during setup, e.g. patch.dict(os.environ).
+    current_test = os.environ.get("PYTEST_CURRENT_TEST")
     os.environ.clear()
     os.environ.update(_SESSION_ENV)
+    if current_test is not None:
+        os.environ["PYTEST_CURRENT_TEST"] = current_test
 
 # CI fix: ignore broken test collections that fail on missing ai.tools imports
 # These are excluded via workflow ignores on staging, but workflow file cannot be updated

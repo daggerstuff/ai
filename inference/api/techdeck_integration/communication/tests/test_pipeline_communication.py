@@ -13,6 +13,7 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
+import pytest_asyncio
 
 from ai.inference.api.techdeck_integration.communication.bias_integration import BiasDetectionIntegration, BiasMetrics
 from ai.inference.api.techdeck_integration.communication.error_recovery import (
@@ -34,7 +35,7 @@ from ai.inference.api.techdeck_integration.communication.pipeline_coordinator im
 )
 from ai.inference.api.techdeck_integration.communication.progress_tracker import ProgressTracker
 from ai.inference.api.techdeck_integration.communication.state_manager import StateManager
-from ai.inference.api.techdeck_integration.communication.utils.validation import sanitize_input
+from ai.inference.api.techdeck_integration.utils.validation import sanitize_input
 from ai.inference.api.techdeck_integration.error_handling.custom_errors import (
     BiasDetectionError,
     TimeoutError,
@@ -46,7 +47,7 @@ from ai.inference.api.techdeck_integration.integration.redis_client import Redis
 class TestEventBus:
     """Test cases for EventBus functionality."""
 
-    @pytest.fixture
+    @pytest_asyncio.fixture
     async def event_bus(self):
         """Create EventBus instance for testing."""
         redis_client = Mock(spec=RedisClient)
@@ -126,7 +127,7 @@ class TestEventBus:
 class TestPipelineCoordinator:
     """Test cases for PipelineCoordinator functionality."""
 
-    @pytest.fixture
+    @pytest_asyncio.fixture
     async def coordinator(self):
         """Create PipelineCoordinator instance for testing."""
         redis_client = Mock(spec=RedisClient)
@@ -502,7 +503,7 @@ class TestBiasDetection:
 class TestPerformanceMonitoring:
     """Test cases for performance monitoring."""
 
-    @pytest.fixture
+    @pytest_asyncio.fixture
     async def performance_monitor(self):
         """Create PerformanceMonitor instance for testing."""
         redis_client = Mock(spec=RedisClient)

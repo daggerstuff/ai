@@ -4,8 +4,9 @@ Test smart agent with full segment text displayed
 """
 
 import sys
+from pathlib import Path
 
-sys.path.append("/root/pixelated/ai/scripts")
+sys.path.append(str(Path(__file__).resolve().parent))
 
 from smart_qa_agent import SmartQAAgent
 
