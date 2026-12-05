@@ -38,7 +38,7 @@ Public surface::
 
 Sub-modules::
 
-    ai.evals.diagnosis_arena.benchmark  - case loading + iteration
+    ai.qa.validation.diagnosis_arena.benchmark  - case loading + iteration
     ai.evals.diagnosis_arena.judge      - Judge interface + HeuristicJudge + LLMJudge
     ai.qa.validation.diagnosis_arena.openai_judge - GPT-4o-as-judge with 3-way majority vote
     ai.qa.validation.diagnosis_arena.runner     - end-to-end evaluation entry point
@@ -51,17 +51,18 @@ Sub-modules::
 
 from __future__ import annotations
 
-from qa.validation.diagnosis_arena.error_taxonomy import ERROR_TAXONOMY, ErrorTaxonomy, classify_errors
-from qa.validation.diagnosis_arena.leaderboard import Leaderboard, SystemEvaluation, top_errors, write_leaderboard
-from qa.validation.diagnosis_arena.openai_judge import OpenAIDiagnosisJudge, inter_rater_agreement
-from qa.validation.diagnosis_arena.pipeline import (
+from ai.qa.validation.diagnosis_arena.benchmark import DiagnosisArenaBenchmark, case_from_dict
+from ai.qa.validation.diagnosis_arena.error_taxonomy import ERROR_TAXONOMY, ErrorTaxonomy, classify_errors
+from ai.qa.validation.diagnosis_arena.leaderboard import Leaderboard, SystemEvaluation, top_errors, write_leaderboard
+from ai.qa.validation.diagnosis_arena.openai_judge import OpenAIDiagnosisJudge, inter_rater_agreement
+from ai.qa.validation.diagnosis_arena.pipeline import (
     OpenAIBenchmarkPipeline,
     run_multi_system_benchmark,
     solve_case_for_system,
 )
-from qa.validation.diagnosis_arena.reporter import summarize, to_json, to_markdown, write_report
-from qa.validation.diagnosis_arena.runner import ResponseProducer, evaluate_case, run
-from qa.validation.diagnosis_arena.types import (
+from ai.qa.validation.diagnosis_arena.reporter import summarize, to_json, to_markdown, write_report
+from ai.qa.validation.diagnosis_arena.runner import ResponseProducer, evaluate_case, run
+from ai.qa.validation.diagnosis_arena.types import (
     DIAGNOSTIC_DIMENSIONS,
     DIMENSION_WEIGHTS,
     BenchmarkArtifactStore,
@@ -78,7 +79,6 @@ from qa.validation.diagnosis_arena.types import (
     TierScore,
 )
 
-from .benchmark import DiagnosisArenaBenchmark, case_from_dict
 from .judge import ClinicalDiagnosisJudge, HeuristicJudge, Judge, Judgment, LLMJudge
 
 __all__ = [

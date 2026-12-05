@@ -55,7 +55,7 @@ from ai.evals.diagnosis_arena import (
     write_leaderboard,
     write_report,
 )
-from ai.evals.diagnosis_arena.benchmark import DiagnosisArenaBenchmark
+from ai.qa.validation.diagnosis_arena.benchmark import DiagnosisArenaBenchmark
 from ai.qa.validation.diagnosis_arena.openai_judge import (
     _majority_dimensions,
     _majority_tier,

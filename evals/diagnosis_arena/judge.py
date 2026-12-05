@@ -19,7 +19,7 @@ import re
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 
-from qa.validation.diagnosis_arena.types import (
+from ai.qa.validation.diagnosis_arena.types import (
     DIAGNOSTIC_DIMENSIONS,
     ClinicalCase,
     DimensionScore,
@@ -242,4 +242,4 @@ class ClinicalDiagnosisJudge(Judge):
         return len(gt & pred) / len(gt)
 
 
-__all__ = ["Judge", "HeuristicJudge", "LLMJudge", "ClinicalDiagnosisJudge"]
+__all__ = ["ClinicalDiagnosisJudge", "HeuristicJudge", "Judge", "LLMJudge"]
