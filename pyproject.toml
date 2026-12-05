@@ -278,6 +278,25 @@ ignore = []
 "sourcing/journal/api/**/*.py" = [
     "B008",
 ]
+# Standalone Click CLI: builtin-shadowing option names (input/format/id)
+# are the CLI's public surface, and test files carry assertion literals.
+"cli/**/*.py" = [
+    "A001",
+    "A002",
+    "ARG002",
+    "B018",
+    "DTZ007",
+    "E501",
+    "PLC0415",
+    "PLR0912",
+    "PLR0913",
+    "PLR0917",
+    "PLR2004",
+    "PLW0603",
+    "PT011",
+    "SIM117",
+    "UP035",
+]
 # The two legacy research-journal trees carry pre-policy complexity/style
 # debt (arg-count APIs, magic-value assertions, naive datetimes, lazy
 # imports). Same treatment as training/control_plane and prompts/agents;

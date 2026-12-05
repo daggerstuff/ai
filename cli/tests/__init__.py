@@ -157,6 +157,7 @@ profiles:
     return path
 
 __all__ = [
+    "TEST_CONFIG",
     "Any",
     "AuthManager",
     "CLIConfig",
@@ -166,7 +167,6 @@ __all__ = [
     "Path",
     "PipelineManager",
     "ProgressTracker",
-    "TEST_CONFIG",
     "assert_command_failure",
     "assert_command_success",
     "cli_runner",

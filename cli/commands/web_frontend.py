@@ -32,7 +32,7 @@ logger = get_logger(__name__)
 @click.pass_context
 def web_frontend_group(ctx):
     """Web-based interface commands for Pixelated platform."""
-    setup_logging(ctx.obj.get("verbose", False))
+    setup_logging(ctx.obj.get("log_level", "INFO"))
     logger.info("Web frontend command group initialized")
 
 

@@ -25,7 +25,7 @@ logger = get_logger(__name__)
 @click.pass_context
 def config_group(ctx):
     """Configuration management commands."""
-    setup_logging(ctx.obj.get("verbose", False))
+    setup_logging(ctx.obj.get("log_level", "INFO"))
     logger.info("Config command group initialized")
 
 
@@ -53,7 +53,7 @@ def show(_ctx, profile: str | None, show_all: bool, decrypt: bool):
             # Show specific profile or current
             config = get_config(profile)
 
-            click.echo(f"⚙️  Configuration Profile: {config.profile_name}")
+            click.echo(f"⚙️  Configuration Profile: {config.profile}")
             click.echo("-" * 50)
 
             # Display API configuration
@@ -65,19 +65,23 @@ def show(_ctx, profile: str | None, show_all: bool, decrypt: bool):
             # Display logging configuration
             click.echo("\n📝 Logging Configuration:")
             click.echo(f"  Level: {config.logging.level}")
-            click.echo(f"  File: {config.logging.file}")
-            click.echo(f"  Max size: {config.logging.max_size_mb}MB")
+            click.echo(f"  File: {config.logging.file_path}")
+            click.echo(f"  Max size: {config.logging.max_file_size / 1048576:.0f}MB")
             click.echo(f"  Backup count: {config.logging.backup_count}")
 
-            # Display upload configuration
-            click.echo("\n📤 Upload Configuration:")
-            click.echo(f"  Max file size: {config.upload.max_file_size_mb}MB")
-            click.echo(f"  Allowed types: {', '.join(config.upload.allowed_types)}")
+            # Display pipeline configuration
+            click.echo("\n⚙️  Pipeline Configuration:")
+            click.echo(f"  Default timeout: {config.pipeline.default_timeout}s")
+            click.echo(f"  Max concurrent jobs: {config.pipeline.max_concurrent_jobs}")
+            click.echo(f"  Bias detection: {config.pipeline.enable_bias_detection}")
+            click.echo(f"  FHE encryption: {config.pipeline.enable_fhe_encryption}")
 
             # Display security settings (without sensitive data)
             click.echo("\n🔒 Security Settings:")
             click.echo(f"  Encrypt credentials: {config.security.encrypt_credentials}")
-            click.echo(f"  Validate certificates: {config.security.validate_certificates}")
+            click.echo(f"  Validate inputs: {config.security.validate_inputs}")
+            click.echo(f"  Sanitize outputs: {config.security.sanitize_outputs}")
+            click.echo(f"  Rate limit: {config.security.rate_limit}/min")
 
             if decrypt and config.security.encrypt_credentials:
                 click.echo("\n🔓 Decrypted Sensitive Values:")
@@ -184,7 +188,7 @@ def copy(_ctx, from_profile: str, to_profile: str, overwrite: bool):
             pass
 
         # Create copy
-        source_config.profile_name = to_profile
+        source_config._profile = to_profile
         save_config(source_config)
 
         click.echo(f"✅ Configuration copied from '{from_profile}' to '{to_profile}'")
@@ -204,7 +208,7 @@ def validate(_ctx, profile: str | None, strict: bool):
     try:
         config = get_config(profile)
 
-        click.echo(f"🔍 Validating configuration profile: {config.profile_name}")
+        click.echo(f"🔍 Validating configuration profile: {config.profile}")
 
         validation_result = _validate_config(config, strict)
 
@@ -246,7 +250,7 @@ def export(_ctx, profile: str | None, output: str, format: str, include_secrets:
     try:
         config = get_config(profile)
 
-        click.echo(f"📤 Exporting configuration profile: {config.profile_name}")
+        click.echo(f"📤 Exporting configuration profile: {config.profile}")
         click.echo(f"📁 Output: {output}")
         click.echo(f"📊 Format: {format}")
 
@@ -300,7 +304,7 @@ def import_config(_ctx, file: str, profile: str | None, overwrite: bool):
             return
 
         # Determine target profile
-        target_profile = profile or config_data.get("profile_name", "imported")
+        target_profile = profile or config_data.get("profile", "imported")
 
         # Check if target exists
         try:
@@ -313,7 +317,7 @@ def import_config(_ctx, file: str, profile: str | None, overwrite: bool):
             pass
 
         # Create new configuration
-        new_config = CLIConfig(profile_name=target_profile)
+        new_config = CLIConfig(profile=target_profile)
         _apply_import_data(new_config, config_data)
 
         # Save configuration
@@ -413,8 +417,8 @@ def _interactive_config(config: CLIConfig) -> None:
     # Logging Configuration
     click.echo("\n📝 Logging Configuration:")
     log_level = click.prompt("Log Level", default=config.logging.level)
-    log_file = click.prompt("Log File", default=config.logging.file)
-    log_size = click.prompt("Max Log Size (MB)", default=config.logging.max_size_mb, type=int)
+    log_file = click.prompt("Log File", default=config.logging.file_path or "")
+    log_size = click.prompt("Max Log Size (MB)", default=config.logging.max_file_size // 1048576, type=int)
     log_backups = click.prompt("Backup Count", default=config.logging.backup_count, type=int)
 
     # Apply updates
@@ -469,18 +473,18 @@ def _validate_config(config: CLIConfig, strict: bool) -> dict[str, Any]:
     if config.logging.level not in valid_log_levels:
         errors.append(f"Invalid log level: {config.logging.level}")
 
-    if config.logging.max_size_mb <= 0:
+    if config.logging.max_file_size <= 0:
         errors.append("Log max size must be positive")
 
     if config.logging.backup_count < 0:
         errors.append("Log backup count cannot be negative")
 
     # Validate upload configuration
-    if config.upload.max_file_size_mb <= 0:
-        errors.append("Max file size must be positive")
+    if config.pipeline.max_concurrent_jobs <= 0:
+        errors.append("Max concurrent jobs must be positive")
 
-    if not config.upload.allowed_types:
-        warnings.append("No allowed file types specified")
+    if not config.pipeline.enable_bias_detection:
+        warnings.append("Bias detection is disabled")
 
     # Validate security settings
     if strict and config.security.encrypt_credentials:
@@ -493,25 +497,28 @@ def _validate_config(config: CLIConfig, strict: bool) -> dict[str, Any]:
 def _prepare_export_data(config: CLIConfig, include_secrets: bool) -> dict[str, Any]:
     """Prepare configuration data for export."""
     data = {
-        "profile_name": config.profile_name,
+        "profile": config.profile,
         "api": {"base_url": config.api.base_url, "timeout": config.api.timeout, "max_retries": config.api.max_retries},
         "logging": {
             "level": config.logging.level,
-            "file": config.logging.file,
-            "max_size_mb": config.logging.max_size_mb,
+            "file_path": config.logging.file_path,
+            "max_file_size": config.logging.max_file_size,
             "backup_count": config.logging.backup_count,
         },
-        "upload": {"max_file_size_mb": config.upload.max_file_size_mb, "allowed_types": config.upload.allowed_types},
+        "pipeline": {
+            "default_timeout": config.pipeline.default_timeout,
+            "max_concurrent_jobs": config.pipeline.max_concurrent_jobs,
+        },
         "security": {
             "encrypt_credentials": config.security.encrypt_credentials,
-            "validate_certificates": config.security.validate_certificates,
+            "validate_inputs": config.security.validate_inputs,
         },
     }
 
     if include_secrets:
         # Add sensitive data (in real implementation, this would be properly handled)
-        data["api"]["api_key"] = config.api.api_key
-        data["security"]["encryption_key"] = config.security.encryption_key
+        data["auth"]["client_secret"] = config.auth.client_secret
+        data["security"]["key_file"] = config.security.key_file
 
     return data
 
@@ -533,24 +540,34 @@ def _apply_import_data(config: CLIConfig, data: dict[str, Any]) -> None:
         log_data = data["logging"]
         if "level" in log_data:
             config.logging.level = log_data["level"]
+        if "file_path" in log_data:
+            config.logging.file_path = log_data["file_path"]
         if "file" in log_data:
-            config.logging.file = log_data["file"]
+            config.logging.file_path = log_data["file"]
+        if "max_file_size" in log_data:
+            config.logging.max_file_size = log_data["max_file_size"]
         if "max_size_mb" in log_data:
-            config.logging.max_size_mb = log_data["max_size_mb"]
+            config.logging.max_file_size = int(log_data["max_size_mb"] * 1048576)
         if "backup_count" in log_data:
             config.logging.backup_count = log_data["backup_count"]
 
-    # Update other sections as needed
-    if "upload" in data:
-        upload_data = data["upload"]
-        if "max_file_size_mb" in upload_data:
-            config.upload.max_file_size_mb = upload_data["max_file_size_mb"]
-        if "allowed_types" in upload_data:
-            config.upload.allowed_types = upload_data["allowed_types"]
+    # Update pipeline section
+    if "pipeline" in data:
+        pipeline_data = data["pipeline"]
+        if "default_timeout" in pipeline_data:
+            config.pipeline.default_timeout = pipeline_data["default_timeout"]
+        if "max_concurrent_jobs" in pipeline_data:
+            config.pipeline.max_concurrent_jobs = pipeline_data["max_concurrent_jobs"]
+
+    # Update auth section
+    if "auth" in data:
+        auth_data = data["auth"]
+        if "client_secret" in auth_data:
+            config.auth.client_secret = auth_data["client_secret"]
 
     if "security" in data:
         security_data = data["security"]
         if "encrypt_credentials" in security_data:
             config.security.encrypt_credentials = security_data["encrypt_credentials"]
         if "validate_certificates" in security_data:
-            config.security.validate_certificates = security_data["validate_certificates"]
+            config.security.validate_inputs = security_data["validate_certificates"]

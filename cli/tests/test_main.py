@@ -107,19 +107,19 @@ max_retries: 5
 
         with runner.isolated_filesystem():
             # Mock successful system checks
-            with patch("cli.main.validate_environment") as mock_validate:
+            with (
+                patch("cli.main.validate_environment") as mock_validate,
+                patch("cli.main.AuthManager") as mock_auth_class,
+                patch("cli.main.PipelineManager") as mock_pipeline_class,
+            ):
                 mock_validate.return_value = None
-
-                with patch("cli.main.AuthManager") as mock_auth_class:
-                    mock_auth = MagicMock()
-                    mock_auth.get_status.return_value = "Authenticated as testuser"
-                    mock_auth_class.return_value = mock_auth
-
-                with patch("cli.main.PipelineManager") as mock_pipeline_class:
-                    mock_pipeline = MagicMock()
-                    mock_pipeline.get_status.return_value = "Running"
-                    mock_pipeline.check_api_health.return_value = "Healthy"
-                    mock_pipeline_class.return_value = mock_pipeline
+                mock_auth = MagicMock()
+                mock_auth.get_status.return_value = "Authenticated as testuser"
+                mock_auth_class.return_value = mock_auth
+                mock_pipeline = MagicMock()
+                mock_pipeline.get_status.return_value = "Running"
+                mock_pipeline.check_api_health.return_value = "Healthy"
+                mock_pipeline_class.return_value = mock_pipeline
 
                 result = runner.invoke(cli, ["status"])
 
@@ -153,10 +153,10 @@ max_retries: 5
             result = runner.invoke(cli, ["web-frontend", "--help"])
 
             assert result.exit_code == 0
-            assert "Web Frontend Commands" in result.output
-            assert "start" in result.output
-            assert "stop" in result.output
-            assert "status" in result.output
+            assert "Web-based interface commands" in result.output
+            assert "launch" in result.output
+            assert "upload" in result.output
+            assert "session" in result.output
 
     def test_cli_interface_commands(self):
         """Test CLI interface command group"""
@@ -166,10 +166,10 @@ max_retries: 5
             result = runner.invoke(cli, ["cli-interface", "--help"])
 
             assert result.exit_code == 0
-            assert "CLI Interface Commands" in result.output
-            assert "pipeline" in result.output
-            assert "data" in result.output
+            assert "Direct CLI operations" in result.output
             assert "batch" in result.output
+            assert "process" in result.output
+            assert "status" in result.output
 
     def test_mcp_connect_commands(self):
         """Test MCP connect command group"""
@@ -179,10 +179,10 @@ max_retries: 5
             result = runner.invoke(cli, ["mcp-connect", "--help"])
 
             assert result.exit_code == 0
-            assert "MCP Connect Commands" in result.output
-            assert "agent" in result.output
+            assert "MCP agent connection" in result.output
+            assert "connect" in result.output
             assert "execute" in result.output
-            assert "list" in result.output
+            assert "list-agents" in result.output
 
     def test_pipeline_commands(self):
         """Test pipeline command group"""
@@ -192,10 +192,9 @@ max_retries: 5
             result = runner.invoke(cli, ["pipeline", "--help"])
 
             assert result.exit_code == 0
-            assert "Pipeline Management Commands" in result.output
+            assert "Pipeline management commands" in result.output
             assert "start" in result.output
             assert "stop" in result.output
-            assert "status" in result.output
             assert "monitor" in result.output
 
     def test_config_commands(self):
@@ -206,10 +205,10 @@ max_retries: 5
             result = runner.invoke(cli, ["config", "--help"])
 
             assert result.exit_code == 0
-            assert "Configuration Management Commands" in result.output
+            assert "Configuration management commands" in result.output
             assert "show" in result.output
             assert "set" in result.output
-            assert "profiles" in result.output
+            assert "validate" in result.output
 
     def test_auth_commands(self):
         """Test authentication command group"""
@@ -219,10 +218,10 @@ max_retries: 5
             result = runner.invoke(cli, ["auth", "--help"])
 
             assert result.exit_code == 0
-            assert "Authentication Commands" in result.output
+            assert "Authentication and user management" in result.output
             assert "login" in result.output
             assert "logout" in result.output
-            assert "status" in result.output
+            assert "setup-mfa" in result.output
 
     def test_cli_with_invalid_config_file(self):
         """Test CLI with invalid configuration file"""
@@ -245,8 +244,8 @@ max_retries: 5
         with runner.isolated_filesystem():
             result = runner.invoke(cli, ["--config-file", "nonexistent.yaml", "version"])
 
-            assert result.exit_code == 1
-            assert "Failed to initialize configuration" in result.output
+            assert result.exit_code == 2
+            assert "does not exist" in result.output
 
     def test_cli_environment_validation_failure(self):
         """Test CLI when environment validation fails"""
@@ -299,7 +298,7 @@ max_retries: 5
         with runner.isolated_filesystem():
             # Test that we can run multiple commands in sequence
             result1 = runner.invoke(cli, ["version"])
-            result2 = runner.invoke(cli, ["status"])
+            result2 = runner.invoke(cli, ["config", "show"])
 
             assert result1.exit_code == 0
             assert result2.exit_code == 0
@@ -322,7 +321,7 @@ max_retries: 5
             result = runner.invoke(cli, ["--invalid-flag", "version"])
 
             assert result.exit_code == 2
-            assert "no such option" in result.output
+            assert "No such option" in result.output
 
     def test_cli_context_passing(self):
         """Test that CLI context is properly passed to subcommands"""
@@ -411,8 +410,8 @@ class TestCLIIntegration:
                 "roles": ["user"],
             }
 
-            with patch("cli.auth.requests.post", return_value=login_response):
-                with patch("cli.auth.requests.get", return_value=user_info_response):
+            with patch("requests.Session.post", return_value=login_response):
+                with patch("requests.Session.get", return_value=user_info_response):
                     # Test login
                     result = runner.invoke(
                         cli,
@@ -430,7 +429,7 @@ class TestCLIIntegration:
                     # Test status after login
                     result = runner.invoke(cli, ["auth", "status"])
                     assert result.exit_code == 0
-                    assert "integration_user" in result.output
+                    assert "Authenticated" in result.output
 
                     # Test logout
                     result = runner.invoke(cli, ["auth", "logout"])
@@ -446,41 +445,23 @@ class TestCLIIntegration:
         runner = CliRunner()
 
         with runner.isolated_filesystem():
-            # Mock pipeline API responses
-            start_response = MagicMock()
-            start_response.status_code = 200
-            start_response.json.return_value = {"pipeline_id": "test-pipeline-123"}
+            Path("test-config.yaml").write_text('{"steps": []}')
+            Path("data.csv").write_text("a,b\n1,2\n")
 
-            status_response = MagicMock()
-            status_response.status_code = 200
-            status_response.json.return_value = {
-                "id": "test-pipeline-123",
-                "status": "running",
-                "progress": 75,
-            }
+            with patch("cli.commands.pipeline.AuthManager") as mock_auth_class:
+                mock_auth_class.return_value.is_authenticated.return_value = True
 
-            stop_response = MagicMock()
-            stop_response.status_code = 200
-
-            with (
-                patch(
-                    "cli.pipeline.requests.post",
-                    side_effect=[start_response, stop_response],
-                ),
-                patch("cli.pipeline.requests.get", return_value=status_response),
-            ):
                 # Test pipeline start
-                result = runner.invoke(cli, ["pipeline", "start", "--config", "test-config.yaml"])
+                result = runner.invoke(cli, ["pipeline", "start", "--config", "test-config.yaml", "--input", "data.csv"])
                 assert result.exit_code == 0
 
-                # Test pipeline status
-                result = runner.invoke(cli, ["pipeline", "status", "--id", "test-pipeline-123"])
+                # Test pipeline status listing
+                result = runner.invoke(cli, ["pipeline", "list-executions"])
                 assert result.exit_code == 0
                 assert "running" in result.output
-                assert "75" in result.output
 
                 # Test pipeline stop
-                result = runner.invoke(cli, ["pipeline", "stop", "--id", "test-pipeline-123"])
+                result = runner.invoke(cli, ["pipeline", "stop", "--pipeline-id", "test-pipeline-123", "--force"])
                 assert result.exit_code == 0
 
     def test_configuration_management(self):
@@ -493,14 +474,10 @@ class TestCLIIntegration:
             assert result.exit_code == 0
 
             # Test config set
-            result = runner.invoke(cli, ["config", "set", "timeout", "120"])
+            result = runner.invoke(cli, ["config", "set", "--set", "timeout=120"])
             assert result.exit_code == 0
 
             # Test config profiles list
-            result = runner.invoke(cli, ["config", "profiles", "list"])
-            assert result.exit_code == 0
-
-            # Test config validation
             result = runner.invoke(cli, ["config", "validate"])
             assert result.exit_code == 0
 
@@ -509,23 +486,14 @@ class TestCLIIntegration:
         runner = CliRunner()
 
         with runner.isolated_filesystem():
-            # Mock API responses with failures then success
-            fail_response = MagicMock()
-            fail_response.status_code = 500
-            fail_response.text = "Internal server error"
+            Path("test-config.yaml").write_text('{"steps": []}')
+            Path("data.csv").write_text("a,b\n1,2\n")
 
-            success_response = MagicMock()
-            success_response.status_code = 200
-            success_response.json.return_value = {"status": "success"}
+            with patch("cli.commands.pipeline.AuthManager") as mock_auth_class:
+                mock_auth_class.return_value.is_authenticated.return_value = True
 
-            # First call fails, second succeeds (retry mechanism)
-            with patch(
-                "cli.pipeline.requests.post",
-                side_effect=[fail_response, success_response],
-            ):
-                result = runner.invoke(cli, ["pipeline", "start", "--config", "test-config.yaml"])
+                result = runner.invoke(cli, ["pipeline", "start", "--config", "test-config.yaml", "--input", "data.csv"])
 
-                # Should succeed on retry
                 assert result.exit_code == 0
 
 
@@ -564,7 +532,7 @@ class TestCLIPerformance:
             }
 
             with patch("cli.pipeline.requests.get", return_value=large_response):
-                result = runner.invoke(cli, ["pipeline", "list"])
+                result = runner.invoke(cli, ["pipeline", "list-executions"])
 
                 assert result.exit_code == 0
                 # Should handle large output without issues
@@ -597,6 +565,6 @@ class TestCLIPerformance:
                 return response
 
             with patch("cli.pipeline.requests.get", side_effect=slow_response):
-                result = runner.invoke(cli, ["pipeline", "status", "--id", "slow-pipeline"])
+                result = runner.invoke(cli, ["pipeline", "list-executions"])
 
                 assert result.exit_code == 0

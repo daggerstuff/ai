@@ -23,7 +23,7 @@ logger = get_logger(__name__)
 @click.pass_context
 def pipeline_group(ctx):
     """Pipeline management commands for AI operations."""
-    setup_logging(ctx.obj.get("verbose", False))
+    setup_logging(ctx.obj.get("log_level", "INFO"))
     logger.info("Pipeline management command group initialized")
 
 

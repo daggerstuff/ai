@@ -223,7 +223,7 @@ class CLIConfig(BaseModel):
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "CLIConfig":
+    def from_dict(cls, data: dict[str, Any]) -> CLIConfig:
         """Create configuration from dictionary."""
         instance = cls(profile=data.get("profile", "default"))
         if "api_base_url" in data:
@@ -270,6 +270,8 @@ class CLIConfig(BaseModel):
                 logger.info(f"Loaded configuration from {config_file}")
                 break  # Use first valid config file
             except Exception as e:
+                if config_file == self._config_file:
+                    raise CLIConfigError(str(e)) from e
                 logger.warning(f"Failed to load config from {config_file}: {e}")
 
         # Override with environment variables

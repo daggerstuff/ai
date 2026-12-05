@@ -21,7 +21,7 @@ logger = get_logger(__name__)
 @click.pass_context
 def auth_group(ctx):
     """Authentication and user management commands."""
-    setup_logging(ctx.obj.get("verbose", False))
+    setup_logging(ctx.obj.get("log_level", "INFO"))
     logger.info("Auth command group initialized")
 
 
@@ -38,34 +38,32 @@ def login(_ctx, username: str, password: str, profile: str | None):
 
         click.echo(f"🔐 Logging in as {username}...")
 
-        # Attempt login
-        login_result = auth_manager.login(username, password)
+        # Attempt login (raises AuthenticationError on failure)
+        auth_manager.authenticate(username, password)
 
-        if login_result["success"]:
-            click.echo("✅ Login successful!")
+        click.echo("✅ Login successful!")
 
-            # Display user information
-            user_info = login_result.get("user", {})
-            click.echo(f"👤 Welcome, {user_info.get('name', username)}!")
+        # Display user information from the stored token
+        user_info = auth_manager.get_user_info() or {}
+        display_name = user_info.get("username") or user_info.get("email") or username
+        click.echo(f"👤 Welcome, {display_name}!")
 
-            if user_info.get("role"):
-                click.echo(f"🎭 Role: {user_info['role']}")
+        roles = user_info.get("roles") or []
+        if roles:
+            click.echo(f"🎭 Role: {', '.join(roles)}")
 
-            # Display token information
-            token_info = login_result.get("token_info", {})
-            if token_info.get("expires_in"):
-                expires_hours = token_info["expires_in"] / 3600
-                click.echo(f"⏰ Token expires in: {expires_hours:.1f} hours")
+        if auth_manager.config.auth.token_expiry:
+            try:
+                expiry = datetime.datetime.fromisoformat(auth_manager.config.auth.token_expiry)
+                hours = (expiry - datetime.datetime.now(datetime.UTC)).total_seconds() / 3600
+                click.echo(f"⏰ Token expires in: {hours:.1f} hours")
+            except ValueError:
+                pass
 
-            # Save login information
-            auth_manager.save_credentials()
+        # Save login information
+        auth_manager.save_credentials()
 
-            click.echo("💾 Credentials saved securely")
-
-        else:
-            error_msg = login_result.get("error", "Login failed")
-            click.echo(f"❌ Login failed: {error_msg}", err=True)
-            raise click.Abort()
+        click.echo("💾 Credentials saved securely")
 
     except Exception as e:
         logger.error(f"Login failed: {e}")
@@ -128,25 +126,26 @@ def status(_ctx, profile: str | None):
         config = get_config(profile)
         auth_manager = AuthManager(config)
 
-        click.echo(f"🔍 Authentication Status (Profile: {config.profile_name})")
+        click.echo(f"🔍 Authentication Status (Profile: {config.profile})")
         click.echo("-" * 50)
 
         if auth_manager.is_authenticated():
-            user_info = auth_manager.get_user_info()
+            user_info = auth_manager.get_user_info() or {}
             token_info = auth_manager.get_token_info()
 
             click.echo("✅ Authenticated")
-            click.echo(f"👤 User: {user_info.get('name', 'Unknown')}")
+            click.echo(f"👤 User: {user_info.get('username') or user_info.get('email') or 'Unknown'}")
             click.echo(f"📧 Email: {user_info.get('email', 'Unknown')}")
 
-            if user_info.get("role"):
-                click.echo(f"🎭 Role: {user_info['role']}")
+            roles = user_info.get("roles") or []
+            if roles:
+                click.echo(f"🎭 Role: {', '.join(roles)}")
 
             # Token information
             if token_info:
                 expires_at = token_info.get("expires_at")
                 if expires_at:
-                    expires_datetime = datetime.datetime.fromtimestamp(expires_at)
+                    expires_datetime = datetime.datetime.fromtimestamp(expires_at, tz=datetime.UTC)
                     time_remaining = expires_datetime - datetime.datetime.now(datetime.UTC)
 
                     if time_remaining.total_seconds() > 0:
@@ -230,15 +229,16 @@ def profile(_ctx, profile: str | None):
         click.echo("👤 User Profile")
         click.echo("-" * 50)
 
-        user_info = auth_manager.get_user_info()
+        user_info = auth_manager.get_user_info() or {}
 
         # Basic information
         click.echo(f"Name: {user_info.get('name', 'Not provided')}")
         click.echo(f"Email: {user_info.get('email', 'Not provided')}")
         click.echo(f"Username: {user_info.get('username', 'Not provided')}")
 
-        if user_info.get("role"):
-            click.echo(f"Role: {user_info['role']}")
+        roles = user_info.get("roles") or []
+        if roles:
+            click.echo(f"Role: {', '.join(roles)}")
 
         # Organization information
         if user_info.get("organization"):

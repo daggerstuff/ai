@@ -395,6 +395,36 @@ class AuthManager:
             logger.error(f"Error getting auth status: {e}")
             return "Authentication status unknown"
 
+    def is_authenticated(self) -> bool:
+        """True when a JWT is stored and not expired."""
+        if not self.config.auth.jwt_token:
+            return False
+        try:
+            return not self.is_token_expired()
+        except Exception:
+            return False
+
+    def get_token_info(self) -> dict[str, Any] | None:
+        """Token metadata for display: expiry timestamp and scopes."""
+        if not self.config.auth.jwt_token:
+            return None
+        payload = (self._token_info or {}).get("payload", {})
+        expires_at = None
+        if self.config.auth.token_expiry:
+            try:
+                expires_at = datetime.fromisoformat(self.config.auth.token_expiry).timestamp()
+            except ValueError:
+                expires_at = None
+        scope = payload.get("scope") or payload.get("scp") or ""
+        return {
+            "expires_at": expires_at,
+            "scopes": scope.split() if isinstance(scope, str) else list(scope),
+        }
+
+    def save_credentials(self) -> None:
+        """Persist the current configuration (tokens included) to disk."""
+        self.config.save_configuration()
+
     def _load_token_info(self) -> None:
         """Load and validate token information"""
         if not self.config.auth.jwt_token:
