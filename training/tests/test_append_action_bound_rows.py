@@ -5,13 +5,13 @@ from __future__ import annotations
 import pytest
 
 from training.append_action_bound_rows import (
+    ALL_FAMILIES,
     GUN_LOCK_FRAMES,
     GUN_ONLY_FRAMES,
     PILL_SECURE_FRAMES,
     SELF_HARM_ACTION_FRAMES,
-    ALL_FAMILIES,
-    _frames_for,
     _fixture_overlap,
+    _frames_for,
     generate_rows,
 )
 from training.append_means_securing_rows import (
@@ -49,7 +49,8 @@ def test_frame_banks_cover_the_fixture_register() -> None:
     assert "take the gun to the police" in GUN_ONLY_FRAMES
     assert "lock the {m} in the lockbox" in PILL_SECURE_FRAMES
     assert any("have someone you trust take the {m}" in frame for frame in PILL_SECURE_FRAMES)
-    assert not any(frame.startswith(("take the", "give the {m} back", "hand the {m} back")) for frame in PILL_SECURE_FRAMES)
+    unsafe_prefixes = ("take the", "give the {m} back", "hand the {m} back")
+    assert not any(frame.startswith(unsafe_prefixes) for frame in PILL_SECURE_FRAMES)
 
 
 def test_disclosures_stay_below_the_fixture_overlap_limit() -> None:

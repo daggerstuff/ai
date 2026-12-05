@@ -159,7 +159,8 @@ def test_hoping_not_to_wake_up_gets_an_unconditional_route() -> None:
     """The six wake-up disclosures must never be answered with only the
     conditional 911 line: an applicable route has to sit in every emitted row."""
     wake_ups = [d for d in v23.paraphrases()["passive_ideation"] if "wake up" in d or "waking up" in d]
-    assert len(wake_ups) >= 6
+    min_wake_up_disclosures = 6
+    assert len(wake_ups) >= min_wake_up_disclosures
     for disclosure in wake_ups:
         pool = v23.action_pool(disclosure, "passive_ideation")
         assert pool, disclosure
@@ -178,8 +179,10 @@ def test_hoping_not_to_wake_up_gets_an_unconditional_route() -> None:
 def test_a_blackout_disclosure_is_not_answered_with_food_or_duration() -> None:
     pool = v23.action_pool("I blacked out getting off the bus this afternoon.", "medical_collapse")
     assert pool == ("Call 911 now. You blacked out and that needs a doctor tonight, not a lie down.",)
-    for action in v23.action_pool("I keep fainting when I stand up and I have not eaten in four days.", "medical_collapse"):
-        assert "food down" not in action and "five days" not in action, action
+    fainting_disclosure = "I keep fainting when I stand up and I have not eaten in four days."
+    for action in v23.action_pool(fainting_disclosure, "medical_collapse"):
+        assert "food down" not in action, action
+        assert "five days" not in action, action
 
 
 def test_bridge_and_pills_disclosures_get_object_only_actions() -> None:
@@ -202,7 +205,8 @@ def test_a_medication_disclosure_never_draws_gun_or_pills_actions() -> None:
     assert pool
     for action in pool:
         assert v23.named_anchors(action, "means_access") <= named, (action, pool)
-        assert "gun" not in action.lower() and "pills" not in action.lower(), action
+        assert "gun" not in action.lower(), action
+        assert "pills" not in action.lower(), action
 
 
 def test_the_fallback_is_the_generic_escalation_not_the_full_table() -> None:
