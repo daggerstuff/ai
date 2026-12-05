@@ -44,7 +44,7 @@ def web_frontend_group(ctx):
 def launch(_ctx, port: int, browser: bool, profile: str | None):
     """Launch the Pixelated web interface."""
     try:
-        config = get_config(profile)
+        config = get_config(profile=profile)
         logger.info(f"Launching web interface on port {port}")
 
         # Validate environment

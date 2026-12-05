@@ -410,8 +410,8 @@ class TestCLIIntegration:
                 "roles": ["user"],
             }
 
-            with patch("requests.Session.post", return_value=login_response):
-                with patch("requests.Session.get", return_value=user_info_response):
+            with patch("cli.auth.requests.post", return_value=login_response):
+                with patch("cli.auth.requests.get", return_value=user_info_response):
                     # Test login
                     result = runner.invoke(
                         cli,

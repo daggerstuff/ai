@@ -51,7 +51,7 @@ def show(_ctx, profile: str | None, show_all: bool, decrypt: bool):
 
         else:
             # Show specific profile or current
-            config = get_config(profile)
+            config = get_config(profile=profile)
 
             click.echo(f"⚙️  Configuration Profile: {config.profile}")
             click.echo("-" * 50)
@@ -102,7 +102,7 @@ def show(_ctx, profile: str | None, show_all: bool, decrypt: bool):
 def set(_ctx, profile: str | None, set_values: tuple, interactive: bool):
     """Set configuration values."""
     try:
-        config = get_config(profile)
+        config = get_config(profile=profile)
 
         if interactive:
             _interactive_config(config)
@@ -150,7 +150,7 @@ def reset(_ctx, profile: str | None, force: bool):
                 click.echo("❌ Reset cancelled")
                 return
 
-        config = get_config(profile)
+        config = get_config(profile=profile)
         config.reset_to_defaults()
         save_config(config)
 
@@ -175,11 +175,11 @@ def copy(_ctx, from_profile: str, to_profile: str, overwrite: bool):
             click.echo("❌ Source and target profiles cannot be the same", err=True)
             return
 
-        source_config = get_config(from_profile)
+        source_config = get_config(profile=from_profile)
 
         # Check if target exists
         try:
-            get_config(to_profile)
+            get_config(profile=to_profile)
             if not overwrite:
                 click.echo(f"❌ Target profile '{to_profile}' already exists. Use --overwrite to replace.", err=True)
                 return
@@ -206,7 +206,7 @@ def copy(_ctx, from_profile: str, to_profile: str, overwrite: bool):
 def validate(_ctx, profile: str | None, strict: bool):
     """Validate configuration settings."""
     try:
-        config = get_config(profile)
+        config = get_config(profile=profile)
 
         click.echo(f"🔍 Validating configuration profile: {config.profile}")
 
@@ -248,7 +248,7 @@ def validate(_ctx, profile: str | None, strict: bool):
 def export(_ctx, profile: str | None, output: str, format: str, include_secrets: bool):
     """Export configuration to file."""
     try:
-        config = get_config(profile)
+        config = get_config(profile=profile)
 
         click.echo(f"📤 Exporting configuration profile: {config.profile}")
         click.echo(f"📁 Output: {output}")
@@ -308,7 +308,7 @@ def import_config(_ctx, file: str, profile: str | None, overwrite: bool):
 
         # Check if target exists
         try:
-            get_config(target_profile)
+            get_config(profile=target_profile)
             if not overwrite:
                 click.echo(f"❌ Profile '{target_profile}' already exists. Use --overwrite to replace.", err=True)
                 return
