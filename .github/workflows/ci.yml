@@ -66,3 +66,6 @@ jobs:
 
       - name: Refuse new duplicate Python modules
         run: python3 scripts/ci/check_duplicate_python_modules.py
+
+      - name: Refuse reintroduced duplicate Python modules
+        run: python3 scripts/ci/regress96.py
