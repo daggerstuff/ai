@@ -9,11 +9,7 @@ from unittest.mock import patch
 import pytest
 
 # Import the module under test
-try:
-    from security_test_framework import *
-except ImportError:
-    # Handle import errors gracefully
-    pass
+from .security_test_framework import SecurityTestFramework
 
 
 class TestSecurityTestFramework:
@@ -165,11 +161,35 @@ class TestSecurityTestFramework:
         # Assert
         assert expected_result is True
 
-    def test_error_handling(self):
-        """Test error handling scenarios"""
-        with pytest.raises((TypeError, ValueError, AttributeError)):
-            # Test code that should raise an exception
-            pass
+    @pytest.mark.asyncio
+    async def test_error_handling(self):
+        """A failing security test is recorded as a failure, not propagated"""
+        framework = SecurityTestFramework(base_url="http://localhost:9")
+
+        async def _boom():
+            raise RuntimeError("simulated test failure")
+
+        for name in (
+            "test_authentication_security",
+            "test_authorization_security",
+            "test_input_validation_security",
+            "test_session_management_security",
+            "test_api_security",
+            "test_injection_vulnerabilities",
+            "test_xss_vulnerabilities",
+            "test_csrf_protection",
+            "test_cryptography_implementation",
+            "test_infrastructure_security",
+        ):
+            setattr(framework, name, _boom)
+
+        report = await framework.run_comprehensive_security_scan()
+
+        assert len(framework.test_results) == 10
+        assert all(not result.passed for result in framework.test_results)
+        assert all("simulated test failure" in result.details["error"] for result in framework.test_results)
+        assert report["test_statistics"]["total_tests"] == 10
+        assert report["test_statistics"]["failed_tests"] == 10
 
     def test_edge_cases(self):
         """Test edge cases and boundary conditions"""
