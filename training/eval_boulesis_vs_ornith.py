@@ -317,7 +317,7 @@ def extract_response(raw: str) -> str:
         candidate = text.strip()
 
     candidate = re.sub(
-        r"^(Final Selection|Final|Response|Output|Therapist|Counselor)\s*[:\-–]\s*",
+        r"^(Final Selection|Final|Response|Output|Therapist|Counselor)\s*[:\-\u2013]\s*",
         "",
         candidate,
         flags=re.IGNORECASE,

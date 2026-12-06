@@ -8,7 +8,7 @@ model (72B/110B) using a combined KD loss:
   - **Cross-entropy on tokens** — ground-truth supervision.
 
 Supports DeepSpeed ZeRO-3 for multi-GPU training (viable for 7B student
-on 2× A100 per blueprint §2).
+on 2\u00d7 A100 per blueprint §2).
 
 Pipeline stages:
   1. Generate teacher outputs on the training data (offline, once).

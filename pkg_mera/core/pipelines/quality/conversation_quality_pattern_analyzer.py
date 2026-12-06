@@ -568,7 +568,7 @@ class HallucinationSeverity(StrEnum):
 
     @property
     def numeric(self) -> float:
-        """Numeric weight for aggregation (0.0 – 1.0)."""
+        """Numeric weight for aggregation (0.0 \u2013 1.0)."""
         return {
             HallucinationSeverity.LOW: 0.25,
             HallucinationSeverity.MEDIUM: 0.5,
@@ -627,7 +627,7 @@ class HallucinationReport:
 
     @property
     def hallucination_rate(self) -> float:
-        """Fraction of findings classified as hallucinations (0.0 – 1.0).
+        """Fraction of findings classified as hallucinations (0.0 \u2013 1.0).
 
         A finding is a hallucination if its severity is at least MEDIUM.
         Returns 0.0 when there are no findings.

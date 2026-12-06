@@ -8,7 +8,7 @@ session_dialogue: [{role: "Counselor"|"Client", text: str}]
 Counselor text may contain XML-like meta tags (<assessment>, <client_state>, <skill>, <strategy>)
   before the actual response — these are stripped for ChatML content.
 
-Size: 369 files × ~8 sessions × ~63 turns = ~186K dialogue turns
+Size: 369 files \u00d7 ~8 sessions \u00d7 ~63 turns = ~186K dialogue turns
 Language: Chinese (zh)
 Therapy modalities: BT, CBT, HET, Integrative, PDT, PMT
 

@@ -81,7 +81,7 @@ class StageConfig:
 STAGE_CONFIGS: dict[str, StageConfig] = {
     "stage1_foundation": StageConfig(
         stage_id="stage1_foundation",
-        stage_name="Stage 1 – Foundation & Rapport",
+        stage_name="Stage 1 \u2013 Foundation & Rapport",
         target_share=0.40,
         empathy_floor=0.70,
         clinical_floor=0.30,
@@ -97,7 +97,7 @@ STAGE_CONFIGS: dict[str, StageConfig] = {
     ),
     "stage2_therapeutic_expertise": StageConfig(
         stage_id="stage2_therapeutic_expertise",
-        stage_name="Stage 2 – Therapeutic Expertise & Reasoning",
+        stage_name="Stage 2 \u2013 Therapeutic Expertise & Reasoning",
         target_share=0.25,
         empathy_floor=0.75,
         clinical_floor=0.50,
@@ -113,7 +113,7 @@ STAGE_CONFIGS: dict[str, StageConfig] = {
     ),
     "stage3_edge_stress_test": StageConfig(
         stage_id="stage3_edge_stress_test",
-        stage_name="Stage 3 – Edge Stress Test & Scenario Bank",
+        stage_name="Stage 3 \u2013 Edge Stress Test & Scenario Bank",
         target_share=0.20,
         empathy_floor=0.60,
         clinical_floor=0.40,
@@ -129,7 +129,7 @@ STAGE_CONFIGS: dict[str, StageConfig] = {
     ),
     "stage4_voice_persona": StageConfig(
         stage_id="stage4_voice_persona",
-        stage_name="Stage 4 – Voice, Persona & Delivery",
+        stage_name="Stage 4 \u2013 Voice, Persona & Delivery",
         target_share=0.15,
         empathy_floor=0.80,
         clinical_floor=0.35,

@@ -169,7 +169,7 @@ class SoftInjector:
     ) -> ReverieVector:
         """
         Apply exponential decay to a reverie.
-        Influence = resonance × 2^(-messages_since_trigger / half_life)
+        Influence = resonance \u00d7 2^(-messages_since_trigger / half_life)
         """
         messages_since = message_count - reverie.last_triggered_at
         if messages_since <= 0:

@@ -59,7 +59,7 @@ class TestPatientPsiIntegration:
         assert create.status_code == 201
         session_id = create.json()["session_id"]
 
-        # Interact × 3
+        # Interact x 3
         for i, msg in enumerate(["Hello", "Tell me more", "How does that make you feel?"], 1):
             resp = client.post(
                 f"/api/v1/patient-psi/sessions/{session_id}/interact",

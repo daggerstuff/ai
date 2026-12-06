@@ -34,7 +34,7 @@ class StageMapping:
 STAGE_TAXONOMY = {
     "stage1_foundation": StageMapping(
         stage_id="stage1_foundation",
-        stage_name="Stage 1 – Foundation & Rapport",
+        stage_name="Stage 1 \u2013 Foundation & Rapport",
         target_share=0.40,
         source_files=[
             "data/normalized/mental_health_counseling_normalized.jsonl",
@@ -45,7 +45,7 @@ STAGE_TAXONOMY = {
     ),
     "stage2_therapeutic_expertise": StageMapping(
         stage_id="stage2_therapeutic_expertise",
-        stage_name="Stage 2 – Therapeutic Expertise & Reasoning",
+        stage_name="Stage 2 \u2013 Therapeutic Expertise & Reasoning",
         target_share=0.25,
         source_files=[
             "data/normalized/cot_reasoning_normalized.jsonl",
@@ -56,7 +56,7 @@ STAGE_TAXONOMY = {
     ),
     "stage3_edge_stress_test": StageMapping(
         stage_id="stage3_edge_stress_test",
-        stage_name="Stage 3 – Edge Stress Test & Scenario Bank",
+        stage_name="Stage 3 \u2013 Edge Stress Test & Scenario Bank",
         target_share=0.20,
         source_files=[
             "pipelines/edge_case/output/edge_cases_training_format.jsonl",
@@ -67,7 +67,7 @@ STAGE_TAXONOMY = {
     ),
     "stage4_voice_persona": StageMapping(
         stage_id="stage4_voice_persona",
-        stage_name="Stage 4 – Voice, Persona & Delivery",
+        stage_name="Stage 4 \u2013 Voice, Persona & Delivery",
         target_share=0.15,
         source_files=[
             "data/tim_fletcher_voice/exports/tim_fletcher_conversations.jsonl",

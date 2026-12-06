@@ -987,7 +987,7 @@ def main():
     status_counts = pd.Series([r.status for r in report.audit_records]).value_counts()
     logger.info("\n📊 Audit Summary:")
     for status, count in status_counts.items():
-        icon = "✅" if status == "pass" else "⚠️" if status == "warning" else "❌" if status == "fail" else "ℹ️"
+        icon = "✅" if status == "pass" else "⚠️" if status == "warning" else "❌" if status == "fail" else "\u2139️"
         logger.info(f"   {icon} {status.title()}: {count}")
 
     # Show top risks

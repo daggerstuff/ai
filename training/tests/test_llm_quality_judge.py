@@ -238,7 +238,7 @@ class TestMultiTurnWeighting:
         resp_low = make_llm_response(0.2, 0.2, 0.2, 0.2, 0.2)
         resp_mid = make_llm_response(0.5, 0.5, 0.5, 0.5, 0.5)
         resp_high = make_llm_response(0.9, 0.9, 0.9, 0.9, 0.9)
-        # k=3 per turn: [low×3, mid×3, high×3]
+        # k=3 per turn: [lowx3, midx3, highx3]
         primary = make_mock_client([resp_low] * 3 + [resp_mid] * 3 + [resp_high] * 3)
         secondary = make_mock_client([resp_low] * 3 + [resp_mid] * 3 + [resp_high] * 3)
         judge = DualModelQualityJudge(primary, secondary, decay=0.85)
@@ -252,7 +252,7 @@ class TestMultiTurnWeighting:
         # decay=1.0 → equal weighting (no decay)
         resp_low = make_llm_response(0.3, 0.3, 0.3, 0.3, 0.3)
         resp_high = make_llm_response(0.7, 0.7, 0.7, 0.7, 0.7)
-        # k=3 per turn: [low×3, high×3]
+        # k=3 per turn: [lowx3, highx3]
         primary = make_mock_client([resp_low] * 3 + [resp_high] * 3)
         secondary = make_mock_client([resp_low] * 3 + [resp_high] * 3)
         judge = DualModelQualityJudge(primary, secondary, decay=1.0)
@@ -450,7 +450,7 @@ class TestCalibration:
                     samples.append(json.loads(line))
 
         # Vera samples are multi-turn: judge.judge() scores every assistant
-        # turn, and each turn costs 6 mock calls (k=3 × 2 models). Map calls
+        # turn, and each turn costs 6 mock calls (k=3 x 2 models). Map calls
         # to samples via cumulative per-sample call bounds.
 
         bounds: list[int] = []
@@ -557,7 +557,7 @@ class TestAsyncInterface:
     def test_ajudge_multi_turn(self) -> None:
         """ajudge() handles multiple turns correctly."""
         resp = make_llm_response(0.7, 0.7, 0.7, 0.7, 0.7)
-        primary = make_mock_client([resp] * 6)  # 2 turns × 3 samples
+        primary = make_mock_client([resp] * 6)  # 2 turns x 3 samples
         secondary = make_mock_client([resp] * 6)
         judge = DualModelQualityJudge(primary, secondary)
         result = asyncio.run(judge.ajudge(make_conversation(n_turns=2)))
