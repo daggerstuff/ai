@@ -16,7 +16,7 @@ import stat
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from letta import LettaClient as SDKClient
 
@@ -305,16 +305,17 @@ class LettaClient:
         self._initialized = False
 
 
-# Singleton instance
-_client: LettaClient | None = None
+class _ClientState:
+    """Holds the lazily-initialised global LettaClient instance."""
+
+    instance: ClassVar[LettaClient | None] = None
 
 
 def get_client(config: LettaConfig | None = None) -> LettaClient:
     """Get or create the global Letta client instance."""
-    global _client
-    if _client is None:
-        _client = LettaClient(config)
-    return _client
+    if _ClientState.instance is None:
+        _ClientState.instance = LettaClient(config)
+    return _ClientState.instance
 
 
 async def initialize_client(config: LettaConfig | None = None) -> LettaClient:

@@ -12,10 +12,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
+from functools import cache
 from typing import Any
-
-_TRANSFORMERS_PIPELINE: Callable[..., Any] | None = None
-_PIPELINE_IMPORT_ATTEMPTED = False
 
 
 def _disable_transformer_models() -> bool:
@@ -27,18 +25,14 @@ def _disable_transformer_models() -> bool:
     }
 
 
+@cache
 def _load_transformers_pipeline() -> Callable[..., Any] | None:
-    global _TRANSFORMERS_PIPELINE, _PIPELINE_IMPORT_ATTEMPTED
-    if _PIPELINE_IMPORT_ATTEMPTED or _TRANSFORMERS_PIPELINE is not None:
-        return _TRANSFORMERS_PIPELINE
-    _PIPELINE_IMPORT_ATTEMPTED = True
+    """Lazily import transformers.pipeline only when runtime support is enabled."""
     if _disable_transformer_models():
         return None
     try:
         module = importlib.import_module("transformers")
-        pipeline = module.pipeline
-        _TRANSFORMERS_PIPELINE = pipeline
-        return pipeline
+        return module.pipeline
     except Exception:
         return None
 

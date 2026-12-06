@@ -8,7 +8,7 @@ for the CLI tool, ensuring HIPAA++ compliance and secure credential management.
 import logging
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import yaml
 from cryptography.fernet import Fernet
@@ -667,21 +667,22 @@ class ConfigProfile(BaseModel):
             return False
 
 
-# Module-level config singleton
-_config_instance: CLIConfig | None = None
+class _ConfigSingleton:
+    """Holder for the module-level CLIConfig singleton."""
+
+    instance: ClassVar[CLIConfig | None] = None
 
 
 def get_config(config_file=None, profile: str = "default") -> CLIConfig:
     """Get or create the global CLIConfig instance."""
-    global _config_instance
-    if _config_instance is None:
-        _config_instance = CLIConfig(config_file=config_file, profile=profile)
-    return _config_instance
+    if _ConfigSingleton.instance is None:
+        _ConfigSingleton.instance = CLIConfig(config_file=config_file, profile=profile)
+    return _ConfigSingleton.instance
 
 
 def save_config(config: CLIConfig | None = None, profile: str | None = None) -> None:
     """Save the configuration to disk."""
-    cfg = config or _config_instance
+    cfg = config or _ConfigSingleton.instance
     if cfg is None:
         raise CLIConfigError("No configuration to save")
     cfg.save_configuration(profile=profile)

@@ -70,9 +70,6 @@ def check_database_connection():
             conn.close()
             logger.info(f"✅ PostgreSQL connection successful with config {i + 1}")
 
-            # Store successful config for later use
-            global db_config
-            db_config = config
             return True
 
         except Exception as e:

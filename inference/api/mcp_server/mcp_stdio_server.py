@@ -8,7 +8,7 @@ This is the correct implementation for MCP client integration.
 
 import asyncio
 import logging
-from typing import Any
+from typing import Any, ClassVar
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
@@ -29,20 +29,22 @@ logger = logging.getLogger(__name__)
 # Initialize server
 app = Server("pixelated-memory")
 
-# Memory client initialization
-_memory_client = None
+
+class _ClientState:
+    """Holds the lazily-initialised shared memory manager."""
+
+    client: ClassVar[Any] = None
 
 
 def get_memory_client():
     """Get or create the configured shared memory manager."""
-    global _memory_client
-    if _memory_client is None:
-        _memory_client = get_required_memory_manager()
+    if _ClientState.client is None:
+        _ClientState.client = get_required_memory_manager()
         logger.info(
             "Initialized shared memory manager: %s",
-            type(_memory_client).__name__,
+            type(_ClientState.client).__name__,
         )
-    return _memory_client
+    return _ClientState.client
 
 
 def _scope_from_arguments(arguments: Any):

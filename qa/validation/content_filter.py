@@ -12,11 +12,10 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
+from functools import cache
 from typing import Any
 
 logger = logging.getLogger(__name__)
-_TRANSFORMERS_PIPELINE: Callable[..., Any] | None = None
-_PIPELINE_IMPORT_ATTEMPTED = False
 
 
 def _disabled_by_config() -> bool:
@@ -28,21 +27,15 @@ def _disabled_by_config() -> bool:
     }
 
 
+@cache
 def _load_transformers_pipeline() -> Callable[..., Any] | None:
     """Lazily import transformers.pipeline only when runtime support is enabled."""
-    global _TRANSFORMERS_PIPELINE, _PIPELINE_IMPORT_ATTEMPTED
-    if _PIPELINE_IMPORT_ATTEMPTED or _TRANSFORMERS_PIPELINE is not None:
-        return _TRANSFORMERS_PIPELINE
-    _PIPELINE_IMPORT_ATTEMPTED = True
-
     if _disabled_by_config():
         return None
 
     try:
         module = importlib.import_module("transformers")
-        pipeline = module.pipeline
-        _TRANSFORMERS_PIPELINE = pipeline
-        return pipeline
+        return module.pipeline
     except Exception:
         return None
 

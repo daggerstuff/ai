@@ -22,6 +22,7 @@ import os
 import threading
 import time
 from dataclasses import dataclass
+from typing import ClassVar
 
 import httpx
 
@@ -259,22 +260,22 @@ class TierAwareRateLimiter:
         return TokenBucket(refill_per_second=refill, capacity=capacity), int(limits.concurrency)
 
 
-# Module-level singleton so callers do not need to thread an instance through.
-_default_limiter: TierAwareRateLimiter | None = None
-_default_lock = threading.Lock()
+class _DefaultLimiterState:
+    """Holds the module-level default rate limiter singleton."""
+
+    instance: ClassVar[TierAwareRateLimiter | None] = None
+    lock: ClassVar[threading.Lock] = threading.Lock()
 
 
 def default_rate_limiter() -> TierAwareRateLimiter:
-    global _default_limiter
-    with _default_lock:
-        if _default_limiter is None:
-            _default_limiter = TierAwareRateLimiter()
-        return _default_limiter
+    """Return the shared default rate limiter (created on first use)."""
+    with _DefaultLimiterState.lock:
+        if _DefaultLimiterState.instance is None:
+            _DefaultLimiterState.instance = TierAwareRateLimiter()
+        return _DefaultLimiterState.instance
 
 
 def reset_default_rate_limiter() -> None:
     """Test helper: drop the cached singleton so tests can swap the resolver."""
-
-    global _default_limiter
-    with _default_lock:
-        _default_limiter = None
+    with _DefaultLimiterState.lock:
+        _DefaultLimiterState.instance = None

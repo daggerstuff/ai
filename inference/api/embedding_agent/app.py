@@ -40,14 +40,11 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Global service instance
-_embedding_service: EmbeddingAgentService | None = None
-
 
 def get_embedding_service() -> EmbeddingAgentService:
-    """Get or create the embedding service instance."""
-    global _embedding_service
-    if _embedding_service is None:
+    """Get or create the embedding service instance (stored on ``app.state``)."""
+    service = getattr(app.state, "embedding_service", None)
+    if service is None:
         config = EmbeddingAgentConfig(
             model_name=EmbeddingModel(os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")),
             batch_size=int(os.getenv("EMBEDDING_BATCH_SIZE", "32")),
@@ -56,11 +53,12 @@ def get_embedding_service() -> EmbeddingAgentService:
             use_gpu=os.getenv("EMBEDDING_USE_GPU", "false").lower() == "true",
         )
         project_root = Path(os.getenv("PROJECT_ROOT", str(Path(__file__).parent.parent.parent.parent)))
-        _embedding_service = EmbeddingAgentService(
+        service = EmbeddingAgentService(
             config=config,
             project_root=project_root,
         )
-    return _embedding_service
+        app.state.embedding_service = service
+    return service
 
 
 @asynccontextmanager
@@ -80,8 +78,9 @@ async def lifespan(_app: FastAPI):
 
     # Shutdown
     logger.info("Shutting down Embedding Agent Service")
-    if _embedding_service is not None:
-        _embedding_service.shutdown()
+    service = getattr(app.state, "embedding_service", None)
+    if service is not None:
+        service.shutdown()
 
 
 # Create FastAPI app
@@ -487,11 +486,9 @@ def create_app(
     Returns:
         Configured FastAPI application
     """
-    global _embedding_service
-
     if config is not None or project_root is not None:
         # Create service with custom config
-        _embedding_service = EmbeddingAgentService(
+        app.state.embedding_service = EmbeddingAgentService(
             config=config,
             project_root=project_root,
         )

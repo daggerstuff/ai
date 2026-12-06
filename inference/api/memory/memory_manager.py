@@ -13,7 +13,7 @@ import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, ClassVar
 
 from ai.research.manager_factory import (
     create_dream_manager as _create_dream_manager,
@@ -395,7 +395,10 @@ class MemoryManager:
         await self.close_dream_manager()
 
 
-_memory_manager_instance: MemoryManager | None = None
+class _MemoryManagerState:
+    """Holds the lazily-initialised global MemoryManager instance."""
+
+    instance: ClassVar[MemoryManager | None] = None
 
 
 def get_memory_manager(
@@ -415,8 +418,7 @@ def get_memory_manager(
 
     Requires a configured shared local memory backend.
     """
-    global _memory_manager_instance
-    if _memory_manager_instance is None:
+    if _MemoryManagerState.instance is None:
         if not memory_client:
             memory_client = get_backend_memory_manager()
             logger.info(
@@ -425,8 +427,8 @@ def get_memory_manager(
             )
 
         resolved_uri = mongodb_uri or os.environ.get("MONGODB_URI")
-        _memory_manager_instance = MemoryManager(
+        _MemoryManagerState.instance = MemoryManager(
             memory_client,
             mongodb_uri=resolved_uri,
         )
-    return _memory_manager_instance
+    return _MemoryManagerState.instance

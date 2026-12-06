@@ -962,15 +962,12 @@ app = FastAPI(
 # Global inference engine
 inference_engine = PixelInferenceEngine()
 
-# PAL inference wrapper (initialized in startup)
-pal_wrapper: PalInferenceWrapper | None = None
+# PAL inference wrapper lives on app.state (initialized in startup)
 
 
 @app.on_event("startup")
 async def startup_event():
     """Initialize models and PAL wrapper on startup"""
-    global pal_wrapper
-
     logger.info("Starting Pixel Inference API")
 
     # Initialize Pixel model
@@ -978,8 +975,9 @@ async def startup_event():
         logger.error("Failed to load Pixel model on startup")
 
     # Initialize PAL wrapper
-    pal_wrapper = _pal_init_wrapper()
-    if pal_wrapper is None:
+    wrapper = _pal_init_wrapper()
+    app.state.pal_wrapper = wrapper
+    if wrapper is None:
         logger.warning("PAL wrapper not initialized — PAL endpoints will return 503")
     else:
         logger.info("PAL wrapper ready on startup")
@@ -997,15 +995,14 @@ async def startup_event():
 @app.get("/health")
 async def health_check():
     """Health check endpoint with Pixel + PAL + Clinical Prediction status"""
+    wrapper = getattr(app.state, "pal_wrapper", None)
     return {
         "status": "healthy" if inference_engine.model_loaded else "degraded",
         "model_loaded": inference_engine.model_loaded,
         "pal": {
-            "wrapper_initialized": pal_wrapper is not None,
-            "n_candidate_personas": len(pal_wrapper.candidate_personas) if pal_wrapper else 0,
-            "latency_budget_seconds": (
-                pal_wrapper.latency_budget_seconds if pal_wrapper else DEFAULT_LATENCY_BUDGET_SECONDS
-            ),
+            "wrapper_initialized": wrapper is not None,
+            "n_candidate_personas": len(wrapper.candidate_personas) if wrapper else 0,
+            "latency_budget_seconds": (wrapper.latency_budget_seconds if wrapper else DEFAULT_LATENCY_BUDGET_SECONDS),
         },
         "clinical_prediction": clinical_prediction_engine.get_status(),
         "timestamp": datetime.now(UTC).isoformat(),

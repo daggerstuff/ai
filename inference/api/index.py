@@ -23,9 +23,6 @@ from ai.research.reflection_bootstrap import create_and_start
 
 logger = logging.getLogger(__name__)
 
-# Global reflection bootstrap instance
-_reflection_bootstrap = None
-
 
 def _parse_reflection_body(raw_body: bytes) -> tuple[str, str]:
     try:
@@ -76,12 +73,13 @@ async def _run_reflection(request) -> JSONResponse:
     raw_body = await request.body()
     conversation_text, user_id = _parse_reflection_body(raw_body)
 
-    if _reflection_bootstrap is None:
+    bootstrap = getattr(request.app.state, "reflection_bootstrap", None)
+    if bootstrap is None:
         return JSONResponse({"error": "Reflection subagent not initialized"}, status_code=503)
 
     authorized_user_id = _authorize_reflection_request(request, raw_body, user_id)
 
-    result = await _reflection_bootstrap.reflect_now(
+    result = await bootstrap.reflect_now(
         conversation_text=conversation_text,
         user_id=authorized_user_id,
     )
@@ -100,18 +98,17 @@ async def _run_reflection(request) -> JSONResponse:
 @asynccontextmanager
 async def lifespan(_app):
     """Manage application lifespan - startup and shutdown."""
-    global _reflection_bootstrap
-
     # Startup: initialize reflection subagent
     logger.info("Starting up - initializing reflection subagent...")
-    _reflection_bootstrap = await create_and_start()
+    _app.state.reflection_bootstrap = await create_and_start()
     logger.info("Reflection subagent initialized successfully")
 
     yield
 
     # Shutdown: clean up reflection subagent
-    if _reflection_bootstrap:
-        await _reflection_bootstrap.stop()
+    bootstrap = getattr(_app.state, "reflection_bootstrap", None)
+    if bootstrap is not None:
+        await bootstrap.stop()
         logger.info("Reflection subagent stopped")
 
 

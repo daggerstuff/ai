@@ -144,7 +144,6 @@ def client() -> TestClient:
     ):
         import pixel_inference_service as svc
 
-        svc.pal_wrapper = None
         importlib.reload(svc)
         with TestClient(svc.app) as tc:
             yield tc

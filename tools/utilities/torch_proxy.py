@@ -6,31 +6,32 @@ from __future__ import annotations
 
 from importlib import import_module
 from types import ModuleType
-from typing import Any
+from typing import Any, ClassVar
 
-_torch_module: ModuleType | None = None
-_torch_import_error: Exception | None = None
+
+class _TorchLoader:
+    """Caches the torch module (or its import error) after first access."""
+
+    module: ClassVar[ModuleType | None] = None
+    import_error: ClassVar[Exception | None] = None
 
 
 def _load_torch() -> ModuleType:
-    global _torch_module
-    global _torch_import_error
+    if _TorchLoader.module is not None:
+        return _TorchLoader.module
 
-    if _torch_module is not None:
-        return _torch_module
-
-    if _torch_import_error is not None:
-        raise _torch_import_error
+    if _TorchLoader.import_error is not None:
+        raise _TorchLoader.import_error
 
     try:
-        _torch_module = import_module("torch")
-        return _torch_module
+        _TorchLoader.module = import_module("torch")
+        return _TorchLoader.module
     except Exception as exc:
-        _torch_import_error = RuntimeError(
+        _TorchLoader.import_error = RuntimeError(
             "torch is unavailable in this environment; loading is intentionally deferred."
         )
-        _torch_import_error.__cause__ = exc
-        raise _torch_import_error from exc
+        _TorchLoader.import_error.__cause__ = exc
+        raise _TorchLoader.import_error from exc
 
 
 class _TorchModuleProxy:
