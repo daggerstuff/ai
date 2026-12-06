@@ -221,8 +221,8 @@ class ResearchLogger:
         if log_file.exists():
             try:
                 with open(log_file, encoding="utf-8") as f:
-                    for line in f:
-                        line = line.strip()
+                    for raw_line in f:
+                        line = raw_line.strip()
                         if line:
                             log_data = json.loads(line)
                             log_entry = ResearchLog(

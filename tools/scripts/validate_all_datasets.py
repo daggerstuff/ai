@@ -94,8 +94,8 @@ def validate_jsonl_file(file_path: Path) -> dict[str, Any]:
 
     try:
         with open(file_path, encoding="utf-8") as f:
-            for line_num, line in enumerate(f, start=1):
-                line = line.strip()
+            for line_num, raw_line in enumerate(f, start=1):
+                line = raw_line.strip()
                 if not line:
                     continue
                 line_count += 1

@@ -44,7 +44,7 @@ class TestRedditMentalNLPAdapter:
     def test_download_skips_if_csv_exists(self, adapter, monkeypatch):
         (adapter._raw_dir / "data.csv").write_text("exists", encoding="utf-8")
         called: list[Any] = []
-        monkeypatch.setattr("subprocess.run", lambda *a, **k: called.append(a))
+        monkeypatch.setattr("subprocess.run", lambda *a, **_k: called.append(a))
         adapter.download()
         assert len(called) == 0
 
@@ -94,7 +94,7 @@ class TestRedditMentalNLPAdapter:
     def test_full_run(self, adapter, sample_csv_rows_raw, monkeypatch):
         _write_csv(adapter._raw_dir / "mental_disorders.csv", sample_csv_rows_raw)
         # Skip download since file exists
-        monkeypatch.setattr("subprocess.run", lambda *a, **k: None)
+        monkeypatch.setattr("subprocess.run", lambda *_a, **_k: None)
         output_path = adapter.run()
         assert output_path.exists()
         lines = output_path.read_text(encoding="utf-8").strip().split("\n")

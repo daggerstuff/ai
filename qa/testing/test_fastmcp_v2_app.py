@@ -241,7 +241,7 @@ class TestErrorMessages:
 
         # Mock memory_in_scope to return False
         monkeypatch.setattr(fastmcp_v2_tools, "authorized_tool_context_from_json", mock_context)
-        monkeypatch.setattr(fastmcp_v2_tools, "memory_in_scope", lambda **kw: False)
+        monkeypatch.setattr(fastmcp_v2_tools, "memory_in_scope", lambda **_kw: False)
 
         params = MemoryGetInput(
             memory_id="nonexistent-id",

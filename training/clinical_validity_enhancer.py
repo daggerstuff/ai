@@ -58,8 +58,8 @@ class ClinicalValidityEnhancer:
             return records
 
         with open(file_path, encoding="utf-8") as f:
-            for line_num, line in enumerate(f, 1):
-                line = line.strip()
+            for line_num, raw_line in enumerate(f, 1):
+                line = raw_line.strip()
                 if not line:
                     continue
                 try:

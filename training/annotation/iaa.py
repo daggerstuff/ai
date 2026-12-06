@@ -229,8 +229,8 @@ def label_studio_export_to_iaa(
     file_path = Path(path)
 
     with file_path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if not line:
                 continue
             record = json.loads(line)
@@ -630,8 +630,8 @@ def main() -> int:
     annotator_ids: list[str] = []
     file_path = Path(args.ls_jsonl)
     with file_path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if not line:
                 continue
             record = json.loads(line)

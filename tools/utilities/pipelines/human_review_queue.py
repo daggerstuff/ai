@@ -455,7 +455,8 @@ class ReviewConsistencyGuideline:
     def _matches_condition(self, gate_result: dict[str, Any], condition: dict[str, Any]) -> bool:
         """Check if a gate result matches a condition."""
         # Simple condition matching based on field equality
-        for key, expected in condition.items():
+        for key, raw_expected in condition.items():
+            expected = raw_expected
             if key == "condition":
                 continue  # Skip meta-field
             actual = gate_result.get(key)
@@ -569,8 +570,8 @@ class ReviewFeedbackCollector:
             return
 
         with open(self._feedback_file, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if not line:
                     continue
                 with contextlib.suppress(json.JSONDecodeError):
@@ -828,8 +829,8 @@ class HumanReviewQueue:
 
         malformed_count = 0
         with open(self._queue_file, encoding="utf-8") as f:
-            for line_num, line in enumerate(f, 1):
-                line = line.strip()
+            for line_num, raw_line in enumerate(f, 1):
+                line = raw_line.strip()
                 if not line:
                     continue
                 try:

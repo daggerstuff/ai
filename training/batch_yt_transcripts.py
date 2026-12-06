@@ -35,8 +35,8 @@ def read_urls(path: Path) -> list[str]:
         return []
     urls = []
     with open(path) as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line and not line.startswith("#"):
                 urls.append(line)
     seen = set()
@@ -132,8 +132,8 @@ def convert_vtt_to_text(vtt_path: Path) -> str:
     # Remove VTT header
     lines = content.split("\n")
     text_lines = []
-    for line in lines:
-        line = line.strip()
+    for raw_line in lines:
+        line = raw_line.strip()
         # Skip VTT metadata, timestamps, and empty lines
         if line.startswith(("WEBVTT", "Kind:", "Language:", "<c.", "</c>")) or "-->" in line or not line:
             continue

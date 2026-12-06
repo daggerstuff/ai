@@ -89,7 +89,7 @@ class TestCounselingConversationsAdapter:
 
     def test_full_run(self, adapter, sample_rows, monkeypatch):
         _write_jsonl(adapter._raw_dir / "combined_dataset.json", sample_rows)
-        monkeypatch.setattr("urllib.request.urlretrieve", lambda *a: None)
+        monkeypatch.setattr("urllib.request.urlretrieve", lambda *_a: None)
         output_path = adapter.run()
         assert output_path.exists()
         lines = output_path.read_text(encoding="utf-8").strip().split("\n")

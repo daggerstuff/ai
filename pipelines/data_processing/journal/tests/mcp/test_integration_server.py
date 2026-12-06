@@ -49,7 +49,7 @@ def integration_server(
     monkeypatch.setattr(
         server_module,
         "CommandHandlerService",
-        lambda *args, **kwargs: fake_service,
+        lambda *_args, **_kwargs: fake_service,
     )
 
     config = MCPConfig()

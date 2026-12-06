@@ -88,7 +88,7 @@ class ChannelMonitor:
             name="subscriber_drop",
             severity=AlertSeverity.ERROR,
             description="Significant subscriber drop (>10%)",
-            check=lambda c: False,  # Needs historical data
+            check=lambda _c: False,  # Needs historical data
             action="Investigate cause, check content changes",
         ),
         AlertCondition(

@@ -367,8 +367,8 @@ class TranscriptIngestor:
         messages = []
         metadata: dict[str, Any] = {"source": "jsonl"}
 
-        for line_num, line in enumerate(content.strip().split("\n"), 1):
-            line = line.strip()
+        for line_num, raw_line in enumerate(content.strip().split("\n"), 1):
+            line = raw_line.strip()
             if not line:
                 continue
             try:

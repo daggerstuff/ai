@@ -30,8 +30,8 @@ def read_youtube_playlists(playlists_file: Path) -> list[str]:
 
     urls = []
     with open(playlists_file, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line and not line.startswith("#"):
                 urls.append(line)
 
@@ -187,8 +187,8 @@ def vtt_to_txt(vtt_path: Path, txt_path: Path) -> None:
         lines = content.split("\n")
         text_lines = []
 
-        for line in lines:
-            line = line.strip()
+        for raw_line in lines:
+            line = raw_line.strip()
             # Skip empty lines, headers, and timestamp lines
             if not line:
                 continue
@@ -213,8 +213,8 @@ def vtt_to_txt(vtt_path: Path, txt_path: Path) -> None:
         lines = text.split(". ")
         cleaned_lines = []
         prev_line = None
-        for line in lines:
-            line = line.strip()
+        for raw_line in lines:
+            line = raw_line.strip()
             if line and line != prev_line:
                 cleaned_lines.append(line)
                 prev_line = line
@@ -236,8 +236,8 @@ def _clean_subtitle(raw: str) -> str:
     lines = raw.split("\n")
     cleaned: list[str] = []
     prev_line: str | None = None
-    for line in lines:
-        line = line.strip()
+    for raw_line in lines:
+        line = raw_line.strip()
         if not line:
             if cleaned and cleaned[-1] != "":
                 cleaned.append("")
@@ -275,8 +275,8 @@ def _read_urls(url_file: Path) -> list[str]:
 
     urls: list[str] = []
     with open(url_file, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line and not line.startswith("#"):
                 urls.append(line)
 

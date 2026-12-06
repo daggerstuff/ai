@@ -95,7 +95,8 @@ def sanitize_agent_output(raw_text: str | None) -> str:
         return ""
 
     output_lines: list[str] = []
-    for line in raw_text.splitlines():
+    for raw_line in raw_text.splitlines():
+        line = raw_line
         if _THOUGHT_MARKER_RE.match(line):
             continue
         if _STOP_TURN_RE.match(line):

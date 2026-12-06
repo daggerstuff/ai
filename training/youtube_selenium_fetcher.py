@@ -36,8 +36,8 @@ def read_youtube_playlists(playlists_file: Path) -> list[str]:
 
     urls = []
     with open(playlists_file, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line and not line.startswith("#"):
                 urls.append(line)
 

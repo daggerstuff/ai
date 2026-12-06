@@ -711,7 +711,7 @@ def _register_memory_search(router: APIRouter, get_manager: ManagerGetter) -> No
             nonce=x_memory_nonce,
             signature=x_memory_signature,
             expected_user_id=request.user_id,
-            callback=lambda access: _search_memory_response(get_manager(), request),
+            callback=lambda _access: _search_memory_response(get_manager(), request),
         )
 
 
@@ -856,7 +856,7 @@ def _register_memory_list(router: APIRouter, get_manager: ManagerGetter) -> None
             nonce=x_memory_nonce,
             signature=x_memory_signature,
             expected_user_id=user_id,
-            callback=lambda access: _get_all_memories_response(
+            callback=lambda _access: _get_all_memories_response(
                 get_manager(),
                 user_id=user_id,
                 org_id=org_id,
@@ -899,7 +899,7 @@ def _register_memory_stats(router: APIRouter, get_manager: ManagerGetter) -> Non
             nonce=x_memory_nonce,
             signature=x_memory_signature,
             expected_user_id=user_id,
-            callback=lambda access: _get_memory_stats_response(
+            callback=lambda _access: _get_memory_stats_response(
                 get_manager(),
                 user_id=user_id,
                 org_id=org_id,

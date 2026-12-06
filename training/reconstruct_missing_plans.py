@@ -135,8 +135,8 @@ def parse_timeline_final(s: str) -> list[dict[str, str]]:
     # Split on "; " but event text could contain semicolons - timeline_final uses
     # "; " as separator between "anchor: event (prov)" entries consistently.
     parts = s.split("; ")
-    for part in parts:
-        part = part.strip()
+    for raw_part in parts:
+        part = raw_part.strip()
         if not part:
             continue
         # Try "anchor: event (prov)" then "anchor: event"
@@ -199,8 +199,8 @@ def load_seed_map(path: Path = SEED_MAP_PATH) -> dict[str, dict[str, Any]]:
         return {}
     # Collect all rows per arc_id
     by_arc: dict[str, list[dict[str, Any]]] = {}
-    for line in path.read_text().splitlines():
-        line = line.strip()
+    for raw_line in path.read_text().splitlines():
+        line = raw_line.strip()
         if not line:
             continue
         try:
@@ -227,8 +227,8 @@ def load_records(path: Path = RECORDS_PATH) -> dict[str, dict[str, Any]]:
     if not path.exists():
         return {}
     out: dict[str, dict[str, Any]] = {}
-    for line in path.read_text().splitlines():
-        line = line.strip()
+    for raw_line in path.read_text().splitlines():
+        line = raw_line.strip()
         if not line:
             continue
         try:
@@ -246,8 +246,8 @@ def load_checkpoints(path: Path = CHECKPOINT_PATH) -> dict[str, dict[int, dict[s
     if not path.exists():
         return {}
     out: dict[str, dict[int, dict[str, Any]]] = {}
-    for line in path.read_text().splitlines():
-        line = line.strip()
+    for raw_line in path.read_text().splitlines():
+        line = raw_line.strip()
         if not line:
             continue
         try:
@@ -1536,7 +1536,7 @@ def build_final_plan(
         plan["_temp_new_sessions_only"] = arr  # merged below by caller for Mode B
 
     rs_raw = llm_out.get("real_subject")
-    src_sess_limit_fn = (lambda s: geo["active_budgets"].get(_safe_int(s), 99)) if geo else (lambda s: 40)
+    src_sess_limit_fn = (lambda s: geo["active_budgets"].get(_safe_int(s), 99)) if geo else (lambda _s: 40)
 
     def check_rs(obj: dict[str, Any], label: str) -> dict[str, Any]:
         content_s = str(obj.get("content", obj.get("description", obj.get("summary_text", "")))).strip()[:500]

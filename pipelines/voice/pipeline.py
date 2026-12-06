@@ -52,8 +52,8 @@ class TranscriptParser:
         current_text: list[str] = []
         turn_index = 0
 
-        for line in lines:
-            line = line.strip()
+        for raw_line in lines:
+            line = raw_line.strip()
             if not line:
                 continue
 

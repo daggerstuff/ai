@@ -86,8 +86,8 @@ def _load_env() -> None:
     env_path = Path(__file__).resolve().parents[2] / ".env"
     if not env_path.exists():
         return
-    for line in env_path.read_text().splitlines():
-        line = line.strip()
+    for raw_line in env_path.read_text().splitlines():
+        line = raw_line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         k, v = line.split("=", 1)

@@ -33,8 +33,8 @@ def convert_to_chatml(
             if isinstance(parsed, list):
                 records = [item for item in parsed if isinstance(item, dict)]
         else:
-            for line in text.splitlines():
-                line = line.strip()
+            for raw_line in text.splitlines():
+                line = raw_line.strip()
                 if line:
                     try:
                         payload = json.loads(line)

@@ -53,7 +53,7 @@ def e2e_server(
     monkeypatch.setattr(
         server_module,
         "CommandHandlerService",
-        lambda *args, **kwargs: fake_service,
+        lambda *_args, **_kwargs: fake_service,
     )
 
     config = MCPConfig()
@@ -68,7 +68,7 @@ def e2e_server(
     server.audit_logger.enabled = False
     discover_tool = server.tools.get("discover_sources")
     if discover_tool:
-        discover_tool.validate_parameters = lambda params: None
+        discover_tool.validate_parameters = lambda _params: None
     return server, fake_service
 
 

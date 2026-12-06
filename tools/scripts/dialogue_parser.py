@@ -46,8 +46,8 @@ class DialogueParser:
         current_speaker = "unknown"
         current_content = []
 
-        for _i, sentence in enumerate(sentences):
-            sentence = sentence.strip()
+        for _i, raw_sentence in enumerate(sentences):
+            sentence = raw_sentence.strip()
             if not sentence:
                 continue
 

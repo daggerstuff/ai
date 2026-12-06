@@ -116,8 +116,8 @@ def main() -> None:
     print("Loading our deduped records...", file=sys.stderr)
     our_hashes: set[str] = set()
     with OUR_DEDUPED.open(encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if not line:
                 continue
             record = json.loads(line)
@@ -134,8 +134,8 @@ def main() -> None:
         count = 0
         try:
             with fpath.open(encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
+                for raw_line in f:
+                    line = raw_line.strip()
                     if not line:
                         continue
                     try:

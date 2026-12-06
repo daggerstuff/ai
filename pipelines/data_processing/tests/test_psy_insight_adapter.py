@@ -67,7 +67,7 @@ class TestPsyInsightAdapter:
     def test_download_skips_when_files_present(self, adapter, monkeypatch):
         _populate_raw(adapter)
         called = []
-        monkeypatch.setattr("subprocess.run", lambda *a, **kw: called.append(True))
+        monkeypatch.setattr("subprocess.run", lambda *_a, **_kw: called.append(True))
         adapter.download()
         assert not called
 
@@ -123,7 +123,7 @@ class TestPsyInsightAdapter:
 
     def test_full_run(self, adapter, monkeypatch):
         _populate_raw(adapter)
-        monkeypatch.setattr("subprocess.run", lambda *a, **kw: None)
+        monkeypatch.setattr("subprocess.run", lambda *_a, **_kw: None)
         output = adapter.run()
         assert output.exists()
         lines = output.read_text(encoding="utf-8").strip().split("\n")

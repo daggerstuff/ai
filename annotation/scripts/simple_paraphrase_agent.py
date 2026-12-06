@@ -99,8 +99,8 @@ Preserve the number of messages and the speaker roles.""",
         current_role = None
         current_content = []
 
-        for line in lines:
-            line = line.strip()
+        for raw_line in lines:
+            line = raw_line.strip()
             if not line:
                 continue
 

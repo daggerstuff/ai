@@ -143,8 +143,8 @@ def main(argv: list[str] | None = None) -> int:
 
     n = 0
     with args.input.open(encoding="utf-8") as fin, args.output.open("w", encoding="utf-8") as fout:
-        for line in fin:
-            line = line.strip()
+        for raw_line in fin:
+            line = raw_line.strip()
             if not line:
                 continue
             record = json.loads(line)

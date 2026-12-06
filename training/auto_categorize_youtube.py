@@ -173,8 +173,8 @@ def run_categorization(args: argparse.Namespace) -> None:
         channel_count = 0
 
         with open(jsonl_file, encoding="utf-8") as fin, open(out_file, "w", encoding="utf-8") as fout:
-            for line in fin:
-                line = line.strip()
+            for raw_line in fin:
+                line = raw_line.strip()
                 if not line:
                     continue
                 try:

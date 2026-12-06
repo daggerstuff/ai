@@ -92,9 +92,9 @@ def test_resumed_execution_recovers_id_without_resubmitting(kit: tuple, monkeypa
     }
     (folder / "submission.json").write_text(json.dumps(registration))
     jobs = [{"id": "test-id", "spec": {"name": folder.name, "labels": {"pixelated-study": "unique-test"}}}]
-    monkeypatch.setattr(decision_job.subprocess, "check_output", lambda *args, **kwargs: json.dumps(jobs))
+    monkeypatch.setattr(decision_job.subprocess, "check_output", lambda *_args, **_kwargs: json.dumps(jobs))
     calls = []
-    monkeypatch.setattr(decision_job, "_collect", lambda directory, watch: calls.append(("collect", watch)))
+    monkeypatch.setattr(decision_job, "_collect", lambda _directory, watch: calls.append(("collect", watch)))
     monkeypatch.setattr(decision_job, "blind", lambda directory: calls.append(("blind", directory)))
     decision_job.execute(folder, "a" * 40, returned)
     assert (folder / "job-id").read_text().strip() == "test-id"
@@ -103,6 +103,6 @@ def test_resumed_execution_recovers_id_without_resubmitting(kit: tuple, monkeypa
 
 def test_unreviewed_cases_stop_before_submitting(kit: tuple, monkeypatch) -> None:
     folder, _ = kit
-    monkeypatch.setattr(decision_job, "_launch", lambda *args: pytest.fail("submitted without independent labels"))
+    monkeypatch.setattr(decision_job, "_launch", lambda *_args: pytest.fail("submitted without independent labels"))
     with pytest.raises(ValueError, match="independent qualified reviewer"):
         decision_job.execute(folder, "a" * 40, None)

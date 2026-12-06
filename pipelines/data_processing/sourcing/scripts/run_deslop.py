@@ -38,8 +38,8 @@ def main() -> None:
     start = time.time()
 
     with INPUT.open("r", encoding="utf-8") as fin, OUTPUT.open("w", encoding="utf-8") as fout:
-        for line in fin:
-            line = line.strip()
+        for raw_line in fin:
+            line = raw_line.strip()
             if not line:
                 continue
             record = json.loads(line)

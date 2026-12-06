@@ -148,8 +148,8 @@ def stream_local_file(filepath, book_ext):
 
     if lower_f.endswith(".jsonl"):
         with open(filepath, encoding="utf-8", errors="replace") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if line:
                     with contextlib.suppress(Exception):
                         yield {
@@ -265,8 +265,8 @@ def stream_gdrive_records(book_ext):
                 try:
                     if lower_path.endswith(".jsonl"):
                         result = subprocess.run(["rclone", "cat", full_path], capture_output=True, timeout=120)
-                        for line in result.stdout.split(b"\n"):
-                            line = line.strip()
+                        for raw_line in result.stdout.split(b"\n"):
+                            line = raw_line.strip()
                             if line:
                                 with contextlib.suppress(Exception):
                                     yield {

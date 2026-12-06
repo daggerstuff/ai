@@ -118,8 +118,8 @@ class CrisisBenchmarkAdapter(BaseDatasetAdapter):
         for path in sorted(self._raw_dir.glob("*.json")):
             try:
                 with open(path, encoding="utf-8") as f:
-                    for line in f:
-                        line = line.strip()
+                    for raw_line in f:
+                        line = raw_line.strip()
                         if not line:
                             continue
                         item = json.loads(line)

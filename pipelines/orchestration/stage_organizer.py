@@ -400,8 +400,8 @@ class StageOrganizer:
         for shard_path in shard_files:
             logger.info(f"Loading shard: {shard_path.name}")
             with open(shard_path) as f:
-                for line in f:
-                    line = line.strip()
+                for raw_line in f:
+                    line = raw_line.strip()
                     if not line:
                         continue
                     try:

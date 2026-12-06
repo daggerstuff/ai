@@ -350,8 +350,8 @@ def run_dpo(model_id: str, base_checkpoint: Path, dpo_jsonl: Path, output_dir: P
 
     pairs: list[dict[str, str]] = []
     with Path(dpo_jsonl).open(encoding="utf-8") as fin:
-        for line in fin:
-            line = line.strip()
+        for raw_line in fin:
+            line = raw_line.strip()
             if not line:
                 continue
             rec = json.loads(line)

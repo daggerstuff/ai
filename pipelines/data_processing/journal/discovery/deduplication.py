@@ -58,9 +58,9 @@ class Deduplicator:
 
         # Process similarity groups (only for sources not already in DOI groups)
         processed_ids: set[str] = {s.source_id for s in deduplicated}
-        for group in similarity_groups:
+        for raw_group in similarity_groups:
             # Filter out sources already processed via DOI
-            group = [s for s in group if s.source_id not in processed_ids]
+            group = [s for s in raw_group if s.source_id not in processed_ids]
             if group:
                 best = self._select_best_source(group)
                 deduplicated.append(best)

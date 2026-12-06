@@ -288,8 +288,8 @@ def _strip_transcript_metadata(content: str) -> list[str]:
     text = "\n".join(cleaned)
     raw_paragraphs = re.split(r"\n\s*\n", text)
     paragraphs = []
-    for para in raw_paragraphs:
-        para = para.strip()
+    for raw_para in raw_paragraphs:
+        para = raw_para.strip()
         if len(para) < 100:
             continue
         if para.startswith("**") and para.endswith("**"):

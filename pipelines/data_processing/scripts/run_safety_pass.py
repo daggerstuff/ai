@@ -66,8 +66,8 @@ def iter_raw_records(input_path: Path) -> Iterator[dict[str, Any]]:
     suffix = input_path.suffix.lower()
     if suffix == ".jsonl":
         with input_path.open("r", encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
+            for raw_line in fh:
+                line = raw_line.strip()
                 if not line:
                     continue
                 try:

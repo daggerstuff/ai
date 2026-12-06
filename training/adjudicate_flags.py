@@ -63,8 +63,8 @@ def _load_env_file(path: Path) -> dict[str, str]:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return env
-    for line in text.splitlines():
-        line = line.strip()
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, _, value = line.partition("=")
@@ -428,8 +428,8 @@ def load_wave(last_n: int) -> list[dict[str, Any]]:
 
 def load_records() -> dict[str, dict[str, Any]]:
     records: dict[str, dict[str, Any]] = {}
-    for line in RECORDS_PATH.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
+    for raw_line in RECORDS_PATH.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
         if not line:
             continue
         try:
@@ -456,8 +456,8 @@ def load_plans(arc_ids: list[str]) -> dict[str, dict[str, Any]]:
 def load_done_uids() -> set[str]:
     done: set[str] = set()
     if JUDGED_PATH.exists():
-        for line in JUDGED_PATH.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
+        for raw_line in JUDGED_PATH.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
             if not line:
                 continue
             try:
@@ -589,8 +589,8 @@ def run_all(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def write_report() -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     if JUDGED_PATH.exists():
-        for line in JUDGED_PATH.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
+        for raw_line in JUDGED_PATH.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
             if not line:
                 continue
             try:

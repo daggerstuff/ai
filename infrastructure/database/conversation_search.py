@@ -629,8 +629,8 @@ class ConversationSearchEngine:
         # Find sentences containing query terms
         sentences = re.split(r"[.!?]+", content)
 
-        for sentence in sentences[: max_highlights * 2]:  # Check more sentences than needed
-            sentence = sentence.strip()
+        for raw_sentence in sentences[: max_highlights * 2]:  # Check more sentences than needed
+            sentence = raw_sentence.strip()
             if not sentence:
                 continue
 

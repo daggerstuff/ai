@@ -220,7 +220,8 @@ class Anonymizer:
             return text
 
         result = text
-        for match in matches:
+        for raw_match in matches:
+            match = raw_match
             if isinstance(match, tuple):  # Groups in regex
                 match = match[0] if match else ""
             if match and isinstance(match, str):

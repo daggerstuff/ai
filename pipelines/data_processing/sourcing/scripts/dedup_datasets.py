@@ -74,8 +74,8 @@ def dedup() -> dict:
     for dataset_name, jsonl_path in files:
         print(f"  Scanning {dataset_name}...", file=sys.stderr)
         with jsonl_path.open(encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if not line:
                     continue
                 record = json.loads(line)

@@ -151,7 +151,8 @@ class BiasAuditor:
 
         scored_examples = []
         skipped = 0
-        for ex in examples:
+        for raw_ex in examples:
+            ex = raw_ex
             output = inference_fn(ex)
             ex = dict(ex)
             score = _coerce_score(output)
@@ -317,8 +318,8 @@ def load_audit_examples(path: str) -> list[dict[str, Any]]:
     """Load examples from a JSONL file."""
     examples = []
     with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line:
                 examples.append(json.loads(line))
     return examples

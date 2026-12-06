@@ -65,8 +65,8 @@ def _extract_categories_from_jsonl(path: Path) -> dict[str, int]:
     counts: dict[str, int] = {}
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if not line:
                     continue
                 try:
