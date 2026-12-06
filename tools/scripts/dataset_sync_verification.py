@@ -179,6 +179,7 @@ class DatasetSyncVerifier:
             Sync status dictionary
         """
 
+        del dataset_name
         s3_path = dataset_entry.get("path", "")
         fallback_paths = dataset_entry.get("fallback_paths", {})
         gdrive_path = fallback_paths.get("gdrive", fallback_paths.get("gdrive_dir", ""))

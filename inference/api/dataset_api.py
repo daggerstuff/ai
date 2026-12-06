@@ -182,6 +182,7 @@ async def list_datasets(
 ):
     """List all available datasets (tables in the database)."""
 
+    del current_auth_entity
     datasets = []
     conn = None
     try:
@@ -244,6 +245,7 @@ async def get_dataset_metadata(
 ):
     """Get metadata (schema) for a specific dataset (table)."""
 
+    del current_auth_entity
     conn = None
     try:
         # Validate input format immediately to prevent any SQL injection attempts
@@ -307,6 +309,7 @@ async def query_dataset(
     Query data from a specific dataset (table) with optional filters and pagination.
     """
 
+    del current_auth_entity
     conn = None
     try:
         # Validate input format immediately

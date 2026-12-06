@@ -62,6 +62,7 @@ class RcloneS3Client:
         subprocess.run(cmd, check=True)
 
     def get_object(self, Bucket, Key, Range=None):
+        del Range
         cmd = ["rclone", "cat", f"{self.remote}:{Bucket}/{Key}"]
         # Range is ignored: rclone cat doesn't support byte offsets out-of-the-box
         return {"Body": RcloneBody(cmd)}
@@ -99,4 +100,6 @@ class RcloneS3Client:
 
 
 def get_client(*args, **kwargs):
+    del args
+    del kwargs
     return RcloneS3Client(remote="HetznerS3")

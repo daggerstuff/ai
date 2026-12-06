@@ -105,6 +105,7 @@ def fetch_transcript_with_stealth(video_id: str, language_code: str = "en") -> s
     Returns:
         Transcript text if successful, None otherwise
     """
+    del language_code
     driver = None
     try:
         # Set up Chrome options with anti-detection measures

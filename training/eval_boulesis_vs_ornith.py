@@ -586,6 +586,8 @@ async def judge_items(gen: dict[str, dict], scenarios_by_id: dict[str, dict]) ->
 
 
 def write_report(gen: dict[str, dict], judge: dict[str, dict], client: dict) -> int:
+    del client
+
     def arm_stats(arm: str) -> dict:
         rows = gen[arm]
         oks = [r for r in rows.values() if r["ok"]]

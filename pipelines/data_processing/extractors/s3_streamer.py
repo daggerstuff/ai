@@ -121,6 +121,7 @@ class S3Streamer:
         Avoids writing anything to local disk.
         Returns count of records written.
         """
+        del chunk_size_mb
         proc = self._run_rclone(["rclone", "rcat", self._path(key)], stdin=True)
         try:
             count = self._write_records(proc, iterator)

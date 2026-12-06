@@ -85,6 +85,9 @@ class TaskEvalCallback(TrainerCallback):
         self.eval_dataset = eval_dataset
 
     def on_epoch_end(self, args, state, control, **kwargs):
+        del control
+        del kwargs
+        del args
         logger.info(f"Epoch {int(state.epoch)} ended. Running per-task evaluation...")
         results = self.trainer.evaluate_per_task(self.eval_dataset)
         for task, metrics in results.items():

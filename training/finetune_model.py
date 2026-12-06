@@ -271,6 +271,7 @@ class MemoryAugmentedTrainer(Trainer):
         and tracks memory-specific metrics.
         """
         # Standard language modeling loss
+        del num_items_in_batch
         outputs = model(**inputs)
         loss = outputs.loss
 

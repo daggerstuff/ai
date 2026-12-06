@@ -296,6 +296,7 @@ class TestSteeringIntegration(unittest.TestCase):
 
     def test_process_report_with_handlers_applies_actions(self):
         def mock_handler(action):
+            del action
             return {"status": "applied"}
 
         for action_type in SteeringActionType:
@@ -306,6 +307,7 @@ class TestSteeringIntegration(unittest.TestCase):
 
     def test_process_report_with_rejecting_handler(self):
         def reject_handler(action):
+            del action
             return {"status": "rejected", "reason": "Test rejection"}
 
         for action_type in SteeringActionType:
@@ -358,6 +360,7 @@ class TestSteeringIntegration(unittest.TestCase):
 
     def test_handler_error_keeps_action_pending(self):
         def error_handler(action):
+            del action
             raise ValueError("Test error")
 
         self.steering.register_handler(SteeringActionType.ADD_SOURCE_PRIORITY, error_handler)
@@ -470,6 +473,7 @@ class TestEndToEnd(unittest.TestCase):
 
     def test_full_pipeline_with_handlers(self):
         def mock_handler(action):
+            del action
             return {"status": "applied"}
 
         handlers = {

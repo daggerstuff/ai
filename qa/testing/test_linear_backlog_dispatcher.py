@@ -95,6 +95,7 @@ def test_dispatch_creates_items_when_api_called(monkeypatch, tmp_path):
             return False
 
     def fake_urlopen(request_obj, timeout=12):
+        del timeout
         assert b"issueCreate" in request_obj.data
         return DummyResponse()
 
@@ -162,6 +163,7 @@ def test_dispatch_updates_existing_issue_when_cached_state_present(monkeypatch, 
     seen_payloads = []
 
     def fake_urlopen(request_obj, timeout=12):
+        del timeout
         payload_text = request_obj.data.decode("utf-8")
         seen_payloads.append(payload_text)
         parsed = __import__("json").loads(payload_text)
@@ -242,6 +244,7 @@ def test_dispatch_includes_configured_linear_ids(monkeypatch, tmp_path):
     captured = {}
 
     def fake_urlopen(request_obj, timeout=12):
+        del timeout
         parsed = __import__("json").loads(request_obj.data.decode("utf-8"))
         variables = parsed["variables"]["input"]
         captured.update(
@@ -314,6 +317,8 @@ def test_dispatch_retries_transient_url_errors(monkeypatch, tmp_path):
     attempts = {"count": 0}
 
     def fake_urlopen(request_obj, timeout=12):
+        del request_obj
+        del timeout
         attempts["count"] += 1
         if attempts["count"] == 1:
             raise urllib.error.URLError("temporary network failure")
@@ -381,6 +386,7 @@ def test_dispatch_falls_back_to_create_when_update_id_is_stale(monkeypatch, tmp_
             return False
 
     def fake_urlopen(request_obj, timeout=12):
+        del timeout
         parsed = __import__("json").loads(request_obj.data.decode("utf-8"))
         phases.append(parsed["query"].strip())
         if "issueUpdate" in parsed["query"]:

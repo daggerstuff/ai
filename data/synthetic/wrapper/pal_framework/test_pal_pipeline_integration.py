@@ -516,6 +516,7 @@ class TestPhase2_1Selection:
 
     def test_output_record_count(self, selection_output, selection_gen) -> None:
         """Output should have the same number of records as input (no filtering)."""
+        del selection_gen
         records = _load_jsonl(selection_output)
         input_records = _load_jsonl(_pipeline_paths["selection_input"])
         assert len(records) == len(input_records)
@@ -861,11 +862,13 @@ class TestPhase5Inference:
         # Stub selector: always returns "1" (first candidate)
         class _StubSelector:
             def __call__(self, messages: list[dict[str, str]]) -> str:
+                del messages
                 return "1"
 
         # Stub generator: returns a canned persona-aligned response
         class _StubGenerator:
             def __call__(self, messages: list[dict[str, str]]) -> str:
+                del messages
                 return "I have been feeling this way for a while now. Thank you for explaining things clearly, doctor."
 
         return PalInferenceWrapper(
@@ -965,6 +968,7 @@ class TestPhase5Inference:
 
         class _BadSelector:
             def __call__(self, messages: list[dict[str, str]]) -> str:
+                del messages
                 return "not a number"
 
         bad = PalInferenceWrapper(
@@ -1000,6 +1004,7 @@ class TestCrossStageDataFlow:
     def test_selection_input_persona_matches_selection_output(self, tmp_output_dir, selection_gen) -> None:
         """The correct_index in the Phase 2.1 input should correspond to the
         correct_option in the Phase 2.1 output metadata."""
+        del selection_gen
         sel_input = _pipeline_paths.get("selection_input")
         sel_output = tmp_output_dir / "phase_2_1_selection_sft.jsonl"
         if not sel_input or not sel_output.exists():
@@ -1022,6 +1027,7 @@ class TestCrossStageDataFlow:
     def test_persona_from_dialogue_input_appears_in_sft_output(self, tmp_output_dir, dialogue_gen) -> None:
         """The persona that was used to generate the dialogue input should
         be referenced in the SFT output's user message."""
+        del dialogue_gen
         dia_input = _pipeline_paths.get("dialogue_input")
         dia_output = tmp_output_dir / "phase_2_2_dialogue_sft.jsonl"
         if not dia_input or not dia_output.exists():
@@ -1091,6 +1097,7 @@ class _StubSelector:
     """Canonical stub selector: returns "1" for any input."""
 
     def __call__(self, messages: list[dict[str, str]]) -> str:
+        del messages
         return "1"
 
 
@@ -1098,6 +1105,7 @@ class _StubGenerator:
     """Canonical stub generator reused across inference tests."""
 
     def __call__(self, messages: list[dict[str, str]]) -> str:
+        del messages
         return "I have been feeling this way for a while now. Thank you for explaining things clearly, doctor."
 
 

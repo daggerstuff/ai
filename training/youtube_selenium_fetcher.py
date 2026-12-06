@@ -102,6 +102,7 @@ def fetch_transcript_with_selenium(video_id: str, language_code: str = "en") -> 
     Returns:
         Transcript text if successful, None otherwise
     """
+    del language_code
     driver = None
     try:
         # Set up undetected-chromedriver

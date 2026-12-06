@@ -28,4 +28,6 @@ class PixelBaseModel(nn.Module):
 
     def forward(self, x: Any, history: Any = None) -> dict[str, Any]:
         """Return an empty EQ-outputs dict (no real inference)."""
+        del history
+        del x
         return {"eq_outputs": {}}

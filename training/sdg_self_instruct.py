@@ -70,6 +70,7 @@ def generate_variant(seed_prompt: str, model: str = "@cf/deepseek-ai/deepseek-v4
     a deterministic mock that returns a therapeutic response pattern.
     """
     # Simple deterministic-ish variant generation
+    del model
     variants = [
         "I hear you. It sounds like you're going through a really difficult time. Would you like to tell me more about what you're experiencing?",
         "Thank you for sharing that with me. I can see this is important to you. How long have you been feeling this way?",

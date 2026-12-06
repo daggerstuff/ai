@@ -66,6 +66,7 @@ def cmd_show(args: Any) -> None:
 
 
 def cmd_list(args: Any) -> None:
+    del args
     manifest = _load_manifest()
     if not manifest["checkpoints"]:
         return

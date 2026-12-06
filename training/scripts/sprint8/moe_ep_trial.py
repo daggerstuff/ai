@@ -181,6 +181,8 @@ def _make_ep_linear_cls() -> type:
         f_e = fraction of tokens dispatched to expert e
         P_e = mean router probability for expert e
         """
+        del self
+        del topk_probs
         B, S, E = router_probs.shape
         n_tokens = B * S
         # f_e: fraction routed to each expert (over all top-k dispatches)

@@ -505,6 +505,7 @@ class TestReviewConsistencyGuideline:
 
 class TestReviewFeedbackCollector:
     def test_record_and_retrieve_decision(self, feedback_collector, sample_report):
+        del sample_report
         decision = ReviewDecision(
             item_id="review-test-001",
             reviewer=Reviewer(id="r1", role=ReviewerRole.DATA_STEWARD),

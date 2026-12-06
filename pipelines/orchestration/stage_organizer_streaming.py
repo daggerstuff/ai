@@ -254,6 +254,7 @@ class StreamingStageOrganizer:
     def write_stages(self, stage_counts: dict[Stage, int], total: int) -> dict[Stage, dict[str, int]]:
         """Pass 2: Stream records and write to stage files with quota enforcement."""
         # Calculate target counts per stage
+        del stage_counts
         target_counts = {}
         for stage, config in self.configs.items():
             target_counts[stage] = int(total * config.target_percentage)

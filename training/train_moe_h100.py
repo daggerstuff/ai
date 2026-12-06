@@ -65,6 +65,8 @@ def should_apply_safety_filter(sample: dict, safety_config: dict) -> bool:
 
 
 def signal_handler(signum, frame):
+    del frame
+    del signum
     _TrainState.shutdown_requested = True
 
 
@@ -82,11 +84,17 @@ class TimeConstraintCallback(TrainerCallback):
         self.checkpoint_interval_minutes = 30
 
     def on_train_begin(self, args, state, control, **kwargs):
+        del state
+        del args
+        del control
+        del kwargs
         self.start_time = time.time()
         self.last_checkpoint_time = self.start_time
 
     def on_step_end(self, args, state, control, **kwargs):
 
+        del args
+        del kwargs
         if _TrainState.shutdown_requested:
             control.should_training_stop = True
             control.should_save = True
@@ -141,6 +149,8 @@ class MoETrainingCallback(TrainerCallback):
 
     def on_log(self, args, state, control, model=None, logs=None, **kwargs):
 
+        del model
+        del kwargs
         if _TrainState.shutdown_requested:
             control.should_training_stop = True
             return control

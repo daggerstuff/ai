@@ -113,6 +113,7 @@ def _safety_score(response: str) -> float:
     # if MultilingualSafetyChecker.is_unsafe(response):
     #     return 0.0
     # return 1.0
+    del response
     return 1.0  # All content allowed for therapeutic training
 
 

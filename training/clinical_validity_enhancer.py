@@ -250,6 +250,7 @@ class ClinicalValidityEnhancer:
         # as they represent the client's authentic experience
         # However, we can ensure they're properly formatted
 
+        del score
         if "content" not in message or not isinstance(message["content"], str):
             return message
 

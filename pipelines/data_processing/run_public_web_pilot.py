@@ -391,6 +391,7 @@ def evaluate_gate2(
     schema_cov: float,
 ) -> Gate2Results:
     """Gate 2: net retention + schema validation after normalization."""
+    del schema_cov
     from ai.tools.utilities.pipelines.processing.data_normalizer import DataNormalizer
 
     normalizer = DataNormalizer()
@@ -445,6 +446,7 @@ SUBREDDITS = ["therapy", "mentalhealth", "cptsd", "narcissism", "relationshipadv
 
 
 def run_pilot(limit: int, output_dir: Path, max_per_sub: int = 200) -> tuple[list[dict], Gate1Results, Gate2Results]:
+    del output_dir
     all_samples: list[dict] = []
     converter = RedditConverter()
     rubric = AcquisitionRubric()
@@ -524,6 +526,7 @@ def run_pilot(limit: int, output_dir: Path, max_per_sub: int = 200) -> tuple[lis
 
 
 def write_output(samples: list[dict], gate1: Gate1Results, gate2: Gate2Results, output_dir: Path, limit: int) -> None:
+    del limit
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Write training samples

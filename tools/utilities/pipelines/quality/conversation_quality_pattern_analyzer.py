@@ -297,6 +297,7 @@ class InquiryTypeClassifier:
         therapist (assistant) turns but will still score any text. Pass
         ``role="assistant"`` in production usage.
         """
+        del role
         if not isinstance(text, str):
             raise TypeError("text must be a string")
         if not text.strip():
@@ -419,7 +420,7 @@ class InquiryTypeClassifier:
     def _build_rationale(
         chosen: InquiryType,
         raw: Mapping[InquiryType, float],
-        scores: Mapping[InquiryType, float],
+        _scores: Mapping[InquiryType, float],
     ) -> str:
         chosen_signals = int(raw.get(chosen, 0.0) / max(SIGNAL_WEIGHTS[chosen], 1e-9))
         if chosen_signals == 0:

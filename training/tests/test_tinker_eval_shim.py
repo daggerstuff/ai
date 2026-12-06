@@ -36,6 +36,7 @@ class ExplodingSampler:
     """Raise on every call so the handler has to answer 502."""
 
     def generate(self, **kwargs: Any) -> shim.Generation:
+        del kwargs
         raise RuntimeError("sampler is down")
 
 
@@ -76,6 +77,7 @@ def test_render_prompt_rejects_an_empty_conversation() -> None:
 def test_render_prompt_unwraps_a_hf_batch_encoding() -> None:
     class EncodingTokenizer:
         def apply_chat_template(self, messages: Any, **kwargs: Any) -> dict[str, list[int]]:
+            del messages
             assert kwargs["add_generation_prompt"] is True
             return {"input_ids": [1, 2, 3], "attention_mask": [1, 1, 1]}
 

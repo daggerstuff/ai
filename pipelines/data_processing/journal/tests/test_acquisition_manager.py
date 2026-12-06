@@ -207,6 +207,7 @@ class TestAccessAcquisitionManager:
     def test_get_pending_follow_ups(self, manager, sample_source):
         """Test getting pending follow-ups."""
         # Create an old request
+        del sample_source
         old_request = AccessRequest(
             source_id="old-001",
             access_method="request_form",
@@ -232,6 +233,7 @@ class TestAccessAcquisitionManager:
     def test_download_dataset_direct(self, mock_session, manager, sample_source, tmp_path):
         """Test direct dataset download."""
         # Mock HTTP response
+        del tmp_path
         mock_response = Mock()
         mock_response.headers = {"Content-Length": "1024"}
         mock_response.iter_content = Mock(return_value=[b"test data"] * 100)
@@ -306,6 +308,7 @@ class TestAccessAcquisitionManager:
 
     def test_download_progress_tracking(self, manager, sample_source):
         """Test download progress tracking."""
+        del manager
         progress = DownloadProgress(
             source_id=sample_source.source_id,
             url=sample_source.url,
@@ -323,6 +326,7 @@ class TestAccessAcquisitionManager:
 
     def test_download_progress_error(self, manager, sample_source):
         """Test download progress error handling."""
+        del manager
         progress = DownloadProgress(
             source_id=sample_source.source_id,
             url=sample_source.url,

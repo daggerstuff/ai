@@ -196,6 +196,7 @@ class ABTestRouter:
 
     def route(self, user_id: str | None, session_id: str | None = None) -> str:
         """Determine whether to route to 'ift' or 'baseline'."""
+        del session_id
         if self.rollback_active:
             return "baseline"
         if not self.config.enabled or self.config.ift_traffic_percent <= 0:
@@ -356,6 +357,7 @@ if __name__ == "__main__":
     router = ABTestRouter(ABTestConfig(enabled=True, ift_traffic_percent=0.5))
 
     def baseline(prompt: str) -> str:
+        del prompt
         return "Baseline: I hear you, and that sounds really difficult."
 
     router.register_baseline(baseline)

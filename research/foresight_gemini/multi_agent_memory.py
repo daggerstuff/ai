@@ -202,6 +202,7 @@ class MultiAgentMemory:
         Returns:
             Reflection insight and references
         """
+        del query
         try:
             agent = context.current_agent
             disposition = disposition_override or (agent.role.value if agent else "neutral")

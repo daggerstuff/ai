@@ -287,6 +287,7 @@ class DreamManager:
         novel associations between memories.
         """
         # Extract themes
+        del nrem_result
         themes = self._extract_themes(memories)
 
         # Extract patterns

@@ -589,6 +589,7 @@ class CommandHandlerService:
         date_range: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Generate a report for a session."""
+        del date_range
         orchestrator = self.orchestrator
         orchestrator.load_session_state(session_id)
         session = orchestrator.sessions[session_id]

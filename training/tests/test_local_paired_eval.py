@@ -28,6 +28,7 @@ class EchoTransport:
         tools: list[dict[str, Any]],
         decoding: dict[str, Any],
     ) -> dict[str, Any]:
+        del decoding
         assert tools == []
         self.calls.append((arm["id"], messages))
         return {
@@ -102,6 +103,7 @@ def test_the_cli_can_score_an_adapter_on_the_base_it_was_trained_on(tmp_path: Pa
 
     class Recorder(EchoTransport):
         def __init__(self, *args: Any, load_in_4bit: bool = False, base_model_revision: str | None = None) -> None:
+            del args
             assert base_model_revision is None or isinstance(base_model_revision, str)
             seen.append(load_in_4bit)
             super().__init__()
@@ -148,6 +150,8 @@ def test_an_out_of_range_token_limit_is_rejected_before_the_model_loads(tmp_path
 
     class Recorder(EchoTransport):
         def __init__(self, *args: Any, **kwargs: Any) -> None:
+            del kwargs
+            del args
             loaded.append(True)
             super().__init__()
 

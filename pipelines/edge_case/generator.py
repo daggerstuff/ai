@@ -397,6 +397,7 @@ def _call_nemo(prompt: str, config: GenerationConfig) -> str | None:
 
 def _build_response_prompt(scenario_key: str, scenario_info: dict, template: str) -> str:
     """Build prompt for therapist response generation."""
+    del scenario_key
     category = scenario_info["category"]
 
     base_instructions = {

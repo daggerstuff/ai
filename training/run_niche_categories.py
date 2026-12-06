@@ -44,6 +44,7 @@ parser = build_parser()
 
 
 def log(message: str):
+    del message
     time.strftime("%H:%M:%S")
 
 

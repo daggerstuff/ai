@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 
 def solve_case_for_system(system: str, *, history: str = "", notes: str = "") -> str:
     """Stub solver for seeding pipelines in experimental mode."""
+    del history
     note = notes or "no additional context"
     return f"{system}: placeholder response ({note})"
 

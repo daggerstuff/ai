@@ -428,6 +428,7 @@ class TestProgressIntegration:
 
     def test_progress_with_pipeline_integration(self, mock_config, mock_pipeline_manager):
         """Test progress tracking with pipeline manager integration"""
+        del mock_pipeline_manager
         tracker = ProgressTracker(mock_config)
 
         # Simulate pipeline execution with progress tracking
@@ -469,6 +470,7 @@ class TestProgressIntegration:
 
     def test_progress_with_auth_integration(self, mock_config, mock_auth_manager):
         """Test progress tracking with authentication integration"""
+        del mock_auth_manager
         tracker = ProgressTracker(mock_config)
 
         operation_id = tracker.track_operation("Auth Integration Test", 2)

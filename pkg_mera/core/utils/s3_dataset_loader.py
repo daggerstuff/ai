@@ -91,6 +91,7 @@ class S3DatasetLoader:
         return bucket, key.lstrip("/")
 
     def _maybe_local_path(self, bucket: str, key: str) -> Path | None:
+        del bucket
         candidate = Path(key)
         if candidate.exists():
             return candidate

@@ -281,11 +281,13 @@ class TestTrainingReadinessGates:
         assert quality_gate.passed is False
 
     def test_edge_stage_has_lower_thresholds(self, gates):
+        del gates
         thresholds = get_stage_thresholds("stage3_edge_stress_test")
         assert thresholds["empathy_floor"] == 0.60
         assert thresholds["clinical_floor"] == 0.40
 
     def test_voice_stage_has_highest_empathy(self, gates):
+        del gates
         foundation = get_stage_thresholds("stage1_foundation")
         voice = get_stage_thresholds("stage4_voice_persona")
         assert voice["empathy_floor"] > foundation["empathy_floor"]

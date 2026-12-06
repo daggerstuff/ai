@@ -33,6 +33,7 @@ def orchestrator(kb: RareDiseaseKnowledgeBase) -> ControllerOrchestrator:
 
 
 def _make_result(case_id: str, gt: str, ranked_names: list[str], converged: bool = True) -> DiagnosisResult:
+    del gt
     ranked = [
         RankedDiagnosis(
             rank=i + 1, disease_name=n, probability=0.9 - i * 0.1, evidence_summary="", evidence_count=1, confidence=0.5

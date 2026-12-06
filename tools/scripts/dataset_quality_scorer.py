@@ -229,6 +229,7 @@ class DatasetQualityScorer:
         """
 
         # Calculate individual scores
+        del dataset_name
         completeness_score = self.calculate_completeness_score(dataset_entry)
         consistency_score = self.calculate_consistency_score(dataset_entry)
         annotation_quality = self.calculate_annotation_quality(dataset_entry)

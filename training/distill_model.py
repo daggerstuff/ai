@@ -105,6 +105,7 @@ def generate_teacher_outputs(
 
     Returns the number of samples processed.
     """
+    del batch_size
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -359,6 +360,7 @@ def train_student(
             return_outputs: bool = False,
             **kwargs: Any,
         ) -> Any:
+            del kwargs
             labels = inputs.pop("labels")
             outputs = model(**inputs)
             student_logits = outputs.logits

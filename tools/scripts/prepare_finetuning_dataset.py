@@ -493,6 +493,7 @@ class FineTuningDatasetPreparer:
         transcript: dict[str, Any],
     ) -> list[TrainingExample]:
         """Create examples from a single record."""
+        del memories
         examples = []
 
         # Handle different transcript structures
@@ -549,6 +550,7 @@ class FineTuningDatasetPreparer:
         transcript: dict[str, Any],
     ) -> list[TrainingExample]:
         """Create memory-specific examples from a single record."""
+        del reflections
         examples = []
         messages = record.get("messages", [])
         context = self._format_messages(messages)

@@ -677,6 +677,7 @@ def pytest_configure(config):
 
 def pytest_collection_modifyitems(items, config):
     """Modify test collection to add markers based on test names."""
+    del config
     for item in items:
         # Auto-mark performance tests
         if "performance" in item.nodeid.lower():

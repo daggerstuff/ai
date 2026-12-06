@@ -211,6 +211,7 @@ def apply_hsdp_sharding(model: Any, mesh: Any, cfg: HSDPCPTrialConfig) -> tuple[
 
 def init_distributed_if_possible(cfg: HSDPCPTrialConfig) -> tuple[bool, str]:
     """Init torch.distributed if env vars set. Else skip (mesh init handles fallback)."""
+    del cfg
     if "RANK" not in os.environ and not os.environ.get("TORCHELASTIC_RUN_ID"):
         return False, "RANK unset - single-process (no torchrun)"
     try:

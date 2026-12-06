@@ -81,6 +81,7 @@ class _EvaluationServiceStub:
         session_id: str,
         source_ids: list[str] | None = None,
     ) -> dict[str, Any]:
+        del source_ids
         return {"session_id": session_id, "evaluations": self.evaluations}
 
 
@@ -113,6 +114,7 @@ class _IntegrationServiceStub:
         source_ids: list[str] | None = None,
         target_format: str = "chatml",
     ) -> dict[str, Any]:
+        del source_ids
         return {
             "session_id": session_id,
             "plans": [{"source_id": plan.source_id, "target_format": target_format} for plan in self.plans],

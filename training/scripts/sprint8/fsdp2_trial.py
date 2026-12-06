@@ -169,6 +169,7 @@ def init_distributed_if_possible(cfg: FSDP2TrialConfig) -> tuple[bool, str]:
 
     Returns (initialized: bool, note: str).
     """
+    del cfg
     if "RANK" not in os.environ:
         return False, "RANK unset - running single-process (no torchrun)"
     try:

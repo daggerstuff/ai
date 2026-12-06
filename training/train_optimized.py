@@ -41,6 +41,8 @@ except ImportError:  # pragma: no cover - run as a plain script
 
 
 def _signal_handler(signum, frame):
+    del frame
+    del signum
     _TrainState.shutdown_requested = True
 
 

@@ -228,6 +228,7 @@ def test_limit_skips_the_full_export_verification(tmp_path: Path) -> None:
 
 
 def test_datum_carries_the_exported_mask(tmp_path: Path) -> None:
+    del tmp_path
     row = datum([10, 11, 12, 13], [0, 1, 1, 0])
 
     built = trainer.datum_from_row(FAKE_TINKER, row)
@@ -304,6 +305,8 @@ def test_train_uses_a_caller_supplied_run_name(tmp_path: Path) -> None:
 
 def test_check_api_reports_a_billing_block(monkeypatch: pytest.MonkeyPatch) -> None:
     def fake_get(url: str, api_key: str | None, timeout: float = 30.0) -> tuple[int, str]:
+        del timeout
+        del api_key
         if url.endswith("/healthz"):
             return 200, "ok"
         return 402, "Access is blocked due to billing status."
@@ -328,6 +331,8 @@ def test_check_api_reports_whether_the_base_model_is_offered(
     }
 
     def fake_get(url: str, api_key: str | None, timeout: float = 30.0) -> tuple[int, str]:
+        del api_key
+        del timeout
         if url.endswith("/healthz"):
             return 200, "ok"
         return 200, json.dumps(capabilities)

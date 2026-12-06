@@ -131,6 +131,7 @@ class PrivacyVerifier:
         Returns:
             PrivacyAssessment with privacy verification results
         """
+        del metadata
         logger.info(f"Verifying privacy for dataset: {source_id}")
 
         # Collect text to analyze

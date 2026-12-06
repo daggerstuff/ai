@@ -39,6 +39,7 @@ class FakeS3:
         return {}
 
     def get_object(self, *, Bucket: str, Key: str) -> dict[str, Any]:
+        del Bucket
         return {"Body": io.BytesIO(self.objects[Key])}
 
     def list_objects_v2(self, **kwargs: Any) -> dict[str, Any]:
@@ -209,6 +210,7 @@ def test_put_file_sends_a_content_length_and_retries_a_failed_attempt(
             return None
 
     def fake_urlopen(request: Any, timeout: float) -> Handle:
+        del timeout
         attempts.append(request)
         if len(attempts) == 1:
             raise urllib.error.URLError("connection reset")
@@ -229,6 +231,7 @@ def test_put_file_gives_up_after_the_attempt_budget(tmp_path: Path, monkeypatch:
     monkeypatch.setattr(r2_sync.time, "sleep", lambda _seconds: None)
 
     def always_fail(request: Any, timeout: float) -> Any:
+        del timeout
         raise urllib.error.HTTPError(request.full_url, 403, "SignatureDoesNotMatch", {}, None)
 
     monkeypatch.setattr(r2_sync.urllib.request, "urlopen", always_fail)

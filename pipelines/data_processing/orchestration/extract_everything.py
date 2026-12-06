@@ -386,6 +386,7 @@ def main():
     shard_num = next_shard
 
     def process_source(source_generator, source_label):
+        del source_label
         nonlocal total_raw, total_valid, total_routed_toxic, current_shard, toxic_review_shard, shard_num
 
         for raw_record in source_generator:

@@ -289,6 +289,8 @@ class EvaluationParser:
         """Extract example IDs affected by this pattern."""
         # In a full implementation, this would parse detailed results
         # For now, return placeholder
+        del evaluation_results
+        del pattern_key
         return []
 
     def _determine_severity(

@@ -184,6 +184,7 @@ class EmotionalMemoryPool(nn.Module):
         x: torch.Tensor,
         attention_mask: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
+        del attention_mask
         batch_size, seq_len, _ = x.shape
 
         memory = self.memory.expand(batch_size, -1, -1)

@@ -61,6 +61,7 @@ class MockDriver(LLMDriver):
     """
 
     def generate(self, prompt: str, system_prompt: str | None = None, **kwargs) -> str:
+        del kwargs
         logger.info(f"MOCK GENERATE: {prompt[:50]}... (System: {bool(system_prompt)})")
         return "This is a simulated LLM response for testing purposes."
 
@@ -71,6 +72,7 @@ class MockDriver(LLMDriver):
         system_prompt: str | None = None,
         **kwargs,
     ) -> dict[str, Any]:
+        del kwargs
         logger.info(
             f"MOCK GENERATE STRUCTURED: {prompt[:50]}... "
             f"(Schema keys: {list(schema.keys())}, System: {bool(system_prompt)})"

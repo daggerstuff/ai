@@ -121,6 +121,7 @@ def test_extract_all_success(mock_exists, mock_unlink):
             # Short text will be skipped if length < 50, long text will be yielded
             # But here we just mock the chunk_text output directly
             def side_effect_chunk_text(text, **kwargs):
+                del kwargs
                 if "PDF" in text:
                     yield "Short PDF text."
                 else:

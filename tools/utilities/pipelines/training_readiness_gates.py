@@ -324,6 +324,7 @@ class TrainingReadinessGates:
         stage_id: str,
     ) -> GateResult:
         """Check quality metrics against stage thresholds."""
+        del stage_id
         violations: list[str] = []
         empathy = metrics.get("empathy_score", metrics.get("empathy_avg", 0))
         clinical = metrics.get("clinical_score", metrics.get("clinical_avg", 0))

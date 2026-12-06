@@ -237,6 +237,7 @@ def run_pp_forward(stages: list[Any], x: Any, microbatch_size: int) -> Any:
 
 
 def init_distributed_if_possible(cfg: MegatronTrialConfig) -> tuple[bool, str]:
+    del cfg
     if "RANK" not in os.environ and not os.environ.get("TORCHELASTIC_RUN_ID"):
         return False, "RANK unset - single-process (no torchrun)"
     try:

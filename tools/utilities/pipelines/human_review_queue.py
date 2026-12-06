@@ -396,6 +396,7 @@ class ReviewConsistencyGuideline:
             or None if no clear guideline applies
         """
         # Check auto-reject conditions first (higher priority)
+        del review_item
         for condition in self.auto_reject_conditions:
             if self._matches_condition(gate_result, condition):
                 return "reject"
@@ -1167,6 +1168,7 @@ class QueueMetrics:
 
         # Helper to add metric
         def add_metric(name: str, value: float, help_text: str, labels: str = ""):
+            del help_text
             if labels:
                 lines.append(f"# TYPE {name} gauge")
                 lines.append(f"{name}{{{labels}}} {value}")
@@ -1176,6 +1178,7 @@ class QueueMetrics:
 
         # Helper for counters
         def add_counter(name: str, value: float, help_text: str):
+            del help_text
             lines.append(f"# TYPE {name} counter")
             lines.append(f"{name} {value}")
 

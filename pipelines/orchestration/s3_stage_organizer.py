@@ -324,6 +324,7 @@ class S3StageOrganizer:
         rng: random.Random,
     ) -> Iterator[dict]:
         """Create a generator that yields records for a specific stage with quota enforcement."""
+        del rng
         yielded = 0
         for record in stream_s3_shards(self.streamer, self.s3_prefix):
             if yielded >= target_count:
@@ -363,6 +364,7 @@ class S3StageOrganizer:
 
     def write_stages(self, stage_counts: dict[Stage, int], total: int) -> dict[Stage, dict[str, int]]:
         """Pass 2: Use GDriveWriter with generators for each stage/split."""
+        del stage_counts
         target_counts = {}
         for stage, config in self.configs.items():
             target_counts[stage] = int(total * config.target_percentage)

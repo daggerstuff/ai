@@ -34,6 +34,7 @@ MAX_ITER = 2500
 
 
 def log(msg: str):
+    del msg
     time.strftime("%H:%M:%S")
 
 

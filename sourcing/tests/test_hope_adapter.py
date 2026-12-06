@@ -102,6 +102,7 @@ class TestHOPEAdapter:
         assert records[0]["provenance"]["source_url"].startswith("https://github.com")
 
     def test_full_run(self, adapter, sample_csv_rows, tmp_path):
+        del tmp_path
         repo_dir = adapter._raw_dir / "SPARTA_WSDM2022" / "HOPE_data" / "HOPE_therapy_session_transcripts"
         repo_dir.mkdir(parents=True)
         _write_csv(repo_dir / "42.csv", sample_csv_rows)

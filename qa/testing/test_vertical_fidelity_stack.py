@@ -128,6 +128,7 @@ class R1ReceiptChainTest(unittest.TestCase):
 class JITInjectionIntegrationTest(unittest.TestCase):
     def test_jit_injection_respects_hipaa_gate(self):
         def fake_gen(domain_gap=None, difficulty=None):
+            del difficulty
             return f"Nightmare scenario: {domain_gap or 'default'}"
 
         injector = JITScenarioInjector(generator=fake_gen)
@@ -150,6 +151,8 @@ class JITInjectionIntegrationTest(unittest.TestCase):
 
     def test_jit_injection_blocked_for_real_patient(self):
         def fake_gen(domain_gap=None, difficulty=None):
+            del difficulty
+            del domain_gap
             return "should not be generated"
 
         injector = JITScenarioInjector(generator=fake_gen)
@@ -187,6 +190,7 @@ class FullVerticalStackTest(unittest.TestCase):
         decision = TriggerDecision(should_trigger=True, matching_flags=3, clinician_id="clin-1")
 
         def fake_gen(domain_gap=None, difficulty=None):
+            del difficulty
             return f"Targeted scenario for {domain_gap or 'general'}"
 
         injector = JITScenarioInjector(generator=fake_gen)

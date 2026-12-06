@@ -400,6 +400,7 @@ class TestMongoDBDreamStore:
         self, mongodb_store: MongoDBDreamStore, mock_mongo_collections: tuple[AsyncMock, AsyncMock]
     ) -> None:
         # Need to patch the global _motor_client
+        del mock_mongo_collections
         with patch("ai.research.dream_memory_store._motor_client") as mock_client:
             await mongodb_store.close()
             mock_client.close.assert_called_once()

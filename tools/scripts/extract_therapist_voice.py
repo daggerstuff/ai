@@ -372,6 +372,7 @@ def generate_synthetic_conversations(
     num_conversations: int,
     profile: dict | None = None,
 ) -> list[dict]:
+    del profile
     conversations: list[dict] = []
     topics = _get_topics_for_expertise(config.get("expertise", []))
 
