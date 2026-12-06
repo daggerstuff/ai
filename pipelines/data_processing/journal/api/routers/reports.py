@@ -4,6 +4,8 @@ Report API routes.
 This module provides endpoints for report generation.
 """
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from ai.pipelines.data_processing.journal.api.dependencies import (
@@ -28,8 +30,8 @@ router = APIRouter(prefix="/sessions/{session_id}/reports", tags=["reports"])
 async def generate_report(
     session_id: str,
     request: ReportGenerateRequest,
-    _current_user: dict = Depends(require_permission_dependency("reports:generate")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("reports:generate"))],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> ReportResponse:
     """
     Generate a report for a session.
@@ -68,9 +70,9 @@ async def generate_report(
 @router.get("", response_model=ReportListResponse)
 async def list_reports(
     session_id: str,
-    pagination: PaginationParams = Depends(),
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    pagination: Annotated[PaginationParams, Depends()],
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> ReportListResponse:
     """
     List reports for a session.
@@ -122,8 +124,8 @@ async def list_reports(
 async def get_report(
     session_id: str,
     report_id: str,
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> ReportResponse:
     """
     Get report details.
