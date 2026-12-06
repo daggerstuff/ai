@@ -171,11 +171,11 @@ class MockPipelineOrchestrator:
 
         if self.execution_history:
             last_execution = self.execution_history[-1]
-            avg_execution_time = sum(exec["execution_time"] for exec in self.execution_history) / len(
+            avg_execution_time = sum(execution["execution_time"] for execution in self.execution_history) / len(
                 self.execution_history
             )
             success_rate = (
-                sum(1 for exec in self.execution_history if exec["success"]) / len(self.execution_history) * 100
+                sum(1 for execution in self.execution_history if execution["success"]) / len(self.execution_history) * 100
             )
         else:
             last_execution = None
@@ -275,8 +275,8 @@ class MockPipelineOrchestrator:
         if not self.execution_history:
             return {"total_executions": 0}
 
-        execution_times = [exec["execution_time"] for exec in self.execution_history]
-        success_count = sum(1 for exec in self.execution_history if exec["success"])
+        execution_times = [execution["execution_time"] for execution in self.execution_history]
+        success_count = sum(1 for execution in self.execution_history if execution["success"])
 
         return {
             "total_executions": len(self.execution_history),

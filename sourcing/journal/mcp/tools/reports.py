@@ -99,7 +99,7 @@ class GenerateReportTool(MCPTool):
             result = self.service.generate_report(
                 session_id=session_id,
                 report_type=report_type,
-                format=format_type,
+                report_format=format_type,
                 date_range=date_range,
             )
 

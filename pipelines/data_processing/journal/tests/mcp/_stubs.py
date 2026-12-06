@@ -400,7 +400,7 @@ class FakeCommandHandlerService:
         self,
         session_id: str,
         report_type: str,
-        format: str,
+        report_format: str,
         date_range: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         self.orchestrator._validate_session_id(session_id)
@@ -408,7 +408,7 @@ class FakeCommandHandlerService:
             "report_id": f"report_{session_id}_{report_type}",
             "session_id": session_id,
             "report_type": report_type,
-            "format": format,
+            "format": report_format,
             "generated_date": datetime.now(UTC),
             "content": {
                 "summary": f"{report_type} generated in {format}",

@@ -16,7 +16,7 @@ from flask import Blueprint, g, jsonify, request
 from ai.inference.api.techdeck_integration.auth.middleware import require_auth, require_role
 from ai.inference.api.techdeck_integration.error_handling.custom_errors import (
     AnalyticsError,
-    SystemError,
+    TechDeckSystemError,
     ValidationError,
 )
 from ai.inference.api.techdeck_integration.integration.redis_client import RedisClient
@@ -41,7 +41,7 @@ def health_check():
         System health status with component details
 
     Raises:
-        SystemError: If health check fails
+        TechDeckSystemError: If health check fails
     """
     request_logger = get_request_logger(g.request_id)
     request_logger.info("Performing system health check")
@@ -89,7 +89,7 @@ def health_check():
 
     except Exception as e:
         request_logger.error(f"Error performing health check: {e}")
-        raise SystemError(f"Health check failed: {e!s}") from e
+        raise TechDeckSystemError(f"Health check failed: {e!s}") from e
 
 
 @system_bp.route("/ready", methods=["GET"])
@@ -101,7 +101,7 @@ def readiness_check():
         Readiness status indicating if system is ready to serve traffic
 
     Raises:
-        SystemError: If readiness check fails
+        TechDeckSystemError: If readiness check fails
     """
     request_logger = get_request_logger(g.request_id)
     request_logger.info("Performing readiness check")
@@ -155,7 +155,7 @@ def liveness_check():
         Liveness status indicating if system is alive
 
     Raises:
-        SystemError: If liveness check fails
+        TechDeckSystemError: If liveness check fails
     """
     request_logger = get_request_logger(g.request_id)
     request_logger.info("Performing liveness check")
@@ -201,7 +201,7 @@ def get_system_config():
 
     Raises:
         ValidationError: If query parameters are invalid
-        SystemError: If configuration retrieval fails
+        TechDeckSystemError: If configuration retrieval fails
     """
     request_logger = get_request_logger(g.request_id)
     request_logger.info("Retrieving system configuration")
@@ -236,7 +236,7 @@ def get_system_config():
         raise
     except Exception as e:
         request_logger.error(f"Error retrieving system configuration: {e}")
-        raise SystemError(f"Failed to retrieve system configuration: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to retrieve system configuration: {e!s}") from e
 
 
 @system_bp.route("/config", methods=["PUT"])
@@ -258,7 +258,7 @@ def update_system_config():
 
     Raises:
         ValidationError: If request data is invalid
-        SystemError: If configuration update fails
+        TechDeckSystemError: If configuration update fails
     """
     request_logger = get_request_logger(g.request_id)
     request_logger.info("Updating system configuration")
@@ -313,7 +313,7 @@ def update_system_config():
         raise
     except Exception as e:
         request_logger.error(f"Error updating system configuration: {e}")
-        raise SystemError(f"Failed to update system configuration: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to update system configuration: {e!s}") from e
 
 
 @system_bp.route("/status", methods=["GET"])
@@ -331,7 +331,7 @@ def get_system_status():
 
     Raises:
         ValidationError: If query parameters are invalid
-        SystemError: If status retrieval fails
+        TechDeckSystemError: If status retrieval fails
     """
     request_logger = get_request_logger(g.request_id)
     request_logger.info("Retrieving system status")
@@ -364,7 +364,7 @@ def get_system_status():
         raise
     except Exception as e:
         request_logger.error(f"Error retrieving system status: {e}")
-        raise SystemError(f"Failed to retrieve system status: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to retrieve system status: {e!s}") from e
 
 
 @system_bp.route("/metrics", methods=["GET"])
@@ -450,7 +450,7 @@ def get_system_logs():
 
     Raises:
         ValidationError: If query parameters are invalid
-        SystemError: If log retrieval fails
+        TechDeckSystemError: If log retrieval fails
     """
     request_logger = get_request_logger(g.request_id)
     request_logger.info("Retrieving system logs")
@@ -503,7 +503,7 @@ def get_system_logs():
         raise
     except Exception as e:
         request_logger.error(f"Error retrieving system logs: {e}")
-        raise SystemError(f"Failed to retrieve system logs: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to retrieve system logs: {e!s}") from e
 
 
 @system_bp.route("/maintenance", methods=["POST"])
@@ -525,7 +525,7 @@ def system_maintenance():
 
     Raises:
         ValidationError: If request data is invalid
-        SystemError: If maintenance operation fails
+        TechDeckSystemError: If maintenance operation fails
     """
     request_logger = get_request_logger(g.request_id)
     request_logger.info("Performing system maintenance")
@@ -573,7 +573,7 @@ def system_maintenance():
         raise
     except Exception as e:
         request_logger.error(f"Error performing system maintenance: {e}")
-        raise SystemError(f"Failed to perform system maintenance: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to perform system maintenance: {e!s}") from e
 
 
 # Helper Functions
@@ -648,7 +648,7 @@ def _perform_health_checks(services: list[str], redis_client: RedisClient | None
 
     except Exception as e:
         logger.error(f"Error performing health checks: {e}")
-        raise SystemError(f"Health check failed: {e!s}") from e
+        raise TechDeckSystemError(f"Health check failed: {e!s}") from e
 
 
 def _check_readiness(redis_client: RedisClient | None) -> dict[str, Any]:
@@ -732,7 +732,7 @@ def _get_system_config(section: str | None) -> dict[str, Any]:
 
     except Exception as e:
         logger.error(f"Error retrieving system configuration: {e}")
-        raise SystemError(f"Failed to retrieve system configuration: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to retrieve system configuration: {e!s}") from e
 
 
 def _validate_system_config(section: str | None, config: dict[str, Any]) -> dict[str, Any]:
@@ -782,7 +782,7 @@ def _apply_system_config(section: str | None, config: dict[str, Any]) -> dict[st
 
     except Exception as e:
         logger.error(f"Error applying system configuration: {e}")
-        raise SystemError(f"Failed to apply system configuration: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to apply system configuration: {e!s}") from e
 
 
 def _get_system_status(_redis_client: RedisClient, include_metrics: bool, include_resources: bool) -> dict[str, Any]:
@@ -818,7 +818,7 @@ def _get_system_status(_redis_client: RedisClient, include_metrics: bool, includ
 
     except Exception as e:
         logger.error(f"Error retrieving system status: {e}")
-        raise SystemError(f"Failed to retrieve system status: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to retrieve system status: {e!s}") from e
 
 
 def _get_system_metrics(_redis_client: RedisClient, metric_type: str, duration: int) -> dict[str, Any]:
@@ -951,7 +951,7 @@ def _get_system_logs(log_level: str, start_date: datetime, end_date: datetime, l
 
     except Exception as e:
         logger.error(f"Error retrieving system logs: {e}")
-        raise SystemError(f"Failed to retrieve system logs: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to retrieve system logs: {e!s}") from e
 
 
 def _execute_maintenance(operation: str, _targets: list[str], _options: dict[str, Any]) -> dict[str, Any]:
@@ -993,7 +993,7 @@ def _execute_maintenance(operation: str, _targets: list[str], _options: dict[str
         raise
     except Exception as e:
         logger.error(f"Error executing maintenance operation: {e}")
-        raise SystemError(f"Failed to execute maintenance operation: {e!s}") from e
+        raise TechDeckSystemError(f"Failed to execute maintenance operation: {e!s}") from e
 
 
 def _get_uptime_seconds() -> float:

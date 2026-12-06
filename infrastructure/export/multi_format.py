@@ -21,14 +21,14 @@ Usage:
     exporter.export_dataset(
         dataset_path="data/input.jsonl",
         output_path="data/output.jsonl",
-        format=ExportFormat.JSONL
+        export_export_format=ExportFormat.JSONL
     )
 
     # Export to Parquet for analytics
     exporter.export_dataset(
         dataset_path="data/input.jsonl",
         output_path="data/output.parquet",
-        format=ExportFormat.PARQUET
+        export_export_format=ExportFormat.PARQUET
     )
 """
 
@@ -61,7 +61,7 @@ class ExportConfig:
 
     def __init__(
         self,
-        format: ExportFormat = ExportFormat.JSONL,
+        export_format: ExportFormat = ExportFormat.JSONL,
         compression: str | None = None,
         batch_size: int = 1000,
         include_metadata: bool = True,
@@ -75,7 +75,7 @@ class ExportConfig:
         Initialize export configuration.
 
         Args:
-            format: Target export format
+            export_format: Target export format
             compression: Compression type (gzip, bz2, xz, or None)
             batch_size: Number of records to process per batch
             include_metadata: Whether to include export metadata
@@ -85,7 +85,7 @@ class ExportConfig:
             parquet_compression: Parquet compression codec
             validate_schema: Whether to validate schema before export
         """
-        self.format = format
+        self.format = export_format
         self.compression = compression
         self.batch_size = batch_size
         self.include_metadata = include_metadata
@@ -103,7 +103,7 @@ class ExportResult:
         self,
         success: bool,
         output_path: Path,
-        format: ExportFormat,
+        export_format: ExportFormat,
         records_exported: int,
         bytes_written: int,
         errors: list[str],
@@ -115,7 +115,7 @@ class ExportResult:
         Args:
             success: Whether export completed successfully
             output_path: Path to exported file
-            format: Export format used
+            export_format: Export format used
             records_exported: Number of records exported
             bytes_written: Total bytes written
             errors: List of error messages (if any)
@@ -123,7 +123,7 @@ class ExportResult:
         """
         self.success = success
         self.output_path = output_path
-        self.format = format
+        self.format = export_format
         self.records_exported = records_exported
         self.bytes_written = bytes_written
         self.errors = errors
@@ -171,7 +171,7 @@ class MultiFormatExporter:
         self,
         dataset_path: str | Path,
         output_path: str | Path,
-        format: ExportFormat | None = None,
+        export_format: ExportFormat | None = None,
         config: ExportConfig | None = None,
     ) -> ExportResult:
         """
@@ -180,14 +180,14 @@ class MultiFormatExporter:
         Args:
             dataset_path: Path to input dataset (JSONL)
             output_path: Path for output file
-            format: Target format (uses config default if None)
+            export_format: Target format (uses config default if None)
             config: Optional override configuration
 
         Returns:
             ExportResult with operation details
         """
         config = config or self.config
-        format = format or config.format
+        export_format = export_format or config.format
 
         dataset_path = Path(dataset_path)
         output_path = Path(output_path)
@@ -197,7 +197,7 @@ class MultiFormatExporter:
             return ExportResult(
                 success=False,
                 output_path=output_path,
-                format=format,
+                export_format=export_format,
                 records_exported=0,
                 bytes_written=0,
                 errors=[f"Input file not found: {dataset_path}"],
@@ -208,28 +208,28 @@ class MultiFormatExporter:
 
         # Route to appropriate exporter
         try:
-            if format == ExportFormat.JSONL:
+            if export_format == ExportFormat.JSONL:
                 return self._export_jsonl(dataset_path, output_path, config)
-            if format == ExportFormat.JSON:
+            if export_format == ExportFormat.JSON:
                 return self._export_json(dataset_path, output_path, config)
-            if format == ExportFormat.CSV:
+            if export_format == ExportFormat.CSV:
                 return self._export_csv(dataset_path, output_path, config)
-            if format == ExportFormat.PARQUET:
+            if export_format == ExportFormat.PARQUET:
                 return self._export_parquet(dataset_path, output_path, config)
             return ExportResult(
                 success=False,
                 output_path=output_path,
-                format=format,
+                export_format=export_format,
                 records_exported=0,
                 bytes_written=0,
-                errors=[f"Unsupported format: {format}"],
+                errors=[f"Unsupported format: {export_format}"],
             )
         except Exception as e:
             self.logger.error(f"Export failed: {e}")
             return ExportResult(
                 success=False,
                 output_path=output_path,
-                format=format,
+                export_format=export_format,
                 records_exported=0,
                 bytes_written=0,
                 errors=[str(e)],
@@ -270,7 +270,7 @@ class MultiFormatExporter:
         return ExportResult(
             success=True,
             output_path=output_path,
-            format=ExportFormat.JSONL,
+            export_export_format=ExportFormat.JSONL,
             records_exported=records_exported,
             bytes_written=bytes_written,
             errors=errors,
@@ -289,7 +289,7 @@ class MultiFormatExporter:
         return ExportResult(
             success=True,
             output_path=output_path,
-            format=ExportFormat.JSON,
+            export_format=ExportFormat.JSON,
             records_exported=len(records),
             bytes_written=bytes_written,
             errors=[],
@@ -326,7 +326,7 @@ class MultiFormatExporter:
             return ExportResult(
                 success=False,
                 output_path=output_path,
-                format=ExportFormat.CSV,
+                export_export_format=ExportFormat.CSV,
                 records_exported=0,
                 bytes_written=0,
                 errors=["No records to export"],
@@ -358,7 +358,7 @@ class MultiFormatExporter:
         return ExportResult(
             success=True,
             output_path=output_path,
-            format=ExportFormat.CSV,
+            export_export_format=ExportFormat.CSV,
             records_exported=len(records),
             bytes_written=bytes_written,
             errors=[],
@@ -377,7 +377,7 @@ class MultiFormatExporter:
             return ExportResult(
                 success=False,
                 output_path=output_path,
-                format=ExportFormat.PARQUET,
+                export_export_format=ExportFormat.PARQUET,
                 records_exported=0,
                 bytes_written=0,
                 errors=["pandas required for Parquet export: uv add pandas"],
@@ -389,7 +389,7 @@ class MultiFormatExporter:
             return ExportResult(
                 success=False,
                 output_path=output_path,
-                format=ExportFormat.PARQUET,
+                export_export_format=ExportFormat.PARQUET,
                 records_exported=0,
                 bytes_written=0,
                 errors=["pyarrow required for Parquet export: uv add pyarrow"],
@@ -401,7 +401,7 @@ class MultiFormatExporter:
             return ExportResult(
                 success=False,
                 output_path=output_path,
-                format=ExportFormat.PARQUET,
+                export_export_format=ExportFormat.PARQUET,
                 records_exported=0,
                 bytes_written=0,
                 errors=["No records to export"],
@@ -420,7 +420,7 @@ class MultiFormatExporter:
         return ExportResult(
             success=True,
             output_path=output_path,
-            format=ExportFormat.PARQUET,
+            export_export_format=ExportFormat.PARQUET,
             records_exported=len(records),
             bytes_written=bytes_written,
             errors=[],
@@ -454,7 +454,7 @@ class MultiFormatExporter:
             return ExportResult(
                 success=False,
                 output_path=Path(output_path),
-                format=output_format,
+                export_format=output_format,
                 records_exported=0,
                 bytes_written=0,
                 errors=["Currently only JSONL input is supported"],
@@ -494,7 +494,7 @@ class MultiFormatExporter:
                 result = self.export_dataset(
                     dataset_path=dataset_path,
                     output_path=output_path,
-                    format=fmt,
+                    export_format=fmt,
                     config=config,
                 )
                 results.append(result)
@@ -515,7 +515,7 @@ def export_to_jsonl(
     output_path: str | Path,
 ) -> ExportResult:
     """Convenience function to export dataset to JSONL."""
-    exporter = MultiFormatExporter(config=ExportConfig(format=ExportFormat.JSONL))
+    exporter = MultiFormatExporter(config=ExportConfig(export_export_format=ExportFormat.JSONL))
     return exporter.export_dataset(input_path, output_path, ExportFormat.JSONL)
 
 
@@ -525,7 +525,7 @@ def export_to_csv(
     flatten_nested: bool = True,
 ) -> ExportResult:
     """Convenience function to export dataset to CSV."""
-    config = ExportConfig(format=ExportFormat.CSV, flatten_nested=flatten_nested)
+    config = ExportConfig(export_export_format=ExportFormat.CSV, flatten_nested=flatten_nested)
     exporter = MultiFormatExporter(config=config)
     return exporter.export_dataset(input_path, output_path, ExportFormat.CSV)
 
@@ -536,7 +536,7 @@ def export_to_parquet(
     compression: str = "snappy",
 ) -> ExportResult:
     """Convenience function to export dataset to Parquet."""
-    config = ExportConfig(format=ExportFormat.PARQUET, parquet_compression=compression)
+    config = ExportConfig(export_export_format=ExportFormat.PARQUET, parquet_compression=compression)
     exporter = MultiFormatExporter(config=config)
     return exporter.export_dataset(input_path, output_path, ExportFormat.PARQUET)
 

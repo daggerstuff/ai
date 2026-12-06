@@ -495,14 +495,14 @@ class TestAnalyticsDashboard(unittest.TestCase):
         # Test different export formats
         formats = ["json", "csv", "xlsx"]
 
-        for format in formats:
-            with self.subTest(format=format):
-                result = self.dashboard.export_analytics_data(format)
+        for fmt in formats:
+            with self.subTest(format=fmt):
+                result = self.dashboard.export_analytics_data(fmt)
 
                 assert result["success"]
                 assert result["error"] is None
                 assert result["export_path"] is not None
-                assert result["export_format"] == format
+                assert result["export_format"] == fmt
 
     def test_invalid_export_format(self):
         """Test export with invalid format."""

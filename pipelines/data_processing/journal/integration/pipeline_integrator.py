@@ -515,7 +515,7 @@ class PipelineSchemaValidator:
         logger.info("Initialized Pipeline Schema Validator")
 
     def validate_dataset(
-        self, dataset_path: str, target_format: str = "chatml", format: str | None = None
+        self, dataset_path: str, target_format: str = "chatml"
     ) -> ValidationResult:
         """
         Validate dataset against training pipeline schema.
@@ -523,14 +523,10 @@ class PipelineSchemaValidator:
         Args:
             dataset_path: Path to dataset file (JSONL)
             target_format: Target format ("chatml" or "conversation_record")
-            format: Alias for target_format (for backward compatibility)
 
         Returns:
             ValidationResult with validation statistics
         """
-        # Support both 'format' and 'target_format' for backward compatibility
-        if format is not None:
-            target_format = format
 
         logger.info(f"Validating dataset {dataset_path} against {target_format} schema")
         start_time = datetime.now(UTC)

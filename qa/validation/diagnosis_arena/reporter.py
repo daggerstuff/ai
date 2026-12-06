@@ -29,7 +29,7 @@ def case_score_from_judgment(case_score: CaseScore) -> CaseScore:
 
 def summarize(
     model_label: str,
-    format: ResponseFormat,
+    response_format: ResponseFormat,
     scores: Iterable[CaseScore],
 ) -> BenchmarkSummary:
     """Aggregate per-case scores into a single BenchmarkSummary."""
@@ -37,7 +37,7 @@ def summarize(
     if not scores_list:
         return BenchmarkSummary(
             model_label=model_label,
-            format=format,
+            format=response_format,
             cases_evaluated=0,
             overall_accuracy=0.0,
             timestamp=datetime.now(UTC).isoformat(),
@@ -64,7 +64,7 @@ def summarize(
 
     return BenchmarkSummary(
         model_label=model_label,
-        format=format,
+        format=response_format,
         cases_evaluated=len(scores_list),
         overall_accuracy=overall,
         by_difficulty=by_difficulty,

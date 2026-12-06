@@ -38,7 +38,7 @@ def pipeline_group(ctx):
 )
 @click.option(
     "--input",
-    "-i",
+    "-i", "input_file",
     type=click.Path(exists=True),
     required=True,
     help="Input data file or directory",
@@ -56,7 +56,7 @@ def pipeline_group(ctx):
 def start(
     _ctx,
     config: str,
-    input: str,
+    input_file: str,
     output: str | None,
     name: str | None,
     priority: str,
@@ -76,12 +76,12 @@ def start(
         with open(config) as f:
             pipeline_config = json.load(f)
 
-        input_path = Path(input)
+        input_path = Path(input_file)
         output_path = Path(output) if output else Path.cwd() / "pipeline_output"
 
         # Validate input
         if not input_path.exists():
-            click.echo(f"❌ Input path not found: {input}", err=True)
+            click.echo(f"❌ Input path not found: {input_file}", err=True)
             return
 
         # Parse tags
@@ -406,24 +406,24 @@ def analyze(_ctx, pipeline_id: str, metric: str, output: str | None):
 
 
 @pipeline_group.command()
-@click.option("--input", "-i", type=click.Path(exists=True), required=True, help="Input data file")
+@click.option("--input", "-i", "input_file", type=click.Path(exists=True), required=True, help="Input data file")
 @click.option("--output", "-o", type=click.Path(), help="Output file")
 @click.option(
-    "--format",
+    "--format", "_export_format",
     type=click.Choice(["json", "csv", "parquet"]),
     default="json",
     help="Output format",
 )
 @click.pass_context
-def validate_input(_ctx, input: str, output: str | None, _format: str):
+def validate_input(_ctx, input_file: str, output: str | None, _export_format: str):
     """Validate input data for pipeline compatibility."""
     try:
         config_obj = get_config()
         auth_manager = AuthManager(config_obj)
 
-        input_path = Path(input)
+        input_path = Path(input_file)
         if not input_path.exists():
-            click.echo(f"❌ Input file not found: {input}", err=True)
+            click.echo(f"❌ Input file not found: {input_file}", err=True)
             return
 
         click.echo(f"🔍 Validating input data: {input_path}")
@@ -604,7 +604,7 @@ def _list_pipeline_executions(_auth_manager: AuthManager, status: str, limit: in
     ]
 
     if status != "all":
-        executions = [exec for exec in executions if exec["status"] == status]
+        executions = [execution for execution in executions if execution["status"] == status]
 
     return executions[:limit]
 

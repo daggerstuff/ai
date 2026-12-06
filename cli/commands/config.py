@@ -94,12 +94,12 @@ def show(_ctx, profile: str | None, show_all: bool, decrypt: bool):
         raise click.Abort() from e
 
 
-@config_group.command()
+@config_group.command(name="set")
 @click.option("--profile", "-p", help="Profile to edit (creates new if not exists)")
 @click.option("--set", "set_values", multiple=True, help="Set configuration value (key=value)")
 @click.option("--interactive", "-i", is_flag=True, help="Interactive configuration mode")
 @click.pass_context
-def set(_ctx, profile: str | None, set_values: tuple, interactive: bool):
+def set_config(_ctx, profile: str | None, set_values: tuple, interactive: bool):
     """Set configuration values."""
     try:
         config = get_config(profile=profile)
@@ -242,17 +242,17 @@ def validate(_ctx, profile: str | None, strict: bool):
 @config_group.command()
 @click.option("--profile", "-p", help="Profile to export")
 @click.option("--output", "-o", type=click.Path(), required=True, help="Output file path")
-@click.option("--format", type=click.Choice(["json", "yaml"]), default="yaml", help="Export format")
+@click.option("--format", "export_format", type=click.Choice(["json", "yaml"]), default="yaml", help="Export format")
 @click.option("--include-secrets", is_flag=True, help="Include sensitive configuration values")
 @click.pass_context
-def export(_ctx, profile: str | None, output: str, format: str, include_secrets: bool):
+def export(_ctx, profile: str | None, output: str, export_format: str, include_secrets: bool):
     """Export configuration to file."""
     try:
         config = get_config(profile=profile)
 
         click.echo(f"📤 Exporting configuration profile: {config.profile}")
         click.echo(f"📁 Output: {output}")
-        click.echo(f"📊 Format: {format}")
+        click.echo(f"📊 Format: {export_format}")
 
         # Prepare export data
         export_data = _prepare_export_data(config, include_secrets)
@@ -261,7 +261,7 @@ def export(_ctx, profile: str | None, output: str, format: str, include_secrets:
         output_path = Path(output)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        if format == "json":
+        if export_format == "json":
             with open(output_path, "w") as f:
                 json.dump(export_data, f, indent=2)
         else:  # yaml

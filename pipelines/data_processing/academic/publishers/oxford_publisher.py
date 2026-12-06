@@ -281,13 +281,13 @@ class OxfordPublisher(BasePublisher):
             logger.error(f"Error getting Oxford metadata: {e}")
             return None
 
-    def get_book_content(self, book_id: str, format: BookFormat = BookFormat.PDF) -> BookContent | None:
+    def get_book_content(self, book_id: str, content_format: BookFormat = BookFormat.PDF) -> BookContent | None:
         """
         Get book content (Note: Requires institutional access)
 
         Args:
             book_id: Oxford book ID
-            format: Desired format (PDF, EPUB, HTML)
+            content_format: Desired format (PDF, EPUB, HTML)
 
         Returns:
             BookContent object or None
@@ -300,7 +300,7 @@ class OxfordPublisher(BasePublisher):
         if metadata:
             return BookContent(
                 book_id=book_id,
-                format=format,
+                format=content_format,
                 content=None,
                 metadata=metadata.raw_metadata,
                 download_url=metadata.raw_metadata.get("url") if metadata.raw_metadata else None,
@@ -311,7 +311,7 @@ class OxfordPublisher(BasePublisher):
         return None
 
     def get_chapter_content(
-        self, _book_id: str, _chapter_id: str, _format: BookFormat = BookFormat.PDF
+        self, _book_id: str, _chapter_id: str, _content_format: BookFormat = BookFormat.PDF
     ) -> BookContent | None:
         """
         Get chapter content (Note: Requires institutional access)
@@ -319,7 +319,7 @@ class OxfordPublisher(BasePublisher):
         Args:
             book_id: Oxford book ID
             chapter_id: Chapter ID
-            format: Desired format
+            content_format: Desired format
 
         Returns:
             BookContent object or None

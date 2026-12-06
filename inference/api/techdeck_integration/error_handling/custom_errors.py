@@ -458,7 +458,7 @@ class RetryExhaustedError(TechDeckBaseError):
         )
 
 
-class TimeoutError(TechDeckBaseError):
+class TechDeckTimeoutError(TechDeckBaseError):
     """Operation timeout errors."""
 
     def __init__(self, message: str, timeout_seconds: int | None = None, **kwargs):
@@ -521,7 +521,7 @@ class StandardizationError(TechDeckBaseError):
         super().__init__(message, "STANDARDIZATION_ERROR", 500, details, **kwargs)
 
 
-class SystemError(TechDeckBaseError):
+class TechDeckSystemError(TechDeckBaseError):
     """Raised when a system-level operation fails."""
 
     def __init__(self, message: str, details: dict[str, Any] | None = None, **kwargs):
@@ -567,7 +567,7 @@ ERROR_STATUS_MAPPING = {
     429: RateLimitError,
     500: lambda msg, **kwargs: TechDeckBaseError(msg, "INTERNAL_ERROR", 500, **kwargs),
     503: ServiceUnavailableError,
-    504: TimeoutError,
+    504: TechDeckTimeoutError,
 }
 
 

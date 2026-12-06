@@ -211,7 +211,7 @@ def report(
     handler.report(
         session_id=session_id,
         output_path=output,
-        format=report_format,
+        report_format=report_format,
     )
 
     console.print(f"\n[green]Report generated: {output}[/green]")

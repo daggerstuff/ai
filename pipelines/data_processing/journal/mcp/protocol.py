@@ -73,7 +73,7 @@ class MCPRequest:
         self,
         method: str,
         params: dict[str, Any] | None = None,
-        id: str | int | None = None,
+        request_id: str | int | None = None,
         jsonrpc: str = "2.0",
     ) -> None:
         """
@@ -82,12 +82,12 @@ class MCPRequest:
         Args:
             method: Method name (e.g., "tools/call", "resources/read")
             params: Method parameters
-            id: Request ID (for matching responses)
+            request_id: Request ID (stored as `id` in the JSON-RPC payload)
             jsonrpc: JSON-RPC version (must be "2.0")
         """
         self.method = method
         self.params = params or {}
-        self.id = id
+        self.id = request_id
         self.jsonrpc = jsonrpc
 
     @classmethod
@@ -128,7 +128,7 @@ class MCPRequest:
         return cls(
             method=method,
             params=data.get("params"),
-            id=data.get("id"),
+            request_id=data.get("id"),
             jsonrpc=data.get("jsonrpc", "2.0"),
         )
 
@@ -152,7 +152,7 @@ class MCPResponse:
         self,
         result: Any | None = None,
         error: dict[str, Any] | None = None,
-        id: str | int | None = None,
+        request_id: str | int | None = None,
         jsonrpc: str = "2.0",
     ) -> None:
         """
@@ -161,7 +161,7 @@ class MCPResponse:
         Args:
             result: Response result (for success)
             error: Error information (for failure)
-            id: Request ID (must match request)
+            request_id: Request ID (must match request; stored as `id`)
             jsonrpc: JSON-RPC version (must be "2.0")
         """
         if result is not None and error is not None:
@@ -170,26 +170,26 @@ class MCPResponse:
         self.result = result
 
         self.error = error
-        self.id = id
+        self.id = request_id
         self.jsonrpc = jsonrpc
 
     @classmethod
     def success(
         cls,
         result: Any,
-        id: str | int | None = None,
+        request_id: str | int | None = None,
     ) -> MCPResponse:
         """
         Create success response.
 
         Args:
             result: Response result
-            id: Request ID
+            request_id: Request ID
 
         Returns:
             MCPResponse instance
         """
-        return cls(result=result, id=id)
+        return cls(result=result, request_id=request_id)
 
     @classmethod
     def error(
@@ -197,7 +197,7 @@ class MCPResponse:
         code: int,
         message: str,
         data: Any | None = None,
-        id: str | int | None = None,
+        request_id: str | int | None = None,
     ) -> MCPResponse:
         """
         Create error response.
@@ -206,7 +206,7 @@ class MCPResponse:
             code: Error code
             message: Error message
             data: Optional error data
-            id: Request ID
+            request_id: Request ID
 
         Returns:
             MCPResponse instance
@@ -218,7 +218,7 @@ class MCPResponse:
         if data is not None:
             error_dict["data"] = data
 
-        return cls(error=error_dict, id=id)
+        return cls(error=error_dict, request_id=request_id)
 
     def to_dict(self) -> dict[str, Any]:
         """Convert response to dictionary."""

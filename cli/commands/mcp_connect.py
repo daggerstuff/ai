@@ -551,7 +551,7 @@ def _list_executions(_auth_manager: AuthManager, agent_id: str | None, limit: in
     ]
 
     if agent_id:
-        executions = [exec for exec in executions if exec["agent_id"] == agent_id]
+        executions = [execution for execution in executions if execution["agent_id"] == agent_id]
 
     return executions[:limit]
 
