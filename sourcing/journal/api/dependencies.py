@@ -4,6 +4,8 @@ FastAPI dependencies for authentication and authorization.
 This module provides dependency injection for authentication and authorization.
 """
 
+from typing import Annotated
+
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -20,7 +22,7 @@ security = HTTPBearer(auto_error=False)
 
 async def get_current_user(
     request: Request,
-    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)],
 ) -> dict | None:
     """Get current user from JWT token."""
     # Check if authentication is enabled
@@ -63,14 +65,14 @@ async def get_current_user(
 
 
 def get_optional_user(
-    current_user: dict | None = Depends(get_current_user),
+    current_user: Annotated[dict | None, Depends(get_current_user)],
 ) -> dict | None:
     """Get optional current user (doesn't raise error if not authenticated)."""
     return current_user
 
 
 def require_authentication(
-    current_user: dict | None = Depends(get_current_user),
+    current_user: Annotated[dict | None, Depends(get_current_user)],
 ) -> dict:
     """Require authentication, raise error if not authenticated."""
     if not current_user:
@@ -86,7 +88,7 @@ def require_role_dependency(required_role: str):
     """Create a dependency that requires a specific role."""
 
     async def role_checker(
-        current_user: dict = Depends(require_authentication),
+        current_user: Annotated[dict, Depends(require_authentication)],
     ) -> dict:
         require_role(current_user, required_role)
         return current_user
@@ -98,7 +100,7 @@ def require_permission_dependency(permission: str):
     """Create a dependency that requires a specific permission."""
 
     async def permission_checker(
-        current_user: dict = Depends(require_authentication),
+        current_user: Annotated[dict, Depends(require_authentication)],
     ) -> dict:
         require_permission(current_user, permission)
         return current_user

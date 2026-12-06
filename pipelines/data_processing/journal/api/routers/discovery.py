@@ -4,6 +4,8 @@ Discovery API routes.
 This module provides endpoints for source discovery operations.
 """
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from ai.pipelines.data_processing.journal.api.dependencies import (
@@ -29,8 +31,8 @@ router = APIRouter(prefix="/sessions/{session_id}/discovery", tags=["discovery"]
 async def initiate_discovery(
     session_id: str,
     request: DiscoveryInitiateRequest,
-    _current_user: dict = Depends(require_permission_dependency("discovery:initiate")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("discovery:initiate"))],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> DiscoveryResponse:
     """
     Initiate source discovery.
@@ -87,9 +89,9 @@ async def initiate_discovery(
 @router.get("/sources", response_model=SourceListResponse)
 async def list_sources(
     session_id: str,
-    pagination: PaginationParams = Depends(),
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    pagination: Annotated[PaginationParams, Depends()],
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> SourceListResponse:
     """
     List discovered sources for a session.
@@ -147,8 +149,8 @@ async def list_sources(
 async def get_source(
     session_id: str,
     source_id: str,
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> SourceResponse:
     """
     Get source details.

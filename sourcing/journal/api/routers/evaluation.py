@@ -4,6 +4,8 @@ Evaluation API routes.
 This module provides endpoints for dataset evaluation operations.
 """
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from ai.pipelines.data_processing.journal.api.models.common import PaginationParams
@@ -29,8 +31,8 @@ router = APIRouter(prefix="/sessions/{session_id}/evaluation", tags=["evaluation
 async def initiate_evaluation(
     session_id: str,
     request: EvaluationInitiateRequest,
-    _current_user: dict = Depends(require_permission_dependency("evaluation:read")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("evaluation:read"))],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> EvaluationResponse:
     """
     Initiate evaluation for sources.
@@ -87,9 +89,9 @@ async def initiate_evaluation(
 @router.get("", response_model=EvaluationListResponse)
 async def list_evaluations(
     session_id: str,
-    pagination: PaginationParams = Depends(),
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    pagination: Annotated[PaginationParams, Depends()],
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> EvaluationListResponse:
     """
     List evaluations for a session.
@@ -144,8 +146,8 @@ async def list_evaluations(
 async def get_evaluation(
     session_id: str,
     evaluation_id: str,
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> EvaluationResponse:
     """
     Get evaluation details.
@@ -184,8 +186,8 @@ async def update_evaluation(
     session_id: str,
     evaluation_id: str,
     request: EvaluationUpdateRequest,
-    _current_user: dict = Depends(require_permission_dependency("evaluation:update")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("evaluation:update"))],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> EvaluationResponse:
     """
     Update evaluation scores.

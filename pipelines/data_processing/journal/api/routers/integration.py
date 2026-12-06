@@ -4,6 +4,8 @@ Integration API routes.
 This module provides endpoints for integration planning operations.
 """
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from ai.pipelines.data_processing.journal.api.dependencies import (
@@ -28,8 +30,8 @@ router = APIRouter(prefix="/sessions/{session_id}/integration", tags=["integrati
 async def initiate_integration(
     session_id: str,
     request: IntegrationInitiateRequest,
-    _current_user: dict = Depends(require_permission_dependency("integration:read")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("integration:read"))],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> IntegrationPlanResponse:
     """
     Initiate integration planning.
@@ -84,9 +86,9 @@ async def initiate_integration(
 @router.get("", response_model=IntegrationPlanListResponse)
 async def list_integration_plans(
     session_id: str,
-    pagination: PaginationParams = Depends(),
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    pagination: Annotated[PaginationParams, Depends()],
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> IntegrationPlanListResponse:
     """
     List integration plans for a session.
@@ -139,8 +141,8 @@ async def list_integration_plans(
 async def get_integration_plan(
     session_id: str,
     plan_id: str,
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> IntegrationPlanResponse:
     """
     Get integration plan details.

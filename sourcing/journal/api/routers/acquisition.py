@@ -4,6 +4,8 @@ Acquisition API routes.
 This module provides endpoints for dataset acquisition operations.
 """
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from ai.pipelines.data_processing.journal.api.models.acquisition import (
@@ -29,8 +31,8 @@ router = APIRouter(prefix="/sessions/{session_id}/acquisition", tags=["acquisiti
 async def initiate_acquisition(
     session_id: str,
     request: AcquisitionInitiateRequest,
-    _current_user: dict = Depends(require_permission_dependency("acquisition:read")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("acquisition:read"))],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> AcquisitionResponse:
     """
     Initiate acquisition for sources.
@@ -83,9 +85,9 @@ async def initiate_acquisition(
 @router.get("", response_model=AcquisitionListResponse)
 async def list_acquisitions(
     session_id: str,
-    pagination: PaginationParams = Depends(),
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    pagination: Annotated[PaginationParams, Depends()],
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> AcquisitionListResponse:
     """
     List acquisitions for a session.
@@ -137,8 +139,8 @@ async def list_acquisitions(
 async def get_acquisition(
     session_id: str,
     acquisition_id: str,
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> AcquisitionResponse:
     """
     Get acquisition details.
@@ -174,8 +176,8 @@ async def update_acquisition(
     session_id: str,
     acquisition_id: str,
     request: AcquisitionUpdateRequest,
-    _current_user: dict = Depends(require_permission_dependency("acquisition:approve")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("acquisition:approve"))],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> AcquisitionResponse:
     """
     Update acquisition status.
