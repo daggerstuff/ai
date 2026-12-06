@@ -87,7 +87,7 @@ def logout(_ctx, profile: str | None, logout_all: bool):
                     try:
                         config = get_config(profile=profile_name)
                         auth_manager = AuthManager(config)
-                        if auth_manager.is_authenticated():
+                        if auth_manager.has_stored_credentials():
                             auth_manager.logout()
                             profiles_logged_out += 1
                     except Exception as e:
@@ -102,7 +102,7 @@ def logout(_ctx, profile: str | None, logout_all: bool):
             config = get_config(profile=profile)
             auth_manager = AuthManager(config)
 
-            if not auth_manager.is_authenticated():
+            if not auth_manager.has_stored_credentials():
                 click.echo("❌ Not currently logged in")
                 return
 

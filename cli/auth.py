@@ -115,6 +115,10 @@ class AuthManager:
         """Whether a usable access token is currently held."""
         return bool(self._access_token) and not self.is_token_expired()
 
+    def has_stored_credentials(self) -> bool:
+        """Whether any token is held, even an expired one, so logout can clear it."""
+        return bool(self._access_token or self._refresh_token)
+
     def login(self, username: str, password: str, client_id: str | None = None) -> bool:
         """Authenticate with a username and password; alias over ``authenticate``."""
         return self.authenticate(username, password, client_id=client_id)
@@ -301,7 +305,7 @@ class AuthManager:
         Logout and clear authentication tokens
         """
         try:
-            if self.is_authenticated():
+            if self._access_token:
                 logout_url = f"{self.config.api.base_url.rstrip('/')}/auth/logout"
                 try:
                     requests.post(logout_url, headers=self.get_auth_headers(), timeout=10)

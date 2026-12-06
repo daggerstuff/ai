@@ -83,6 +83,19 @@ class TestAuthManager:
         assert mock_auth_manager._refresh_token is None
         assert mock_auth_manager._token_expiry is None
 
+    def test_logout_clears_expired_token(self, mock_config):
+        """An expired token must still be cleared locally on logout."""
+        auth_manager = AuthManager(mock_config)
+        auth_manager._access_token = "expired.access.token"
+        auth_manager._token_expiry = time.time() - 3600
+        assert auth_manager.has_stored_credentials() is True
+
+        with patch("cli.auth.requests.post"):
+            auth_manager.logout()
+
+        assert auth_manager._access_token is None
+        assert auth_manager.has_stored_credentials() is False
+
     def test_is_authenticated_true(self, mock_auth_manager):
         """Test authentication check when authenticated"""
         assert mock_auth_manager.is_authenticated() is True
