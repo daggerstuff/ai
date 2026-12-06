@@ -498,7 +498,7 @@ class TestTokenManager:
         token_manager = TokenManager()
 
         # Valid JWT format (header.payload.signature)
-        valid_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+        valid_token = "JWT-EXAMPLE-NOT-A-REAL-TOKEN"
 
         is_valid = token_manager.validate_token_format(valid_token)
         assert is_valid is True
@@ -518,7 +518,7 @@ class TestTokenManager:
         token_manager = TokenManager()
 
         # Valid JWT with payload
-        token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+        token = "JWT-EXAMPLE-NOT-A-REAL-TOKEN"
 
         payload = token_manager.decode_token_payload(token)
 

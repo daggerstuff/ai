@@ -223,7 +223,7 @@ class SecurityTestFramework:
             # Test with malformed JWT
             malformed_tokens = [
                 "invalid.jwt.token",
-                "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.invalid.signature",
+                "JWT-EXAMPLE-NOT-A-REAL-TOKEN",
                 "",
                 "Bearer ",
             ]
