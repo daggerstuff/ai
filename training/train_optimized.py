@@ -9,19 +9,18 @@ import json
 import signal
 import time
 from datetime import UTC, datetime
-from typing import Any, ClassVar
 
 import torch
+import wandb
 from datasets import Dataset
 from transformers import AutoTokenizer, Trainer
-
-import wandb
 
 try:
     from ai.models.moe_architecture import MoEConfig, create_therapeutic_moe_model
     from ai.training.train_moe_h100 import (
         MoETrainingCallback,
         TimeConstraintCallback,
+        _TrainState,
         setup_wandb,
     )
     from ai.training.training_optimizer import optimize_for_dataset
@@ -29,6 +28,7 @@ except ImportError:  # pragma: no cover - run as a plain script
     from train_moe_h100 import (
         MoETrainingCallback,
         TimeConstraintCallback,
+        _TrainState,
         setup_wandb,
     )
     from training_optimizer import optimize_for_dataset
@@ -36,11 +36,7 @@ except ImportError:  # pragma: no cover - run as a plain script
     from models.moe_architecture import MoEConfig, create_therapeutic_moe_model
 
 
-class _TrainState:
-    """Module-level training state (shutdown flag, start time)."""
-
-    shutdown_requested: ClassVar[bool] = False
-    training_start_time: ClassVar[Any] = None
+# Shared with the callbacks in train_moe_h100, which read this same object.
 
 
 def _signal_handler(signum, frame):

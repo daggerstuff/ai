@@ -84,7 +84,7 @@ class _DummyReflectionBootstrap:
 
 def test_reflect_requires_signed_memory_actor_headers(monkeypatch) -> None:
     _configure_memory_auth(monkeypatch)
-    api_index._reflection_bootstrap = _DummyReflectionBootstrap()
+    api_index.app.state.reflection_bootstrap = _DummyReflectionBootstrap()
     client = TestClient(api_index.app)
 
     response = client.post(
@@ -109,7 +109,7 @@ def test_reflection_startup_failure_propagates(monkeypatch) -> None:
 
 def test_reflect_requires_header_user_scope_to_match_body(monkeypatch) -> None:
     _configure_memory_auth(monkeypatch)
-    api_index._reflection_bootstrap = _DummyReflectionBootstrap()
+    api_index.app.state.reflection_bootstrap = _DummyReflectionBootstrap()
     client = TestClient(api_index.app)
 
     response = _signed_reflect_request(
@@ -125,7 +125,7 @@ def test_reflect_requires_header_user_scope_to_match_body(monkeypatch) -> None:
 
 def test_reflect_rejects_null_user_id(monkeypatch) -> None:
     _configure_memory_auth(monkeypatch)
-    api_index._reflection_bootstrap = _DummyReflectionBootstrap()
+    api_index.app.state.reflection_bootstrap = _DummyReflectionBootstrap()
     client = TestClient(api_index.app)
 
     response = client.post(
@@ -141,7 +141,7 @@ def test_reflect_rejects_null_user_id(monkeypatch) -> None:
 def test_reflect_uses_signed_user_scope(monkeypatch) -> None:
     _configure_memory_auth(monkeypatch)
     bootstrap = _DummyReflectionBootstrap()
-    api_index._reflection_bootstrap = bootstrap
+    api_index.app.state.reflection_bootstrap = bootstrap
     client = TestClient(api_index.app)
 
     response = _signed_reflect_request(
@@ -160,7 +160,7 @@ def test_reflect_cors_rejected_by_default(monkeypatch) -> None:
     monkeypatch.delenv("CORS_ORIGINS", raising=False)
 
     _configure_memory_auth(monkeypatch)
-    api_index._reflection_bootstrap = _DummyReflectionBootstrap()
+    api_index.app.state.reflection_bootstrap = _DummyReflectionBootstrap()
 
     # Construct a fresh app to pick up the current env state
     origins = api_index.get_cors_origins()
@@ -195,7 +195,7 @@ def test_reflect_cors_allowed_when_configured(monkeypatch) -> None:
     monkeypatch.setenv("CORS_ORIGINS", "https://app.pixelatedempathy.com")
 
     _configure_memory_auth(monkeypatch)
-    api_index._reflection_bootstrap = _DummyReflectionBootstrap()
+    api_index.app.state.reflection_bootstrap = _DummyReflectionBootstrap()
 
     # Construct a fresh app using the shared helper to pick up the new env
     origins = api_index.get_cors_origins()
