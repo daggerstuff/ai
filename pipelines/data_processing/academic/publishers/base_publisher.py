@@ -186,13 +186,13 @@ class BasePublisher(abc.ABC):
         """
 
     @abc.abstractmethod
-    def get_book_content(self, identifier: str, format: BookFormat = BookFormat.PLAIN_TEXT) -> BookContent | None:
+    def get_book_content(self, identifier: str, content_format: BookFormat = BookFormat.PLAIN_TEXT) -> BookContent | None:
         """
         Get content for a specific book
 
         Args:
             identifier: Book identifier (ISBN, DOI, or publisher-specific ID)
-            format: Desired format for the book content
+            content_format: Desired format for the book content
 
         Returns:
             BookContent object if found and accessible, None otherwise

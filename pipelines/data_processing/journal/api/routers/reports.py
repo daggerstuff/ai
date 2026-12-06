@@ -42,7 +42,7 @@ async def generate_report(
         result = service.generate_report(
             session_id=session_id,
             report_type=request.report_type,
-            format=request.format,
+            report_format=request.format,
             date_range=request.date_range,
         )
 

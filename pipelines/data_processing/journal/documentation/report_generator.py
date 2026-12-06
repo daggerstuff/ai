@@ -413,8 +413,8 @@ class ReportGenerator:
 
             # Priority breakdown
             priority_counts: dict[str, int] = {}
-            for eval in evaluations:
-                priority_counts[eval.priority_tier] = priority_counts.get(eval.priority_tier, 0) + 1
+            for evaluation in evaluations:
+                priority_counts[evaluation.priority_tier] = priority_counts.get(evaluation.priority_tier, 0) + 1
 
             lines.append("**Evaluations by Priority**:")
             for priority, count in priority_counts.items():
@@ -422,7 +422,7 @@ class ReportGenerator:
             lines.append("")
 
             # Score statistics
-            scores = [eval.overall_score for eval in evaluations]
+            scores = [evaluation.overall_score for evaluation in evaluations]
             avg_score = sum(scores) / len(scores) if scores else 0
             lines.append("**Score Statistics**:")
             lines.append(f"- Average Score: {avg_score:.2f}/10")
@@ -434,10 +434,10 @@ class ReportGenerator:
             sorted_evaluations = sorted(evaluations, key=lambda x: x.overall_score, reverse=True)
             lines.append("### Top Datasets by Score")
             lines.append("")
-            for i, eval in enumerate(sorted_evaluations[:10], 1):
-                source = next((s for s in sources if s.source_id == eval.source_id), None)
-                title = source.title if source else eval.source_id
-                lines.append(f"{i}. {title} - Score: {eval.overall_score:.2f}/10 ({eval.priority_tier})")
+            for i, evaluation in enumerate(sorted_evaluations[:10], 1):
+                source = next((s for s in sources if s.source_id == evaluation.source_id), None)
+                title = source.title if source else evaluation.source_id
+                lines.append(f"{i}. {title} - Score: {evaluation.overall_score:.2f}/10 ({evaluation.priority_tier})")
             lines.append("")
 
         # Session progress
@@ -501,7 +501,7 @@ class ReportGenerator:
         ]
 
         # Statistics
-        scores = [eval.overall_score for eval in evaluations]
+        scores = [evaluation.overall_score for evaluation in evaluations]
         if scores:
             lines.append(f"- **Average Score**: {sum(scores) / len(scores):.2f}/10")
             lines.append(f"- **Minimum Score**: {min(scores):.2f}/10")
@@ -510,8 +510,8 @@ class ReportGenerator:
 
         # Priority breakdown
         priority_counts: dict[str, int] = {}
-        for eval in evaluations:
-            priority_counts[eval.priority_tier] = priority_counts.get(eval.priority_tier, 0) + 1
+        for evaluation in evaluations:
+            priority_counts[evaluation.priority_tier] = priority_counts.get(evaluation.priority_tier, 0) + 1
 
         lines.append("### Evaluations by Priority")
         for priority, count in priority_counts.items():

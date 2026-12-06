@@ -111,7 +111,7 @@ class TestPipelineSchemaValidator:
             }
             f.write(json.dumps(record) + "\n")
 
-        result = validator.validate_dataset(str(chatml_file), format="chatml")
+        result = validator.validate_dataset(str(chatml_file), target_format="chatml")
 
         assert result.valid
         assert result.errors == []
@@ -121,7 +121,7 @@ class TestPipelineSchemaValidator:
         invalid_file = temp_dir / "invalid.jsonl"
         invalid_file.write_text("invalid json content")
 
-        result = validator.validate_dataset(str(invalid_file), format="chatml")
+        result = validator.validate_dataset(str(invalid_file), target_format="chatml")
 
         assert not result.valid
         assert len(result.errors) > 0
@@ -133,7 +133,7 @@ class TestPipelineSchemaValidator:
             record = {"id": "test-001"}  # Missing messages
             f.write(json.dumps(record) + "\n")
 
-        result = validator.validate_dataset(str(incomplete_file), format="chatml")
+        result = validator.validate_dataset(str(incomplete_file), target_format="chatml")
 
         assert not result.valid
         assert len(result.errors) > 0

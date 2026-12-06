@@ -208,7 +208,7 @@ class MCPServer:
                 return self.protocol_handler.format_response(
                     MCPResponse(
                         error=error_response.get("error"),
-                        id=error_response.get("id"),
+                        request_id=error_response.get("id"),
                         jsonrpc=error_response.get("jsonrpc", "2.0"),
                     )
                 )
@@ -235,7 +235,7 @@ class MCPServer:
                 return self.protocol_handler.format_response(
                     MCPResponse(
                         error=error_response.get("error"),
-                        id=error_response.get("id"),
+                        request_id=error_response.get("id"),
                         jsonrpc=error_response.get("jsonrpc", "2.0"),
                     )
                 )
@@ -262,7 +262,7 @@ class MCPServer:
                     return self.protocol_handler.format_response(
                         MCPResponse(
                             error=error_response.get("error"),
-                            id=error_response.get("id"),
+                            request_id=error_response.get("id"),
                             jsonrpc=error_response.get("jsonrpc", "2.0"),
                         )
                     )
@@ -289,7 +289,7 @@ class MCPServer:
                     return self.protocol_handler.format_response(
                         MCPResponse(
                             error=error_response.get("error"),
-                            id=error_response.get("id"),
+                            request_id=error_response.get("id"),
                             jsonrpc=error_response.get("jsonrpc", "2.0"),
                         )
                     )
@@ -318,7 +318,7 @@ class MCPServer:
             return self.protocol_handler.format_response(
                 MCPResponse(
                     error=error_response.get("error"),
-                    id=error_response.get("id"),
+                    request_id=error_response.get("id"),
                     jsonrpc=error_response.get("jsonrpc", "2.0"),
                 )
             )
@@ -357,7 +357,7 @@ class MCPServer:
         return MCPResponse.error(
             JSONRPCErrorCode.METHOD_NOT_FOUND,
             f"Method not found: {method}",
-            id=request.id,
+            request_id=request.id,
         )
 
     async def _handle_initialize(self, request: MCPRequest) -> MCPResponse:
@@ -386,7 +386,7 @@ class MCPServer:
             },
         }
 
-        return MCPResponse.success(result, id=request.id)
+        return MCPResponse.success(result, request_id=request.id)
 
     async def _handle_initialized(self, _request: MCPRequest) -> MCPResponse:
         """
@@ -400,7 +400,7 @@ class MCPServer:
         """
         logger.info("Client initialized")
         # Notifications don't return responses
-        return MCPResponse.success(None, id=None)
+        return MCPResponse.success(None, request_id=None)
 
     async def _handle_tool_request(self, request: MCPRequest) -> MCPResponse:
         """
@@ -419,7 +419,7 @@ class MCPServer:
             if method == "tools/list":
                 # List all available tools
                 tools = self.tool_executor.list_tools()
-                return MCPResponse.success({"tools": tools}, id=request.id)
+                return MCPResponse.success({"tools": tools}, request_id=request.id)
 
             if method == "tools/call":
                 # Execute a tool
@@ -428,7 +428,7 @@ class MCPServer:
                     return MCPResponse.error(
                         JSONRPCErrorCode.INVALID_PARAMS,
                         "Missing required parameter: name",
-                        id=request.id,
+                        request_id=request.id,
                     )
 
                 # Check authorization for tool execution
@@ -462,7 +462,7 @@ class MCPServer:
                         e.code,
                         e.message,
                         e.data,
-                        id=request.id,
+                        request_id=request.id,
                     )
 
                 tool_params = params.get("arguments", {})
@@ -518,7 +518,7 @@ class MCPServer:
                                 }
                             ]
                         }
-                    return MCPResponse.success(formatted_result, id=request.id)
+                    return MCPResponse.success(formatted_result, request_id=request.id)
                 except MCPError as e:
                     # Log tool execution failure
                     if self.current_user:
@@ -534,14 +534,14 @@ class MCPServer:
                         e.code,
                         e.message,
                         e.data,
-                        id=request.id,
+                        request_id=request.id,
                     )
 
             else:
                 return MCPResponse.error(
                     JSONRPCErrorCode.METHOD_NOT_FOUND,
                     f"Unknown tool method: {method}",
-                    id=request.id,
+                    request_id=request.id,
                 )
 
         except Exception as e:
@@ -553,7 +553,7 @@ class MCPServer:
             )
             return MCPResponse(
                 error=error_response.get("error"),
-                id=error_response.get("id"),
+                request_id=error_response.get("id"),
                 jsonrpc=error_response.get("jsonrpc", "2.0"),
             )
 
@@ -574,7 +574,7 @@ class MCPServer:
             if method == "resources/list":
                 # List all available resources
                 resources = self.resources.get_resource_schemas()
-                return MCPResponse.success({"resources": resources}, id=request.id)
+                return MCPResponse.success({"resources": resources}, request_id=request.id)
 
             if method == "resources/read":
                 # Read a resource
@@ -583,7 +583,7 @@ class MCPServer:
                     return MCPResponse.error(
                         JSONRPCErrorCode.INVALID_PARAMS,
                         "Missing required parameter: uri",
-                        id=request.id,
+                        request_id=request.id,
                     )
 
                 # Check authorization for resource access
@@ -617,7 +617,7 @@ class MCPServer:
                         e.code,
                         e.message,
                         e.data,
-                        id=request.id,
+                        request_id=request.id,
                     )
 
                 # Find resource by URI pattern
@@ -631,7 +631,7 @@ class MCPServer:
                     return MCPResponse.error(
                         MCPErrorCode.RESOURCE_NOT_FOUND,
                         f"Resource not found: {uri}",
-                        id=request.id,
+                        request_id=request.id,
                     )
 
                 # Extract parameters from URI if needed
@@ -657,12 +657,12 @@ class MCPServer:
                                 e.code,
                                 e.message,
                                 e.data,
-                                id=request.id,
+                                request_id=request.id,
                             )
                         return MCPResponse.error(
                             MCPErrorCode.RESOURCE_NOT_FOUND,
                             f"Invalid resource parameters: {e!s}",
-                            id=request.id,
+                            request_id=request.id,
                         )
 
                 # Extract session_id from URI or params for audit logging
@@ -683,7 +683,7 @@ class MCPServer:
                             request_id=str(request.id) if request.id else None,
                             session_id=session_id,
                         )
-                    return MCPResponse.success(result, id=request.id)
+                    return MCPResponse.success(result, request_id=request.id)
                 except MCPError as e:
                     # Log failed resource access
                     if self.current_user:
@@ -700,7 +700,7 @@ class MCPServer:
                         e.code,
                         e.message,
                         e.data,
-                        id=request.id,
+                        request_id=request.id,
                     )
                 except Exception as e:
                     # Handle unexpected errors in resource access
@@ -712,7 +712,7 @@ class MCPServer:
                     )
                     return MCPResponse(
                         error=error_response.get("error"),
-                        id=error_response.get("id"),
+                        request_id=error_response.get("id"),
                         jsonrpc=error_response.get("jsonrpc", "2.0"),
                     )
 
@@ -720,7 +720,7 @@ class MCPServer:
                 return MCPResponse.error(
                     JSONRPCErrorCode.METHOD_NOT_FOUND,
                     f"Unknown resource method: {method}",
-                    id=request.id,
+                    request_id=request.id,
                 )
 
         except Exception as e:
@@ -732,7 +732,7 @@ class MCPServer:
             )
             return MCPResponse(
                 error=error_response.get("error"),
-                id=error_response.get("id"),
+                request_id=error_response.get("id"),
                 jsonrpc=error_response.get("jsonrpc", "2.0"),
             )
 
@@ -753,7 +753,7 @@ class MCPServer:
             if method == "prompts/list":
                 # List all available prompts
                 prompts = self.prompts.get_prompt_schemas()
-                return MCPResponse.success({"prompts": prompts}, id=request.id)
+                return MCPResponse.success({"prompts": prompts}, request_id=request.id)
 
             if method == "prompts/get":
                 # Get a specific prompt
@@ -762,7 +762,7 @@ class MCPServer:
                     return MCPResponse.error(
                         JSONRPCErrorCode.INVALID_PARAMS,
                         "Missing required parameter: name",
-                        id=request.id,
+                        request_id=request.id,
                     )
 
                 prompt = self.prompts.get(prompt_name)
@@ -770,7 +770,7 @@ class MCPServer:
                     return MCPResponse.error(
                         MCPErrorCode.RESOURCE_NOT_FOUND,
                         f"Prompt not found: {prompt_name}",
-                        id=request.id,
+                        request_id=request.id,
                     )
 
                 # Get prompt arguments
@@ -789,12 +789,12 @@ class MCPServer:
                             e.code,
                             e.message,
                             e.data,
-                            id=request.id,
+                            request_id=request.id,
                         )
                     return MCPResponse.error(
                         JSONRPCErrorCode.INVALID_PARAMS,
                         f"Invalid prompt arguments: {e!s}",
-                        id=request.id,
+                        request_id=request.id,
                     )
 
                 # Render prompt with arguments
@@ -815,7 +815,7 @@ class MCPServer:
                                 }
                             ],
                         },
-                        id=request.id,
+                        request_id=request.id,
                     )
                 except Exception as e:
                     # Handle unexpected errors in prompt rendering
@@ -827,7 +827,7 @@ class MCPServer:
                     )
                     return MCPResponse(
                         error=error_response.get("error"),
-                        id=error_response.get("id"),
+                        request_id=error_response.get("id"),
                         jsonrpc=error_response.get("jsonrpc", "2.0"),
                     )
 
@@ -835,7 +835,7 @@ class MCPServer:
                 return MCPResponse.error(
                     JSONRPCErrorCode.METHOD_NOT_FOUND,
                     f"Unknown prompt method: {method}",
-                    id=request.id,
+                    request_id=request.id,
                 )
 
         except Exception as e:
@@ -847,7 +847,7 @@ class MCPServer:
             )
             return MCPResponse(
                 error=error_response.get("error"),
-                id=error_response.get("id"),
+                request_id=error_response.get("id"),
                 jsonrpc=error_response.get("jsonrpc", "2.0"),
             )
 

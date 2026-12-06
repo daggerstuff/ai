@@ -205,7 +205,7 @@ class WileyPublisher(BasePublisher):
             logger.error(f"Error getting Wiley metadata: {e}")
             return None
 
-    def get_book_content(self, book_id: str, format: BookFormat = BookFormat.PDF) -> BookContent | None:
+    def get_book_content(self, book_id: str, content_format: BookFormat = BookFormat.PDF) -> BookContent | None:
         """Get book content (requires institutional access)"""
         logger.warning("Wiley content requires institutional access")
 
@@ -213,7 +213,7 @@ class WileyPublisher(BasePublisher):
         if metadata:
             return BookContent(
                 book_id=book_id,
-                format=format,
+                format=content_format,
                 content=None,
                 metadata=metadata.raw_metadata,
                 download_url=None,
@@ -223,7 +223,7 @@ class WileyPublisher(BasePublisher):
         return None
 
     def get_chapter_content(
-        self, _book_id: str, _chapter_id: str, _format: BookFormat = BookFormat.PDF
+        self, _book_id: str, _chapter_id: str, _content_format: BookFormat = BookFormat.PDF
     ) -> BookContent | None:
         """Get chapter content (requires institutional access)"""
         logger.warning("Wiley chapter content requires institutional access")

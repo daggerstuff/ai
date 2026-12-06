@@ -211,7 +211,7 @@ class DOAJClient:
         """Parse a DOAJ article into a DatasetSource."""
         try:
             bibjson = article.get("bibjson", {})
-            id = article.get("id", "")
+            article_id = article.get("id", "")
 
             # Extract title
             title = bibjson.get("title", "Untitled")
@@ -265,7 +265,7 @@ class DOAJClient:
             data_availability = self._detect_data_availability(abstract, title)
 
             # Generate source ID
-            source_id = f"doaj_{id}" if id else f"doaj_{hash(title)}"
+            source_id = f"doaj_{article_id}" if article_id else f"doaj_{hash(title)}"
 
             return DatasetSource(
                 source_id=source_id,

@@ -298,14 +298,14 @@ class FineTuningDatasetPreparer:
     def load_transcripts(
         self,
         transcript_dir: str | Path,
-        format: str = "auto",
+        format_hint: str = "auto",
     ) -> list[dict[str, Any]]:
         """
         Load transcript files from a directory.
 
         Args:
             transcript_dir: Path to directory containing transcripts
-            format: Format hint ('json', 'jsonl', 'txt', 'auto')
+            format_hint: Format hint ('json', 'jsonl', 'txt', 'auto')
 
         Returns:
             List of transcript dictionaries
@@ -317,7 +317,7 @@ class FineTuningDatasetPreparer:
         transcripts = []
 
         # Determine file extensions based on format
-        patterns = ["*.json", "*.jsonl", "*.txt"] if format == "auto" else [f"*.{format}"]
+        patterns = ["*.json", "*.jsonl", "*.txt"] if format_hint == "auto" else [f"*.{format_hint}"]
 
         for pattern in patterns:
             for file_path in transcript_path.glob(pattern):

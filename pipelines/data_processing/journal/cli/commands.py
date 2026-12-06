@@ -433,7 +433,7 @@ class CommandHandler:
         self,
         session_id: str,
         output_path: Path | None = None,
-        format: str = "json",
+        report_format: str = "json",
     ) -> dict[str, Any]:
         """Generate research report."""
         console.print("[bold blue]Generating report...[/bold blue]\n")
@@ -467,11 +467,11 @@ class CommandHandler:
 
         # Save report
         if output_path:
-            if format == "json":
+            if report_format == "json":
                 with open(output_path, "w") as f:
                     json.dump(report_data, f, indent=2)
                 console.print(f"[green]Report saved to {output_path}[/green]")
-            elif format == "csv":
+            elif report_format == "csv":
                 import csv
 
                 with open(output_path, "w", newline="") as f:
@@ -489,7 +489,7 @@ class CommandHandler:
                         else:
                             writer.writerow([section, "", str(content)])
                 console.print(f"[green]Report saved to {output_path}[/green]")
-            elif format == "markdown":
+            elif report_format == "markdown":
                 with open(output_path, "w") as f:
                     f.write(f"# Research Report — {session_id}\n\n")
                     f.write(f"**Start date:** {report_data.get('start_date', '')}  \n")
@@ -513,7 +513,7 @@ class CommandHandler:
                                     f.write("\n")
                 console.print(f"[green]Report saved to {output_path}[/green]")
             else:
-                console.print(f"[yellow]Format {format} not supported. Use json, csv, or markdown.[/yellow]")
+                console.print(f"[yellow]Format {report_format} not supported. Use json, csv, or markdown.[/yellow]")
 
         return report_data
 

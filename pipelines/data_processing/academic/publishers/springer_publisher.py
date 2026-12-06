@@ -282,13 +282,13 @@ class SpringerPublisher(BasePublisher):
             logger.error(f"Error getting Springer metadata: {e}")
             return None
 
-    def get_book_content(self, book_id: str, format: BookFormat = BookFormat.PDF) -> BookContent | None:
+    def get_book_content(self, book_id: str, content_format: BookFormat = BookFormat.PDF) -> BookContent | None:
         """
         Get book content (Note: Springer typically requires institutional access)
 
         Args:
             book_id: Springer book ID or DOI
-            format: Desired format (PDF, EPUB, HTML)
+            content_format: Desired format (PDF, EPUB, HTML)
 
         Returns:
             BookContent object or None
@@ -303,7 +303,7 @@ class SpringerPublisher(BasePublisher):
         if metadata:
             return BookContent(
                 book_id=book_id,
-                format=format,
+                format=content_format,
                 content=None,  # Content not available without institutional access
                 metadata=metadata.raw_metadata,
                 download_url=metadata.raw_metadata.get("url") if metadata.raw_metadata else None,
@@ -314,7 +314,7 @@ class SpringerPublisher(BasePublisher):
         return None
 
     def get_chapter_content(
-        self, _book_id: str, _chapter_id: str, _format: BookFormat = BookFormat.PDF
+        self, _book_id: str, _chapter_id: str, _content_format: BookFormat = BookFormat.PDF
     ) -> BookContent | None:
         """
         Get chapter content (Note: Requires institutional access)
@@ -322,7 +322,7 @@ class SpringerPublisher(BasePublisher):
         Args:
             book_id: Springer book ID
             chapter_id: Chapter ID
-            format: Desired format
+            content_format: Desired format
 
         Returns:
             BookContent object or None

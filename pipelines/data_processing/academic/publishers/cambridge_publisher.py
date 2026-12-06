@@ -296,13 +296,13 @@ class CambridgePublisher(BasePublisher):
             logger.error(f"Error getting Cambridge metadata: {e}")
             return None
 
-    def get_book_content(self, book_id: str, format: BookFormat = BookFormat.PDF) -> BookContent | None:
+    def get_book_content(self, book_id: str, content_format: BookFormat = BookFormat.PDF) -> BookContent | None:
         """
         Get book content (Note: Requires institutional access)
 
         Args:
             book_id: Cambridge book ID
-            format: Desired format (PDF, EPUB, HTML)
+            content_format: Desired format (PDF, EPUB, HTML)
 
         Returns:
             BookContent object or None
@@ -315,7 +315,7 @@ class CambridgePublisher(BasePublisher):
         if metadata:
             return BookContent(
                 book_id=book_id,
-                format=format,
+                format=content_format,
                 content=None,
                 metadata=metadata.raw_metadata,
                 download_url=metadata.raw_metadata.get("url") if metadata.raw_metadata else None,
@@ -326,7 +326,7 @@ class CambridgePublisher(BasePublisher):
         return None
 
     def get_chapter_content(
-        self, _book_id: str, _chapter_id: str, _format: BookFormat = BookFormat.PDF
+        self, _book_id: str, _chapter_id: str, _content_format: BookFormat = BookFormat.PDF
     ) -> BookContent | None:
         """
         Get chapter content (Note: Requires institutional access)
@@ -334,7 +334,7 @@ class CambridgePublisher(BasePublisher):
         Args:
             book_id: Cambridge book ID
             chapter_id: Chapter ID
-            format: Desired format
+            content_format: Desired format
 
         Returns:
             BookContent object or None

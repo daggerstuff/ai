@@ -674,13 +674,13 @@ class PipelineService:
                     status_counts[status] = status_counts.get(status, 0) + 1
 
                 # Average progress
-                progress_sum = sum(exec.get("progress_percent", 0) for exec in executions)
+                progress_sum = sum(execution.get("progress_percent", 0) for execution in executions)
                 avg_progress = progress_sum / total_executions
 
                 # Recent executions (last 7 days)
                 cutoff_date = datetime.now(UTC).timestamp() - (7 * 24 * 3600)
                 recent_executions = sum(
-                    1 for exec in executions if datetime.fromisoformat(exec["started_at"]).timestamp() > cutoff_date
+                    1 for execution in executions if datetime.fromisoformat(execution["started_at"]).timestamp() > cutoff_date
                 )
 
             # Get configuration statistics

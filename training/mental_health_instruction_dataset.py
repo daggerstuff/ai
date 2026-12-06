@@ -342,19 +342,19 @@ class MentalHealthInstructionDatasetBuilder:
         random.shuffle(val)
         return train, val
 
-    def save(self, output_dir: str | Path, format: str = "alpaca") -> tuple[Path, Path]:
+    def save(self, output_dir: str | Path, output_format: str = "alpaca") -> tuple[Path, Path]:
         """Save train/val splits to disk in the requested format."""
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
 
         train, val = self.stratified_split()
 
-        if format == "alpaca":
+        if output_format == "alpaca":
             train_path = output_dir / "train_alpaca.json"
             val_path = output_dir / "val_alpaca.json"
             _write_jsonl(train_path, [ex.to_alpaca() for ex in train])
             _write_jsonl(val_path, [ex.to_alpaca() for ex in val])
-        elif format == "chat":
+        elif output_format == "chat":
             system_prompt = (
                 "You are a mental health assistant trained to provide supportive, evidence-based responses. "
                 "You are not a substitute for professional care."
@@ -363,13 +363,13 @@ class MentalHealthInstructionDatasetBuilder:
             val_path = output_dir / "val_chat.json"
             _write_jsonl(train_path, [ex.to_chat(system_prompt) for ex in train])
             _write_jsonl(val_path, [ex.to_chat(system_prompt) for ex in val])
-        elif format == "raw":
+        elif output_format == "raw":
             train_path = output_dir / "train_raw.json"
             val_path = output_dir / "val_raw.json"
             _write_jsonl(train_path, [ex.to_dict() for ex in train])
             _write_jsonl(val_path, [ex.to_dict() for ex in val])
         else:
-            raise ValueError(f"Unsupported format: {format}")
+            raise ValueError(f"Unsupported format: {output_format}")
 
         logger.info(f"Saved {len(train)} train and {len(val)} validation examples to {output_dir}")
         return train_path, val_path
@@ -406,7 +406,7 @@ def build_default_dataset(output_dir: str | Path = _DEFAULT_OUTPUT_DIR, min_exam
                 )
             )
 
-    return builder.save(output_dir, format="alpaca")
+    return builder.save(output_dir, output_format="alpaca")
 
 
 if __name__ == "__main__":

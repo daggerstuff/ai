@@ -250,7 +250,7 @@ def upload(_ctx, file: str, pipeline_type: str, async_run: bool):
 @web_frontend_group.command()
 @click.option("--output", "-o", type=click.Path(), help="Output directory for downloads")
 @click.option(
-    "--format",
+    "--format", "download_format",
     type=click.Choice(["json", "csv", "parquet"]),
     default="json",
     help="Download format",
@@ -261,7 +261,7 @@ def upload(_ctx, file: str, pipeline_type: str, async_run: bool):
 def downloads(
     _ctx,
     output: str | None,
-    format: str,
+    download_format: str,
     date_from: str | None,
     date_to: str | None,
 ):
@@ -275,7 +275,7 @@ def downloads(
 
         click.echo("📥 Managing downloads...")
         click.echo(f"📁 Output directory: {output_dir}")
-        click.echo(f"📊 Format: {format}")
+        click.echo(f"📊 Format: {download_format}")
 
         if date_from or date_to:
             click.echo(f"📅 Date range: {date_from or 'start'} to {date_to or 'end'}")
@@ -294,12 +294,12 @@ def downloads(
 
         # Download selected files
         for download in downloads_list:
-            file_name = sanitize_filename(f"{download['name']}.{format}")
+            file_name = sanitize_filename(f"{download['name']}.{download_format}")
             file_path = output_dir / file_name
 
             click.echo(f"📥 Downloading: {file_name}")
 
-            success = _download_file(auth_manager, download["id"], file_path, format)
+            success = _download_file(auth_manager, download["id"], file_path, download_format)
 
             if success:
                 click.echo(f"✅ Downloaded: {file_path}")
@@ -415,8 +415,8 @@ def _get_available_downloads(_auth_manager: AuthManager, _date_from: str | None,
     ]
 
 
-def _download_file(_auth_manager: AuthManager, download_id: str, file_path: Path, format: str) -> bool:
+def _download_file(_auth_manager: AuthManager, download_id: str, file_path: Path, download_format: str) -> bool:
     """Download a processed file."""
     # This would call the actual API endpoint
-    logger.info(f"Downloading file: {download_id} to {file_path} in {format} format")
+    logger.info(f"Downloading file: {download_id} to {file_path} in {download_format} format")
     return True

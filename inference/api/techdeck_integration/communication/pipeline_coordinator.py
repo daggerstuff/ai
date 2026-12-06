@@ -288,7 +288,7 @@ class StageCoordinator(EventHandler):
 
     def _is_error_recoverable(self, error: Exception) -> bool:
         """Determine if an error is recoverable."""
-        recoverable_errors = ["ValidationError", "TimeoutError", "ResourceNotFoundError"]
+        recoverable_errors = ["ValidationError", "TechDeckTimeoutError", "ResourceNotFoundError"]
         return type(error).__name__ in recoverable_errors
 
     def _log_stage_performance(self, context: PipelineContext, duration_ms: float) -> None:

@@ -29,7 +29,7 @@ def test_parse_request_invalid_json_raises() -> None:
 
 
 def test_format_response_success() -> None:
-    response = MCPResponse.success({"ok": True}, id=1)
+    response = MCPResponse.success({"ok": True}, request_id=1)
 
     payload = MCPProtocolHandler.format_response(response)
     data = json.loads(payload)

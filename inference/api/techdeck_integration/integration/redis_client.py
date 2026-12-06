@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import redis
-from redis.exceptions import ConnectionError, RedisError, TimeoutError
+from redis.exceptions import ConnectionError as RedisConnectionError, RedisError, TimeoutError as RedisTimeoutError
 
 from ai.inference.api.techdeck_integration.config import TechDeckServiceConfig
 from ai.inference.api.techdeck_integration.error_handling.custom_errors import RedisError as TechDeckRedisError
@@ -131,7 +131,7 @@ class RedisClient:
             except json.JSONDecodeError, TypeError:
                 return value
 
-        except (ConnectionError, TimeoutError) as e:
+        except (RedisConnectionError, RedisTimeoutError) as e:
             self.logger.error(f"Redis connection error for key {key}: {e}")
             raise TechDeckRedisError(f"Redis connection error: {e}") from e
         except RedisError as e:
@@ -169,7 +169,7 @@ class RedisClient:
 
             return self.redis_client.set(key, value, ex=ex, px=px, nx=nx, xx=xx)
 
-        except (ConnectionError, TimeoutError) as e:
+        except (RedisConnectionError, RedisTimeoutError) as e:
             self.logger.error(f"Redis connection error for key {key}: {e}")
             raise TechDeckRedisError(f"Redis connection error: {e}") from e
         except RedisError as e:
@@ -189,7 +189,7 @@ class RedisClient:
         """
         try:
             return self.redis_client.delete(key)
-        except (ConnectionError, TimeoutError) as e:
+        except (RedisConnectionError, RedisTimeoutError) as e:
             self.logger.error(f"Redis connection error for key {key}: {e}")
             raise TechDeckRedisError(f"Redis connection error: {e}") from e
         except RedisError as e:
@@ -209,7 +209,7 @@ class RedisClient:
         """
         try:
             return bool(self.redis_client.exists(key))
-        except (ConnectionError, TimeoutError) as e:
+        except (RedisConnectionError, RedisTimeoutError) as e:
             self.logger.error(f"Redis connection error for key {key}: {e}")
             raise TechDeckRedisError(f"Redis connection error: {e}") from e
         except RedisError as e:
@@ -284,7 +284,7 @@ class RedisClient:
                 "reset_time": datetime.now(UTC).timestamp() + window_seconds,
             }
 
-        except (ConnectionError, TimeoutError) as e:
+        except (RedisConnectionError, RedisTimeoutError) as e:
             self.logger.error(f"Redis connection error for rate limit {identifier}: {e}")
             # Fail open - allow request if rate limiting fails
             return {
@@ -323,7 +323,7 @@ class RedisClient:
 
             return self.redis_client.publish(channel, message)
 
-        except (ConnectionError, TimeoutError) as e:
+        except (RedisConnectionError, RedisTimeoutError) as e:
             self.logger.error(f"Redis connection error for channel {channel}: {e}")
             raise TechDeckRedisError(f"Redis connection error: {e}") from e
         except RedisError as e:
@@ -345,7 +345,7 @@ class RedisClient:
             pubsub.subscribe(channel)
             return pubsub
 
-        except (ConnectionError, TimeoutError) as e:
+        except (RedisConnectionError, RedisTimeoutError) as e:
             self.logger.error(f"Redis connection error for channel {channel}: {e}")
             raise TechDeckRedisError(f"Redis connection error: {e}") from e
         except RedisError as e:
@@ -384,7 +384,7 @@ class RedisClient:
 
                 return pipe.execute()
 
-        except (ConnectionError, TimeoutError) as e:
+        except (RedisConnectionError, RedisTimeoutError) as e:
             self.logger.error(f"Redis connection error in pipeline: {e}")
             raise TechDeckRedisError(f"Redis connection error: {e}") from e
         except RedisError as e:
