@@ -550,7 +550,6 @@ ignore = []
 "training/tests/test_llm_quality_judge.py" = [
     "PLR2004",
     "PT018",
-    "RUF003",
     "RUF043",
     "ARG001",
     "ARG002",
@@ -581,7 +580,6 @@ ignore = []
     "PLW1510",
     "PLC0415",
     "SIM117",
-    "RUF001",
 ]
 "training/tests/test_clinical_validity_judge_async.py" = [
     "SIM117",
@@ -719,35 +717,6 @@ ignore = []
 # Builtin-shadowing names that are deliberate API/UX identifiers, lazy
 # globals, and intentional unicode typography/test glyphs.
 
-"infrastructure/config/config_validator.py" = ["RUF001"]
-"pipelines/data_processing/academic/test_consolidation.py" = ["RUF001"]
-"pipelines/data_processing/dataset_adapters/psycheval_adapter.py" = ["RUF002"]
-"pipelines/data_processing/tests/test_psydial_adapter.py" = ["RUF001"]
-"pkg_mera/core/pipelines/privacy_content_gates.py" = ["RUF002"]
-"pkg_mera/core/pipelines/processing/stage_slicer.py" = ["RUF001"]
-"pkg_mera/core/pipelines/processing/stage_slicer_enhanced.py" = ["RUF001"]
-"pkg_mera/core/pipelines/quality/conversation_quality_pattern_analyzer.py" = ["RUF002"]
-"qa/reports/quality_audit_system.py" = ["RUF001"]
-"qa/reports/quality_comparison_system.py" = ["RUF001"]
-"qa/testing/platform/patient_psi/test_patient_psi_integration.py" = ["RUF003"]
-"research/consolidation/inventory.py" = ["RUF001", "RUF002", "RUF003"]
-"research/consolidation/test_inventory.py" = ["RUF001", "RUF003"]
-"research/importance_scorer.py" = ["RUF002"]
-"research/reverie/soft_injector.py" = ["RUF002"]
-"research/therapeutic_concept_hierarchy.py" = ["RUF003"]
-"sourcing/academic/test_consolidation.py" = ["RUF001"]
-"sourcing/dataset_adapters/psycheval_adapter.py" = ["RUF002"]
-"sourcing/tests/test_psydial_adapter.py" = ["RUF001"]
-"tools/utilities/pipelines/privacy_content_gates.py" = ["RUF002"]
-"tools/utilities/pipelines/processing/stage_slicer_enhanced.py" = ["RUF001"]
-"tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py" = ["RUF002"]
-"training/annotation/iaa.py" = ["RUF002", "RUF003"]
-"training/auto_categorize_youtube.py" = ["RUF001"]
-"training/distill_model.py" = ["RUF002"]
-"training/eval_boulesis_vs_ornith.py" = ["RUF001"]
-"training/parse_transcripts.py" = ["RUF001"]
-"training/stage1_filters.py" = ["RUF001"]
-"training/test_featherless_model.py" = ["RUF001"]
 
 [tool.ruff.lint.isort]
 known-first-party = [

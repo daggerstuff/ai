@@ -7,7 +7,7 @@ from ai.research.consolidation.inventory import InventoryEngine, InventoryItem
 
 class TestInventoryEngine(unittest.TestCase):
     def setUp(self):
-        # Use in‑memory engine without persistence
+        # Use in-memory engine without persistence
         self.engine = InventoryEngine()
 
     def test_add_and_get(self):
@@ -24,7 +24,7 @@ class TestInventoryEngine(unittest.TestCase):
         assert updated.metadata == {"b": 2}
 
     def test_remove(self):
-        item = self.engine.add_item(name="to‑remove")
+        item = self.engine.add_item(name="to\u2011remove")
         self.engine.remove_item(item.id)
         with pytest.raises(KeyError):
             self.engine.get_item(item.id)

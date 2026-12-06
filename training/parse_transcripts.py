@@ -175,11 +175,11 @@ def extract_dialogue(filepath: str):
     if "Couples Therapy" in fname:
         show_type = "couples"
         therapist_name = "Dr. Orna Guralnik"
-        fname.replace(".json", "").replace(" ｜ Couples Therapy", "").strip()
+        fname.replace(".json", "").replace(" \uff5c Couples Therapy", "").strip()
     elif "The Therapist" in fname:
         show_type = "therapist"
         therapist_name = "Dr. Siri Sat Nam Singh"
-        fname.replace(".json", "").replace(" ｜ The Therapist", "").strip()
+        fname.replace(".json", "").replace(" \uff5c The Therapist", "").strip()
     else:
         return None, None, None
 

@@ -17,21 +17,21 @@ def sample_entries():
         {
             "idx": 0,
             "messages": [{"role": "user", "content": "你好。"}],
-            "golden": {"role": "assistant", "content": "你好，你今天想要讨论哪方面的话题呢？"},
+            "golden": {"role": "assistant", "content": "你好\uff0c你今天想要讨论哪方面的话题呢\uff1f"},
         },
         {
             "idx": 1,
             "messages": [
                 {"role": "user", "content": "我最近压力很大。"},
             ],
-            "golden": {"role": "assistant", "content": "能理解你的感受，能具体说说是什么方面的压力吗？"},
+            "golden": {"role": "assistant", "content": "能理解你的感受\uff0c能具体说说是什么方面的压力吗\uff1f"},
         },
         {
             "idx": 2,
             "messages": [
                 {"role": "user", "content": "我和父母吵架了。"},
                 {"role": "assistant", "content": "听起来让你很难过。"},
-                {"role": "user", "content": "是的，我不知道该怎么办。"},
+                {"role": "user", "content": "是的\uff0c我不知道该怎么办。"},
             ],
             "golden": {"role": "assistant", "content": "让我们一起来看看可能的解决方案。"},
         },
@@ -77,7 +77,7 @@ class TestPsyDialAdapter:
         assert "RMRR" in rec0["messages"][0]["content"]
         assert rec0["messages"][1]["role"] == "user"
         assert rec0["messages"][2]["role"] == "assistant"
-        assert rec0["messages"][2]["content"] == "你好，你今天想要讨论哪方面的话题呢？"
+        assert rec0["messages"][2]["content"] == "你好\uff0c你今天想要讨论哪方面的话题呢\uff1f"
         assert rec0["language"] == "zh"
 
     def test_system_prompt_includes_rmrr_note(self, adapter, sample_entries):

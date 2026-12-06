@@ -58,7 +58,7 @@ _NON_ENGLISH_RE = re.compile(
     "["
     "一-鿿"  # CJK Unified Ideographs
     "぀-ゟ"  # Hiragana
-    "゠-ヿ"  # Katakana
+    "\u30a0-ヿ"  # Katakana
     "가-힯"  # Hangul Syllables
     "Ѐ-ӿ"  # Cyrillic
     "؀-ۿ"  # Arabic

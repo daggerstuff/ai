@@ -107,7 +107,7 @@ def fleiss_kappa(n: int, N: int, k: int, n_i: list[int]) -> float:
     k:
         Number of categories.
     n_i:
-        Flat N×k matrix: count of annotators who assigned each category
+        Flat N\u00d7k matrix: count of annotators who assigned each category
         to each sample, row-major.
 
     Returns
@@ -124,7 +124,7 @@ def fleiss_kappa(n: int, N: int, k: int, n_i: list[int]) -> float:
     # Derive actual N from the data (may exceed the passed N)
     N_actual = len(n_i) // k
 
-    # Build N×k matrix
+    # Build Nxk matrix
     matrix: list[list[int]] = []
     for row_idx in range(N_actual):
         matrix.append(n_i[row_idx * k : (row_idx + 1) * k])

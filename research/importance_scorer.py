@@ -134,7 +134,7 @@ class ImportanceScorer:
     """
     Computes composite importance scores for MemoryBlock instances.
 
-    importance.raw = α·recency + β·relevance + γ·(emotionalWeight/5.0) + δ·actionability
+    importance.raw = \u03b1·recency + β·relevance + \u03b3·(emotionalWeight/5.0) + δ·actionability
 
     All weights are configurable via environment variables (see ScoringWeights.from_env).
     Scoring is deterministic — same MemoryBlock always produces the same score.
