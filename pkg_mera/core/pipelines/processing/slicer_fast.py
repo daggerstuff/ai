@@ -73,7 +73,7 @@ def run_slicer():
         for f in out_files.values():
             f.close()
 
-    for stage in stage_counts:
+    for _stage in stage_counts:
         pass
 
     metadata = {

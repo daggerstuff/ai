@@ -567,7 +567,7 @@ class ManualReviewSystem:
             reviewer_performance[rid]["reviews_completed"] += 1
             reviewer_performance[rid]["total_score"] += review.overall_score
 
-        for rid, perf in reviewer_performance.items():
+        for _rid, perf in reviewer_performance.items():
             perf["average_score"] = perf["total_score"] / perf["reviews_completed"]
             del perf["total_score"]
 

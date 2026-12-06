@@ -429,7 +429,7 @@ class MultiDatasetIntelligentPipeline:
 
         merged_conversations = []
 
-        for content_hash, group in content_groups.items():
+        for _content_hash, group in content_groups.items():
             if len(group) == 1:
                 # No duplicates
                 merged_conversations.append(group[0])

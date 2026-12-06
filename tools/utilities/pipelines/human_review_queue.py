@@ -672,7 +672,7 @@ class ReviewFeedbackCollector:
 
         # Calculate average queue time
         queue_times = []
-        for d in decisions:
+        for _d in decisions:
             # Would need original item data to calculate queue time
             # This is a placeholder for when we track item creation time
             pass
@@ -1429,7 +1429,7 @@ def main() -> None:
         if not items:
             return
 
-        for item in items[:20]:  # Show first 20
+        for _item in items[:20]:  # Show first 20
             pass
 
         if len(items) > 20:

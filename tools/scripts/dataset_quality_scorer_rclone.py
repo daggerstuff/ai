@@ -266,7 +266,7 @@ def main():
     # Show datasets needing review
     needs_review = [r for r in all_results if r["quality_tier"] == "needs_review"]
     if needs_review:
-        for result in needs_review:
+        for _result in needs_review:
             pass
 
 

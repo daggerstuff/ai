@@ -137,7 +137,7 @@ def main():
         datasets = datasets[: args.limit]
 
     if args.dry_run:
-        for name, entry in datasets:
+        for _name, _entry in datasets:
             pass
         return
 

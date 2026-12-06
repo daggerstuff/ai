@@ -388,11 +388,11 @@ class DatabaseSchemaDesigner:
             sql_statements["tables"].append(create_table)
 
         # Generate index statements
-        for table_name, table_indexes in self.indexes.items():
+        for _table_name, table_indexes in self.indexes.items():
             sql_statements["indexes"].extend(table_indexes)
 
         # Generate constraint statements
-        for table_name, table_constraints in self.constraints.items():
+        for _table_name, table_constraints in self.constraints.items():
             sql_statements["constraints"].extend(table_constraints)
 
         return sql_statements

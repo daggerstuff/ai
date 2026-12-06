@@ -870,7 +870,7 @@ class ConversationDiversityCoverageAnalyzer:
             axes[1, 2].set_xlim(0, 100)
 
             # Add percentage labels
-            for i, (bar, score) in enumerate(zip(bars, coverage_scores, strict=False)):
+            for _i, (bar, score) in enumerate(zip(bars, coverage_scores, strict=False)):
                 width = bar.get_width()
                 axes[1, 2].text(
                     width + 2,

@@ -1084,7 +1084,7 @@ def test_enhanced_safety_filter():
 
     batch_results = enhanced_safety_filter.batch_filter_responses(batch_content)
 
-    for _i, (is_safe, _filtered_content, safety_result) in enumerate(batch_results):
+    for _i, (_is_safe, _filtered_content, _safety_result) in enumerate(batch_results):
         pass
 
     # Test different safety levels

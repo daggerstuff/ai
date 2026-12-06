@@ -605,7 +605,7 @@ class ReprioritizationEngine:
                 self._backlog[item_id] = new_item
                 new_items.append(new_item)
 
-        for item_id, item in self._backlog.items():
+        for _item_id, item in self._backlog.items():
             if item not in reprioritized and item not in new_items:
                 unchanged.append(item)
 

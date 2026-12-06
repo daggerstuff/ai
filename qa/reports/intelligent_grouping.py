@@ -438,7 +438,7 @@ class IntelligentGroupingEngine:
         current_group = []
         time_window = timedelta(minutes=5)  # 5-minute window
 
-        for i, (alert_idx, timestamp) in enumerate(alert_times):
+        for _i, (alert_idx, timestamp) in enumerate(alert_times):
             if not current_group:
                 current_group = [alert_idx]
             else:
