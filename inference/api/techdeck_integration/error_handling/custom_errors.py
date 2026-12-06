@@ -107,7 +107,7 @@ class TechDeckBaseError(Exception):
 
         for key, value in details.items():
             key_lower = key.lower()
-            if key_lower in {"password", "token", "secret", "key", "ssn", "email"}:
+            if key_lower in sensitive_keys:
                 sanitized[key] = "[REDACTED]"
             else:
                 sanitized[key] = value

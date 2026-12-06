@@ -1485,10 +1485,8 @@ def build_final_plan(
     if geo is not None:
         active = geo["active_budgets"]
         sessions_arr = []
-        gap_focus_src = llm_out.get("gap_focus")
         gsrc: dict[int, Any] = {}
         for sid in want_list:
-            snum = f"{sid}"
             val = (gsrc or {}).pop(sid, None) if gsrc else None
             gb = val.get("gap_before") if isinstance(val, dict) else None
             fc = (val.get("focus", "") if isinstance(val, dict) else "").strip()
@@ -1533,7 +1531,6 @@ def build_final_plan(
             if not focus_txt:
                 problems.append("some session lacks focus text")
         existing_map = existing_budgets if isinstance(existing_budgets, dict) else {}
-        total_after = sum(b for b in existing_map.values()) + sum(x["turns"] for x in arr)
         if len(arr) != abs(len(want_sessions) - len(existing_map)) and new_sid_base <= 4:
             pass
         plan["_temp_new_sessions_only"] = arr  # merged below by caller for Mode B
@@ -1600,12 +1597,10 @@ def build_final_plan(
     # Geometry-driven sections always win over anything in llm output.
     if geo is not None:
         plan["timeline"] = deepcopy(geo["timeline"])
-        beats_cp = deepcopy(geo["beats"])
     else:
         tln = normalize_timeline(llm_out.get("proposed_extrapolated_timeline"))
         if len(tln) >= 2:
             plan["timeline"] = tln
-        pa_beats = [_normalize_b(x) for x in (llm_out.get("pre_authored_beats") or [])]
 
     return plan, problems
 
@@ -1920,7 +1915,6 @@ def assemble_from_modeb(
         sess_arr.append({"n": sid_x, "turns": count_y, "gap_before": gb_val, "focus": foc_val})
         prev_sid = sid_x
 
-    next_expected_new_sid = highest_seen_existing + 1
     wanted_extra = [w for w in wid_list if w > highest_seen_existing]
     for pos, desired_sn in enumerate(sorted(wanted_extra)):
         blk = new_focus_bank.get(desired_sn) or (nso[pos] if pos < len(nso) and isinstance(nso[pos], dict) else {})
@@ -2005,7 +1999,6 @@ def assemble_from_modeb(
         tn_now = _safe_int(cand_b.get("turn", cand_b.get("plant_turn")))
         if not t_typ:
             continue
-        bump = False
         if sn_now not in cap_lookup:
             sn_ok_remap = min(cap_lookup.keys(), key=lambda z: abs(z - (sn_now or 1)))
             if str(t_typ) == "misstatement":
@@ -2017,7 +2010,6 @@ def assemble_from_modeb(
                 nc_caps = max(cap_lookup) - min(cap_lookup) >= 1
                 if nc_caps and cand_b.get("revise_session") == cand_b.get("plant_session"):
                     cand_b["revise_session"] = list(max(cap_lookup))
-            remapped_flag = True
             cand_b["_old_session"] = sn_now
             sn_now = sn_ok_remap
             if str(t_typ) == "misstatement":
@@ -2040,7 +2032,6 @@ def assemble_from_modeb(
             for pk2 in ps_keycheck:
                 pv_ = cand_b.get(pk2)
                 if not isinstance(pv_, str) or not pv_.strip():
-                    fill_alt = str(abs(hash(tid)) % 100000)
                     pv_ = f"[reconstructed {pk2}: patient statement corrected by therapist]"
                     cand_b[pk2] = pv_
                     problems.append(f"missing {pk2}->synth created")

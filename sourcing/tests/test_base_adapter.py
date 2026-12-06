@@ -100,7 +100,7 @@ class TestBaseDatasetAdapter:
 
     def test_concrete_adapter_creates_directories(self, tmp_path):
         """Adapter __init__ creates output and raw directories."""
-        adapter = _TestDummyAdapter("test_dummy", tmp_path)
+        _TestDummyAdapter("test_dummy", tmp_path)
         assert (tmp_path / "test_dummy").is_dir()
         assert (tmp_path / "test_dummy" / "raw").is_dir()
 

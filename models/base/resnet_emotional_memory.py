@@ -419,7 +419,6 @@ class ResNetEmotionalMemory(nn.Module):
 
         x = self.embedding(input_ids)
 
-        pos_ids = torch.arange(seq_len, device=input_ids.device).unsqueeze(0)
         pos_emb = self.pos_embedding[:, :seq_len, :]
         x = x + pos_emb
 

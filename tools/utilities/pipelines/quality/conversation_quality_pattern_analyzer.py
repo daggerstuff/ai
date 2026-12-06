@@ -1071,24 +1071,6 @@ class HallucinationDetector:
         # Look for negation patterns around profile facts.
         # For each fact, we extract key individual words from the fact
         # and check if they appear with negation in the response.
-        negation_words = {
-            "not",
-            "no",
-            "never",
-            "don't",
-            "doesn't",
-            "didn't",
-            "isn't",
-            "wasn't",
-            "aren't",
-            "weren't",
-            "cannot",
-            "can't",
-            "won't",
-            "wouldn't",
-            "shouldn't",
-            "couldn't",
-        }
         for fact_set_name, fact_set in self._facts.items():
             if fact_set_name == "diagnoses":
                 continue  # Diagnoses are checked separately

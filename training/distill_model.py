@@ -393,7 +393,6 @@ def train_student(
                 # Sequence-level KD: CE on teacher-generated tokens is the
                 # distillation signal.  Alpha=0, beta=1.
                 total = ce_loss
-                kd = torch.tensor(0.0, device=student_logits.device)
 
             if return_outputs:
                 return total, outputs

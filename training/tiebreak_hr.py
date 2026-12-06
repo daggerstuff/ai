@@ -218,7 +218,7 @@ async def _tiebreak_one(
     headers: dict[str, str],
     url: str,
 ) -> dict[str, Any]:
-    key = row["key"]
+    _key = row["key"]
     pair = join_pairs(record)
     if pair is None:
         row.update(

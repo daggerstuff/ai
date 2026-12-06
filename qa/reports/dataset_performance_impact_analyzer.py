@@ -1088,7 +1088,7 @@ class DatasetPerformanceImpactAnalyzer:
         # Save the plot
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         plt.savefig(
-            str(_PROJECT_ROOT / "ai" / "monitoring" / "dataset_performance_impact_{timestamp}.png"),
+            str(_PROJECT_ROOT / "ai" / "monitoring" / f"dataset_performance_impact_{timestamp}.png"),
             dpi=300,
             bbox_inches="tight",
         )
@@ -1123,7 +1123,7 @@ def main():
 
         # Save results
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-        output_file = str(_PROJECT_ROOT / "ai" / "monitoring" / "dataset_performance_impact_{timestamp}.json")
+        output_file = str(_PROJECT_ROOT / "ai" / "monitoring" / f"dataset_performance_impact_{timestamp}.json")
 
         with open(output_file, "w") as f:
             json.dump(results, f, indent=2, default=str)

@@ -162,8 +162,6 @@ class DiagnosisArenaEvaluator:
         # Use evaluated count (cases with ground truth) for rate calculations
         denom = max(1, evaluated)
 
-        mrr = sum(reciprocal_ranks) / denom if reciprocal_ranks else 0.0
-
         accuracy_by_organ = {k: organ_correct[k] / organ_total[k] for k in organ_total if organ_total[k] > 0}
         accuracy_by_rarity = {k: rarity_correct[k] / rarity_total[k] for k in rarity_total if rarity_total[k] > 0}
         accuracy_by_complexity = {

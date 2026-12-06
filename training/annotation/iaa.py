@@ -184,9 +184,6 @@ def cohen_kappa_simple(a: list[Any], b: list[Any]) -> float:
 
     # Category marginals
     categories = sorted(set(a) | set(b))
-    cat_index = {c: idx for idx, c in enumerate(categories)}
-    k = len(categories)
-
     # Observed agreement
     observed_agree = sum(1 for x, y in zip(a, b, strict=True) if x == y)
     P_o = observed_agree / n

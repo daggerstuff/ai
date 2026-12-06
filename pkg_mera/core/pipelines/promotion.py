@@ -313,9 +313,6 @@ def check_promotion_eligibility(package_path: Path) -> PromotionResult:
         if result.status == PromotionStatus.ELIGIBLE:
             logger.info(f"Package {result.package_id} ready for promotion")
     """
-    import logging
-
-    logger = logging.getLogger(__name__)
     service = PromotionService()
     return service.validate_promotion(package_path)
 

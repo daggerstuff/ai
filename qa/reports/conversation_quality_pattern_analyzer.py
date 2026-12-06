@@ -800,7 +800,7 @@ class ConversationQualityPatternAnalyzer:
         # Save the plot
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         plt.savefig(
-            str(_PROJECT_ROOT / "ai" / "monitoring" / "quality_pattern_analysis_{timestamp}.png"),
+            str(_PROJECT_ROOT / "ai" / "monitoring" / f"quality_pattern_analysis_{timestamp}.png"),
             dpi=300,
             bbox_inches="tight",
         )
@@ -1001,7 +1001,7 @@ def main():
 
         # Save results
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-        output_file = str(_PROJECT_ROOT / "ai" / "monitoring" / "quality_pattern_analysis_{timestamp}.json")
+        output_file = str(_PROJECT_ROOT / "ai" / "monitoring" / f"quality_pattern_analysis_{timestamp}.json")
 
         with open(output_file, "w") as f:
             json.dump(results, f, indent=2, default=str)

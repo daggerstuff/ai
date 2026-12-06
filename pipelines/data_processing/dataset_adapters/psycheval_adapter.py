@@ -112,7 +112,6 @@ class PsychEvalAdapter(BaseDatasetAdapter):
         for entry in raw_data:
             modality = entry.get("_modality", "")
             client_info = entry.get("client_info", {})
-            client_id = entry.get("client_id", 0)
             sessions = entry.get("sessions", [])
 
             modality_name = _MODALITY_NAMES.get(modality, modality)
@@ -136,8 +135,6 @@ class PsychEvalAdapter(BaseDatasetAdapter):
                 dialogue = session.get("session_dialogue", [])
                 if not dialogue:
                     continue
-
-                session_num = session.get("session_number", 0)
 
                 messages: list[dict[str, str]] = [{"role": "system", "content": system_content}]
 

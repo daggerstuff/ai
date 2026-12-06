@@ -102,7 +102,6 @@ def generate_domain_edge_case(
     For the SDG pipeline we return a deterministic synthetic record with
     provenance stamps ready for Stage 1 + Stage 2 QA.
     """
-    prompt = build_domain_prompt(topic, difficulty, modality, domain_gap, unwinnable)
     # Mock output using deterministic variant patterns. Message content varies
     # by (topic, difficulty, modality, unwinnable) so dedup (content_hash over
     # messages) keeps distinct combos rather than collapsing them.
