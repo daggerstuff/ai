@@ -7,7 +7,7 @@ Loads configuration from YAML file with environment variable substitution.
 import os
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import yaml
 
@@ -251,8 +251,10 @@ class Config:
             path.mkdir(parents=True, exist_ok=True)
 
 
-# Global configuration instance
-_config_instance: Config | None = None
+class _ConfigSingleton:
+    """Holder for the module-level Config singleton."""
+
+    instance: ClassVar[Config | None] = None
 
 
 def get_config(config_path: str | None = None) -> Config:
@@ -265,12 +267,10 @@ def get_config(config_path: str | None = None) -> Config:
     Returns:
         Global Config instance
     """
-    global _config_instance
+    if _ConfigSingleton.instance is None:
+        _ConfigSingleton.instance = Config(config_path)
 
-    if _config_instance is None:
-        _config_instance = Config(config_path)
-
-    return _config_instance
+    return _ConfigSingleton.instance
 
 
 def reload_config(config_path: str | None = None) -> Config:
@@ -283,6 +283,5 @@ def reload_config(config_path: str | None = None) -> Config:
     Returns:
         Reloaded Config instance
     """
-    global _config_instance
-    _config_instance = Config(config_path)
-    return _config_instance
+    _ConfigSingleton.instance = Config(config_path)
+    return _ConfigSingleton.instance

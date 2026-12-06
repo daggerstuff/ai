@@ -220,20 +220,18 @@ def _build_latency_budget() -> float:
 # FastAPI application
 # ---------------------------------------------------------------------------
 
-_wrapper: PalInferenceWrapper | None = None
-"""Lazily initialised — see lifespan below."""
+"""The PAL wrapper lives on ``app.state.pal_wrapper`` — see lifespan below."""
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     """Initialize the PAL wrapper on startup, log on shutdown."""
-    global _wrapper
     try:
         selector = _build_selector_client()
         generator = _build_generator_client()
         personas = _load_candidate_personas()
         budget = _build_latency_budget()
-        _wrapper = PalInferenceWrapper(
+        _app.state.pal_wrapper = PalInferenceWrapper(
             selector_client=selector,
             generator_client=generator,
             candidate_personas=personas,
@@ -246,7 +244,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
         )
     except Exception:
         logger.exception("Failed to initialize PAL wrapper")
-        _wrapper = None
+        _app.state.pal_wrapper = None
     yield
 
 
@@ -266,22 +264,24 @@ app = FastAPI(
 @app.get("/health", response_model=HealthResponse, tags=["Health"])
 async def health() -> HealthResponse:
     """Return service health status."""
+    wrapper = getattr(app.state, "pal_wrapper", None)
     return HealthResponse(
-        status="healthy" if _wrapper is not None else "degraded",
-        wrapper_initialized=_wrapper is not None,
-        n_candidate_personas=len(_wrapper.candidate_personas) if _wrapper else 0,
-        latency_budget_seconds=(_wrapper.latency_budget_seconds if _wrapper else DEFAULT_LATENCY_BUDGET_SECONDS),
+        status="healthy" if wrapper is not None else "degraded",
+        wrapper_initialized=wrapper is not None,
+        n_candidate_personas=len(wrapper.candidate_personas) if wrapper else 0,
+        latency_budget_seconds=(wrapper.latency_budget_seconds if wrapper else DEFAULT_LATENCY_BUDGET_SECONDS),
     )
 
 
 @app.post("/api/v1/pal/select", response_model=PalSelectionResponse, tags=["PAL"])
 async def select_persona(req: PalInferRequest) -> PalSelectionResponse:
     """Stage 1: Select the best-matching persona for a given dialogue."""
-    if _wrapper is None:
+    wrapper = getattr(app.state, "pal_wrapper", None)
+    if wrapper is None:
         raise HTTPException(status_code=503, detail="PAL wrapper not initialized")
 
     try:
-        result = _wrapper.select_persona(req.dialogue)
+        result = wrapper.select_persona(req.dialogue)
         return PalSelectionResponse(
             persona_string=result.persona_string,
             selected_index=result.selected_index,
@@ -294,11 +294,12 @@ async def select_persona(req: PalInferRequest) -> PalSelectionResponse:
 @app.post("/api/v1/pal/generate", response_model=PalGenerationResponse, tags=["PAL"])
 async def generate_response(req: PalGenerateRequest) -> PalGenerationResponse:
     """Stage 2: Generate a persona-aligned response given a persona and dialogue history."""
-    if _wrapper is None:
+    wrapper = getattr(app.state, "pal_wrapper", None)
+    if wrapper is None:
         raise HTTPException(status_code=503, detail="PAL wrapper not initialized")
 
     try:
-        result = _wrapper.generate_response(
+        result = wrapper.generate_response(
             persona_string=req.persona_string,
             dialogue_history=req.dialogue_history,
         )
@@ -313,11 +314,12 @@ async def generate_response(req: PalGenerateRequest) -> PalGenerationResponse:
 @app.post("/api/v1/pal/infer", response_model=PalInferResponse, tags=["PAL"])
 async def infer(req: PalInferRequest) -> PalInferResponse:
     """End-to-end two-stage PAL inference: select persona, then generate response."""
-    if _wrapper is None:
+    wrapper = getattr(app.state, "pal_wrapper", None)
+    if wrapper is None:
         raise HTTPException(status_code=503, detail="PAL wrapper not initialized")
 
     try:
-        result = _wrapper.infer(req.dialogue)
+        result = wrapper.infer(req.dialogue)
         return PalInferResponse(
             selection=PalSelectionResponse(
                 persona_string=result.selection.persona_string,

@@ -33,17 +33,16 @@ if TYPE_CHECKING:  # pragma: no cover — typing only
 # inside __init__ so the module loads without torch installed, and we expose
 # the base class via `torch.utils.data.Dataset` only when torch is real.
 
-_torch = None
-
 
 def _get_torch() -> Any:
-    """Return the real `torch` module. Imported lazily so test mocks win."""
-    global _torch
-    if _torch is None:
-        import torch  # type: ignore[import-not-found]
+    """Return the real `torch` module. Imported lazily so test mocks win.
 
-        _torch = torch
-    return _torch
+    Not cached: every call resolves through ``sys.modules`` so tests can swap
+    the ``torch`` mock between cases.
+    """
+    import torch  # type: ignore[import-not-found]
+
+    return torch
 
 
 VALID_ROLES: tuple[str, ...] = ("system", "user", "assistant", "tool")

@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 try:
     from letta import LettaClient as SDKClient
@@ -624,16 +624,17 @@ class LettaSession:
         return "I'm here to help. Consider reaching out to a professional."
 
 
-# Convenience functions
-_client: LettaCodeClient | None = None
+class _ClientState:
+    """Holds the lazily-initialised global LettaCodeClient instance."""
+
+    instance: ClassVar[LettaCodeClient | None] = None
 
 
 def get_client(config: LettaCodeConfig | None = None) -> LettaCodeClient:
-    """Get or create global Letta Code client."""
-    global _client
-    if _client is None:
-        _client = LettaCodeClient(config)
-    return _client
+    """Get or create the global LettaCodeClient client instance."""
+    if _ClientState.instance is None:
+        _ClientState.instance = LettaCodeClient(config)
+    return _ClientState.instance
 
 
 async def initialize_client(config: LettaCodeConfig | None = None) -> LettaCodeClient:

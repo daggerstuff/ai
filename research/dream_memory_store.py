@@ -16,7 +16,7 @@ import logging
 import os
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, ClassVar, Protocol, runtime_checkable
 
 from .reflection_types import MemoryCategory, MemoryMetadata
 
@@ -190,17 +190,19 @@ class LocalDreamMemoryStore:
 # MongoDB implementation (async via Motor)
 # ---------------------------------------------------------------------------
 
-# Lazy-init singleton for the Motor client so we don't reconnect on every
-# DreamManager instantiation.
-_motor_client: Any | None = None
-_motor_db: Any | None = None
+
+class _MotorState:
+    """Lazy-init singleton for the Motor client so we don't reconnect on every
+    DreamManager instantiation."""
+
+    client: ClassVar[Any] = None
+    db: ClassVar[Any] = None
 
 
 def _get_motor_db(mongodb_uri: str | None = None) -> Any:
     """Return a lazily-initialised Motor database handle."""
-    global _motor_client, _motor_db
-    if _motor_db is not None:
-        return _motor_db
+    if _MotorState.db is not None:
+        return _MotorState.db
 
     uri = mongodb_uri or os.environ.get("MONGODB_URI", "mongodb://localhost:27017")
     try:
@@ -211,10 +213,10 @@ def _get_motor_db(mongodb_uri: str | None = None) -> Any:
             "Ensure it is installed (ai/pyproject.toml has motor>=3.6.0)."
         ) from exc
 
-    _motor_client = AsyncIOMotorClient(uri)
-    _motor_db = _motor_client["pixelated_ai"]
+    _MotorState.client = AsyncIOMotorClient(uri)
+    _MotorState.db = _MotorState.client["pixelated_ai"]
     logger.info("MongoDBDreamStore connected to %s", uri)
-    return _motor_db
+    return _MotorState.db
 
 
 class MongoDBDreamStore:
@@ -354,6 +356,6 @@ class MongoDBDreamStore:
     # ------------------------------------------------------------------
 
     async def close(self) -> None:
-        if _motor_client is not None:
-            _motor_client.close()
+        if _MotorState.client is not None:
+            _MotorState.client.close()
             logger.info("MongoDBDreamStore closed")

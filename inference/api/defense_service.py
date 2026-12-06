@@ -6,6 +6,7 @@ of utterances within conversational context.
 """
 
 import logging
+from typing import Any, ClassVar
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -20,9 +21,12 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/analyze", tags=["defense-mechanisms"])
 
-# Global model reference set by load_defense_model()
-_defense_model = None
-_defense_tokenizer = None
+
+class _DefenseState:
+    """Holds the defense model/tokenizer loaded once at startup."""
+
+    model: ClassVar[Any] = None
+    tokenizer: ClassVar[Any] = None
 
 
 class DialogueTurn(BaseModel):
@@ -70,8 +74,6 @@ def load_defense_model(
         checkpoint_path: Path to a fold's best_model.pt
         device: Device to load model on
     """
-    global _defense_model, _defense_tokenizer
-
     checkpoint = torch.load(
         checkpoint_path,
         map_location=device,
@@ -89,8 +91,8 @@ def load_defense_model(
     model.to(device)
     model.eval()
 
-    _defense_tokenizer = AutoTokenizer.from_pretrained(model_name)
-    _defense_model = model
+    _DefenseState.tokenizer = AutoTokenizer.from_pretrained(model_name)
+    _DefenseState.model = model
 
     logger.info(
         "Defense model loaded from %s (macro-F1=%.4f)",
@@ -113,7 +115,8 @@ async def analyze_defense(
     request: DefenseAnalysisRequest,
 ) -> DefenseAnalysisResponse:
     """Classify the defense mechanism for a target utterance."""
-    if _defense_model is None or _defense_tokenizer is None:
+    model, tokenizer = _DefenseState.model, _DefenseState.tokenizer
+    if model is None or tokenizer is None:
         raise HTTPException(
             status_code=503,
             detail=("Defense mechanism model not loaded. Call load_defense_model() at startup."),
@@ -127,7 +130,7 @@ async def analyze_defense(
         max_turns=request.max_turns,
     )
 
-    encoding = _defense_tokenizer(
+    encoding = tokenizer(
         formatted,
         max_length=512,
         padding="max_length",
@@ -135,11 +138,11 @@ async def analyze_defense(
         return_tensors="pt",
     )
 
-    device = next(_defense_model.parameters()).device
+    device = next(model.parameters()).device
     input_ids = encoding["input_ids"].to(device)
     attention_mask = encoding["attention_mask"].to(device)
 
-    predictions = _defense_model.predict(input_ids, attention_mask)
+    predictions = model.predict(input_ids, attention_mask)
     pred = predictions[0]
 
     prob_dict = {DEFENSE_LABELS.get(i, str(i)): round(p, 4) for i, p in enumerate(pred.probabilities)}

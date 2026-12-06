@@ -26,7 +26,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, ClassVar
 
 from ai.pkg_mera.core.pipelines.training_readiness_gates import (
     ReadinessResult,
@@ -656,18 +656,22 @@ class PipelineMetricsCollector:
         return HealthStatus.HEALTHY
 
 
+class _MetricsState:
+    """Holds the global metrics collector singleton."""
+
+    instance: ClassVar[PipelineMetricsCollector | None] = None
+
+
 # Global metrics collector instance for convenience
-_global_metrics: PipelineMetricsCollector | None = None
 _global_lock = threading.Lock()
 
 
 def get_metrics_collector() -> PipelineMetricsCollector:
     """Get the global metrics collector instance (singleton)."""
-    global _global_metrics
     with _global_lock:
-        if _global_metrics is None:
-            _global_metrics = PipelineMetricsCollector()
-        return _global_metrics
+        if _MetricsState.instance is None:
+            _MetricsState.instance = PipelineMetricsCollector()
+        return _MetricsState.instance
 
 
 def get_health_summary() -> PipelineHealthSummary:

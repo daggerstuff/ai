@@ -7,7 +7,7 @@ from ai.inference.api.memory.null_memory import NullMemoryManager
 def test_mcp_stdio_server_uses_shared_memory_manager(monkeypatch) -> None:
     manager = NullMemoryManager()
 
-    monkeypatch.setattr(mcp_stdio_server, "_memory_client", None, raising=False)
+    monkeypatch.setattr(mcp_stdio_server._ClientState, "client", None)
     monkeypatch.setattr(mcp_stdio_server, "get_required_memory_manager", lambda: manager)
 
     add_result = asyncio.run(

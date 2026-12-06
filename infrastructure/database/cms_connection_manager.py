@@ -14,7 +14,7 @@ import logging
 import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, ClassVar
 
 import redis
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -406,21 +406,23 @@ class CMSConnectionManager:
 # GLOBAL INSTANCE
 # ============================================================================
 
-_manager: CMSConnectionManager | None = None
+
+class _ManagerState:
+    """Holds the lazily-initialised global CMS connection manager."""
+
+    instance: ClassVar[CMSConnectionManager | None] = None
 
 
 async def get_cms_connection_manager(config: CMSDatabaseConfig | None = None) -> CMSConnectionManager:
     """Get or initialize the global CMS connection manager."""
-    global _manager
-    if _manager is None:
-        _manager = CMSConnectionManager(config)
-        await _manager.initialize()
-    return _manager
+    if _ManagerState.instance is None:
+        _ManagerState.instance = CMSConnectionManager(config)
+        await _ManagerState.instance.initialize()
+    return _ManagerState.instance
 
 
 async def close_cms_connection_manager() -> None:
     """Shut down the global CMS connection manager."""
-    global _manager
-    if _manager is not None:
-        await _manager.close()
-        _manager = None
+    if _ManagerState.instance is not None:
+        await _ManagerState.instance.close()
+        _ManagerState.instance = None

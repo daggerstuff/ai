@@ -10,8 +10,6 @@ from pydantic import BaseModel
 
 app = FastAPI(title="Pixelated Empathy EI Engine - Local Inference")
 
-# Global model instance
-model = None
 INTERNAL_ERROR_MSG = "Internal server error"
 
 
@@ -29,14 +27,13 @@ class ChatCompletionRequest(BaseModel):
 
 @app.on_event("startup")
 def load_model():
-    global model
     model_path = os.environ.get("MODEL_PATH", "pixelated-v1-wayfarer.Q4_K_M.gguf")
 
     if not os.path.exists(model_path):
         sys.exit(1)
 
     try:
-        model = Llama(model_path=model_path, n_ctx=4096, n_threads=int(os.cpu_count() or 4), n_gpu_layers=0)
+        app.state.model = Llama(model_path=model_path, n_ctx=4096, n_threads=int(os.cpu_count() or 4), n_gpu_layers=0)
     except Exception:
         sys.exit(1)
 
@@ -45,6 +42,7 @@ def load_model():
 def chat_completion(request: ChatCompletionRequest):
     # Defining as 'def' instead of 'async def' tells FastAPI
     # to run this in a thread pool, preventing it from blocking the event loop.
+    model = getattr(app.state, "model", None)
     if model is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
 
@@ -93,7 +91,7 @@ def chat_completion(request: ChatCompletionRequest):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "model_loaded": model is not None}
+    return {"status": "ok", "model_loaded": getattr(app.state, "model", None) is not None}
 
 
 if __name__ == "__main__":

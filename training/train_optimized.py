@@ -9,6 +9,7 @@ import json
 import signal
 import time
 from datetime import UTC, datetime
+from typing import Any, ClassVar
 
 import torch
 from datasets import Dataset
@@ -22,7 +23,6 @@ try:
         MoETrainingCallback,
         TimeConstraintCallback,
         setup_wandb,
-        signal_handler,
     )
     from ai.training.training_optimizer import optimize_for_dataset
 except ImportError:  # pragma: no cover - run as a plain script
@@ -30,18 +30,25 @@ except ImportError:  # pragma: no cover - run as a plain script
         MoETrainingCallback,
         TimeConstraintCallback,
         setup_wandb,
-        signal_handler,
     )
     from training_optimizer import optimize_for_dataset
 
     from models.moe_architecture import MoEConfig, create_therapeutic_moe_model
 
-# Global state
-shutdown_requested = False
-training_start_time = None
 
-signal.signal(signal.SIGTERM, signal_handler)
-signal.signal(signal.SIGINT, signal_handler)
+class _TrainState:
+    """Module-level training state (shutdown flag, start time)."""
+
+    shutdown_requested: ClassVar[bool] = False
+    training_start_time: ClassVar[Any] = None
+
+
+def _signal_handler(signum, frame):
+    _TrainState.shutdown_requested = True
+
+
+signal.signal(signal.SIGTERM, _signal_handler)
+signal.signal(signal.SIGINT, _signal_handler)
 
 
 def analyze_dataset(dataset_path: str | None = None, s3_path: str | None = None):
@@ -95,9 +102,7 @@ def analyze_dataset(dataset_path: str | None = None, s3_path: str | None = None)
 
 
 def main():
-    global training_start_time
-
-    training_start_time = datetime.now(UTC)
+    _TrainState.training_start_time = datetime.now(UTC)
     wandb_run = None
 
     try:
@@ -220,7 +225,7 @@ def main():
         )
 
         # Train
-        if not shutdown_requested:
+        if not _TrainState.shutdown_requested:
             wandb.log({"training/status": "started"})
 
             # Start time tracking
@@ -260,8 +265,8 @@ def main():
             with contextlib.suppress(BaseException):
                 wandb.finish()
 
-        if training_start_time:
-            (datetime.now(UTC) - training_start_time).total_seconds() / 3600
+        if _TrainState.training_start_time:
+            (datetime.now(UTC) - _TrainState.training_start_time).total_seconds() / 3600
 
 
 if __name__ == "__main__":
