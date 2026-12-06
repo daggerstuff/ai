@@ -854,7 +854,7 @@ def _is_valid_date(date_string: str) -> bool:
     try:
         datetime.fromisoformat(date_string)
         return True
-    except ValueError, AttributeError:
+    except ValueError, AttributeError, TypeError:
         return False
 
 
@@ -876,5 +876,5 @@ def _format_date(date_string: str) -> str:
     try:
         dt = datetime.fromisoformat(date_string)
         return dt.isoformat()
-    except ValueError, AttributeError:
+    except ValueError, AttributeError, TypeError:
         return date_string

@@ -141,8 +141,12 @@ class MetadataParser:
                 date_value = data[field]
                 try:
                     if isinstance(date_value, str):
-                        # Try ISO format
-                        return datetime.fromisoformat(date_value)
+                        # Try ISO format; normalise naive values to UTC so every
+                        # branch returns an aware datetime
+                        parsed = datetime.fromisoformat(date_value)
+                        if parsed.tzinfo is None:
+                            parsed = parsed.replace(tzinfo=UTC)
+                        return parsed
                     if isinstance(date_value, (int, float)):
                         # Assume it's a year
                         return datetime(int(date_value), 1, 1, tzinfo=UTC)
