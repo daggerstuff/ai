@@ -51,7 +51,7 @@ class ForgettingEngine:
 
     def evaluate(self, memory: MemoryBlock, now_ms: int | None = None) -> ForgetDecision:
         """Evaluate a single memory for forgetting action."""
-        if memory.gating.crisisFlag and self._config.crisis_preserve:
+        if memory.gating.crisis_flag and self._config.crisis_preserve:
             return ForgetDecision(
                 memory_id=memory.id,
                 action=ForgetAction.PRESERVE,
@@ -59,11 +59,11 @@ class ForgettingEngine:
                 retention_score=1.0,
             )
 
-        if memory.consolidation.remCycles > self._config.min_rem_cycles:
+        if memory.consolidation.rem_cycles > self._config.min_rem_cycles:
             return ForgetDecision(
                 memory_id=memory.id,
                 action=ForgetAction.PRESERVE,
-                reason=f"REM cycles remaining ({memory.consolidation.remCycles})",
+                reason=f"REM cycles remaining ({memory.consolidation.rem_cycles})",
                 retention_score=0.8,
             )
 
@@ -86,11 +86,11 @@ class ForgettingEngine:
             )
 
         # Before deleting, check if memory qualifies for reverie (latent) transition
-        if memory.importance.emotionalWeight >= self._config.reverie_eligible_min_emotional_weight:
+        if memory.importance.emotional_weight >= self._config.reverie_eligible_min_emotional_weight:
             return ForgetDecision(
                 memory_id=memory.id,
                 action=ForgetAction.LATENT,
-                reason=f"Retention {retention:.3f} — reverie candidate (emotional weight {memory.importance.emotionalWeight:.1f})",
+                reason=f"Retention {retention:.3f} — reverie candidate (emotional weight {memory.importance.emotional_weight:.1f})",
                 retention_score=retention,
             )
 
@@ -128,8 +128,8 @@ class ForgettingEngine:
 
         if decision.action == ForgetAction.LATENT:
             updated.consolidation.phase = ConsolidationPhase.LATENT
-            updated.consolidation.reverieEligible = True
-            updated.consolidation.reveriePhase = "seeded"
+            updated.consolidation.reverie_eligible = True
+            updated.consolidation.reverie_phase = "seeded"
 
         return updated
 
@@ -142,8 +142,8 @@ class ForgettingEngine:
         ebbinghaus = math.exp(-math.log(2) * age_days / self._config.half_life_days)
 
         importance_factor = memory.importance.raw
-        emotional_boost = memory.importance.emotionalWeight / 5.0
-        crisis_boost = 1.0 if memory.gating.crisisFlag else 0.0
+        emotional_boost = memory.importance.emotional_weight / 5.0
+        crisis_boost = 1.0 if memory.gating.crisis_flag else 0.0
 
         retention = 0.4 * ebbinghaus + 0.3 * importance_factor + 0.2 * emotional_boost + 0.1 * crisis_boost
         return min(max(retention, 0.0), 1.0)

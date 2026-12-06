@@ -212,7 +212,7 @@ class ConsentGateChecker:
         gating = MemoryGating(consentGate=result.consent_tier)
         details = [
             f"consent_tier: {result.consent_tier.value}",
-            f"consent_gate: {gating.consentGate.value}",
+            f"consent_gate: {gating.consent_gate.value}",
             f"expired: {result.expired}",
         ]
         if memory_id is not None:

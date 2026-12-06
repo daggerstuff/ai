@@ -10,8 +10,10 @@ class RcloneS3Paginator:
     def __init__(self, remote):
         self.remote = remote
 
-    def paginate(self, Bucket, Prefix=""):
-        cmd = ["rclone", "lsf", f"{self.remote}:{Bucket}/{Prefix}", "-R", "--format", "ps", "--files-only"]
+    def paginate(self, **kwargs):
+        bucket = kwargs["Bucket"]
+        prefix = kwargs.get("Prefix", "")
+        cmd = ["rclone", "lsf", f"{self.remote}:{bucket}/{prefix}", "-R", "--format", "ps", "--files-only"]
         logger.info(f"Rclone list: {' '.join(cmd)}")
         result = subprocess.run(cmd, capture_output=True, text=True, check=False)
         contents = []
@@ -22,7 +24,7 @@ class RcloneS3Paginator:
             if len(parts) >= 2:
                 path = parts[0]
                 size = int(parts[1])
-                contents.append({"Key": Prefix + path, "Size": size, "LastModified": ""})
+                contents.append({"Key": prefix + path, "Size": size, "LastModified": ""})
         yield {"Contents": contents}
 
 
@@ -50,52 +52,56 @@ class RcloneS3Client:
             return RcloneS3Paginator(self.remote)
         raise NotImplementedError(f"Paginator for {action} not implemented in rclone shim")
 
-    def head_bucket(self, Bucket):
+    def head_bucket(self, **kwargs):
+        bucket = kwargs["Bucket"]
         # Just check if bucket exists by listing root
         cmd = ["rclone", "lsd", f"{self.remote}:"]
         result = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        if Bucket not in result.stdout:
+        if bucket not in result.stdout:
             raise ClientError({"Error": {"Code": "404", "Message": "Not Found"}}, "HeadBucket")
 
-    def create_bucket(self, Bucket):
-        cmd = ["rclone", "mkdir", f"{self.remote}:{Bucket}"]
+    def create_bucket(self, **kwargs):
+        bucket = kwargs["Bucket"]
+        cmd = ["rclone", "mkdir", f"{self.remote}:{bucket}"]
         subprocess.run(cmd, check=True)
 
-    def get_object(self, Bucket, Key, Range=None):
-        del Range
-        cmd = ["rclone", "cat", f"{self.remote}:{Bucket}/{Key}"]
+    def get_object(self, **kwargs):
+        cmd = ["rclone", "cat", f"{self.remote}:{kwargs['Bucket']}/{kwargs['Key']}"]
         # Range is ignored: rclone cat doesn't support byte offsets out-of-the-box
         return {"Body": RcloneBody(cmd)}
 
-    def put_object(self, Bucket, Key, Body):
-        cmd = ["rclone", "rcat", f"{self.remote}:{Bucket}/{Key}"]
+    def put_object(self, **kwargs):
+        bucket = kwargs["Bucket"]
+        key = kwargs["Key"]
+        body = kwargs["Body"]
+        cmd = ["rclone", "rcat", f"{self.remote}:{bucket}/{key}"]
 
-        if isinstance(Body, str):
+        if isinstance(body, str):
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, text=True)
             assert proc.stdin is not None
-            proc.stdin.write(Body)
+            proc.stdin.write(body)
             proc.stdin.close()
-        elif hasattr(Body, "__iter__") and not isinstance(Body, (bytes, bytearray)):
+        elif hasattr(body, "__iter__") and not isinstance(body, (bytes, bytearray)):
             # Handle string iterators (generators)
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, text=True)
             assert proc.stdin is not None
-            for chunk in Body:
+            for chunk in body:
                 proc.stdin.write(chunk)
             proc.stdin.close()
         else:
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
             assert proc.stdin is not None
-            proc.stdin.write(Body)
+            proc.stdin.write(body)
             proc.stdin.close()
 
         proc.wait()
 
-    def upload_file(self, Filename, Bucket, Key):
-        cmd = ["rclone", "copyto", Filename, f"{self.remote}:{Bucket}/{Key}"]
+    def upload_file(self, **kwargs):
+        cmd = ["rclone", "copyto", kwargs["Filename"], f"{self.remote}:{kwargs['Bucket']}/{kwargs['Key']}"]
         subprocess.run(cmd, check=True)
 
-    def download_file(self, Bucket, Key, Filename):
-        cmd = ["rclone", "copyto", f"{self.remote}:{Bucket}/{Key}", Filename]
+    def download_file(self, **kwargs):
+        cmd = ["rclone", "copyto", f"{self.remote}:{kwargs['Bucket']}/{kwargs['Key']}", kwargs["Filename"]]
         subprocess.run(cmd, check=True)
 
 

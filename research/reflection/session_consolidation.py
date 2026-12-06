@@ -55,8 +55,8 @@ class SessionConsolidator:
         if not memories:
             raise ValueError("Cannot consolidate empty memory list")
 
-        tenant_id = memories[0].tenantId
-        session_id = memories[0].sessionId
+        tenant_id = memories[0].tenant_id
+        session_id = memories[0].session_id
         themes = self._extract_themes(memories)
         emotional_arc = self._compute_emotional_arc(memories)
         unresolved = self._identify_unresolved(memories)
@@ -134,7 +134,7 @@ class SessionConsolidator:
     @staticmethod
     def _identify_unresolved(memories: list[MemoryBlock]) -> list[str]:
         """Identify topics mentioned but not resolved."""
-        crisis_memories = [m for m in memories if m.gating.crisisFlag]
+        crisis_memories = [m for m in memories if m.gating.crisis_flag]
         high_arousal = [m for m in memories if m.emotions.arousal > 0.7]
         negative_end = [
             m for m in memories if m.emotions.valence < -0.3 and m.timestamp == max(x.timestamp for x in memories)

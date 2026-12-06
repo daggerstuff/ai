@@ -306,7 +306,7 @@ def evaluate_therapeutic_relevance(samples: list[dict]) -> int:
     Uses keyword density to approximate clinical relevance.
     Production would use a model-based classifier.
     """
-    THERAPEUTIC_KEYWORDS = {
+    therapeutic_keywords = {
         "therapy",
         "therapist",
         "trauma",
@@ -338,7 +338,7 @@ def evaluate_therapeutic_relevance(samples: list[dict]) -> int:
     score_buckets = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     for sample in samples:
         text = " ".join(msg.get("content", "").lower() for msg in sample.get("messages", []))
-        keywords_found = sum(1 for kw in THERAPEUTIC_KEYWORDS if kw in text)
+        keywords_found = sum(1 for kw in therapeutic_keywords if kw in text)
         if keywords_found >= 5:
             score_buckets[9] += 1
         elif keywords_found >= 3:
@@ -463,15 +463,15 @@ def run_pilot(limit: int, output_dir: Path, max_per_sub: int = 200) -> tuple[lis
         # Batch-fetch comments for all posts from this subreddit
         post_ids = [p.get("id", "") for p in posts if p.get("id")]
         comment_map: dict[str, dict] = {}
-        BATCH_SIZE = 50
-        for i in range(0, len(post_ids), BATCH_SIZE):
-            batch_ids = post_ids[i : i + BATCH_SIZE]
+        batch_size = 50
+        for i in range(0, len(post_ids), batch_size):
+            batch_ids = post_ids[i : i + batch_size]
             batch = fetch_comments_batch(batch_ids)
             comment_map.update(batch)
             log.debug(
                 "Fetched comments for batch %d/%d (r/%s)",
-                i // BATCH_SIZE + 1,
-                math.ceil(len(post_ids) / BATCH_SIZE),
+                i // batch_size + 1,
+                math.ceil(len(post_ids) / batch_size),
                 subreddit,
             )
             time.sleep(2)  # polite delay between batches

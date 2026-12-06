@@ -179,13 +179,13 @@ def build_megatron_mock_model(cfg: MegatronTrialConfig) -> Any:
     """
     from torch import nn
 
-    SelfAttnBlock = _make_selfattn_block_cls()
-    ColParallelLinear = _make_col_parallel_linear_cls()
+    self_attn_block = _make_selfattn_block_cls()
+    col_parallel_linear = _make_col_parallel_linear_cls()
 
     layers = []
     for i in range(cfg.mock_layers):
-        layers.append(SelfAttnBlock(cfg.mock_dim, cfg.mock_n_heads))
-        layers.append(ColParallelLinear(cfg.mock_dim, cfg.mock_dim, tp_size=cfg.tp_size, bias=False))
+        layers.append(self_attn_block(cfg.mock_dim, cfg.mock_n_heads))
+        layers.append(col_parallel_linear(cfg.mock_dim, cfg.mock_dim, tp_size=cfg.tp_size, bias=False))
         if i < cfg.mock_layers - 1:
             layers.append(nn.GELU())
     return nn.Sequential(*layers)
@@ -346,10 +346,10 @@ def run_megatron_trial(cfg: MegatronTrialConfig) -> int:
         print("[PIX-4351] Building FSDP2 baseline (same model, no TP/PP) for throughput comparison")
         from torch import nn
 
-        SelfAttnBlock = _make_selfattn_block_cls()
+        self_attn_block = _make_selfattn_block_cls()
         fsdp_layers = []
         for i in range(cfg.mock_layers):
-            fsdp_layers.append(SelfAttnBlock(cfg.mock_dim, cfg.mock_n_heads))
+            fsdp_layers.append(self_attn_block(cfg.mock_dim, cfg.mock_n_heads))
             fsdp_layers.append(nn.Linear(cfg.mock_dim, cfg.mock_dim, bias=False))
             if i < cfg.mock_layers - 1:
                 fsdp_layers.append(nn.GELU())

@@ -31,7 +31,7 @@ from ai.pipelines.data_processing.youtube.models import (
 
 def setup_logging(level: str = "INFO"):
     """Configure logging with color support."""
-    COLORS = {
+    colors = {
         "RED": "\033[0;31m",
         "GREEN": "\033[0;32m",
         "YELLOW": "\033[0;33m",
@@ -45,11 +45,11 @@ def setup_logging(level: str = "INFO"):
 
     class ColorFormatter(logging.Formatter):
         def format(self, record: logging.LogRecord) -> str:
-            color = COLORS.get(record.levelname, COLORS["WHITE"])
+            color = colors.get(record.levelname, colors["WHITE"])
             message = record.getMessage()
             levelname = record.levelname
             timestamp = self.formatTime(record, "%H:%M:%S")
-            return f"{color}[{timestamp}] {levelname}:NC {message} {COLORS['NC']}"
+            return f"{color}[{timestamp}] {levelname}:NC {message} {colors['NC']}"
 
     handler = logging.StreamHandler()
     handler.setFormatter(ColorFormatter())

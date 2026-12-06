@@ -209,10 +209,12 @@ def run_dpo(args: argparse.Namespace) -> None:
 
     try:
         from trl import DPOConfig, DPOTrainer
+
+        dpo_config_cls = DPOConfig
     except ImportError:
         from trl import DPOTrainer
 
-        DPOConfig = None
+        dpo_config_cls = None
 
     output_dir = Path(args.output_dir)
     max_seq_length = args.max_seq_length
@@ -267,8 +269,8 @@ def run_dpo(args: argparse.Namespace) -> None:
 
     callback = CheckpointVerificationCallback()
 
-    if DPOConfig is not None:
-        training_args = DPOConfig(
+    if dpo_config_cls is not None:
+        training_args = dpo_config_cls(
             output_dir=str(output_dir),
             per_device_train_batch_size=args.batch_size,
             learning_rate=args.learning_rate,

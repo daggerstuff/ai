@@ -19,7 +19,7 @@ from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import WebDriverWait
 from webdriver_manager.chrome import ChromeDriverManager
 
@@ -137,13 +137,13 @@ def fetch_transcript_with_stealth(video_id: str, language_code: str = "en") -> s
         driver.get(url)
 
         # Wait for the page to load (wait for the video player to be present)
-        wait.until(EC.presence_of_element_located((By.ID, "movie_player")))
+        wait.until(expected_conditions.presence_of_element_located((By.ID, "movie_player")))
         time.sleep(2)  # Additional wait for page to stabilize
 
         # Try to click the "More actions" button (three dots below the video)
         try:
             more_actions_button = wait.until(
-                EC.element_to_be_clickable((By.XPATH, "//button[contains(@aria-label, 'More actions')]"))
+                expected_conditions.element_to_be_clickable((By.XPATH, "//button[contains(@aria-label, 'More actions')]"))
             )
             more_actions_button.click()
             time.sleep(1)
@@ -154,7 +154,7 @@ def fetch_transcript_with_stealth(video_id: str, language_code: str = "en") -> s
         # Try to click the "Open transcript" option in the menu
         try:
             transcript_option = wait.until(
-                EC.element_to_be_clickable((By.XPATH, "//yt-formatted-string[text()='Open transcript']"))
+                expected_conditions.element_to_be_clickable((By.XPATH, "//yt-formatted-string[text()='Open transcript']"))
             )
             transcript_option.click()
             time.sleep(2)
@@ -166,7 +166,7 @@ def fetch_transcript_with_stealth(video_id: str, language_code: str = "en") -> s
 
         # Wait for the transcript panel to load
         try:
-            wait.until(EC.presence_of_element_located((By.ID, "body")))
+            wait.until(expected_conditions.presence_of_element_located((By.ID, "body")))
             time.sleep(1)
         except TimeoutException:
             logger.warning(f"Transcript panel did not load for video {video_id}")

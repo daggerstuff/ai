@@ -102,7 +102,7 @@ class DatasetPreparator:
         examples: list[TrainingExample] = []
         session_groups: dict[str, list[MemoryBlock]] = {}
         for m in sorted(memories, key=lambda x: x.timestamp):
-            session_groups.setdefault(m.sessionId, []).append(m)
+            session_groups.setdefault(m.session_id, []).append(m)
 
         for session_id, session_memories in session_groups.items():
             for i, memory in enumerate(session_memories):
@@ -120,7 +120,7 @@ class DatasetPreparator:
                             "memory_id": memory.id,
                             "valence": memory.emotions.valence,
                             "arousal": memory.emotions.arousal,
-                            "crisis_flag": memory.gating.crisisFlag,
+                            "crisis_flag": memory.gating.crisis_flag,
                             "consolidation_phase": memory.consolidation.phase.value,
                         },
                     )

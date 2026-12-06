@@ -28,7 +28,7 @@ _ZIP_PATH = "Reddit-MH/aces_reddits_mental_health_322_ACEs.zip"
 
 
 @register_adapter("ace_nlp")
-class ACE_NLPAdapter(BaseDatasetAdapter):
+class AceNlpAdapter(BaseDatasetAdapter):
     """Adapter for ACE-NLP dataset.
 
     Clones the GitHub repo, extracts the Reddit-MH ACE annotations zip,

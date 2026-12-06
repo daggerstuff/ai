@@ -985,7 +985,7 @@ class HumanReviewQueue:
         self._items[item.item_id] = item
         self._persist_items()
 
-    def dequeueReusable(self) -> ReviewItem | None:
+    def dequeue_reusable(self) -> ReviewItem | None:
         """Get the next pending item (FIFO order)."""
         pending = [item for item in self._items.values() if item.status == ReviewStatus.PENDING]
 

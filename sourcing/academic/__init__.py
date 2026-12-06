@@ -18,7 +18,7 @@ This consolidates:
 from pipelines.data_processing.academic.anonymization.anonymizer import AnonymizationResult, ContentAnonymizer
 
 # API Integration
-from pipelines.data_processing.academic.api.main import app as AcademicSourcingAPI
+from pipelines.data_processing.academic.api.main import app as academic_sourcing_api
 
 # DOI Resolution
 from pipelines.data_processing.academic.doi_resolution.doi_resolver import DOIResolver, DOISearcher
@@ -53,7 +53,7 @@ from .academic_sourcing import (
 __all__ = [
     "APAPublisher",
     # API
-    "AcademicSourcingAPI",
+    "academic_sourcing_api",
     # Main engine
     "AcademicSourcingEngine",
     "AnonymizationResult",

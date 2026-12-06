@@ -163,7 +163,7 @@ class TestQueueOperations:
         queue.enqueue(item2)
 
         # Should get high priority item first
-        next_item = queue.dequeueReusable()
+        next_item = queue.dequeue_reusable()
         assert next_item is not None
         assert next_item.priority == "high"
 

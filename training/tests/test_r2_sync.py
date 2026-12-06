@@ -38,9 +38,8 @@ class FakeS3:
         self.objects[kwargs["Key"]] = kwargs["Body"]
         return {}
 
-    def get_object(self, *, Bucket: str, Key: str) -> dict[str, Any]:
-        del Bucket
-        return {"Body": io.BytesIO(self.objects[Key])}
+    def get_object(self, **kwargs: Any) -> dict[str, Any]:
+        return {"Body": io.BytesIO(self.objects[kwargs["Key"]])}
 
     def list_objects_v2(self, **kwargs: Any) -> dict[str, Any]:
         self.list_calls.append(kwargs)
@@ -65,9 +64,11 @@ class FakeS3:
             response["NextContinuationToken"] = str(start + 1)
         return response
 
-    def generate_presigned_url(self, operation: str, *, Params: dict[str, str], ExpiresIn: int) -> str:
-        self.presigned.append((operation, Params, ExpiresIn))
-        return f"https://r2.example/{Params['Key']}?sig={operation}"
+    def generate_presigned_url(self, operation: str, **kwargs: Any) -> str:
+        params = kwargs["Params"]
+        expires_in = kwargs["ExpiresIn"]
+        self.presigned.append((operation, params, expires_in))
+        return f"https://r2.example/{params['Key']}?sig={operation}"
 
 
 def test_upload_dir_mirrors_the_tree_and_skips_bytecode(tmp_path: Path) -> None:

@@ -660,10 +660,12 @@ if __name__ == "__main__":
     except ImportError:
         import datetime
 
-        class pd:
+        class Pd:
             class Timestamp:
                 @staticmethod
                 def now():
                     return datetime.datetime.now(datetime.UTC)
+
+        pd = Pd
 
     main()

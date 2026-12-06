@@ -105,7 +105,7 @@ def to_legacy_block(
 
     now_ms = int(datetime.now(UTC).timestamp() * 1000)
     effective_tenant = tenant_id or unified.tenant_id
-    # Map UnifiedMemory.user_id → MemoryBlock.sessionId (the legacy field)
+    # Map UnifiedMemory.user_id → MemoryBlock.session_id (the legacy field)
     effective_session = unified.user_id
 
     legacy_importance = LegacyMemoryImportance(
@@ -204,9 +204,9 @@ def from_legacy_block(legacy: LegacyMemoryBlock) -> UnifiedMemory:
 
     return UnifiedMemory(
         id=legacy.id,
-        tenant_id=legacy.tenantId,
-        user_id=legacy.sessionId,
-        bank_id=getattr(legacy, "bank_id", legacy.sessionId),
+        tenant_id=legacy.tenant_id,
+        user_id=legacy.session_id,
+        bank_id=getattr(legacy, "bank_id", legacy.session_id),
         content=legacy.content,
         scope=unified_scope,
         retention=RetentionPolicy.SHORT_TERM,

@@ -129,10 +129,10 @@ def build_mock_model(cfg: HSDPCPTrialConfig) -> Any:
     """Build mock 70B-longctx model: stacked SDPA attention + Linear layers."""
     from torch import nn
 
-    SelfAttnBlock = _make_selfattn_block_cls()
+    self_attn_block = _make_selfattn_block_cls()
     layers = []
     for i in range(cfg.mock_layers):
-        layers.append(SelfAttnBlock(cfg.mock_dim, cfg.mock_n_heads))
+        layers.append(self_attn_block(cfg.mock_dim, cfg.mock_n_heads))
         layers.append(nn.Linear(cfg.mock_dim, cfg.mock_dim, bias=False))
         if i < cfg.mock_layers - 1:
             layers.append(nn.GELU())

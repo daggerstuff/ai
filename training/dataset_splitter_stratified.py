@@ -327,7 +327,7 @@ def main() -> int:
 
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    SYSTEM_PROMPT = (
+    system_prompt = (
         "You are Pixelated Empathy, an evidence-based clinical AI assistant. "
         "Your responses must be empathetic, validating, and grounded in established "
         "therapeutic modalities (such as CBT, DBT, or ACT)."
@@ -343,7 +343,7 @@ def main() -> int:
                 try:
                     pair = json.loads(line)
                     if pair.get("messages") and pair["messages"][0].get("role") != "system":
-                        pair["messages"].insert(0, {"role": "system", "content": SYSTEM_PROMPT})
+                        pair["messages"].insert(0, {"role": "system", "content": system_prompt})
                     records.append(pair)
                 except Exception as e:
                     print(f"Error parsing line: {e}")

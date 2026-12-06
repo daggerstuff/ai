@@ -36,7 +36,7 @@ class FilterResult:
     should_block: bool
 
 
-class PIIBlockedException(Exception):
+class PIIBlockedError(Exception):
     """Raised when PII filtering blocks a tool call."""
 
 
@@ -117,7 +117,7 @@ class LettaPIIMiddleware:
 
             # Block if severity too high
             if result.should_block:
-                raise PIIBlockedException(
+                raise PIIBlockedError(
                     f"Tool {tool_name} blocked due to PII content (redaction ratio: {result.redacted_count})"
                 )
 

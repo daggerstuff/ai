@@ -497,7 +497,7 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
 # ===========================================================================
 
 
-class TestPhase2_1Selection:
+class TestPhase21Selection:
     """Exercises generate_selection_dataset on the synthesized Phase 2.1 input."""
 
     @pytest.fixture(scope="class")
@@ -569,7 +569,7 @@ class TestPhase2_1Selection:
 # ===========================================================================
 
 
-class TestPhase2_2Dialogue:
+class TestPhase22Dialogue:
     """Exercises generate_sft_dialogue on the synthesized Phase 2.2 input."""
 
     @pytest.fixture(scope="class")
@@ -639,7 +639,7 @@ class TestPhase2_2Dialogue:
 # ===========================================================================
 
 
-class TestPhase2_3UnifiedSft:
+class TestPhase23UnifiedSft:
     """Exercises build_unified_sft combining selection + dialogue outputs."""
 
     @pytest.fixture(scope="class")
@@ -717,7 +717,7 @@ class TestPhase2_3UnifiedSft:
 # ===========================================================================
 
 
-class TestPhase3_1Dpo:
+class TestPhase31Dpo:
     """Exercises generate_dpo_pairs on the synthesized Phase 3.1 input."""
 
     @pytest.fixture(scope="class")
@@ -785,7 +785,7 @@ class TestPhase3_1Dpo:
 # ===========================================================================
 
 
-class TestPhase3_2DpoLint:
+class TestPhase32DpoLint:
     """Exercises lint_dpo_dataset on the DPO output."""
 
     @pytest.fixture(scope="class")
@@ -857,7 +857,7 @@ class TestPhase5Inference:
     @pytest.fixture(scope="class")
     def wrapper(self, adapted_records, inference_wrapper_module) -> Any:
         """Create a PalInferenceWrapper with stub clients + the synthetic personas."""
-        PalInferenceWrapper = inference_wrapper_module.PalInferenceWrapper
+        pal_inference_wrapper = inference_wrapper_module.PalInferenceWrapper
 
         # Stub selector: always returns "1" (first candidate)
         class _StubSelector:
@@ -871,7 +871,7 @@ class TestPhase5Inference:
                 del messages
                 return "I have been feeling this way for a while now. Thank you for explaining things clearly, doctor."
 
-        return PalInferenceWrapper(
+        return pal_inference_wrapper(
             selector_client=_StubSelector(),
             generator_client=_StubGenerator(),
             candidate_personas=adapted_records,
@@ -963,7 +963,7 @@ class TestPhase5Inference:
 
     def test_selection_parse_error(self, inference_wrapper_module) -> None:
         """A selector that returns non-numeric text should raise SelectionParseError."""
-        PalInferenceWrapper = inference_wrapper_module.PalInferenceWrapper
+        pal_inference_wrapper = inference_wrapper_module.PalInferenceWrapper
         from inference_wrapper import SelectionParseError
 
         class _BadSelector:
@@ -971,7 +971,7 @@ class TestPhase5Inference:
                 del messages
                 return "not a number"
 
-        bad = PalInferenceWrapper(
+        bad = pal_inference_wrapper(
             selector_client=_BadSelector(),
             generator_client=_StubGenerator(),
             candidate_personas=_SYNTHETIC_RAW_RECORDS[:3],
@@ -1076,9 +1076,9 @@ class TestCrossStageDataFlow:
 
         adapted = meddies_adapter(_SYNTHETIC_RAW_RECORDS[0])
         adapted_records = [meddies_adapter(r) for r in _SYNTHETIC_RAW_RECORDS]
-        PalInferenceWrapper = inference_wrapper_module.PalInferenceWrapper
+        pal_inference_wrapper = inference_wrapper_module.PalInferenceWrapper
 
-        w = PalInferenceWrapper(
+        w = pal_inference_wrapper(
             selector_client=_StubSelector(),
             generator_client=_StubGenerator(),
             candidate_personas=adapted_records,

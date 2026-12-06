@@ -95,38 +95,38 @@ class IaaResult:
 # ---------------------------------------------------------------------------
 
 
-def fleiss_kappa(n: int, N: int, k: int, n_i: list[int]) -> float:
+def fleiss_kappa(n: int, n_subjects: int, k: int, n_i: list[int]) -> float:
     """Compute Fleiss' kappa for nominal-scale agreement.
 
     Parameters
     ----------
     n:
         Number of annotators per sample.
-    N:
+    n_subjects:
         Number of samples.
     k:
         Number of categories.
     n_i:
-        Flat N\u00d7k matrix: count of annotators who assigned each category
+        Flat n_subjects\u00d7k matrix: count of annotators who assigned each category
         to each sample, row-major.
 
     Returns
     -------
     Fleiss' kappa in [-1.0, 1.0].  Returns 0.0 for degenerate input.
     """
-    if n == 0 or N == 0:
+    if n == 0 or n_subjects == 0:
         return 0.0
     if len(n_i) % k != 0:
         raise ValueError(f"n_i length {len(n_i)} is not divisible by k = {k}")
-    if len(n_i) < N * k:
-        raise ValueError(f"n_i length {len(n_i)} is less than N*k = {N}*{k} = {N * k}")
+    if len(n_i) < n_subjects * k:
+        raise ValueError(f"n_i length {len(n_i)} is less than n_subjects*k = {n_subjects}*{k} = {n_subjects * k}")
 
-    # Derive actual N from the data (may exceed the passed N)
-    N_actual = len(n_i) // k
+    # Derive actual row count from the data (may exceed the passed n_subjects)
+    n_rows = len(n_i) // k
 
     # Build Nxk matrix
     matrix: list[list[int]] = []
-    for row_idx in range(N_actual):
+    for row_idx in range(n_rows):
         matrix.append(n_i[row_idx * k : (row_idx + 1) * k])
 
     # Derive n from the actual row sums (the passed n may not match the data)
@@ -137,25 +137,25 @@ def fleiss_kappa(n: int, N: int, k: int, n_i: list[int]) -> float:
     # Category marginals p_j
     p_j: list[float] = []
     for j in range(k):
-        total = sum(matrix[i][j] for i in range(N_actual))
-        p_j.append(total / (N_actual * n_actual))
+        total = sum(matrix[i][j] for i in range(n_rows))
+        p_j.append(total / (n_rows * n_actual))
 
     # Per-sample agreement P_i
-    P_i: list[float] = []
-    for i in range(N_actual):
+    p_i: list[float] = []
+    for i in range(n_rows):
         sum_sq = sum(matrix[i][j] ** 2 for j in range(k))
-        P_i.append((sum_sq - n_actual) / (n_actual * (n_actual - 1)))
+        p_i.append((sum_sq - n_actual) / (n_actual * (n_actual - 1)))
 
-    mean_P = sum(P_i) / N_actual
+    mean_p = sum(p_i) / n_rows
 
     # Expected agreement Pe
-    Pe = sum(pj**2 for pj in p_j)
+    pe = sum(pj**2 for pj in p_j)
 
-    if abs(1.0 - Pe) < 1e-12:
+    if abs(1.0 - pe) < 1e-12:
         # All annotators agree perfectly → kappa = 1
         return 1.0
 
-    return (mean_P - Pe) / (1.0 - Pe)
+    return (mean_p - pe) / (1.0 - pe)
 
 
 # ---------------------------------------------------------------------------
@@ -186,17 +186,17 @@ def cohen_kappa_simple(a: list[Any], b: list[Any]) -> float:
     categories = sorted(set(a) | set(b))
     # Observed agreement
     observed_agree = sum(1 for x, y in zip(a, b, strict=True) if x == y)
-    P_o = observed_agree / n
+    p_o = observed_agree / n
 
     # Expected agreement
     a_counts = Counter(a)
     b_counts = Counter(b)
-    P_e = sum((a_counts.get(c, 0) / n) * (b_counts.get(c, 0) / n) for c in categories)
+    p_e = sum((a_counts.get(c, 0) / n) * (b_counts.get(c, 0) / n) for c in categories)
 
-    if abs(1.0 - P_e) < 1e-12:
-        return 1.0 if P_o == 1.0 else 0.0
+    if abs(1.0 - p_e) < 1e-12:
+        return 1.0 if p_o == 1.0 else 0.0
 
-    return (P_o - P_e) / (1.0 - P_e)
+    return (p_o - p_e) / (1.0 - p_e)
 
 
 # ---------------------------------------------------------------------------
@@ -537,18 +537,18 @@ def compute_iaa_from_labels(
             retraining.append(sid)
 
     # Overall Fleiss' kappa (aggregate across all samples)
-    N = num_samples
+    n_samples = num_samples
     k = len(all_categories)
     n = num_annotators
 
-    if N > 0 and k > 0 and n > 1:
+    if n_samples > 0 and k > 0 and n > 1:
         flat_n_i: list[int] = []
         for sid in sample_ids:
             sample_labels = by_sample[sid]
             cat_counts = Counter(label.metadata.get("category", "unknown") for label in sample_labels)
             for cat in all_categories:
                 flat_n_i.append(cat_counts.get(cat, 0))
-        overall_kappa = fleiss_kappa(n, N, k, flat_n_i)
+        overall_kappa = fleiss_kappa(n, n_samples, k, flat_n_i)
     else:
         overall_kappa = 0.0
 

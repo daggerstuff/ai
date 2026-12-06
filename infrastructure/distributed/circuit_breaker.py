@@ -189,7 +189,7 @@ class CircuitBreaker:
                 logger.error(f"Fallback function failed for {self.name}: {e}")
 
         # Raise circuit breaker exception
-        raise CircuitBreakerOpenException(f"Circuit breaker {self.name} is OPEN. Service is currently unavailable.")
+        raise CircuitBreakerOpenError(f"Circuit breaker {self.name} is OPEN. Service is currently unavailable.")
 
     async def _handle_half_open_circuit(self, func: Callable, *args, **kwargs) -> Any:
         """Handle call when circuit is half-open (testing recovery)"""
@@ -389,7 +389,7 @@ class CircuitBreaker:
         logger.info(f"Circuit breaker {self.name} manually reset")
 
 
-class CircuitBreakerOpenException(Exception):
+class CircuitBreakerOpenError(Exception):
     """Exception raised when circuit breaker is open"""
 
 

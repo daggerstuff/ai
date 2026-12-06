@@ -1474,7 +1474,7 @@ class HallucinationDetector:
         # ------------------------------------------------------------------
         # Overall term-overlap and novel-entity enforcement
         # ------------------------------------------------------------------
-        _STOP_WORDS = {
+        _stop_words = {
             "i",
             "am",
             "is",
@@ -1521,7 +1521,7 @@ class HallucinationDetector:
             "so",
             "but",
         }
-        meaningful_response_words = {w for w in response_words if w not in _STOP_WORDS and len(w) > 2}
+        meaningful_response_words = {w for w in response_words if w not in _stop_words and len(w) > 2}
         if len(meaningful_response_words) >= 5:
             overlap_words = meaningful_response_words & self._all_terms
             overlap_ratio = len(overlap_words) / len(meaningful_response_words)

@@ -183,14 +183,14 @@ class SemanticDeduplicator:
         """
         rep = cluster.representative
         max_arousal = max(m.emotions.arousal for m in cluster.members)
-        max_emotional = max(m.importance.emotionalWeight for m in cluster.members)
+        max_emotional = max(m.importance.emotional_weight for m in cluster.members)
         all_indicators: list[str] = []
         for m in cluster.members:
-            all_indicators.extend(m.gating.traumaIndicators)
+            all_indicators.extend(m.gating.trauma_indicators)
 
         merged = rep.model_copy(deep=True)
         merged.emotions.arousal = max_arousal
-        merged.importance.emotionalWeight = max_emotional
-        merged.gating.traumaIndicators = list(set(all_indicators))
-        merged.consolidation.remCycles = max(m.consolidation.remCycles for m in cluster.members)
+        merged.importance.emotional_weight = max_emotional
+        merged.gating.trauma_indicators = list(set(all_indicators))
+        merged.consolidation.rem_cycles = max(m.consolidation.rem_cycles for m in cluster.members)
         return merged

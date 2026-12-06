@@ -328,7 +328,7 @@ def extract_response(raw: str) -> str:
 
     # strip leading reasoning meta-notes ("Draft A: ...", "Caving phrases banned.")
     # bounded: only short non-question leading sentences, max 4
-    _META = re.compile(
+    _meta = re.compile(
         r"^(draft|option|choose|choosing|better|worse|final|check|banned|note|"
         r"caving|robotic|parroting|sycophant\w*|cliche|cliches|gate|reject\w*|"
         r"retry|rewrite|correction|hmm|okay|ok|let me|i'll|i will|now i|next|"
@@ -339,7 +339,7 @@ def extract_response(raw: str) -> str:
         parts = re.split(r"(?<=[.!?\u201d])\s+", candidate, maxsplit=1)
         if len(parts) == 2:
             head = parts[0].strip()
-            if len(head) < 60 and not head.endswith("?") and (_META.match(head) or head.endswith(":")):
+            if len(head) < 60 and not head.endswith("?") and (_meta.match(head) or head.endswith(":")):
                 candidate = parts[1].strip()
                 continue
         break

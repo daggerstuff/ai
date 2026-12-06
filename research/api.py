@@ -51,21 +51,21 @@ class MemoryStore:
 
     def put(self, block: MemoryBlock) -> MemoryBlock:
         self._store[block.id] = block
-        if block.tenantId not in self._index:
-            self._index[block.tenantId] = []
-        if block.id not in self._index[block.tenantId]:
-            self._index[block.tenantId].append(block.id)
+        if block.tenant_id not in self._index:
+            self._index[block.tenant_id] = []
+        if block.id not in self._index[block.tenant_id]:
+            self._index[block.tenant_id].append(block.id)
         return block
 
     def get(self, memory_id: str, tenant_id: str) -> MemoryBlock | None:
         block = self._store.get(memory_id)
-        if block is None or block.tenantId != tenant_id:
+        if block is None or block.tenant_id != tenant_id:
             return None
         return block
 
     def delete(self, memory_id: str, tenant_id: str) -> bool:
         block = self._store.get(memory_id)
-        if block is None or block.tenantId != tenant_id:
+        if block is None or block.tenant_id != tenant_id:
             return False
         del self._store[memory_id]
         if memory_id in self._index.get(tenant_id, []):
@@ -74,28 +74,28 @@ class MemoryStore:
 
     def search(self, filters: MemorySearchFilters) -> list[MemoryBlock]:
         results: list[MemoryBlock] = []
-        ids = self._index.get(filters.tenantId, [])
+        ids = self._index.get(filters.tenant_id, [])
         for mid in ids:
             block = self._store.get(mid)
             if block is None:
                 continue
 
-            if filters.sessionId and block.sessionId != filters.sessionId:
+            if filters.session_id and block.session_id != filters.session_id:
                 continue
-            if filters.minImportance is not None and block.importance.raw < filters.minImportance:
+            if filters.min_importance is not None and block.importance.raw < filters.min_importance:
                 continue
-            if filters.maxImportance is not None and block.importance.raw > filters.maxImportance:
+            if filters.max_importance is not None and block.importance.raw > filters.max_importance:
                 continue
             if filters.emotions:
                 if not any(c.lower() in [e.lower() for e in filters.emotions] for c in block.emotions.categories):
                     continue
-            if filters.crisisOnly and not block.gating.crisisFlag:
+            if filters.crisis_only and not block.gating.crisis_flag:
                 continue
-            if filters.dateFrom and block.timestamp < filters.dateFrom:
+            if filters.date_from and block.timestamp < filters.date_from:
                 continue
-            if filters.dateTo and block.timestamp > filters.dateTo:
+            if filters.date_to and block.timestamp > filters.date_to:
                 continue
-            if filters.consolidationPhases and block.consolidation.phase not in filters.consolidationPhases:
+            if filters.consolidation_phases and block.consolidation.phase not in filters.consolidation_phases:
                 continue
 
             results.append(block)
@@ -187,8 +187,8 @@ def _build_memory_block(
 
     block = MemoryBlock(
         id=_id(),
-        tenantId=input_data.tenantId,
-        sessionId=input_data.sessionId,
+        tenantId=input_data.tenant_id,
+        sessionId=input_data.session_id,
         content=input_data.content,
         timestamp=now,
         importance=MemoryImportance(raw=0, recency=0, relevance=0, emotionalWeight=1, actionability=0.5),
@@ -342,7 +342,7 @@ async def update_memory(
     if consolidation_phase is not None:
         block.consolidation.phase = consolidation_phase
 
-    block.consolidation.lastProcessed = _now()
+    block.consolidation.last_processed = _now()
     return store.put(block)
 
 

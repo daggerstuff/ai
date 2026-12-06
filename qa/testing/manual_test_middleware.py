@@ -77,8 +77,8 @@ class TestJWTAuthMiddleware(unittest.TestCase):
         # Act
         # We need to patch the internal validation methods or just let them run
         # if pure logic. But Request object needs to be mocked or we rely on werkzeug
-        with patch("ai.inference.api.techdeck_integration.auth.middleware.Request") as MockRequest:
-            mock_request = MockRequest.return_value
+        with patch("ai.inference.api.techdeck_integration.auth.middleware.Request") as request_patcher:
+            mock_request = request_patcher.return_value
             mock_request.path = "/api/v1/protected/resource"
             mock_request.headers = {"Authorization": f"Bearer {token}"}
 
@@ -103,8 +103,8 @@ class TestJWTAuthMiddleware(unittest.TestCase):
         start_response = MagicMock()
 
         # Act
-        with patch("ai.inference.api.techdeck_integration.auth.middleware.Request") as MockRequest:
-            mock_request = MockRequest.return_value
+        with patch("ai.inference.api.techdeck_integration.auth.middleware.Request") as request_patcher:
+            mock_request = request_patcher.return_value
             mock_request.path = "/api/v1/protected/resource"
             mock_request.headers = {}
 

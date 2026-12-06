@@ -165,7 +165,7 @@ def main():
             return
 
         # Create model
-        BASE_MODEL_NAME = training_config.get("base_model", "deepseek-ai/DeepSeek-V4-Pro")
+        base_model_name = training_config.get("base_model", "deepseek-ai/DeepSeek-V4-Pro")
 
         moe_config = MoEConfig(
             num_experts=4,
@@ -178,7 +178,7 @@ def main():
             load_balancing_weight=0.01,
         )
 
-        model = create_therapeutic_moe_model(BASE_MODEL_NAME, moe_config=moe_config, device="auto")
+        model = create_therapeutic_moe_model(base_model_name, moe_config=moe_config, device="auto")
 
         # Log model info
         total_params = sum(p.numel() for p in model.parameters())
@@ -193,7 +193,7 @@ def main():
         )
 
         # Setup tokenizer
-        tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL_NAME)
+        tokenizer = AutoTokenizer.from_pretrained(base_model_name)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
 

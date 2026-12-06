@@ -414,12 +414,12 @@ class QualityAnalyticsDashboard:
                 return anomalies
 
             if method == "iqr":
-                Q1 = df["overall_quality"].quantile(0.25)
-                Q3 = df["overall_quality"].quantile(0.75)
-                IQR = Q3 - Q1
+                q1 = df["overall_quality"].quantile(0.25)
+                q3 = df["overall_quality"].quantile(0.75)
+                iqr = q3 - q1
 
                 # Handle case where IQR is 0 (all values are the same)
-                if IQR == 0:
+                if iqr == 0:
                     # Use standard deviation method instead
                     mean_quality = df["overall_quality"].mean()
                     std_quality = df["overall_quality"].std()
@@ -429,8 +429,8 @@ class QualityAnalyticsDashboard:
                     else:
                         return anomalies  # No variation in data
                 else:
-                    lower_bound = Q1 - 1.5 * IQR
-                    upper_bound = Q3 + 1.5 * IQR
+                    lower_bound = q1 - 1.5 * iqr
+                    upper_bound = q3 + 1.5 * iqr
 
                 anomaly_df = df[(df["overall_quality"] < lower_bound) | (df["overall_quality"] > upper_bound)]
 

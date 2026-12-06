@@ -12,7 +12,7 @@ import math
 from dataclasses import dataclass
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 # ─── Enumerations (must match TypeScript counterparts exactly) ────────────────
 
@@ -46,11 +46,24 @@ class MemoryImportance(BaseModel):
     raw: float = Field(ge=0.0, le=1.0, description="Computed composite score")
     recency: float = Field(ge=0.0, le=1.0, description="Exponential decay factor (τ=7d)")
     relevance: float = Field(ge=0.0, le=1.0, description="Cosine similarity to query")
-    emotionalWeight: float = Field(ge=1.0, le=5.0, description="Crisis multiplier (1.0=normal, 5.0=crisis)")
-    actionability: float = Field(ge=0.0, le=1.0, description="Goal-relevance score")
-    reveriePotential: float = Field(
-        default=0.0, ge=0.0, le=1.0, description="Potential for subconscious surfacing as reverie"
+    emotional_weight: float = Field(
+        validation_alias=AliasChoices("emotional_weight", "emotionalWeight"),
+        serialization_alias="emotionalWeight",
+        ge=1.0,
+        le=5.0,
+        description="Crisis multiplier (1.0=normal, 5.0=crisis)",
     )
+    actionability: float = Field(ge=0.0, le=1.0, description="Goal-relevance score")
+    reverie_potential: float = Field(
+        validation_alias=AliasChoices("reverie_potential", "reveriePotential"),
+        serialization_alias="reveriePotential",
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description="Potential for subconscious surfacing as reverie",
+    )
+
+    model_config = {"populate_by_name": True, "serialize_by_alias": True}
 
 
 class MemoryEmotions(BaseModel):
@@ -67,23 +80,64 @@ class MemoryEmotions(BaseModel):
 class MemoryGating(BaseModel):
     """Safety and consent gating metadata — mirrors MemoryGating in memory.ts"""
 
-    piiStatus: PIIStatus = PIIStatus.ABSENT
-    crisisFlag: bool = False
-    traumaIndicators: list[str] = Field(default_factory=list)
-    consentGate: ConsentGate = ConsentGate.OPEN
+    pii_status: PIIStatus = Field(
+        default=PIIStatus.ABSENT,
+        validation_alias=AliasChoices("pii_status", "piiStatus"),
+        serialization_alias="piiStatus",
+    )
+    crisis_flag: bool = Field(
+        default=False, validation_alias=AliasChoices("crisis_flag", "crisisFlag"), serialization_alias="crisisFlag"
+    )
+    trauma_indicators: list[str] = Field(
+        validation_alias=AliasChoices("trauma_indicators", "traumaIndicators"),
+        serialization_alias="traumaIndicators",
+        default_factory=list,
+    )
+    consent_gate: ConsentGate = Field(
+        default=ConsentGate.OPEN,
+        validation_alias=AliasChoices("consent_gate", "consentGate"),
+        serialization_alias="consentGate",
+    )
+
+    model_config = {"populate_by_name": True, "serialize_by_alias": True}
 
 
 class MemoryConsolidation(BaseModel):
     """Consolidation / lifecycle state — mirrors MemoryConsolidation in memory.ts"""
 
     phase: ConsolidationPhase = ConsolidationPhase.RAW
-    lastProcessed: int = Field(ge=0, description="Unix timestamp ms")
-    remCycles: int = Field(ge=0, description="Remaining consolidation cycles")
-    schemaReferences: list[str] = Field(default_factory=list, description="Prior schema version pointers")
-    reverieEligible: bool = Field(default=False, description="Whether this memory can surface as a reverie")
-    reveriePhase: str = Field(
-        default="dormant", description="Reverie lifecycle phase: dormant|seeded|surfacing|active|fading"
+    last_processed: int = Field(
+        validation_alias=AliasChoices("last_processed", "lastProcessed"),
+        serialization_alias="lastProcessed",
+        ge=0,
+        description="Unix timestamp ms",
     )
+    rem_cycles: int = Field(
+        validation_alias=AliasChoices("rem_cycles", "remCycles"),
+        serialization_alias="remCycles",
+        ge=0,
+        description="Remaining consolidation cycles",
+    )
+    schema_references: list[str] = Field(
+        validation_alias=AliasChoices("schema_references", "schemaReferences"),
+        serialization_alias="schemaReferences",
+        default_factory=list,
+        description="Prior schema version pointers",
+    )
+    reverie_eligible: bool = Field(
+        validation_alias=AliasChoices("reverie_eligible", "reverieEligible"),
+        serialization_alias="reverieEligible",
+        default=False,
+        description="Whether this memory can surface as a reverie",
+    )
+    reverie_phase: str = Field(
+        validation_alias=AliasChoices("reverie_phase", "reveriePhase"),
+        serialization_alias="reveriePhase",
+        default="dormant",
+        description="Reverie lifecycle phase: dormant|seeded|surfacing|active|fading",
+    )
+
+    model_config = {"populate_by_name": True, "serialize_by_alias": True}
 
 
 # ─── Primary entity ────────────────────────────────────────────────────────────
@@ -96,8 +150,8 @@ class MemoryBlock(BaseModel):
     """
 
     id: str
-    tenantId: str
-    sessionId: str
+    tenant_id: str = Field(validation_alias=AliasChoices("tenant_id", "tenantId"), serialization_alias="tenantId")
+    session_id: str = Field(validation_alias=AliasChoices("session_id", "sessionId"), serialization_alias="sessionId")
     content: str
     timestamp: int = Field(ge=0, description="Unix timestamp ms")
 
@@ -127,6 +181,8 @@ class MemoryBlock(BaseModel):
     )
 
     model_config = {
+        "populate_by_name": True,
+        "serialize_by_alias": True,
         "json_schema_extra": {
             "example": {
                 "id": "mem_01HX4...",
@@ -162,7 +218,7 @@ class MemoryBlock(BaseModel):
                     "reveriePhase": "dormant",
                 },
             }
-        }
+        },
     }
 
 
@@ -173,41 +229,71 @@ class MemoryRef(BaseModel):
     """Lightweight memory reference for search results and listings."""
 
     id: str
-    tenantId: str
-    sessionId: str
+    tenant_id: str = Field(validation_alias=AliasChoices("tenant_id", "tenantId"), serialization_alias="tenantId")
+    session_id: str = Field(validation_alias=AliasChoices("session_id", "sessionId"), serialization_alias="sessionId")
     content: str  # Truncated / redacted
     timestamp: int
-    importance_raw: float = Field(alias="importance.raw", ge=0.0, le=1.0)
-    emotions_valence: float = Field(alias="emotions.valence", ge=-1.0, le=1.0)
-    crisisFlag: bool
+    importance_raw: float = Field(alias="importance.raw", serialization_alias="importance_raw", ge=0.0, le=1.0)
+    emotions_valence: float = Field(alias="emotions.valence", serialization_alias="emotions_valence", ge=-1.0, le=1.0)
+    crisis_flag: bool = Field(
+        validation_alias=AliasChoices("crisis_flag", "crisisFlag"), serialization_alias="crisisFlag"
+    )
 
-    model_config = {"populate_by_name": True}
+    model_config = {"populate_by_name": True, "serialize_by_alias": True}
 
 
 class MemorySearchFilters(BaseModel):
     """Search and query filter parameters."""
 
-    tenantId: str
-    sessionId: str | None = None
-    minImportance: float | None = Field(default=None, ge=0.0, le=1.0)
-    maxImportance: float | None = Field(default=None, ge=0.0, le=1.0)
+    tenant_id: str = Field(validation_alias=AliasChoices("tenant_id", "tenantId"), serialization_alias="tenantId")
+    session_id: str | None = Field(
+        default=None, validation_alias=AliasChoices("session_id", "sessionId"), serialization_alias="sessionId"
+    )
+    min_importance: float | None = Field(
+        validation_alias=AliasChoices("min_importance", "minImportance"),
+        serialization_alias="minImportance",
+        default=None,
+        ge=0.0,
+        le=1.0,
+    )
+    max_importance: float | None = Field(
+        validation_alias=AliasChoices("max_importance", "maxImportance"),
+        serialization_alias="maxImportance",
+        default=None,
+        ge=0.0,
+        le=1.0,
+    )
     emotions: list[str] | None = None
-    crisisOnly: bool = False
-    dateFrom: int | None = Field(default=None, ge=0)
-    dateTo: int | None = Field(default=None, ge=0)
-    consolidationPhases: list[ConsolidationPhase] | None = None
+    crisis_only: bool = Field(
+        default=False, validation_alias=AliasChoices("crisis_only", "crisisOnly"), serialization_alias="crisisOnly"
+    )
+    date_from: int | None = Field(
+        validation_alias=AliasChoices("date_from", "dateFrom"), serialization_alias="dateFrom", default=None, ge=0
+    )
+    date_to: int | None = Field(
+        validation_alias=AliasChoices("date_to", "dateTo"), serialization_alias="dateTo", default=None, ge=0
+    )
+    consolidation_phases: list[ConsolidationPhase] | None = Field(
+        default=None,
+        validation_alias=AliasChoices("consolidation_phases", "consolidationPhases"),
+        serialization_alias="consolidationPhases",
+    )
     limit: int = Field(default=50, ge=1, le=1000)
     offset: int = Field(default=0, ge=0)
+
+    model_config = {"populate_by_name": True, "serialize_by_alias": True}
 
 
 class MemoryWriteInput(BaseModel):
     """Memory write input — id is server-generated if omitted."""
 
-    tenantId: str
-    sessionId: str
+    tenant_id: str = Field(validation_alias=AliasChoices("tenant_id", "tenantId"), serialization_alias="tenantId")
+    session_id: str = Field(validation_alias=AliasChoices("session_id", "sessionId"), serialization_alias="sessionId")
     content: str
     emotions: MemoryEmotions | None = None
     gating: MemoryGating | None = None
+
+    model_config = {"populate_by_name": True, "serialize_by_alias": True}
 
 
 @dataclass

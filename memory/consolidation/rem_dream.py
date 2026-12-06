@@ -97,8 +97,8 @@ class RemDreamScheduler:
         replayed = memories[:top_n]
         for m in replayed:
             updated = m.model_copy(deep=True)
-            updated.consolidation.remCycles = max(updated.consolidation.remCycles - 1, 0)
-            updated.consolidation.lastProcessed = int(time.time() * 1000)
+            updated.consolidation.rem_cycles = max(updated.consolidation.rem_cycles - 1, 0)
+            updated.consolidation.last_processed = int(time.time() * 1000)
         return replayed
 
     def _crosslink(self, memories: list[MemoryBlock]) -> list[CrossLink]:
@@ -158,7 +158,7 @@ class RemDreamScheduler:
         """Phase 4: Compressive summarization per session."""
         session_groups: dict[str, list[MemoryBlock]] = {}
         for m in memories:
-            session_groups.setdefault(m.sessionId, []).append(m)
+            session_groups.setdefault(m.session_id, []).append(m)
 
         summaries: dict[str, str] = {}
         for session_id, group in session_groups.items():
@@ -175,16 +175,16 @@ class RemDreamScheduler:
         now_ms = int(time.time() * 1000)
 
         for m in memories:
-            if m.gating.crisisFlag:
+            if m.gating.crisis_flag:
                 continue
-            if m.importance.emotionalWeight < 2.0:
+            if m.importance.emotional_weight < 2.0:
                 continue
             if m.consolidation.phase not in ("archived", "forgotten", "latent"):
                 continue
 
-            emotional = min(m.importance.emotionalWeight / 5.0, 1.0)
+            emotional = min(m.importance.emotional_weight / 5.0, 1.0)
             category_diversity = min(len(m.emotions.categories) / 5.0, 1.0)
-            schema_richness = min(len(m.consolidation.schemaReferences) / 3.0, 1.0)
+            schema_richness = min(len(m.consolidation.schema_references) / 3.0, 1.0)
             age_days = max((now_ms - m.timestamp) / 86400000.0, 0.0)
             recency = max(1.0 - age_days / 30.0, 0.0)
             potential = 0.4 * emotional + 0.2 * category_diversity + 0.2 * schema_richness + 0.2 * recency
@@ -192,7 +192,7 @@ class RemDreamScheduler:
             seeds.append(
                 ReverieSeed(
                     memory_id=m.id,
-                    reason=f"Emotional weight {m.importance.emotionalWeight}, phase {m.consolidation.phase}",
+                    reason=f"Emotional weight {m.importance.emotional_weight}, phase {m.consolidation.phase}",
                     potential=round(potential, 4),
                 )
             )

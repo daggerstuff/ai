@@ -161,9 +161,9 @@ class LatentSurfacer:
             source_memory = memory_map.get(match.latent_memory_id)
             if source_memory is None:
                 continue
-            if not source_memory.consolidation.reverieEligible:
+            if not source_memory.consolidation.reverie_eligible:
                 continue
-            if source_memory.gating.crisisFlag:
+            if source_memory.gating.crisis_flag:
                 continue
 
             emotions = source_memory.emotions
@@ -182,7 +182,7 @@ class LatentSurfacer:
                 behavioral_nudge=_derive_behavioral_nudge(categories, resonance),
                 validation_pattern=_derive_validation_pattern(categories),
                 relational_pattern=_derive_relational_pattern(
-                    source_memory.consolidation.schemaReferences,
+                    source_memory.consolidation.schema_references,
                     categories,
                 ),
                 phase=_determine_initial_phase(resonance),

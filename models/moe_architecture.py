@@ -7,9 +7,9 @@ Implements domain-specific expert routing for psychology, mental health, and bia
 from dataclasses import dataclass
 
 import torch
-import torch.nn.functional as F
 from peft import LoraConfig, TaskType, get_peft_model
 from torch import nn
+from torch.nn import functional
 from transformers import PreTrainedModel
 
 
@@ -81,7 +81,7 @@ class ExpertRouter(nn.Module):
         router_logits = self.router(hidden_states)  # [batch, seq_len, num_experts]
 
         # Apply softmax to get routing probabilities
-        routing_probs = F.softmax(router_logits, dim=-1)
+        routing_probs = functional.softmax(router_logits, dim=-1)
 
         # Select top-k experts per token
         routing_weights, expert_indices = torch.topk(routing_probs, k=self.expert_capacity, dim=-1)
@@ -114,7 +114,7 @@ class ExpertRouter(nn.Module):
         """
         Compute load balancing loss to encourage even expert usage
         """
-        routing_probs = F.softmax(router_logits, dim=-1)
+        routing_probs = functional.softmax(router_logits, dim=-1)
 
         # Average probability of routing to each expert
         expert_probs = routing_probs.mean(dim=[0, 1])  # [num_experts]
@@ -123,7 +123,7 @@ class ExpertRouter(nn.Module):
         uniform_probs = torch.ones_like(expert_probs) / self.num_experts
 
         # KL divergence from uniform distribution
-        return F.kl_div(expert_probs.log(), uniform_probs, reduction="batchmean")
+        return functional.kl_div(expert_probs.log(), uniform_probs, reduction="batchmean")
 
 
 class DomainExpert(nn.Module):

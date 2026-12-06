@@ -92,8 +92,10 @@ class FakeS3:
     def __init__(self, keys: tuple[str, ...] = ()) -> None:
         self.keys = keys
 
-    def generate_presigned_url(self, operation: str, Params: dict[str, str], ExpiresIn: int) -> str:
-        return f"https://r2.test/{operation}/{Params['Key']}?expires={ExpiresIn}"
+    def generate_presigned_url(self, operation: str, **kwargs: dict[str, object]) -> str:
+        params = kwargs["Params"]
+        expires_in = kwargs["ExpiresIn"]
+        return f"https://r2.test/{operation}/{params['Key']}?expires={expires_in}"
 
     def list_objects_v2(self, **request: str) -> dict[str, object]:
         prefix = request.get("Prefix", "")
