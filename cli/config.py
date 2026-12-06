@@ -317,7 +317,7 @@ class CLIConfig(BaseModel):
             instance.log_level = data["log_level"]
         return instance
 
-    def save(self, encrypt: bool = False) -> None:
+    def save(self, encrypt: bool | None = None) -> None:
         """Save configuration to file."""
         self.save_configuration(profile=None, encrypt=encrypt)
 
@@ -480,10 +480,12 @@ class CLIConfig(BaseModel):
         self._encryption_key = key
         self._cipher = Fernet(key)
 
-    def save_configuration(self, profile: str | None = None, encrypt: bool = False) -> None:
+    def save_configuration(self, profile: str | None = None, encrypt: bool | None = None) -> None:
         """Save current configuration, preferring the file it was loaded from."""
         profile = profile or self._profile
         config_file = self._config_file or (self._config_dir / f"config.{profile}.yaml")
+        if encrypt is None:
+            encrypt = self.security.encrypt_credentials
 
         try:
             config_dict = self.model_dump()
@@ -494,9 +496,18 @@ class CLIConfig(BaseModel):
                         token = self._cipher.encrypt(str(value).encode()).decode()
                         config_dict["auth"][field] = f"{ENCRYPTED_PREFIX}{token}"
 
+            # A profile file holds only that profile, but an explicit --config-file
+            # may carry a profiles: block that a flat dump would erase.
+            existing: dict[str, Any] = {}
+            if self._config_file and config_file.exists():
+                loaded = yaml.safe_load(config_file.read_text()) or {}
+                if isinstance(loaded, dict) and isinstance(loaded.get("profiles"), dict):
+                    existing["profiles"] = loaded["profiles"]
+            existing.update(config_dict)
+
             config_file.parent.mkdir(parents=True, exist_ok=True)
             with open(config_file, "w") as f:
-                yaml.dump(config_dict, f, default_flow_style=False, indent=2)
+                yaml.dump(existing, f, default_flow_style=False, indent=2)
 
             logger.info(f"Configuration saved to {config_file}")
         except OSError as error:

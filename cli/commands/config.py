@@ -424,7 +424,12 @@ def _interactive_config(config: CLIConfig) -> None:
     # Apply updates
     updates = {
         "api": {"base_url": api_url, "timeout": api_timeout, "max_retries": api_retries},
-        "logging": {"level": log_level, "file": log_file, "max_size_mb": log_size, "backup_count": log_backups},
+        "logging": {
+            "level": log_level,
+            "file_path": log_file or None,
+            "max_file_size": log_size * 1048576,
+            "backup_count": log_backups,
+        },
     }
 
     _apply_config_updates(config, updates)
@@ -516,8 +521,7 @@ def _prepare_export_data(config: CLIConfig, include_secrets: bool) -> dict[str, 
     }
 
     if include_secrets:
-        # Add sensitive data (in real implementation, this would be properly handled)
-        data["auth"]["client_secret"] = config.auth.client_secret
+        data["auth"] = {"client_secret": config.auth.client_secret}
         data["security"]["key_file"] = config.security.key_file
 
     return data
@@ -570,4 +574,6 @@ def _apply_import_data(config: CLIConfig, data: dict[str, Any]) -> None:
         if "encrypt_credentials" in security_data:
             config.security.encrypt_credentials = security_data["encrypt_credentials"]
         if "validate_certificates" in security_data:
-            config.security.validate_inputs = security_data["validate_certificates"]
+            config.security.validate_certificates = security_data["validate_certificates"]
+        if "validate_inputs" in security_data:
+            config.security.validate_inputs = security_data["validate_inputs"]

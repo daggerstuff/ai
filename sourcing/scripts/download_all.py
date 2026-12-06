@@ -13,7 +13,9 @@ Options:
 from __future__ import annotations
 
 import argparse
+import importlib
 import os
+import pkgutil
 import sys
 import traceback
 from pathlib import Path
@@ -23,8 +25,19 @@ _HF_CACHE = str(Path(__file__).resolve().parents[2] / "data" / "raw" / ".hf_cach
 os.environ.setdefault("HF_HOME", _HF_CACHE)
 os.environ.setdefault("HF_HUB_CACHE", str(Path(_HF_CACHE) / "hub"))
 
-# Import all adapter modules to trigger @register_adapter registration
+import ai.sourcing.dataset_adapters as _adapters_pkg
 from ai.sourcing.dataset_adapters.adapter_factory import get_adapter, list_available_adapters
+
+
+def _register_adapters() -> None:
+    """Import every adapter module so its @register_adapter decorator runs."""
+    for module in pkgutil.iter_modules(_adapters_pkg.__path__):
+        if module.name in {"adapter_factory", "base_adapter"}:
+            continue
+        importlib.import_module(f"{_adapters_pkg.__name__}.{module.name}")
+
+
+_register_adapters()
 
 
 def main() -> None:

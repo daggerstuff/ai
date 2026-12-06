@@ -12,6 +12,7 @@ import click
 
 from cli.auth import AuthenticationError, AuthManager
 from cli.config import get_config
+from cli.exceptions import CLIConfigError
 from cli.utils import get_logger, setup_logging
 
 logger = get_logger(__name__)
@@ -63,7 +64,7 @@ def login(_ctx, username: str, password: str, profile: str | None):
 
         click.echo("💾 Credentials saved securely")
 
-    except AuthenticationError as e:
+    except (AuthenticationError, CLIConfigError) as e:
         logger.error(f"Login failed: {e}")
         click.echo(f"❌ Login failed: {e}", err=True)
         raise click.Abort() from e
@@ -180,7 +181,7 @@ def refresh(_ctx, profile: str | None):
         config = get_config(profile=profile)
         auth_manager = AuthManager(config)
 
-        if not auth_manager.is_authenticated():
+        if not auth_manager._access_token:
             click.echo("❌ Not currently authenticated. Please login first.", err=True)
             return
 
@@ -195,7 +196,7 @@ def refresh(_ctx, profile: str | None):
         if expires_in:
             click.echo(f"⏰ New token expires in: {expires_in / 3600:.1f} hours")
 
-    except AuthenticationError as e:
+    except (AuthenticationError, CLIConfigError) as e:
         logger.error(f"Token refresh failed: {e}")
         click.echo(f"❌ Token refresh failed: {e}", err=True)
         click.echo("💡 Please try logging in again with: pixelated auth login")
@@ -403,7 +404,7 @@ def setup_mfa(_ctx, profile: str | None, email: str):
             click.echo("  Scan this QR code with your authenticator app:")
             click.echo(f"  {qr_code}")
 
-    except AuthenticationError as e:
+    except (AuthenticationError, CLIConfigError) as e:
         logger.error(f"MFA setup failed: {e}")
         click.echo(f"❌ MFA setup failed: {e}", err=True)
         raise click.Abort() from e

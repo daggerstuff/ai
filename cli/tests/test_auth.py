@@ -2,6 +2,8 @@
 Tests for CLI authentication management.
 """
 
+import base64
+import json
 import time
 from unittest.mock import Mock, patch
 
@@ -159,6 +161,51 @@ class TestAuthManager:
         headers = auth_manager.get_auth_headers()
 
         assert headers == {}
+
+    def test_get_auth_headers_refreshes_expired_token(self, mock_config):
+        """An expired token should be refreshed rather than yielding no headers."""
+        auth_manager = AuthManager(mock_config)
+        auth_manager._access_token = "old.access.token"
+        auth_manager._refresh_token = "refresh_token"
+        auth_manager._token_expiry = time.time() - 60
+
+        refresh_response = Mock(status_code=200)
+        refresh_response.json.return_value = {"access_token": "new.access.token", "expires_in": 3600}
+
+        with patch("cli.auth.requests.post", return_value=refresh_response):
+            headers = auth_manager.get_auth_headers()
+
+        assert headers == {"Authorization": "Bearer new.access.token"}
+
+    def test_get_auth_headers_raises_when_refresh_impossible(self, mock_config):
+        """A held but unrefreshable token must raise, not silently drop auth."""
+        auth_manager = AuthManager(mock_config)
+        auth_manager._access_token = "old.access.token"
+        auth_manager._token_expiry = time.time() - 60
+
+        with pytest.raises(CLIAuthError):
+            auth_manager.get_auth_headers()
+
+    def test_get_user_info_falls_back_to_local_claims(self, mock_config):
+        """Offline userinfo lookups fall back to the token's own claims."""
+        token = ".".join(
+            [
+                base64.urlsafe_b64encode(json.dumps({"alg": "none"}).encode()).decode().rstrip("="),
+                base64.urlsafe_b64encode(json.dumps({"sub": "u1", "email": "ada@example.com", "name": "Ada"}).encode())
+                .decode()
+                .rstrip("="),
+                "signature",
+            ]
+        )
+        auth_manager = AuthManager(mock_config)
+        auth_manager._access_token = token
+        auth_manager._token_expiry = time.time() + 3600
+
+        with patch("cli.auth.requests.get", side_effect=ConnectionError("offline")):
+            info = auth_manager.get_user_info()
+
+        assert info["email"] == "ada@example.com"
+        assert info["name"] == "Ada"
 
     def test_validate_token_valid(self, mock_auth_manager):
         """Test token validation with valid token"""

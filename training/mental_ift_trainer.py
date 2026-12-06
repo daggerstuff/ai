@@ -12,7 +12,6 @@ following Mental-LLM's methodology:
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import logging
 import os
@@ -130,10 +129,14 @@ class MentalHealthIFTTrainer:
 
         attn_impl = None
         if torch.cuda.is_available():
-            if importlib.util.find_spec("flash_attn") is not None:
+            # Importing (not just locating) flash_attn surfaces ABI/CUDA mismatches
+            # here, so a broken install falls back instead of failing model load.
+            try:
+                import flash_attn  # noqa: F401
+
                 attn_impl = "flash_attention_2"
-            else:
-                logger.warning("flash_attn not installed; falling back to default attention")
+            except ImportError:
+                logger.warning("flash_attn unavailable; falling back to default attention")
 
         self.model = AutoModelForCausalLM.from_pretrained(
             self.config.base_model,

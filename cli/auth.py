@@ -281,9 +281,18 @@ class AuthManager:
 
         Returns:
             Dictionary with the Authorization header, empty when not authenticated
+
+        Raises:
+            AuthenticationError: If a token is held but cannot be refreshed
         """
-        if not self.is_authenticated():
+        if not self._access_token:
             return {}
+
+        if self.is_token_expired():
+            try:
+                self.refresh_token()
+            except AuthenticationError as e:
+                raise TokenExpiredError("JWT token expired and refresh failed") from e
 
         return {"Authorization": f"Bearer {self._access_token}"}
 
@@ -311,11 +320,15 @@ class AuthManager:
         """
         Get user information for the authenticated session
 
+        Falls back to the claims embedded in the local token when the userinfo
+        endpoint is unreachable, so ``auth status`` still reports who is signed
+        in while offline.
+
         Returns:
             User information dictionary
 
         Raises:
-            AuthenticationError: If not authenticated or the lookup fails
+            AuthenticationError: If not authenticated
         """
         if not self.is_authenticated():
             raise AuthenticationError("Not authenticated")
@@ -324,7 +337,8 @@ class AuthManager:
         try:
             response = requests.get(url, headers=self.get_auth_headers(), timeout=self.config.api.timeout)
         except Exception as e:
-            raise AuthenticationError(f"Failed to fetch user information: {e}") from e
+            logger.warning("User information lookup failed, using local token claims: %s", e)
+            return self._local_user_info()
 
         if response.status_code == HTTP_OK:
             payload = response.json()
@@ -332,7 +346,21 @@ class AuthManager:
                 return payload
             raise AuthenticationError("User information response was not an object")
 
-        raise AuthenticationError(f"Failed to fetch user information: HTTP {response.status_code}")
+        logger.warning("User information lookup returned HTTP %s, using local token claims", response.status_code)
+        return self._local_user_info()
+
+    def _local_user_info(self) -> dict[str, Any]:
+        """Describe the signed-in user from the local token, for offline status."""
+        if not self._token_info:
+            self._load_token_info()
+        payload = (self._token_info or {}).get("payload") or {}
+        return {
+            "name": payload.get("name") or payload.get("preferred_username"),
+            "email": payload.get("email"),
+            "role": payload.get("role"),
+            "roles": payload.get("roles") or [],
+            "permissions": payload.get("permissions") or [],
+        }
 
     def get_token_info(self) -> dict[str, Any]:
         """
