@@ -73,7 +73,7 @@ class TestAccessAcquisitionManager:
             source_id="test-001",
             title="Test Dataset",
             authors=["Author 1"],
-            publication_date=datetime(2024, 1, 1),
+            publication_date=datetime(2024, 1, 1, tzinfo=UTC),
             source_type="repository",
             url="https://example.com/dataset.zip",
             doi="10.1000/test",

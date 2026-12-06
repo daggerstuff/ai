@@ -4,7 +4,7 @@ Unit tests for data models.
 Tests validation methods and data integrity for all data model classes.
 """
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from ai.pipelines.data_processing.journal.models.dataset_models import (
     AccessRequest,
@@ -27,7 +27,7 @@ class TestDatasetSource:
             source_id="test-001",
             title="Test Dataset",
             authors=["Author 1"],
-            publication_date=datetime(2024, 1, 1),
+            publication_date=datetime(2024, 1, 1, tzinfo=UTC),
             source_type="journal",
             url="https://example.com/dataset",
         )
@@ -40,7 +40,7 @@ class TestDatasetSource:
             source_id="",
             title="Test Dataset",
             authors=[],
-            publication_date=datetime(2024, 1, 1),
+            publication_date=datetime(2024, 1, 1, tzinfo=UTC),
             source_type="journal",
             url="https://example.com/dataset",
         )
@@ -54,7 +54,7 @@ class TestDatasetSource:
             source_id="test-001",
             title="",
             authors=[],
-            publication_date=datetime(2024, 1, 1),
+            publication_date=datetime(2024, 1, 1, tzinfo=UTC),
             source_type="journal",
             url="https://example.com/dataset",
         )
@@ -68,7 +68,7 @@ class TestDatasetSource:
             source_id="test-001",
             title="Test Dataset",
             authors=[],
-            publication_date=datetime(2024, 1, 1),
+            publication_date=datetime(2024, 1, 1, tzinfo=UTC),
             source_type="journal",
             url="",
         )
@@ -82,7 +82,7 @@ class TestDatasetSource:
             source_id="test-001",
             title="Test Dataset",
             authors=[],
-            publication_date=datetime(2024, 1, 1),
+            publication_date=datetime(2024, 1, 1, tzinfo=UTC),
             source_type="invalid_type",
             url="https://example.com/dataset",
         )
@@ -96,7 +96,7 @@ class TestDatasetSource:
             source_id="test-001",
             title="Test Dataset",
             authors=[],
-            publication_date=datetime(2024, 1, 1),
+            publication_date=datetime(2024, 1, 1, tzinfo=UTC),
             source_type="journal",
             url="https://example.com/dataset",
             data_availability="invalid",
@@ -113,7 +113,7 @@ class TestDatasetSource:
                 source_id="test-001",
                 title="Test Dataset",
                 authors=[],
-                publication_date=datetime(2024, 1, 1),
+                publication_date=datetime(2024, 1, 1, tzinfo=UTC),
                 source_type=source_type,
                 url="https://example.com/dataset",
             )
@@ -128,7 +128,7 @@ class TestDatasetSource:
                 source_id="test-001",
                 title="Test Dataset",
                 authors=[],
-                publication_date=datetime(2024, 1, 1),
+                publication_date=datetime(2024, 1, 1, tzinfo=UTC),
                 source_type="journal",
                 url="https://example.com/dataset",
                 data_availability=availability,

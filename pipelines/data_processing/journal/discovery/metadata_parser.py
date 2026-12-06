@@ -145,14 +145,14 @@ class MetadataParser:
                         return datetime.fromisoformat(date_value)
                     if isinstance(date_value, (int, float)):
                         # Assume it's a year
-                        return datetime(int(date_value), 1, 1)
+                        return datetime(int(date_value), 1, 1, tzinfo=UTC)
                     if isinstance(date_value, dict):
                         # Try to extract year, month, day
                         year = date_value.get("year") or date_value.get("Year")
                         month = date_value.get("month") or date_value.get("Month", 1)
                         day = date_value.get("day") or date_value.get("Day", 1)
                         if year:
-                            return datetime(int(year), int(month), int(day))
+                            return datetime(int(year), int(month), int(day), tzinfo=UTC)
                 except ValueError, TypeError, AttributeError:
                     continue
 

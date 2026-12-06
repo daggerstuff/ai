@@ -539,7 +539,7 @@ class ClinicalTrialsClient:
                 month = completion_date.get("month", 1)
                 day = completion_date.get("day", 1)
                 if year:
-                    return datetime(int(year), int(month), int(day))
+                    return datetime(int(year), int(month), int(day), tzinfo=UTC)
         except ValueError, TypeError, AttributeError:
             pass
 

@@ -381,7 +381,7 @@ def train_student(
             # If teacher logits are available in inputs, compute MSE.
             teacher_logits = inputs.pop("teacher_logits", None)
             if teacher_logits is not None:
-                total, kd, _ce = kd_loss(
+                total, _kd, _ce = kd_loss(
                     student_logits,
                     teacher_logits,
                     labels,

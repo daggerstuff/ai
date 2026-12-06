@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -89,18 +89,18 @@ def _build_orchestrator(
         access_established=1,
         datasets_acquired=1,
         integration_plans_created=1,
-        last_updated=datetime(2025, 1, 1, 12, 0, 0),
+        last_updated=datetime(2025, 1, 1, 12, 0, 0, tzinfo=UTC),
     )
     history = [
         ProgressSnapshot(
-            timestamp=datetime(2025, 1, 1, 12, 0, 0),
+            timestamp=datetime(2025, 1, 1, 12, 0, 0, tzinfo=UTC),
             progress=progress,
             metrics={"sources_identified": 3},
         )
     ]
     activity_log = [
         ResearchLog(
-            timestamp=datetime(2025, 1, 1, 10, 0, 0),
+            timestamp=datetime(2025, 1, 1, 10, 0, 0, tzinfo=UTC),
             activity_type="session_start",
             description="Session created",
             outcome="success",
