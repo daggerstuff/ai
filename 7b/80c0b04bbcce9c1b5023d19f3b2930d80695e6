@@ -1,0 +1,25 @@
+cli/tests/test_auth.py
+  s_887f254385b102::t_25a5d0e50a4f05 86-98
+cli/auth.py
+  s_887f254385b102::t_ce08431f04db67 308
+  s_887f254385b102::t_fd11950ae854d4 118-121
+cli/commands/auth.py
+  s_887f254385b102::t_1cc3a0fa57544e 105
+  s_887f254385b102::t_aaf3f7fab90499 90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7b80c0b04bbcce9c1b5023d19f3b2930d80695e6",
+  "prompts": {},
+  "sessions": {
+    "s_887f254385b102": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "29bf7027-5420-45e5-967a-45889e802bd8",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
