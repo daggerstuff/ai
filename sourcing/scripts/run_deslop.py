@@ -33,7 +33,6 @@ def main() -> None:
     fields_changed = 0
 
     start = time.time()
-    last_report = start
 
     with INPUT.open("r", encoding="utf-8") as fin, OUTPUT.open("w", encoding="utf-8") as fout:
         for line in fin:
@@ -59,7 +58,6 @@ def main() -> None:
                     f"  {total:>8d} records | {rewritten:>6d} rewritten | {rate:.0f} rec/s | ETA {eta:.0f}s",
                     file=sys.stderr,
                 )
-                last_report = now
 
     elapsed = time.time() - start
     density = (rewritten / total * 100) if total > 0 else 0

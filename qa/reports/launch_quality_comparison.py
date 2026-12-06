@@ -139,10 +139,10 @@ def interactive_mode():
     days = int(days) if days else 30
 
     db_path = input(f"🗄️ Database path [{_PROJECT_ROOT / 'ai' / 'database' / 'conversations.db'}]: ").strip()
-    db_path = db_path if db_path else str(_PROJECT_ROOT / "ai" / "database" / "conversations.db")
+    db_path = db_path or str(_PROJECT_ROOT / "ai" / "database" / "conversations.db")
 
     output_dir = input("📁 Output directory [temp]: ").strip()
-    output_dir = output_dir if output_dir else None
+    output_dir = output_dir or None
 
     format_choice = input("📄 Report format (json/html/both) [both]: ").strip()
     format_choice = format_choice if format_choice in ["json", "html", "both"] else "both"
@@ -151,7 +151,7 @@ def interactive_mode():
     tier_focus = tier_focus if tier_focus in ["priority_1", "priority_2", "priority_3"] else None
 
     dataset_focus = input("📊 Focus on specific dataset [all]: ").strip()
-    dataset_focus = dataset_focus if dataset_focus else None
+    dataset_focus = dataset_focus or None
 
     include_benchmark = input("📈 Include benchmark analysis? (y/n) [y]: ").strip().lower()
     include_benchmark = include_benchmark != "n"

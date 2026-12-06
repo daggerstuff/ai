@@ -35,15 +35,15 @@ class MCPFlask(Flask):
     """Custom Flask subclass with type hinting for MCP extensions."""
 
     @property
-    def redis_client(self) -> "MCPRedisClient":
+    def redis_client(self) -> MCPRedisClient:
         return cast("MCPRedisClient", self.extensions.get("redis_client"))
 
     @property
-    def mongodb_client(self) -> "MCPMongoDBClient":
+    def mongodb_client(self) -> MCPMongoDBClient:
         return cast("MCPMongoDBClient", self.extensions.get("mongodb_client"))
 
     @property
-    def error_recovery_manager(self) -> "MCPErrorRecoveryManager":
+    def error_recovery_manager(self) -> MCPErrorRecoveryManager:
         return cast("MCPErrorRecoveryManager", self.extensions.get("error_recovery_manager"))
 
     @property

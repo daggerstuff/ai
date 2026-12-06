@@ -167,7 +167,7 @@ class QualityPerformanceOptimizer:
                 target_value = self.performance_targets.get(metric_name, current_value * 1.2)
 
                 # Calculate performance gap
-                if metric_name in ["response_time"]:  # Lower is better
+                if metric_name == "response_time":  # Lower is better
                     performance_gap = max(0, current_value - target_value)
                     optimization_potential = (performance_gap / current_value) * 100 if current_value > 0 else 0
                 else:  # Higher is better
@@ -240,10 +240,9 @@ class QualityPerformanceOptimizer:
                     bottlenecks.append("Network latency or processing delays")
                     bottlenecks.append("Database query optimization needed")
 
-            elif metric_name == "system_availability":
-                if current_value < 0.998:
-                    bottlenecks.append("System reliability issues need addressing")
-                    bottlenecks.append("Failover mechanisms may need improvement")
+            elif metric_name == "system_availability" and current_value < 0.998:
+                bottlenecks.append("System reliability issues need addressing")
+                bottlenecks.append("Failover mechanisms may need improvement")
 
             # Add general bottlenecks if none specific found
             if not bottlenecks:

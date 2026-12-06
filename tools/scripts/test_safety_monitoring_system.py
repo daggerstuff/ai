@@ -9,11 +9,7 @@ from unittest.mock import patch
 import pytest
 
 # Import the module under test
-try:
-    from safety_monitoring_system import *
-except ImportError:
-    # Handle import errors gracefully
-    pass
+from .safety_monitoring_system import SafetyMonitoringSystem
 
 
 class TestSafetyMonitoringSystem:
@@ -165,11 +161,13 @@ class TestSafetyMonitoringSystem:
         # Assert
         assert expected_result is True
 
-    def test_error_handling(self):
-        """Test error handling scenarios"""
-        with pytest.raises(Exception):
-            # Test code that should raise an exception
-            pass
+    @pytest.mark.asyncio
+    async def test_error_handling(self):
+        """Input processed while monitoring is disabled is rejected gracefully"""
+        system = SafetyMonitoringSystem()
+        result = await system.process_user_input("I need help", user_id="user-1")
+        assert result == {"status": "monitoring_disabled"}
+        assert system.metrics.total_interactions == 0
 
     def test_edge_cases(self):
         """Test edge cases and boundary conditions"""

@@ -246,6 +246,5 @@ def save_jsonl(records: list[dict[str, Any]], output_path: Path) -> int:
     """Save records as JSONL. Returns count of records written."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
-        for record in records:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
     return len(records)

@@ -77,8 +77,7 @@ class EmpathAdapter(BaseDatasetAdapter):
                     continue
                 out_path = self._raw_dir / f"{split}.jsonl"
                 with open(out_path, "w", encoding="utf-8") as f:
-                    for row in ds[split]:
-                        f.write(json.dumps(dict(row)) + "\n")
+                    f.writelines(json.dumps(dict(row)) + "\n" for row in ds[split])
         except Exception as e:
             readme = self._raw_dir / "README.txt"
             readme.write_text(

@@ -442,7 +442,7 @@ class QualityDistributionAnalyzer:
                 if n_rows == 1 and n_cols == 1:
                     axes = [axes]
                 elif n_rows == 1:
-                    axes = axes
+                    pass
                 else:
                     axes = axes.flatten()
 
@@ -618,8 +618,8 @@ def main():
     # Display summary
 
     # Show key findings
-    for _metric, metric_distributions in distributions.items():
-        for _category, analysis in metric_distributions.items():
+    for metric_distributions in distributions.values():
+        for analysis in metric_distributions.values():
             analysis.statistics.get("mean", 0)
             analysis.statistics.get("std", 0)
             len(analysis.outliers)

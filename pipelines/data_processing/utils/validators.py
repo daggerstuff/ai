@@ -48,10 +48,7 @@ def validate_record(record: dict[str, Any]) -> bool:
 
     # Validate demographic_tags is list
     demo_tags = record.get("demographic_tags")
-    if demo_tags is not None and not isinstance(demo_tags, list):
-        return False
-
-    return True
+    return not (demo_tags is not None and not isinstance(demo_tags, list))
 
 
 def filter_valid(records: list[dict[str, Any]]) -> list[dict[str, Any]]:

@@ -11,7 +11,7 @@ from pathlib import Path
 _compliance_dir = Path(__file__).resolve().parents[4] / "pipelines" / "data_processing" / "journal" / "compliance"
 sys.path.insert(0, str(_compliance_dir))
 
-from privacy_verifier import PrivacyVerifier  # noqa: E402
+from privacy_verifier import PrivacyVerifier
 
 
 class TestSampleFromFile:

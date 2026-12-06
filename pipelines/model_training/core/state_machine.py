@@ -72,7 +72,7 @@ class PersonaStateMachine:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any], persona_definition: dict[str, Any]) -> "PersonaStateMachine":
+    def from_dict(cls, data: dict[str, Any], persona_definition: dict[str, Any]) -> PersonaStateMachine:
         instance = cls(data["session_id"], persona_definition)
         instance.current_state = State(data["current_state"])
         instance.variables = data["variables"]

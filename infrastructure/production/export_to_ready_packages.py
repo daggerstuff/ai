@@ -177,9 +177,9 @@ class DatasetValidator:
         errors = []
 
         # Check required fields
-        for field in self.config.required_fields:
-            if field not in record:
-                errors.append(f"Record {index}: Missing required field '{field}'")
+        for field_name in self.config.required_fields:
+            if field_name not in record:
+                errors.append(f"Record {index}: Missing required field '{field_name}'")
 
         # Validate content
         if self.config.validate_content and "messages" in record:

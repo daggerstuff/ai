@@ -55,8 +55,8 @@ class Leaderboard:
         return a_sum.overall_accuracy - b_sum.overall_accuracy
 
     def format_gap(self, label: str) -> float:
-        summary = next(e.summary for e in self.entries if e.label == label)
-        open_score = summary.overall_accuracy  # report stores only overall in this version
+        _summary = next(e.summary for e in self.entries if e.label == label)
+        # report stores only overall in this version
         return 0.0
 
     def to_json(self, *, indent: int | None = 2) -> str:

@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
+
 from ai.infrastructure.distributed.result_aggregator import ResultAggregator, main
 
 

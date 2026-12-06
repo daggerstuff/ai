@@ -526,7 +526,7 @@ class RayExecutor:
         pending_futures: list[tuple[str, ray.ObjectRef]] = []
         completed_task_ids: set = set()
 
-        max_concurrent = self.config.max_concurrent_tasks if self.config.max_concurrent_tasks else len(self.workers)
+        max_concurrent = self.config.max_concurrent_tasks or len(self.workers)
 
         self.logger.info(f"Processing {len(items_list)} items starting from index {start_index}")
 
@@ -661,7 +661,7 @@ class RayExecutor:
                 return 0
 
             # Get most recent checkpoint
-            latest_checkpoint = sorted(checkpoints, key=lambda c: c.created_at, reverse=True)[0]
+            latest_checkpoint = max(checkpoints, key=lambda c: c.created_at)
 
             # Load checkpoint data
             _metadata, data = self.checkpoint_manager.storage.load_checkpoint(latest_checkpoint.checkpoint_id)
@@ -783,8 +783,7 @@ def process_dataset_parallel(
 
     if output_path.suffix == ".jsonl":
         with open(output_path, "w", encoding="utf-8") as f:
-            for result in results:
-                f.write(json.dumps(result) + "\n")
+            f.writelines(json.dumps(result) + "\n" for result in results)
     elif output_path.suffix == ".json":
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2, default=str)

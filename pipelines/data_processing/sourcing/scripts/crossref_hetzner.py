@@ -99,7 +99,7 @@ def _extract_hetzner_text(record: dict) -> str:
 def _find_hetzner_files() -> list[tuple[str, Path]]:
     """Find all JSONL files in hetzner dir."""
     results: list[tuple[str, Path]] = []
-    for root, dirs, files in os.walk(HETZNER_DIR):
+    for root, _dirs, files in os.walk(HETZNER_DIR):
         for fname in sorted(files):
             if not fname.endswith(".jsonl"):
                 continue

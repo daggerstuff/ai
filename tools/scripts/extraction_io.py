@@ -205,8 +205,7 @@ def save_channel_output(channel_key: str, result: ChannelResult, output_base: Pa
     if result.conversations:
         conv_file = exports_dir / f"{channel_key.lower()}_conversations.jsonl"
         with open(conv_file, "w", encoding="utf-8") as f:
-            for conv in result.conversations:
-                f.write(json.dumps(conv, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(conv, ensure_ascii=False) + "\n" for conv in result.conversations)
         logger.info("  Saved %d conversations: %s", len(result.conversations), conv_file)
 
     if result.scores:

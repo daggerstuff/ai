@@ -174,7 +174,7 @@ class PixelInferenceResponse(BaseModel):
     persona_mode: str = Field("therapy", description="Detected persona: therapy or assistant")
     confidence: float = Field(0.9, description="Confidence in response")
     warning: str | None = None
-    agent_activities: list["AgentActivity"] | None = None
+    agent_activities: list[AgentActivity] | None = None
     shared_state: dict[str, Any] | None = None
 
 

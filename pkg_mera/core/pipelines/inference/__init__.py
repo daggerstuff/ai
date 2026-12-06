@@ -13,9 +13,9 @@ from .rare_disease_pipeline import RareDiseaseInferenceService
 __all__ = [
     "CandidateDiagnosis",
     "CandidateRetrievalEngine",
-    "RetrievalEvidence",
     "EvidenceFinding",
     "EvidenceScoringEngine",
-    "ScoredDiagnosis",
     "RareDiseaseInferenceService",
+    "RetrievalEvidence",
+    "ScoredDiagnosis",
 ]

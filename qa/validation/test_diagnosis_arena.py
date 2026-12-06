@@ -881,7 +881,7 @@ class TestOpenAIJudgeHelpers:
         out = _normalize_dimension_scores(raw)
         names = [n for n, _ in out]
         assert names == list(DIAGNOSTIC_DIMENSIONS)
-        scores = {n: s for n, s in out}
+        scores = dict(out)
         assert scores["hypothesis_generation"] == 0.9
         assert scores["final_diagnosis"] == 1.0
         # Missing axis default = 0.0

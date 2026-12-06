@@ -293,7 +293,7 @@ class MCPConfig:
         )
 
     @classmethod
-    def from_env_file(cls, env_file_path: str) -> "MCPConfig":
+    def from_env_file(cls, env_file_path: str) -> MCPConfig:
         """
         Load configuration from environment file.
 

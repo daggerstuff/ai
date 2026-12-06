@@ -45,7 +45,7 @@ def analyze_combined_results(results_file: str):
             if a_emotion != b_emotion:
                 disagreements["primary_emotion"].append({"task_id": task_id, "dr_a": a_emotion, "dr_b": b_emotion})
 
-    for _category, items in disagreements.items():
+    for items in disagreements.values():
         count = len(items)
         (count / total_items * 100) if total_items > 0 else 0
 

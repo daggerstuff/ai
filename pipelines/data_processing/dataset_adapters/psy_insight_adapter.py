@@ -81,8 +81,6 @@ class PsyInsightAdapter(BaseDatasetAdapter):
             psychotherapy = entry.get("psychotherapy", "")
             topic = entry.get("topic", "")
             background = entry.get("background", "")
-            theme = entry.get("theme", "")
-            lang = entry.get("_language", "en")
 
             system_parts = [_SYSTEM_PROMPT]
             if psychotherapy:

@@ -7,7 +7,7 @@ from fastapi import HTTPException
 os.environ["AUTH_SECRET_KEY"] = "test-secret-key-for-dataset-api-tests-0123456789"
 os.environ["DATABASE_URL"] = ":memory:"
 
-from ai.inference.api.dataset_api import validate_identifier  # noqa: I001
+from ai.inference.api.dataset_api import validate_identifier
 
 
 def test_validate_identifier_valid():
@@ -34,5 +34,5 @@ def test_validate_identifier_invalid():
         with pytest.raises(HTTPException) as exc_info:
             validate_identifier(invalid_id)
 
-        assert exc_info.value.status_code == 400  # noqa: PLR2004
+        assert exc_info.value.status_code == 400
         assert exc_info.value.detail == f"Invalid identifier format: {invalid_id}"

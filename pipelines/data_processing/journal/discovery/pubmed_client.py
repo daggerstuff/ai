@@ -336,7 +336,7 @@ class PubMedClient:
                 year_int = int(year)
                 month_int = int(month) if month.isdigit() else 1
                 day_int = int(day) if day.isdigit() else 1
-                return datetime(year_int, month_int, day_int)
+                return datetime(year_int, month_int, day_int, tzinfo=UTC)
         except ValueError, AttributeError:
             pass
 

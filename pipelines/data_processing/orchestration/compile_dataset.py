@@ -166,10 +166,7 @@ def _sample_dataset(
         target_count = int(target_size * ratio)
         if not bucket_data:
             continue
-        if len(bucket_data) > target_count:
-            sampled = random.sample(bucket_data, target_count)
-        else:
-            sampled = bucket_data
+        sampled = random.sample(bucket_data, target_count) if len(bucket_data) > target_count else bucket_data
         final_dataset.extend(sampled)
     random.shuffle(final_dataset)
     return final_dataset

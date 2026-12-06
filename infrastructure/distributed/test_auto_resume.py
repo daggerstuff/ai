@@ -12,7 +12,7 @@ import tempfile
 import time
 import uuid
 from datetime import UTC, datetime
-from typing import Any, Dict
+from typing import Any
 
 from auto_resume_engine import (
     AutoResumeEngine,
@@ -116,7 +116,7 @@ class AutoResumeTestSuite:
         resume_data = {}
 
         async def test_resume_handler(
-            resume_point: Dict[str, Any],
+            resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
             nonlocal resume_called, resume_data
@@ -250,7 +250,7 @@ class AutoResumeTestSuite:
         strategies_tested = []
 
         async def strategy_test_handler(
-            resume_point: Dict[str, Any],
+            resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
             strategy = resume_point["strategy"]
@@ -341,7 +341,7 @@ class AutoResumeTestSuite:
         resume_calls = []
 
         async def orchestrated_handler(
-            resume_point: Dict[str, Any],
+            resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
             resume_calls.append(
@@ -408,7 +408,7 @@ class AutoResumeTestSuite:
         completion_order = []
 
         async def dependency_handler(
-            resume_point: Dict[str, Any],
+            resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
             process_id = resume_point["process_id"]
@@ -490,7 +490,7 @@ class AutoResumeTestSuite:
         resume_order = []
 
         async def priority_handler(
-            resume_point: Dict[str, Any],
+            resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
             process_id = resume_point["process_id"]
@@ -545,7 +545,7 @@ class AutoResumeTestSuite:
         resource_usage_log = []
 
         async def resource_handler(
-            resume_point: Dict[str, Any],
+            resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
             process_id = resume_point["process_id"]
@@ -610,7 +610,7 @@ class AutoResumeTestSuite:
         max_concurrent = 0
 
         async def concurrent_handler(
-            resume_point: Dict[str, Any],
+            resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
             process_id = resume_point["process_id"]
@@ -666,7 +666,7 @@ class AutoResumeTestSuite:
         retry_attempts = []
 
         async def failing_handler(
-            resume_point: Dict[str, Any],
+            resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
             process_id = resume_point["process_id"]
@@ -733,7 +733,7 @@ class AutoResumeTestSuite:
         resume_times = []
 
         async def benchmark_handler(
-            _resume_point: Dict[str, Any],
+            _resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
             start_time = time.time()

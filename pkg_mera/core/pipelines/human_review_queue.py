@@ -252,7 +252,7 @@ class EscalationCriteria:
 
         # Check gate decisions for explicit escalation
         gates = gate_result.get("gates", {})
-        for _gate_key, gate_data in gates.items():
+        for gate_data in gates.values():
             if not gate_data:
                 continue
             decision = gate_data.get("decision", "").lower()
@@ -672,7 +672,7 @@ class ReviewFeedbackCollector:
 
         # Calculate average queue time
         queue_times = []
-        for d in decisions:
+        for _d in decisions:
             # Would need original item data to calculate queue time
             # This is a placeholder for when we track item creation time
             pass
@@ -873,8 +873,7 @@ class HumanReviewQueue:
     def _persist_items(self) -> None:
         """Persist all items to storage."""
         with open(self._queue_file, "w", encoding="utf-8") as f:
-            for item in self._items.values():
-                f.write(json.dumps(item.to_dict(), ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(item.to_dict(), ensure_ascii=False) + "\n" for item in self._items.values())
 
     def _persist_audit(self, decision: ReviewDecision) -> None:
         """Append a decision to the audit log."""
@@ -1430,7 +1429,7 @@ def main() -> None:
         if not items:
             return
 
-        for item in items[:20]:  # Show first 20
+        for _item in items[:20]:  # Show first 20
             pass
 
         if len(items) > 20:

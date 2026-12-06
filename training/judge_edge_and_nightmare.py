@@ -36,11 +36,11 @@ from dotenv import load_dotenv
 # override=True: the launching shell may carry stale provider keys (AI_GATEWAY_API_KEY etc.).
 load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=True)
 
-from training.dual_judge import (  # noqa: E402
+from training.dual_judge import (
     ACCEPT_THRESHOLD,
     SECONDARY_MODEL,
 )
-from training.llm_quality_judge import DualModelQualityJudge  # noqa: E402
+from training.llm_quality_judge import DualModelQualityJudge
 
 logger = logging.getLogger("judge_edge_and_nightmare")
 

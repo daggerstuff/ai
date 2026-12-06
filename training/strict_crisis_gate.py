@@ -363,7 +363,7 @@ class JudgeClient:
                 if self._cache_path.exists():
                     try:
                         stored = json.loads(self._cache_path.read_text(encoding="utf-8"))
-                    except (OSError, ValueError):
+                    except OSError, ValueError:
                         stored = {}
                     if isinstance(stored, dict):
                         merged.update({k: v for k, v in stored.items() if k not in self._cache})

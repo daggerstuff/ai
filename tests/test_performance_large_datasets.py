@@ -480,7 +480,7 @@ class TestScalabilityLimits(PerformanceTestBase):
 
             # Start workers
             workers = []
-            for i in range(num_workers):
+            for _i in range(num_workers):
                 worker = threading.Thread(target=worker_function, args=(work_queue, result_queue))
                 worker.start()
                 workers.append(worker)
@@ -489,7 +489,7 @@ class TestScalabilityLimits(PerformanceTestBase):
             work_queue.join()
 
             # Stop workers
-            for i in range(num_workers):
+            for _i in range(num_workers):
                 work_queue.put(None)
 
             for worker in workers:

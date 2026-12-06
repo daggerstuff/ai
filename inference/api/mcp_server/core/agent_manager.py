@@ -48,7 +48,7 @@ class AgentDiscoveryCriteria:
     status: AgentStatus | None = None
 
     @classmethod
-    def from_request(cls, args: dict[str, str]) -> "AgentDiscoveryCriteria":
+    def from_request(cls, args: dict[str, str]) -> AgentDiscoveryCriteria:
         """Create criteria from request arguments."""
         capabilities = args.get("capabilities", "").split(",") if args.get("capabilities") else None
         agent_type = args.get("type")

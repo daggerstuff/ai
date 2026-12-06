@@ -84,9 +84,9 @@ class TestMitchHamidiAdapter:
         records = adapter.extract()
         chatml = adapter.convert_to_chatml(records)
         assert len(chatml) >= 1
-        comment_rec = [r for r in chatml if r["diagnostic_tag"] == "diagnosed" and r["linguistic_style"] == "informal"][
-            0
-        ]
+        comment_rec = next(
+            r for r in chatml if r["diagnostic_tag"] == "diagnosed" and r["linguistic_style"] == "informal"
+        )
         msgs = comment_rec["messages"]
         assert msgs[0]["role"] == "system"
         assert msgs[1]["role"] == "user"
@@ -97,14 +97,12 @@ class TestMitchHamidiAdapter:
         _populate_raw(adapter, search=[_make_search("Help me", "I'm lost")])
         records = adapter.extract()
         chatml = adapter.convert_to_chatml(records)
-        search_recs = [r for r in chatml if not r.get("_is_comment", True)]
         assert len(chatml) >= 1
 
     def test_empty_comment_skipped(self, adapter):
         _populate_raw(adapter, comments=[_make_comment("", "post")])
         records = adapter.extract()
         chatml = adapter.convert_to_chatml(records)
-        comment_recs = [r for r in chatml if "Comment" not in str(r.get("_is_comment"))]
         # Only search record should remain
         assert len(chatml) == 1
 

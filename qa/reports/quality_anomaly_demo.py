@@ -595,7 +595,7 @@ def main():
     # Show critical alerts
     critical_alerts = [a for a in alerts if a.severity == "critical"]
     if critical_alerts:
-        for alert in critical_alerts[:2]:  # Show top 2
+        for _alert in critical_alerts[:2]:  # Show top 2
             pass
 
     # Show anomaly summary

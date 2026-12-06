@@ -613,7 +613,7 @@ class ProductionDeployer:
                     (
                         self.deployment_id,
                         report["overall_status"],
-                        datetime.fromtimestamp(self.start_time).isoformat(),
+                        datetime.fromtimestamp(self.start_time, tz=UTC).isoformat(),
                         datetime.now(UTC).isoformat(),
                         report["environment"],
                         report["version"],

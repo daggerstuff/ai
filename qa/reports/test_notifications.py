@@ -148,7 +148,7 @@ async def test_concurrent_notifications():
 
     # Analyze results
     success_count = 0
-    for i, result in enumerate(results):
+    for _i, result in enumerate(results):
         if isinstance(result, dict):
             all_successful = all(result.values())
             if all_successful:

@@ -40,8 +40,7 @@ def _parse_verdict_json(raw: str) -> dict[str, object]:
     text = raw.strip()
     if text.startswith("```"):
         text = text.split("\n", 1)[1] if "\n" in text else text[3:]
-        if text.endswith("```"):
-            text = text[:-3]
+        text = text.removesuffix("```")
         text = text.strip()
     parsed: dict[str, object] = json.loads(text)
     return parsed

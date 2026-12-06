@@ -104,7 +104,7 @@ def calculate_kappa(
     emotion_y2: list[str] = []
     common_tasks = 0
 
-    for _task_id, anns_by_annotator in task_annotations.items():
+    for anns_by_annotator in task_annotations.values():
         if ann1_id in anns_by_annotator and ann2_id in anns_by_annotator:
             common_tasks += 1
 

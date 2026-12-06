@@ -97,7 +97,7 @@ class MitchHamidiBpdNlpAdapter(BaseDatasetAdapter):
                 if not comment:
                     continue
 
-                user_content = parent_post if parent_post else f"[{category} discussion]"
+                user_content = parent_post or f"[{category} discussion]"
                 messages = [
                     {"role": "system", "content": _SYSTEM_PROMPT},
                     {"role": "user", "content": user_content},

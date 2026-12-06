@@ -113,4 +113,4 @@ class SessionStateResource(MCPResource):
             return None
         # Extract session_id from: research://sessions/{session_id}/state
         parts = uri.replace("research://sessions/", "").replace("/state", "")
-        return parts if parts else None
+        return parts or None

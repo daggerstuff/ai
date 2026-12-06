@@ -262,8 +262,6 @@ class LiteratureMatcher:
                 if sim < 0.05:
                     continue
 
-                grade = _determine_evidence_grade(report.get("study_type", "case report"))
-
                 match = LiteratureMatch(
                     title=report["title"],
                     authors=report.get("authors", ""),

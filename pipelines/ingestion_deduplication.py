@@ -168,8 +168,7 @@ def process_jsonl_file(
     deduped, stats = deduplicate_records(records, use_secondary_hash)
 
     with open(output_path, "w", encoding="utf-8") as f:
-        for record in deduped:
-            f.write(json.dumps(record) + "\n")
+        f.writelines(json.dumps(record) + "\n" for record in deduped)
 
     logger.info(
         f"Deduplication: {stats.total_records} → {stats.unique_records} "

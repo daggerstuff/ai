@@ -41,7 +41,7 @@ class CMSDatabaseConfig:
     redis_db: int = 0
 
     @classmethod
-    def from_env(cls) -> "CMSDatabaseConfig":
+    def from_env(cls) -> CMSDatabaseConfig:
         """Load configuration from environment variables."""
         return cls(
             mongo_uri=os.getenv("CMS_MONGODB_URI", ""),

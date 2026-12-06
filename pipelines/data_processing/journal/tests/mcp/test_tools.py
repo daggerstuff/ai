@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -146,7 +146,7 @@ class _ReportServiceStub:
             "session_id": session_id,
             "report_type": report_type,
             "format": format,
-            "generated_date": datetime(2025, 1, 1, 0, 0, 0),
+            "generated_date": datetime(2025, 1, 1, 0, 0, 0, tzinfo=UTC),
             "content": {"summary": "ok"},
             "file_path": f"/tmp/{session_id}.json",
         }

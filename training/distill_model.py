@@ -166,9 +166,7 @@ def generate_teacher_outputs(
             )
 
             # Build the output record with teacher response.
-            teacher_messages = list(prompt_messages) + [
-                {"role": "assistant", "content": generated},
-            ]
+            teacher_messages = [*list(prompt_messages), {"role": "assistant", "content": generated}]
             out_record = {
                 **record,
                 "teacher_messages": teacher_messages,
@@ -383,7 +381,7 @@ def train_student(
             # If teacher logits are available in inputs, compute MSE.
             teacher_logits = inputs.pop("teacher_logits", None)
             if teacher_logits is not None:
-                total, kd, ce = kd_loss(
+                total, _kd, _ce = kd_loss(
                     student_logits,
                     teacher_logits,
                     labels,
@@ -395,7 +393,6 @@ def train_student(
                 # Sequence-level KD: CE on teacher-generated tokens is the
                 # distillation signal.  Alpha=0, beta=1.
                 total = ce_loss
-                kd = torch.tensor(0.0, device=student_logits.device)
 
             if return_outputs:
                 return total, outputs

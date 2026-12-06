@@ -293,12 +293,12 @@ class DOAJClient:
             # Try year field
             year = bibjson.get("year")
             if year:
-                return datetime(int(year), 1, 1)
+                return datetime(int(year), 1, 1, tzinfo=UTC)
 
             # Try start_date
             start_date = bibjson.get("start_date")
             if start_date:
-                return datetime.fromisoformat(start_date.replace("Z", "+00:00"))
+                return datetime.fromisoformat(start_date)
 
         except ValueError, TypeError, AttributeError:
             pass

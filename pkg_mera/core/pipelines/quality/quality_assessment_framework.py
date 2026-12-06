@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Any
 
 from ai.pkg_mera.core.pipelines.schemas.conversation_schema import Conversation
@@ -36,7 +36,7 @@ class QualityTier(Enum):
         return cls.ARCHIVE
 
 
-class InquiryType(str, Enum):
+class InquiryType(StrEnum):
     """
     Inquiry type taxonomy from the Inquiry-Diagnosis paper (arXiv 2501.09484).
 

@@ -7,9 +7,10 @@ with sensible defaults.
 
 import os
 from functools import lru_cache
+from typing import Annotated
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -23,7 +24,7 @@ class Settings(BaseSettings):
     debug: bool = False
 
     # CORS configuration
-    cors_origins: list[str] = [
+    cors_origins: Annotated[list[str], NoDecode] = [
         "http://localhost:4321",  # Astro dev server
         "http://localhost:3000",  # Alternative dev port
         "http://localhost:5173",  # Vite dev server

@@ -30,17 +30,17 @@ def normalize_schema(record: dict[str, Any]) -> dict[str, str] | None:
 
     # Try common field names
     for key in ["prompt", "question", "input", "instruction"]:
-        if key in record and record[key]:
+        if record.get(key):
             prompt = str(record[key])
             break
 
     for key in ["chosen", "response_a", "preferred", "accepted", "output"]:
-        if key in record and record[key]:
+        if record.get(key):
             chosen = str(record[key])
             break
 
     for key in ["rejected", "response_b", "dispreferred", "rejected_response"]:
-        if key in record and record[key]:
+        if record.get(key):
             rejected = str(record[key])
             break
 

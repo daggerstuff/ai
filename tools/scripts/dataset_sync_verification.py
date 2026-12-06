@@ -103,7 +103,7 @@ class DatasetSyncVerifier:
 
             return {
                 "size": stat.st_size,
-                "last_modified": datetime.fromtimestamp(stat.st_mtime).isoformat(),
+                "last_modified": datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat(),
                 "path": str(path),
             }
         except Exception:

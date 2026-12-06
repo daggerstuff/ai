@@ -288,7 +288,7 @@ class ClinicalValidityJudge:
         Returns structured dict or None on failure.
         """
         # Lazy import (circular dep with sdg_pipeline.py)
-        from training.sdg_pipeline import _call_nemo  # noqa: PLC0415
+        from training.sdg_pipeline import _call_nemo
 
         system_prompt = DOMAIN_SYSTEM_PROMPTS[domain]
         user_prompt = cls._build_evaluation_prompt(text, domain)
@@ -391,7 +391,7 @@ class ClinicalValidityJudge:
 def _build_nemo_config_from_env() -> Any | None:
     """Build NemoConfig from environment variables if available."""
     # Lazy import (circular dep with sdg_pipeline.py) — justified exemption.
-    from training.sdg_pipeline import NemoConfig  # noqa: PLC0415
+    from training.sdg_pipeline import NemoConfig
 
     endpoint = os.getenv("NEMO_ENDPOINT", "") or os.getenv("NVIDIA_BASE_URL", "")
     api_key = os.getenv("NEMO_API_KEY", "") or os.getenv("NVIDIA_API_KEY", "")

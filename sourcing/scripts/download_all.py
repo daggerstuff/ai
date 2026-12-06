@@ -13,7 +13,9 @@ Options:
 from __future__ import annotations
 
 import argparse
+import importlib
 import os
+import pkgutil
 import sys
 import traceback
 from pathlib import Path
@@ -23,43 +25,19 @@ _HF_CACHE = str(Path(__file__).resolve().parents[2] / "data" / "raw" / ".hf_cach
 os.environ.setdefault("HF_HOME", _HF_CACHE)
 os.environ.setdefault("HF_HUB_CACHE", str(Path(_HF_CACHE) / "hub"))
 
-# Import all adapter modules to trigger @register_adapter registration
-from ai.sourcing.dataset_adapters import (  # noqa: F401
-    ace_nlp_adapter,
-    addiction_stories_adapter,
-    annomi_adapter,
-    bbrd_adapter,
-    clinical_redteam_adapter,
-    clpsych_adapter,
-    counseling_conversations_adapter,
-    crisis_benchmark_adapter,
-    daic_woz_adapter,
-    dmtcorpus_adapter,
-    dsm_vector_space_adapter,
-    empath_adapter,
-    erisk_adapter,
-    esconv_adapter,
-    github_repo_adapter,
-    hope_adapter,
-    kokorochat_adapter,
-    mental_health_multiagent_adapter,
-    mentalchat16k_adapter,
-    mhsafeeval_adapter,
-    mit_psychosis_adapter,
-    mitags_adapter,
-    mitch_hamidi_bpd_nlp_adapter,
-    ml_bpd_adapter,
-    personalitydbench_adapter,
-    psy_insight_adapter,
-    psycheval_adapter,
-    psydial_adapter,
-    reddit_mental_health_posts_adapter,
-    reddit_mental_nlp_adapter,
-    sim_vail_adapter,
-    ucl_psych_abuse_adapter,
-    vera_mh_adapter,
-)
+import ai.sourcing.dataset_adapters as _adapters_pkg
 from ai.sourcing.dataset_adapters.adapter_factory import get_adapter, list_available_adapters
+
+
+def _register_adapters() -> None:
+    """Import every adapter module so its @register_adapter decorator runs."""
+    for module in pkgutil.iter_modules(_adapters_pkg.__path__):
+        if module.name in {"adapter_factory", "base_adapter"}:
+            continue
+        importlib.import_module(f"{_adapters_pkg.__name__}.{module.name}")
+
+
+_register_adapters()
 
 
 def main() -> None:

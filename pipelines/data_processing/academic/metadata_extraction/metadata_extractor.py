@@ -63,7 +63,7 @@ class MetadataExtractor:
             raise FileNotFoundError(f"File not found: {file_path}")
 
         suffix = path.suffix.lower()
-        if suffix in (".pdf",):
+        if suffix == ".pdf":
             text = self._extract_pdf_text(path)
         elif suffix in (".html", ".htm"):
             text = self._extract_html_text(path)

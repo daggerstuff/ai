@@ -31,7 +31,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=True)
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from training.dual_judge import (  # noqa: E402
+from training.dual_judge import (
     SECONDARY_MODEL,
     JudgeVerdict,
     _call_judge_model,
@@ -95,7 +95,7 @@ async def main() -> None:
     parser.add_argument("--out", default=None, help="write JSON results to this file")
     parser.add_argument("-k", type=int, default=int(os.environ.get("GLM_PROBE_K", "3")))
     args = parser.parse_args()
-    keys = args.keys if args.keys else DEFAULT_KEYS
+    keys = args.keys or DEFAULT_KEYS
 
     records = load_records(keys)
     sec_url, sec_headers = _secondary_judge_target()

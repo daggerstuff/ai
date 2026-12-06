@@ -286,7 +286,7 @@ class AuditLogger:
             resource=tool_name,
             action="execute",
             success=True,
-            metadata=metadata if metadata else None,
+            metadata=metadata or None,
             request_id=request_id,
             session_id=session_id,
         )

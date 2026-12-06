@@ -19,8 +19,7 @@ def adapter(tmp_path):
 def _write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        for row in rows:
-            f.write(json.dumps(row) + "\n")
+        f.writelines(json.dumps(row) + "\n" for row in rows)
 
 
 def _make_utterance(pid: int, speaker: str, text: str, **extra) -> dict[str, Any]:
@@ -90,7 +89,7 @@ class TestDAICWozAdapter:
         _write_jsonl(adapter._raw_dir / "train.jsonl", sample_utterances)
         sessions = adapter.extract()
         assert len(sessions) == 2  # participants 303 and 304
-        s303 = [s for s in sessions if s["session_id"] == "303"][0]
+        s303 = next(s for s in sessions if s["session_id"] == "303")
         assert len(s303["utterances"]) == 4
         assert s303["labels"]["PHQ8_Score"] == 15.0
 

@@ -169,6 +169,7 @@ class TaskOrchestrator:
         self.task_queue = TaskQueue(mongodb_client)
         self.task_assigner = TaskAssigner()
         self.progress_tracker = ProgressTracker(redis_client)
+        self._background_tasks: set[asyncio.Task] = set()
 
     async def create_task(self, task_data: TaskCreationData) -> Task:
         """Create and enqueue task."""
@@ -186,7 +187,9 @@ class TaskOrchestrator:
         await self.task_queue.enqueue(task)
 
         # Trigger assignment asynchronously
-        asyncio.create_task(self.assign_task(task.id))
+        assign_task = asyncio.create_task(self.assign_task(task.id))
+        self._background_tasks.add(assign_task)
+        assign_task.add_done_callback(self._background_tasks.discard)
 
         return task
 

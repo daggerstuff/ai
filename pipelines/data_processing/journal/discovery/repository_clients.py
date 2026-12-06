@@ -179,7 +179,7 @@ class DryadClient:
         try:
             date_str = dataset.get("publicationDate") or dataset.get("datePublished")
             if date_str:
-                return datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+                return datetime.fromisoformat(date_str)
         except ValueError, TypeError, AttributeError:
             pass
 
@@ -354,7 +354,7 @@ class ZenodoClient:
         try:
             date_str = metadata.get("publication_date") or metadata.get("date")
             if date_str:
-                return datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+                return datetime.fromisoformat(date_str)
         except ValueError, TypeError, AttributeError:
             pass
 
@@ -539,7 +539,7 @@ class ClinicalTrialsClient:
                 month = completion_date.get("month", 1)
                 day = completion_date.get("day", 1)
                 if year:
-                    return datetime(int(year), int(month), int(day))
+                    return datetime(int(year), int(month), int(day), tzinfo=UTC)
         except ValueError, TypeError, AttributeError:
             pass
 

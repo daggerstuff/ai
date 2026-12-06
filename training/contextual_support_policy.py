@@ -2094,7 +2094,7 @@ class ContextualSupportTransport:
             r"(?:(?:navigator|peer-support)\s+)?(?:(?:introduction|intro)\s+)?"
             r"(?:slot|appointment|option)\b",
             latest_user_text,
-            re.I,
+            re.IGNORECASE,
         ):
             selected = next(
                 (

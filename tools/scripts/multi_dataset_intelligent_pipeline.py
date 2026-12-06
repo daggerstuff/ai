@@ -269,7 +269,7 @@ class MultiDatasetIntelligentPipeline:
         processed_conversations = []
 
         for file_path in files:
-            if file_path.suffix.lower() in [".json"]:
+            if file_path.suffix.lower() == ".json":
                 conversations = self.load_conversation_data(file_path, "json")
             else:
                 conversations = self.load_conversation_data(file_path, "transcript")
@@ -429,7 +429,7 @@ class MultiDatasetIntelligentPipeline:
 
         merged_conversations = []
 
-        for content_hash, group in content_groups.items():
+        for _content_hash, group in content_groups.items():
             if len(group) == 1:
                 # No duplicates
                 merged_conversations.append(group[0])

@@ -313,7 +313,7 @@ def main():
     # Display summary
 
     # Show key findings
-    for _metric, data in results.items():
+    for data in results.values():
         if "error" in data:
             pass
         elif "statistics" in data:

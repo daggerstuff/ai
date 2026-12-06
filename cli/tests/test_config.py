@@ -5,6 +5,7 @@ Tests for CLI configuration management.
 from unittest.mock import patch
 
 import pytest
+import yaml
 
 from cli.config import APIConfig, AuthConfig, CLIConfig, ConfigProfile
 from cli.exceptions import CLIConfigError
@@ -162,6 +163,38 @@ profiles:
         loaded_config = CLIConfig(config_file=config_file)
         assert loaded_config.auth.client_id == "test_client_id"
         assert loaded_config.auth.client_secret == "test_client_secret"
+
+    def test_save_configuration_encrypts_by_default(self, temp_config_dir):
+        """Credentials must be encrypted on disk unless explicitly told otherwise."""
+        config_file = temp_config_dir / "default_secure.yaml"
+        config = CLIConfig(config_file=config_file)
+        config.auth = AuthConfig(client_id="cid", client_secret="plaintext_secret")
+
+        config.save_configuration()
+
+        content = config_file.read_text()
+        assert "plaintext_secret" not in content
+        assert "encrypted_" in content
+
+    def test_save_configuration_preserves_other_profiles(self, temp_config_dir):
+        """Saving one profile must not erase the file's other profiles."""
+        config_file = temp_config_dir / "multi.yaml"
+        config_file.write_text(
+            """
+api:
+  base_url: http://default.example.com
+profiles:
+  staging:
+    api:
+      base_url: http://staging.example.com
+"""
+        )
+
+        config = CLIConfig(config_file=config_file)
+        config.save_configuration()
+
+        saved = yaml.safe_load(config_file.read_text())
+        assert saved["profiles"]["staging"]["api"]["base_url"] == "http://staging.example.com"
 
     def test_config_to_dict(self):
         """Test configuration to dictionary conversion"""

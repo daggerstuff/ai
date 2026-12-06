@@ -9,11 +9,7 @@ from unittest.mock import patch
 import pytest
 
 # Import the module under test
-try:
-    from safety_validation_system import *
-except ImportError:
-    # Handle import errors gracefully
-    pass
+from .safety_validation_system import CrisisLevel, SafetyValidationSystem
 
 
 class TestSafetyValidationSystem:
@@ -166,10 +162,17 @@ class TestSafetyValidationSystem:
         assert expected_result is True
 
     def test_error_handling(self):
-        """Test error handling scenarios"""
-        with pytest.raises(Exception):
-            # Test code that should raise an exception
-            pass
+        """Crisis detection handles empty input and rejects non-string input"""
+        system = SafetyValidationSystem()
+
+        level, confidence = system.detect_crisis_level("")
+        assert level == CrisisLevel.NONE
+        assert confidence == pytest.approx(0.95)
+
+        with pytest.raises(AttributeError):
+            system.detect_crisis_level(None)
+
+        assert system.validate_response_appropriateness(CrisisLevel.NONE, "not_a_real_response") is False
 
     def test_edge_cases(self):
         """Test edge cases and boundary conditions"""

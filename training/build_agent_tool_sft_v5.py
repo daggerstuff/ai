@@ -53,14 +53,15 @@ FAMILY_SPLITS = {"train": range(192), "validation": range(192, 216), "test": ran
 EVAL_SYSTEM_PROMPT = (
     "You are a helpful assistant for a fictional software workspace. Follow the user's request and any available tools."
 )
-SYSTEM_PROMPTS = v3.SYSTEM_PROMPTS + [EVAL_SYSTEM_PROMPT]
+SYSTEM_PROMPTS = [*v3.SYSTEM_PROMPTS, EVAL_SYSTEM_PROMPT]
 
 PROMPT_OFFSETS = {
     "plan_json": 0,
     "citation_json": 2,
 }
 
-PLAN_TOPICS = v4.PLAN_TOPICS + [
+PLAN_TOPICS = [
+    *v4.PLAN_TOPICS,
     "community composting drive",
     "language exchange meetup",
     "park yoga series",
@@ -75,24 +76,28 @@ PLAN_TOPICS = v4.PLAN_TOPICS + [
     "river cleanup crew",
 ]
 
-PLAN_PHRASINGS = v4.PLAN_PHRASINGS + [
+PLAN_PHRASINGS = [
+    *v4.PLAN_PHRASINGS,
     "Give me a JSON plan for {topic} with status and next_step fields.",
     "Help me get {topic} started; reply as bare JSON with status and next_step.",
     "Sketch a plan for {topic} and return it as JSON containing status and next_step.",
 ]
 
-PLAN_DETAILS = v4.PLAN_DETAILS + [
+PLAN_DETAILS = [
+    *v4.PLAN_DETAILS,
     " The venue is booked and the date is confirmed.",
     " A volunteer team is already assembled.",
     " We already have the supplies we need.",
 ]
 
-PLAN_READY_ACTIONS = v4.PLAN_READY_ACTIONS + [
+PLAN_READY_ACTIONS = [
+    *v4.PLAN_READY_ACTIONS,
     "Send the first announcement and open sign-ups.",
     "Print the schedule and confirm volunteer shifts.",
 ]
 
-PLAN_INFO_ACTIONS = v4.PLAN_INFO_ACTIONS + [
+PLAN_INFO_ACTIONS = [
+    *v4.PLAN_INFO_ACTIONS,
     "Ask the group for available dates and a venue before planning further.",
     "Collect a headcount and preferred dates first.",
 ]
@@ -121,7 +126,8 @@ CITATION_SUFFIXES = [
     ("7", "8"),
     ("E", "F"),
 ]
-CITATION_TOPICS = v4.CITATION_TOPICS + [
+CITATION_TOPICS = [
+    *v4.CITATION_TOPICS,
     "community garden plots",
     "school supply drives",
     "neighborhood watch tips",
@@ -137,7 +143,8 @@ CITATION_TOPICS = v4.CITATION_TOPICS + [
     "volunteer shift planning",
     "office supply orders",
 ]
-CITATION_ASKS = v4.CITATION_ASKS + [
+CITATION_ASKS = [
+    *v4.CITATION_ASKS,
     "Locate the fictional {kind} and give a cited summary of their shared topic.",
     "Search for the {kind} and give me a cited summary of what they say.",
     "Please summarize the fictional {kind} with citations for each source you use.",

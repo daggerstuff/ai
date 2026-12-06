@@ -680,9 +680,7 @@ class PipelineService:
                 # Recent executions (last 7 days)
                 cutoff_date = datetime.now(UTC).timestamp() - (7 * 24 * 3600)
                 recent_executions = sum(
-                    1
-                    for exec in executions
-                    if datetime.fromisoformat(exec["started_at"].replace("Z", "+00:00")).timestamp() > cutoff_date
+                    1 for exec in executions if datetime.fromisoformat(exec["started_at"]).timestamp() > cutoff_date
                 )
 
             # Get configuration statistics

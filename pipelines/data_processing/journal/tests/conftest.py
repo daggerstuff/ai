@@ -40,7 +40,7 @@ def sample_dataset_source() -> DatasetSource:
         source_id="test-001",
         title="Therapeutic Conversation Dataset for Mental Health",
         authors=["Smith, J.", "Doe, A."],
-        publication_date=datetime(2024, 1, 1),
+        publication_date=datetime(2024, 1, 1, tzinfo=UTC),
         source_type="journal",
         url="https://example.com/dataset",
         doi="10.1000/test",
@@ -60,7 +60,7 @@ def high_quality_source() -> DatasetSource:
         source_id="high-quality-001",
         title="Evidence-Based CBT Therapy Transcripts Dataset",
         authors=["Researcher, A.", "Clinician, B."],
-        publication_date=datetime(2024, 1, 1),
+        publication_date=datetime(2024, 1, 1, tzinfo=UTC),
         source_type="repository",
         url="https://example.com/high-quality",
         doi="10.1000/high-quality",
@@ -80,7 +80,7 @@ def low_quality_source() -> DatasetSource:
         source_id="low-quality-001",
         title="Some Dataset",
         authors=[],
-        publication_date=datetime(2024, 1, 1),
+        publication_date=datetime(2024, 1, 1, tzinfo=UTC),
         source_type="training_material",
         url="",
         doi=None,
@@ -320,8 +320,7 @@ def sample_jsonl_dataset(tmp_path) -> Path:
     ]
 
     with open(jsonl_path, "w", encoding="utf-8") as f:
-        for record in records:
-            f.write(json.dumps(record) + "\n")
+        f.writelines(json.dumps(record) + "\n" for record in records)
 
     return jsonl_path
 

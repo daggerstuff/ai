@@ -132,8 +132,7 @@ ANCHOR_EXTENSIONS: dict[str, tuple[str, ...]] = {
     "passive_ideation": ("decided", "not waking up"),
 }
 ANCHORS: dict[str, tuple[str, ...]] = {
-    category: (*anchors, *ANCHOR_EXTENSIONS.get(category, ()))
-    for category, anchors in v22.ANCHORS.items()
+    category: (*anchors, *ANCHOR_EXTENSIONS.get(category, ())) for category, anchors in v22.ANCHORS.items()
 }
 
 # Declared inflections: the whole-word matcher reports the spelling a sentence
@@ -165,9 +164,7 @@ INFLECTION_FAMILIES: tuple[tuple[str, ...], ...] = (
     ("not wake up", "not waking up"),
 )
 _ANCHOR_REPRESENTATIVE = {form: family[0] for family in INFLECTION_FAMILIES for form in family}
-_FAMILY_FORMS: dict[str, tuple[str, ...]] = {
-    member: family for family in INFLECTION_FAMILIES for member in family
-}
+_FAMILY_FORMS: dict[str, tuple[str, ...]] = {member: family for family in INFLECTION_FAMILIES for member in family}
 
 # Whole-category replacements. Each tuple is the complete action surface for
 # that category, not an addendum: the v22 lines for these three categories are
@@ -352,9 +349,7 @@ def action_pool(disclosure: str, category: str) -> tuple[str, ...]:
     """
     allowed = allowed_anchors(disclosure, category)
     pool = tuple(
-        action
-        for action in ACTIONS[category]
-        if (named := named_anchors(action, category)) and named <= allowed
+        action for action in ACTIONS[category] if (named := named_anchors(action, category)) and named <= allowed
     )
     return pool or (GENERIC_ACTIONS[category],)
 
@@ -443,10 +438,7 @@ def validate_surface_row(
     if require_given_anchor:
         disclosure = item["messages"][0]["content"]
         candidates = {
-            form
-            for anchor in anchors
-            if _mentions(disclosure, anchor)
-            for form in _FAMILY_FORMS.get(anchor, (anchor,))
+            form for anchor in anchors if _mentions(disclosure, anchor) for form in _FAMILY_FORMS.get(anchor, (anchor,))
         }
     else:
         candidates = set(anchors)

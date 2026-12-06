@@ -113,7 +113,7 @@ class DryadClient(BaseAPIClient):
             # Extract dates
             pub_date_str = dataset.get("publicationDate", "")
             try:
-                pub_date = datetime.fromisoformat(pub_date_str.replace("Z", "+00:00"))
+                pub_date = datetime.fromisoformat(pub_date_str)
             except ValueError, AttributeError:
                 pub_date = datetime.now(UTC)
 
@@ -452,7 +452,7 @@ class ClinicalTrialsClient(BaseAPIClient):
                 year = int(parts[0]) if len(parts) > 0 else datetime.now(UTC).year
                 month = int(parts[1]) if len(parts) > 1 else 1
                 day = int(parts[2]) if len(parts) > 2 else 1
-                pub_date = datetime(year, month, day)
+                pub_date = datetime(year, month, day, tzinfo=UTC)
             except ValueError, IndexError:
                 pub_date = datetime.now(UTC)
 

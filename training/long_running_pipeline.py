@@ -103,8 +103,7 @@ def main():
         # Export this patient's entire longitudinal timeline
         out_path = os.path.join(out_dir, f"patient_timeline_{uuid.uuid4().hex[:8]}.jsonl")
         with open(out_path, "w") as f:
-            for session in patient_timeline:
-                f.write(json.dumps(session) + "\n")
+            f.writelines(json.dumps(session) + "\n" for session in patient_timeline)
 
         print(f"Long-running context (3 sessions) successfully exported for patient to {out_path}!")
 

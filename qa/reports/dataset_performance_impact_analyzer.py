@@ -982,7 +982,7 @@ class DatasetPerformanceImpactAnalyzer:
 
         axes[1, 0].pie(
             volume_data.values,
-            labels=[l[:15] + "..." if len(l) > 15 else l for l in volume_data.index],
+            labels=[name[:15] + "..." if len(name) > 15 else name for name in volume_data.index],
             autopct="%1.1f%%",
             startangle=90,
         )
@@ -1088,7 +1088,7 @@ class DatasetPerformanceImpactAnalyzer:
         # Save the plot
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         plt.savefig(
-            str(_PROJECT_ROOT / "ai" / "monitoring" / "dataset_performance_impact_{timestamp}.png"),
+            str(_PROJECT_ROOT / "ai" / "monitoring" / f"dataset_performance_impact_{timestamp}.png"),
             dpi=300,
             bbox_inches="tight",
         )
@@ -1123,7 +1123,7 @@ def main():
 
         # Save results
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-        output_file = str(_PROJECT_ROOT / "ai" / "monitoring" / "dataset_performance_impact_{timestamp}.json")
+        output_file = str(_PROJECT_ROOT / "ai" / "monitoring" / f"dataset_performance_impact_{timestamp}.json")
 
         with open(output_file, "w") as f:
             json.dump(results, f, indent=2, default=str)
@@ -1139,7 +1139,7 @@ def main():
 
         # Display top recommendations
         recommendations = results["strategic_recommendations"]
-        for _category, recs in recommendations.items():
+        for recs in recommendations.values():
             if recs:
                 for _rec in recs[:2]:  # Top 2 per category
                     pass

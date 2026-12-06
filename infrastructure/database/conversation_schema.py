@@ -388,11 +388,11 @@ class DatabaseSchemaDesigner:
             sql_statements["tables"].append(create_table)
 
         # Generate index statements
-        for table_name, table_indexes in self.indexes.items():
+        for _table_name, table_indexes in self.indexes.items():
             sql_statements["indexes"].extend(table_indexes)
 
         # Generate constraint statements
-        for table_name, table_constraints in self.constraints.items():
+        for _table_name, table_constraints in self.constraints.items():
             sql_statements["constraints"].extend(table_constraints)
 
         return sql_statements
@@ -520,13 +520,10 @@ if __name__ == "__main__":
         f.write("-- Generated for enterprise-grade conversation storage\n\n")
 
         f.write("-- Table Creation\n")
-        for statement in sql_schema["tables"]:
-            f.write(statement + "\n\n")
+        f.writelines(statement + "\n\n" for statement in sql_schema["tables"])
 
         f.write("-- Index Creation\n")
-        for statement in sql_schema["indexes"]:
-            f.write(statement + ";\n")
+        f.writelines(statement + ";\n" for statement in sql_schema["indexes"])
 
         f.write("\n-- Constraint Creation\n")
-        for statement in sql_schema["constraints"]:
-            f.write(statement + ";\n")
+        f.writelines(statement + ";\n" for statement in sql_schema["constraints"])

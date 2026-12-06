@@ -281,7 +281,7 @@ def _csv_to_chatml_records(
                 "messages": messages,
                 "source": source_name,
                 "task_type": "symptom_classification" if label else "therapy_response_generation",
-                "diagnostic_tag": label if label else None,
+                "diagnostic_tag": label or None,
                 "demographic_tags": [],
                 "linguistic_style": "informal" if len(text) < 280 else "mixed",
                 "clinical_reviewed": False,

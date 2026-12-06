@@ -89,4 +89,3 @@ class DiscoveryResponse(BaseModel):
 
 class SourceListResponse(PaginatedResponse[SourceResponse]):
     """Response model for source list."""
-

@@ -375,7 +375,7 @@ class EnhancedSafetyFilter:
             confidence=self._calculate_assessment_confidence(category_scores),
             explanation=explanation,
             filtered_content=filtered_content if not is_safe else None,
-            redacted_sections=redacted_sections if redacted_sections else None,
+            redacted_sections=redacted_sections or None,
             timestamp=datetime.now(UTC).isoformat(),
         )
 
@@ -484,7 +484,7 @@ class EnhancedSafetyFilter:
         harm_score = 0.0
 
         # Check each harm pattern category
-        for _harm_type, patterns in self.harm_patterns.items():
+        for patterns in self.harm_patterns.values():
             matches = sum(1 for pattern in patterns if re.search(pattern, content_lower, re.IGNORECASE))
             harm_score += matches * 0.2  # Weight each match
 
@@ -1051,7 +1051,7 @@ def test_enhanced_safety_filter():
         safety_result = enhanced_safety_filter.check_output_safety(content)
 
         if safety_result.flagged_categories:
-            for _category, score in safety_result.category_scores.items():
+            for score in safety_result.category_scores.values():
                 if score > 0.1:
                     pass
 
@@ -1084,7 +1084,7 @@ def test_enhanced_safety_filter():
 
     batch_results = enhanced_safety_filter.batch_filter_responses(batch_content)
 
-    for _i, (is_safe, _filtered_content, safety_result) in enumerate(batch_results):
+    for _i, (_is_safe, _filtered_content, _safety_result) in enumerate(batch_results):
         pass
 
     # Test different safety levels

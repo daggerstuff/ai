@@ -829,9 +829,7 @@ class ExplainabilityEngine:
         # Clear only older explanations
         cutoff_time = datetime.now(UTC) - timedelta(hours=older_than_hours)
         expired_ids = [
-            exp_id
-            for exp_id, exp in self.explanations.items()
-            if datetime.fromisoformat(exp.created_at.replace("Z", "+00:00")) < cutoff_time
+            exp_id for exp_id, exp in self.explanations.items() if datetime.fromisoformat(exp.created_at) < cutoff_time
         ]
 
         for exp_id in expired_ids:

@@ -103,7 +103,7 @@ async def main():
     print(f"Rejected IDs: {len(rejected_ids)}")
 
     with open(checkpoint_path) as f:
-        checkpoint = [json.loads(l) for l in f]
+        checkpoint = [json.loads(line) for line in f]
 
     to_retry = [r for r in checkpoint if r["id"] in rejected_ids and r.get("messages")]
     print(f"Records to retry: {len(to_retry)}")

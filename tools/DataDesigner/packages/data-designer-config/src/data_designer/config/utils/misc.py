@@ -42,7 +42,7 @@ def assert_valid_jinja2_template(template: str) -> None:
 def is_notebook_environment() -> bool:
     """Returns True if running inside a Jupyter/IPython notebook."""
     try:
-        shell = get_ipython()  # type: ignore[name-defined]  # noqa: F821
+        shell = get_ipython()  # type: ignore[name-defined]
         return shell is not None and shell.__class__.__name__ in ("ZMQInteractiveShell", "google.colab._shell")
     except NameError:
         return False
@@ -51,7 +51,7 @@ def is_notebook_environment() -> bool:
 def can_run_data_designer_locally() -> bool:
     """Returns True if Data Designer can be run locally, False otherwise."""
     try:
-        from ... import engine  # noqa: F401, TID252
+        from ... import engine
     except ImportError:
         return False
     return True

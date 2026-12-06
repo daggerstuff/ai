@@ -105,8 +105,7 @@ class CrisisBenchmarkAdapter(BaseDatasetAdapter):
             for split in ds:
                 out_path = self._raw_dir / f"{split}.json"
                 with open(out_path, "w", encoding="utf-8") as f:
-                    for row in ds[split]:
-                        f.write(json.dumps(row) + "\n")
+                    f.writelines(json.dumps(row) + "\n" for row in ds[split])
         except Exception:
             readme = self._raw_dir / "README.txt"
             if not readme.exists():

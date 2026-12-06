@@ -195,8 +195,8 @@ class TestEmotionAnalyzerUnit:
         """When the LLM call raises, the analyzer degrades to lexicon mode."""
 
         class FailingClient:
-            class chat:  # noqa: N801 - mirrors OpenAI client nesting
-                class completions:  # noqa: N801 - mirrors OpenAI client nesting
+            class chat:
+                class completions:
                     @staticmethod
                     def create(**_kwargs):
                         raise RuntimeError("endpoint down")

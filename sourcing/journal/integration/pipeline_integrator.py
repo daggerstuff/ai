@@ -463,7 +463,7 @@ class PipelineFormatConverter:
             return "user"
         if role_lower in ["assistant", "therapist", "counselor", "ai", "bot"]:
             return "assistant"
-        if role_lower in ["system"]:
+        if role_lower == "system":
             return "system"
         return "user"  # Default to user
 
@@ -494,13 +494,11 @@ class PipelineFormatConverter:
         if target_format == "chatml":
             # Save as JSONL for ChatML format
             with open(output_path, "w", encoding="utf-8") as f:
-                for record in records:
-                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                f.writelines(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
         elif target_format == "conversation_record":
             # Save as JSONL for ConversationRecord format
             with open(output_path, "w", encoding="utf-8") as f:
-                for record in records:
-                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                f.writelines(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
         else:
             raise ValueError(f"Unsupported target format for saving: {target_format}")
 
@@ -918,8 +916,7 @@ class DatasetMerger:
     def _save_merged_dataset(self, records: list[dict[str, Any]], output_path: str, _target_format: str) -> None:
         """Save merged dataset to file."""
         with open(output_path, "w", encoding="utf-8") as f:
-            for record in records:
-                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            f.writelines(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
 
     def deduplicate_dataset(self, dataset_path: str, output_path: str, target_format: str = "chatml") -> MergeResult:
         """

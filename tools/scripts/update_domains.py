@@ -75,7 +75,7 @@ def main():
                             updated_files.append(file_path)
 
     if updated_files:
-        for file_path in updated_files:
+        for _file_path in updated_files:
             pass
 
 

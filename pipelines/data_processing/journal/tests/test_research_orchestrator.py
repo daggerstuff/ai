@@ -28,7 +28,7 @@ def _create_dataset_source(source_id: str, **overrides) -> DatasetSource:
     defaults = {
         "title": f"Dataset {source_id}",
         "authors": ["Researcher"],
-        "publication_date": datetime(2024, 1, 1),
+        "publication_date": datetime(2024, 1, 1, tzinfo=UTC),
         "source_type": "repository",
         "url": f"https://example.com/{source_id}.zip",
         "doi": f"10.1000/{source_id}",

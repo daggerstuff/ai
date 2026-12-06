@@ -679,7 +679,7 @@ def main():
     # Display summary
 
     # Show key findings
-    for _metric, analysis in analyses.items():
+    for _analysis in analyses.values():
         pass
 
     # Show top recommendations

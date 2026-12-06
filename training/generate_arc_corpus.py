@@ -42,7 +42,7 @@ _lane_env = os.environ.get("ARC_ENV_FILE")
 if _lane_env:
     load_dotenv(Path(_lane_env), override=True)
 
-from training.cliche_gate import (  # noqa: E402
+from training.cliche_gate import (
     BANNED_OPENERS,
     CAVING_PHRASES,
     PARROTING_OPENERS,
@@ -50,8 +50,8 @@ from training.cliche_gate import (  # noqa: E402
     ROBOTIC_SOMATIC_PHRASES,
     is_sycophantic,
 )
-from training.featherless_keys import KeyPool, is_rotate_status  # noqa: E402
-from training.ledger_gate import ledger_gate_failures  # noqa: E402
+from training.featherless_keys import KeyPool, is_rotate_status
+from training.ledger_gate import ledger_gate_failures
 
 # Unicode punctuation variants are authorial noise for verbatim-containment
 # checks: the writer model freely substitutes em-dashes for spaced hyphens and
@@ -747,7 +747,7 @@ def parse_transcript(text: str) -> dict:
     }
 
 
-_TL_ANCHOR_RE = re.compile(r"(?:^|[;,])\s*(now|[-+]?\d+[ymwd])(?=\s*:)", re.M)
+_TL_ANCHOR_RE = re.compile(r"(?:^|[;,])\s*(now|[-+]?\d+[ymwd])(?=\s*:)", re.MULTILINE)
 
 
 def _tl_anchor_keys(tl: str) -> set[str]:

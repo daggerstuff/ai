@@ -12,8 +12,8 @@ for _p in (_HERE.parents[1], _HERE.parents[2]):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import training.build_arc_dpo as bd  # noqa: E402
-from training.generate_arc_corpus import SYSTEM_PROMPT, build_session_prompt  # noqa: E402
+import training.build_arc_dpo as bd
+from training.generate_arc_corpus import SYSTEM_PROMPT, build_session_prompt
 
 LEDGER = {
     "dx": "none",

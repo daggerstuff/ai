@@ -123,7 +123,7 @@ class ACE_NLPAdapter(BaseDatasetAdapter):
                 continue
 
             # Build ChatML
-            user_content = text if text else "Analyze the following Reddit post for ACE concepts."
+            user_content = text or "Analyze the following Reddit post for ACE concepts."
             assistant_content = (
                 "Identified ACE concepts:\n" + "\n".join(f"- {c}" for c in ace_concepts)
                 if ace_concepts

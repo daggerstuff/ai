@@ -521,7 +521,7 @@ class ManualReviewSystem:
         if start_date or end_date:
             filtered_reviews = []
             for review in reviews:
-                review_date = datetime.fromisoformat(review.completed_at.replace("Z", "+00:00"))
+                review_date = datetime.fromisoformat(review.completed_at)
 
                 if start_date:
                     start = datetime.fromisoformat(start_date)
@@ -567,7 +567,7 @@ class ManualReviewSystem:
             reviewer_performance[rid]["reviews_completed"] += 1
             reviewer_performance[rid]["total_score"] += review.overall_score
 
-        for rid, perf in reviewer_performance.items():
+        for _rid, perf in reviewer_performance.items():
             perf["average_score"] = perf["total_score"] / perf["reviews_completed"]
             del perf["total_score"]
 

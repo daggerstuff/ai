@@ -304,7 +304,7 @@ def main():
 
     # Print report
 
-    for _stage_id, stage_report in report["stages"].items():
+    for stage_report in report["stages"].values():
         for _src in stage_report["source_files"]:
             pass
 

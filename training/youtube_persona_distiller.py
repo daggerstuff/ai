@@ -358,8 +358,7 @@ def process_channel(
                 all_records.append(record)
 
     with open(out_file, "w", encoding="utf-8") as f:
-        for r in all_records:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in all_records)
 
     logger.info("Completed %s: %d synthetic persona pairs written to %s", channel_name, len(all_records), out_file.name)
     return len(all_records)

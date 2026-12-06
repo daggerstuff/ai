@@ -23,7 +23,7 @@ logger = get_logger(__name__)
 @click.pass_context
 def cli_interface_group(ctx):
     """Direct CLI operations for Pixelated platform."""
-    setup_logging(ctx.obj.get("verbose", False))
+    setup_logging(ctx.obj.get("log_level", "INFO"))
     logger.info("CLI interface command group initialized")
 
 

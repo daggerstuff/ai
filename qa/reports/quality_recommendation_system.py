@@ -616,7 +616,7 @@ def main():
         pass
 
     # Show implementation roadmap
-    for _category, items in plan.implementation_roadmap.items():
+    for items in plan.implementation_roadmap.values():
         if items:
             pass
 

@@ -318,8 +318,7 @@ class BaseAgent(ABC):
             if clean_content.startswith("```"):
                 # Remove code blocks
                 clean_content = clean_content.split("```")[1]
-                if clean_content.startswith("json"):
-                    clean_content = clean_content[4:]
+                clean_content = clean_content.removeprefix("json")
 
             clean_content = clean_content.strip()
             # Handle potential trailing characters if needed,

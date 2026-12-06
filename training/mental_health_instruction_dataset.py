@@ -20,7 +20,7 @@ import logging
 import random
 import uuid
 from dataclasses import asdict, dataclass
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 _DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent.parent / "data" / "mental_health_ift"
 
 
-class MentalHealthTaskType(str, Enum):
+class MentalHealthTaskType(StrEnum):
     SYMPTOM_CLASSIFICATION = "symptom_classification"
     SEVERITY_ESTIMATION = "severity_estimation"
     THERAPY_RESPONSE_GENERATION = "therapy_response_generation"
@@ -37,7 +37,7 @@ class MentalHealthTaskType(str, Enum):
     EMPATHY_SCORING = "empathy_scoring"
 
 
-class DemographicGroup(str, Enum):
+class DemographicGroup(StrEnum):
     AGE_YOUNG = "age_18_25"
     AGE_MIDDLE = "age_26_45"
     AGE_OLDER = "age_46_plus"
@@ -377,8 +377,7 @@ class MentalHealthInstructionDatasetBuilder:
 
 def _write_jsonl(path: Path, records: list[dict[str, Any]]) -> None:
     with open(path, "w", encoding="utf-8") as f:
-        for record in records:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
 
 
 def build_default_dataset(output_dir: str | Path = _DEFAULT_OUTPUT_DIR, min_examples: int = 10000) -> tuple[Path, Path]:

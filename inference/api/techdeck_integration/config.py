@@ -243,7 +243,7 @@ class TechDeckServiceConfig:
         )
 
     @classmethod
-    def from_env_file(cls, env_file_path: str) -> "TechDeckServiceConfig":
+    def from_env_file(cls, env_file_path: str) -> TechDeckServiceConfig:
         """
         Load configuration from environment file.
 

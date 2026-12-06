@@ -548,7 +548,7 @@ class TestTherapeuticResponseGenerator(unittest.TestCase):
     def test_generation_statistics(self):
         """Test generation statistics collection."""
         # Generate multiple responses
-        for _input_type, client_input in self.test_inputs.items():
+        for client_input in self.test_inputs.values():
             self.generator.generate_response(client_input, self.test_contexts["cbt_session"])
 
         stats = self.generator.get_generation_statistics()

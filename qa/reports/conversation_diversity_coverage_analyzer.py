@@ -870,7 +870,7 @@ class ConversationDiversityCoverageAnalyzer:
             axes[1, 2].set_xlim(0, 100)
 
             # Add percentage labels
-            for i, (bar, score) in enumerate(zip(bars, coverage_scores, strict=False)):
+            for _i, (bar, score) in enumerate(zip(bars, coverage_scores, strict=False)):
                 width = bar.get_width()
                 axes[1, 2].text(
                     width + 2,
@@ -895,7 +895,7 @@ class ConversationDiversityCoverageAnalyzer:
         # Save the plot
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         plt.savefig(
-            str(_PROJECT_ROOT / "ai" / "monitoring" / "diversity_coverage_analysis_{timestamp}.png"),
+            str(_PROJECT_ROOT / "ai" / "monitoring" / f"diversity_coverage_analysis_{timestamp}.png"),
             dpi=300,
             bbox_inches="tight",
         )
@@ -965,7 +965,7 @@ def main():
 
         # Save results
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-        output_file = str(_PROJECT_ROOT / "ai" / "monitoring" / "diversity_coverage_analysis_{timestamp}.json")
+        output_file = str(_PROJECT_ROOT / "ai" / "monitoring" / f"diversity_coverage_analysis_{timestamp}.json")
 
         with open(output_file, "w") as f:
             json.dump(results, f, indent=2, default=str)

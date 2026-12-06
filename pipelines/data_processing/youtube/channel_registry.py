@@ -102,7 +102,6 @@ class ChannelRegistryDB:
             "video_count": channel.video_count,
             "total_views": channel.total_views,
             "created_date": channel.created_date.isoformat() if channel.created_date else None,
-            "last_updated": channel.last_updated.isoformat() if channel.last_updated else None,
             "primary_language": channel.primary_language,
             "languages": json.dumps(list(channel.languages)),
             "categories": json.dumps([c.value for c in channel.categories]),

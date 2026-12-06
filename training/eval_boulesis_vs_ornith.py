@@ -63,20 +63,20 @@ if env_file.exists():
             k, _, v = line.partition("=")
             os.environ.setdefault(k.strip(), v.strip().strip("'\"").rstrip("\r"))
 
-from training.build_edge_and_nightmare_dataset import (  # noqa: E402
+from training.build_edge_and_nightmare_dataset import (
     _CLIENT_VOICE_SPEC,
     _THERAPIST_VOICE_SPEC,
     _banned_cliches,
 )
-from training.cliche_gate import correction_for_reason, is_sycophantic  # noqa: E402
-from training.dual_judge import (  # noqa: E402
+from training.cliche_gate import correction_for_reason, is_sycophantic
+from training.dual_judge import (
     _call_judge_with_retry,
     _secondary_judge_target,
     aggregate_turn_verdicts,
     reconcile_dual,
     runs_self_consistent,
 )
-from training.generation_backend import resolve_backend  # noqa: E402
+from training.generation_backend import resolve_backend
 
 FEATHERLESS_URL = "https://api.featherless.ai/v1/chat/completions"
 OUT_DIR = Path(__file__).resolve().parent / "eval_results"
@@ -382,7 +382,7 @@ async def build_client_lines(scenarios: list[dict]) -> dict:
         sec_url, sec_headers = _secondary_judge_target()
         done = 0
         total_missing = len(missing)
-        scenarios_gen = {sid: sc for sid, sc in zip((s for s, _ in want), scenarios)}
+        scenarios_gen = dict(zip((s for s, _ in want), scenarios, strict=False))
         for sid in missing:
             payload = {
                 "model": "@cf/zai-org/glm-5.2",
@@ -429,7 +429,7 @@ async def run_arm(arm_name: str, scenarios: list[dict], client_lines: dict[str, 
                     raw, meta, latency = await call_model(
                         session, arm, sys_p, user_p, max_tokens=retry_max_tokens, timeout_s=retry_timeout
                     )
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     print(
                         f"[{arm_name}] ({idx}/{len(scenarios)}) {sid} gen ERROR: {type(exc).__name__}: {exc}",
                         flush=True,
@@ -631,7 +631,7 @@ def write_report(gen: dict[str, dict], judge: dict[str, dict], client: dict) -> 
         "mean latency/s",
         "tok/s",
     )
-    for key, label in zip(keys, labels):
+    for key, label in zip(keys, labels, strict=False):
         lines.append(f"| {label} | " + " | ".join(str(stats[a][key]) for a in arms) + " |")
     lines.append("")
     for arm in arms:

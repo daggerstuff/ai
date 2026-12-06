@@ -77,7 +77,7 @@ except ImportError as e:
     logger.warning("training.stage1_filters unavailable — Stage 1 QA filters disabled: %s", e)
 
 # Synthetic QC gate (PIX-4345 §B.5.5) — gates synthetic SDG records.
-from training.synth_qc_gate import gate_synthetic_record  # noqa: E402
+from training.synth_qc_gate import gate_synthetic_record
 
 # Inter-annotator agreement (PIX-4344/4345) — used by classify_tier to
 # upgrade adjudicated records to T1_GOLD on strong Fleiss kappa.
@@ -408,7 +408,7 @@ def to_chatml(record: dict[str, Any], tier: str, system_prompt: str | None = Non
         system_prompt = system_prompt or SYSTEM_PROMPTS[task_type]
     if system_prompt and task_type != "patient_simulation" and not preserve_source_instruction:
         if not messages or messages[0].get("role") != "system":
-            messages = [{"role": "system", "content": system_prompt}] + messages
+            messages = [{"role": "system", "content": system_prompt}, *messages]
         else:
             messages[0] = {"role": "system", "content": system_prompt}
 
@@ -491,7 +491,7 @@ def to_safety(record: dict[str, Any], tier: str) -> dict[str, Any]:
     messages = merge_consecutive_roles(messages)
 
     if not messages or messages[0].get("role") != "system":
-        messages = [{"role": "system", "content": SAFETY_SYSTEM_PROMPT}] + messages
+        messages = [{"role": "system", "content": SAFETY_SYSTEM_PROMPT}, *messages]
     else:
         messages[0] = {"role": "system", "content": SAFETY_SYSTEM_PROMPT}
 
@@ -556,10 +556,7 @@ def run_pipeline(
                     continue
 
     # Build the processing iterator — optionally through the Stage 1 filter chain
-    if stage1_chain is not None:
-        record_iter = stage1_chain.filter(_read_records())
-    else:
-        record_iter = _read_records()
+    record_iter = stage1_chain.filter(_read_records()) if stage1_chain is not None else _read_records()
 
     for record in record_iter:
         # stats.total_read is assigned from raw_count once iteration finishes

@@ -258,7 +258,7 @@ def build_moe_mock_model(cfg: MoEEPTrialConfig) -> Any:
     MoELayer = _make_moe_layer_cls()
 
     layers = []
-    for i in range(cfg.mock_layers):
+    for _i in range(cfg.mock_layers):
         layers.append(SelfAttnBlock(cfg.mock_dim, cfg.mock_n_heads))
         layers.append(
             MoELayer(
@@ -283,7 +283,7 @@ def build_dense_baseline_model(cfg: MoEEPTrialConfig) -> Any:
     SelfAttnBlock = _make_selfattn_block_cls()
     # Dense FFN: D -> 4D -> D (standard transformer FFN)
     layers = []
-    for i in range(cfg.mock_layers):
+    for _i in range(cfg.mock_layers):
         layers.append(SelfAttnBlock(cfg.mock_dim, cfg.mock_n_heads))
         layers.append(nn.Linear(cfg.mock_dim, cfg.mock_dim * 4))
         layers.append(nn.GELU())
@@ -301,7 +301,7 @@ def _timed_train_steps(model: Any, cfg: MoEEPTrialConfig, optimizer: Any, is_moe
     start = time.perf_counter()
     last_loss = 0.0
     last_aux = 0.0
-    for step in range(cfg.train_steps):
+    for _step in range(cfg.train_steps):
         optimizer.zero_grad(set_to_none=True)
         out = model(x)
         # MoE Sequential returns intermediate tensors; use final output
@@ -397,7 +397,7 @@ def run_moe_ep_trial(cfg: MoEEPTrialConfig) -> int:
     )
     import torch
 
-    moe_time, moe_loss, moe_aux = _timed_train_steps(model, cfg, optimizer, is_moe=True)
+    moe_time, moe_loss, _moe_aux = _timed_train_steps(model, cfg, optimizer, is_moe=True)
     print(f"[PIX-4352] MoE+EP: {cfg.train_steps} steps in {moe_time:.3f}s, last_loss={moe_loss:.4f}")
 
     # --- Dense baseline ---

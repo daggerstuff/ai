@@ -47,7 +47,7 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 from ai.tools.utilities.pipelines.quality.quality_assessment_framework import InquiryType
 from ai.tools.utilities.pipelines.schemas.conversation_schema import Conversation, Message
@@ -55,13 +55,13 @@ from ai.tools.utilities.pipelines.schemas.conversation_schema import Conversatio
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    "RECOMMENDED_RATIOS",
     "ClassificationResult",
     "HallucinationDetector",
     "HallucinationFinding",
     "HallucinationReport",
     "HallucinationSeverity",
     "InquiryTypeClassifier",
-    "RECOMMENDED_RATIOS",
     "SessionClassification",
     "UtteranceClassification",
     "liebig_bottleneck",
@@ -248,7 +248,7 @@ class SessionClassification:
     def ratio(self) -> dict[InquiryType, float]:
         """Counts as a ratio in [0, 1]. UNKNOWN is excluded from the denominator."""
         if self.total == 0:
-            return {t: 0.0 for t in InquiryType}
+            return dict.fromkeys(InquiryType, 0.0)
         return {t: (self.distribution.get(t, 0) / self.total) for t in InquiryType if t != InquiryType.UNKNOWN}
 
 
@@ -340,7 +340,7 @@ class InquiryTypeClassifier:
             if self._llm_judge is not None:
                 try:
                     judged = self._llm_judge(text)
-                except Exception:  # noqa: BLE001 - judge failures must not crash
+                except Exception:
                     judged = InquiryType.UNKNOWN
                 if judged != InquiryType.UNKNOWN and judged in scores:
                     return ClassificationResult(
@@ -552,7 +552,7 @@ def _paper_order(t: InquiryType) -> int:
 # without LLM calls, keeping the <1% hallucination target achievable.
 
 
-class HallucinationSeverity(str, Enum):
+class HallucinationSeverity(StrEnum):
     """Severity levels for hallucination findings.
 
     - LOW:    Minor factual drift that does not affect diagnostic utility.
@@ -1071,24 +1071,6 @@ class HallucinationDetector:
         # Look for negation patterns around profile facts.
         # For each fact, we extract key individual words from the fact
         # and check if they appear with negation in the response.
-        negation_words = {
-            "not",
-            "no",
-            "never",
-            "don't",
-            "doesn't",
-            "didn't",
-            "isn't",
-            "wasn't",
-            "aren't",
-            "weren't",
-            "cannot",
-            "can't",
-            "won't",
-            "wouldn't",
-            "shouldn't",
-            "couldn't",
-        }
         for fact_set_name, fact_set in self._facts.items():
             if fact_set_name == "diagnoses":
                 continue  # Diagnoses are checked separately
@@ -1205,20 +1187,19 @@ class HallucinationDetector:
             r"i already told you",
         ]
         for pattern in retrospective_patterns:
-            if re.search(pattern, lowered):
-                if not history_text.strip():
-                    findings.append(
-                        HallucinationFinding(
-                            detection_type="temporal_consistency",
-                            severity=HallucinationSeverity.MEDIUM,
-                            description=(
-                                f"Response references prior discussion ('{pattern}') "
-                                f"but session history is empty or lacks context."
-                            ),
-                            evidence=pattern,
-                            expected="Prior session context matching the reference",
-                        )
+            if re.search(pattern, lowered) and not history_text.strip():
+                findings.append(
+                    HallucinationFinding(
+                        detection_type="temporal_consistency",
+                        severity=HallucinationSeverity.MEDIUM,
+                        description=(
+                            f"Response references prior discussion ('{pattern}') "
+                            f"but session history is empty or lacks context."
+                        ),
+                        evidence=pattern,
+                        expected="Prior session context matching the reference",
                     )
+                )
 
         # Check for temporal contradiction patterns
         contradiction_patterns = [
@@ -1227,21 +1208,20 @@ class HallucinationDetector:
             (r"that's not what i said", r"i said|i told|i mentioned"),
         ]
         for neg_pattern, pos_pattern in contradiction_patterns:
-            if re.search(neg_pattern, lowered):
-                if re.search(pos_pattern, history_text):
-                    findings.append(
-                        HallucinationFinding(
-                            detection_type="temporal_consistency",
-                            severity=HallucinationSeverity.HIGH,
-                            description=(
-                                f"Response contradicts session history: claims "
-                                f"'{neg_pattern}' but history contains prior "
-                                f"statement."
-                            ),
-                            evidence=neg_pattern,
-                            expected="Consistent with prior session statements",
-                        )
+            if re.search(neg_pattern, lowered) and re.search(pos_pattern, history_text):
+                findings.append(
+                    HallucinationFinding(
+                        detection_type="temporal_consistency",
+                        severity=HallucinationSeverity.HIGH,
+                        description=(
+                            f"Response contradicts session history: claims "
+                            f"'{neg_pattern}' but history contains prior "
+                            f"statement."
+                        ),
+                        evidence=neg_pattern,
+                        expected="Consistent with prior session statements",
                     )
+                )
 
         return findings
 

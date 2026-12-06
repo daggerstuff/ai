@@ -377,7 +377,7 @@ class YouTubeChannelHunter:
         created = None
         if isinstance(published_at, str):
             try:
-                created = datetime.fromisoformat(published_at.replace("Z", "+00:00"))
+                created = datetime.fromisoformat(published_at)
             except ValueError:
                 created = None
         elif isinstance(published_at, datetime):

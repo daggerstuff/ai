@@ -58,13 +58,13 @@ from dotenv import load_dotenv
 # override=True: the launching shell may carry stale provider keys (AI_GATEWAY_API_KEY etc.).
 load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=True)
 
-from training.dual_judge import (  # noqa: E402
+from training.dual_judge import (
     ACCEPT_THRESHOLD,
     DUAL_CONSISTENCY_DIFF_MAX,
     _call_judge_model,
     _judge_auth_header,
 )
-from training.judge_edge_and_nightmare import (  # noqa: E402
+from training.judge_edge_and_nightmare import (
     CHECKPOINT_DIR,
     IN_GENERATED,
     INFRA_PREFIXES,
@@ -218,7 +218,7 @@ async def _tiebreak_one(
     headers: dict[str, str],
     url: str,
 ) -> dict[str, Any]:
-    key = row["key"]
+    _key = row["key"]
     pair = join_pairs(record)
     if pair is None:
         row.update(

@@ -79,7 +79,7 @@ class CreateIntegrationPlansTool(MCPTool):
             # Initiate integration planning
             result = self.service.initiate_integration(
                 session_id=session_id,
-                source_ids=source_ids if source_ids else None,
+                source_ids=source_ids or None,
                 target_format=target_format,
             )
 

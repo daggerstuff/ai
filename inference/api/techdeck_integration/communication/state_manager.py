@@ -24,7 +24,6 @@ if TYPE_CHECKING:
     from ai.inference.api.techdeck_integration.communication.pipeline_coordinator import PipelineContext
 
 
-
 @dataclass
 class PipelineState:
     """Comprehensive pipeline state with HIPAA++ compliance."""
@@ -95,7 +94,7 @@ class StateManager:
 
         self.logger.info("StateManager initialized with HIPAA++ compliance")
 
-    async def initialize_pipeline_state(self, context: "PipelineContext") -> PipelineState:
+    async def initialize_pipeline_state(self, context: PipelineContext) -> PipelineState:
         """
         Initialize pipeline state for new execution.
 

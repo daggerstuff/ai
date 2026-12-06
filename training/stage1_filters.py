@@ -202,7 +202,7 @@ def _simhash(text: str, hash_bits: int = 64) -> int:
 
 
 def _hamming_distance(a: int, b: int) -> int:
-    return bin(a ^ b).count("1")
+    return (a ^ b).bit_count()
 
 
 # ---------------------------------------------------------------------------
@@ -420,9 +420,8 @@ class LanguageFilter:
                 return "und"  # undetermined non-English
             return "en"
         # fasttext predict returns (labels, probs)
-        labels, probs = model.predict(text.replace("\n", " "), k=1)
-        lang = labels[0].replace("__label__", "")
-        return lang
+        labels, _probs = model.predict(text.replace("\n", " "), k=1)
+        return labels[0].replace("__label__", "")
 
     def _check_non_english_ratio(self, text: str) -> bool:
         """Secondary check: if >30% of chars are non-English script, flag as non-English."""

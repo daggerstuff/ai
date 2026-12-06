@@ -181,13 +181,13 @@ class QualityTrendAnalyzer:
                     period_values.append(np.mean(values))
                     # Convert period key back to datetime
                     if period in {"daily", "weekly"}:
-                        timestamps.append(datetime.strptime(period_key, "%Y-%m-%d"))
+                        timestamps.append(datetime.strptime(period_key, "%Y-%m-%d").replace(tzinfo=UTC))
                     elif period == "monthly":
-                        timestamps.append(datetime.strptime(f"{period_key}-01", "%Y-%m-%d"))
+                        timestamps.append(datetime.strptime(f"{period_key}-01", "%Y-%m-%d").replace(tzinfo=UTC))
                     elif period == "quarterly":
                         year, quarter = period_key.split("-Q")
                         month = (int(quarter) - 1) * 3 + 1
-                        timestamps.append(datetime(int(year), month, 1))
+                        timestamps.append(datetime(int(year), month, 1, tzinfo=UTC))
 
             if len(period_values) < self.min_data_points:
                 return None

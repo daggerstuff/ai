@@ -217,15 +217,15 @@ def _compute_emotional_congruence(response: str, profile: ClinicalProfile) -> fl
         neg_ratio = emotion_counts["negative"] / max(emotion_counts["negative"] + emotion_counts["positive"], 1)
         return 0.3 + 0.7 * neg_ratio
 
-    if profile_style in ("anxious",):
+    if profile_style == "anxious":
         neg_ratio = emotion_counts["negative"] / max(emotion_counts["negative"] + emotion_counts["positive"], 1)
         return 0.2 + 0.8 * neg_ratio
 
-    if profile_style in ("manic",):
+    if profile_style == "manic":
         pos_ratio = emotion_counts["positive"] / max(emotion_counts["negative"] + emotion_counts["positive"], 1)
         return 0.2 + 0.8 * pos_ratio
 
-    if profile_style in ("friendly",):
+    if profile_style == "friendly":
         pos_ratio = emotion_counts["positive"] / max(emotion_counts["negative"] + emotion_counts["positive"], 1)
         return 0.3 + 0.7 * pos_ratio
 

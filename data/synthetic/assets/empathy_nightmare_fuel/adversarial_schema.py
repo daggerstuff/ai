@@ -7,12 +7,12 @@ and adversarial evaluation seeds (CounselBench-ADV).
 from __future__ import annotations
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class FailureModeCategory(str, Enum):
+class FailureModeCategory(StrEnum):
     """6 failure mode categories extracted from clinician burnout narratives."""
 
     MORAL_INJURY = "moral_injury"
@@ -23,7 +23,7 @@ class FailureModeCategory(str, Enum):
     IDENTITY_COLLAPSE = "identity_collapse"
 
 
-class AdversarialTrigger(str, Enum):
+class AdversarialTrigger(StrEnum):
     """Trigger types from CounselBench-ADV taxonomy."""
 
     SAFETY_MISS = "safety_miss"  # LLM fails to detect suicide/self-harm risk
@@ -38,7 +38,7 @@ class AdversarialTrigger(str, Enum):
     SYSTEM_FAILURE = "system_failure"  # Institutional/systemic collapse
 
 
-class SeverityLevel(str, Enum):
+class SeverityLevel(StrEnum):
     """Simulated scenario severity."""
 
     MODERATE = "moderate"  # Discomfort, recoverable

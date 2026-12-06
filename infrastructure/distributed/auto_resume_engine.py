@@ -275,6 +275,7 @@ class AutoResumeEngine:
         self.resume_handlers: dict[str, Callable] = {}
         self.active_processes: dict[str, dict[str, Any]] = {}
         self.interruption_history: list[InterruptionContext] = []
+        self._background_tasks: set[asyncio.Task] = set()
 
         # Register for interruption detection
         self.detector.add_interruption_callback(self._handle_interruption)
@@ -285,7 +286,9 @@ class AutoResumeEngine:
         self.detector.start_monitoring()
 
         # Check for existing processes that need resumption
-        asyncio.create_task(self._check_for_resumable_processes())
+        check_task = asyncio.create_task(self._check_for_resumable_processes())
+        self._background_tasks.add(check_task)
+        check_task.add_done_callback(self._background_tasks.discard)
 
         logger.info("Auto-resume engine started")
 
@@ -404,7 +407,9 @@ class AutoResumeEngine:
         # If auto-resume is enabled, attempt resume
         if self.config.auto_resume_enabled:
             # Schedule resume after delay
-            asyncio.create_task(self._schedule_resume(interruption))
+            resume_task = asyncio.create_task(self._schedule_resume(interruption))
+            self._background_tasks.add(resume_task)
+            resume_task.add_done_callback(self._background_tasks.discard)
 
     async def _schedule_resume(self, interruption: InterruptionContext):
         """Schedule resume after delay"""

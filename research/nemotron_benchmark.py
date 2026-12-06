@@ -347,7 +347,7 @@ class NemotronBenchmark:
             reverse=True,
         )
 
-        for _rank, (model, _scores) in enumerate(sorted_models, 1):
+        for _rank, (_model, _scores) in enumerate(sorted_models, 1):
             pass
 
     def save_results(

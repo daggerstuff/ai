@@ -99,7 +99,7 @@ class TestPsychEvalAdapter:
         _populate_raw(adapter, files=[_make_file(turns_per_session=2)])
         records = adapter.extract()
         chatml = adapter.convert_to_chatml(records)
-        counselor_msg = [m for m in chatml[0]["messages"] if m["role"] == "assistant"][0]
+        counselor_msg = next(m for m in chatml[0]["messages"] if m["role"] == "assistant")
         assert "<assessment>" not in counselor_msg["content"]
         assert "你好" in counselor_msg["content"]
 
