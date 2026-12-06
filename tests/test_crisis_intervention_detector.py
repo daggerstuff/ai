@@ -11,7 +11,7 @@ import pytest
 
 # Import the module being tested
 try:
-    from ai.pkg_mera.core.pipelines.crisis_intervention_detector import (
+    from ai.tools.utilities.pipelines.crisis_intervention_detector import (
         CrisisInterventionDetector,
     )
 except ImportError:

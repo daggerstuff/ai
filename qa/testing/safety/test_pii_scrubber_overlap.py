@@ -1,6 +1,6 @@
 """Regression tests: the PII scrubber must merge overlapping spans.
 
-``pkg_mera/core/pipelines/processing/pii_scrubber.py`` resolves overlapping
+``tools/utilities/pipelines/processing/pii_scrubber.py`` resolves overlapping
 detections in ``_scrub_text_internal``. Two earlier shapes were wrong in
 different directions:
 
@@ -37,7 +37,7 @@ from typing import Any
 
 import pytest
 
-from ai.pkg_mera.core.pipelines.processing.pii_scrubber import (
+from ai.tools.utilities.pipelines.processing.pii_scrubber import (
     PiiScrubber,
     PiiScrubberConfig,
 )
