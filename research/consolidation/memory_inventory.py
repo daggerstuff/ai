@@ -18,7 +18,7 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass
 
-from ..schema import ConsolidationPhase, MemoryBlock
+from ai.research.schema import ConsolidationPhase, MemoryBlock
 
 log = logging.getLogger(__name__)
 
@@ -68,7 +68,7 @@ class MemoryInventory:
     def add_memory(self, memory: MemoryBlock) -> None:
         """Add a memory block to the inventory."""
         self._memories.append(memory)
-        self._tenant_ids.add(memory.tenantId)
+        self._tenant_ids.add(memory.tenant_id)
 
     def add_memories(self, memories: list[MemoryBlock]) -> None:
         """Add multiple memory blocks at once."""
@@ -120,15 +120,15 @@ class MemoryInventory:
     # ------------------------------------------------------------------
     def get_tenant_memories(self, tenant_id: str) -> list[MemoryBlock]:
         """Return memories for a specific tenant (isolation guarantee)."""
-        return [m for m in self._memories if m.tenantId == tenant_id]
+        return [m for m in self._memories if m.tenant_id == tenant_id]
 
     def get_session_memories(self, session_id: str) -> list[MemoryBlock]:
         """Return all memories from a specific session."""
-        return [m for m in self._memories if m.sessionId == session_id]
+        return [m for m in self._memories if m.session_id == session_id]
 
     def get_crisis_memories(self) -> list[MemoryBlock]:
         """Return memories flagged as crisis content."""
-        return [m for m in self._memories if m.gating.crisisFlag]
+        return [m for m in self._memories if m.gating.crisis_flag]
 
     def get_phase_memories(self, phase: ConsolidationPhase) -> list[MemoryBlock]:
         """Return memories in a specific consolidation phase."""
@@ -140,7 +140,7 @@ class MemoryInventory:
     def _group_by_session(self) -> dict[str, InventoryGroup]:
         groups: dict[str, list[MemoryBlock]] = defaultdict(list)
         for m in self._memories:
-            groups[m.sessionId].append(m)
+            groups[m.session_id].append(m)
         return {sid: self._make_group(sid, memories) for sid, memories in groups.items()}
 
     def _group_by_topic(self) -> dict[str, InventoryGroup]:

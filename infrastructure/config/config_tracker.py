@@ -121,10 +121,9 @@ class ConfigTracker:
             # Get old content from backup or current file
             old_content, old_hash = self._get_file_content_and_hash(file_path)
 
-        if change_type in ["create", "update"]:
+        if change_type in ["create", "update"] and Path(file_path).exists():
             # Get new content
-            if Path(file_path).exists():
-                new_content, new_hash = self._get_file_content_and_hash(file_path)
+            new_content, new_hash = self._get_file_content_and_hash(file_path)
 
         # Create change record
         change = ConfigChange(

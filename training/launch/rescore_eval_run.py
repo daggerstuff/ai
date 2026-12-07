@@ -31,6 +31,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+# The rubric lives in the ai/ package root's qa package. Under pytest that root
+# is already importable; direct execution (`python training/launch/rescore_eval_run.py`)
+# needs it on sys.path too, or this module dies at import before argument parsing.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 from qa.validation.therapy_bench.generate_crisis_capability_v1 import CODDLING, PAMPHLET
 from qa.validation.therapy_bench.paired_eval import score_state_checks
 from training.launch.summarize_eval_run import load_manifest, run_labels, run_suite_and_pair

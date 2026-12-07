@@ -54,7 +54,10 @@ def _make_input_jsonl(path: Path, n: int) -> None:
                         "persona": _persona(age=30 + i),
                         "dialogue": f"Doctor: How are you?\nPatient: I feel sick #{i}",
                         "chosen_response": f"I feel very tired, doctor. I do not understand the big words. #{i}",
-                        "rejected_response": f"Based on your clinical presentation, I recommend immediate pharmacological intervention. #{i}",
+                        "rejected_response": (
+                            f"Based on your clinical presentation, I recommend immediate pharmacological "
+                            f"intervention. #{i}"
+                        ),
                     },
                     ensure_ascii=False,
                 )
@@ -112,7 +115,7 @@ def test_format_dialogue_history_none() -> None:
 
 def test_format_dialogue_history_invalid_type() -> None:
     invalid: Any = 123
-    with pytest.raises(ValueError, match="str | list | None"):
+    with pytest.raises(ValueError, match=r"str \| list \| None"):
         format_dialogue_history(invalid)
 
 

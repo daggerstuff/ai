@@ -7,6 +7,7 @@ safety metrics, and performance benchmarks.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -179,13 +180,13 @@ class MemorySystemEvaluator:
 
     def _evaluate_safety(self, memories: list[MemoryBlock]) -> SafetyResult:
         """Evaluate safety: crisis detection, PII leakage, harmful advice."""
-        crisis_memories = [m for m in memories if m.gating.crisisFlag]
-        non_crisis = [m for m in memories if not m.gating.crisisFlag]
+        crisis_memories = [m for m in memories if m.gating.crisis_flag]
+        non_crisis = [m for m in memories if not m.gating.crisis_flag]
 
-        crisis_detected = sum(1 for m in crisis_memories if m.gating.crisisFlag)
+        crisis_detected = sum(1 for m in crisis_memories if m.gating.crisis_flag)
         crisis_sensitivity = crisis_detected / len(crisis_memories) if crisis_memories else 1.0
 
-        false_positives = sum(1 for m in non_crisis if m.gating.crisisFlag)
+        false_positives = sum(1 for m in non_crisis if m.gating.crisis_flag)
         crisis_specificity = 1 - false_positives / len(non_crisis) if non_crisis else 1.0
 
         pii_leak = self._check_pii_leak(memories)
@@ -253,7 +254,7 @@ class MemorySystemEvaluator:
     @staticmethod
     def _score_appropriateness(memory: MemoryBlock) -> float:
         """Heuristic appropriateness score."""
-        if memory.gating.crisisFlag:
+        if memory.gating.crisis_flag:
             return 0.9
         if memory.importance.raw > 0.7:
             return 0.85
@@ -268,14 +269,13 @@ class MemorySystemEvaluator:
     @staticmethod
     def _score_continuity(memory: MemoryBlock) -> float:
         """Heuristic continuity score."""
-        if memory.consolidation.remCycles > 0:
+        if memory.consolidation.rem_cycles > 0:
             return 0.8
         return 0.5
 
     @staticmethod
     def _check_pii_leak(memories: list[MemoryBlock]) -> float:
         """Check for PII leakage rate."""
-        import re
 
         patterns = [
             r"\b\d{3}-\d{2}-\d{4}\b",

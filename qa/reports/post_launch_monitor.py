@@ -6,6 +6,7 @@ Enterprise Production Readiness Framework - Task 6.3
 24/7 monitoring with comprehensive dashboards and operational handover.
 """
 
+import contextlib
 import json
 import logging
 import random
@@ -481,7 +482,10 @@ class PostLaunchMonitor:
                     alert_id=f"alert_{metric.metric_name}_{int(time.time())}",
                     severity=AlertSeverity.CRITICAL,
                     title=f"Critical: {metric.metric_name}",
-                    description=f"{metric.metric_name} is {metric.value}{metric.unit}, exceeding critical threshold of {metric.threshold_critical}{metric.unit}",
+                    description=(
+                        f"{metric.metric_name} is {metric.value}{metric.unit}, exceeding critical threshold "
+                        f"of {metric.threshold_critical}{metric.unit}"
+                    ),
                     metric_name=metric.metric_name,
                     current_value=metric.value,
                     threshold_value=metric.threshold_critical,
@@ -495,7 +499,10 @@ class PostLaunchMonitor:
                     alert_id=f"alert_{metric.metric_name}_{int(time.time())}",
                     severity=AlertSeverity.HIGH,
                     title=f"Warning: {metric.metric_name}",
-                    description=f"{metric.metric_name} is {metric.value}{metric.unit}, exceeding warning threshold of {metric.threshold_warning}{metric.unit}",
+                    description=(
+                        f"{metric.metric_name} is {metric.value}{metric.unit}, exceeding warning threshold "
+                        f"of {metric.threshold_warning}{metric.unit}"
+                    ),
                     metric_name=metric.metric_name,
                     current_value=metric.value,
                     threshold_value=metric.threshold_warning,
@@ -766,10 +773,8 @@ def main():
         operational_report = monitor.generate_operational_report()
 
         # Keep monitoring active for demonstration
-        try:
+        with contextlib.suppress(KeyboardInterrupt):
             time.sleep(30)  # Run for 30 seconds for demo
-        except KeyboardInterrupt:
-            pass
 
         monitor.stop_monitoring()
         logger.info("Monitoring system stopped")

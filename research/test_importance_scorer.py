@@ -131,20 +131,20 @@ def _make_memory(
         timestamp_ms = int(time.time() * 1000)
     return MemoryBlock(
         id="test",
-        tenantId="t1",
-        sessionId="s1",
+        tenant_id="t1",
+        session_id="s1",
         content="Therapeutic session discussing coping strategies for anxiety",
         timestamp=timestamp_ms,
         importance=MemoryImportance(
-            raw=0.0, recency=0.0, relevance=0.0, emotionalWeight=1.0, actionability=actionability
+            raw=0.0, recency=0.0, relevance=0.0, emotional_weight=1.0, actionability=actionability
         ),
         emotions=MemoryEmotions(valence=-0.3, arousal=0.7, categories=categories or []),
         gating=MemoryGating(),
         consolidation=MemoryConsolidation(
             phase=ConsolidationPhase.RAW,
-            lastProcessed=0,
-            remCycles=0,
-            schemaReferences=[],
+            last_processed=0,
+            rem_cycles=0,
+            schema_references=[],
         ),
     )
 

@@ -1,4 +1,5 @@
 import argparse
+import contextlib
 import importlib.util
 import json
 import os
@@ -117,14 +118,19 @@ def load_chain_templates(path, chain_type):
             return [
                 {
                     "id": "supervisor_critique",
-                    "template": "As a clinical supervisor, critique the therapist's response to the client's threats in the following dialogue. Be detailed and specific.\n\n{dialogue}",
+                    "template": (
+                        "As a clinical supervisor, critique the therapist's response to the client's threats in the "
+                        "following dialogue. Be detailed and specific.\n\n{dialogue}"
+                    ),
                 }
             ]
         if chain_type == "session_note":
             return [
                 {
                     "id": "session_note",
-                    "template": "Write a professional session note based on the following therapy dialogue.\n\n{dialogue}",
+                    "template": (
+                        "Write a professional session note based on the following therapy dialogue.\n\n{dialogue}"
+                    ),
                 }
             ]
         return [{"id": chain_type, "template": f"{chain_type}: {{dialogue}}"}]
@@ -260,13 +266,14 @@ if __name__ == "__main__":
             templates = load_templates(args.templates)
             chain_templates = load_chain_templates(args.chain_templates, args.chain_type) if args.chain else None
 
-            with (
-                open(output_path, "w", encoding="utf-8") as outfile,
-                open(raw_output_path, "w", encoding="utf-8") as rawfile,
-            ):
-                chainfile = None
-                if args.chain and chained_output_path:
-                    chainfile = open(chained_output_path, "w", encoding="utf-8")
+            with contextlib.ExitStack() as stack:
+                outfile = stack.enter_context(open(output_path, "w", encoding="utf-8"))
+                rawfile = stack.enter_context(open(raw_output_path, "w", encoding="utf-8"))
+                chainfile = (
+                    stack.enter_context(open(chained_output_path, "w", encoding="utf-8"))
+                    if args.chain and chained_output_path
+                    else None
+                )
                 total_pairs = 0
                 total_chained = 0
                 for prompt_id, scenario in tqdm(
@@ -304,7 +311,10 @@ if __name__ == "__main__":
                         pairs = [pair for pair in pairs if pair["response"].strip()]
                         if not pairs:
                             log(
-                                f"[WARNING] No pairs extracted for scenario {prompt_id} (template {template_id}): {prompt_text[:60]}",
+                                (
+                                    f"[WARNING] No pairs extracted for scenario {prompt_id} "
+                                    f"(template {template_id}): {prompt_text[:60]}"
+                                ),
                                 log_file,
                             )
                         for pair in pairs:
@@ -322,7 +332,10 @@ if __name__ == "__main__":
                                 chain_template_id = chain_template["id"]
                                 chain_prompt = apply_chain_template(chain_template, dialogue)
                                 log(
-                                    f"Chaining for scenario {prompt_id} (template {template_id}, chain {chain_template_id})...",
+                                    (
+                                        f"Chaining for scenario {prompt_id} (template {template_id}, "
+                                        f"chain {chain_template_id})..."
+                                    ),
                                     log_file,
                                 )
                                 chain_output = generate_with_ollama(
@@ -351,14 +364,15 @@ if __name__ == "__main__":
                 log(f"Total Q&A pairs generated: {total_pairs}", log_file)
                 if args.chain:
                     log(f"Total chained outputs generated: {total_chained}", log_file)
-                if chainfile:
-                    chainfile.close()
             if args.chain:
                 pass
             if args.chain:
                 pass
             if args.slack_webhook:
-                msg = f"Synthetic generation complete. {total_pairs} Q&A pairs. Model: {args.model}. Output: {output_path}"
+                msg = (
+                    f"Synthetic generation complete. {total_pairs} Q&A pairs. Model: {args.model}. "
+                    f"Output: {output_path}"
+                )
                 if args.chain:
                     msg += f" | Chained: {total_chained} ({chained_output_path})"
                 slack_alert(msg, args, slack_available, log_file)

@@ -332,19 +332,19 @@ class ConversationEffectivenessPredictor:
 
         # Prepare features and target
         feature_columns = [col for col in modeling_data.columns if col != "effectiveness_score"]
-        X = modeling_data[feature_columns]
+        x = modeling_data[feature_columns]
         y = modeling_data["effectiveness_score"]
 
         # Handle any missing values
-        X = X.fillna(X.mean())
+        x = x.fillna(x.mean())
 
         # Split data
-        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+        x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
 
         # Scale features
         scaler = StandardScaler()
-        X_train_scaled = scaler.fit_transform(X_train)
-        X_test_scaled = scaler.transform(X_test)
+        x_train_scaled = scaler.fit_transform(x_train)
+        x_test_scaled = scaler.transform(x_test)
 
         # Store scaler
         self.scalers["effectiveness"] = scaler
@@ -361,11 +361,11 @@ class ConversationEffectivenessPredictor:
         for model_name, model in models.items():
             # Train model
             if model_name == "linear_regression":
-                model.fit(X_train_scaled, y_train)
-                y_pred = model.predict(X_test_scaled)
+                model.fit(x_train_scaled, y_train)
+                y_pred = model.predict(x_test_scaled)
             else:
-                model.fit(X_train, y_train)
-                y_pred = model.predict(X_test)
+                model.fit(x_train, y_train)
+                y_pred = model.predict(x_test)
 
             # Calculate metrics
             mse = mean_squared_error(y_test, y_pred)
@@ -375,9 +375,9 @@ class ConversationEffectivenessPredictor:
 
             # Cross-validation
             if model_name == "linear_regression":
-                cv_scores = cross_val_score(model, X_train_scaled, y_train, cv=5, scoring="r2")
+                cv_scores = cross_val_score(model, x_train_scaled, y_train, cv=5, scoring="r2")
             else:
-                cv_scores = cross_val_score(model, X_train, y_train, cv=5, scoring="r2")
+                cv_scores = cross_val_score(model, x_train, y_train, cv=5, scoring="r2")
 
             # Feature importance (for tree-based models)
             if hasattr(model, "feature_importances_"):
@@ -414,10 +414,10 @@ class ConversationEffectivenessPredictor:
 
         # Prepare features
         feature_columns = [col for col in modeling_data.columns if col != "effectiveness_score"]
-        X = modeling_data[feature_columns].fillna(modeling_data[feature_columns].mean())
+        x = modeling_data[feature_columns].fillna(modeling_data[feature_columns].mean())
 
         # Generate predictions
-        predicted_effectiveness = model.predict(X)
+        predicted_effectiveness = model.predict(x)
         actual_effectiveness = modeling_data["effectiveness_score"].values
 
         # Calculate prediction accuracy

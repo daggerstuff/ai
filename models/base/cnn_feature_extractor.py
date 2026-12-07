@@ -24,8 +24,8 @@ import math
 from dataclasses import dataclass
 
 import torch
-import torch.nn.functional as F
 from torch import nn
+from torch.nn import functional
 
 
 @dataclass
@@ -125,11 +125,11 @@ class MultiScaleConvLayer(nn.Module):
         for conv, bn in zip(self.convs, self.batch_norms, strict=False):
             conv_out = conv(x)
             conv_out = bn(conv_out)
-            conv_out = F.gelu(conv_out)
+            conv_out = functional.gelu(conv_out)
 
             if conv_out.size(2) != target_len:
                 diff = target_len - conv_out.size(2)
-                conv_out = F.pad(conv_out, (0, diff))
+                conv_out = functional.pad(conv_out, (0, diff))
 
             conv_outputs.append(conv_out)
 
@@ -194,10 +194,10 @@ class MicroRhythmLayer(nn.Module):
         residual = x
         x_conv = x.transpose(1, 2)
 
-        x_conv = F.gelu(self.temporal_conv(x_conv))
+        x_conv = functional.gelu(self.temporal_conv(x_conv))
 
         for dilated_conv in self.dilated_convs:
-            x_conv = x_conv + F.gelu(dilated_conv(x_conv))
+            x_conv = x_conv + functional.gelu(dilated_conv(x_conv))
 
         x_conv = x_conv.transpose(1, 2)
 
@@ -246,7 +246,7 @@ class HierarchicalAggregator(nn.Module):
         self.output_layer = nn.Linear(input_dim * 3, input_dim)
 
     def forward(self, x: torch.Tensor, attention_mask: torch.Tensor | None = None) -> torch.Tensor:
-        token_weights = F.softmax(self.token_attention(x), dim=1)
+        token_weights = functional.softmax(self.token_attention(x), dim=1)
         token_features = (x * token_weights).sum(dim=1)
 
         key_padding_mask = None
@@ -379,7 +379,7 @@ class CNNFeatureExtractor(nn.Module):
         x = self.multi_scale_conv(x)
 
         x = self.input_projection(x)
-        x = F.gelu(x)
+        x = functional.gelu(x)
 
         if self.micro_rhythm is not None:
             x = self.micro_rhythm(x)

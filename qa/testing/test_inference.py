@@ -214,6 +214,7 @@ class TestInferenceEngine:
 
     @patch.object(OpenAIProvider, "generate", return_value="Hello, patient.")
     def test_generate_response_propagates_provider_output(self, mock_gen):
+        del mock_gen
         provider = OpenAIProvider(api_key="sk-test")
         engine = InferenceEngine(provider)
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from ..types import PatientCase
+from ai.tools.utilities.platform.rare_disease.types import PatientCase
 
 logger = logging.getLogger(__name__)
 

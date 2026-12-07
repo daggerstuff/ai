@@ -26,6 +26,7 @@ class VoiceTranscriber:
         pass
 
     def transcribe_audio(self, audio_path: str):
+        del audio_path
         return MagicTranscribeResult(success=False, error_message="No implementation loaded")
 
 

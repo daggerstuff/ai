@@ -20,6 +20,9 @@ class DataloaderStateCallback(TrainerCallback):
         self.output_dir, self.num_workers, self.save_request_step = Path(output_dir), num_workers, save_request_step
 
     def on_save(self, args, state, control, **kwargs):
+        del kwargs
+        del args
+        del control
         rank = dist.get_rank() if dist.is_initialized() else 0
         self.save_request_step.value = state.global_step
         checkpoint_dir = self.output_dir / f"checkpoint-{state.global_step}"

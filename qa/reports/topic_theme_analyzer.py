@@ -364,7 +364,8 @@ class TopicThemeAnalyzer:
             if topics:
                 most_common_topic = max(topics.items(), key=lambda x: x[1].frequency)
                 insights.append(
-                    f"Most common topic: '{most_common_topic[0]}' appears in {most_common_topic[1].frequency} conversations ({most_common_topic[1].percentage:.1f}%)"
+                    f"Most common topic: '{most_common_topic[0]}' appears in {most_common_topic[1].frequency} "
+                    f"conversations ({most_common_topic[1].percentage:.1f}%)"
                 )
 
                 # Topic diversity
@@ -380,7 +381,8 @@ class TopicThemeAnalyzer:
             if themes:
                 most_relevant_theme = max(themes.items(), key=lambda x: x[1].therapeutic_relevance)
                 insights.append(
-                    f"Most therapeutically relevant theme: '{most_relevant_theme[0]}' with {most_relevant_theme[1].conversation_count} conversations"
+                    f"Most therapeutically relevant theme: '{most_relevant_theme[0]}' "
+                    f"with {most_relevant_theme[1].conversation_count} conversations"
                 )
 
                 # Theme complexity

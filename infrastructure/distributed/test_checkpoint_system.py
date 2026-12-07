@@ -389,7 +389,8 @@ class CheckpointTestSuite:
             # Create checkpoint with complex object that might cause serialization issues
             class UnserializableClass:
                 def __init__(self):
-                    self.file_handle = open(__file__)  # This won't serialize
+                    with open(__file__) as _fh:
+                        self.file_handle = _fh  # This won't serialize
 
             # This should either succeed or fail gracefully
             try:

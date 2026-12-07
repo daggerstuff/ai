@@ -24,7 +24,7 @@ from .academic_sourcing import (
 from .anonymization.anonymizer import AnonymizationResult, ContentAnonymizer
 
 # API Integration
-from .api.main import app as AcademicSourcingAPI
+from .api.main import app as academic_sourcing_api
 
 # DOI Resolution
 from .doi_resolution.doi_resolver import DOIResolver, DOISearcher
@@ -47,8 +47,6 @@ from .therapy_dataset_sourcing import (
 
 __all__ = [
     "APAPublisher",
-    # API
-    "AcademicSourcingAPI",
     # Main engine
     "AcademicSourcingEngine",
     "AnonymizationResult",
@@ -76,6 +74,8 @@ __all__ = [
     # Therapy dataset sourcing
     "TherapyDatasetSourcing",
     "WileyPublisher",
+    # API
+    "academic_sourcing_api",
     "create_academic_sourcing_engine",
     "find_therapy_datasets",
     "get_all_publishers",

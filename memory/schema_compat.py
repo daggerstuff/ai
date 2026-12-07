@@ -105,14 +105,14 @@ def to_legacy_block(
 
     now_ms = int(datetime.now(UTC).timestamp() * 1000)
     effective_tenant = tenant_id or unified.tenant_id
-    # Map UnifiedMemory.user_id → MemoryBlock.sessionId (the legacy field)
+    # Map UnifiedMemory.user_id → MemoryBlock.session_id (the legacy field)
     effective_session = unified.user_id
 
     legacy_importance = LegacyMemoryImportance(
         raw=_normalize_importance(unified.importance),
         recency=0.0,
         relevance=0.0,
-        emotionalWeight=1.0,
+        emotional_weight=1.0,
         actionability=0.0,
     )
 
@@ -135,23 +135,23 @@ def to_legacy_block(
     crisis_flag = any(kw in content_lower for kw in crisis_keywords)
 
     legacy_gating = LegacyMemoryGating(
-        piiStatus=LegacyPIIStatus.ABSENT,
-        crisisFlag=crisis_flag,
-        traumaIndicators=[],
-        consentGate=LegacyConsentGate.OPEN,
+        pii_status=LegacyPIIStatus.ABSENT,
+        crisis_flag=crisis_flag,
+        trauma_indicators=[],
+        consent_gate=LegacyConsentGate.OPEN,
     )
 
     legacy_consolidation = LegacyMemoryConsolidation(
         phase=_to_legacy_phase("raw"),
-        lastProcessed=now_ms,
-        remCycles=0,
-        schemaReferences=[],
+        last_processed=now_ms,
+        rem_cycles=0,
+        schema_references=[],
     )
 
     return LegacyMemoryBlock(
         id=unified.id,
-        tenantId=effective_tenant,
-        sessionId=effective_session,
+        tenant_id=effective_tenant,
+        session_id=effective_session,
         content=unified.content,
         timestamp=now_ms,
         importance=legacy_importance,
@@ -170,7 +170,7 @@ def from_legacy_block(legacy: LegacyMemoryBlock) -> UnifiedMemory:
     ``foresight``.
     """
     imp = legacy.importance or LegacyMemoryImportance(
-        raw=0.0, recency=0.0, relevance=0.0, emotionalWeight=1.0, actionability=0.0
+        raw=0.0, recency=0.0, relevance=0.0, emotional_weight=1.0, actionability=0.0
     )
     emotions = legacy.emotions or LegacyMemoryEmotions(valence=0.0, arousal=0.0, categories=[])
 
@@ -204,9 +204,9 @@ def from_legacy_block(legacy: LegacyMemoryBlock) -> UnifiedMemory:
 
     return UnifiedMemory(
         id=legacy.id,
-        tenant_id=legacy.tenantId,
-        user_id=legacy.sessionId,
-        bank_id=getattr(legacy, "bank_id", legacy.sessionId),
+        tenant_id=legacy.tenant_id,
+        user_id=legacy.session_id,
+        bank_id=getattr(legacy, "bank_id", legacy.session_id),
         content=legacy.content,
         scope=unified_scope,
         retention=RetentionPolicy.SHORT_TERM,
@@ -267,8 +267,8 @@ def assert_schemas_in_sync() -> None:
     # Round-trip: legacy → unified → legacy preserves id, content, tenant_id
     dummy_legacy = LegacyMemoryBlock(
         id="roundtrip_test",
-        tenantId="test_tenant",
-        sessionId="test_user",
+        tenant_id="test_tenant",
+        session_id="test_user",
         content="Patient described persistent low mood and sleep disruption",
         timestamp=0,
     )

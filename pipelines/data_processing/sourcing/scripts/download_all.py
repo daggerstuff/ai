@@ -13,15 +13,9 @@ Options:
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 import traceback
 from pathlib import Path
-
-# Set HF cache env vars BEFORE any HF/datasets imports
-_HF_CACHE = str(Path(__file__).resolve().parents[2] / "data" / "raw" / ".hf_cache")
-os.environ.setdefault("HF_HOME", _HF_CACHE)
-os.environ.setdefault("HF_HUB_CACHE", str(Path(_HF_CACHE) / "hub"))
 
 # Import all adapter modules to trigger @register_adapter registration
 from ai.pipelines.data_processing.dataset_adapters.adapter_factory import get_adapter, list_available_adapters
@@ -66,7 +60,8 @@ def main() -> None:
             result = adapter.run()
             if result and result.exists():
                 # Count lines
-                count = sum(1 for _ in open(result, encoding="utf-8"))
+                with result.open(encoding="utf-8") as _f:
+                    count = sum(1 for _ in _f)
                 print(f"  OK: {count} records -> {result}")
                 succeeded.append(name)
             else:

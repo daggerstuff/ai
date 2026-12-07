@@ -26,13 +26,12 @@ from datetime import UTC, datetime
 
 import pandas as pd
 
-warnings.simplefilter("default")
-
 # Import existing test modules
-
 from test_integration_end_to_end import run_integration_tests
 from test_performance_large_datasets import run_performance_tests
 from test_processing_components import run_all_tests as run_unit_tests
+
+warnings.simplefilter("default")
 
 
 class TestQualityValidation(unittest.TestCase):
@@ -78,7 +77,11 @@ class TestQualityValidation(unittest.TestCase):
         # Test high-quality conversation
         quality_conversation = {
             "conversation_id": "test_002",
-            "conversations_json": '[{"human": "How can I improve my mental health?", "assistant": "There are several evidence-based strategies you can use to improve your mental health, including regular exercise, mindfulness practices, and maintaining social connections."}]',
+            "conversations_json": (
+                '[{"human": "How can I improve my mental health?", "assistant": "There are several evidence-based '
+                "strategies you can use to improve your mental health, including regular exercise, mindfulness "
+                'practices, and maintaining social connections."}]'
+            ),
             "word_count": 25,
         }
         is_valid, issues = validate_conversation_quality(quality_conversation)

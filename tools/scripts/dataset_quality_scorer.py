@@ -8,7 +8,7 @@ import argparse
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from path_utils import AI_DIR
 from s3_client_helper import get_s3_client
@@ -18,7 +18,7 @@ class DatasetQualityScorer:
     """Computes quality metrics and assigns quality tiers to datasets."""
 
     # Quality tier thresholds
-    QUALITY_THRESHOLDS = {
+    QUALITY_THRESHOLDS: ClassVar = {
         "excellent": 90,
         "good": 75,
         "acceptable": 60,
@@ -229,6 +229,7 @@ class DatasetQualityScorer:
         """
 
         # Calculate individual scores
+        del dataset_name
         completeness_score = self.calculate_completeness_score(dataset_entry)
         consistency_score = self.calculate_consistency_score(dataset_entry)
         annotation_quality = self.calculate_annotation_quality(dataset_entry)

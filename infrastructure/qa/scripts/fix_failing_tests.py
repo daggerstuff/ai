@@ -337,7 +337,8 @@ class TestFixer:
                 'safety_score': 0.0
             }"""
 
-        new_input_check = """if not client_input or not isinstance(client_input, str) or str(client_input).strip() == "":
+        new_input_check = """if (not client_input or not isinstance(client_input, str)
+            or str(client_input).strip() == ""):
             return {
                 'success': False,
                 'response': None,

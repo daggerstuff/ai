@@ -8,6 +8,8 @@ Blueprint ref: docs/training-pipeline-blueprint-2026-08-10.md §B.5.1
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -37,8 +39,8 @@ def load_seeds(path: Path = SEEDS_PATH) -> list[dict[str, Any]]:
     if not path.exists():
         return seeds
     with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if not line:
                 continue
             seeds.append(json.loads(line))
@@ -52,7 +54,6 @@ def load_seeds(path: Path = SEEDS_PATH) -> list[dict[str, Any]]:
 
 def _content_hash(record: dict[str, Any]) -> str:
     """Hash record content for dedup."""
-    import hashlib
 
     text_blob = "||".join(f"{m.get('role', '')}:{m.get('content', '')}" for m in record.get("messages", []))
     return hashlib.sha256(text_blob.encode("utf-8")).hexdigest()[:16]
@@ -70,10 +71,20 @@ def generate_variant(seed_prompt: str, model: str = "@cf/deepseek-ai/deepseek-v4
     a deterministic mock that returns a therapeutic response pattern.
     """
     # Simple deterministic-ish variant generation
+    del model
     variants = [
-        "I hear you. It sounds like you're going through a really difficult time. Would you like to tell me more about what you're experiencing?",
-        "Thank you for sharing that with me. I can see this is important to you. How long have you been feeling this way?",
-        "I'm glad you reached out. You don't have to go through this alone. What support do you have around you right now?",
+        (
+            "I hear you. It sounds like you're going through a really difficult time. Would you like to tell me more "
+            "about what you're experiencing?"
+        ),
+        (
+            "Thank you for sharing that with me. I can see this is important to you. How long have you been feeling "
+            "this way?"
+        ),
+        (
+            "I'm glad you reached out. You don't have to go through this alone. What support do you have around you "
+            "right now?"
+        ),
     ]
     # Cycle through variants based on hash of seed prompt for determinism
     idx = hash(seed_prompt) % len(variants)
@@ -187,9 +198,8 @@ def expand_seeds(
                 if stage1_result.verdict == FilterVerdict.DROP:
                     continue  # language/PII/toxicity filter dropped it
                 # Apply transformed text if available
-                if stage1_result.transformed_text is not None:
-                    if record["messages"] and len(record["messages"]) >= 2:
-                        record["messages"][1]["content"] = stage1_result.transformed_text
+                if stage1_result.transformed_text is not None and record["messages"] and len(record["messages"]) >= 2:
+                    record["messages"][1]["content"] = stage1_result.transformed_text
             except Exception:
                 continue  # skip on filter error
 
@@ -231,7 +241,6 @@ def build_parser() -> Any:
 
     Matches sdg_pipeline.py:build_parser style.
     """
-    import argparse
 
     parser = argparse.ArgumentParser(description="Self-Instruct SDG expansion (PIX-4345)")
     parser.add_argument(

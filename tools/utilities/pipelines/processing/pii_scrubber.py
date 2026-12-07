@@ -200,14 +200,12 @@ class PiiScrubber:
                 matched_text = match.group()
 
                 # Additional validation for certain types
-                if pii_type == "credit_card":
+                if pii_type == "credit_card" and not self._is_valid_credit_card(matched_text):
                     # Basic Luhn check for credit card numbers
-                    if not self._is_valid_credit_card(matched_text):
-                        continue
-                elif pii_type == "ip_address":
+                    continue
+                if pii_type == "ip_address" and not self._is_valid_ip_address(matched_text):
                     # Validate IP address octets
-                    if not self._is_valid_ip_address(matched_text):
-                        continue
+                    continue
 
                 matches.append((pii_type, matched_text, match.start(), match.end()))
 
@@ -250,7 +248,8 @@ class PiiScrubber:
         checksum = 0
         parity = len(digits) % 2
 
-        for i, digit in enumerate(digits):
+        for i, raw_digit in enumerate(digits):
+            digit = raw_digit
             if i % 2 == parity:
                 digit *= 2
                 if digit > 9:

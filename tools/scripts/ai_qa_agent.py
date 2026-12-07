@@ -19,7 +19,8 @@ class AIQAAgent:
         """Use AI to analyze content and determine optimal Q/A approach"""
 
         prompt = f"""
-You are an expert at analyzing therapeutic and educational content to create appropriate question-answer pairs for training data.
+You are an expert at analyzing therapeutic and educational content to create appropriate
+question-answer pairs for training data.
 
 Analyze this content segment and determine:
 1. What type of content this is (interview dialogue, monologue, teaching, story, etc.)
@@ -53,7 +54,9 @@ Be very careful to ensure the question and response actually match and make logi
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are an expert content analyzer specializing in therapeutic and educational materials.",
+                        "content": (
+                            "You are an expert content analyzer specializing in therapeutic and educational materials."
+                        ),
                     },
                     {"role": "user", "content": prompt},
                 ],
@@ -214,7 +217,17 @@ def test_ai_agent():
     agent = AIQAAgent() if os.getenv("OPENAI_API_KEY") else LocalAIQAAgent()
 
     test_segment = {
-        "text": "And I guess to take this one step further, I've heard you talk about that one of the main problems with society today is that a lot of people who have mental health struggles and they're struggling with situations this where they feel stuck and they can't get out of their own way at times. They feel people are against them. They're dealing with trauma. And then they might go see somebody who's not trained in trauma. They don't have the experience. How can somebody begin to take that path and make sure that they're finding somebody that is trained in that and then also that they're able to self-regulate themselves. When needed. , that's a huge question because unfortunately, look, I've been through medical training. I'm a physician. And the average physician never hears any of the stuff I just talked about. The average psychiatrist doesn't get any training in trauma.",
+        "text": (
+            "And I guess to take this one step further, I've heard you talk about that one of the main problems with "
+            "society today is that a lot of people who have mental health struggles and they're struggling with "
+            "situations this where they feel stuck and they can't get out of their own way at times. They feel people "
+            "are against them. They're dealing with trauma. And then they might go see somebody who's not trained in "
+            "trauma. They don't have the experience. How can somebody begin to take that path and make sure that "
+            "they're finding somebody that is trained in that and then also that they're able to self-regulate "
+            "themselves. When needed. , that's a huge question because unfortunately, look, I've been through medical "
+            "training. I'm a physician. And the average physician never hears any of the stuff I just talked about. "
+            "The average psychiatrist doesn't get any training in trauma."
+        ),
         "style": "therapeutic",
         "confidence": 3.0,
         "quality": 0.7,

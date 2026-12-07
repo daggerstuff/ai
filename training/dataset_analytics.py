@@ -12,7 +12,10 @@ def generate_analytics_report():
     report = [
         "# Pixelated Empathy Dataset Card",
         "## Overview",
-        "This dataset contains highly-curated, multi-turn clinical interactions explicitly tailored for therapeutic LLM fine-tuning.",
+        (
+            "This dataset contains highly-curated, multi-turn clinical interactions explicitly tailored for "
+            "therapeutic LLM fine-tuning."
+        ),
         "",
         "## Statistics",
     ]

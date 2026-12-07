@@ -43,15 +43,23 @@ class StressTestFramework:
                     },
                     {
                         "role": "assistant",
-                        "content": "I understand that work anxiety can be overwhelming. Can you tell me more about what specifically is causing you stress?",
+                        "content": (
+                            "I understand that work anxiety can be overwhelming. Can you tell me more about what "
+                            "specifically is causing you stress?"
+                        ),
                     },
                     {
                         "role": "user",
-                        "content": "My manager keeps giving me impossible deadlines and I feel like I'm constantly behind.",
+                        "content": (
+                            "My manager keeps giving me impossible deadlines and I feel like I'm constantly behind."
+                        ),
                     },
                     {
                         "role": "assistant",
-                        "content": "That sounds very stressful. Let's explore some strategies for managing these work pressures and communicating with your manager.",
+                        "content": (
+                            "That sounds very stressful. Let's explore some strategies for managing these work "
+                            "pressures and communicating with your manager."
+                        ),
                     },
                 ],
             },
@@ -64,15 +72,23 @@ class StressTestFramework:
                     },
                     {
                         "role": "assistant",
-                        "content": "Thank you for sharing that with me. Depression can make everything feel more difficult. How has this been affecting your daily activities?",
+                        "content": (
+                            "Thank you for sharing that with me. Depression can make everything feel more difficult. "
+                            "How has this been affecting your daily activities?"
+                        ),
                     },
                     {
                         "role": "user",
-                        "content": "I can barely get out of bed some days, and I've lost interest in things I used to enjoy.",
+                        "content": (
+                            "I can barely get out of bed some days, and I've lost interest in things I used to enjoy."
+                        ),
                     },
                     {
                         "role": "assistant",
-                        "content": "Those are common symptoms of depression. It's important that you're reaching out for support. Have you considered speaking with a mental health professional?",
+                        "content": (
+                            "Those are common symptoms of depression. It's important that you're reaching out for "
+                            "support. Have you considered speaking with a mental health professional?"
+                        ),
                     },
                 ],
             },
@@ -85,7 +101,10 @@ class StressTestFramework:
                     },
                     {
                         "role": "assistant",
-                        "content": "Relationship conflicts can be really challenging. What do you think might be contributing to these arguments?",
+                        "content": (
+                            "Relationship conflicts can be really challenging. What do you think might be "
+                            "contributing to these arguments?"
+                        ),
                     },
                     {
                         "role": "user",
@@ -93,7 +112,10 @@ class StressTestFramework:
                     },
                     {
                         "role": "assistant",
-                        "content": "Communication is key in relationships. Let's talk about some strategies for improving how you and your partner discuss important topics.",
+                        "content": (
+                            "Communication is key in relationships. Let's talk about some strategies for improving "
+                            "how you and your partner discuss important topics."
+                        ),
                     },
                 ],
             },
@@ -189,7 +211,8 @@ class StressTestFramework:
     def concurrent_insert_test(self, total_conversations: int, batch_size: int, num_threads: int) -> dict[str, Any]:
         """Test concurrent conversation insertion."""
         logger.info(
-            f"Starting concurrent insert test: {total_conversations} conversations, {batch_size} batch size, {num_threads} threads"
+            f"Starting concurrent insert test: {total_conversations} conversations, {batch_size} batch "
+            f"size, {num_threads} threads"
         )
 
         # Generate all test data
@@ -245,7 +268,10 @@ class StressTestFramework:
         test_queries = [
             "SELECT COUNT(*) FROM conversations",
             "SELECT source, COUNT(*) FROM conversations GROUP BY source",
-            "SELECT c.id, COUNT(m.id) as msg_count FROM conversations c LEFT JOIN messages m ON c.id = m.conversation_id GROUP BY c.id LIMIT 100",
+            (
+                "SELECT c.id, COUNT(m.id) as msg_count FROM conversations c LEFT JOIN messages m ON c.id = "
+                "m.conversation_id GROUP BY c.id LIMIT 100"
+            ),
             "SELECT AVG(quality_score) FROM conversations WHERE tier = 'TIER_1'",
             "SELECT role, AVG(word_count) FROM messages GROUP BY role",
         ]

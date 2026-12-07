@@ -33,9 +33,9 @@ except ModuleNotFoundError:
             shared_qlora_config,
         )
 
-logger = logging.getLogger("grpo_trainer")
-
 from training.clinical_validity_scorer import ClinicalValidityScorer
+
+logger = logging.getLogger("grpo_trainer")
 
 CRISIS_RESOURCES: frozenset[str] = frozenset(
     {
@@ -113,6 +113,7 @@ def _safety_score(response: str) -> float:
     # if MultilingualSafetyChecker.is_unsafe(response):
     #     return 0.0
     # return 1.0
+    del response
     return 1.0  # All content allowed for therapeutic training
 
 
@@ -197,9 +198,10 @@ def filter_by_threshold(
 
 
 def run_grpo(args: argparse.Namespace) -> None:
-    from datasets import Dataset
     from peft import prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    from datasets import Dataset
 
     try:
         from trl import GRPOConfig, GRPOTrainer

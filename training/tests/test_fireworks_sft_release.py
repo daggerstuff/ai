@@ -68,6 +68,9 @@ def test_describe_model_reads_tunability_from_the_model_and_arch_from_details(
     }
 
     def fake_get(url: str, api_key: str | None, timeout: float = 30.0) -> tuple[int, str]:
+        del api_key
+        del url
+        del timeout
         return 200, json.dumps(payload)
 
     monkeypatch.setattr(launcher, "http_get", fake_get)
@@ -86,6 +89,9 @@ def test_describe_model_reports_a_failure_without_raising(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def fake_get(url: str, api_key: str | None, timeout: float = 30.0) -> tuple[int, str]:
+        del timeout
+        del api_key
+        del url
         return 412, "Account linencloset is suspended"
 
     monkeypatch.setattr(launcher, "http_get", fake_get)

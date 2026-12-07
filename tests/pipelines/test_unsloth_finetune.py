@@ -51,7 +51,7 @@ class TestUnslothFinetunePipeline:
             f.flush()
             path = f.name
         try:
-            with pytest.raises(ValueError):
+            with pytest.raises(ValueError, match="Missing required config fields"):
                 unsloth_mod.load_training_config(config_path=path)
         finally:
             os.remove(path)
@@ -80,7 +80,10 @@ class TestUnslothFinetunePipeline:
 
     def test_finetune_with_unsloth_valueerror(self):
         """If config is missing required fields, finetune_with_unsloth raises ValueError."""
-        with patch.object(unsloth_mod, "unsloth", MagicMock()), pytest.raises(ValueError):
+        with (
+            patch.object(unsloth_mod, "unsloth", MagicMock()),
+            pytest.raises(ValueError, match="Config is missing required fields"),
+        ):
             unsloth_mod.finetune_with_unsloth(tokenized_data=[], config={"batch_size": 1})
 
     def test_finetune_with_unsloth_runtime_error(self):

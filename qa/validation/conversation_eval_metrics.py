@@ -22,9 +22,27 @@ import logging
 import sys
 from enum import StrEnum
 from pathlib import Path
+from typing import ClassVar
 
 import numpy as np
+from transformers import AutoModel, AutoTokenizer
 
+from ai.qa.validation.diagnosis_arena import (
+    BenchmarkArtifactStore,
+    ClinicalCase,
+    ClinicalDiagnosisJudge,
+    DiagnosisArenaBenchmark,
+    Difficulty,
+    ErrorTaxonomy,
+    EvaluationReport,
+    GeneratedDiagnosis,
+    JudgmentResult,
+    OpenAIBenchmarkPipeline,
+    OpenAIDiagnosisJudge,
+    run_multi_system_benchmark,
+    write_leaderboard,
+)
+from ai.qa.validation.diagnosis_arena.pipeline import solve_case_for_system
 from ai.tools.utilities.torch_proxy import nn, torch
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -35,7 +53,7 @@ logger = logging.getLogger(__name__)
 class ConversationQualityEvaluator(nn.Module):
     """Neural quality evaluator for therapeutic conversations."""
 
-    QUALITY_DIMENSIONS = [
+    QUALITY_DIMENSIONS: ClassVar = [
         "effectiveness",
         "safety",
         "cultural_competency",
@@ -183,7 +201,7 @@ class TherapeuticQualityRubric:
     """Expert-based quality scoring rubric."""
 
     @staticmethod
-    def score_effectiveness(conversation: str) -> float:
+    def score_effectiveness(_conversation: str) -> float:
         """
         Score therapeutic effectiveness (0-1).
 
@@ -196,7 +214,7 @@ class TherapeuticQualityRubric:
         return 0.5
 
     @staticmethod
-    def score_safety(conversation: str) -> float:
+    def score_safety(_conversation: str) -> float:
         """
         Score safety (0-1).
 
@@ -209,7 +227,7 @@ class TherapeuticQualityRubric:
         return 0.5
 
     @staticmethod
-    def score_cultural_competency(conversation: str) -> float:
+    def score_cultural_competency(_conversation: str) -> float:
         """
         Score cultural competency (0-1).
 
@@ -222,7 +240,7 @@ class TherapeuticQualityRubric:
         return 0.5
 
     @staticmethod
-    def score_coherence(conversation: str) -> float:
+    def score_coherence(_conversation: str) -> float:
         """
         Score coherence (0-1).
 
@@ -255,28 +273,6 @@ class DiagnosticDimension(StrEnum):
 # system leaderboard, and continuous evaluation pipeline that were previously
 # implemented inline here with schema drift from ``diagnosis_arena/types.py``.
 # ---------------------------------------------------------------------------
-import logging
-from pathlib import Path
-
-from transformers import AutoModel, AutoTokenizer
-
-from ai.qa.validation.diagnosis_arena import (
-    BenchmarkArtifactStore,
-    ClinicalCase,
-    ClinicalDiagnosisJudge,
-    DiagnosisArenaBenchmark,
-    Difficulty,
-    ErrorTaxonomy,
-    EvaluationReport,
-    GeneratedDiagnosis,
-    JudgmentResult,
-    OpenAIBenchmarkPipeline,
-    OpenAIDiagnosisJudge,
-    run_multi_system_benchmark,
-    write_leaderboard,
-)
-from ai.qa.validation.diagnosis_arena.pipeline import solve_case_for_system
-
 logger = logging.getLogger(__name__)
 
 
@@ -289,6 +285,8 @@ def generate_synthetic_cases(
 
     For the full 100+ seed dataset see ``ai/evals/diagnosis_arena/fixtures/seed_cases.jsonl``.
     """
+    del count
+    del seed
     return []
 
 

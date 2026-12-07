@@ -29,6 +29,9 @@ class NullMemoryManager(BaseMemoryManager):
         self._lock = threading.Lock()
         self.MAX_MEMORIES_PER_USER = 1000  # Prevent OOM
 
+    def close(self) -> None:
+        """No resources to release for the in-memory manager."""
+
     def _generate_id(self) -> str:
         """Generate unique memory ID."""
         self._memory_counter += 1

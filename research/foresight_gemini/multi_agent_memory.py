@@ -202,6 +202,7 @@ class MultiAgentMemory:
         Returns:
             Reflection insight and references
         """
+        del query
         try:
             agent = context.current_agent
             disposition = disposition_override or (agent.role.value if agent else "neutral")
@@ -211,7 +212,9 @@ class MultiAgentMemory:
             # If the underlying client supports native reflect (e.g., ForesightMemoryManager)
             memories = await self.get_shared_context(context)
             return {
-                "answer": f"Simulated reflection ({disposition} disposition) based on {len(memories)} session memories.",
+                (
+                    "answer"
+                ): f"Simulated reflection ({disposition} disposition) based on {len(memories)} session memories.",
                 "memories": memories,
             }
         except Exception as e:

@@ -62,7 +62,7 @@ class TestEmpathAdapter:
     def test_download_skips_when_files_present(self, adapter, monkeypatch):
         _populate_raw(adapter)
         called = []
-        monkeypatch.setattr("datasets.load_dataset", lambda *a, **kw: called.append(True))
+        monkeypatch.setattr("datasets.load_dataset", lambda *_a, **_kw: called.append(True))
         adapter.download()
         assert not called
 
@@ -117,7 +117,7 @@ class TestEmpathAdapter:
 
     def test_full_run(self, adapter, sample_rows, monkeypatch):
         _populate_raw(adapter, sample_rows)
-        monkeypatch.setattr("datasets.load_dataset", lambda *a, **kw: None)
+        monkeypatch.setattr("datasets.load_dataset", lambda *_a, **_kw: None)
         output = adapter.run()
         assert output.exists()
         lines = output.read_text(encoding="utf-8").strip().split("\n")

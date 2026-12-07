@@ -560,14 +560,14 @@ class DatasetPerformanceImpactAnalyzer:
         )
 
         # Estimate processing costs (hypothetical rates)
-        COST_PER_CONVERSATION = 0.10  # $0.10 per conversation
-        COST_PER_WORD = 0.001  # $0.001 per word
-        COST_PER_HOUR = 5.0  # $5 per processing hour
+        cost_per_conversation = 0.10  # $0.10 per conversation
+        cost_per_word = 0.001  # $0.001 per word
+        cost_per_hour = 5.0  # $5 per processing hour
 
         dataset_costs["estimated_cost"] = (
-            dataset_costs["conversation_id"] * COST_PER_CONVERSATION
-            + dataset_costs["word_count"] * COST_PER_WORD
-            + dataset_costs["processing_time_hours"].fillna(1) * COST_PER_HOUR
+            dataset_costs["conversation_id"] * cost_per_conversation
+            + dataset_costs["word_count"] * cost_per_word
+            + dataset_costs["processing_time_hours"].fillna(1) * cost_per_hour
         )
 
         # Calculate value (from previous analysis)
@@ -575,12 +575,12 @@ class DatasetPerformanceImpactAnalyzer:
         dataset_engagement = datasets_info.groupby("dataset")["engagement_score"].mean()
 
         # Estimate value in monetary terms (hypothetical)
-        VALUE_PER_QUALITY_POINT = 0.50  # $0.50 per quality point
-        VALUE_PER_ENGAGEMENT_POINT = 0.30  # $0.30 per engagement point
+        value_per_quality_point = 0.50  # $0.50 per quality point
+        value_per_engagement_point = 0.30  # $0.30 per engagement point
 
         dataset_costs["estimated_value"] = (
-            dataset_quality * VALUE_PER_QUALITY_POINT * dataset_costs["conversation_id"]
-            + dataset_engagement * VALUE_PER_ENGAGEMENT_POINT * dataset_costs["conversation_id"]
+            dataset_quality * value_per_quality_point * dataset_costs["conversation_id"]
+            + dataset_engagement * value_per_engagement_point * dataset_costs["conversation_id"]
         )
 
         # Calculate ROI
@@ -835,7 +835,10 @@ class DatasetPerformanceImpactAnalyzer:
         if high_scalability_datasets:
             recommendations["strategic_initiatives"].extend(
                 [
-                    f"Launch scaling initiatives for high-potential datasets: {', '.join(high_scalability_datasets[:2])}",
+                    (
+                        f"Launch scaling initiatives for high-potential "
+                        f"datasets: {', '.join(high_scalability_datasets[:2])}"
+                    ),
                     "Develop standardized scaling frameworks",
                     "Create performance monitoring dashboards",
                 ]

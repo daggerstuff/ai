@@ -17,6 +17,7 @@ upstream record is preserved as ``_raw`` for downstream consumers that need it
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from collections.abc import Iterable
@@ -128,7 +129,6 @@ def main(argv: list[str] | None = None) -> int:
     Usage:
         python meddies_adapter.py <input.jsonl> <output.jsonl>
     """
-    import argparse
 
     parser = argparse.ArgumentParser(
         description="Adapt raw Meddies/meddies-persona-vie records to PAL fixture schema.",
@@ -143,8 +143,8 @@ def main(argv: list[str] | None = None) -> int:
 
     n = 0
     with args.input.open(encoding="utf-8") as fin, args.output.open("w", encoding="utf-8") as fout:
-        for line in fin:
-            line = line.strip()
+        for raw_line in fin:
+            line = raw_line.strip()
             if not line:
                 continue
             record = json.loads(line)

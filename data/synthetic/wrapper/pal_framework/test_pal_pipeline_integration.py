@@ -30,6 +30,7 @@ from __future__ import annotations
 import json
 import random
 import tempfile
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -312,9 +313,12 @@ class TestPhase0Synthesizer:
             assert adapted["_raw"] is raw, f"record {i} _raw does not reference original"
             # Verify mapped fields exist
             demo = adapted["demographics"]
-            assert "age" in demo and "gender" in demo and "location" in demo
+            assert "age" in demo
+            assert "gender" in demo
+            assert "location" in demo
             health = adapted["healthcare_behavior"]
-            assert "health_literacy" in health and "preference" in health
+            assert "health_literacy" in health
+            assert "preference" in health
 
     def test_persona_strings_have_no_json_leakage(self, meddies_adapter) -> None:
         """Phase 1: formatted persona strings must be pure NL with no JSON chars."""
@@ -323,7 +327,8 @@ class TestPhase0Synthesizer:
         for i, raw in enumerate(_SYNTHETIC_RAW_RECORDS):
             adapted = meddies_adapter(raw)
             persona = format_persona(adapted)
-            assert isinstance(persona, str) and len(persona) > 0
+            assert isinstance(persona, str)
+            assert len(persona) > 0
             _assert_no_json_leakage(persona, f"persona {i}")
 
     def test_builders_are_deterministic(self, meddies_adapter, meddies_synthesizer) -> None:
@@ -357,11 +362,14 @@ class TestPhase0Synthesizer:
         assert len(records) == len(adapted), "should yield one record per input"
         for i, rec in enumerate(records):
             assert set(rec.keys()) >= {"dialogue", "personas", "correct_index"}, f"record {i} missing keys"
-            assert isinstance(rec["dialogue"], str) and len(rec["dialogue"]) > 0
-            assert isinstance(rec["personas"], list) and len(rec["personas"]) >= 4
+            assert isinstance(rec["dialogue"], str)
+            assert len(rec["dialogue"]) > 0
+            assert isinstance(rec["personas"], list)
+            assert len(rec["personas"]) >= 4
             assert 0 <= rec["correct_index"] < len(rec["personas"])
             # Dialogue should be a realistic medical conversation
-            assert "Patient:" in rec["dialogue"] and "Doctor:" in rec["dialogue"]
+            assert "Patient:" in rec["dialogue"]
+            assert "Doctor:" in rec["dialogue"]
 
     def test_build_selection_input_persona_order(self, meddies_adapter, meddies_synthesizer) -> None:
         """The correct_index should point to the original record in the shuffled personas list."""
@@ -383,9 +391,12 @@ class TestPhase0Synthesizer:
         assert len(records) == len(adapted)
         for i, rec in enumerate(records):
             assert set(rec.keys()) >= {"persona", "dialogue", "response"}, f"record {i} missing keys"
-            assert isinstance(rec["persona"], dict) and "demographics" in rec["persona"]
-            assert isinstance(rec["dialogue"], str) and len(rec["dialogue"]) > 0
-            assert isinstance(rec["response"], str) and len(rec["response"]) > 0
+            assert isinstance(rec["persona"], dict)
+            assert "demographics" in rec["persona"]
+            assert isinstance(rec["dialogue"], str)
+            assert len(rec["dialogue"]) > 0
+            assert isinstance(rec["response"], str)
+            assert len(rec["response"]) > 0
 
     def test_build_dpo_input_schema(self, meddies_adapter, meddies_synthesizer) -> None:
         """Phase 3.1 input records have the correct schema."""
@@ -400,8 +411,10 @@ class TestPhase0Synthesizer:
                 "chosen_response",
                 "rejected_response",
             }, f"record {i} missing keys"
-            assert isinstance(rec["chosen_response"], str) and len(rec["chosen_response"]) > 0
-            assert isinstance(rec["rejected_response"], str) and len(rec["rejected_response"]) > 0
+            assert isinstance(rec["chosen_response"], str)
+            assert len(rec["chosen_response"]) > 0
+            assert isinstance(rec["rejected_response"], str)
+            assert len(rec["rejected_response"]) > 0
             # Chosen and rejected must differ (preference signal)
             assert rec["chosen_response"] != rec["rejected_response"], "chosen/rejected must differ"
             # Rejected should contain medical jargon (violates persona)
@@ -437,7 +450,8 @@ class TestPhase0Synthesizer:
         with p1_path.open("w", encoding="utf-8") as f:
             for a in adapted:
                 f.write(json.dumps({"persona_string": format_persona(a)}, ensure_ascii=False) + "\n")
-        assert p1_path.exists() and p1_path.stat().st_size > 0
+        assert p1_path.exists()
+        assert p1_path.stat().st_size > 0
         lines = list(p1_path.open())
         assert len(lines) == len(adapted)
 
@@ -446,21 +460,24 @@ class TestPhase0Synthesizer:
         with sel_path.open("w", encoding="utf-8") as f:
             for rec in meddies_synthesizer.build_selection_input(adapted, rng, n_distractors=3):
                 f.write(_safe_json(rec) + "\n")
-        assert sel_path.exists() and sel_path.stat().st_size > 0
+        assert sel_path.exists()
+        assert sel_path.stat().st_size > 0
 
         # Phase 2.2 input
         dia_path = tmp_output_dir / "input_phase_2_2_dialogue.jsonl"
         with dia_path.open("w", encoding="utf-8") as f:
             for rec in meddies_synthesizer.build_dialogue_input(adapted, rng):
                 f.write(_safe_json(rec) + "\n")
-        assert dia_path.exists() and dia_path.stat().st_size > 0
+        assert dia_path.exists()
+        assert dia_path.stat().st_size > 0
 
         # Phase 3.1 input
         dpo_path = tmp_output_dir / "input_phase_3_1_dpo.jsonl"
         with dpo_path.open("w", encoding="utf-8") as f:
             for rec in meddies_synthesizer.build_dpo_input(adapted, rng):
                 f.write(_safe_json(rec) + "\n")
-        assert dpo_path.exists() and dpo_path.stat().st_size > 0
+        assert dpo_path.exists()
+        assert dpo_path.stat().st_size > 0
 
         # Store paths for downstream tests
         _store_paths(tmp_output_dir, p1_path, sel_path, dia_path, dpo_path)
@@ -497,7 +514,7 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
 # ===========================================================================
 
 
-class TestPhase2_1Selection:
+class TestPhase21Selection:
     """Exercises generate_selection_dataset on the synthesized Phase 2.1 input."""
 
     @pytest.fixture(scope="class")
@@ -516,6 +533,7 @@ class TestPhase2_1Selection:
 
     def test_output_record_count(self, selection_output, selection_gen) -> None:
         """Output should have the same number of records as input (no filtering)."""
+        del selection_gen
         records = _load_jsonl(selection_output)
         input_records = _load_jsonl(_pipeline_paths["selection_input"])
         assert len(records) == len(input_records)
@@ -568,7 +586,7 @@ class TestPhase2_1Selection:
 # ===========================================================================
 
 
-class TestPhase2_2Dialogue:
+class TestPhase22Dialogue:
     """Exercises generate_sft_dialogue on the synthesized Phase 2.2 input."""
 
     @pytest.fixture(scope="class")
@@ -628,7 +646,8 @@ class TestPhase2_2Dialogue:
         for i, rec in enumerate(records):
             meta = rec.get("metadata", {})
             assert "persona_string" in meta, f"record {i} missing persona_string"
-            assert isinstance(meta["persona_string"], str) and len(meta["persona_string"]) > 0
+            assert isinstance(meta["persona_string"], str)
+            assert len(meta["persona_string"]) > 0
             assert "estimated_tokens" in meta, f"record {i} missing estimated_tokens"
             assert meta["estimated_tokens"] > 0
 
@@ -638,7 +657,7 @@ class TestPhase2_2Dialogue:
 # ===========================================================================
 
 
-class TestPhase2_3UnifiedSft:
+class TestPhase23UnifiedSft:
     """Exercises build_unified_sft combining selection + dialogue outputs."""
 
     @pytest.fixture(scope="class")
@@ -716,7 +735,7 @@ class TestPhase2_3UnifiedSft:
 # ===========================================================================
 
 
-class TestPhase3_1Dpo:
+class TestPhase31Dpo:
     """Exercises generate_dpo_pairs on the synthesized Phase 3.1 input."""
 
     @pytest.fixture(scope="class")
@@ -745,9 +764,12 @@ class TestPhase3_1Dpo:
             assert "prompt" in rec, f"record {i} missing prompt"
             assert "chosen" in rec, f"record {i} missing chosen"
             assert "rejected" in rec, f"record {i} missing rejected"
-            assert isinstance(rec["prompt"], str) and len(rec["prompt"]) > 0
-            assert isinstance(rec["chosen"], list) and len(rec["chosen"]) == 1
-            assert isinstance(rec["rejected"], list) and len(rec["rejected"]) == 1
+            assert isinstance(rec["prompt"], str)
+            assert len(rec["prompt"]) > 0
+            assert isinstance(rec["chosen"], list)
+            assert len(rec["chosen"]) == 1
+            assert isinstance(rec["rejected"], list)
+            assert len(rec["rejected"]) == 1
             chosen_role = rec["chosen"][0]["role"]
             rejected_role = rec["rejected"][0]["role"]
             assert chosen_role == "assistant", f"record {i}: chosen role is {chosen_role}, expected assistant"
@@ -784,7 +806,7 @@ class TestPhase3_1Dpo:
 # ===========================================================================
 
 
-class TestPhase3_2DpoLint:
+class TestPhase32DpoLint:
     """Exercises lint_dpo_dataset on the DPO output."""
 
     @pytest.fixture(scope="class")
@@ -856,19 +878,21 @@ class TestPhase5Inference:
     @pytest.fixture(scope="class")
     def wrapper(self, adapted_records, inference_wrapper_module) -> Any:
         """Create a PalInferenceWrapper with stub clients + the synthetic personas."""
-        PalInferenceWrapper = inference_wrapper_module.PalInferenceWrapper
+        pal_inference_wrapper = inference_wrapper_module.PalInferenceWrapper
 
         # Stub selector: always returns "1" (first candidate)
         class _StubSelector:
             def __call__(self, messages: list[dict[str, str]]) -> str:
+                del messages
                 return "1"
 
         # Stub generator: returns a canned persona-aligned response
         class _StubGenerator:
             def __call__(self, messages: list[dict[str, str]]) -> str:
+                del messages
                 return "I have been feeling this way for a while now. Thank you for explaining things clearly, doctor."
 
-        return PalInferenceWrapper(
+        return pal_inference_wrapper(
             selector_client=_StubSelector(),
             generator_client=_StubGenerator(),
             candidate_personas=adapted_records,
@@ -960,14 +984,15 @@ class TestPhase5Inference:
 
     def test_selection_parse_error(self, inference_wrapper_module) -> None:
         """A selector that returns non-numeric text should raise SelectionParseError."""
-        PalInferenceWrapper = inference_wrapper_module.PalInferenceWrapper
+        pal_inference_wrapper = inference_wrapper_module.PalInferenceWrapper
         from inference_wrapper import SelectionParseError
 
         class _BadSelector:
             def __call__(self, messages: list[dict[str, str]]) -> str:
+                del messages
                 return "not a number"
 
-        bad = PalInferenceWrapper(
+        bad = pal_inference_wrapper(
             selector_client=_BadSelector(),
             generator_client=_StubGenerator(),
             candidate_personas=_SYNTHETIC_RAW_RECORDS[:3],
@@ -1000,6 +1025,7 @@ class TestCrossStageDataFlow:
     def test_selection_input_persona_matches_selection_output(self, tmp_output_dir, selection_gen) -> None:
         """The correct_index in the Phase 2.1 input should correspond to the
         correct_option in the Phase 2.1 output metadata."""
+        del selection_gen
         sel_input = _pipeline_paths.get("selection_input")
         sel_output = tmp_output_dir / "phase_2_1_selection_sft.jsonl"
         if not sel_input or not sel_output.exists():
@@ -1022,6 +1048,7 @@ class TestCrossStageDataFlow:
     def test_persona_from_dialogue_input_appears_in_sft_output(self, tmp_output_dir, dialogue_gen) -> None:
         """The persona that was used to generate the dialogue input should
         be referenced in the SFT output's user message."""
+        del dialogue_gen
         dia_input = _pipeline_paths.get("dialogue_input")
         dia_output = tmp_output_dir / "phase_2_2_dialogue_sft.jsonl"
         if not dia_input or not dia_output.exists():
@@ -1070,9 +1097,9 @@ class TestCrossStageDataFlow:
 
         adapted = meddies_adapter(_SYNTHETIC_RAW_RECORDS[0])
         adapted_records = [meddies_adapter(r) for r in _SYNTHETIC_RAW_RECORDS]
-        PalInferenceWrapper = inference_wrapper_module.PalInferenceWrapper
+        pal_inference_wrapper = inference_wrapper_module.PalInferenceWrapper
 
-        w = PalInferenceWrapper(
+        w = pal_inference_wrapper(
             selector_client=_StubSelector(),
             generator_client=_StubGenerator(),
             candidate_personas=adapted_records,
@@ -1091,6 +1118,7 @@ class _StubSelector:
     """Canonical stub selector: returns "1" for any input."""
 
     def __call__(self, messages: list[dict[str, str]]) -> str:
+        del messages
         return "1"
 
 
@@ -1098,6 +1126,7 @@ class _StubGenerator:
     """Canonical stub generator reused across inference tests."""
 
     def __call__(self, messages: list[dict[str, str]]) -> str:
+        del messages
         return "I have been feeling this way for a while now. Thank you for explaining things clearly, doctor."
 
 
@@ -1112,7 +1141,6 @@ def _safe_json(obj: Any, **kwargs: Any) -> str:
 
 
 def _json_default(obj: Any) -> str:
-    from datetime import date, datetime
 
     if isinstance(obj, (datetime, date)):
         return obj.isoformat()

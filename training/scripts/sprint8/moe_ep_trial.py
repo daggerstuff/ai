@@ -154,13 +154,13 @@ def _make_ep_linear_cls() -> type:
         output tensor only (aux stored on self.last_aux for collection).
         Routes each token to top_k experts, weighted sum.
         """
-        B, S, D = x.shape
+        b, s, d = x.shape
         # Router softmax over experts
         router_probs = torch.softmax(router_logits, dim=-1)  # (B,S,E)
         topk_probs, topk_idx = torch.topk(router_probs, k=top_k, dim=-1)  # (B,S,k)
         topk_probs = topk_probs / (topk_probs.sum(dim=-1, keepdim=True) + 1e-9)
 
-        out = torch.zeros(B, S, D, dtype=x.dtype, device=x.device)
+        out = torch.zeros(b, s, d, dtype=x.dtype, device=x.device)
         for k in range(top_k):
             for e in range(self.num_experts):
                 mask = topk_idx[..., k] == e  # (B,S) bool
@@ -181,16 +181,18 @@ def _make_ep_linear_cls() -> type:
         f_e = fraction of tokens dispatched to expert e
         P_e = mean router probability for expert e
         """
-        B, S, E = router_probs.shape
-        n_tokens = B * S
+        del self
+        del topk_probs
+        b, s, e = router_probs.shape
+        n_tokens = b * s
         # f_e: fraction routed to each expert (over all top-k dispatches)
         one_hot = torch.zeros_like(router_probs)
         src = torch.ones_like(topk_idx, dtype=router_probs.dtype)
         for k in range(topk_idx.shape[-1]):
             one_hot.scatter_add_(-1, topk_idx[..., k : k + 1], src[..., k : k + 1])
         f = one_hot.sum(dim=(0, 1)) / (n_tokens * topk_idx.shape[-1] + 1e-9)  # (E,)
-        P = router_probs.mean(dim=(0, 1))  # (E,)
-        return E * (f * P).sum()
+        p = router_probs.mean(dim=(0, 1))  # (E,)
+        return e * (f * p).sum()
 
     return type(
         "ExpertParallelLinear",
@@ -238,8 +240,8 @@ def _make_moe_layer_cls() -> type:
         self.top_k = top_k
         self.aux_weight = aux_weight
         self.router = nn.Linear(dim, num_experts, bias=False)
-        EPLinear = _make_ep_linear_cls()
-        self.expert_layer = EPLinear(dim, dim, num_experts, ep_size, bias=True)
+        ep_linear = _make_ep_linear_cls()
+        self.expert_layer = ep_linear(dim, dim, num_experts, ep_size, bias=True)
 
     def _moe_forward(self: Any, x: Any) -> Any:
         router_logits = self.router(x)  # (B,S,E)
@@ -254,14 +256,14 @@ def build_moe_mock_model(cfg: MoEEPTrialConfig) -> Any:
     """Build MoE mock 405B: SDPA attention + MoE layers stacked."""
     from torch import nn
 
-    SelfAttnBlock = _make_selfattn_block_cls()
-    MoELayer = _make_moe_layer_cls()
+    self_attn_block = _make_selfattn_block_cls()
+    moe_layer = _make_moe_layer_cls()
 
     layers = []
     for _i in range(cfg.mock_layers):
-        layers.append(SelfAttnBlock(cfg.mock_dim, cfg.mock_n_heads))
+        layers.append(self_attn_block(cfg.mock_dim, cfg.mock_n_heads))
         layers.append(
-            MoELayer(
+            moe_layer(
                 dim=cfg.mock_dim,
                 num_experts=cfg.num_experts,
                 ep_size=cfg.ep_size,
@@ -280,11 +282,11 @@ def build_dense_baseline_model(cfg: MoEEPTrialConfig) -> Any:
     """
     from torch import nn
 
-    SelfAttnBlock = _make_selfattn_block_cls()
+    self_attn_block = _make_selfattn_block_cls()
     # Dense FFN: D -> 4D -> D (standard transformer FFN)
     layers = []
     for _i in range(cfg.mock_layers):
-        layers.append(SelfAttnBlock(cfg.mock_dim, cfg.mock_n_heads))
+        layers.append(self_attn_block(cfg.mock_dim, cfg.mock_n_heads))
         layers.append(nn.Linear(cfg.mock_dim, cfg.mock_dim * 4))
         layers.append(nn.GELU())
         layers.append(nn.Linear(cfg.mock_dim * 4, cfg.mock_dim))
@@ -371,8 +373,8 @@ def run_moe_ep_trial(cfg: MoEEPTrialConfig) -> int:
     print(f"[PIX-4352] mock MoE model: {n_params} params, dim={cfg.mock_dim} layers={cfg.mock_layers}")
 
     # Direct MoE forward test (verify router + expert dispatch + aux loss)
-    MoELayer = _make_moe_layer_cls()
-    test_moe = MoELayer(
+    moe_layer = _make_moe_layer_cls()
+    test_moe = moe_layer(
         dim=cfg.mock_dim,
         num_experts=cfg.num_experts,
         ep_size=cfg.ep_size,
@@ -435,7 +437,8 @@ def run_moe_ep_trial(cfg: MoEEPTrialConfig) -> int:
         speedup = max(moe_tput, dense_tput) / min(moe_tput, dense_tput) if min(moe_tput, dense_tput) > 0 else 0
         print(f"[PIX-4352] Throughput: moe_ep={moe_tput:.2f} steps/s | dense={dense_tput:.2f} steps/s")
         print(
-            f"[PIX-4352] Winner: {winner} ({speedup:.2f}x) — NOTE: CPU mock, real verdict needs 8xH100 + real Megatron-LM"
+            f"[PIX-4352] Winner: {winner} ({speedup:.2f}x) — NOTE: CPU mock, real verdict needs 8xH100 + real "
+            f"Megatron-LM"
         )
 
     # WandB

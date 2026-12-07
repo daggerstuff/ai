@@ -129,10 +129,10 @@ def build_mock_model(cfg: HSDPCPTrialConfig) -> Any:
     """Build mock 70B-longctx model: stacked SDPA attention + Linear layers."""
     from torch import nn
 
-    SelfAttnBlock = _make_selfattn_block_cls()
+    self_attn_block = _make_selfattn_block_cls()
     layers = []
     for i in range(cfg.mock_layers):
-        layers.append(SelfAttnBlock(cfg.mock_dim, cfg.mock_n_heads))
+        layers.append(self_attn_block(cfg.mock_dim, cfg.mock_n_heads))
         layers.append(nn.Linear(cfg.mock_dim, cfg.mock_dim, bias=False))
         if i < cfg.mock_layers - 1:
             layers.append(nn.GELU())
@@ -211,6 +211,7 @@ def apply_hsdp_sharding(model: Any, mesh: Any, cfg: HSDPCPTrialConfig) -> tuple[
 
 def init_distributed_if_possible(cfg: HSDPCPTrialConfig) -> tuple[bool, str]:
     """Init torch.distributed if env vars set. Else skip (mesh init handles fallback)."""
+    del cfg
     if "RANK" not in os.environ and not os.environ.get("TORCHELASTIC_RUN_ID"):
         return False, "RANK unset - single-process (no torchrun)"
     try:
@@ -243,7 +244,8 @@ def init_wandb(cfg: HSDPCPTrialConfig) -> tuple[Any, str]:
 
 def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
     print(
-        f"[PIX-4350] HSDP+CP trial config: model={cfg.model_name} cp={cfg.cp_size} hsdp_group={cfg.hybrid_shard_group_size}"
+        f"[PIX-4350] HSDP+CP trial config: model={cfg.model_name} cp={cfg.cp_size} "
+        f"hsdp_group={cfg.hybrid_shard_group_size}"
     )
 
     errs = cfg.validate()
@@ -270,7 +272,8 @@ def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
     # CP check: per @167 context > 32K triggers CP
     cp_triggered = cfg.context_length > 32_768
     print(
-        f"[PIX-4350] CP: context={cfg.context_length} > 32K={cfg.context_length > 32_768} -> cp_triggered={cp_triggered} cp_size={cfg.cp_size}"
+        f"[PIX-4350] CP: context={cfg.context_length} > 32K={cfg.context_length > 32_768} -> "
+        f"cp_triggered={cp_triggered} cp_size={cfg.cp_size}"
     )
     print(f"[PIX-4350] CP backend: {cfg.attention_backend} (SDPA/TE per @292; MATH incompatible w/ DTensor)")
 

@@ -55,21 +55,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-_HERE = Path(__file__).resolve()
-_TRAIN_DIR = _HERE.parents[0]  # ai/training
-_AI_DIR = _HERE.parents[1]  # ai
-_REPO_DIR = _HERE.parents[2]  # pixelated
-sys.path.insert(0, str(_AI_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import aiohttp
-from dotenv import load_dotenv
 
 # NOTE: audit_arc_corpus imports load_dotenv(override=True) which clobbers shell
 # env; we load the repo .env WITHOUT override so an explicit shell CLEF_MODEL /
 # token still wins, and we never import that module (renderers inlined below).
-load_dotenv(_REPO_DIR / ".env", override=False)
-
-from training import clef_client
+from training._parent_env import AI_ROOT, clef_client
 from training.clef_client import (
     ClefConfig,
     ClefError,
@@ -77,6 +70,7 @@ from training.clef_client import (
     resolve_clef_config,
 )
 
+_TRAIN_DIR = AI_ROOT / "training"
 PROBE_SET = _TRAIN_DIR / "output" / "arc_corpus" / "eval_audit" / "probe_set.jsonl"
 OUT_DIR = _TRAIN_DIR / "output" / "arc_corpus" / "eval_clef"
 

@@ -152,14 +152,13 @@ def load_preference_dataset(
             "dpo_rejected",
         )
 
-    if pairs:
+    if pairs and conv_coerced:
         # Report schema mix so a silent conversational→string coercion
         # during PAL DPO runs is visible in logs.
-        if conv_coerced:
-            logger_instance.info(
-                "Coerced %d conversational (message-list) records to string form",
-                conv_coerced,
-            )
+        logger_instance.info(
+            "Coerced %d conversational (message-list) records to string form",
+            conv_coerced,
+        )
 
     logger_instance.info(
         "Loaded %d preference pairs (%d skipped due to missing fields)",
@@ -203,16 +202,19 @@ def save_metrics(output_dir: Path, metrics: dict[str, Any], beta: float) -> None
 
 
 def run_dpo(args: argparse.Namespace) -> None:
-    from datasets import Dataset
     from peft import prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    from datasets import Dataset
+
     try:
         from trl import DPOConfig, DPOTrainer
+
+        dpo_config_cls = DPOConfig
     except ImportError:
         from trl import DPOTrainer
 
-        DPOConfig = None
+        dpo_config_cls = None
 
     output_dir = Path(args.output_dir)
     max_seq_length = args.max_seq_length
@@ -267,8 +269,8 @@ def run_dpo(args: argparse.Namespace) -> None:
 
     callback = CheckpointVerificationCallback()
 
-    if DPOConfig is not None:
-        training_args = DPOConfig(
+    if dpo_config_cls is not None:
+        training_args = dpo_config_cls(
             output_dir=str(output_dir),
             per_device_train_batch_size=args.batch_size,
             learning_rate=args.learning_rate,

@@ -1,7 +1,3 @@
-from datetime import datetime
-
-import pytest
-
 #!/usr/bin/env python3
 """
 Comprehensive Unit Tests for Processing Components
@@ -18,23 +14,17 @@ Tests all core processing components including:
 import json
 import os
 import sqlite3
-import sys
 import tempfile
 import unittest
 import warnings
-from pathlib import Path
+from datetime import datetime
 from unittest.mock import Mock, patch
 
 import numpy as np
 import pandas as pd
-
-_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+import pytest
 
 warnings.simplefilter("default")
-
-# Add the monitoring directory to the path for imports
-sys.path.append(str(_PROJECT_ROOT / "ai" / "monitoring"))
-sys.path.append(str(_PROJECT_ROOT / "ai"))
 
 
 class TestDatabaseOperations(unittest.TestCase):
@@ -42,9 +32,8 @@ class TestDatabaseOperations(unittest.TestCase):
 
     def setUp(self):
         """Set up test database"""
-        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
-        self.test_db_path = self.test_db.name
-        self.test_db.close()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as _tmp_db:
+            self.test_db_path = _tmp_db.name
 
         # Create test database with sample data
         self._create_test_database()
@@ -102,7 +91,10 @@ class TestDatabaseOperations(unittest.TestCase):
                 "test_003",
                 "professional_dataset",
                 "priority_1",
-                '[{"human": "What is machine learning?", "assistant": "Machine learning is a subset of artificial intelligence."}]',
+                (
+                    '[{"human": "What is machine learning?", "assistant": "Machine learning is a subset of artificial '
+                    'intelligence."}]'
+                ),
                 85,
                 15,
                 2,
@@ -385,7 +377,7 @@ class TestUtilityFunctions(unittest.TestCase):
 
         # Test valid data
         valid_data = {"conversation_id": "test_001", "dataset_source": "test_dataset", "tier": "priority_1"}
-        is_valid, message = validate_conversation_data(valid_data)
+        is_valid, _message = validate_conversation_data(valid_data)
         assert is_valid
 
         # Test invalid data

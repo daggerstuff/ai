@@ -15,11 +15,12 @@ from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
-from starlette.routing import Route
+from starlette.routing import Mount, Route
 
 from ai.inference.api.emotions_service import app as emotions_app
 from ai.inference.api.mcp_server.memory_auth import authorize_memory_access
 from ai.research.reflection_bootstrap import create_and_start
+from ai.tools.utilities.platform.patient_psi.api import create_app
 
 logger = logging.getLogger(__name__)
 
@@ -144,10 +145,6 @@ async def reflect(request):
         logger.error(f"Reflection error: {e}")
         return JSONResponse({"error": "Internal server error"}, status_code=500)
 
-
-from starlette.routing import Mount
-
-from ai.tools.utilities.platform.patient_psi.api import create_app
 
 patient_psi_app = create_app(prefix="/api/v1/patient-psi")
 

@@ -13,15 +13,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
-
 # Add the monitoring directory to the path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-
 from quality_comparator import QualityComparator
 from quality_comparison_reporter import QualityComparisonReporter
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 # Configure logging
 logging.basicConfig(

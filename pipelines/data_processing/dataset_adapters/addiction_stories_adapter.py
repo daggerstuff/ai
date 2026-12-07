@@ -62,7 +62,8 @@ class AddictionStoriesAdapter(BaseDatasetAdapter):
                 f"Addiction Stories download failed: {e}\n"
                 "1. Visit: https://huggingface.co/datasets/KerenHaruvi/Addiction_Stories\n"
                 "2. Ensure `datasets` library is installed: pip install datasets\n"
-                "3. Run: python -c \"from datasets import load_dataset; ds = load_dataset('KerenHaruvi/Addiction_Stories')\"\n",
+                '3. Run: python -c "from datasets import load_dataset; ds = '
+                "load_dataset('KerenHaruvi/Addiction_Stories')\"\n",
                 encoding="utf-8",
             )
 

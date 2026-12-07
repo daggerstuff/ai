@@ -501,7 +501,8 @@ def run_dedup(args: argparse.Namespace) -> None:
                 args.near_dedup_window,
             )
             logger.info(
-                f"  {jsonl_file.name}: {stats.total_read} read, {len(stats.kept)} kept, {stats.exact_dupes} exact, {stats.near_dupes} near dup"
+                f"  {jsonl_file.name}: {stats.total_read} read, {len(stats.kept)} kept, {stats.exact_dupes} "
+                f"exact, {stats.near_dupes} near dup"
             )
             all_kept.extend(stats.kept)
             total_in += stats.total_read
@@ -626,7 +627,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--semantic_dedup",
         choices=["none", "lsh", "simhash"],
         default="none",
-        help="Near-dedup strategy: 'none' uses Jaccard window, 'lsh' uses MinHash/LSH banding, 'simhash' uses 64-bit SimHash + Hamming.",
+        help=(
+            "Near-dedup strategy: 'none' uses Jaccard window, 'lsh' uses MinHash/LSH banding, 'simhash' uses 64-bit "
+            "SimHash + Hamming."
+        ),
     )
     parser.add_argument(
         "--num_perm",

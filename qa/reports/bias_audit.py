@@ -17,6 +17,7 @@ import json
 import logging
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -147,11 +148,11 @@ class BiasAuditor:
         inference_fn: Callable[[dict[str, Any]], Any],
     ) -> BiasAuditReport:
         """Run full bias audit on examples using inference_fn."""
-        from datetime import UTC, datetime
 
         scored_examples = []
         skipped = 0
-        for ex in examples:
+        for raw_ex in examples:
+            ex = raw_ex
             output = inference_fn(ex)
             ex = dict(ex)
             score = _coerce_score(output)
@@ -203,7 +204,8 @@ class BiasAuditor:
         for key, groups in categories.items():
             if len(groups) < 2:
                 logger.warning(
-                    f"Bias audit: demographic category '{key}' has <2 groups ({list(groups.keys())}); skipping disparity analysis"
+                    f"Bias audit: demographic category '{key}' has <2 groups ({list(groups.keys())}); skipping "
+                    f"disparity analysis"
                 )
                 continue
 
@@ -317,8 +319,8 @@ def load_audit_examples(path: str) -> list[dict[str, Any]]:
     """Load examples from a JSONL file."""
     examples = []
     with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line:
                 examples.append(json.loads(line))
     return examples

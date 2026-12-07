@@ -346,9 +346,9 @@ def detect_transcript_features(description: str) -> dict:
     }
 
     detected_lang = None
-    for term in language_indicators:
+    for term, lang in language_indicators.items():
         if term in text:
-            detected_lang = language_indicators[term]
+            detected_lang = lang
             break
 
     features["language_detected"] = detected_lang

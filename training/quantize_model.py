@@ -48,7 +48,10 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
+import subprocess
 import sys
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -162,8 +165,9 @@ def quantize_gptq(
     Returns the output path.
     """
     from auto_gptq import AutoGPTQForCausalLM, BaseQuantizeConfig
-    from datasets import load_dataset
     from transformers import AutoTokenizer
+
+    from datasets import load_dataset
 
     logger.info("GPTQ quantization: %s → %d-bit (group_size=%d)", model_path, bits, group_size)
 
@@ -215,8 +219,6 @@ def quantize_gguf(
 
     Returns the output path (the .gguf file).
     """
-    import os
-    import subprocess
 
     llama_dir = os.environ.get("LLAMA_CPP_DIR", "")
     if not llama_dir or not Path(llama_dir).exists():
@@ -288,7 +290,6 @@ def benchmark_latency(
 
     Returns the average tokens/sec across ``rounds`` runs.
     """
-    import time
 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -472,12 +473,14 @@ def main() -> int:
     report_path.write_text(json.dumps(stats.to_dict(), indent=2) + "\n", encoding="utf-8")
     print(f"[quantize] report written to {report_path}")
     print(
-        f"[quantize] {args.method}: {original_size:.1f} MB → {quantized_size:.1f} MB ({compression_ratio:.1f}x compression)"
+        f"[quantize] {args.method}: {original_size:.1f} MB → {quantized_size:.1f} MB ({compression_ratio:.1f}x "
+        f"compression)"
     )
 
     if stats.speedup is not None:
         print(
-            f"[quantize] latency: {stats.latency_quantized_tps:.1f} tps (baseline: {stats.latency_baseline_tps:.1f} tps, {stats.speedup:.2f}x speedup)"
+            f"[quantize] latency: {stats.latency_quantized_tps:.1f} tps "
+            f"(baseline: {stats.latency_baseline_tps:.1f} tps, {stats.speedup:.2f}x speedup)"
         )
 
     return 0

@@ -7,11 +7,13 @@ Parses Tim Fletcher YouTube transcripts into dialogue turns for voice training.
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +32,7 @@ class DialogueTurn:
 class TranscriptParser:
     """Parses raw transcript text files into structured dialogue turns."""
 
-    SPEAKER_PATTERNS = [
+    SPEAKER_PATTERNS: ClassVar = [
         re.compile(r"^(Speaker\s*\d+|Person\s*\d+|Client|Therapist|User|Assistant):\s*", re.IGNORECASE),
         re.compile(r"^([A-Z][a-z]*(?:\s+\d+)?):\s+"),
         re.compile(r"^\[([A-Z][a-z]*(?:\s+\d+)?)\]\s*"),
@@ -52,8 +54,8 @@ class TranscriptParser:
         current_text: list[str] = []
         turn_index = 0
 
-        for line in lines:
-            line = line.strip()
+        for raw_line in lines:
+            line = raw_line.strip()
             if not line:
                 continue
 
@@ -138,7 +140,6 @@ class TranscriptParser:
 
 def main() -> None:
     """CLI entry point for transcript parsing."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Parse transcripts into dialogue turns")
     parser.add_argument(

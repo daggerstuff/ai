@@ -590,17 +590,22 @@ class QualityValidationAnalyzer:
             worst_metric = min(analyses.items(), key=lambda x: x[1].pass_rate)
 
             insights.append(
-                f"Best performing metric: {best_metric[0].replace('_', ' ').title()} ({best_metric[1].pass_rate:.1f}% pass rate)"
+                f"Best performing metric: {best_metric[0].replace('_', ' ').title()} "
+                f"({best_metric[1].pass_rate:.1f}% pass rate)"
             )
             insights.append(
-                f"Lowest performing metric: {worst_metric[0].replace('_', ' ').title()} ({worst_metric[1].pass_rate:.1f}% pass rate)"
+                f"Lowest performing metric: {worst_metric[0].replace('_', ' ').title()} "
+                f"({worst_metric[1].pass_rate:.1f}% pass rate)"
             )
 
             # Score insights
             high_score_metrics = [m for m, a in analyses.items() if a.average_score >= 0.8]
             if high_score_metrics:
                 insights.append(
-                    f"High-scoring metrics ({len(high_score_metrics)}): {', '.join([m.replace('_', ' ').title() for m in high_score_metrics])}"
+                    f"High-scoring metrics "
+                    f"({len(high_score_metrics)}): {
+                        (', ').join([m.replace('_', ' ').title() for m in high_score_metrics])
+                    }"
                 )
 
             # Failure pattern insights
@@ -616,7 +621,8 @@ class QualityValidationAnalyzer:
                 safety_analysis = analyses["safety_score"]
                 if safety_analysis.pass_rate < 95:
                     insights.append(
-                        f"CRITICAL: Safety validation pass rate ({safety_analysis.pass_rate:.1f}%) below required 95% threshold"
+                        f"CRITICAL: Safety validation pass rate ({safety_analysis.pass_rate:.1f}%) below "
+                        f"required 95% threshold"
                     )
 
             # Volume insights

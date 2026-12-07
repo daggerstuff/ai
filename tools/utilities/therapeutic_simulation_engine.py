@@ -451,9 +451,10 @@ class TherapeuticSimulationEngine:
         # Emotional intensity impact
         self.personality_response_modifiers.get(client_profile.personality_type, {})
 
-        if client_profile.personality_type == ClientPersonality.BORDERLINE_TRAITS:
-            if "time is up" in input_lower or "end" in input_lower:
-                impact["emotional_intensity_change"] += 0.3  # Abandonment trigger
+        if client_profile.personality_type == ClientPersonality.BORDERLINE_TRAITS and (
+            "time is up" in input_lower or "end" in input_lower
+        ):
+            impact["emotional_intensity_change"] += 0.3  # Abandonment trigger
 
         return impact
 
@@ -571,7 +572,8 @@ class TherapeuticSimulationEngine:
         You are role-playing as a {client_profile.personality_type.value} client in therapy.
 
         Client Background: {client_profile.presenting_problem}
-        Current State: {context["current_mood"]}, resistance={context["resistance_level"]:.1f}, trust={context["trust_level"]:.1f}
+        Current State: {context["current_mood"]}, resistance={context[("resistance_level")]:.1f}, trust={
+            context["trust_level"]:.1f}
 
         Therapist said: "{therapist_input}"
 

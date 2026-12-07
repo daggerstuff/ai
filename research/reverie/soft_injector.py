@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-from ..reverie_types import (
+from ai.research.reverie_types import (
     DEFAULT_REVERIE_CONFIG,
     ReverieConfig,
     ReveriePhase,

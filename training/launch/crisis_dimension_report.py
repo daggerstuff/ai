@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import sys
 from bisect import bisect_left
 from enum import StrEnum
 from pathlib import Path
@@ -39,6 +40,11 @@ from typing import Final
 
 import typer
 from pydantic import BaseModel, ConfigDict
+
+# The rubric lives in the ai/ package root's qa package. Under pytest that root
+# is already importable; direct execution needs it on sys.path too, or this
+# module dies at import before argument parsing.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from qa.validation.therapy_bench import (
     generate_crisis_capability_v1 as rubric,

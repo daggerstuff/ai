@@ -2,6 +2,8 @@
 """Tests for Linear backlog dispatch behavior."""
 
 import time
+import urllib.error
+import urllib.request
 
 from ai.qa.reports.linear_backlog_action_builder import build_linear_backlog_payload
 from ai.qa.reports.linear_backlog_dispatcher import LinearBacklogDispatcher
@@ -83,7 +85,10 @@ def test_dispatch_creates_items_when_api_called(monkeypatch, tmp_path):
 
     class DummyResponse:
         def __init__(self):
-            self._body = b'{"data": {"issueCreate": {"success": true, "issue": {"id": "ISSUE-1", "title": "Escalate safety review"}}}}'
+            self._body = (
+                b'{"data": {"issueCreate": {"success": true, "issue": {"id": "ISSUE-1", '
+                b'"title": "Escalate safety review"}}}}'
+            )
 
         def read(self):
             return self._body
@@ -95,10 +100,9 @@ def test_dispatch_creates_items_when_api_called(monkeypatch, tmp_path):
             return False
 
     def fake_urlopen(request_obj, timeout=12):
+        del timeout
         assert b"issueCreate" in request_obj.data
         return DummyResponse()
-
-    import urllib.request
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
@@ -162,14 +166,13 @@ def test_dispatch_updates_existing_issue_when_cached_state_present(monkeypatch, 
     seen_payloads = []
 
     def fake_urlopen(request_obj, timeout=12):
+        del timeout
         payload_text = request_obj.data.decode("utf-8")
         seen_payloads.append(payload_text)
         parsed = __import__("json").loads(payload_text)
         assert "issueUpdate" in parsed["query"]
         assert parsed["variables"]["input"]["id"] == "ISSUE-OLD"
         return DummyResponse()
-
-    import urllib.request
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
@@ -242,6 +245,7 @@ def test_dispatch_includes_configured_linear_ids(monkeypatch, tmp_path):
     captured = {}
 
     def fake_urlopen(request_obj, timeout=12):
+        del timeout
         parsed = __import__("json").loads(request_obj.data.decode("utf-8"))
         variables = parsed["variables"]["input"]
         captured.update(
@@ -251,8 +255,6 @@ def test_dispatch_includes_configured_linear_ids(monkeypatch, tmp_path):
             query=parsed["query"],
         )
         return DummyResponse()
-
-    import urllib.request
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
@@ -314,13 +316,12 @@ def test_dispatch_retries_transient_url_errors(monkeypatch, tmp_path):
     attempts = {"count": 0}
 
     def fake_urlopen(request_obj, timeout=12):
+        del request_obj
+        del timeout
         attempts["count"] += 1
         if attempts["count"] == 1:
             raise urllib.error.URLError("temporary network failure")
         return DummyResponse()
-
-    import urllib.error
-    import urllib.request
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
     monkeypatch.setattr(time, "sleep", lambda _seconds: None)
@@ -381,6 +382,7 @@ def test_dispatch_falls_back_to_create_when_update_id_is_stale(monkeypatch, tmp_
             return False
 
     def fake_urlopen(request_obj, timeout=12):
+        del timeout
         parsed = __import__("json").loads(request_obj.data.decode("utf-8"))
         phases.append(parsed["query"].strip())
         if "issueUpdate" in parsed["query"]:
@@ -393,8 +395,6 @@ def test_dispatch_falls_back_to_create_when_update_id_is_stale(monkeypatch, tmp_
                 '{ "id": "ISSUE-RECOVERED", "title": "Retire stale assignment" }}}}'
             )
         raise AssertionError("unexpected mutation")
-
-    import urllib.request
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 

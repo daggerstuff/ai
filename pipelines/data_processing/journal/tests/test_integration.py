@@ -34,6 +34,7 @@ class TestComponentCommunication:
     def test_discovery_to_evaluation_flow(self, sample_dataset_source, temp_dir):
         """Test data flow from discovery to evaluation."""
         # Create evaluation engine
+        del temp_dir
         evaluation_engine = DatasetEvaluationEngine()
 
         # Evaluate discovered source
@@ -49,6 +50,7 @@ class TestComponentCommunication:
     def test_evaluation_to_acquisition_flow(self, sample_dataset_source, sample_evaluation, temp_dir):
         """Test data flow from evaluation to acquisition."""
         # Create acquisition manager
+        del sample_evaluation
         config = AcquisitionConfig(storage_base_path=str(temp_dir))
         acquisition_manager = AccessAcquisitionManager(config)
 
@@ -64,6 +66,7 @@ class TestComponentCommunication:
     def test_acquisition_to_integration_flow(self, sample_acquired_dataset, temp_dir):
         """Test data flow from acquisition to integration."""
         # Create integration planning engine
+        del temp_dir
         integration_engine = IntegrationPlanningEngine()
 
         # Create integration plan for acquired dataset

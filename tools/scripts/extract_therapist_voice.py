@@ -33,6 +33,7 @@ from extraction_config import (
 )
 from extraction_io import generate_quality_report, save_channel_output
 from extraction_models import ChannelResult
+from synthetic_templates import SYNTHETIC_TEMPLATES
 
 logging.basicConfig(
     level=logging.INFO,
@@ -148,13 +149,17 @@ def _analyze_single(text: str, profile: dict):
             if p.lower() in sentence.lower():
                 profile["empathy_markers"][p] += 1
 
-        if any(m in sentence.lower() for m in ["like a", "as if", "imagine", "think of"]):
-            if len(sentence) < MAX_MARKED_SENTENCE_LENGTH:
-                profile["analogies"].append(sentence)
+        if (
+            any(m in sentence.lower() for m in ["like a", "as if", "imagine", "think of"])
+            and len(sentence) < MAX_MARKED_SENTENCE_LENGTH
+        ):
+            profile["analogies"].append(sentence)
 
-        if any(m in sentence.lower() for m in ["let's say", "for example", "think back to"]):
-            if len(sentence) < MAX_MARKED_SENTENCE_LENGTH:
-                profile["examples"].append(sentence)
+        if (
+            any(m in sentence.lower() for m in ["let's say", "for example", "think back to"])
+            and len(sentence) < MAX_MARKED_SENTENCE_LENGTH
+        ):
+            profile["examples"].append(sentence)
 
 
 def _extract_common_phrases(text: str, profile: dict):
@@ -288,8 +293,8 @@ def _strip_transcript_metadata(content: str) -> list[str]:
     text = "\n".join(cleaned)
     raw_paragraphs = re.split(r"\n\s*\n", text)
     paragraphs = []
-    for para in raw_paragraphs:
-        para = para.strip()
+    for raw_para in raw_paragraphs:
+        para = raw_para.strip()
         if len(para) < 100:
             continue
         if para.startswith("**") and para.endswith("**"):
@@ -372,6 +377,7 @@ def generate_synthetic_conversations(
     num_conversations: int,
     profile: dict | None = None,
 ) -> list[dict]:
+    del profile
     conversations: list[dict] = []
     topics = _get_topics_for_expertise(config.get("expertise", []))
 
@@ -404,9 +410,6 @@ def _get_topics_for_expertise(expertise: list[str]) -> list[str]:
     if not topics:
         topics = TOPIC_BANK["general"]
     return topics
-
-
-from synthetic_templates import SYNTHETIC_TEMPLATES
 
 
 def _build_synthetic_dialogue(

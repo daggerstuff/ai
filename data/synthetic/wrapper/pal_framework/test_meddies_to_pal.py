@@ -19,16 +19,15 @@ def test_format_persona_basic():
 
 def test_format_persona_missing_fields():
     record = {"demographics": {"age": 30}}
-    assert (
-        m.format_persona(record)
-        == "This patient is a 30-year-old person from Vietnam with average health literacy who prefers standard medicine."
+    assert m.format_persona(record) == (
+        "This patient is a 30-year-old person from Vietnam with average health literacy who prefers standard medicine."
     )
 
 
 def test_format_persona_empty_record():
-    assert (
-        m.format_persona({})
-        == "This patient is a unknown age-year-old person from Vietnam with average health literacy who prefers standard medicine."
+    assert m.format_persona({}) == (
+        "This patient is a unknown age-year-old person from Vietnam with average health literacy who prefers "
+        "standard medicine."
     )
 
 

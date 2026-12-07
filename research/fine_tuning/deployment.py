@@ -154,7 +154,7 @@ class DeploymentPackager:
             )
         )
 
-        crisis_count = sum(1 for m in memories if m.gating.crisisFlag)
+        crisis_count = sum(1 for m in memories if m.gating.crisis_flag)
         metrics.append(
             MonitoringMetric(
                 name="crisis_memory_count",

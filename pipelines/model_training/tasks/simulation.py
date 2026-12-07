@@ -88,6 +88,7 @@ def update_persona_state(input_data: dict[str, Any]) -> dict[str, Any]:
     acks_late=True,
 )
 def generate_llm_response(self, data: dict[str, Any]) -> dict[str, Any]:
+    del self
     if not data.get("input_passed"):
         data["llm_output"] = "I'm sorry, I cannot process that request."
         data["llm_failure"] = False

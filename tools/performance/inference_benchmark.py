@@ -114,15 +114,23 @@ class InferenceBenchmark:
                     },
                     {
                         "role": "assistant",
-                        "content": "I'm sorry to hear that. Depression can be very challenging. Can you describe what you've been experiencing?",
+                        "content": (
+                            "I'm sorry to hear that. Depression can be very challenging. Can you describe what you've "
+                            "been experiencing?"
+                        ),
                     },
                     {
                         "role": "user",
-                        "content": "I feel tired all the time, have trouble sleeping, and lost interest in things I used to enjoy.",
+                        "content": (
+                            "I feel tired all the time, have trouble sleeping, and lost interest in things I used to "
+                            "enjoy."
+                        ),
                     },
                     {
                         "role": "assistant",
-                        "content": "Those are common symptoms of depression. Have you been able to talk to anyone about this?",
+                        "content": (
+                            "Those are common symptoms of depression. Have you been able to talk to anyone about this?"
+                        ),
                     },
                     {
                         "role": "user",

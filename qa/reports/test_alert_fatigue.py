@@ -29,15 +29,16 @@ class AlertFatigueTestSuite:
 
     def __init__(self):
         # Use temporary database for testing
-        self.temp_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
-        self.afp_system = AlertFatiguePreventionSystem(self.temp_db.name)
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as _tmp_db:
+            self.temp_db_path = _tmp_db.name
+        self.afp_system = AlertFatiguePreventionSystem(self.temp_db_path)
         self.grouping_engine = IntelligentGroupingEngine()
         self.test_results = []
 
     def cleanup(self):
         """Clean up test resources"""
         with contextlib.suppress(BaseException):
-            os.unlink(self.temp_db.name)
+            os.unlink(self.temp_db_path)
 
     async def run_all_tests(self):
         """Run all test scenarios"""
@@ -356,7 +357,8 @@ class AlertFatigueTestSuite:
             suppressed_count = sum(1 for r in results if not r["should_notify"])
 
             assert suppressed_count >= scenario["expected_suppressed"], (
-                f"Scenario {scenario['name']}: expected at least {scenario['expected_suppressed']} suppressed, got {suppressed_count}"
+                f"Scenario {scenario['name']}: expected at least {scenario['expected_suppressed']} suppressed, "
+                f"got {suppressed_count}"
             )
 
         self.test_results.append(
@@ -404,7 +406,10 @@ class AlertFatigueTestSuite:
             {
                 "test": "high_volume_scenario",
                 "status": "passed",
-                "details": f"Processed {len(alerts)} alerts in {processing_time:.2f}s, created {unique_groups} groups, suppressed {suppressed_count}",
+                "details": (
+                    f"Processed {len(alerts)} alerts in {processing_time:.2f}s, created {unique_groups} groups, "
+                    f"suppressed {suppressed_count}"
+                ),
             }
         )
 

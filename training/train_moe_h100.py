@@ -13,10 +13,10 @@ from datetime import UTC, datetime
 from typing import Any, ClassVar
 
 import torch
-from datasets import Dataset
 from tqdm import tqdm
 
 import wandb
+from datasets import Dataset
 
 try:
     from ai.models.moe_architecture import MoEConfig, create_therapeutic_moe_model
@@ -54,17 +54,15 @@ def should_apply_safety_filter(sample: dict, safety_config: dict) -> bool:
     Returns:
         True if safety filtering should be applied, False if bypassed
     """
-    # Check if edge case bypass is enabled
-    if safety_config.get("edge_case_bypass", {}).get("enabled", True):
-        # Bypass safety filtering for training edge cases
-        if sample.get("is_training_edge_case", False):
-            return False
-
-    # Default: apply safety filtering
-    return True
+    # Bypass safety filtering for training edge cases when edge_case_bypass is enabled
+    return not (
+        safety_config.get("edge_case_bypass", {}).get("enabled", True) and sample.get("is_training_edge_case", False)
+    )
 
 
 def signal_handler(signum, frame):
+    del frame
+    del signum
     _TrainState.shutdown_requested = True
 
 
@@ -82,11 +80,17 @@ class TimeConstraintCallback(TrainerCallback):
         self.checkpoint_interval_minutes = 30
 
     def on_train_begin(self, args, state, control, **kwargs):
+        del state
+        del args
+        del control
+        del kwargs
         self.start_time = time.time()
         self.last_checkpoint_time = self.start_time
 
     def on_step_end(self, args, state, control, **kwargs):
 
+        del args
+        del kwargs
         if _TrainState.shutdown_requested:
             control.should_training_stop = True
             control.should_save = True
@@ -141,6 +145,8 @@ class MoETrainingCallback(TrainerCallback):
 
     def on_log(self, args, state, control, model=None, logs=None, **kwargs):
 
+        del model
+        del kwargs
         if _TrainState.shutdown_requested:
             control.should_training_stop = True
             return control
@@ -405,7 +411,7 @@ def main():
         )
 
         # Setup model
-        BASE_MODEL_NAME = training_config.get("base_model", "deepseek-ai/DeepSeek-V4-Pro")
+        base_model_name = training_config.get("base_model", "deepseek-ai/DeepSeek-V4-Pro")
         device_available = torch.cuda.is_available()
 
         if not device_available:
@@ -429,7 +435,7 @@ def main():
         )
 
         # Create therapeutic MoE model
-        model = create_therapeutic_moe_model(BASE_MODEL_NAME, moe_config=moe_config, device="auto")
+        model = create_therapeutic_moe_model(base_model_name, moe_config=moe_config, device="auto")
 
         # Log model info
         total_params = sum(p.numel() for p in model.parameters())
@@ -449,7 +455,7 @@ def main():
         (trainable_params / total_params) * 100
 
         # Setup tokenizer
-        tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL_NAME)
+        tokenizer = AutoTokenizer.from_pretrained(base_model_name)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
 

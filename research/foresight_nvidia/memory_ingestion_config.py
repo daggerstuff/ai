@@ -14,6 +14,7 @@ The current implementation is local-service-first.
 import re
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import ClassVar
 
 
 class InferenceMode(StrEnum):
@@ -207,7 +208,7 @@ class SpeculationFilter:
     speculation from being stored as facts.
     """
 
-    SPECULATION_INDICATORS = [
+    SPECULATION_INDICATORS: ClassVar = [
         "i think",
         "i might",
         "maybe",
@@ -227,7 +228,7 @@ class SpeculationFilter:
         "not certain",
     ]
 
-    CONFIRMATION_INDICATORS = [
+    CONFIRMATION_INDICATORS: ClassVar = [
         "diagnosed",
         "confirmed",
         "doctor said",
@@ -298,7 +299,7 @@ class CrisisDetector:
     immediate attention and special memory handling.
     """
 
-    CRISIS_KEYWORDS = [
+    CRISIS_KEYWORDS: ClassVar = [
         "suicide",
         "suicidal",
         "kill myself",
@@ -318,7 +319,7 @@ class CrisisDetector:
         "final goodbye",
     ]
 
-    CRISIS_PATTERNS = [
+    CRISIS_PATTERNS: ClassVar = [
         r"(?:have|had|made)\s+(?:a\s+)?(?:plan|plans)\s+to\s+(?:kill|hurt|harm)",
         r"(?:wrote|writing)\s+(?:a\s+)?(?:note|letter|goodbye)",
         r"(?:gave|giving)\s+away\s+(?:my|all)\s+(?:things|possessions|stuff)",

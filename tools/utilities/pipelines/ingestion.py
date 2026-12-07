@@ -25,6 +25,7 @@ def _default_dataset_config() -> dict[str, str]:
 def _load_single_file(path: Path, logger: logging.Logger) -> pd.DataFrame:
     """Load a single supported file into a DataFrame."""
 
+    del logger
     if not path.exists():
         raise DatasetLoaderError(f"Dataset path does not exist: {path}")
     if path.stat().st_size == 0:

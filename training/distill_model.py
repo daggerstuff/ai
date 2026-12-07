@@ -105,6 +105,7 @@ def generate_teacher_outputs(
 
     Returns the number of samples processed.
     """
+    del batch_size
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -121,8 +122,8 @@ def generate_teacher_outputs(
 
     records: list[dict[str, Any]] = []
     with open(data_path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line:
                 records.append(json.loads(line))
 
@@ -216,18 +217,18 @@ def kd_loss(
     -------
     (total_loss, kd_loss_value, ce_loss_value)
     """
-    import torch.nn.functional as F
+    from torch.nn import functional
 
     # KD loss: MSE between softened distributions.
-    soft_student = F.log_softmax(student_logits / temperature, dim=-1)
-    soft_teacher = F.softmax(teacher_logits / temperature, dim=-1)
-    kd = F.mse_loss(soft_student, soft_teacher)
+    soft_student = functional.log_softmax(student_logits / temperature, dim=-1)
+    soft_teacher = functional.softmax(teacher_logits / temperature, dim=-1)
+    kd = functional.mse_loss(soft_student, soft_teacher)
 
     # CE loss: standard language modeling loss on ground-truth tokens.
     # Shift logits and labels for next-token prediction.
     shift_logits = student_logits[..., :-1, :].contiguous()
     shift_labels = labels[..., 1:].contiguous()
-    ce = F.cross_entropy(
+    ce = functional.cross_entropy(
         shift_logits.view(-1, shift_logits.size(-1)),
         shift_labels.view(-1),
         ignore_index=-100,
@@ -287,8 +288,8 @@ def train_student(
     # Load teacher outputs.
     records: list[dict[str, Any]] = []
     with open(teacher_outputs_path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line:
                 records.append(json.loads(line))
 
@@ -359,6 +360,7 @@ def train_student(
             return_outputs: bool = False,
             **kwargs: Any,
         ) -> Any:
+            del kwargs
             labels = inputs.pop("labels")
             outputs = model(**inputs)
             student_logits = outputs.logits
@@ -368,11 +370,11 @@ def train_student(
             # teacher's generated text as the ground-truth (distillation via
             # sequence-level KD), so the CE loss on the teacher's tokens
             # serves as the distillation signal.
-            import torch.nn.functional as F
+            from torch.nn import functional
 
             shift_logits = student_logits[..., :-1, :].contiguous()
             shift_labels = labels[..., 1:].contiguous()
-            ce_loss = F.cross_entropy(
+            ce_loss = functional.cross_entropy(
                 shift_logits.view(-1, shift_logits.size(-1)),
                 shift_labels.view(-1),
                 ignore_index=-100,

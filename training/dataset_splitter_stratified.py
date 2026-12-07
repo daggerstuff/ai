@@ -189,7 +189,8 @@ def stratified_split(
     hash of the family key. Evaluation/restricted material is blocked from
     the train split and redirected to val.
     """
-    assert len(ratio) == 3 and sum(ratio) == 100, f"ratio must sum to 100, got {ratio}"
+    assert len(ratio) == 3, f"ratio must sum to 100, got {ratio}"
+    assert sum(ratio) == 100, f"ratio must sum to 100, got {ratio}"
     thresholds = (ratio[0], ratio[0] + ratio[1])
 
     # Group by source family for leakage prevention
@@ -327,7 +328,7 @@ def main() -> int:
 
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    SYSTEM_PROMPT = (
+    system_prompt = (
         "You are Pixelated Empathy, an evidence-based clinical AI assistant. "
         "Your responses must be empathetic, validating, and grounded in established "
         "therapeutic modalities (such as CBT, DBT, or ACT)."
@@ -343,7 +344,7 @@ def main() -> int:
                 try:
                     pair = json.loads(line)
                     if pair.get("messages") and pair["messages"][0].get("role") != "system":
-                        pair["messages"].insert(0, {"role": "system", "content": SYSTEM_PROMPT})
+                        pair["messages"].insert(0, {"role": "system", "content": system_prompt})
                     records.append(pair)
                 except Exception as e:
                     print(f"Error parsing line: {e}")

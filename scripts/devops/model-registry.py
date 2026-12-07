@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse as _argparse
 import json
 import os
 from pathlib import Path
@@ -66,6 +67,7 @@ def cmd_show(args: Any) -> None:
 
 
 def cmd_list(args: Any) -> None:
+    del args
     manifest = _load_manifest()
     if not manifest["checkpoints"]:
         return
@@ -105,7 +107,6 @@ def cmd_rollback(args: Any) -> None:
 
 
 def main():
-    import argparse as _argparse
 
     parser = _argparse.ArgumentParser(description="Model registry CLI")
     sub = parser.add_subparsers(dest="command")

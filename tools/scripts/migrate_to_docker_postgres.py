@@ -107,8 +107,8 @@ def migrate_json_file(file_path: Path) -> int:
         if file_path.suffix == ".jsonl":
             # Handle JSONL files (one JSON object per line)
             with open(file_path) as f:
-                for line in f:
-                    line = line.strip()
+                for raw_line in f:
+                    line = raw_line.strip()
                     if line:
                         conversations.append(json.loads(line))
         else:
@@ -167,7 +167,8 @@ def migrate_json_file(file_path: Path) -> int:
                     # Handle single message as string
                     messages = [{"role": "user", "content": messages}]
 
-                for i, msg in enumerate(messages):
+                for i, raw_msg in enumerate(messages):
+                    msg = raw_msg
                     if isinstance(msg, str):
                         msg = {
                             "role": "user" if i % 2 == 0 else "assistant",

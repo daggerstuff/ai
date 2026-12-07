@@ -15,9 +15,7 @@ def check_processing_status():
     """Check if the multi-dataset pipeline is still running"""
     try:
         result = subprocess.run(
-            ["pgrep", "-f", "multi_dataset_intelligent_pipeline"],
-            capture_output=True,
-            text=True,
+            ["pgrep", "-f", "multi_dataset_intelligent_pipeline"], capture_output=True, text=True, check=False
         )
         return len(result.stdout.strip()) > 0
     except Exception:

@@ -148,7 +148,7 @@ class ReverieEngine:
 
         for mem in memories:
             # Skip crisis memories — they stay preserved, never latent
-            if mem.gating.crisisFlag:
+            if mem.gating.crisis_flag:
                 continue
 
             # Skip if already latent
@@ -161,7 +161,7 @@ class ReverieEngine:
                 continue
 
             # Check emotional weight threshold
-            if mem.importance.emotionalWeight < self.config.reverie_eligible_min_emotional_weight:
+            if mem.importance.emotional_weight < self.config.reverie_eligible_min_emotional_weight:
                 continue
 
             # Check minimum importance
@@ -192,8 +192,8 @@ class ReverieEngine:
     def apply_seeds(self, memories: list[MemoryBlock], seeds: list[ReverieSeed]) -> list[MemoryBlock]:
         """
         Apply seeding to memories — returns updated MemoryBlocks with
-        consolidation.phase = 'latent', consolidation.reverieEligible = True,
-        and importance.reveriePotential set.
+        consolidation.phase = 'latent', consolidation.reverie_eligible = True,
+        and importance.reverie_potential set.
         """
         seed_map = {s.memory_id: s for s in seeds}
         updated: list[MemoryBlock] = []
@@ -203,9 +203,9 @@ class ReverieEngine:
             if seed:
                 updated_mem = mem.model_copy(deep=True)
                 updated_mem.consolidation.phase = "latent"
-                updated_mem.consolidation.reverieEligible = True
-                updated_mem.consolidation.reveriePhase = "seeded"
-                updated_mem.importance.reveriePotential = seed.potential
+                updated_mem.consolidation.reverie_eligible = True
+                updated_mem.consolidation.reverie_phase = "seeded"
+                updated_mem.importance.reverie_potential = seed.potential
                 updated.append(updated_mem)
             else:
                 updated.append(mem)
@@ -248,7 +248,7 @@ class ReverieEngine:
         Extract latent pool from a list of memories.
         Latent = phase is 'latent' AND reverie_eligible is True.
         """
-        return [m for m in memories if m.consolidation.phase == "latent" and m.consolidation.reverieEligible]
+        return [m for m in memories if m.consolidation.phase == "latent" and m.consolidation.reverie_eligible]
 
     def _calculate_reverie_potential(self, mem: MemoryBlock) -> float:
         """
@@ -260,9 +260,9 @@ class ReverieEngine:
             - schema references (0.2) — consolidated patterns
             - recency (0.2) — more recent latent memories have higher potential
         """
-        emotional_component = min(mem.importance.emotionalWeight / 5.0, 1.0)
+        emotional_component = min(mem.importance.emotional_weight / 5.0, 1.0)
         category_diversity = min(len(mem.emotions.categories) / 5.0, 1.0)
-        schema_richness = min(len(mem.consolidation.schemaReferences) / 5.0, 1.0)
+        schema_richness = min(len(mem.consolidation.schema_references) / 5.0, 1.0)
         recency_component = mem.importance.recency
 
         return min(
@@ -274,11 +274,11 @@ class ReverieEngine:
         """Derive a human-readable reason for why a memory was seeded."""
         reasons: list[str] = []
 
-        if mem.importance.emotionalWeight >= 4.0:
+        if mem.importance.emotional_weight >= 4.0:
             reasons.append("high emotional weight")
         if len(mem.emotions.categories) >= 3:
             reasons.append("rich emotional categories")
-        if len(mem.consolidation.schemaReferences) >= 2:
+        if len(mem.consolidation.schema_references) >= 2:
             reasons.append("cross-linked in consolidation")
         if mem.importance.recency > 0.5:
             reasons.append("recently active")

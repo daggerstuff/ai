@@ -149,7 +149,8 @@ class LoadTestExecutor:
         """Execute a load test based on configuration"""
         logger.info(f"Starting load test: {config.test_name}")
         logger.info(
-            f"Config: {config.concurrent_users} users, {config.requests_per_minute} req/min, {config.duration_minutes} min"
+            f"Config: {config.concurrent_users} users, {config.requests_per_minute} "
+            f"req/min, {config.duration_minutes} min"
         )
 
         start_time = datetime.now(UTC)
@@ -182,7 +183,8 @@ class LoadTestExecutor:
 
         logger.info(f"Load test completed: {result.test_name}")
         logger.info(
-            f"Results: {result.total_requests} requests, {result.average_response_time_ms:.1f}ms avg, {result.error_rate_percent:.1f}% errors"
+            f"Results: {result.total_requests} requests, {result.average_response_time_ms:.1f}ms "
+            f"avg, {result.error_rate_percent:.1f}% errors"
         )
 
         return result

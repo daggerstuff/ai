@@ -581,9 +581,8 @@ class S3DatasetLoader:
         local_path.parent.mkdir(parents=True, exist_ok=True)
 
         # Check if local file exists
-        if local_path.exists() and not overwrite:
-            if existing_result := self._check_existing_file(s3_key, local_path):
-                return existing_result
+        if local_path.exists() and not overwrite and (existing_result := self._check_existing_file(s3_key, local_path)):
+            return existing_result
 
         # Get object metadata first
         try:

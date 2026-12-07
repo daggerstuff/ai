@@ -33,7 +33,10 @@ def simulate_session(profile, session_number, previous_summaries="None"):
     )
 
     if session_number == 1:
-        prompt += "This is the intake session. The therapist must establish rapport, explore the presenting problem, and assign a small piece of 'homework' for the patient."
+        prompt += (
+            "This is the intake session. The therapist must establish rapport, explore the presenting problem, and "
+            "assign a small piece of 'homework' for the patient."
+        )
     else:
         prompt += (
             "The therapist MUST explicitly follow up on the 'homework' or specific clinical threads discussed "
@@ -51,7 +54,8 @@ def simulate_session(profile, session_number, previous_summaries="None"):
 
     # Generate summary of this session for the next prompt's memory
     summary_prompt = (
-        f"Briefly summarize the key clinical takeaways and the 'homework' assigned in this transcript:\n\n{transcript}\n\n"
+        f"Briefly summarize the key clinical takeaways and the 'homework' assigned in this "
+        f"transcript:\n\n{transcript}\n\n"
         "Output ONLY a 2-sentence summary."
     )
     payload = {"model": MODEL, "messages": [{"role": "user", "content": summary_prompt}], "temperature": 0.3}

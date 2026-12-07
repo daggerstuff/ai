@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import json as _json
 import logging
 import sys
 from dataclasses import asdict, dataclass, field
@@ -226,15 +227,14 @@ def recovery_finetune(
 
     Returns a dict with training metrics (loss history, steps).
     """
-    import json as _json
 
     from transformers import TrainingArguments
 
     # Load and subsample the dataset.
     records: list[dict[str, Any]] = []
     with open(data_path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line:
                 records.append(_json.loads(line))
 

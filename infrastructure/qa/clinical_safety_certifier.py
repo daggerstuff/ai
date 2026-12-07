@@ -476,7 +476,11 @@ RECOMMENDATIONS:
 {chr(10).join(f"- {rec}" for rec in key_recommendations[:5])}
 
 CONCERNS ADDRESSED:
-{chr(10).join(f"- {concern}" for concern in safety_concerns) if safety_concerns else "- No major safety concerns identified"}
+{
+            chr(10).join(f"- {concern}" for concern in safety_concerns)
+            if safety_concerns
+            else ("- No major safety concerns identified")
+        }
 
 VOTING RESULTS:
 Approved: {approved_count}/{total_votes}

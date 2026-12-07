@@ -1,10 +1,3 @@
-import queue
-import threading
-
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
-
 #!/usr/bin/env python3
 """
 Performance Tests for Large Dataset Processing
@@ -21,25 +14,22 @@ Tests system performance with large datasets:
 import gc
 import json
 import os
+import queue
 import sqlite3
-import sys
 import tempfile
+import threading
 import time
 import unittest
 import warnings
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import psutil
-
-_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.model_selection import train_test_split
 
 warnings.simplefilter("default")
-
-# Add paths for imports
-sys.path.append(str(_PROJECT_ROOT / "ai" / "monitoring"))
-sys.path.append(str(_PROJECT_ROOT / "ai"))
 
 
 class PerformanceTestBase(unittest.TestCase):
@@ -69,9 +59,8 @@ class PerformanceTestBase(unittest.TestCase):
 
     def create_large_test_database(self, num_conversations=10000):
         """Create large test database for performance testing"""
-        test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
-        test_db_path = test_db.name
-        test_db.close()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as _tmp_db:
+            test_db_path = _tmp_db.name
 
         conn = sqlite3.connect(test_db_path)
         cursor = conn.cursor()
@@ -106,7 +95,10 @@ class PerformanceTestBase(unittest.TestCase):
 
                 # Create varied conversation content
                 human_msg = f"This is test question {i + 1} about {dataset} with some additional context and details."
-                assistant_msg = f"This is a comprehensive response for {dataset} question {i + 1} providing detailed information and helpful guidance with multiple sentences to create realistic content length."
+                assistant_msg = (
+                    f"This is a comprehensive response for {dataset} question {i + 1} providing detailed information "
+                    f"and helpful guidance with multiple sentences to create realistic content length."
+                )
 
                 conversation_json = json.dumps([{"human": human_msg}, {"assistant": assistant_msg}])
 
@@ -374,20 +366,20 @@ class TestAnalyticsPerformance(PerformanceTestBase):
         n_samples = 10000
         n_features = 20
 
-        X = np.random.randn(n_samples, n_features)
+        x = np.random.randn(n_samples, n_features)
         y = np.random.randn(n_samples)
 
         def train_and_evaluate_model():
 
             # Split data
-            X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+            x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
 
             # Train model
             model = RandomForestRegressor(n_estimators=50, random_state=42, n_jobs=-1)
-            model.fit(X_train, y_train)
+            model.fit(x_train, y_train)
 
             # Make predictions
-            y_pred = model.predict(X_test)
+            y_pred = model.predict(x_test)
 
             # Calculate metrics
             mse = mean_squared_error(y_test, y_pred)

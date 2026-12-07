@@ -16,8 +16,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from ai.pipelines.data_processing.youtube.api_impl import (
+    check_api_connection,
     get_api_quota_status,
-    test_api_connection,
 )
 from ai.pipelines.data_processing.youtube.channel_registry import ChannelRegistryDB
 from ai.pipelines.data_processing.youtube.models import (
@@ -31,7 +31,7 @@ from ai.pipelines.data_processing.youtube.models import (
 
 def setup_logging(level: str = "INFO"):
     """Configure logging with color support."""
-    COLORS = {
+    colors = {
         "RED": "\033[0;31m",
         "GREEN": "\033[0;32m",
         "YELLOW": "\033[0;33m",
@@ -45,11 +45,11 @@ def setup_logging(level: str = "INFO"):
 
     class ColorFormatter(logging.Formatter):
         def format(self, record: logging.LogRecord) -> str:
-            color = COLORS.get(record.levelname, COLORS["WHITE"])
+            color = colors.get(record.levelname, colors["WHITE"])
             message = record.getMessage()
             levelname = record.levelname
             timestamp = self.formatTime(record, "%H:%M:%S")
-            return f"{color}[{timestamp}] {levelname}:NC {message} {COLORS['NC']}"
+            return f"{color}[{timestamp}] {levelname}:NC {message} {colors['NC']}"
 
     handler = logging.StreamHandler()
     handler.setFormatter(ColorFormatter())
@@ -70,7 +70,7 @@ def command_test_connection(args) -> int:
     if hasattr(args, "api_key") and args.api_key:
         api_key = args.api_key
 
-    success = test_api_connection(api_key)
+    success = check_api_connection(api_key)
     return 0 if success else 1
 
 

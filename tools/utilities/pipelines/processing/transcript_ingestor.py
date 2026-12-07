@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -171,12 +171,12 @@ class TranscriptIngestor:
     """
 
     # Patterns for speaker detection
-    THERAPIST_PATTERNS = [
+    THERAPIST_PATTERNS: ClassVar = [
         re.compile(r"\b(therapist|counselor|psychologist|clinician|doctor|dr\.?)\b", re.IGNORECASE),
         re.compile(r"^(T|Th|Therapist|C|Counselor)[:\]]\s*", re.IGNORECASE),
     ]
 
-    CLIENT_PATTERNS = [
+    CLIENT_PATTERNS: ClassVar = [
         re.compile(r"\b(client|patient|user|caller)\b", re.IGNORECASE),
         re.compile(r"^(C|Cl|Client|P|Pt|Patient|U|User)[:\]]\s*", re.IGNORECASE),
     ]
@@ -367,8 +367,8 @@ class TranscriptIngestor:
         messages = []
         metadata: dict[str, Any] = {"source": "jsonl"}
 
-        for line_num, line in enumerate(content.strip().split("\n"), 1):
-            line = line.strip()
+        for line_num, raw_line in enumerate(content.strip().split("\n"), 1):
+            line = raw_line.strip()
             if not line:
                 continue
             try:

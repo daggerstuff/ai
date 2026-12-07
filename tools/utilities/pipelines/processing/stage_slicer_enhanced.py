@@ -58,6 +58,10 @@ from typing import Any
 
 from ai.tools.utilities.pipelines.clinical_accuracy_validator import ClinicalAccuracyValidator
 
+# StageConfig.source_files are written relative to the ``ai/`` package root, so
+# resolve against it rather than the caller's CWD.
+AI_PACKAGE_ROOT = Path(__file__).resolve().parents[4]
+
 # Import from stage_classifier for validation
 
 
@@ -234,8 +238,8 @@ def load_jsonl_file(file_path: Path) -> list[dict[str, Any]]:
         return []
     records = []
     with open(file_path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line:
                 try:
                     records.append(json.loads(line))
@@ -288,7 +292,7 @@ def normalize_record(record: dict[str, Any], source: str, stage_id: str) -> dict
 
     # Preserve additional fields in metadata
     if isinstance(record, dict):
-        for key in record:
+        for key, value in record.items():
             if key not in [
                 "text",
                 "content",
@@ -297,7 +301,7 @@ def normalize_record(record: dict[str, Any], source: str, stage_id: str) -> dict
                 "input",
                 "output",
             ]:
-                normalized["metadata"][key] = record[key]
+                normalized["metadata"][key] = value
 
     return normalized
 
@@ -494,8 +498,12 @@ def slice_datasets(
 
             # Check if source exists
             if not source.exists():
-                # Try relative to project root
-                source = Path.cwd() / source_path
+                # Try relative to the ai/ package root, then the caller's CWD
+                for base in (AI_PACKAGE_ROOT, Path.cwd()):
+                    candidate = base / source_path
+                    if candidate.exists():
+                        source = candidate
+                        break
                 if not source.exists():
                     report["warnings"].append(f"Source not found: {source_path}")
                     stage_report["source_files"].append(

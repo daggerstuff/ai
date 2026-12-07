@@ -25,7 +25,10 @@ def sample_esconv_data():
                 {"speaker": "seeker", "utterance": "I can't focus on anything"},
                 {
                     "speaker": "supporter",
-                    "utterance": "It's completely normal to feel that way under pressure. What would help you feel a bit more in control?",
+                    "utterance": (
+                        "It's completely normal to feel that way under pressure. What would help you feel a bit more "
+                        "in control?"
+                    ),
                 },
             ],
         },
@@ -61,6 +64,7 @@ class TestESConvAdapter:
     def test_download_writes_files(self, adapter, sample_esconv_data, tmp_path):
         """download() writes raw JSON files."""
         # Create raw dir and write sample data directly
+        del tmp_path
         adapter._raw_dir.mkdir(parents=True, exist_ok=True)
         esconv_file = adapter._raw_dir / "ESConv.json"
         esconv_file.write_text(json.dumps(sample_esconv_data), encoding="utf-8")
@@ -133,6 +137,7 @@ class TestESConvAdapter:
     def test_full_run(self, adapter, sample_esconv_data, tmp_path):
         """Full run() produces JSONL output."""
         # Pre-populate raw dir to skip actual download
+        del tmp_path
         adapter._raw_dir.mkdir(parents=True, exist_ok=True)
         (adapter._raw_dir / "ESConv.json").write_text(json.dumps(sample_esconv_data), encoding="utf-8")
 

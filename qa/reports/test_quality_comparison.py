@@ -128,7 +128,10 @@ def run_comprehensive_test():
             )
 
         cursor.executemany(
-            "INSERT INTO conversations (id, tier, dataset_name, created_at, conversation_length) VALUES (?, ?, ?, ?, ?)",
+            (
+                "INSERT INTO conversations (id, tier, dataset_name, created_at, conversation_length) VALUES (?, ?, ?, "
+                "?, ?)"
+            ),
             conversations_data,
         )
 

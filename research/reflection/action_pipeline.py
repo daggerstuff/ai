@@ -149,7 +149,10 @@ class ActionPipeline:
                         ActionRecommendation(
                             recommendation_id=f"rec_{self._counter}",
                             title=f"Address declining trend: {trend.metric}",
-                            description=f"Detected declining trend in {trend.metric} (slope: {trend.slope:.4f}, confidence: {trend.confidence:.2f}). Consider intervention adjustment.",
+                            description=(
+                                f"Detected declining trend in {trend.metric} (slope: {trend.slope:.4f}, "
+                                f"confidence: {trend.confidence:.2f}). Consider intervention adjustment."
+                            ),
                             priority=ActionPriority.HIGH,
                             measurable=True,
                             related_topics=[trend.metric],
@@ -164,7 +167,10 @@ class ActionPipeline:
                         ActionRecommendation(
                             recommendation_id=f"rec_{self._counter}",
                             title=f"Monitor trigger: {trigger.trigger}",
-                            description=f"High-confidence trigger pattern: '{trigger.trigger}' → '{trigger.response}' ({trigger.confidence:.2f}). Prepare coping strategies.",
+                            description=(
+                                f"High-confidence trigger pattern: '{trigger.trigger}' → '{trigger.response}' "
+                                f"({trigger.confidence:.2f}). Prepare coping strategies."
+                            ),
                             priority=ActionPriority.HIGH,
                             measurable=True,
                             related_topics=[trigger.trigger],
@@ -178,7 +184,10 @@ class ActionPipeline:
                 ActionRecommendation(
                     recommendation_id=f"rec_{self._counter}",
                     title="Address declining emotional trajectory",
-                    description=f"Emotional valence declined from {summary.emotional_arc.start_valence} to {summary.emotional_arc.end_valence}. Review session approach.",
+                    description=(
+                        f"Emotional valence declined from {summary.emotional_arc.start_valence} "
+                        f"to {summary.emotional_arc.end_valence}. Review session approach."
+                    ),
                     priority=ActionPriority.HIGH,
                     measurable=True,
                     related_topics=["emotional_trajectory"],
@@ -197,7 +206,11 @@ class ActionPipeline:
                 TherapistNotification(
                     notification_id=f"notif_{self._counter}",
                     severity="high",
-                    message=f"Session {summary.session_id} ended with declining emotional trajectory (valence: {summary.emotional_arc.end_valence}). {len(summary.unresolved_topics)} unresolved topics.",
+                    message=(
+                        f"Session {summary.session_id} ended with declining emotional trajectory "
+                        f"(valence: {summary.emotional_arc.end_valence}). {len(summary.unresolved_topics)} "
+                        f"unresolved topics."
+                    ),
                     session_id=summary.session_id,
                     tenant_id=summary.tenant_id,
                     timestamp_ms=int(time.time() * 1000),

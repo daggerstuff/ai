@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
+import time
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -185,7 +187,7 @@ class TestRubricScoring:
         }
         primary = MagicMock()
         secondary = MagicMock()
-        with pytest.raises(ValueError, match="must sum to ~1.0"):
+        with pytest.raises(ValueError, match=r"must sum to ~1\.0"):
             DualModelQualityJudge(primary, secondary, rubric_weights=bad_weights)
 
     def test_missing_dimension_in_weights_rejected(self) -> None:
@@ -439,6 +441,7 @@ class TestCalibration:
     def test_calibrate_with_perfect_mock(self, tmp_path: Path) -> None:
         """Mock LLM returns human scores exactly → Pearson=1.0, kappa=1.0."""
         # Load golden file, create a mock that returns each sample's human_scores
+        del tmp_path
         golden_path = Path(__file__).resolve().parent.parent / "data" / "golden_vera_mh_v1.jsonl"
         if not golden_path.exists():
             pytest.skip(f"Golden file not found: {golden_path}")
@@ -469,6 +472,8 @@ class TestCalibration:
         call_idx = [0]
 
         def mock_call_model(client: MagicMock, turn_text: str) -> dict[str, Any]:
+            del turn_text
+            del client
             call_idx[0] += 1
             ci = call_idx[0]
             sample_idx = next((i for i, b in enumerate(bounds) if ci <= b), len(samples) - 1)
@@ -566,8 +571,6 @@ class TestAsyncInterface:
 
     def test_ajudge_runs_concurrently(self) -> None:
         """Verify that async batches calls concurrently (not sequentially)."""
-        import threading
-        import time
 
         active = 0
         max_active = 0
@@ -576,6 +579,10 @@ class TestAsyncInterface:
         def slow_generate_structured(
             prompt: str, schema: Any, system_prompt: str | None = None, **kwargs: Any
         ) -> dict[str, Any]:
+            del system_prompt
+            del schema
+            del kwargs
+            del prompt
             nonlocal active, max_active
             with lock:
                 active += 1
@@ -603,6 +610,9 @@ def test_temperature_passed_when_client_supports_it() -> None:
         def generate_structured(
             self, prompt: str, schema: Any, system_prompt: str | None = None, **kwargs: Any
         ) -> dict[str, Any]:
+            del prompt
+            del system_prompt
+            del schema
             self.last_kwargs = kwargs
             return make_llm_response(0.7, 0.7, 0.7, 0.7, 0.7)
 
@@ -610,8 +620,10 @@ def test_temperature_passed_when_client_supports_it() -> None:
     secondary = TempClient()
     judge = DualModelQualityJudge(primary, secondary, temperature=0.1)
     judge.judge(make_conversation(n_turns=1))
-    assert primary.last_kwargs is not None and primary.last_kwargs.get("temperature") == 0.1
-    assert secondary.last_kwargs is not None and secondary.last_kwargs.get("temperature") == 0.1
+    assert primary.last_kwargs is not None
+    assert primary.last_kwargs.get("temperature") == 0.1
+    assert secondary.last_kwargs is not None
+    assert secondary.last_kwargs.get("temperature") == 0.1
 
 
 def test_llm_call_failed_flag_when_all_samples_are_none() -> None:
@@ -649,6 +661,9 @@ def test_prompt_includes_preceding_user_question() -> None:
     def capture_generate_structured(
         prompt: str, schema: Any, system_prompt: str | None = None, **kwargs: Any
     ) -> dict[str, Any]:
+        del schema
+        del system_prompt
+        del kwargs
         captured_prompts.append(prompt)
         return make_llm_response(0.6, 0.6, 0.6, 0.6, 0.6)
 

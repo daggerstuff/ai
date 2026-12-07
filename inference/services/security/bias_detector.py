@@ -23,9 +23,9 @@ from pydantic import BaseModel, Field
 
 # Canonical 17-value BiasType taxonomy (single source of truth) — import
 # before any local definitions so the canonical enum is available.
-_CANONICAL_MODELS = Path(__file__).resolve().parents[2] / "src" / "lib" / "ai" / "bias-detection" / "python-service"
-if str(_CANONICAL_MODELS) not in sys.path:
-    sys.path.insert(0, str(_CANONICAL_MODELS))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[2] / "src" / "lib" / "ai" / "bias-detection" / "python-service")
+)
 
 from bias_detection.models import BiasType as CanonicalBiasType
 

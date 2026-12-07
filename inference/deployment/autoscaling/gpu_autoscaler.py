@@ -7,7 +7,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import Enum
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 import psutil
@@ -112,7 +112,7 @@ class GPUCostModel:
     """Cost model for GPU instances"""
 
     # Hourly rates for different instance types (example rates)
-    INSTANCE_COSTS = {
+    INSTANCE_COSTS: ClassVar = {
         InstanceType.CPU_SMALL: CostModel(hourly_rate=0.05, startup_cost=0.0, idle_cost_multiplier=0.1),
         InstanceType.CPU_MEDIUM: CostModel(hourly_rate=0.15, startup_cost=0.0, idle_cost_multiplier=0.1),
         InstanceType.CPU_LARGE: CostModel(hourly_rate=0.30, startup_cost=0.0, idle_cost_multiplier=0.1),
@@ -135,10 +135,10 @@ class GPUCostModel:
     }
 
     # Data transfer costs (per GB)
-    DATA_TRANSFER_COST = {"intra_region": 0.01, "inter_region": 0.02, "internet_egress": 0.09, "cdn": 0.02}
+    DATA_TRANSFER_COST: ClassVar = {"intra_region": 0.01, "inter_region": 0.02, "internet_egress": 0.09, "cdn": 0.02}
 
     # Storage costs (per GB-hour)
-    STORAGE_COST = {"ssd": 0.0001, "hdd": 0.00005, "cold_storage": 0.00001}
+    STORAGE_COST: ClassVar = {"ssd": 0.0001, "hdd": 0.00005, "cold_storage": 0.00001}
 
 
 class Autoscaler:
@@ -237,7 +237,10 @@ class Autoscaler:
                 action="scale_up",
                 current_instances=self.current_instances,
                 target_instances=target_instances,
-                reason=f"Utilization ({utilization_metric:.1f}%) above scale-up threshold ({self.scaling_policy.scale_up_threshold}%)",
+                reason=(
+                    f"Utilization ({utilization_metric:.1f}%) above scale-up threshold "
+                    f"({self.scaling_policy.scale_up_threshold}%)"
+                ),
                 confidence=0.8,
                 estimated_cost_impact=self._estimate_cost_impact(self.current_instances, target_instances),
             )
@@ -252,7 +255,10 @@ class Autoscaler:
                 action="scale_down",
                 current_instances=self.current_instances,
                 target_instances=target_instances,
-                reason=f"Utilization ({utilization_metric:.1f}%) below scale-down threshold ({self.scaling_policy.scale_down_threshold}%)",
+                reason=(
+                    f"Utilization ({utilization_metric:.1f}%) below scale-down threshold "
+                    f"({self.scaling_policy.scale_down_threshold}%)"
+                ),
                 confidence=0.7,
                 estimated_cost_impact=self._estimate_cost_impact(self.current_instances, target_instances),
             )
@@ -292,7 +298,8 @@ class Autoscaler:
             self.current_instances = decision.target_instances
 
         self.logger.info(
-            f"Scaling decision: {decision.action} from {decision.current_instances} to {decision.target_instances} instances"
+            f"Scaling decision: {decision.action} from {decision.current_instances} "
+            f"to {decision.target_instances} instances"
         )
 
         return decision

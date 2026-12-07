@@ -1,6 +1,3 @@
-import queue
-import threading
-
 #!/usr/bin/env python3
 """
 Comprehensive API Test Suite
@@ -9,7 +6,9 @@ Task 51: Complete API Documentation
 Tests for the Pixelated Empathy AI API implementation.
 """
 
+import queue
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -17,8 +16,7 @@ import pytest
 import requests
 
 # Add project root to path
-project_root = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(project_root))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 # Test configuration
 API_BASE_URL = "http://localhost:8000"

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Orchestrate sdg_pipeline.py as subprocess for each niche category sequentially."""
 
+import json
 import os
 import subprocess
 import time
@@ -34,6 +35,7 @@ MAX_ITER = 2500
 
 
 def log(msg: str):
+    del msg
     time.strftime("%H:%M:%S")
 
 
@@ -97,12 +99,14 @@ def main():
                 stdout=log_f,
                 stderr=subprocess.STDOUT,
                 env={**os.environ, **env},
+                check=False,
             )
         cat_elapsed = time.time() - cat_start
 
         count = 0
         if out_path.exists():
-            count = sum(1 for _ in open(out_path))
+            with out_path.open() as _f:
+                count = sum(1 for _ in _f)
         status = "OK" if result.returncode == 0 else f"EXIT={result.returncode}"
         log(f"  {status} — {count} samples in {cat_elapsed:.0f}s")
         results.append(
@@ -117,8 +121,6 @@ def main():
         mark = "OK" if r["samples"] >= 500 else "LOW"
         log(f"  [{mark}] {r['category']}: {r['samples']} samples ({r['elapsed_s']}s)")
     log(f"Passed: {passed}/{len(results)}")
-
-    import json
 
     report = {
         "completed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

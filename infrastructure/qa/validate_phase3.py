@@ -295,7 +295,8 @@ class Phase3Validator:
 
                     score += 25
                     logger.info(
-                        f"✅ Clinical certification: {certification.certification_level.value} ({certification.overall_score:.1f}%)"
+                        f"✅ Clinical certification: {certification.certification_level.value} "
+                        f"({certification.overall_score:.1f}%)"
                     )
 
                     # Check certification level

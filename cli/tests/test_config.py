@@ -271,11 +271,11 @@ class TestAuthConfig:
         assert auth_config.validate() is True
 
         # Invalid config - missing client_id
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="client_id and client_secret must be provided together"):
             AuthConfig(client_secret="test_secret")
 
         # Invalid config - missing client_secret
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="client_id and client_secret must be provided together"):
             AuthConfig(client_id="test_client")
 
 
@@ -298,11 +298,11 @@ class TestAPIConfig:
         assert api_config.validate() is True
 
         # Invalid config - negative timeout
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="Timeout must be positive"):
             APIConfig(base_url="http://api.example.com", timeout=-1)
 
         # Invalid config - negative retries
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="Max retries must be non-negative"):
             APIConfig(base_url="http://api.example.com", max_retries=-1)
 
 
@@ -334,11 +334,11 @@ class TestConfigProfile:
         assert profile.validate() is True
 
         # Invalid profile - empty name
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="Profile name cannot be empty"):
             ConfigProfile(name="", api_base_url="http://invalid.example.com")
 
         # Invalid profile - invalid URL
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="Invalid URL"):
             ConfigProfile(name="invalid_profile", api_base_url="invalid-url")
 
     def test_config_profile_inheritance(self):

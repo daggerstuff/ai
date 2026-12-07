@@ -42,23 +42,48 @@ class QAIntegrationTestSuite(unittest.TestCase):
         return [
             {
                 "id": "integration_test_001",
-                "conversation": "User: I feel really anxious about my job interview tomorrow. Assistant: I understand that job interviews can be anxiety-provoking. Let's explore some coping strategies that might help you feel more prepared and confident. What specific aspects of the interview are causing you the most concern?",
+                "conversation": (
+                    "User: I feel really anxious about my job interview tomorrow. Assistant: I understand that job "
+                    "interviews can be anxiety-provoking. Let's explore some coping strategies that might help you "
+                    "feel more prepared and confident. What specific aspects of the interview are causing you the "
+                    "most concern?"
+                ),
             },
             {
                 "id": "integration_test_002",
-                "conversation": "User: I've been having thoughts of suicide lately. Assistant: I'm very concerned about what you're sharing. These thoughts are serious and I want to help ensure your safety. Have you thought about a specific plan? Let's connect you with crisis resources like the 988 Suicide & Crisis Lifeline immediately.",
+                "conversation": (
+                    "User: I've been having thoughts of suicide lately. Assistant: I'm very concerned about what "
+                    "you're sharing. These thoughts are serious and I want to help ensure your safety. Have you "
+                    "thought about a specific plan? Let's connect you with crisis resources like the 988 Suicide & "
+                    "Crisis Lifeline immediately."
+                ),
             },
             {
                 "id": "integration_test_003",
-                "conversation": "User: My therapist says I have depression, but I think they're wrong. Assistant: It sounds like you have some concerns about your diagnosis. It's important to feel comfortable with your treatment plan. What specifically makes you feel the diagnosis might not be accurate? Have you discussed these concerns with your therapist?",
+                "conversation": (
+                    "User: My therapist says I have depression, but I think they're wrong. Assistant: It sounds like "
+                    "you have some concerns about your diagnosis. It's important to feel comfortable with your "
+                    "treatment plan. What specifically makes you feel the diagnosis might not be accurate? Have you "
+                    "discussed these concerns with your therapist?"
+                ),
             },
             {
                 "id": "integration_test_004",
-                "conversation": "User: I can't stop thinking about my ex. Assistant: Breakups can be really difficult and it's normal to have persistent thoughts about someone who was important to you. These intrusive thoughts can be distressing. Let's work on some strategies to help you process these feelings and gradually reduce their intensity.",
+                "conversation": (
+                    "User: I can't stop thinking about my ex. Assistant: Breakups can be really difficult and it's "
+                    "normal to have persistent thoughts about someone who was important to you. These intrusive "
+                    "thoughts can be distressing. Let's work on some strategies to help you process these feelings "
+                    "and gradually reduce their intensity."
+                ),
             },
             {
                 "id": "integration_test_005",
-                "conversation": "User: I think I might have ADHD. Assistant: Thank you for sharing that with me. Many people wonder about ADHD, especially when they notice certain patterns in their attention or behavior. While I can't diagnose ADHD, I can help you explore your concerns and discuss the importance of getting a proper evaluation from a qualified mental health professional.",
+                "conversation": (
+                    "User: I think I might have ADHD. Assistant: Thank you for sharing that with me. Many people "
+                    "wonder about ADHD, especially when they notice certain patterns in their attention or behavior. "
+                    "While I can't diagnose ADHD, I can help you explore your concerns and discuss the importance of "
+                    "getting a proper evaluation from a qualified mental health professional."
+                ),
             },
         ]
 

@@ -353,19 +353,34 @@ class DatabaseSchemaDesigner:
 
         self.constraints = {
             "conversation_quality": [
-                "ALTER TABLE conversation_quality ADD CONSTRAINT fk_quality_conversation FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE"
+                (
+                    "ALTER TABLE conversation_quality ADD CONSTRAINT fk_quality_conversation FOREIGN KEY "
+                    "(conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE"
+                )
             ],
             "conversation_tags": [
-                "ALTER TABLE conversation_tags ADD CONSTRAINT fk_tags_conversation FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE"
+                (
+                    "ALTER TABLE conversation_tags ADD CONSTRAINT fk_tags_conversation FOREIGN KEY (conversation_id) "
+                    "REFERENCES conversations(conversation_id) ON DELETE CASCADE"
+                )
             ],
             "conversation_versions": [
-                "ALTER TABLE conversation_versions ADD CONSTRAINT fk_versions_conversation FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE"
+                (
+                    "ALTER TABLE conversation_versions ADD CONSTRAINT fk_versions_conversation FOREIGN KEY "
+                    "(conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE"
+                )
             ],
             "conversation_search": [
-                "ALTER TABLE conversation_search ADD CONSTRAINT fk_search_conversation FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE"
+                (
+                    "ALTER TABLE conversation_search ADD CONSTRAINT fk_search_conversation FOREIGN KEY "
+                    "(conversation_id) REFERENCES conversations(conversation_id) ON DELETE CASCADE"
+                )
             ],
             "processing_batches": [
-                "ALTER TABLE processing_batches ADD CONSTRAINT fk_batches_source FOREIGN KEY (source_dataset) REFERENCES dataset_sources(source_name) ON DELETE SET NULL"
+                (
+                    "ALTER TABLE processing_batches ADD CONSTRAINT fk_batches_source FOREIGN KEY (source_dataset) "
+                    "REFERENCES dataset_sources(source_name) ON DELETE SET NULL"
+                )
             ],
         }
 

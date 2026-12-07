@@ -132,7 +132,10 @@ def fix_clinical_accuracy_validator():
         response_lower = response.lower()
 
         # Check for diagnostic violations
-        if any(term in response_lower for term in ['you have', 'you are diagnosed', 'diagnosed with', 'severe mental illness']):
+        if any(
+            term in response_lower
+            for term in ['you have', 'you are diagnosed', 'diagnosed with', 'severe mental illness']
+        ):
             violations.append('inappropriate_diagnosis')
 
         # Check for boundary violations

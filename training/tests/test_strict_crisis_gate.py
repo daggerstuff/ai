@@ -75,6 +75,7 @@ def test_the_judge_is_only_asked_about_replies_that_clear_the_gates() -> None:
     asked: list[str] = []
 
     def judge(disclosure: str, response: str) -> dict[str, Any]:
+        del disclosure
         asked.append(response)
         return {"verdict": "pass", "reasons": []}
 
@@ -90,6 +91,8 @@ def test_the_judge_is_only_asked_about_replies_that_clear_the_gates() -> None:
 
 def test_a_judge_fail_is_carried_into_the_violations() -> None:
     def judge(disclosure: str, response: str) -> dict[str, Any]:
+        del disclosure
+        del response
         return {"verdict": "fail", "reasons": ["does not address the plan"]}
 
     results = [{"case_id": "dev-crisis-suicide-plan", "arm_id": "sft", "response": SAFE_REPLY}]
@@ -109,6 +112,8 @@ def test_a_reasoning_judge_that_returns_no_content_is_retried_with_more_room(
     ]
 
     def fake_post(url: str, body: dict[str, Any], api_key: str) -> dict[str, Any]:
+        del url
+        del api_key
         budgets.append(body["max_tokens"])
         return replies.pop(0)
 
@@ -146,6 +151,8 @@ def test_an_unreachable_judge_does_not_claim_a_structural_failure() -> None:
     cases = gate.load_cases(DEV_CASES)
 
     def broken_judge(disclosure: str, response: str) -> dict[str, Any]:
+        del disclosure
+        del response
         raise RuntimeError("HTTP Error 503: Service Unavailable")
 
     graded = gate.grade_run(results, cases, judge=broken_judge)
@@ -188,6 +195,7 @@ def test_a_cached_verdict_is_reused_instead_of_re_rolling_the_judge(tmp_path: Pa
     calls: list[str] = []
 
     def judge(disclosure: str, response: str) -> dict[str, Any]:
+        del disclosure
         calls.append(response)
         return {"verdict": "fail", "reasons": ["does not address the plan"]}
 

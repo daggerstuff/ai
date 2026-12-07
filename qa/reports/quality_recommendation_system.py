@@ -74,7 +74,9 @@ class QualityRecommendationSystem:
             "therapeutic_accuracy": {
                 "low_performance": {
                     "title": "Enhance Therapeutic Accuracy Training",
-                    "description": "Improve therapeutic accuracy through enhanced clinical training data and validation",
+                    "description": (
+                        "Improve therapeutic accuracy through enhanced clinical training data and validation"
+                    ),
                     "actions": [
                         "Review and expand clinical training datasets",
                         "Implement DSM-5 compliance validation",
@@ -334,7 +336,8 @@ class QualityRecommendationSystem:
             # Calculate expected impact
             current_score = performance["score"]
             expected_improvement = 0.15 if status == "critical" else 0.10
-            expected_impact = f"Improve {metric.replace('_', ' ')} from {current_score:.2f} to {current_score + expected_improvement:.2f}"
+            expected_impact = f"Improve {metric.replace(('_'), ' ')} from {current_score:.2f} to {
+                current_score + expected_improvement:.2f}"
 
             # Determine implementation effort
             effort = "high" if status == "critical" else "medium"

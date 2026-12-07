@@ -11,6 +11,8 @@ import logging
 import re
 import subprocess
 import sys
+import tempfile
+import time as time_mod
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -30,8 +32,8 @@ def read_youtube_playlists(playlists_file: Path) -> list[str]:
 
     urls = []
     with open(playlists_file, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line and not line.startswith("#"):
                 urls.append(line)
 
@@ -121,7 +123,10 @@ def fetch_transcript(
                 str(output_path.with_suffix("")),  # Output template (without extension)
                 # Add headers to appear more like a regular browser
                 "--user-agent",
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+                (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/91.0.4472.124 Safari/537.36"
+                ),
                 "--referer",
                 "https://www.youtube.com/",
                 "--sleep-interval",
@@ -143,6 +148,7 @@ def fetch_transcript(
                 capture_output=True,
                 text=True,
                 timeout=30,  # 30 second timeout per video
+                check=False,
             )
 
             # Log stderr for debugging if needed
@@ -187,8 +193,8 @@ def vtt_to_txt(vtt_path: Path, txt_path: Path) -> None:
         lines = content.split("\n")
         text_lines = []
 
-        for line in lines:
-            line = line.strip()
+        for raw_line in lines:
+            line = raw_line.strip()
             # Skip empty lines, headers, and timestamp lines
             if not line:
                 continue
@@ -213,8 +219,8 @@ def vtt_to_txt(vtt_path: Path, txt_path: Path) -> None:
         lines = text.split(". ")
         cleaned_lines = []
         prev_line = None
-        for line in lines:
-            line = line.strip()
+        for raw_line in lines:
+            line = raw_line.strip()
             if line and line != prev_line:
                 cleaned_lines.append(line)
                 prev_line = line
@@ -230,14 +236,18 @@ def vtt_to_txt(vtt_path: Path, txt_path: Path) -> None:
 
 
 def _clean_subtitle(raw: str) -> str:
-    """Clean raw VTT subtitle text: strip headers, timestamps, HTML, music markers, bracket annotations, and deduplicate lines."""
+    """Clean raw VTT subtitle text.
+
+    Strips headers, timestamps, HTML, music markers, bracket annotations,
+    and deduplicates lines.
+    """
     if not raw or not raw.strip():
         return ""
     lines = raw.split("\n")
     cleaned: list[str] = []
     prev_line: str | None = None
-    for line in lines:
-        line = line.strip()
+    for raw_line in lines:
+        line = raw_line.strip()
         if not line:
             if cleaned and cleaned[-1] != "":
                 cleaned.append("")
@@ -275,8 +285,8 @@ def _read_urls(url_file: Path) -> list[str]:
 
     urls: list[str] = []
     with open(url_file, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line and not line.startswith("#"):
                 urls.append(line)
 
@@ -316,6 +326,7 @@ def _fetch_video_metadata(url: str) -> dict:
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         result.check_returncode()
         return json.loads(result.stdout)
@@ -325,7 +336,6 @@ def _fetch_video_metadata(url: str) -> dict:
 
 
 def _fetch_subtitles(video_id: str, lang: str) -> Path | None:
-    import tempfile
 
     tmp = Path(tempfile.mkdtemp())
     out_template = tmp / "%(id)s.%(ext)s"
@@ -350,6 +360,7 @@ def _fetch_subtitles(video_id: str, lang: str) -> Path | None:
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         vtt_files = list(tmp.glob(f"{video_id}*.vtt"))
         if vtt_files:
@@ -417,8 +428,6 @@ def run_fetch(args: argparse.Namespace) -> None:
             import time
 
             time.sleep(rate_limit)
-
-    import time as time_mod
 
     manifest = {
         "generated_at": time_mod.strftime("%Y-%m-%dT%H:%M:%SZ", time_mod.gmtime()),

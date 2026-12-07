@@ -9,7 +9,7 @@ import json
 import logging
 import re
 import sys
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -44,8 +44,8 @@ def read_youtube_playlists(playlists_file: Path) -> list[str]:
 
     urls = []
     with open(playlists_file, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line and not line.startswith("#"):
                 urls.append(line)
 
@@ -296,7 +296,6 @@ def main():
             failed += 1
 
     # Create manifest
-    from datetime import datetime
 
     manifest = {
         "generated_at": datetime.now(UTC).isoformat(),

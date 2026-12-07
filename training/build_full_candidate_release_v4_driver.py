@@ -14,10 +14,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "ai" / "training"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_full_candidate_release as builder
+
+ROOT = Path(__file__).resolve().parents[2]
 
 builder.CANDIDATE = ROOT / "ai/data/curated/sft_chatml/train_master_gold.jsonl"
 builder.LEDGER = ROOT / "docs/training/execution-2026-10-17/current-master-source-decision-ledger-2026-10-19-v4.jsonl"

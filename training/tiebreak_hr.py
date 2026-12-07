@@ -37,6 +37,7 @@ import asyncio
 import json
 import logging
 import os
+import sys
 import time
 from collections import Counter
 from pathlib import Path
@@ -53,11 +54,10 @@ except ImportError:
     pd = None
 
 import aiohttp
-from dotenv import load_dotenv
 
-# override=True: the launching shell may carry stale provider keys (AI_GATEWAY_API_KEY etc.).
-load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=True)
+from training._parent_env_force import AI_ROOT
 
+sys.path.insert(0, str(AI_ROOT))
 from training.dual_judge import (
     ACCEPT_THRESHOLD,
     DUAL_CONSISTENCY_DIFF_MAX,

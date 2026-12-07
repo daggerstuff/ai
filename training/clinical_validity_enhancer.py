@@ -8,6 +8,7 @@ This pipeline enhances the clinical quality of training data by:
 4. Outputting enhanced training data suitable for therapeutic AI training
 """
 
+import argparse
 import json
 import logging
 from pathlib import Path
@@ -58,8 +59,8 @@ class ClinicalValidityEnhancer:
             return records
 
         with open(file_path, encoding="utf-8") as f:
-            for line_num, line in enumerate(f, 1):
-                line = line.strip()
+            for line_num, raw_line in enumerate(f, 1):
+                line = raw_line.strip()
                 if not line:
                     continue
                 try:
@@ -203,11 +204,15 @@ class ClinicalValidityEnhancer:
         enhancement_notes = []
 
         # Strategy 1: Add open-ended questions for exploration
-        if score < 0.4 and not content.strip().endswith("?") and len(content) > 10:
+        if (
+            score < 0.4
+            and not content.strip().endswith("?")
+            and len(content) > 10
+            and not any(word in content.lower() for word in ["how", "what", "tell me", "describe", "explore"])
+        ):
             # Add a gentle open-ended question if not already present
-            if not any(word in content.lower() for word in ["how", "what", "tell me", "describe", "explore"]):
-                content = content.rstrip(".") + ". How does that feel for you?"
-                enhancement_notes.append("Added open-ended question")
+            content = content.rstrip(".") + ". How does that feel for you?"
+            enhancement_notes.append("Added open-ended question")
 
         # Strategy 2: Add reflective statements
         if score < 0.5 and not any(
@@ -219,11 +224,11 @@ class ClinicalValidityEnhancer:
             enhancement_notes.append("Added reflective statement")
 
         # Strategy 3: Normalize and validate experience
-        if score < 0.6:
-            if not any(phrase in content.lower() for phrase in ["makes sense", "understandable", "normal", "common"]):
-                # Add validation
-                content = content + " What you're experiencing makes complete sense."
-                enhancement_notes.append("Added validation statement")
+        if score < 0.6 and not any(
+            phrase in content.lower() for phrase in ["makes sense", "understandable", "normal", "common"]
+        ):
+            content = content + " What you're experiencing makes complete sense."
+            enhancement_notes.append("Added validation statement")
 
         # Strategy 4: Encourage elaboration
         if score < 0.3 and len(content.split()) < 15:  # Very brief response
@@ -250,6 +255,7 @@ class ClinicalValidityEnhancer:
         # as they represent the client's authentic experience
         # However, we can ensure they're properly formatted
 
+        del score
         if "content" not in message or not isinstance(message["content"], str):
             return message
 
@@ -353,7 +359,6 @@ class ClinicalValidityEnhancer:
 
 def main():
     """Command-line interface for clinical validity enhancer."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Enhance clinical validity of therapeutic training data")
     parser.add_argument("--input", type=str, required=True, help="Input JSONL file path")

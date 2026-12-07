@@ -47,7 +47,7 @@ class TestConversationState:
             assert getattr(state, attr) == 0.5
 
     def test_fields_clamped_to_0_1(self) -> None:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="less than or equal to 1"):
             ConversationState(engagement_level=1.5)  # type: ignore[arg-type]
 
 
@@ -140,7 +140,7 @@ class TestStateTransition:
     """StateTransition validation."""
 
     def test_probability_clamped(self) -> None:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="less than or equal to 1"):
             StateTransition(
                 from_state=ConversationPhase.INITIAL,
                 to_state=ConversationPhase.ENGAGING,

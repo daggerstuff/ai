@@ -12,8 +12,8 @@ import time
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ..consolidation_rules import ConsolidationConfig, ConsolidationRules
-from ..schema import MemoryBlock
+from ai.research.consolidation_rules import ConsolidationConfig, ConsolidationRules
+from ai.research.schema import MemoryBlock
 
 log = logging.getLogger(__name__)
 
@@ -91,7 +91,7 @@ class ConsolidationTriggerEngine:
 
     def detect_crisis_trigger(self, memories: list[MemoryBlock]) -> TriggerEvent | None:
         """Check for crisis content that needs post-crisis processing."""
-        crisis_memories = [m for m in memories if m.gating.crisisFlag]
+        crisis_memories = [m for m in memories if m.gating.crisis_flag]
         if crisis_memories:
             event = TriggerEvent(
                 trigger_type=TriggerType.CRISIS,
@@ -146,10 +146,10 @@ class ConsolidationTriggerEngine:
     def should_trigger(self, memories: list[MemoryBlock]) -> bool:
         """Check if consolidation should run based on current state."""
         # Count non-crisis memories as "general" (MemoryBlock has no MemoryCategory)
-        general_count = sum(1 for m in memories if not m.gating.crisisFlag)
+        general_count = sum(1 for m in memories if not m.gating.crisis_flag)
         if general_count > self._rules.config.max_general_memories:
             return True
-        if any(m.gating.crisisFlag for m in memories):
+        if any(m.gating.crisis_flag for m in memories):
             return True
         return len(memories) >= self._config.compaction_threshold
 

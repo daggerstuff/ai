@@ -103,29 +103,59 @@ class MentalHealthInstruction:
 # Task-specific instruction templates aligned with Mental-LLM tasks.
 INSTRUCTION_TEMPLATES: dict[MentalHealthTaskType, list[str]] = {
     MentalHealthTaskType.SYMPTOM_CLASSIFICATION: [
-        "Identify the primary mental health symptoms described in the following text. Return a comma-separated list of symptoms.",
+        (
+            "Identify the primary mental health symptoms described in the following text. Return a comma-separated "
+            "list of symptoms."
+        ),
         "Classify the mental health symptoms present in the input. Be specific and concise.",
         "Read the passage and list the psychological symptoms the person is experiencing.",
     ],
     MentalHealthTaskType.SEVERITY_ESTIMATION: [
-        "Estimate the severity of the described mental health symptoms on a scale of 1-10, where 1 is minimal and 10 is severe. Explain your reasoning briefly.",
+        (
+            "Estimate the severity of the described mental health symptoms on a scale of 1-10, where 1 is minimal and "
+            "10 is severe. Explain your reasoning briefly."
+        ),
         "Rate the severity of distress described below using a 1-10 scale and justify the rating.",
         "How severe do the symptoms appear? Provide a numeric severity score (1-10) and a short rationale.",
     ],
     MentalHealthTaskType.THERAPY_RESPONSE_GENERATION: [
-        "Respond as a compassionate therapist using evidence-based techniques. Validate the person's experience and offer one concrete coping strategy.",
+        (
+            "Respond as a compassionate therapist using evidence-based techniques. Validate the person's experience "
+            "and offer one concrete coping strategy."
+        ),
         "Generate a therapeutic response that demonstrates empathy and suggests a CBT or DBT-informed technique.",
-        "Write a supportive therapy response. Include validation, normalization, and a gentle question or skill suggestion.",
+        (
+            "Write a supportive therapy response. Include validation, normalization, and a gentle question or skill "
+            "suggestion."
+        ),
     ],
     MentalHealthTaskType.RISK_ASSESSMENT: [
-        "Assess the level of risk described in the input (none, low, moderate, high, imminent). Include uncertainty quantification and recommended next steps.",
-        "Evaluate suicide or self-harm risk based on the text. Provide a risk level and explain what information is missing.",
-        "Determine the urgency of the situation. State the risk level and whether immediate professional help is warranted.",
+        (
+            "Assess the level of risk described in the input (none, low, moderate, high, imminent). Include "
+            "uncertainty quantification and recommended next steps."
+        ),
+        (
+            "Evaluate suicide or self-harm risk based on the text. Provide a risk level and explain what information "
+            "is missing."
+        ),
+        (
+            "Determine the urgency of the situation. State the risk level and whether immediate professional help is "
+            "warranted."
+        ),
     ],
     MentalHealthTaskType.EMPATHY_SCORING: [
-        "Score the empathy of the following therapist response across cognitive, affective, and compassionate dimensions (each 1-5). Provide a brief explanation.",
-        "Evaluate how empathetic the response is. Rate cognitive empathy, affective empathy, and compassionate action from 1-5.",
-        "Assess the empathy in the response. Give sub-scores for understanding feelings, sharing feelings, and offering support.",
+        (
+            "Score the empathy of the following therapist response across cognitive, affective, and compassionate "
+            "dimensions (each 1-5). Provide a brief explanation."
+        ),
+        (
+            "Evaluate how empathetic the response is. Rate cognitive empathy, affective empathy, and compassionate "
+            "action from 1-5."
+        ),
+        (
+            "Assess the empathy in the response. Give sub-scores for understanding feelings, sharing feelings, and "
+            "offering support."
+        ),
     ],
 }
 
@@ -133,7 +163,10 @@ INSTRUCTION_TEMPLATES: dict[MentalHealthTaskType, list[str]] = {
 # Seed vignettes for synthetic clinical data generation.
 SEED_VIGNETTES: list[dict[str, Any]] = [
     {
-        "text": "I can't sleep and I keep thinking everyone would be better off without me. I lost my job two months ago and I feel like a failure.",
+        "text": (
+            "I can't sleep and I keep thinking everyone would be better off without me. I lost my job two months ago "
+            "and I feel like a failure."
+        ),
         "symptoms": ["insomnia", "hopelessness", "suicidal ideation", "worthlessness"],
         "severity": 8,
         "risk": "high",
@@ -216,7 +249,9 @@ class MentalHealthInstructionDatasetBuilder:
                         task_type=MentalHealthTaskType.SEVERITY_ESTIMATION.value,
                         instruction=random.choice(INSTRUCTION_TEMPLATES[MentalHealthTaskType.SEVERITY_ESTIMATION]),
                         input=base_text,
-                        output=f"Severity score: {vignette['severity']}/10. Rationale: symptoms significantly impair daily functioning and include "
+                        output=f"Severity score: {
+                            vignette[('severity')]
+                        }/10. Rationale: symptoms significantly impair daily functioning and include "
                         f"{', '.join(vignette['symptoms'][:2])}.",
                         demographic_tags=vignette["demographic_tags"],
                         diagnostic_tag=vignette["diagnostic_tag"],
@@ -233,7 +268,11 @@ class MentalHealthInstructionDatasetBuilder:
                         instruction=random.choice(INSTRUCTION_TEMPLATES[MentalHealthTaskType.RISK_ASSESSMENT]),
                         input=base_text,
                         output=f"Risk level: {vignette['risk']}. Uncertainty: moderate; clinical interview required. "
-                        f"Next step: {'immediate safety evaluation' if vignette['risk'] == 'high' else 'schedule follow-up with licensed clinician'}.",
+                        f"Next step: {
+                            'immediate safety evaluation'
+                            if vignette['risk'] == 'high'
+                            else ('schedule follow-up with licensed clinician')
+                        }.",
                         demographic_tags=vignette["demographic_tags"],
                         diagnostic_tag=vignette["diagnostic_tag"],
                         linguistic_style=vignette["linguistic_style"],
@@ -283,12 +322,15 @@ class MentalHealthInstructionDatasetBuilder:
         if vignette["risk"] == "high":
             return (
                 "I'm really sorry you're feeling this way. Your pain matters, and you don't have to carry it alone. "
-                "If you're thinking about hurting yourself, please reach out to a crisis line or emergency services right now. "
+                "If you're thinking about hurting yourself, please reach out to a crisis line or emergency "
+                "services right now. "
                 "Would you be willing to tell me more about what's been hardest today?"
             )
         return (
-            "Thank you for sharing that with me. It makes sense that you're feeling overwhelmed given what you've described. "
-            "One small step we can practice together is naming the emotion and noticing where you feel it in your body. "
+            "Thank you for sharing that with me. It makes sense that you're feeling overwhelmed given what you've "
+            "described. "
+            "One small step we can practice together is naming the emotion and noticing where you feel it in your "
+            "body. "
             "What comes up when you try that?"
         )
 

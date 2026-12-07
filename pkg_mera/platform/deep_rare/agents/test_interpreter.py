@@ -25,7 +25,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
-from ..schema import (
+from ai.pkg_mera.platform.deep_rare.schema import (
     ConfidenceLevel,
     DiseaseProfile,
     EvidenceGrade,
@@ -36,7 +36,7 @@ from ..schema import (
 )
 
 if TYPE_CHECKING:
-    from ..knowledge_base import RareDiseaseKnowledgeBase
+    from ai.pkg_mera.platform.deep_rare.knowledge_base import RareDiseaseKnowledgeBase
 
 
 # Evidence-based likelihood ratios (published clinical literature)
@@ -199,12 +199,10 @@ class TestInterpreter:
 
             lr_product = 1.0
             criteria_satisfied: list[str] = []
-            tests_applied = 0
 
             for test in tests:
                 lr, criterion = self._interpret_single_test(test, profile)
                 lr_product *= lr
-                tests_applied += 1
                 if criterion:
                     criteria_satisfied.append(criterion)
 

@@ -37,7 +37,11 @@ class AcquireDatasetsTool(MCPTool):
         self.pipeline_bridge = pipeline_bridge
         super().__init__(
             name="acquire_datasets",
-            description="Acquire dataset sources for a research session. This tool initiates the acquisition process by submitting access requests and downloading datasets from the specified sources. If pipeline bridge is configured, acquired datasets are automatically integrated into the training pipeline.",
+            description=(
+                "Acquire dataset sources for a research session. This tool initiates the acquisition process by "
+                "submitting access requests and downloading datasets from the specified sources. If pipeline bridge "
+                "is configured, acquired datasets are automatically integrated into the training pipeline."
+            ),
             parameters={
                 "type": "object",
                 "properties": {
@@ -48,11 +52,17 @@ class AcquireDatasetsTool(MCPTool):
                     "source_ids": {
                         "type": "array",
                         "items": {"type": "string"},
-                        "description": "Optional list of source IDs to acquire. If not provided, all sources in the session will be acquired.",
+                        "description": (
+                            "Optional list of source IDs to acquire. If not provided, all sources in the session will "
+                            "be acquired."
+                        ),
                     },
                     "auto_integrate": {
                         "type": "boolean",
-                        "description": "Whether to automatically integrate acquired datasets into training pipeline (default: true if bridge configured)",
+                        "description": (
+                            "Whether to automatically integrate acquired datasets into training pipeline (default: "
+                            "true if bridge configured)"
+                        ),
                         "default": True,
                     },
                 },
@@ -485,7 +495,10 @@ class UpdateAcquisitionTool(MCPTool):
         self.service = service
         super().__init__(
             name="update_acquisition",
-            description="Update acquisition status. Note: Currently, the underlying model does not support status updates, so this tool returns the acquisition without modification.",
+            description=(
+                "Update acquisition status. Note: Currently, the underlying model does not support status updates, so "
+                "this tool returns the acquisition without modification."
+            ),
             parameters={
                 "type": "object",
                 "properties": {

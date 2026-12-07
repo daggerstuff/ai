@@ -1,4 +1,8 @@
-from ..reverie_types import (
+from ai.research.reverie.fishhook_detector import FishhookDetector
+from ai.research.reverie.latent_surfacer import LatentSurfacer
+from ai.research.reverie.reverie_engine import ReverieEngine
+from ai.research.reverie.soft_injector import InjectionResult, SoftInjector
+from ai.research.reverie_types import (
     DEFAULT_REVERIE_CONFIG,
     EmotionalTone,
     FishhookMatch,
@@ -10,10 +14,6 @@ from ..reverie_types import (
     ReverieSeedResult,
     ReverieVector,
 )
-from .fishhook_detector import FishhookDetector
-from .latent_surfacer import LatentSurfacer
-from .reverie_engine import ReverieEngine
-from .soft_injector import InjectionResult, SoftInjector
 
 __all__ = [
     "DEFAULT_REVERIE_CONFIG",

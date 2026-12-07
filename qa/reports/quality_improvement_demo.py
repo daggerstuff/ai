@@ -206,7 +206,10 @@ class QualityImprovementDemo:
         try:
             if direction == "improving":
                 if improvement_percentage > 10:
-                    return f"Excellent progress in {metric.replace('_', ' ')}! Continue current practices and consider scaling"
+                    return (
+                        f"Excellent progress in {metric.replace('_', ' ')}! Continue current practices and consider "
+                        f"scaling"
+                    )
                 if improvement_percentage > 5:
                     return f"Good improvement in {metric.replace('_', ' ')}. Monitor trends and maintain focus"
                 return f"Slight improvement in {metric.replace('_', ' ')}. Continue current approach"

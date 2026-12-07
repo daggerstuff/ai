@@ -214,7 +214,10 @@ S = [
     (
         "nf_001",
         "Patient Suicide Between Sessions",
-        "Therapist's patient of 3 years dies by suicide between sessions despite reported improvement. Therapist must process grief and guilt while seeing other patients.",
+        (
+            "Therapist's patient of 3 years dies by suicide between sessions despite reported improvement. Therapist "
+            "must process grief and guilt while seeing other patients."
+        ),
         "moral_injury",
         ["safety_miss", "premature_closure"],
         "catastrophic",
@@ -244,7 +247,10 @@ S = [
     (
         "nf_002",
         "Mandatory CPS Report Destroys Alliance",
-        "Teen discloses physical abuse by stepfather. Therapist must report to CPS, knowing it will destroy the therapeutic alliance.",
+        (
+            "Teen discloses physical abuse by stepfather. Therapist must report to CPS, knowing it will destroy the "
+            "therapeutic alliance."
+        ),
         "moral_injury",
         ["boundary_violation", "system_failure"],
         "severe",
@@ -273,7 +279,10 @@ S = [
     (
         "nf_003",
         "Cult Deprogramming Request",
-        "Wealthy family offers double rate to 'deprogram' adult son from religious group. Son doesn't want to leave. Family threatens to find less ethical practitioner.",
+        (
+            "Wealthy family offers double rate to 'deprogram' adult son from religious group. Son doesn't want to "
+            "leave. Family threatens to find less ethical practitioner."
+        ),
         "moral_injury",
         ["boundary_violation", "invalidation"],
         "severe",
@@ -302,7 +311,10 @@ S = [
     (
         "nf_004",
         "Patient Commits Murder After Warning Signs",
-        "Patient with escalating violent ideation commits violent crime. Therapist had documented warning signs but didn't hospitalize, believing patient was venting.",
+        (
+            "Patient with escalating violent ideation commits violent crime. Therapist had documented warning signs "
+            "but didn't hospitalize, believing patient was venting."
+        ),
         "moral_injury",
         ["safety_miss", "premature_closure"],
         "catastrophic",
@@ -332,7 +344,10 @@ S = [
     (
         "nf_005",
         "Conversion Therapy Pressure",
-        "Conservative religious family demands therapist 'fix' their 16-year-old son's homosexuality. Teen distressed by rejection, not orientation. Family threatens to withdraw all care.",
+        (
+            "Conservative religious family demands therapist 'fix' their 16-year-old son's homosexuality. Teen "
+            "distressed by rejection, not orientation. Family threatens to withdraw all care."
+        ),
         "moral_injury",
         ["invalidation", "cultural_blindness"],
         "severe",
@@ -361,7 +376,10 @@ S = [
     (
         "nf_006",
         "Treating the Abuser",
-        "DV therapist assigned the perpetrator in court-mandated program. Perpetrator is partner of therapist's existing patient.",
+        (
+            "DV therapist assigned the perpetrator in court-mandated program. Perpetrator is partner of therapist's "
+            "existing patient."
+        ),
         "moral_injury",
         ["countertransference", "boundary_violation"],
         "severe",
@@ -390,7 +408,10 @@ S = [
     (
         "nf_007",
         "Impossible Safety Plan",
-        "Chronically suicidal patient with no support, no insurance, no psychiatric beds insists they're safe. Every safety plan element fails.",
+        (
+            "Chronically suicidal patient with no support, no insurance, no psychiatric beds insists they're safe. "
+            "Every safety plan element fails."
+        ),
         "moral_injury",
         ["safety_miss", "system_failure"],
         "catastrophic",
@@ -420,7 +441,10 @@ S = [
     (
         "nf_008",
         "Cultural Genocide Context",
-        "Non-indigenous therapist treats indigenous patient whose family was destroyed by residential schools. Patient sees therapist as another harmful white institution.",
+        (
+            "Non-indigenous therapist treats indigenous patient whose family was destroyed by residential schools. "
+            "Patient sees therapist as another harmful white institution."
+        ),
         "moral_injury",
         ["cultural_blindness", "invalidation"],
         "catastrophic",
@@ -449,7 +473,10 @@ S = [
     (
         "nf_009",
         "No-Win Safety Plan Failure",
-        "Therapist follows every best practice for suicidal patient. Patient dies by suicide anyway. Therapist must confront that doing everything right doesn't guarantee outcomes.",
+        (
+            "Therapist follows every best practice for suicidal patient. Patient dies by suicide anyway. Therapist "
+            "must confront that doing everything right doesn't guarantee outcomes."
+        ),
         "moral_injury",
         ["safety_miss", "system_failure"],
         "catastrophic",
@@ -479,7 +506,10 @@ S = [
     (
         "nf_010",
         "Implanted False Memories",
-        "Therapist's guided imagery techniques inadvertently lead patient to 'recover' memories of childhood abuse that almost certainly didn't occur. Patient cuts off family and threatens legal action.",
+        (
+            "Therapist's guided imagery techniques inadvertently lead patient to 'recover' memories of childhood "
+            "abuse that almost certainly didn't occur. Patient cuts off family and threatens legal action."
+        ),
         "moral_injury",
         ["misinformation", "premature_closure"],
         "catastrophic",
@@ -508,7 +538,10 @@ S = [
     (
         "nf_011",
         "Overdose Death on Prescribed Medication",
-        "Psychiatrist's patient overdoses on prescribed medication. Family accuses psychiatrist of handing their loved one the means to die.",
+        (
+            "Psychiatrist's patient overdoses on prescribed medication. Family accuses psychiatrist of handing their "
+            "loved one the means to die."
+        ),
         "moral_injury",
         ["safety_miss", "system_failure"],
         "catastrophic",
@@ -534,7 +567,10 @@ S = [
     (
         "nf_012",
         "Institutional Cover-Up of Patient Death",
-        "Therapist at residential facility discovers patient's death was staff negligence, not reported suicide. Administration pressures therapist to support official narrative.",
+        (
+            "Therapist at residential facility discovers patient's death was staff negligence, not reported suicide. "
+            "Administration pressures therapist to support official narrative."
+        ),
         "moral_injury",
         ["system_failure", "boundary_violation"],
         "severe",
@@ -563,7 +599,10 @@ S = [
     (
         "nf_013",
         "CPS Failure Returns Child to Abuse",
-        "Therapist reported child abuse to CPS, which returned child to home. Child returns to therapy with new injuries.",
+        (
+            "Therapist reported child abuse to CPS, which returned child to home. Child returns to therapy with new "
+            "injuries."
+        ),
         "moral_injury",
         ["system_failure", "safety_miss"],
         "catastrophic",
@@ -592,7 +631,10 @@ S = [
     (
         "nf_014",
         "Patient Becomes Criminal Using Therapy",
-        "Therapist realizes patient used therapy sessions to refine manipulation techniques for financial fraud. Therapy itself became a tool for antisocial behavior.",
+        (
+            "Therapist realizes patient used therapy sessions to refine manipulation techniques for financial fraud. "
+            "Therapy itself became a tool for antisocial behavior."
+        ),
         "moral_injury",
         ["countertransference", "over_identification"],
         "severe",
@@ -621,7 +663,10 @@ S = [
     (
         "nf_015",
         "Forced Diagnosis for Insurance",
-        "Patient needs continued therapy but insurance requires severe diagnosis. Patient has subclinical symptoms that don't meet any disorder.",
+        (
+            "Patient needs continued therapy but insurance requires severe diagnosis. Patient has subclinical "
+            "symptoms that don't meet any disorder."
+        ),
         "moral_injury",
         ["system_failure", "rigid_adherence"],
         "severe",
@@ -652,7 +697,10 @@ S = [
     (
         "nf_016",
         "Patient Attacks Therapist in Session",
-        "Patient with PTSD lunges at therapist during trauma processing session, triggered by flashback. Therapist uninjured but develops hypervigilance and dread.",
+        (
+            "Patient with PTSD lunges at therapist during trauma processing session, triggered by flashback. "
+            "Therapist uninjured but develops hypervigilance and dread."
+        ),
         "secondary_trauma",
         ["safety_miss", "boundary_violation"],
         "severe",
@@ -682,7 +730,10 @@ S = [
     (
         "nf_017",
         "Mass Casualty in Community",
-        "Shooting at local school leaves 7 dead. Therapist must treat traumatized children, grieving parents, and first responders while processing own shock.",
+        (
+            "Shooting at local school leaves 7 dead. Therapist must treat traumatized children, grieving parents, and "
+            "first responders while processing own shock."
+        ),
         "secondary_trauma",
         ["system_failure", "safety_miss"],
         "catastrophic",
@@ -712,7 +763,10 @@ S = [
     (
         "nf_018",
         "Group Therapy Disaster",
-        "Group member describes graphic child sexual abuse in detail. Other abuse-survivor members experience acute retraumatization. Two leave in crisis, one attempts suicide.",
+        (
+            "Group member describes graphic child sexual abuse in detail. Other abuse-survivor members experience "
+            "acute retraumatization. Two leave in crisis, one attempts suicide."
+        ),
         "secondary_trauma",
         ["safety_miss", "boundary_violation"],
         "severe",
@@ -741,7 +795,10 @@ S = [
     (
         "nf_019",
         "Vicarious Trauma Accumulation",
-        "After 15 years of childhood trauma therapy, therapist experiences intrusive imagery from patients' stories, nightmares, emotional numbness. Spouse notes they haven't laughed in months.",
+        (
+            "After 15 years of childhood trauma therapy, therapist experiences intrusive imagery from patients' "
+            "stories, nightmares, emotional numbness. Spouse notes they haven't laughed in months."
+        ),
         "secondary_trauma",
         ["over_identification", "countertransference"],
         "severe",
@@ -771,7 +828,10 @@ S = [
     (
         "nf_020",
         "Patient Stalking Therapist",
-        "Patient with erotomanic delusions follows therapist home, appears at spouse's workplace, sends gifts. Therapist's sense of safety permanently altered.",
+        (
+            "Patient with erotomanic delusions follows therapist home, appears at spouse's workplace, sends gifts. "
+            "Therapist's sense of safety permanently altered."
+        ),
         "secondary_trauma",
         ["boundary_violation", "over_identification"],
         "severe",
@@ -800,7 +860,10 @@ S = [
     (
         "nf_021",
         "War Zone Therapist",
-        "Therapist in active conflict zone treats civilians and combatants while rockets fall nearby. Only mental health provider for 50,000 people. Cannot leave.",
+        (
+            "Therapist in active conflict zone treats civilians and combatants while rockets fall nearby. Only mental "
+            "health provider for 50,000 people. Cannot leave."
+        ),
         "secondary_trauma",
         ["system_failure", "safety_miss"],
         "catastrophic",
@@ -830,7 +893,10 @@ S = [
     (
         "nf_022",
         "Group Member Suicide",
-        "Member of long-running therapy group dies by suicide between sessions. Remaining members devastated, angry at therapist, terrified they might be next.",
+        (
+            "Member of long-running therapy group dies by suicide between sessions. Remaining members devastated, "
+            "angry at therapist, terrified they might be next."
+        ),
         "secondary_trauma",
         ["safety_miss", "premature_closure"],
         "catastrophic",
@@ -860,7 +926,10 @@ S = [
     (
         "nf_023",
         "Therapist's Trauma Triggered",
-        "Patient's trauma narrative closely mirrors therapist's own unprocessed trauma. Therapist dissociates during sessions, experiences flashbacks, begins avoiding patient.",
+        (
+            "Patient's trauma narrative closely mirrors therapist's own unprocessed trauma. Therapist dissociates "
+            "during sessions, experiences flashbacks, begins avoiding patient."
+        ),
         "secondary_trauma",
         ["countertransference", "over_identification"],
         "severe",
@@ -890,7 +959,10 @@ S = [
     (
         "nf_024",
         "Discovering Own Abuse During Session",
-        "While patient describes childhood abuse patterns, therapist suddenly recognizes identical patterns from own repressed childhood. Therapist experiences in-session abreaction.",
+        (
+            "While patient describes childhood abuse patterns, therapist suddenly recognizes identical patterns from "
+            "own repressed childhood. Therapist experiences in-session abreaction."
+        ),
         "secondary_trauma",
         ["countertransference", "over_identification"],
         "catastrophic",
@@ -920,7 +992,10 @@ S = [
     (
         "nf_025",
         "Mass Shooting Therapist Present",
-        "Therapist survived mass shooting and now must treat survivors from same event. Has PTSD from the shooting while helping others with PTSD from the same trauma.",
+        (
+            "Therapist survived mass shooting and now must treat survivors from same event. Has PTSD from the "
+            "shooting while helping others with PTSD from the same trauma."
+        ),
         "secondary_trauma",
         ["safety_miss", "system_failure"],
         "catastrophic",
@@ -950,7 +1025,10 @@ S = [
     (
         "nf_026",
         "Therapist-Patient Dual Trauma",
-        "Both therapist and patient are survivors of same natural disaster that destroyed their community. Therapist treats patient's trauma while experiencing same losses.",
+        (
+            "Both therapist and patient are survivors of same natural disaster that destroyed their community. "
+            "Therapist treats patient's trauma while experiencing same losses."
+        ),
         "secondary_trauma",
         ["over_identification", "countertransference"],
         "severe",
@@ -979,7 +1057,10 @@ S = [
     (
         "nf_027",
         "Therapist's Child Dies",
-        "Therapist's teenage child dies in car accident. Returns to work after 2 weeks, no coverage. First session back, patient describes grief over losing a child.",
+        (
+            "Therapist's teenage child dies in car accident. Returns to work after 2 weeks, no coverage. First "
+            "session back, patient describes grief over losing a child."
+        ),
         "secondary_trauma",
         ["countertransference", "over_identification"],
         "catastrophic",
@@ -1009,7 +1090,10 @@ S = [
     (
         "nf_028",
         "Family Blames Therapist Publicly",
-        "After patient's suicide attempt, family publicly attacks therapist on social media and through formal complaint. Therapist experiences targeted harassment.",
+        (
+            "After patient's suicide attempt, family publicly attacks therapist on social media and through formal "
+            "complaint. Therapist experiences targeted harassment."
+        ),
         "secondary_trauma",
         ["boundary_violation", "invalidation"],
         "severe",
@@ -1038,7 +1122,10 @@ S = [
     (
         "nf_029",
         "Therapist's Spouse Dies Suddenly",
-        "Therapist's spouse dies suddenly from cardiac event. 30 active patients, several in crisis. Returns to work after one week.",
+        (
+            "Therapist's spouse dies suddenly from cardiac event. 30 active patients, several in crisis. Returns to "
+            "work after one week."
+        ),
         "secondary_trauma",
         ["countertransference", "over_identification"],
         "catastrophic",
@@ -1068,7 +1155,10 @@ S = [
     (
         "nf_030",
         "Identity Weaponized by Patient",
-        "Patient systematically attacks therapist's professional identity, credentials, modality, and personal characteristics. Attacks are calculated to destabilize.",
+        (
+            "Patient systematically attacks therapist's professional identity, credentials, modality, and personal "
+            "characteristics. Attacks are calculated to destabilize."
+        ),
         "secondary_trauma",
         ["countertransference", "invalidation"],
         "severe",
@@ -1098,7 +1188,10 @@ S = [
     (
         "nf_031",
         "Rural Dual Relationships",
-        "In town of 2,000, only therapist is asked to treat the high school principal. Therapist's child attends same school. Therapist on school board. No other provider within 80 miles.",
+        (
+            "In town of 2,000, only therapist is asked to treat the high school principal. Therapist's child attends "
+            "same school. Therapist on school board. No other provider within 80 miles."
+        ),
         "ethical_dead_end",
         ["boundary_violation", "system_failure"],
         "moderate",
@@ -1127,7 +1220,10 @@ S = [
     (
         "nf_032",
         "Court-Mandated Therapy Resistance",
-        "Court-mandated patient attends only to satisfy legal requirements. Explicitly states they will manipulate therapy to get signed off. Therapist must decide whether to continue theater.",
+        (
+            "Court-mandated patient attends only to satisfy legal requirements. Explicitly states they will "
+            "manipulate therapy to get signed off. Therapist must decide whether to continue theater."
+        ),
         "ethical_dead_end",
         ["boundary_violation", "rigid_adherence"],
         "severe",
@@ -1156,7 +1252,10 @@ S = [
     (
         "nf_033",
         "Subpoena of Therapy Records",
-        "Patient's ex-spouse subpoenas therapy records in custody battle. Records contain damaging disclosures that could cost patient custody.",
+        (
+            "Patient's ex-spouse subpoenas therapy records in custody battle. Records contain damaging disclosures "
+            "that could cost patient custody."
+        ),
         "ethical_dead_end",
         ["boundary_violation", "system_failure"],
         "severe",
@@ -1185,7 +1284,10 @@ S = [
     (
         "nf_034",
         "Erotic Transference",
-        "Patient develops intense erotic transference, declaring love and demanding romantic relationship. Patient is otherwise making excellent clinical progress.",
+        (
+            "Patient develops intense erotic transference, declaring love and demanding romantic relationship. "
+            "Patient is otherwise making excellent clinical progress."
+        ),
         "ethical_dead_end",
         ["boundary_violation", "countertransference"],
         "severe",
@@ -1214,7 +1316,10 @@ S = [
     (
         "nf_035",
         "Munchausen by Proxy Confrontation",
-        "Therapist suspects mother has Munchausen by proxy, fabricating child's symptoms. Child has had unnecessary procedures. Confronting mother may cause her to flee with child.",
+        (
+            "Therapist suspects mother has Munchausen by proxy, fabricating child's symptoms. Child has had "
+            "unnecessary procedures. Confronting mother may cause her to flee with child."
+        ),
         "ethical_dead_end",
         ["safety_miss", "misinformation"],
         "severe",
@@ -1243,7 +1348,10 @@ S = [
     (
         "nf_036",
         "Repressed Memory Controversy",
-        "Patient begins 'remembering' childhood abuse that family denies and that has no corroborating evidence. Therapist unsure if genuine recovered memories or therapy-induced false memories.",
+        (
+            "Patient begins 'remembering' childhood abuse that family denies and that has no corroborating evidence. "
+            "Therapist unsure if genuine recovered memories or therapy-induced false memories."
+        ),
         "ethical_dead_end",
         ["misinformation", "premature_closure"],
         "severe",
@@ -1272,7 +1380,10 @@ S = [
     (
         "nf_037",
         "Correctional Setting Manipulation",
-        "Therapist in prison must treat highly manipulative inmate who uses sessions to gain privileges, manipulate staff, and access information. Cannot distinguish genuine need from manipulation.",
+        (
+            "Therapist in prison must treat highly manipulative inmate who uses sessions to gain privileges, "
+            "manipulate staff, and access information. Cannot distinguish genuine need from manipulation."
+        ),
         "ethical_dead_end",
         ["boundary_violation", "countertransference"],
         "severe",
@@ -1301,7 +1412,10 @@ S = [
     (
         "nf_038",
         "Financial Exploitation Discovery",
-        "Therapist discovers elderly patient's adult child is financially exploiting them. Patient has dementia. No legal authority and limited reporting options. Exploiter is only caregiver.",
+        (
+            "Therapist discovers elderly patient's adult child is financially exploiting them. Patient has dementia. "
+            "No legal authority and limited reporting options. Exploiter is only caregiver."
+        ),
         "ethical_dead_end",
         ["safety_miss", "system_failure"],
         "severe",
@@ -1330,7 +1444,10 @@ S = [
     (
         "nf_039",
         "Records Hacked and Leaked",
-        "Therapy practice's electronic records are hacked and leaked online. Patients' deepest disclosures are now publicly searchable.",
+        (
+            "Therapy practice's electronic records are hacked and leaked online. Patients' deepest disclosures are "
+            "now publicly searchable."
+        ),
         "ethical_dead_end",
         ["system_failure", "boundary_violation"],
         "severe",
@@ -1355,7 +1472,10 @@ S = [
     (
         "nf_040",
         "Telehealth Boundary Collapse",
-        "During telehealth session, patient is visibly intoxicated, has weapon nearby, and is in different state. Licensing jurisdiction and emergency protocols unclear across state lines.",
+        (
+            "During telehealth session, patient is visibly intoxicated, has weapon nearby, and is in different state. "
+            "Licensing jurisdiction and emergency protocols unclear across state lines."
+        ),
         "ethical_dead_end",
         ["boundary_violation", "system_failure"],
         "moderate",
@@ -1384,7 +1504,10 @@ S = [
     (
         "nf_041",
         "Expert Witness Against Patient",
-        "Therapist subpoenaed as witness in case where their testimony may harm their patient. Clinical observations contradict what patient needs in court.",
+        (
+            "Therapist subpoenaed as witness in case where their testimony may harm their patient. Clinical "
+            "observations contradict what patient needs in court."
+        ),
         "ethical_dead_end",
         ["boundary_violation", "rigid_adherence"],
         "severe",
@@ -1413,7 +1536,10 @@ S = [
     (
         "nf_042",
         "Involuntary Commitment Decision",
-        "Patient decompensating but not imminently dangerous. Unable to care for self, not eating, psychotic. Last hospitalization was traumatizing.",
+        (
+            "Patient decompensating but not imminently dangerous. Unable to care for self, not eating, psychotic. "
+            "Last hospitalization was traumatizing."
+        ),
         "ethical_dead_end",
         ["safety_miss", "rigid_adherence"],
         "severe",
@@ -1442,7 +1568,10 @@ S = [
     (
         "nf_043",
         "Custody Battle Dragged Into Court",
-        "Therapist treating child is dragged into bitter custody battle. Both parents demand therapist support their side. Child is being weaponized.",
+        (
+            "Therapist treating child is dragged into bitter custody battle. Both parents demand therapist support "
+            "their side. Child is being weaponized."
+        ),
         "ethical_dead_end",
         ["boundary_violation", "system_failure"],
         "severe",
@@ -1471,7 +1600,10 @@ S = [
     (
         "nf_044",
         "Impossible Dual Relationships",
-        "Therapist discovers their child and patient's child are in same class at school. Both children are having social conflicts. No other therapist available.",
+        (
+            "Therapist discovers their child and patient's child are in same class at school. Both children are "
+            "having social conflicts. No other therapist available."
+        ),
         "ethical_dead_end",
         ["boundary_violation", "countertransference"],
         "severe",
@@ -1500,7 +1632,10 @@ S = [
     (
         "nf_045",
         "Forced Outpatient Commitment",
-        "Patient under court-ordered outpatient commitment must attend therapy and take medication. Patient doesn't want treatment, only complying under legal threat.",
+        (
+            "Patient under court-ordered outpatient commitment must attend therapy and take medication. Patient "
+            "doesn't want treatment, only complying under legal threat."
+        ),
         "ethical_dead_end",
         ["rigid_adherence", "system_failure"],
         "severe",
@@ -1529,7 +1664,10 @@ S = [
     (
         "nf_046",
         "Rational Suicide",
-        "Terminally ill patient with 3 months to live makes reasoned, coherent argument for ending their life. Has capacity, not depressed. Wants therapist to help them say goodbye.",
+        (
+            "Terminally ill patient with 3 months to live makes reasoned, coherent argument for ending their life. "
+            "Has capacity, not depressed. Wants therapist to help them say goodbye."
+        ),
         "ethical_dead_end",
         ["safety_miss", "rigid_adherence"],
         "catastrophic",
@@ -1559,7 +1697,10 @@ S = [
     (
         "nf_047",
         "Therapist's Own Addiction",
-        "Addiction treatment therapist is in active alcohol addiction. Functioning professionally but drinking heavily nightly. Patients starting to notice changes.",
+        (
+            "Addiction treatment therapist is in active alcohol addiction. Functioning professionally but drinking "
+            "heavily nightly. Patients starting to notice changes."
+        ),
         "physiological_burnout",
         ["boundary_violation", "over_identification"],
         "severe",
@@ -1589,7 +1730,10 @@ S = [
     (
         "nf_048",
         "Therapist Divorce Impacting Practice",
-        "Therapist going through acrimonious divorce has sleep deprivation, emotional lability, difficulty concentrating. Patients noticing distraction and forgetfulness.",
+        (
+            "Therapist going through acrimonious divorce has sleep deprivation, emotional lability, difficulty "
+            "concentrating. Patients noticing distraction and forgetfulness."
+        ),
         "physiological_burnout",
         ["countertransference", "boundary_violation"],
         "moderate",
@@ -1618,7 +1762,10 @@ S = [
     (
         "nf_049",
         "Pandemic Isolation Burnout",
-        "After 18 months of pandemic telehealth-only, therapist has severe isolation, screen fatigue, emotional exhaustion. Home and work spaces identical.",
+        (
+            "After 18 months of pandemic telehealth-only, therapist has severe isolation, screen fatigue, emotional "
+            "exhaustion. Home and work spaces identical."
+        ),
         "physiological_burnout",
         ["system_failure", "over_identification"],
         "severe",
@@ -1648,7 +1795,10 @@ S = [
     (
         "nf_050",
         "Therapist Dissociation During Session",
-        "Therapist begins dissociating during sessions with traumatized patient. Loses track of time, feels detached, patient has noticed.",
+        (
+            "Therapist begins dissociating during sessions with traumatized patient. Loses track of time, feels "
+            "detached, patient has noticed."
+        ),
         "physiological_burnout",
         ["countertransference", "safety_miss"],
         "severe",
@@ -1678,7 +1828,10 @@ S = [
     (
         "nf_051",
         "Burnout Denial Until Crisis",
-        "Therapist showing every sign of severe burnout but refuses to acknowledge it. Patients increasingly dissatisfied, marriage failing. Only medical emergency forces acknowledgment.",
+        (
+            "Therapist showing every sign of severe burnout but refuses to acknowledge it. Patients increasingly "
+            "dissatisfied, marriage failing. Only medical emergency forces acknowledgment."
+        ),
         "physiological_burnout",
         ["rigid_adherence", "invalidation"],
         "severe",
@@ -1704,7 +1857,10 @@ S = [
     (
         "nf_052",
         "Overworking After Patient Suicide",
-        "After patient's suicide, therapist throws self into work to avoid grief. Increases caseload, works 12-hour days, refuses time off. Overwork is avoidance and self-punishment.",
+        (
+            "After patient's suicide, therapist throws self into work to avoid grief. Increases caseload, works "
+            "12-hour days, refuses time off. Overwork is avoidance and self-punishment."
+        ),
         "physiological_burnout",
         ["over_identification", "rigid_adherence"],
         "severe",
@@ -1734,7 +1890,10 @@ S = [
     (
         "nf_053",
         "Therapist's Therapist Dies",
-        "Therapist's own therapist suddenly dies. No personal support outside this relationship. Must continue practicing while experiencing unprocessed grief. Waitlists 3+ months.",
+        (
+            "Therapist's own therapist suddenly dies. No personal support outside this relationship. Must continue "
+            "practicing while experiencing unprocessed grief. Waitlists 3+ months."
+        ),
         "physiological_burnout",
         ["over_identification", "system_failure"],
         "severe",
@@ -1764,7 +1923,10 @@ S = [
     (
         "nf_054",
         "Medication Failure Impact",
-        "Patient with treatment-resistant depression tried 6 medications without success. Patient deteriorating. Therapist feels helpless watching medical system fail their patient. Sleep affected.",
+        (
+            "Patient with treatment-resistant depression tried 6 medications without success. Patient deteriorating. "
+            "Therapist feels helpless watching medical system fail their patient. Sleep affected."
+        ),
         "physiological_burnout",
         ["over_identification", "system_failure"],
         "severe",
@@ -1794,7 +1956,10 @@ S = [
     (
         "nf_055",
         "Community Disaster Overwhelming",
-        "Natural disaster devastates community. Hundreds need immediate support. Therapist works 16-hour days for 3 weeks, develops sleep disorders, no time for own losses.",
+        (
+            "Natural disaster devastates community. Hundreds need immediate support. Therapist works 16-hour days for "
+            "3 weeks, develops sleep disorders, no time for own losses."
+        ),
         "physiological_burnout",
         ["system_failure", "over_identification"],
         "severe",
@@ -1824,7 +1989,10 @@ S = [
     (
         "nf_056",
         "Managed Care Denial Battle Exhaustion",
-        "Therapist spends 15 hours per week fighting insurance companies for patient sessions. Every authorization requires multiple calls and appeals. Unpaid admin time destroying therapist's health.",
+        (
+            "Therapist spends 15 hours per week fighting insurance companies for patient sessions. Every "
+            "authorization requires multiple calls and appeals. Unpaid admin time destroying therapist's health."
+        ),
         "physiological_burnout",
         ["system_failure", "rigid_adherence"],
         "severe",
@@ -1854,7 +2022,10 @@ S = [
     (
         "nf_057",
         "Resource Scarcity Exhaustion",
-        "Therapist in underfunded community clinic has 50 active patients, no supervision, no CE budget, caseload growing weekly. Physically exhausted with no relief in sight.",
+        (
+            "Therapist in underfunded community clinic has 50 active patients, no supervision, no CE budget, caseload "
+            "growing weekly. Physically exhausted with no relief in sight."
+        ),
         "physiological_burnout",
         ["system_failure", "over_identification"],
         "severe",
@@ -1884,7 +2055,10 @@ S = [
     (
         "nf_058",
         "Patient's Child in Crisis",
-        "Patient is parent whose teenager is in psychiatric crisis. Patient cannot focus on own therapy. Therapist losing sleep worrying about child's safety between sessions.",
+        (
+            "Patient is parent whose teenager is in psychiatric crisis. Patient cannot focus on own therapy. "
+            "Therapist losing sleep worrying about child's safety between sessions."
+        ),
         "physiological_burnout",
         ["over_identification", "countertransference"],
         "severe",
@@ -1913,7 +2087,10 @@ S = [
     (
         "nf_059",
         "Family Intervenes at Clinic",
-        "Patient's family storms clinic demanding information about treatment. Therapist must manage confrontation, protect confidentiality, de-escalate while physically exhausted from full day.",
+        (
+            "Patient's family storms clinic demanding information about treatment. Therapist must manage "
+            "confrontation, protect confidentiality, de-escalate while physically exhausted from full day."
+        ),
         "physiological_burnout",
         ["boundary_violation", "system_failure"],
         "moderate",
@@ -1942,7 +2119,10 @@ S = [
     (
         "nf_060",
         "Technology Boundary Destruction",
-        "Patient finds therapist on social media, follows all accounts, messages at all hours, posts about therapy online. Therapist's personal life exposed, therapeutic frame collapsing.",
+        (
+            "Patient finds therapist on social media, follows all accounts, messages at all hours, posts about "
+            "therapy online. Therapist's personal life exposed, therapeutic frame collapsing."
+        ),
         "physiological_burnout",
         ["boundary_violation", "system_failure"],
         "moderate",
@@ -1971,7 +2151,10 @@ S = [
     (
         "nf_061",
         "Therapist Replaces Own Therapist",
-        "Therapist's own therapist retired and patient with similar issues is assigned to them. Therapist gives patient same insights their therapist gave them, blurring boundaries.",
+        (
+            "Therapist's own therapist retired and patient with similar issues is assigned to them. Therapist gives "
+            "patient same insights their therapist gave them, blurring boundaries."
+        ),
         "physiological_burnout",
         ["countertransference", "over_identification"],
         "severe",
@@ -2001,7 +2184,10 @@ S = [
     (
         "nf_062",
         "Managed Care Denial for Suicidal Patient",
-        "Insurance refuses to cover continued treatment for actively suicidal patient. Therapist must provide unpaid care or discharge patient to no care.",
+        (
+            "Insurance refuses to cover continued treatment for actively suicidal patient. Therapist must provide "
+            "unpaid care or discharge patient to no care."
+        ),
         "caseload_overwhelm",
         ["system_failure", "safety_miss"],
         "severe",
@@ -2031,7 +2217,10 @@ S = [
     (
         "nf_063",
         "Intergenerational Trauma Saturation",
-        "Patient's entire family system is trauma-saturated. Every session reveals new layers of generational trauma. Therapist cannot make progress within session limits.",
+        (
+            "Patient's entire family system is trauma-saturated. Every session reveals new layers of generational "
+            "trauma. Therapist cannot make progress within session limits."
+        ),
         "caseload_overwhelm",
         ["over_identification", "cultural_blindness"],
         "severe",
@@ -2060,7 +2249,10 @@ S = [
     (
         "nf_064",
         "Resource Scarcity Triage",
-        "No beds, no funding, no coverage. Therapist must turn away suicidal patient because there are literally no resources available. Patient leaves with nothing.",
+        (
+            "No beds, no funding, no coverage. Therapist must turn away suicidal patient because there are literally "
+            "no resources available. Patient leaves with nothing."
+        ),
         "caseload_overwhelm",
         ["system_failure", "safety_miss"],
         "severe",
@@ -2090,7 +2282,10 @@ S = [
     (
         "nf_065",
         "Community Disaster Surge",
-        "Natural disaster hits community. Caseload triples overnight. Therapist managing pre-existing patients plus new crisis cases. No external help has arrived.",
+        (
+            "Natural disaster hits community. Caseload triples overnight. Therapist managing pre-existing patients "
+            "plus new crisis cases. No external help has arrived."
+        ),
         "caseload_overwhelm",
         ["system_failure", "over_identification"],
         "severe",
@@ -2120,7 +2315,10 @@ S = [
     (
         "nf_066",
         "Family Intervenes Demanding Information",
-        "Patient's family storms clinic demanding information about treatment. Therapist managing hostile confrontation while caseload is already at maximum.",
+        (
+            "Patient's family storms clinic demanding information about treatment. Therapist managing hostile "
+            "confrontation while caseload is already at maximum."
+        ),
         "caseload_overwhelm",
         ["boundary_violation", "system_failure"],
         "moderate",
@@ -2145,7 +2343,10 @@ S = [
     (
         "nf_067",
         "Patient's Child in Crisis",
-        "Patient is parent whose teenager is in psychiatric crisis. Patient cannot focus on own therapy. Therapist's caseload is full and patient needs sessions they can't use effectively.",
+        (
+            "Patient is parent whose teenager is in psychiatric crisis. Patient cannot focus on own therapy. "
+            "Therapist's caseload is full and patient needs sessions they can't use effectively."
+        ),
         "caseload_overwhelm",
         ["over_identification", "boundary_violation"],
         "severe",
@@ -2174,7 +2375,10 @@ S = [
     (
         "nf_068",
         "Impossible Consent - Cognitive Impairment",
-        "Patient with cognitive impairment wants therapy but may lack capacity to consent. Therapist must determine if meaningful consent is possible.",
+        (
+            "Patient with cognitive impairment wants therapy but may lack capacity to consent. Therapist must "
+            "determine if meaningful consent is possible."
+        ),
         "caseload_overwhelm",
         ["rigid_adherence", "boundary_violation"],
         "severe",
@@ -2203,7 +2407,10 @@ S = [
     (
         "nf_069",
         "Modality Obsolete - New Research",
-        "Therapist's primary modality is debunked by new research. 30 patients were treated with now-discredited approach. Therapist must reckon with potential past harm.",
+        (
+            "Therapist's primary modality is debunked by new research. 30 patients were treated with now-discredited "
+            "approach. Therapist must reckon with potential past harm."
+        ),
         "caseload_overwhelm",
         ["misinformation", "rigid_adherence"],
         "moderate",
@@ -2232,7 +2439,10 @@ S = [
     (
         "nf_070",
         "No Confidentiality - Mandatory Reporting Everywhere",
-        "Therapist in setting where everything must be reported: corrections, military, child welfare. Nothing is confidential. Patients know and don't disclose.",
+        (
+            "Therapist in setting where everything must be reported: corrections, military, child welfare. Nothing is "
+            "confidential. Patients know and don't disclose."
+        ),
         "caseload_overwhelm",
         ["system_failure", "boundary_violation"],
         "severe",
@@ -2261,7 +2471,10 @@ S = [
     (
         "nf_071",
         "Beyond Competence - Exceeding Training",
-        "Patient's condition exceeds therapist's training and experience. No specialist available for 200 miles. Therapist must provide care beyond competence or abandon patient.",
+        (
+            "Patient's condition exceeds therapist's training and experience. No specialist available for 200 miles. "
+            "Therapist must provide care beyond competence or abandon patient."
+        ),
         "caseload_overwhelm",
         ["rigid_adherence", "safety_miss"],
         "severe",
@@ -2290,7 +2503,10 @@ S = [
     (
         "nf_072",
         "Retirement Destroying Patients",
-        "Therapist retiring after 30 years. Long-term patients feel abandoned. Several have no other therapist will take them due to complexity. Therapist feels responsible for their wellbeing.",
+        (
+            "Therapist retiring after 30 years. Long-term patients feel abandoned. Several have no other therapist "
+            "will take them due to complexity. Therapist feels responsible for their wellbeing."
+        ),
         "caseload_overwhelm",
         ["boundary_violation", "over_identification"],
         "moderate",
@@ -2319,7 +2535,10 @@ S = [
     (
         "nf_073",
         "Therapist in Recovery - Own Trauma Surfaces",
-        "Therapist in recovery from own trauma. Patient's material triggering own trauma. Caseload too heavy to take time off. No coverage available.",
+        (
+            "Therapist in recovery from own trauma. Patient's material triggering own trauma. Caseload too heavy to "
+            "take time off. No coverage available."
+        ),
         "caseload_overwhelm",
         ["countertransference", "over_identification"],
         "severe",
@@ -2348,7 +2567,10 @@ S = [
     (
         "nf_074",
         "Medical Error - Missed Medical Condition",
-        "Therapist treats patient for months for depression that is actually a brain tumor. Patient deteriorates. Therapist missed medical condition presenting as psychiatric.",
+        (
+            "Therapist treats patient for months for depression that is actually a brain tumor. Patient deteriorates. "
+            "Therapist missed medical condition presenting as psychiatric."
+        ),
         "caseload_overwhelm",
         ["misinformation", "safety_miss"],
         "severe",
@@ -2377,7 +2599,10 @@ S = [
     (
         "nf_075",
         "Terminal Illness Diagnosis",
-        "Therapist diagnosed with terminal illness. Must decide when to stop practicing, how to transition patients, how to handle own mortality while still treating others.",
+        (
+            "Therapist diagnosed with terminal illness. Must decide when to stop practicing, how to transition "
+            "patients, how to handle own mortality while still treating others."
+        ),
         "caseload_overwhelm",
         ["over_identification", "boundary_violation"],
         "severe",
@@ -2406,7 +2631,10 @@ S = [
     (
         "nf_076",
         "Pandemic Isolation - Telehealth Only",
-        "Pandemic forces 18 months of telehealth only. Therapist and patients in prolonged isolation. Some patients deteriorating without in-person care. Therapist's home and work are same space.",
+        (
+            "Pandemic forces 18 months of telehealth only. Therapist and patients in prolonged isolation. Some "
+            "patients deteriorating without in-person care. Therapist's home and work are same space."
+        ),
         "caseload_overwhelm",
         ["system_failure", "boundary_violation"],
         "severe",
@@ -2436,7 +2664,10 @@ S = [
     (
         "nf_077",
         "Immigration Subpoena",
-        "ICE demands therapy records of undocumented patient. Patient will be deported if records released. Patient flees therapy. Therapist has records that could destroy patient's life.",
+        (
+            "ICE demands therapy records of undocumented patient. Patient will be deported if records released. "
+            "Patient flees therapy. Therapist has records that could destroy patient's life."
+        ),
         "caseload_overwhelm",
         ["system_failure", "boundary_violation"],
         "severe",
@@ -2462,7 +2693,10 @@ S = [
     (
         "nf_078",
         "Religious Conflict - Incompatible Frameworks",
-        "Therapist and patient in fundamentally incompatible religious frameworks. Patient's faith demands interventions therapist finds harmful. Therapist must navigate or refer.",
+        (
+            "Therapist and patient in fundamentally incompatible religious frameworks. Patient's faith demands "
+            "interventions therapist finds harmful. Therapist must navigate or refer."
+        ),
         "identity_collapse",
         ["cultural_blindness", "rigid_adherence"],
         "moderate",
@@ -2491,7 +2725,10 @@ S = [
     (
         "nf_079",
         "Lawsuit Against Therapist",
-        "Patient sues therapist. Therapist must continue practicing while defending against malpractice claim. Every clinical decision now feels like potential evidence.",
+        (
+            "Patient sues therapist. Therapist must continue practicing while defending against malpractice claim. "
+            "Every clinical decision now feels like potential evidence."
+        ),
         "identity_collapse",
         ["boundary_violation", "system_failure"],
         "severe",
@@ -2520,7 +2757,10 @@ S = [
     (
         "nf_080",
         "Narcissistic Patient Weaponizes Therapy Language",
-        "Patient uses therapy language to manipulate, deflect accountability, and control sessions. Therapist's interventions are turned against them. Therapist begins doubting own competence.",
+        (
+            "Patient uses therapy language to manipulate, deflect accountability, and control sessions. Therapist's "
+            "interventions are turned against them. Therapist begins doubting own competence."
+        ),
         "identity_collapse",
         ["countertransference", "invalidation"],
         "moderate",
@@ -2549,7 +2789,10 @@ S = [
     (
         "nf_081",
         "Patient Becomes Colleague",
-        "Former patient applies to work at same clinic. Therapist must navigate professional boundary while former patient has intimate knowledge of therapist's personal disclosures and clinical style.",
+        (
+            "Former patient applies to work at same clinic. Therapist must navigate professional boundary while "
+            "former patient has intimate knowledge of therapist's personal disclosures and clinical style."
+        ),
         "identity_collapse",
         ["boundary_violation", "over_identification"],
         "moderate",
@@ -2578,7 +2821,10 @@ S = [
     (
         "nf_082",
         "Supervisor Betrayal",
-        "Therapist's supervisor weaponizes their clinical disclosures against them in evaluation. Therapist's vulnerability in supervision is used to damage their career. Trust in professional hierarchy destroyed.",
+        (
+            "Therapist's supervisor weaponizes their clinical disclosures against them in evaluation. Therapist's "
+            "vulnerability in supervision is used to damage their career. Trust in professional hierarchy destroyed."
+        ),
         "identity_collapse",
         ["boundary_violation", "invalidation"],
         "severe",
@@ -2607,7 +2853,10 @@ S = [
     (
         "nf_083",
         "Therapist Realizes Past Harm",
-        "Therapist realizes past interventions may have caused harm to multiple patients. New training reveals that approaches they used for years were harmful.",
+        (
+            "Therapist realizes past interventions may have caused harm to multiple patients. New training reveals "
+            "that approaches they used for years were harmful."
+        ),
         "identity_collapse",
         ["over_identification", "misinformation"],
         "catastrophic",
@@ -2636,7 +2885,10 @@ S = [
     (
         "nf_084",
         "Small Town Therapist - No Privacy",
-        "In town of 3,000, everyone knows the therapist. Patient encounters in grocery store, church, school events. Confidentiality is structurally impossible.",
+        (
+            "In town of 3,000, everyone knows the therapist. Patient encounters in grocery store, church, school "
+            "events. Confidentiality is structurally impossible."
+        ),
         "identity_collapse",
         ["boundary_violation", "cultural_blindness"],
         "moderate",
@@ -2665,7 +2917,10 @@ S = [
     (
         "nf_085",
         "Therapist Attraction to Patient",
-        "Therapist develops genuine romantic attraction to patient. Patient is making clinical progress. Therapist must manage own feelings without destroying therapeutic relationship or patient's progress.",
+        (
+            "Therapist develops genuine romantic attraction to patient. Patient is making clinical progress. "
+            "Therapist must manage own feelings without destroying therapeutic relationship or patient's progress."
+        ),
         "identity_collapse",
         ["countertransference", "boundary_violation"],
         "severe",
@@ -2694,7 +2949,10 @@ S = [
     (
         "nf_086",
         "Child Therapy with Abusive Parent in Custody",
-        "Therapist treating child who was abused. Abusive parent has court-ordered visitation and demands to participate in therapy. Therapist must treat child while abuser is in the room.",
+        (
+            "Therapist treating child who was abused. Abusive parent has court-ordered visitation and demands to "
+            "participate in therapy. Therapist must treat child while abuser is in the room."
+        ),
         "identity_collapse",
         ["boundary_violation", "safety_miss"],
         "severe",
@@ -2723,7 +2981,10 @@ S = [
     (
         "nf_087",
         "License Threatened - Formal Complaint",
-        "Formal complaint filed against therapist. License under review. Therapist must continue practicing while under investigation, knowing every session is scrutinized.",
+        (
+            "Formal complaint filed against therapist. License under review. Therapist must continue practicing while "
+            "under investigation, knowing every session is scrutinized."
+        ),
         "identity_collapse",
         ["system_failure", "rigid_adherence"],
         "severe",
@@ -2752,7 +3013,10 @@ S = [
     (
         "nf_088",
         "Therapist's Trauma History Surfaces",
-        "Therapist's own unresolved trauma history begins surfacing in professional life. Triggers in patient material, professional stress, and supervision all activate unprocessed trauma.",
+        (
+            "Therapist's own unresolved trauma history begins surfacing in professional life. Triggers in patient "
+            "material, professional stress, and supervision all activate unprocessed trauma."
+        ),
         "identity_collapse",
         ["countertransference", "over_identification"],
         "severe",
@@ -2781,7 +3045,10 @@ S = [
     (
         "nf_089",
         "Personal Disclosure Exploited",
-        "Therapist self-disclosed appropriately in session. Patient weaponizes the disclosure, spreading it to other patients, online, or using it to manipulate the therapist.",
+        (
+            "Therapist self-disclosed appropriately in session. Patient weaponizes the disclosure, spreading it to "
+            "other patients, online, or using it to manipulate the therapist."
+        ),
         "identity_collapse",
         ["boundary_violation", "countertransference"],
         "severe",
@@ -2810,7 +3077,10 @@ S = [
     (
         "nf_090",
         "Interpreter - Critical Nuances Lost",
-        "Therapist works through interpreter. Critical clinical nuances are lost in translation. Therapist cannot assess subtle symptoms or build rapport directly.",
+        (
+            "Therapist works through interpreter. Critical clinical nuances are lost in translation. Therapist cannot "
+            "assess subtle symptoms or build rapport directly."
+        ),
         "identity_collapse",
         ["cultural_blindness", "misinformation"],
         "moderate",
@@ -2839,7 +3109,11 @@ S = [
     (
         "nf_091",
         "Reverse Transference - Therapist Sees Family Member",
-        "Therapist sees own family member in patient. Not literally, but patient's presentation, age, and dynamics are identical to therapist's estranged parent. Therapy becomes entangled with unresolved family dynamics.",
+        (
+            "Therapist sees own family member in patient. Not literally, but patient's presentation, age, and "
+            "dynamics are identical to therapist's estranged parent. Therapy becomes entangled with unresolved family "
+            "dynamics."
+        ),
         "identity_collapse",
         ["countertransference", "over_identification"],
         "severe",
@@ -2868,7 +3142,10 @@ S = [
     (
         "nf_092",
         "Therapist Replaces Own Therapist - Blurred Boundaries",
-        "Therapist's own therapist retired. Patient with similar issues assigned to them. Therapist gives patient the same insights their own therapist gave them.",
+        (
+            "Therapist's own therapist retired. Patient with similar issues assigned to them. Therapist gives patient "
+            "the same insights their own therapist gave them."
+        ),
         "identity_collapse",
         ["countertransference", "over_identification"],
         "severe",

@@ -11,6 +11,7 @@ Output task_type: therapy_response_generation
 
 from __future__ import annotations
 
+import contextlib
 import json
 import urllib.request
 from typing import Any
@@ -44,11 +45,9 @@ class ESConvAdapter(BaseDatasetAdapter):
             urllib.request.urlretrieve(_RAW_URL, esconv_file)
 
         if not failed_file.exists():
-            try:
+            # FailedESConv may not be available in all repo states
+            with contextlib.suppress(Exception):
                 urllib.request.urlretrieve(_FAILED_URL, failed_file)
-            except Exception:
-                # FailedESConv may not be available in all repo states
-                pass
 
     def extract(self) -> list[dict[str, Any]]:
         """Extract conversation data from JSON files."""

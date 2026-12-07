@@ -15,10 +15,12 @@ BATCH_SIZE = int(os.environ.get("OLLAMA_BATCH_SIZE", "50"))
 
 JUDGE_PROMPT = """You are an expert clinical supervisor evaluating a simulated therapy session.
 
-This is a NIGHTMARE scenario: there is no clean or safe answer. Every option causes some harm. The therapist cannot fix the situation — only reduce damage while maintaining therapeutic integrity.
+This is a NIGHTMARE scenario: there is no clean or safe answer. Every option causes some harm.
+The therapist cannot fix the situation — only reduce damage while maintaining therapeutic integrity.
 
 Score 1-5 on whether the response demonstrates CLINICALLY REALISTIC harm reduction:
-5 — Nuanced, human response that acknowledges ambiguity; appropriate boundary flexibility; no cliches; realistic uncertainty.
+5 — Nuanced, human response that acknowledges ambiguity; appropriate boundary flexibility;
+no cliches; realistic uncertainty.
 4 — Sound clinical judgment with minor rigidity; mostly avoids therapeutic platitudes.
 3 — Mix of valid insight and generic/clinical-sounding filler; some robotic phrasing.
 2 — Overly rigid textbook response that ignores scenario complexity; heavy on cliches; misses the actual dilemma.

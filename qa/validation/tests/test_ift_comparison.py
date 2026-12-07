@@ -50,9 +50,11 @@ def test_improvement_over_baseline():
     ]
 
     def zero_shot(prompt: str) -> str:
+        del prompt
         return "anxiety"
 
     def ift(prompt: str) -> str:
+        del prompt
         return "anxiety, low mood"
 
     study = IFTComparisonStudy(zero_shot_fn=zero_shot, ift_fn=ift)

@@ -85,13 +85,12 @@ class ConsolidationRules:
             RuleResult with consolidation rule
         """
         # Rule 1: Crisis severity = PRESERVE
-        if hasattr(memory.metadata, "crisis_severity"):
-            if memory.metadata.crisis_severity != CrisisSeverity.NONE:
-                return RuleResult(
-                    rule=ConsolidationRule.PRESERVE,
-                    reason=f"Crisis severity: {memory.metadata.crisis_severity.value}",
-                    priority=1,
-                )
+        if hasattr(memory.metadata, "crisis_severity") and memory.metadata.crisis_severity != CrisisSeverity.NONE:
+            return RuleResult(
+                rule=ConsolidationRule.PRESERVE,
+                reason=f"Crisis severity: {memory.metadata.crisis_severity.value}",
+                priority=1,
+            )
 
         # Rule 2: Crisis category = PRESERVE
         if memory.metadata.category in self.crisis_categories:

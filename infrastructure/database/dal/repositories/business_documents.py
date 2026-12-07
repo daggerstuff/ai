@@ -4,7 +4,7 @@ Each repository extends MongoBaseRepository with collection-specific
 query helpers (by_status, by_owner, slug lookups, etc.).
 """
 
-from datetime import UTC
+from datetime import UTC, datetime
 from typing import Any
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -121,7 +121,6 @@ class MarketResearchRepository(MongoBaseRepository):
 
     async def find_due_for_review(self, limit: int = 50) -> list[dict[str, Any]]:
         """Find research entries whose nextReviewDate is past or today."""
-        from datetime import datetime
 
         now = datetime.now(UTC)
         return await self.find_many(

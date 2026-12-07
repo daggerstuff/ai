@@ -256,7 +256,10 @@ class QualityComparisonSystem:
             # Direction
             direction = "higher" if difference > 0 else "lower"
 
-            return f"{significance} difference ({direction} by {abs(percentage_difference):.1f}%) with {effect_desc} effect size"
+            return (
+                f"{significance} difference ({direction} by {abs(percentage_difference):.1f}%) with {effect_desc} "
+                f"effect size"
+            )
 
         except Exception:
             return "Unable to interpret"

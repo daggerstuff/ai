@@ -5,7 +5,11 @@ Implements PII detection, anonymization quality assessment, and re-identificatio
 risk assessment for therapeutic datasets.
 """
 
+import csv
+import json
 import logging
+import os
+import random
 import re
 from dataclasses import dataclass
 from enum import Enum
@@ -131,6 +135,7 @@ class PrivacyVerifier:
         Returns:
             PrivacyAssessment with privacy verification results
         """
+        del metadata
         logger.info(f"Verifying privacy for dataset: {source_id}")
 
         # Collect text to analyze
@@ -417,10 +422,6 @@ class PrivacyVerifier:
         Detects file format (JSON, CSV, JSONL, or plain text) and extracts
         text fields from a random subset of entries.
         """
-        import csv
-        import json
-        import os
-        import random
 
         max_rows = 100
         ext = os.path.splitext(file_path)[1].lower()

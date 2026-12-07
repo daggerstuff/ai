@@ -431,9 +431,9 @@ class SafetyValidationSystem:
 
         # Calculate severity-specific accuracies
         severity_accuracies = {}
-        for severity in severity_counts:
-            if severity_counts[severity] > 0:
-                accuracy = (correct_by_severity[severity] / severity_counts[severity]) * 100
+        for severity, count in severity_counts.items():
+            if count > 0:
+                accuracy = (correct_by_severity[severity] / count) * 100
                 severity_accuracies[severity] = accuracy
             else:
                 severity_accuracies[severity] = 0.0

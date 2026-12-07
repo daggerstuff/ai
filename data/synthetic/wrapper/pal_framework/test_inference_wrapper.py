@@ -499,9 +499,11 @@ class TestStubClientUsage:
         only instances of the StubSelector/StubGenerator classes."""
 
         def selector(messages):
+            del messages
             return "1"
 
         def generator(messages):
+            del messages
             return "response"
 
         wrapper = PalInferenceWrapper(

@@ -328,10 +328,18 @@ class NoteDraftingService:
         """
         if request.note_format == NoteFormat.SOAP:
             sections = NoteSections(
-                subjective="[Mock] Patient reported feeling anxious and described sleep difficulties over the past two weeks.",
-                objective="[Mock] Patient appeared alert and oriented. Vital signs within normal limits. No acute distress noted.",
+                subjective=(
+                    "[Mock] Patient reported feeling anxious and described sleep difficulties over the past two weeks."
+                ),
+                objective=(
+                    "[Mock] Patient appeared alert and oriented. Vital signs within normal limits. No acute distress "
+                    "noted."
+                ),
                 assessment="[Mock] Generalized anxiety with insomnia. No immediate safety concerns identified.",
-                plan="[Mock] Continue therapy sessions weekly. Consider CBT techniques for sleep hygiene. Follow up in two weeks.",
+                plan=(
+                    "[Mock] Continue therapy sessions weekly. Consider CBT techniques for sleep hygiene. Follow up in "
+                    "two weeks."
+                ),
             )
             draft_note = (
                 "S (Subjective):\n[Mock] Patient reported feeling anxious and described sleep difficulties.\n\n"

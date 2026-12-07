@@ -45,7 +45,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, NamedTuple, Protocol
+from typing import Any, ClassVar, NamedTuple, Protocol
 
 logger = logging.getLogger("stage1_filters")
 
@@ -246,7 +246,7 @@ def language_filter(text: str, *, target_lang: str = "en") -> tuple[bool, str, f
     """Return ``(keep, language_code, confidence)``."""
 
     lang, conf = detect_language(text)
-    keep = lang == target_lang or lang == "und"
+    keep = lang in {target_lang, "und"}
     return (keep, lang, conf)
 
 
@@ -356,7 +356,7 @@ class LanguageFilter:
     matches >30% of tokens, the record is dropped.
     """
 
-    _MODEL_CACHE: dict[str, Any] = {}
+    _MODEL_CACHE: ClassVar[dict[str, Any]] = {}
     _MODEL_URL = "https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin"
     _MODEL_DIR = os.path.join(tempfile.gettempdir(), "fasttext_models")
     _MODEL_PATH = os.path.join(_MODEL_DIR, "lid.176.bin")
@@ -621,7 +621,7 @@ class ToxicityFilter:
 
     MODEL_NAMES = ("original", "unbiased", "multilingual", "original-small")
 
-    _MODEL_CACHE: dict[str, Any] = {}
+    _MODEL_CACHE: ClassVar[dict[str, Any]] = {}
 
     def __init__(self, models: dict[str, Any] | None = None) -> None:
         self._models = models

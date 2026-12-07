@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -69,7 +70,10 @@ FEW_SHOT_EXAMPLES: dict[str, list[dict[str, str]]] = {
     MentalHealthTaskType.THERAPY_RESPONSE_GENERATION.value: [
         {
             "input": "I'm overwhelmed at work.",
-            "output": "It makes sense that you're feeling overwhelmed. One small step is to identify one task you can set aside for now.",
+            "output": (
+                "It makes sense that you're feeling overwhelmed. One small step is to identify one task you can set "
+                "aside for now."
+            ),
         },
     ],
 }
@@ -275,7 +279,6 @@ class IFTComparisonStudy:
         task_type: str,
     ) -> dict[str, Any]:
         """Evaluate a single approach on a task."""
-        import time
 
         latencies: list[float] = []
         correct = 0

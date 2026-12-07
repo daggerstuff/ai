@@ -13,6 +13,7 @@ from ai.qa.reports.performance_gap_backlog_converter import (
 
 
 def test_build_linear_backlog_payload_includes_mcp_hint_and_actions(tmp_path):
+    del tmp_path
     result = BacklogConversionResult(
         generated_at="2026-05-13T00:00:00+00:00",
         metric_count=1,

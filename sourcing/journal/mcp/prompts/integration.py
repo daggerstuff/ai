@@ -19,7 +19,11 @@ class CreateIntegrationPlansPrompt(MCPPrompt):
         """Initialize CreateIntegrationPlansPrompt."""
         super().__init__(
             name="create_integration_plans_workflow",
-            description="Guide for creating integration plans for acquired datasets. This prompt provides step-by-step instructions for using the integration planning workflow to prepare datasets for training pipeline integration.",
+            description=(
+                "Guide for creating integration plans for acquired datasets. This prompt provides step-by-step "
+                "instructions for using the integration planning workflow to prepare datasets for training pipeline "
+                "integration."
+            ),
             arguments=[
                 {
                     "name": "session_id",
@@ -30,7 +34,10 @@ class CreateIntegrationPlansPrompt(MCPPrompt):
                 {
                     "name": "source_ids",
                     "type": "array",
-                    "description": "Optional list of specific source IDs to create integration plans for. If not provided, all acquired datasets in the session will be used.",
+                    "description": (
+                        "Optional list of specific source IDs to create integration plans for. If not provided, all "
+                        "acquired datasets in the session will be used."
+                    ),
                     "required": False,
                 },
                 {
@@ -73,7 +80,9 @@ class CreateIntegrationPlansPrompt(MCPPrompt):
         return f"""# Integration Planning Workflow
 
 ## Overview
-This workflow guides you through creating integration plans for acquired datasets for research session `{session_id}`. Integration plans specify how datasets will be transformed and integrated into the training pipeline.
+This workflow guides you through creating integration plans for acquired datasets
+for research session `{session_id}`. Integration plans specify how datasets will be transformed
+and integrated into the training pipeline.
 
 ## Integration Planning Process
 

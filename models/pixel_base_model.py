@@ -21,6 +21,7 @@ class PixelBaseModel(nn.Module):
     @classmethod
     def load(cls, path: str, qwen3_config: dict[str, Any] | None = None) -> PixelBaseModel:
         """Return a fresh model instance (loading is unsupported in the stub)."""
+        del path
         return cls(qwen3_config)
 
     def save(self, path: str) -> None:
@@ -28,4 +29,6 @@ class PixelBaseModel(nn.Module):
 
     def forward(self, x: Any, history: Any = None) -> dict[str, Any]:
         """Return an empty EQ-outputs dict (no real inference)."""
+        del history
+        del x
         return {"eq_outputs": {}}

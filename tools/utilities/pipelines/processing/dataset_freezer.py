@@ -28,7 +28,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -208,7 +208,7 @@ class DatasetFreezer:
       6. Update 'latest' symlink
     """
 
-    STAGES = [
+    STAGES: ClassVar = [
         "stage1_foundation",
         "stage2_therapeutic_expertise",
         "stage3_edge_stress_test",
@@ -280,8 +280,8 @@ class DatasetFreezer:
             records: list[dict[str, Any]] = []
 
             with stage_file.open("r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
+                for raw_line in f:
+                    line = raw_line.strip()
                     if not line:
                         continue
                     try:

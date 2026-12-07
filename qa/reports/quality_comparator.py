@@ -295,7 +295,10 @@ class QualityComparator:
                         "statistic": float(statistic),
                         "p_value": float(p_value),
                         "significant": p_value < self.significance_threshold,
-                        "interpretation": f"{'Significant' if p_value < self.significance_threshold else 'Non-significant'} difference (p={p_value:.4f})",
+                        "interpretation": (
+                            f"{'Significant' if p_value < self.significance_threshold else 'Non-significant'} "
+                            f"difference (p={p_value:.4f})"
+                        ),
                     }
                 )
             except Exception as e:
@@ -310,7 +313,10 @@ class QualityComparator:
                         "statistic": float(statistic),
                         "p_value": float(p_value),
                         "significant": p_value < self.significance_threshold,
-                        "interpretation": f"{'Significant' if p_value < self.significance_threshold else 'Non-significant'} difference (p={p_value:.4f})",
+                        "interpretation": (
+                            f"{'Significant' if p_value < self.significance_threshold else 'Non-significant'} "
+                            f"difference (p={p_value:.4f})"
+                        ),
                     }
                 )
             except Exception as e:

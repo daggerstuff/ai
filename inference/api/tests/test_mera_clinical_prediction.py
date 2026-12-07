@@ -3,29 +3,8 @@ Tests for PIX-3912: Mera Hierarchical Clinical Prediction endpoint.
 """
 
 import sys
-import types
-from pathlib import Path
 
 import pytest
-
-# Mock pixel module before importing service
-_PIXEL_BASE_MOD = types.ModuleType("models.pixel_base_model")
-_PIXEL_BASE_MOD.PixelBaseModel = object
-sys.modules["models.pixel_base_model"] = _PIXEL_BASE_MOD
-sys.modules["pixel.models"] = types.ModuleType("pixel.models")
-sys.modules["pixel"] = types.ModuleType("pixel")
-
-# Mock inference_wrapper
-_REAL_INFERENCE_WRAPPER = sys.modules.get("inference_wrapper")
-_inference_wrapper = types.ModuleType("inference_wrapper")
-_inference_wrapper.DEFAULT_LATENCY_BUDGET_SECONDS = 30.0
-_inference_wrapper.JsonLeakageError = Exception
-_inference_wrapper.LatencyExceededError = Exception
-_inference_wrapper.SelectionParseError = Exception
-_inference_wrapper.PalInferenceWrapper = object
-sys.modules["inference_wrapper"] = _inference_wrapper
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from ai.inference.api.pixel_inference_service import (
     ClinicalPredictionRequest,
@@ -33,10 +12,12 @@ from ai.inference.api.pixel_inference_service import (
     MeraClinicalPredictionEngine,
 )
 
+from . import _mera_stubs
+
 # Restore the real inference_wrapper (or drop the mock) so later test modules
 # that import it directly are not poisoned by this stub.
-if _REAL_INFERENCE_WRAPPER is not None:
-    sys.modules["inference_wrapper"] = _REAL_INFERENCE_WRAPPER
+if _mera_stubs.REAL_INFERENCE_WRAPPER is not None:
+    sys.modules["inference_wrapper"] = _mera_stubs.REAL_INFERENCE_WRAPPER
 else:
     sys.modules.pop("inference_wrapper", None)
 
@@ -51,7 +32,9 @@ class TestMeraClinicalPredictionEngine:
     @pytest.mark.asyncio
     async def test_predict_returns_ranked_diagnoses(self, engine):
         req = ClinicalPredictionRequest(
-            patient_presentation="Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks.",
+            patient_presentation=(
+                "Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks."
+            ),
             top_k=3,
         )
         resp = await engine.predict(req)
@@ -70,7 +53,9 @@ class TestMeraClinicalPredictionEngine:
     @pytest.mark.asyncio
     async def test_predict_with_evidence(self, engine):
         req = ClinicalPredictionRequest(
-            patient_presentation="Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks.",
+            patient_presentation=(
+                "Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks."
+            ),
             top_k=5,
             include_evidence=True,
         )
@@ -86,7 +71,9 @@ class TestMeraClinicalPredictionEngine:
     @pytest.mark.asyncio
     async def test_predict_with_test_results(self, engine):
         req = ClinicalPredictionRequest(
-            patient_presentation="Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks.",
+            patient_presentation=(
+                "Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks."
+            ),
             top_k=2,
             test_results=[
                 {"name": "sleep_study", "value": "abnormal", "flag": "abnormal"},

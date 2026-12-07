@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, TypeVar
 
+from .conversation_database import ConversationDatabase
+
 # Enterprise imports - disabled, modules not available
 # import sys
 # sys.path.append(str(Path(__file__).parent.parent / "enterprise_config"))
@@ -51,10 +53,6 @@ def with_retry(*_args: Any, **_kwargs: Any) -> Callable[[F], F]:
         return func
 
     return decorator
-
-
-# Database imports
-from .conversation_database import ConversationDatabase
 
 
 @dataclass
@@ -629,8 +627,8 @@ class ConversationSearchEngine:
         # Find sentences containing query terms
         sentences = re.split(r"[.!?]+", content)
 
-        for sentence in sentences[: max_highlights * 2]:  # Check more sentences than needed
-            sentence = sentence.strip()
+        for raw_sentence in sentences[: max_highlights * 2]:  # Check more sentences than needed
+            sentence = raw_sentence.strip()
             if not sentence:
                 continue
 
@@ -778,7 +776,10 @@ if __name__ == "__main__":
                 conversations=[
                     {"human": "I'm feeling very anxious about my upcoming presentation."},
                     {
-                        "assistant": "I understand that presentations can be anxiety-provoking. Let's explore some coping strategies."
+                        "assistant": (
+                            "I understand that presentations can be anxiety-provoking. Let's explore some coping "
+                            "strategies."
+                        )
                     },
                 ],
                 overall_quality=0.85,
@@ -796,7 +797,10 @@ if __name__ == "__main__":
                 conversations=[
                     {"human": "I've been feeling depressed lately."},
                     {
-                        "assistant": "Thank you for sharing that with me. Depression is a serious condition that we can work through together."
+                        "assistant": (
+                            "Thank you for sharing that with me. Depression is a serious condition that we can work "
+                            "through together."
+                        )
                     },
                 ],
                 overall_quality=0.90,

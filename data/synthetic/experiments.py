@@ -644,7 +644,10 @@ def _build_release_candidate(
     variant = ExperimentVariant(
         family="RC",
         variant_id="release_candidate",
-        description="Composed from winning settings across release families with held-out wave-two, wave-three, and wave-four families excluded",
+        description=(
+            "Composed from winning settings across release families with held-out wave-two, wave-three, and wave-four "
+            "families excluded"
+        ),
         source_limits=_release_candidate_source_limits(winners),
     )
     artifact_dir = output_root / "release_candidate"

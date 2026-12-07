@@ -29,8 +29,10 @@ Design constraints (PIX-4240):
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import logging
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -147,7 +149,6 @@ class HackathonSafetyProcessor:
         # Stage 1: PII stripping — PiiScrubber.scrub_dict recurses into all str
         # values of the messages list and metadata subtree. We pass a deep copy
         # so the input is never mutated.
-        import copy
 
         record_copy = copy.deepcopy(chatml_record)
         cleaned = self._scrubber.scrub_dict(record_copy)
@@ -254,7 +255,6 @@ def _safe_prefix(text: str, n: int) -> str:
         return ""
     truncated = text[:n]
     # Mask any digits that look like phone/ssn/cc fragments
-    import re
 
     return re.sub(r"\d", "X", truncated)
 

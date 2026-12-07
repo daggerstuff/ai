@@ -178,11 +178,8 @@ class ConversationQualityValidator(QualityValidator):
         try:
             # Load conversation data
             with open(data_path, encoding="utf-8") as f:
-                if data_path.endswith(".json"):
-                    data = json.load(f)
-                else:
-                    # Assume JSONL format
-                    data = [json.loads(line) for line in f if line.strip()]
+                # JSON or JSONL format
+                data = json.load(f) if data_path.endswith(".json") else [json.loads(line) for line in f if line.strip()]
 
             # Perform quality checks
             metrics = {}

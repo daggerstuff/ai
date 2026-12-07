@@ -10,14 +10,14 @@ import logging
 import re
 import sys
 import time
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import undetected_chromedriver as uc
 from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import WebDriverWait
 
 logging.basicConfig(
@@ -36,8 +36,8 @@ def read_youtube_playlists(playlists_file: Path) -> list[str]:
 
     urls = []
     with open(playlists_file, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line and not line.startswith("#"):
                 urls.append(line)
 
@@ -102,6 +102,7 @@ def fetch_transcript_with_selenium(video_id: str, language_code: str = "en") -> 
     Returns:
         Transcript text if successful, None otherwise
     """
+    del language_code
     driver = None
     try:
         # Set up undetected-chromedriver
@@ -112,7 +113,8 @@ def fetch_transcript_with_selenium(video_id: str, language_code: str = "en") -> 
         options.add_argument("--disable-gpu")
         options.add_argument("--window-size=1920,1080")
         options.add_argument(
-            "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+            "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/91.0.4472.124 Safari/537.36"
         )
 
         # Initialize the driver
@@ -125,14 +127,16 @@ def fetch_transcript_with_selenium(video_id: str, language_code: str = "en") -> 
         driver.get(url)
 
         # Wait for the page to load (wait for the video player to be present)
-        wait.until(EC.presence_of_element_located((By.ID, "movie_player")))
+        wait.until(expected_conditions.presence_of_element_located((By.ID, "movie_player")))
         time.sleep(2)  # Additional wait for page to stabilize
 
         # Try to click the "More actions" button (three dots below the video)
         # The button has an aria-label that contains "More actions"
         try:
             more_actions_button = wait.until(
-                EC.element_to_be_clickable((By.XPATH, "//button[contains(@aria-label, 'More actions')]"))
+                expected_conditions.element_to_be_clickable(
+                    (By.XPATH, "//button[contains(@aria-label, 'More actions')]")
+                )
             )
             more_actions_button.click()
             time.sleep(1)
@@ -146,7 +150,9 @@ def fetch_transcript_with_selenium(video_id: str, language_code: str = "en") -> 
             # The transcript option is in the menu that appears after clicking "More actions"
             # We'll look for an item with the text "Open transcript"
             transcript_option = wait.until(
-                EC.element_to_be_clickable((By.XPATH, "//yt-formatted-string[text()='Open transcript']"))
+                expected_conditions.element_to_be_clickable(
+                    (By.XPATH, "//yt-formatted-string[text()='Open transcript']")
+                )
             )
             transcript_option.click()
             time.sleep(2)
@@ -159,7 +165,7 @@ def fetch_transcript_with_selenium(video_id: str, language_code: str = "en") -> 
         # Wait for the transcript panel to load
         try:
             # The transcript panel is contained in a div with id "body" inside the transcript renderer
-            wait.until(EC.presence_of_element_located((By.ID, "body")))
+            wait.until(expected_conditions.presence_of_element_located((By.ID, "body")))
             time.sleep(1)
         except TimeoutException:
             logger.warning(f"Transcript panel did not load for video {video_id}")
@@ -303,7 +309,6 @@ def main():
             failed += 1
 
     # Create manifest
-    from datetime import datetime
 
     manifest = {
         "generated_at": datetime.now(UTC).isoformat(),

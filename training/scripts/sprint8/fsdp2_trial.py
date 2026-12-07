@@ -142,7 +142,7 @@ def apply_fsdp2_sharding(model: Any, cfg: FSDP2TrialConfig) -> tuple[bool, str]:
         if not dist.is_initialized():
             dist.init_process_group(backend="gloo")
         launched_world = dist.get_world_size()
-        if launched_world != cfg.world_size and launched_world != 1:
+        if launched_world not in {cfg.world_size, 1}:
             return False, (f"launched world={launched_world} does not match cfg.world_size={cfg.world_size}")
         # Multi-rank run: mesh spans every rank. Single-process CPU mock:
         # degenerate world=1 mesh keeps the API-surface check local.
@@ -153,11 +153,9 @@ def apply_fsdp2_sharding(model: Any, cfg: FSDP2TrialConfig) -> tuple[bool, str]:
 
     try:
         for child in model.children():
-            try:
-                fully_shard(child, mesh=mesh, reshard_after_forward=cfg.fsdp_reshard_after_forward)
-            except TypeError, ValueError:
+            with contextlib.suppress(TypeError, ValueError):
                 # Some children (activations) not shardable; skip.
-                pass
+                fully_shard(child, mesh=mesh, reshard_after_forward=cfg.fsdp_reshard_after_forward)
         fully_shard(model, mesh=mesh, reshard_after_forward=cfg.fsdp_reshard_after_forward)
         return True, f"FSDP2 fully_shard applied (mesh=dp world={mesh_world})"
     except Exception as e:
@@ -169,6 +167,7 @@ def init_distributed_if_possible(cfg: FSDP2TrialConfig) -> tuple[bool, str]:
 
     Returns (initialized: bool, note: str).
     """
+    del cfg
     if "RANK" not in os.environ:
         return False, "RANK unset - running single-process (no torchrun)"
     try:

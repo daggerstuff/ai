@@ -675,11 +675,20 @@ def main():
 
     # Simulate therapy session segments
     session_segments = [
-        "Client: I've been having a really hard week. The anxiety has been overwhelming and I can't seem to get control of my thoughts.",
+        (
+            "Client: I've been having a really hard week. The anxiety has been overwhelming and I can't seem to get "
+            "control of my thoughts."
+        ),
         "Therapist: That sounds really difficult. Can you tell me more about what the anxiety feels like for you?",
-        "Client: It's like my heart is racing all the time and I keep thinking about all the things that could go wrong. I had a panic attack yesterday at work.",
+        (
+            "Client: It's like my heart is racing all the time and I keep thinking about all the things that could go "
+            "wrong. I had a panic attack yesterday at work."
+        ),
         "Therapist: I'm sorry you experienced that panic attack. What was happening right before it started?",
-        "Client: My boss wanted to meet with me and immediately I thought I was going to get fired. I know it's probably not rational, but I couldn't stop the thoughts.",
+        (
+            "Client: My boss wanted to meet with me and immediately I thought I was going to get fired. I know it's "
+            "probably not rational, but I couldn't stop the thoughts."
+        ),
     ]
 
     async def run_demo():

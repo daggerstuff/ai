@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
@@ -51,7 +52,6 @@ logger = logging.getLogger("clinical_validity_judge_async")
 
 def _default_concurrency() -> int:
     """Read NF_EVAL_CONCURRENCY from env, default 4. Bounded to [1, 64]."""
-    import os
 
     raw = os.getenv("NF_EVAL_CONCURRENCY", "4")
     try:
@@ -63,7 +63,6 @@ def _default_concurrency() -> int:
 
 def _default_accept_threshold() -> float:
     """Read NF_ACCEPT_THRESHOLD from env, fall back to ClinicalValidityJudge.ACCEPT_THRESHOLD."""
-    import os
 
     raw = os.getenv("NF_ACCEPT_THRESHOLD")
     if raw is None or raw == "":

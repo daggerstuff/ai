@@ -28,15 +28,9 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
-from dotenv import load_dotenv
 
-_HERE = Path(__file__).resolve()
-_TRAIN_DIR = _HERE.parents[0]  # ai/training
-_AI_DIR = _HERE.parents[1]  # ai
-_REPO_DIR = _HERE.parents[2]  # pixelated
-sys.path.insert(0, str(_AI_DIR))
-load_dotenv(_REPO_DIR / ".env", override=True)
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from training._parent_env_force import AI_ROOT
 from training.featherless_keys import KeyPool, is_rotate_status
 
 FEATHERLESS_URL = os.environ.get("ARC_AUDITOR_URL", "https://ai-gateway.vercel.sh/v1/chat/completions")
@@ -48,6 +42,7 @@ AUDITOR_ATTEMPTS = int(os.environ.get("ARC_AUDITOR_ATTEMPTS", "4"))
 HTTP_OK = 200
 MAX_AUDIT_ROUNDS = 2
 
+_TRAIN_DIR = AI_ROOT / "training"
 OUT_DIR = _TRAIN_DIR / "output" / "arc_corpus"
 NOTES_DIR = OUT_DIR / "arc_audit_notes"
 PLANS_DIR = _TRAIN_DIR / "arc_plans"

@@ -19,7 +19,10 @@ class DiscoverSourcesPrompt(MCPPrompt):
         """Initialize DiscoverSourcesPrompt."""
         super().__init__(
             name="discover_sources_workflow",
-            description="Guide for discovering dataset sources from academic repositories. This prompt provides step-by-step instructions for using the discovery workflow to find relevant datasets.",
+            description=(
+                "Guide for discovering dataset sources from academic repositories. This prompt provides step-by-step "
+                "instructions for using the discovery workflow to find relevant datasets."
+            ),
             arguments=[
                 {
                     "name": "session_id",
@@ -69,7 +72,8 @@ class DiscoverSourcesPrompt(MCPPrompt):
         return f"""# Source Discovery Workflow
 
 ## Overview
-This workflow guides you through discovering dataset sources from academic repositories for research session `{session_id}`.
+This workflow guides you through discovering dataset sources from academic repositories
+for research session `{session_id}`.
 
 ## Step 1: Prepare Discovery Parameters
 

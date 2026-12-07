@@ -350,11 +350,13 @@ class QualityTrendAnalyzer:
 
             if direction == "improving":
                 insights.append(
-                    f"{name.replace('_', ' ').title()} shows significant improvement (R² = {strength:.3f}, Current: {current_value:.1f})"
+                    f"{name.replace('_', ' ').title()} shows significant improvement (R² = {strength:.3f}, "
+                    f"Current: {current_value:.1f})"
                 )
             elif direction == "declining":
                 insights.append(
-                    f"{name.replace('_', ' ').title()} shows concerning decline (R² = {strength:.3f}, Current: {current_value:.1f})"
+                    f"{name.replace('_', ' ').title()} shows concerning decline (R² = {strength:.3f}, "
+                    f"Current: {current_value:.1f})"
                 )
             else:
                 insights.append(

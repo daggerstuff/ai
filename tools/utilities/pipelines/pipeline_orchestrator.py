@@ -1,6 +1,6 @@
-from __future__ import annotations
-
 """Core pipeline orchestrator for production data processing workflows."""
+
+from __future__ import annotations
 
 import hashlib
 import json
@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 
 @dataclass
@@ -41,7 +41,7 @@ class PipelineResult:
 class PipelineOrchestrator:
     """Production-ready pipeline orchestrator with pluggable processing stages."""
 
-    DEFAULT_STAGES: dict[str, Callable[[Any], Any]] = {}
+    DEFAULT_STAGES: ClassVar[dict[str, Callable[[Any], Any]]] = {}
 
     def __init__(
         self,

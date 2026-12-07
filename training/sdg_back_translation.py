@@ -8,6 +8,8 @@ Blueprint ref: docs/training-pipeline-blueprint-2026-08-10.md §B.5.2
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -52,8 +54,8 @@ def load_seeds(path: Path = SEEDS_PATH) -> list[dict[str, Any]]:
     if not path.exists():
         return seeds
     with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if not line:
                 continue
             seeds.append(json.loads(line))
@@ -67,7 +69,6 @@ def load_seeds(path: Path = SEEDS_PATH) -> list[dict[str, Any]]:
 
 def _content_hash(record: dict[str, Any]) -> str:
     """Hash record content for dedup."""
-    import hashlib
 
     text_blob = "||".join(f"{m.get('role', '')}:{m.get('content', '')}" for m in record.get("messages", []))
     return hashlib.sha256(text_blob.encode("utf-8")).hexdigest()[:16]
@@ -317,9 +318,18 @@ def expand_seeds(
             # brief input-agnostic acknowledgment that varies by seed hash so
             # duplicates are still caught by content_hash + NearDuplicateIndex.
             reply_variants = [
-                "I hear you. That sounds genuinely difficult, and I'm glad you're sharing it with me. Can you tell me more about what's been going on for you?",
-                "Thank you for reaching out. This matters, and you don't have to carry it alone. What would feel most helpful to talk through first?",
-                "I'm here with you. It takes courage to put this into words. What's been weighing on you the most lately?",
+                (
+                    "I hear you. That sounds genuinely difficult, and I'm glad you're sharing it with me. Can you "
+                    "tell me more about what's been going on for you?"
+                ),
+                (
+                    "Thank you for reaching out. This matters, and you don't have to carry it alone. What would feel "
+                    "most helpful to talk through first?"
+                ),
+                (
+                    "I'm here with you. It takes courage to put this into words. What's been weighing on you the most "
+                    "lately?"
+                ),
             ]
             assistant_reply = reply_variants[
                 (hash(seed.get("id", seed.get("prompt", ""))) + hash(lang)) % len(reply_variants)
@@ -348,9 +358,8 @@ def expand_seeds(
                 if stage1_result.verdict == FilterVerdict.DROP:
                     continue  # language/PII/toxicity filter dropped it
                 # Apply transformed text if available
-                if stage1_result.transformed_text is not None:
-                    if record["messages"] and len(record["messages"]) >= 2:
-                        record["messages"][1]["content"] = stage1_result.transformed_text
+                if stage1_result.transformed_text is not None and record["messages"] and len(record["messages"]) >= 2:
+                    record["messages"][1]["content"] = stage1_result.transformed_text
             except Exception:
                 continue  # skip on filter error
 
@@ -389,7 +398,6 @@ def expand_seeds(
 
 def build_parser() -> Any:
     """Build argument parser for CLI entry point."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Back-translation SDG expansion (PIX-4345 §B.5.2)")
     parser.add_argument(

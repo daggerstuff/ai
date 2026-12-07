@@ -59,6 +59,7 @@ from training.dataset_splitter_stratified import (
     stratified_split,
 )
 from training.release_manifest import build_release_manifest
+from training.synth_qc_gate import gate_synthetic_record
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -75,9 +76,6 @@ try:
 except ImportError as e:
     Stage1FilterChain = None  # type: ignore[assignment, misc]
     logger.warning("training.stage1_filters unavailable — Stage 1 QA filters disabled: %s", e)
-
-# Synthetic QC gate (PIX-4345 §B.5.5) — gates synthetic SDG records.
-from training.synth_qc_gate import gate_synthetic_record
 
 # Inter-annotator agreement (PIX-4344/4345) — used by classify_tier to
 # upgrade adjudicated records to T1_GOLD on strong Fleiss kappa.

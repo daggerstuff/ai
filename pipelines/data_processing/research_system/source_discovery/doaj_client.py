@@ -10,7 +10,7 @@ import logging
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Any, NotRequired, TypedDict
+from typing import Any, ClassVar, NotRequired, TypedDict
 
 from ai.pipelines.data_processing.research_system.models import DatasetSource
 
@@ -153,7 +153,7 @@ class DOAJClient(BaseAPIClient):
     REQUIRED_METADATA_FIELDS = frozenset(["title", "authors", "publication_date", "url", "abstract", "keywords"])
 
     # Search field names
-    SEARCH_FIELDS = ["bibjson.title", "bibjson.abstract"]
+    SEARCH_FIELDS: ClassVar = ["bibjson.title", "bibjson.abstract"]
 
     def __init__(self, enable_cache: bool = True, extractor: MetadataExtractor | None = None):
         """

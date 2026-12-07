@@ -28,7 +28,7 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from ai.tools.utilities.pipelines.scoring import TicketSignal
 
@@ -63,7 +63,7 @@ class EvidenceCollector:
     and the earliest title.
     """
 
-    _SEVERITY_RANK = {"low": 0, "medium": 1, "high": 2, "critical": 3}
+    _SEVERITY_RANK: ClassVar = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
     def ingest_dicts(self, data: dict[str, Any] | Sequence[dict[str, Any]]) -> list[EvidenceRow]:
         """Ingest rows from a dict payload or a list of row dicts.

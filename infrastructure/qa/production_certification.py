@@ -537,8 +537,7 @@ class ProductionCertifier:
                 categories[check.category]["pending"] += 1
 
         # Calculate category scores
-        for category in categories:
-            cat_data = categories[category]
+        for cat_data in categories.values():
             cat_data["score"] = (cat_data["passed"] / cat_data["total"] * 100) if cat_data["total"] > 0 else 0
 
         # Determine overall certification status

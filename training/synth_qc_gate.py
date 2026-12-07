@@ -32,6 +32,8 @@ def gate_synthetic_record(
 ) -> tuple[bool, str]:
     """Apply strict synthetic QC gates. Return (passed: bool, reason: str)."""
     # Gate 1: quality score
+    del prior_synthetic
+    del natural_corpus_samples
     quality = record.get("quality_score", 0.0)
     if quality < SYNTH_QC_THRESH["min_quality_score"]:
         return False, f"quality_score={quality} < {SYNTH_QC_THRESH['min_quality_score']}"

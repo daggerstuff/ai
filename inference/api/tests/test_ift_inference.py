@@ -29,6 +29,7 @@ def test_ab_router_baseline():
     router = ABTestRouter(ABTestConfig(enabled=False))
 
     def baseline(prompt: str) -> str:
+        del prompt
         return "baseline response"
 
     router.register_baseline(baseline)
@@ -41,6 +42,7 @@ def test_ab_router_deterministic_routing():
     router = ABTestRouter(ABTestConfig(enabled=True, ift_traffic_percent=0.5))
 
     def baseline(prompt: str) -> str:
+        del prompt
         return "baseline"
 
     router.register_baseline(baseline)
@@ -53,6 +55,7 @@ def test_ab_router_rollback():
     router = ABTestRouter(ABTestConfig(enabled=True, ift_traffic_percent=0.5))
 
     def baseline(prompt: str) -> str:
+        del prompt
         return "baseline"
 
     router.register_baseline(baseline)
@@ -66,6 +69,7 @@ def test_ab_router_stats():
     router = ABTestRouter(ABTestConfig(enabled=False))
 
     def baseline(prompt: str) -> str:
+        del prompt
         return "baseline"
 
     router.register_baseline(baseline)

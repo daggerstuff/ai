@@ -179,8 +179,8 @@ class PatternDetector:
 
         crisis_sessions = set()
         for m in raw_memories:
-            if m.gating.crisisFlag:
-                crisis_sessions.add(m.sessionId)
+            if m.gating.crisis_flag:
+                crisis_sessions.add(m.session_id)
 
         theme_counts: dict[str, int] = Counter()
         theme_crisis: dict[str, int] = Counter()

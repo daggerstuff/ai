@@ -40,19 +40,31 @@ class MentalHealthTaskType(StrEnum):
 TASK_PROMPT_TEMPLATES: dict[str, dict[str, str]] = {
     MentalHealthTaskType.SYMPTOM_CLASSIFICATION.value: {
         "system": "You are a clinical assistant. Identify symptoms concisely.",
-        "instruction": "Identify the primary mental health symptoms described in the following text. Return a comma-separated list.",
+        "instruction": (
+            "Identify the primary mental health symptoms described in the following text. Return a comma-separated "
+            "list."
+        ),
     },
     MentalHealthTaskType.SEVERITY_ESTIMATION.value: {
         "system": "You are a clinical assistant. Estimate severity on a 1-10 scale.",
-        "instruction": "Estimate the severity of the described mental health symptoms on a scale of 1-10. Provide the number and a brief rationale.",
+        "instruction": (
+            "Estimate the severity of the described mental health symptoms on a scale of 1-10. Provide the number and "
+            "a brief rationale."
+        ),
     },
     MentalHealthTaskType.RISK_ASSESSMENT.value: {
         "system": "You are a safety-aware clinical assistant. Assess risk with uncertainty.",
-        "instruction": "Assess the level of risk described in the input (none, low, moderate, high, imminent). Include uncertainty quantification and recommended next steps.",
+        "instruction": (
+            "Assess the level of risk described in the input (none, low, moderate, high, imminent). Include "
+            "uncertainty quantification and recommended next steps."
+        ),
     },
     MentalHealthTaskType.EMPATHY_SCORING.value: {
         "system": "You are an empathy evaluator.",
-        "instruction": "Score the empathy of the following therapist response across cognitive, affective, and compassionate dimensions (each 1-5). Provide a brief explanation.",
+        "instruction": (
+            "Score the empathy of the following therapist response across cognitive, affective, and compassionate "
+            "dimensions (each 1-5). Provide a brief explanation."
+        ),
     },
     MentalHealthTaskType.THERAPY_RESPONSE_GENERATION.value: {
         "system": (
@@ -196,6 +208,7 @@ class ABTestRouter:
 
     def route(self, user_id: str | None, session_id: str | None = None) -> str:
         """Determine whether to route to 'ift' or 'baseline'."""
+        del session_id
         if self.rollback_active:
             return "baseline"
         if not self.config.enabled or self.config.ift_traffic_percent <= 0:
@@ -356,6 +369,7 @@ if __name__ == "__main__":
     router = ABTestRouter(ABTestConfig(enabled=True, ift_traffic_percent=0.5))
 
     def baseline(prompt: str) -> str:
+        del prompt
         return "Baseline: I hear you, and that sounds really difficult."
 
     router.register_baseline(baseline)

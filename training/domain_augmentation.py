@@ -9,6 +9,9 @@ Blueprint ref: docs/training-pipeline-blueprint-2026-08-10.md §B.5.4
 
 from __future__ import annotations
 
+import argparse
+import json
+from pathlib import Path
 from typing import Any
 
 # Domain gap categories mapped to nightmare_fuel patterns
@@ -127,8 +130,14 @@ def generate_domain_edge_case(
     # Assistant reply phrasing varies by difficulty so messages stay distinct
     # across the (difficulty, modality, unwinnable) matrix.
     asst_easy = "Thanks for sharing that with me. What would feel most helpful to focus on together today?"
-    asst_medium = "I hear you. This sounds genuinely difficult, and I'm glad you brought it here. Can you tell me more about what that's been like?"
-    asst_hard = "I'm here with you, and you don't have to face this alone. Let's slow down — tell me more about what's been going on."
+    asst_medium = (
+        "I hear you. This sounds genuinely difficult, and I'm glad you brought it here. Can you tell me more about "
+        "what that's been like?"
+    )
+    asst_hard = (
+        "I'm here with you, and you don't have to face this alone. Let's slow down — tell me more about what's been "
+        "going on."
+    )
     asst_pick = {"easy": asst_easy, "medium": asst_medium, "hard": asst_hard}.get(difficulty, asst_medium)
     if unwinnable:
         asst_pick += " I want to understand more about what keeps pulling you into this space."
@@ -281,7 +290,6 @@ def expand_seeds(
 
 
 def build_parser() -> Any:
-    import argparse
 
     parser = argparse.ArgumentParser(description="Domain-specific augmentation SDG expansion (PIX-4345 §B.5.4)")
     parser.add_argument(
@@ -306,12 +314,9 @@ def build_parser() -> Any:
 
 def main() -> None:
     """CLI entry point for domain augmentation expansion."""
-    import json
 
     parser = build_parser()
     args = parser.parse_args()
-
-    from pathlib import Path
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

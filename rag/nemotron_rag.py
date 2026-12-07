@@ -776,7 +776,8 @@ class TherapeuticRAGPipeline:
 
     def _get_rag_system_prompt(self) -> str:
         """System prompt for RAG responses."""
-        return """You are Antigravity, a therapeutic AI companion with access to a comprehensive knowledge base of mental health resources.
+        return """You are Antigravity, a therapeutic AI companion with access to a comprehensive
+knowledge base of mental health resources.
 
 When responding:
 1. Prioritize evidence-based information from the provided context

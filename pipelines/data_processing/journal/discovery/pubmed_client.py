@@ -300,7 +300,16 @@ class PubMedClient:
             data_availability = self._detect_data_availability(abstract, title)
 
             # Generate source ID
-            source_id = f"pubmed_{pmc_id_elem.text if pmc_id_elem is not None else pmid_elem.text if pmid_elem is not None else 'unknown'}"
+            source_id = (
+                f"pubmed"
+                f"_{
+                    pmc_id_elem.text
+                    if pmc_id_elem is not None
+                    else pmid_elem.text
+                    if pmid_elem is not None
+                    else ('unknown')
+                }"
+            )
 
             return DatasetSource(
                 source_id=source_id,

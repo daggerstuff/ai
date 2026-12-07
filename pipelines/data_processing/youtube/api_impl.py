@@ -187,7 +187,7 @@ class YouTubeAPI:
         return f"https:{url}" if url and url.startswith("//") else url or None
 
 
-def test_api_connection(api_key: str | None = None) -> bool:
+def check_api_connection(api_key: str | None = None) -> bool:
     try:
         api = YouTubeAPI(api_key)
         results = api.search_channels("test", max_results=1)
@@ -201,4 +201,4 @@ def get_api_quota_status() -> tuple[bool, int, int]:
 
 
 if __name__ == "__main__":
-    ok = test_api_connection()
+    ok = check_api_connection()

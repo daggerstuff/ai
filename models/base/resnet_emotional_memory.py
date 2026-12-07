@@ -25,8 +25,8 @@ import math
 from dataclasses import dataclass
 
 import torch
-import torch.nn.functional as F
 from torch import nn
+from torch.nn import functional
 
 
 @dataclass
@@ -94,12 +94,12 @@ class ResidualBlock(nn.Module):
         residual = x
 
         x = self.norm1(x)
-        x = F.gelu(x)
+        x = functional.gelu(x)
         x = self.fc1(x)
         x = self.dropout(x)
 
         x = self.norm2(x)
-        x = F.gelu(x)
+        x = functional.gelu(x)
         x = self.fc2(x)
         x = self.dropout(x)
 
@@ -184,6 +184,7 @@ class EmotionalMemoryPool(nn.Module):
         x: torch.Tensor,
         attention_mask: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
+        del attention_mask
         batch_size, seq_len, _ = x.shape
 
         memory = self.memory.expand(batch_size, -1, -1)
@@ -203,7 +204,7 @@ class EmotionalMemoryPool(nn.Module):
 
         attention_scores = torch.matmul(query, key.transpose(-2, -1))
         attention_scores = attention_scores / math.sqrt(self.head_dim)
-        attention_weights = F.softmax(attention_scores, dim=-1)
+        attention_weights = functional.softmax(attention_scores, dim=-1)
         attention_weights = self.dropout(attention_weights)
 
         memory_output = torch.matmul(attention_weights, value)

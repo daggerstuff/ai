@@ -19,10 +19,11 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "ai"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "ai"))
 
 from training.launch import wandb_sft_g04 as g04
+
+ROOT = Path(__file__).resolve().parents[3]
 
 DEFAULT_MANIFEST = ROOT / "docs/training/agent-tool-sft-2026-10-19/release-manifest.json"
 DEFAULT_PACKAGE = ROOT / "ai/training/output/wandb_agent_tool_sft_20261019_v1"

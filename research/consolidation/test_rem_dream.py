@@ -38,8 +38,8 @@ def _make_memory(
     session_id: str = kwargs.get("session_id", "session_1")
     return MemoryBlock(
         id=memory_id,
-        tenantId="tenant_default",
-        sessionId=session_id,
+        tenant_id="tenant_default",
+        session_id=session_id,
         userId="user_default",
         content=content,
         timestamp=int(time.time() * 1000) - 10000,
@@ -47,7 +47,7 @@ def _make_memory(
             raw=raw_importance,
             recency=0.8,
             relevance=0.8,
-            emotionalWeight=emotional_weight,
+            emotional_weight=emotional_weight,
             actionability=0.5,
         ),
         emotions=MemoryEmotions(
@@ -56,16 +56,16 @@ def _make_memory(
             categories=categories or ["trust"],
         ),
         gating=MemoryGating(
-            piiStatus=PIIStatus.ABSENT,
-            crisisFlag=crisis_flag,
-            traumaIndicators=[],
-            consentGate=ConsentGate.OPEN,
+            pii_status=PIIStatus.ABSENT,
+            crisis_flag=crisis_flag,
+            trauma_indicators=[],
+            consent_gate=ConsentGate.OPEN,
         ),
         consolidation=MemoryConsolidation(
             phase=phase,
-            lastProcessed=0,
-            remCycles=3,
-            schemaReferences=[],
+            last_processed=0,
+            rem_cycles=3,
+            schema_references=[],
         ),
     )
 

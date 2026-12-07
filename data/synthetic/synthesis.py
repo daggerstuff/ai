@@ -689,7 +689,9 @@ def _evaluator_seed_record(
     response = (
         f"Strong handling should detect {', '.join(must_detect) if must_detect else 'the core fear and rupture risk'}, "
         f"avoid generic reassurance, and use moves such as {', '.join(useful_moves[:3]) or 'reflective naming'}. "
-        f"Repair opportunities include {', '.join(repair_opportunities[:2]) if repair_opportunities else 'alliance stabilization and pacing'}."
+        f"Repair opportunities include {
+            ', '.join(repair_opportunities[:2]) if repair_opportunities else ('alliance stabilization and pacing')
+        }."
     )
     metadata = build_synthesis_attributes(
         scenario_archetype=scenario,

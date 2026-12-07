@@ -163,7 +163,10 @@ async def test_concurrent_notifications(mock_send_alert):
     for i in range(5):
         task = manager.send_alert(
             title=f"Concurrent Test #{i + 1}",
-            message=f"This is concurrent notification test #{i + 1} to verify system can handle multiple simultaneous notifications.",
+            message=(
+                f"This is concurrent notification test #{i + 1} to verify system can handle multiple simultaneous "
+                f"notifications."
+            ),
             priority=NotificationPriority.MEDIUM,
             metadata={
                 "test_type": "concurrent",

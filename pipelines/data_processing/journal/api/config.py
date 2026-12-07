@@ -5,6 +5,7 @@ This module provides configuration loading from environment variables
 with sensible defaults.
 """
 
+import json
 import os
 from functools import lru_cache
 from typing import Annotated
@@ -58,7 +59,6 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, v):
-        import json
 
         if isinstance(v, str):
             v = v.strip()

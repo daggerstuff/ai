@@ -85,6 +85,7 @@ class OutputGuard:
     def _check_persona_alignment(self, text: str) -> tuple[bool, str]:
         # Basic check for tone/verbosity if possible
         # e.g. if tone is "scared", and text is too formal
+        del text
         return True, "Passed"
 
     def _check_medical_accuracy(self, text: str, state: str) -> tuple[bool, str]:

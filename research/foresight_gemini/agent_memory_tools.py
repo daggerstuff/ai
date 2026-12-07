@@ -274,7 +274,10 @@ class AgentMemoryTools:
         return [
             {
                 "name": "add_to_memory",
-                "description": "Store important information about the user in long-term memory. Use this to remember facts, preferences, or context that will be useful in future conversations.",
+                "description": (
+                    "Store important information about the user in long-term memory. Use this to remember facts, "
+                    "preferences, or context that will be useful in future conversations."
+                ),
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -293,7 +296,9 @@ class AgentMemoryTools:
             },
             {
                 "name": "search_memory",
-                "description": "Search for relevant memories about the user. Use this to recall previously stored information.",
+                "description": (
+                    "Search for relevant memories about the user. Use this to recall previously stored information."
+                ),
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -307,12 +312,17 @@ class AgentMemoryTools:
             },
             {
                 "name": "get_all_memory",
-                "description": "Retrieve all stored memories for the current user. Use sparingly as it returns all data.",
+                "description": (
+                    "Retrieve all stored memories for the current user. Use sparingly as it returns all data."
+                ),
                 "parameters": {"type": "object", "properties": {}},
             },
             {
                 "name": "update_memory",
-                "description": "Update an existing memory with corrected information. Use when you need to fix or refine previously stored data.",
+                "description": (
+                    "Update an existing memory with corrected information. Use when you need to fix or refine "
+                    "previously stored data."
+                ),
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -330,7 +340,9 @@ class AgentMemoryTools:
             },
             {
                 "name": "delete_memory",
-                "description": "Delete a specific memory. Use when information is no longer relevant or was stored in error.",
+                "description": (
+                    "Delete a specific memory. Use when information is no longer relevant or was stored in error."
+                ),
                 "parameters": {
                     "type": "object",
                     "properties": {

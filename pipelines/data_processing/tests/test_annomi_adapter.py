@@ -240,7 +240,7 @@ class TestAnnoMIAdapter:
     def test_full_run(self, adapter, sample_csv_rows_raw, monkeypatch):
         _write_csv(adapter._raw_dir / "AnnoMI-simple.csv", sample_csv_rows_raw)
         _write_csv(adapter._raw_dir / "AnnoMI-full.csv", sample_csv_rows_raw)
-        monkeypatch.setattr("urllib.request.urlretrieve", lambda *a: None)
+        monkeypatch.setattr("urllib.request.urlretrieve", lambda *_a: None)
         output_path = adapter.run()
         assert output_path.exists()
         lines = output_path.read_text(encoding="utf-8").strip().split("\n")

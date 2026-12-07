@@ -194,12 +194,16 @@ class TestEmotionAnalyzerUnit:
     def test_llm_failure_falls_back_to_lexicon(self) -> None:
         """When the LLM call raises, the analyzer degrades to lexicon mode."""
 
+        class FailingCompletions:
+            @staticmethod
+            def create(**_kwargs):
+                raise RuntimeError("endpoint down")
+
+        class FailingChat:
+            completions = FailingCompletions
+
         class FailingClient:
-            class chat:
-                class completions:
-                    @staticmethod
-                    def create(**_kwargs):
-                        raise RuntimeError("endpoint down")
+            chat = FailingChat
 
         analyzer = EmotionAnalyzer()
         analyzer._client = FailingClient  # instance attribute shadows the method

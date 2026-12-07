@@ -153,7 +153,7 @@ class CLPsychAdapter(BaseDatasetAdapter):
         return ""
 
     @staticmethod
-    def _system_prompt(task_key: str, label: str) -> str:
+    def _system_prompt(task_key: str, _label: str) -> str:
         if task_key == "suicide_risk":
             return (
                 "You are a clinical mental health screener analyzing a social media post "

@@ -85,11 +85,12 @@ def make_citation(index: int) -> dict[str, Any]:
 
     def src(i: int, suffix: str) -> dict[str, str]:
         sid = f"{prefix}-{suffix}"
+        template = v5.CITATION_CONTENT_TEMPLATES[(index + i * 5) % len(v5.CITATION_CONTENT_TEMPLATES)]
         return {
             "id": sid,
             "title": v5.CITATION_TITLES[(index + i) % len(v5.CITATION_TITLES)],
             "topic": topic,
-            "content": f"{v5.CITATION_CONTENT_TEMPLATES[(index + i * 5) % len(v5.CITATION_CONTENT_TEMPLATES)].format(topic=topic)} "
+            "content": f"{template.format(topic=topic)} "
             f"{v5.CITATION_DETAILS[(index + i * 3) % len(v5.CITATION_DETAILS)]}",
         }
 
@@ -236,7 +237,9 @@ def build(output: Path) -> dict[str, Any]:
         "base_model": BASE_MODEL,
         "example_count": sum(counts.values()),
         "scenario_families": {FAMILY: EXAMPLES_PER_FAMILY},
-        "split_rule": "within the family, indices 0-191 train, 192-215 validation, 216-239 test; no group crosses split",
+        "split_rule": (
+            "within the family, indices 0-191 train, 192-215 validation, 216-239 test; no group crosses split"
+        ),
         "splits": {name: {**files[name], "tool_call_messages": total_calls[name]} for name in files},
         "tools": dict(tool_names),
         "design_notes": {

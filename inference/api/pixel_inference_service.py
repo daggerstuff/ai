@@ -41,11 +41,7 @@ from ai.models.pixel_base_model import PixelBaseModel
 # ---------------------------------------------------------------------------
 # PAL Inference imports
 # ---------------------------------------------------------------------------
-_PAL_FRAMEWORK = str(
-    Path(__file__).resolve().parents[2] / "data" / "synthetic" / "wrapper" / "pal_framework",
-)
-if _PAL_FRAMEWORK not in sys.path:
-    sys.path.insert(0, _PAL_FRAMEWORK)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "data" / "synthetic" / "wrapper" / "pal_framework"))
 
 from inference_wrapper import (  # type: ignore[import-untyped]
     DEFAULT_LATENCY_BUDGET_SECONDS,
@@ -95,7 +91,8 @@ def sanitize_agent_output(raw_text: str | None) -> str:
         return ""
 
     output_lines: list[str] = []
-    for line in raw_text.splitlines():
+    for raw_line in raw_text.splitlines():
+        line = raw_line
         if _THOUGHT_MARKER_RE.match(line):
             continue
         if _STOP_TURN_RE.match(line):

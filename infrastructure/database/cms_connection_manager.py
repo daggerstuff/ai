@@ -224,9 +224,9 @@ class CMSPostgresConnection:
             import importlib
 
             psycopg2_pool = importlib.import_module("psycopg2.pool")
-            ThreadedConnectionPool = psycopg2_pool.ThreadedConnectionPool
+            threaded_connection_pool = psycopg2_pool.ThreadedConnectionPool
 
-            self._pool = ThreadedConnectionPool(
+            self._pool = threaded_connection_pool(
                 minconn=2,
                 maxconn=self._pool_size,
                 dsn=self._uri,

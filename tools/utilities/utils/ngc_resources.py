@@ -26,6 +26,7 @@ class NGCResourceDownloader(_ResolvedNGCResourceDownloader):
         a best-effort no-op shim that forwards to
         ``download_nemo_quickstart``.
         """
+        del args
         version = kwargs.pop("version", None)
         output_dir = kwargs.pop("output_dir", None)
         if output_dir is not None and isinstance(output_dir, (str, Path)):

@@ -326,8 +326,7 @@ class TierDistributionOptimizer:
         recommendations = []
 
         try:
-            for tier in current_dist:
-                current_pct = current_dist[tier]
+            for tier, current_pct in current_dist.items():
                 optimal_pct = optimal_dist.get(tier, current_pct)
 
                 difference = optimal_pct - current_pct

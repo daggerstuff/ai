@@ -26,6 +26,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import random
@@ -271,6 +272,7 @@ class MemoryAugmentedTrainer(Trainer):
         and tracks memory-specific metrics.
         """
         # Standard language modeling loss
+        del num_items_in_batch
         outputs = model(**inputs)
         loss = outputs.loss
 
@@ -464,7 +466,6 @@ def train(
 
 def main():
     """CLI entry point."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Fine-tune model with memory-augmented dataset")
 

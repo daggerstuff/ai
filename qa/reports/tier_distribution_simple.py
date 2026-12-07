@@ -166,12 +166,14 @@ class SimpleTierDistributionOptimizer:
             # Tier-specific insights
             best_content_tier = tier_summary.loc[tier_summary["avg_word_count"].idxmax()]
             insights.append(
-                f"Richest content tier: '{best_content_tier['tier']}' with {best_content_tier['avg_word_count']:.1f} words average"
+                f"Richest content tier: '{best_content_tier['tier']}' "
+                f"with {best_content_tier['avg_word_count']:.1f} words average"
             )
 
             largest_tier = tier_summary.loc[tier_summary["conversation_count"].idxmax()]
             insights.append(
-                f"Largest tier: '{largest_tier['tier']}' with {largest_tier['conversation_count']:,} conversations ({largest_tier['percentage']:.1f}%)"
+                f"Largest tier: '{largest_tier['tier']}' with {largest_tier['conversation_count']:,} "
+                f"conversations ({largest_tier['percentage']:.1f}%)"
             )
 
             return insights

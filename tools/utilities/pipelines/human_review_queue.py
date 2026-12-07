@@ -28,6 +28,7 @@ Usage
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import json
 import uuid
@@ -396,6 +397,7 @@ class ReviewConsistencyGuideline:
             or None if no clear guideline applies
         """
         # Check auto-reject conditions first (higher priority)
+        del review_item
         for condition in self.auto_reject_conditions:
             if self._matches_condition(gate_result, condition):
                 return "reject"
@@ -455,7 +457,8 @@ class ReviewConsistencyGuideline:
     def _matches_condition(self, gate_result: dict[str, Any], condition: dict[str, Any]) -> bool:
         """Check if a gate result matches a condition."""
         # Simple condition matching based on field equality
-        for key, expected in condition.items():
+        for key, raw_expected in condition.items():
+            expected = raw_expected
             if key == "condition":
                 continue  # Skip meta-field
             actual = gate_result.get(key)
@@ -488,7 +491,8 @@ class ReviewConsistencyGuideline:
         for finding in crisis_findings:
             if finding.get("requires_escalation"):
                 checklist.append(
-                    f"Clinical review required: {finding.get('crisis_type', 'unknown')} (score={finding.get('score', 0):.2f})"
+                    f"Clinical review required: {finding.get('crisis_type', 'unknown')} "
+                    f"(score={finding.get('score', 0):.2f})"
                 )
 
         # License checklist
@@ -569,8 +573,8 @@ class ReviewFeedbackCollector:
             return
 
         with open(self._feedback_file, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if not line:
                     continue
                 with contextlib.suppress(json.JSONDecodeError):
@@ -828,8 +832,8 @@ class HumanReviewQueue:
 
         malformed_count = 0
         with open(self._queue_file, encoding="utf-8") as f:
-            for line_num, line in enumerate(f, 1):
-                line = line.strip()
+            for line_num, raw_line in enumerate(f, 1):
+                line = raw_line.strip()
                 if not line:
                     continue
                 try:
@@ -983,7 +987,7 @@ class HumanReviewQueue:
         self._items[item.item_id] = item
         self._persist_items()
 
-    def dequeueReusable(self) -> ReviewItem | None:
+    def dequeue_reusable(self) -> ReviewItem | None:
         """Get the next pending item (FIFO order)."""
         pending = [item for item in self._items.values() if item.status == ReviewStatus.PENDING]
 
@@ -1166,6 +1170,7 @@ class QueueMetrics:
 
         # Helper to add metric
         def add_metric(name: str, value: float, help_text: str, labels: str = ""):
+            del help_text
             if labels:
                 lines.append(f"# TYPE {name} gauge")
                 lines.append(f"{name}{{{labels}}} {value}")
@@ -1175,6 +1180,7 @@ class QueueMetrics:
 
         # Helper for counters
         def add_counter(name: str, value: float, help_text: str):
+            del help_text
             lines.append(f"# TYPE {name} counter")
             lines.append(f"{name} {value}")
 
@@ -1358,7 +1364,10 @@ class QueueMetricsExporter:
                     "metric": "queue_depth_pending",
                     "value": metrics.queue_depth_pending,
                     "threshold": thresholds["queue_depth_pending"],
-                    "message": f"Human review queue depth ({metrics.queue_depth_pending}) exceeds threshold ({thresholds['queue_depth_pending']})",
+                    "message": (
+                        f"Human review queue depth ({metrics.queue_depth_pending}) exceeds threshold "
+                        f"({thresholds['queue_depth_pending']})"
+                    ),
                     "timestamp": datetime.now(UTC).isoformat(),
                 }
             )
@@ -1373,7 +1382,10 @@ class QueueMetricsExporter:
                         "metric": "avg_queue_time_hours",
                         "value": avg_hours,
                         "threshold": thresholds["avg_queue_time_hours"],
-                        "message": f"Average queue time ({avg_hours:.1f}h) exceeds threshold ({thresholds['avg_queue_time_hours']}h)",
+                        "message": (
+                            f"Average queue time ({avg_hours:.1f}h) exceeds threshold "
+                            f"({thresholds['avg_queue_time_hours']}h)"
+                        ),
                         "timestamp": datetime.now(UTC).isoformat(),
                     }
                 )
@@ -1389,7 +1401,10 @@ class QueueMetricsExporter:
                         "metric": "rejection_rate",
                         "value": rejection_rate,
                         "threshold": thresholds["rejection_rate"],
-                        "message": f"Review rejection rate ({rejection_rate:.1%}) exceeds threshold ({thresholds['rejection_rate']:.1%})",
+                        "message": (
+                            f"Review rejection rate ({rejection_rate:.1%}) exceeds threshold "
+                            f"({thresholds['rejection_rate']:.1%})"
+                        ),
                         "timestamp": datetime.now(UTC).isoformat(),
                     }
                 )
@@ -1404,7 +1419,6 @@ class QueueMetricsExporter:
 
 def main() -> None:
     """CLI entry point for review queue operations."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Human Review Queue CLI")
     parser.add_argument("command", choices=["list", "approve", "reject", "stats", "metrics", "alerts"])

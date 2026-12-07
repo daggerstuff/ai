@@ -16,6 +16,7 @@ Tagged privacy_preserving=True. RMRR methodology note in system prompt.
 from __future__ import annotations
 
 import json
+import os
 from typing import Any
 
 from ai.pipelines.data_processing.dataset_adapters.adapter_factory import register_adapter
@@ -47,7 +48,6 @@ class PsyDialAdapter(BaseDatasetAdapter):
 
     def download(self) -> None:
         """Download PsyDial JSON files from HuggingFace."""
-        import os
 
         cache_dir = (
             os.environ.get("HF_HOME")

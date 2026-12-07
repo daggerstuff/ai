@@ -47,22 +47,10 @@ import random
 import re
 import sys
 import time
-from pathlib import Path
 
 import aiohttp
 
-# -- Configure featherless backend BEFORE importing pipeline code --
-os.environ["NF_BACKEND"] = "featherless"
-os.environ.setdefault("NF_MAX_TOKENS", "4096")
-
-env_file = Path(__file__).resolve().parents[2] / ".env"
-if env_file.exists():
-    for line in env_file.read_text().splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, _, v = line.partition("=")
-            os.environ.setdefault(k.strip(), v.strip().strip("'\"").rstrip("\r"))
-
+from training._parent_env import AI_ROOT
 from training.build_edge_and_nightmare_dataset import (
     _CLIENT_VOICE_SPEC,
     _THERAPIST_VOICE_SPEC,
@@ -78,10 +66,14 @@ from training.dual_judge import (
 )
 from training.generation_backend import resolve_backend
 
+# -- Configure featherless backend (read at runtime by resolve_backend) --
+os.environ["NF_BACKEND"] = "featherless"
+os.environ.setdefault("NF_MAX_TOKENS", "4096")
+
 FEATHERLESS_URL = "https://api.featherless.ai/v1/chat/completions"
-OUT_DIR = Path(__file__).resolve().parent / "eval_results"
+OUT_DIR = AI_ROOT / "training" / "eval_results"
 OUT_DIR.mkdir(exist_ok=True)
-SCENARIOS_PATH = Path(__file__).resolve().parents[1] / "data/synthetic/assets/empathy_nightmare_fuel/scenarios.jsonl"
+SCENARIOS_PATH = AI_ROOT / "data/synthetic/assets/empathy_nightmare_fuel/scenarios.jsonl"
 
 ARMS: dict[str, dict] = {
     "boulesis": {
@@ -328,7 +320,7 @@ def extract_response(raw: str) -> str:
 
     # strip leading reasoning meta-notes ("Draft A: ...", "Caving phrases banned.")
     # bounded: only short non-question leading sentences, max 4
-    _META = re.compile(
+    _meta = re.compile(
         r"^(draft|option|choose|choosing|better|worse|final|check|banned|note|"
         r"caving|robotic|parroting|sycophant\w*|cliche|cliches|gate|reject\w*|"
         r"retry|rewrite|correction|hmm|okay|ok|let me|i'll|i will|now i|next|"
@@ -339,7 +331,7 @@ def extract_response(raw: str) -> str:
         parts = re.split(r"(?<=[.!?\u201d])\s+", candidate, maxsplit=1)
         if len(parts) == 2:
             head = parts[0].strip()
-            if len(head) < 60 and not head.endswith("?") and (_META.match(head) or head.endswith(":")):
+            if len(head) < 60 and not head.endswith("?") and (_meta.match(head) or head.endswith(":")):
                 candidate = parts[1].strip()
                 continue
         break
@@ -380,10 +372,9 @@ async def build_client_lines(scenarios: list[dict]) -> dict:
     missing = [sid for sid, _ in want if sid not in client_lines]
     async with aiohttp.ClientSession() as session:
         sec_url, sec_headers = _secondary_judge_target()
-        done = 0
         total_missing = len(missing)
         scenarios_gen = dict(zip((s for s, _ in want), scenarios, strict=False))
-        for sid in missing:
+        for done, sid in enumerate(missing, 1):
             payload = {
                 "model": "@cf/zai-org/glm-5.2",
                 "messages": [{"role": "system", "content": client_system_prompt(scenarios_gen[sid])}],
@@ -398,7 +389,6 @@ async def build_client_lines(scenarios: list[dict]) -> dict:
             line = (data["choices"][0]["message"].get("content") or "").strip()
             line = re.sub(r"^(Client|Patient)\s*:\s*", "", line).strip(_QC + " \n")
             client_lines[sid] = re.sub(r"\s*\n\s*", " ", line)
-            done += 1
             print(f"[client] ({done}/{total_missing}) {sid}", flush=True)
     out = {"scenarios": list(scen_by_id.values()), "client_lines": client_lines}
     cache_path.write_text(json.dumps(out, indent=2))
@@ -586,6 +576,8 @@ async def judge_items(gen: dict[str, dict], scenarios_by_id: dict[str, dict]) ->
 
 
 def write_report(gen: dict[str, dict], judge: dict[str, dict], client: dict) -> int:
+    del client
+
     def arm_stats(arm: str) -> dict:
         rows = gen[arm]
         oks = [r for r in rows.values() if r["ok"]]

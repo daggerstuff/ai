@@ -30,15 +30,9 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
-from dotenv import load_dotenv
 
-_HERE = Path(__file__).resolve()
-_TRAIN_DIR = _HERE.parents[0]  # ai/training
-_AI_DIR = _HERE.parents[1]  # ai
-_REPO_DIR = _HERE.parents[2]  # pixelated
-sys.path.insert(0, str(_AI_DIR))
-load_dotenv(_REPO_DIR / ".env", override=True)
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from training._parent_env_force import AI_ROOT
 from training.featherless_keys import KeyPool, is_rotate_status
 from training.judge_edge_and_nightmare import record_key
 from training.lint_arc_plans import lint_batch, lint_plan
@@ -59,6 +53,7 @@ MESSAGE_CHAR_CAP = 500
 JITTER_SEED_BASE = 20000
 HTTP_OK = 200
 TRANSPORT_ATTEMPTS = 4
+_TRAIN_DIR = AI_ROOT / "training"
 PILOT_EXAMPLE = _TRAIN_DIR / "arc_plans" / "pilot_01.json"
 PLANS_DIR = _TRAIN_DIR / "arc_plans"
 DEFAULT_SEED_FILES = [

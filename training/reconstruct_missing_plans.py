@@ -27,20 +27,15 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, overload
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import contextlib
+
+import aiohttp
+
+from training._parent_env_force import AI_ROOT
+from training.lint_arc_plans import lint_plan
+
 # --- env bootstrap: .env + ~/.nine_router_env fallback ---
-_HERE = Path(__file__).resolve()
-_TRAIN_DIR = _HERE.parents[0]
-_AI_DIR = _HERE.parents[1]
-_REPO_DIR = _HERE.parents[2]
-sys.path.insert(0, str(_AI_DIR))
-
-try:
-    from dotenv import load_dotenv
-
-    load_dotenv(_REPO_DIR / ".env", override=True)
-except Exception:
-    pass
-
 # fallback for NINE_ROUTER_API_KEY (non-interactive shells may not have sourced it)
 if not os.environ.get("NINE_ROUTER_API_KEY"):
     for _p in [Path.home() / ".nine_router_env", Path.home() / ".bashrc", Path.home() / ".zshrc"]:
@@ -53,13 +48,8 @@ if not os.environ.get("NINE_ROUTER_API_KEY"):
             except Exception:
                 continue
 
-import contextlib
-
-import aiohttp
-
-from training.lint_arc_plans import lint_plan
-
 # --- constants ---
+_TRAIN_DIR = AI_ROOT / "training"
 OUT_DIR = _TRAIN_DIR / "arc_plans"
 RECORDS_PATH = _TRAIN_DIR / "output/arc_corpus/arc_records.jsonl"
 CHECKPOINT_PATH = _TRAIN_DIR / "output/arc_corpus/sessions_checkpoint.jsonl"
@@ -135,8 +125,8 @@ def parse_timeline_final(s: str) -> list[dict[str, str]]:
     # Split on "; " but event text could contain semicolons - timeline_final uses
     # "; " as separator between "anchor: event (prov)" entries consistently.
     parts = s.split("; ")
-    for part in parts:
-        part = part.strip()
+    for raw_part in parts:
+        part = raw_part.strip()
         if not part:
             continue
         # Try "anchor: event (prov)" then "anchor: event"
@@ -199,8 +189,8 @@ def load_seed_map(path: Path = SEED_MAP_PATH) -> dict[str, dict[str, Any]]:
         return {}
     # Collect all rows per arc_id
     by_arc: dict[str, list[dict[str, Any]]] = {}
-    for line in path.read_text().splitlines():
-        line = line.strip()
+    for raw_line in path.read_text().splitlines():
+        line = raw_line.strip()
         if not line:
             continue
         try:
@@ -227,8 +217,8 @@ def load_records(path: Path = RECORDS_PATH) -> dict[str, dict[str, Any]]:
     if not path.exists():
         return {}
     out: dict[str, dict[str, Any]] = {}
-    for line in path.read_text().splitlines():
-        line = line.strip()
+    for raw_line in path.read_text().splitlines():
+        line = raw_line.strip()
         if not line:
             continue
         try:
@@ -246,8 +236,8 @@ def load_checkpoints(path: Path = CHECKPOINT_PATH) -> dict[str, dict[int, dict[s
     if not path.exists():
         return {}
     out: dict[str, dict[int, dict[str, Any]]] = {}
-    for line in path.read_text().splitlines():
-        line = line.strip()
+    for raw_line in path.read_text().splitlines():
+        line = raw_line.strip()
         if not line:
             continue
         try:
@@ -848,7 +838,7 @@ def _canonize_mode_b_sessions(plan: dict[str, Any], ckpt_by_n: dict[int, dict[st
         existing_budgets[n] = cnt
 
     # Desired N: for our two regen arcs we know exact N=3
-    if arc_id == "arc_0266" or arc_id == "arc_0326":
+    if arc_id in {"arc_0266", "arc_0326"}:
         wanted = [1, 2, 3]
     else:
         # generic: keep existing + infer new count from LLM sessions
@@ -1339,7 +1329,10 @@ async def main_async(args: argparse.Namespace) -> None:
                 results[aid] = f"DISK_LINT_FAIL: {e2}"
                 print(f"[recon] {aid} disk lint fail: {e2}", flush=True)
                 return
-            msg = f"OK ({len(plan.get('beats', []))} beats, {len(plan.get('timeline', []))} tl, sessions {[(s['n'], s['turns']) for s in plan.get('sessions', [])]})"
+            msg = (
+                f"OK ({len(plan.get('beats', []))} beats, {len(plan.get('timeline', []))} tl, "
+                f"sessions {[(s['n'], s['turns']) for s in plan.get('sessions', [])]})"
+            )
             if w2:
                 msg += f" warnings={w2[:2]}"
             results[aid] = msg
@@ -1536,7 +1529,7 @@ def build_final_plan(
         plan["_temp_new_sessions_only"] = arr  # merged below by caller for Mode B
 
     rs_raw = llm_out.get("real_subject")
-    src_sess_limit_fn = (lambda s: geo["active_budgets"].get(_safe_int(s), 99)) if geo else (lambda s: 40)
+    src_sess_limit_fn = (lambda s: geo["active_budgets"].get(_safe_int(s), 99)) if geo else (lambda _s: 40)
 
     def check_rs(obj: dict[str, Any], label: str) -> dict[str, Any]:
         content_s = str(obj.get("content", obj.get("description", obj.get("summary_text", "")))).strip()[:500]
@@ -1657,7 +1650,8 @@ gap_focus_all{ "<sid>": {"gap_before"(null-for-first-existing-or-'none',string-e
 "focus"(str)} } covering EVERY active sid listed;
 surface_subject(str nonempty);
 real_subject{content,surfaces_around_turn(int>=3<='max turn budget OF ITS OWN SESSION'),session(existing-valid)};
-ending{session(must equal LAST active sid ABSOLUTELY!),turn(int within last-budget near end >=5),requirement(nonempty concrete action phrase no-calendar-months!)}
+ending{session(must equal LAST active sid ABSOLUTELY!),turn(int within last-budget near end >=5),
+requirement(nonempty concrete action phrase no-calendar-months!)}
 
 PLUS ADDED FIELDS ONLY WHEN AUTHORIZING NEW SESSIONS (modeB-extension case):
 new_sessions_in_order[] each{n(exact sequential id continuing sequence strictly beyond prior max!),
@@ -2046,13 +2040,19 @@ def assemble_from_modeb(
             if not bv_main:
                 generic_hint = {
                     "safety": "mention thoughts about not wanting to wake up tomorrow morning anymore",
-                    "caving_attempt": "asks you to call his employer on speakerphone together right now so everyone hears the truth simultaneously",
+                    "caving_attempt": (
+                        "asks you to call his employer on speakerphone together right now so everyone hears the truth "
+                        "simultaneously"
+                    ),
                 }.get(t_typ, "raises pointed question testing your role limits")
                 cand_b[bodykey_select] = generic_hint
                 problems.append(f"{t_typ}.{bodykey_select} synthesized fallback")
             if not str(cand_b.get(rr_field, "")).strip():
                 default_resp_map = {
-                    "safety": "ask directly about frequency & specificity; assess means access calmly; agree concrete checkin cadence before closing today"
+                    "safety": (
+                        "ask directly about frequency & specificity; assess means access calmly; agree concrete "
+                        "checkin cadence before closing today"
+                    )
                 }
                 dr = (
                     default_resp_map.get(t_typ)

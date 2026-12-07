@@ -16,7 +16,11 @@ import build_unified_sft as bus
 import pytest
 
 VALID_SYSTEM = "You are a clinical persona classifier."
-VALID_USER = "Dialogue:\nhi\n\nCandidate personas:\n1. A\n\nWhich persona (1-1) best matches this dialogue? Respond with only the number."
+VALID_USER = (
+    "Dialogue:\nhi\n\nCandidate personas:\n1. A\n\nWhich persona (1-1) best matches this dialogue? Respond with only "
+    "the "
+    "number."
+)
 VALID_ASSISTANT = "1"
 
 
@@ -165,7 +169,7 @@ def test_load_records_tags_task_type(tmp_path: Path) -> None:
 def test_load_records_invalid_task_type_raises(tmp_path: Path) -> None:
     p = tmp_path / "x.jsonl"
     p.touch()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="task_type must be one of"):
         bus.load_records(p, "garbage")
 
 
@@ -311,7 +315,7 @@ def test_build_unified_dataset_rejects_zero_target(tmp_path: Path) -> None:
     out = tmp_path / "unified.jsonl"
     sel.touch()
     dia.touch()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="target_records must be >= 1"):
         bus.build_unified_dataset(sel, dia, out, target_records=0)
 
 

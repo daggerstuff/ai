@@ -44,6 +44,7 @@ parser = build_parser()
 
 
 def log(message: str):
+    del message
     time.strftime("%H:%M:%S")
 
 
@@ -53,58 +54,58 @@ def run_one_category(category: str) -> int:
     log_path = LOG_DIR / f"niche_{category}_{TIMESTAMP}.log"
 
     # Redirect stdout/stderr to per-category log
-    tee_out = open(log_path, "w", encoding="utf-8")
-    old_stdout = sys.stdout
-    old_stderr = sys.stderr
-    sys.stdout = tee_out
-    sys.stderr = tee_out
+    with open(log_path, "w", encoding="utf-8") as tee_out:
+        old_stdout = sys.stdout
+        old_stderr = sys.stderr
+        sys.stdout = tee_out
+        sys.stderr = tee_out
 
-    # Configure logging so sdg_pipeline's logging.getLogger().info() calls appear in log
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-        stream=tee_out,
-        force=True,
-    )
-
-    try:
-        log(f"Starting {category} -> {out_path}")
-        start = time.time()
-
-        args = parser.parse_args(
-            [
-                "--scenario",
-                "niche_category",
-                "--category",
-                category,
-                "--target_count",
-                str(TARGET),
-                "--max_iterations",
-                str(MAX_ITER),
-                "--nemo_endpoint",
-                NEMO_ENDPOINT,
-                "--nemo_model",
-                NEMO_MODEL,
-                "--nemo_timeout",
-                str(NEMO_TIMEOUT),
-                "--min_clinical_validity",
-                str(CLINICAL_VALIDITY),
-                "--output_path",
-                str(out_path),
-            ]
+        # Configure logging so sdg_pipeline's logging.getLogger().info() calls appear in log
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+            stream=tee_out,
+            force=True,
         )
-        run_sdg(args)
 
-        elapsed = time.time() - start
-        count = 0
-        if out_path.exists():
-            count = sum(1 for _ in open(out_path))
-        log(f"Done {category}: {count} samples in {elapsed:.0f}s")
-        return count
-    finally:
-        sys.stdout = old_stdout
-        sys.stderr = old_stderr
-        tee_out.close()
+        try:
+            log(f"Starting {category} -> {out_path}")
+            start = time.time()
+
+            args = parser.parse_args(
+                [
+                    "--scenario",
+                    "niche_category",
+                    "--category",
+                    category,
+                    "--target_count",
+                    str(TARGET),
+                    "--max_iterations",
+                    str(MAX_ITER),
+                    "--nemo_endpoint",
+                    NEMO_ENDPOINT,
+                    "--nemo_model",
+                    NEMO_MODEL,
+                    "--nemo_timeout",
+                    str(NEMO_TIMEOUT),
+                    "--min_clinical_validity",
+                    str(CLINICAL_VALIDITY),
+                    "--output_path",
+                    str(out_path),
+                ]
+            )
+            run_sdg(args)
+
+            elapsed = time.time() - start
+            count = 0
+            if out_path.exists():
+                with out_path.open() as _f:
+                    count = sum(1 for _ in _f)
+            log(f"Done {category}: {count} samples in {elapsed:.0f}s")
+            return count
+        finally:
+            sys.stdout = old_stdout
+            sys.stderr = old_stderr
 
 
 def main():

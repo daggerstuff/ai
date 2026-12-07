@@ -39,23 +39,16 @@ import time
 from pathlib import Path
 from typing import Any
 
-_HERE = Path(__file__).resolve()
-_TRAIN_DIR = _HERE.parents[0]
-_AI_DIR = _HERE.parents[1]
-_REPO_DIR = _HERE.parents[2]
-sys.path.insert(0, str(_AI_DIR))
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import aiohttp
-from dotenv import load_dotenv
-
-load_dotenv(_REPO_DIR / ".env", override=True)
-
 from audit_arc_corpus import (
     SYSTEM_PROMPT,
     parse_verdict,
     render_beats,
     render_transcript,
 )
+
+from training._parent_env_force import AI_ROOT
 
 FEATHERLESS_URL = os.environ.get("ARC_EVAL_URL", "https://api.featherless.ai/v1/chat/completions")
 MAX_TOKENS = int(os.environ.get("ARC_EVAL_MAX_TOKENS", "12288"))
@@ -72,6 +65,7 @@ MAX_VARIANT = 2  # 0=production, 1=no response_format, 2=bare
 KEY_ENVS = [k for k in os.environ.get("ARC_EVAL_KEYS", "FEATHERLESS_API_KEY,FEATHERLESS_API_KEY_2").split(",") if k]
 KEYS = [os.environ.get(k, "") for k in KEY_ENVS]
 
+_TRAIN_DIR = AI_ROOT / "training"
 OUT_DIR = _TRAIN_DIR / "output" / "arc_corpus" / "eval_audit"
 
 ChatPayload = dict[str, Any]

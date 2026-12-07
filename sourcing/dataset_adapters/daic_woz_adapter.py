@@ -17,7 +17,6 @@ import os
 from typing import Any
 
 import datasets
-
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 

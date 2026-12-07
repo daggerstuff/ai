@@ -41,19 +41,12 @@ import sys
 from pathlib import Path
 from typing import Any, cast
 
-_HERE = Path(__file__).resolve()
-_TRAIN_DIR = _HERE.parents[0]  # ai/training
-_AI_DIR = _HERE.parents[1]  # ai
-_REPO_DIR = _HERE.parents[2]  # pixelated
-sys.path.insert(0, str(_AI_DIR))
-
-from dotenv import load_dotenv
-
-load_dotenv(_REPO_DIR / ".env", override=True)
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from training._parent_env_force import AI_ROOT
 from training.build_arc_plans import DEFAULT_SEED_FILES, _load_seeds
 from training.generate_arc_corpus import SYSTEM_PROMPT, build_session_prompt
 
+_TRAIN_DIR = AI_ROOT / "training"
 OUT_DIR = _TRAIN_DIR / "output" / "arc_corpus"
 PLANS_DIR = _TRAIN_DIR / "arc_plans"
 PAIRS_PATH = OUT_DIR / "arc_dpo_pairs.jsonl"

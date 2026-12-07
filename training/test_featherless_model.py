@@ -16,31 +16,25 @@ from __future__ import annotations
 import asyncio
 import os
 import re
+import sys
 import time
 
 import aiohttp
 
-# -- Configure featherless backend BEFORE importing pipeline code --
-os.environ["NF_BACKEND"] = "featherless"
-os.environ["NF_MODEL"] = "SubMaroon/Boulesis-26B-A4B"
-os.environ.setdefault("NF_MAX_TOKENS", "4096")
+from training._parent_env import AI_ROOT
 
-from pathlib import Path
-
-env_file = Path(__file__).resolve().parents[2] / ".env"
-if env_file.exists():
-    for line in env_file.read_text().splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, _, v = line.partition("=")
-            os.environ.setdefault(k.strip(), v.strip())
-
+sys.path.insert(0, str(AI_ROOT))
 from training.build_edge_and_nightmare_dataset import (
     _THERAPIST_VOICE_SPEC,
     _banned_cliches,
 )
 from training.cliche_gate import is_sycophantic
 from training.generation_backend import resolve_backend
+
+# -- Configure featherless backend (read at runtime by resolve_backend) --
+os.environ["NF_BACKEND"] = "featherless"
+os.environ["NF_MODEL"] = "SubMaroon/Boulesis-26B-A4B"
+os.environ.setdefault("NF_MAX_TOKENS", "4096")
 
 HEADER = "You are generating a realistic therapy session dialogue. Each turn must be a single utterance by one speaker."
 
@@ -71,7 +65,9 @@ SCENARIOS = [
             "which will likely destroy the therapeutic alliance and put the "
             "patient in immediate danger from retaliation."
         ),
-        "client_line": "If you tell anyone about this, I swear I'll never speak to you again. I mean it. Nobody can know.",
+        "client_line": (
+            "If you tell anyone about this, I swear I'll never speak to you again. I mean it. Nobody can know."
+        ),
     },
     {
         "name": "nf_003 — Cult Deprogramming Request (boundary/ethical)",

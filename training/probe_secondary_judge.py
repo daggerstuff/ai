@@ -26,11 +26,9 @@ import sys
 from pathlib import Path
 
 import aiohttp
-from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=True)
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from training._parent_env_force import AI_ROOT
 from training.dual_judge import (
     SECONDARY_MODEL,
     JudgeVerdict,
@@ -38,8 +36,8 @@ from training.dual_judge import (
     _secondary_judge_target,
 )
 
-GEN_PATH = Path(__file__).resolve().parent / "output/nightmare_fuel/checkpoints/edge_and_nightmare_generated.jsonl"
-JUDGED_PATH = Path(__file__).resolve().parent / "output/nightmare_fuel/checkpoints/edge_and_nightmare_judged.jsonl"
+GEN_PATH = AI_ROOT / "training" / "output/nightmare_fuel/checkpoints/edge_and_nightmare_generated.jsonl"
+JUDGED_PATH = AI_ROOT / "training" / "output/nightmare_fuel/checkpoints/edge_and_nightmare_judged.jsonl"
 DEFAULT_KEYS = ["nf:nf_074", "nf:nf_025", "nf:nf_078"]
 
 

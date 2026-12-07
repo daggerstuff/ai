@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorCollection, AsyncIOMotorDatabase
 
 
@@ -49,8 +50,6 @@ class MongoBaseRepository:
     async def get(self, doc_id: str, id_field: str = "_id") -> dict[str, Any] | None:
         """Fetch a single document by ID field (default MongoDB _id)."""
         if id_field == "_id":
-            from bson import ObjectId
-
             try:
                 query = {"_id": ObjectId(doc_id)}
             except Exception:
@@ -68,8 +67,6 @@ class MongoBaseRepository:
         data.pop("createdAt", None)
 
         if id_field == "_id":
-            from bson import ObjectId
-
             try:
                 query = {"_id": ObjectId(doc_id)}
             except Exception:
@@ -83,8 +80,6 @@ class MongoBaseRepository:
     async def delete(self, doc_id: str, id_field: str = "_id") -> bool:
         """Hard-delete a document by ID field. Returns True if deleted."""
         if id_field == "_id":
-            from bson import ObjectId
-
             try:
                 query = {"_id": ObjectId(doc_id)}
             except Exception:
@@ -170,8 +165,6 @@ class MongoBaseRepository:
             data.pop("createdAt", None)
 
             if id_field == "_id":
-                from bson import ObjectId
-
                 try:
                     query = {"_id": ObjectId(doc_id)}
                 except Exception:
@@ -191,8 +184,6 @@ class MongoBaseRepository:
             return 0
 
         if id_field == "_id":
-            from bson import ObjectId
-
             object_ids = []
             for doc_id in doc_ids:
                 try:
@@ -214,8 +205,6 @@ class MongoBaseRepository:
     async def exists(self, doc_id: str, id_field: str = "_id") -> bool:
         """Check if a document exists."""
         if id_field == "_id":
-            from bson import ObjectId
-
             try:
                 query = {"_id": ObjectId(doc_id)}
             except Exception:

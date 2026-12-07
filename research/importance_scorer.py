@@ -206,27 +206,27 @@ class ImportanceScorer:
 
         dummy_full = MemoryBlock(
             id="bench",
-            tenantId="bench",
-            sessionId="bench",
+            tenant_id="bench",
+            session_id="bench",
             content="Therapeutic session discussing coping strategies for anxiety",
             timestamp=int(time.time_ns() // 1_000_000),
             importance=MemoryImportance(
                 raw=0.0,
                 recency=0.0,
                 relevance=0.0,
-                emotionalWeight=1.0,
+                emotional_weight=1.0,
                 actionability=0.5,
-                reveriePotential=0.0,
+                reverie_potential=0.0,
             ),
             emotions=MemoryEmotions(valence=-0.3, arousal=0.7, categories=["anxiety"]),
             gating=MemoryGating(),
             consolidation=MemoryConsolidation(
                 phase=ConsolidationPhase.RAW,
-                lastProcessed=0,
-                remCycles=0,
-                schemaReferences=[],
-                reverieEligible=False,
-                reveriePhase="",
+                last_processed=0,
+                rem_cycles=0,
+                schema_references=[],
+                reverie_eligible=False,
+                reverie_phase="",
             ),
         )
         start = time.perf_counter()

@@ -19,9 +19,11 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import logging
+import random
 import re
 import secrets
 import sys
@@ -29,7 +31,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 # Configure logging
 logging.basicConfig(
@@ -151,7 +153,7 @@ class Anonymizer:
     """
 
     # Patterns for PII detection
-    PATTERNS = {
+    PATTERNS: ClassVar = {
         "email": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"),
         "phone": re.compile(r"\b(?:\+?1?[-.\s]?)?\(?(?:[0-9]{3})\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}\b"),
         "ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -162,7 +164,7 @@ class Anonymizer:
     }
 
     # Common name patterns that might indicate PII
-    NAME_PATTERNS = [
+    NAME_PATTERNS: ClassVar = [
         re.compile(
             r"\b(?:my name is|i am called|they call me|call me)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", re.IGNORECASE
         ),
@@ -220,7 +222,8 @@ class Anonymizer:
             return text
 
         result = text
-        for match in matches:
+        for raw_match in matches:
+            match = raw_match
             if isinstance(match, tuple):  # Groups in regex
                 match = match[0] if match else ""
             if match and isinstance(match, str):
@@ -492,6 +495,7 @@ class FineTuningDatasetPreparer:
         transcript: dict[str, Any],
     ) -> list[TrainingExample]:
         """Create examples from a single record."""
+        del memories
         examples = []
 
         # Handle different transcript structures
@@ -548,6 +552,7 @@ class FineTuningDatasetPreparer:
         transcript: dict[str, Any],
     ) -> list[TrainingExample]:
         """Create memory-specific examples from a single record."""
+        del reflections
         examples = []
         messages = record.get("messages", [])
         context = self._format_messages(messages)
@@ -655,7 +660,6 @@ class FineTuningDatasetPreparer:
         Returns:
             Dictionary mapping split type to list of examples
         """
-        import random
 
         examples = examples or self.examples
         if not examples:
@@ -894,7 +898,6 @@ class FineTuningDatasetPreparer:
 
 def main():
     """CLI entry point."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Prepare fine-tuning dataset for Pixelated Empathy AI")
     parser.add_argument(

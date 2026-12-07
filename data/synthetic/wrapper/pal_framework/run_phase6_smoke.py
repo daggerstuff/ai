@@ -25,10 +25,7 @@ Or from the repo root::
 from __future__ import annotations
 
 import json
-import logging
-import os
 import shutil
-import sys
 import tempfile
 import time
 import traceback
@@ -36,26 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-# ---------------------------------------------------------------------------
-# Paths — make pal_framework + training/ importable regardless of CWD
-# ---------------------------------------------------------------------------
-_HERE = Path(__file__).resolve().parent  # training_corpus/wrapper/pal_framework
-_REPO_ROOT = _HERE.parents[2]  # repo root (ai/)
-sys.path.insert(0, str(_HERE))  # pal_framework package
-sys.path.insert(0, str(_REPO_ROOT / "training"))  # training/ package
-
-# Reduce HF verbosity + disable WandB prompting
-os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
-os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
-os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
-os.environ.setdefault("WANDB_MODE", "disabled")
-os.environ.setdefault("WANDB_DISABLED", "true")
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
-logger = logging.getLogger("phase6_smoke")
+from _smoke_bootstrap import REPO_ROOT, logger
 
 # ---------------------------------------------------------------------------
 # Imports from pal_framework + training
@@ -186,7 +164,6 @@ def _build_dpo_jsonl(path: Path, n: int) -> int:
 def run_sft(model_id: str, sft_jsonl: Path, output_dir: Path) -> dict[str, Any]:
     """Run SFT with transformers.Trainer + LoRA on CPU. Returns metrics."""
     import torch
-    from datasets import Dataset
     from peft import LoraConfig, get_peft_model
     from transformers import (
         AutoModelForCausalLM,
@@ -194,6 +171,8 @@ def run_sft(model_id: str, sft_jsonl: Path, output_dir: Path) -> dict[str, Any]:
         Trainer,
         TrainingArguments,
     )
+
+    from datasets import Dataset
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -294,10 +273,11 @@ def run_sft(model_id: str, sft_jsonl: Path, output_dir: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 def run_dpo(model_id: str, base_checkpoint: Path, dpo_jsonl: Path, output_dir: Path) -> dict[str, Any]:
     """Run DPO with TRL DPOTrainer + LoRA on CPU. Base model = SFT checkpoint."""
-    from datasets import Dataset
     from peft import LoraConfig
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from trl import DPOConfig, DPOTrainer
+
+    from datasets import Dataset
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -350,8 +330,8 @@ def run_dpo(model_id: str, base_checkpoint: Path, dpo_jsonl: Path, output_dir: P
 
     pairs: list[dict[str, str]] = []
     with Path(dpo_jsonl).open(encoding="utf-8") as fin:
-        for line in fin:
-            line = line.strip()
+        for raw_line in fin:
+            line = raw_line.strip()
             if not line:
                 continue
             rec = json.loads(line)
@@ -574,7 +554,7 @@ class Phase6Report:
 
 
 def main() -> int:
-    repo_root = _REPO_ROOT
+    repo_root = REPO_ROOT
     work_dir = Path(tempfile.mkdtemp(prefix="phase6_smoke_"))
     logger.info("Phase 6 smoke: work_dir=%s", work_dir)
 
@@ -640,16 +620,20 @@ def main() -> int:
     print("=" * 60)
     print(f"Tiny model: {TINY_MODEL}")
     print(
-        f"SFT:    shape_ok={report.sft.get('checkpoint_shape_ok')} loss={report.sft.get('train_loss')} elapsed={report.sft.get('elapsed_seconds')}s"
+        f"SFT:    shape_ok={report.sft.get('checkpoint_shape_ok')} loss={report.sft.get('train_loss')} "
+        f"elapsed={report.sft.get('elapsed_seconds')}s"
     )
     print(
-        f"DPO:    shape_ok={report.dpo.get('checkpoint_shape_ok')} loss={report.dpo.get('train_loss')} elapsed={report.dpo.get('elapsed_seconds')}s"
+        f"DPO:    shape_ok={report.dpo.get('checkpoint_shape_ok')} loss={report.dpo.get('train_loss')} "
+        f"elapsed={report.dpo.get('elapsed_seconds')}s"
     )
     print(
-        f"Latency: within_budget={report.inference.get('latency_within_budget')} mean={report.inference.get('latency_on_mean')}s max={report.inference.get('latency_on_max')}s"
+        f"Latency: within_budget={report.inference.get('latency_within_budget')} "
+        f"mean={report.inference.get('latency_on_mean')}s max={report.inference.get('latency_on_max')}s"
     )
     print(
-        f"C.score: ON={report.inference.get('c_score_on')}  OFF={report.inference.get('c_score_off')}  delta={report.inference.get('c_score_delta')}"
+        f"C.score: ON={report.inference.get('c_score_on')}  OFF={report.inference.get('c_score_off')}  "
+        f"delta={report.inference.get('c_score_delta')}"
     )
     print(f"Backend: {report.inference.get('c_score_backend')}")
     print(f"Overall: {'PASS' if report.overall_success else 'FAIL'}")

@@ -545,10 +545,9 @@ def get_consolidation_status(dream_id: str):
             # Continue to fallback methods
 
     # Fallback to in-memory storage if Redis search failed or Redis not available
-    if dream_record is None and _redis_client is None:
+    if dream_record is None and _redis_client is None and dream_id in _dream_cycles:
         # Check in-memory store
-        if dream_id in _dream_cycles:
-            dream_record = _dream_cycles[dream_id]
+        dream_record = _dream_cycles[dream_id]
 
     if dream_record is not None:
         return jsonify(

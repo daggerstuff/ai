@@ -163,7 +163,7 @@ class TestQueueOperations:
         queue.enqueue(item2)
 
         # Should get high priority item first
-        next_item = queue.dequeueReusable()
+        next_item = queue.dequeue_reusable()
         assert next_item is not None
         assert next_item.priority == "high"
 
@@ -505,6 +505,7 @@ class TestReviewConsistencyGuideline:
 
 class TestReviewFeedbackCollector:
     def test_record_and_retrieve_decision(self, feedback_collector, sample_report):
+        del sample_report
         decision = ReviewDecision(
             item_id="review-test-001",
             reviewer=Reviewer(id="r1", role=ReviewerRole.DATA_STEWARD),

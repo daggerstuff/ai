@@ -13,7 +13,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -36,9 +36,8 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         """Set up test database with realistic data."""
-        cls.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
-        cls.test_db_path = cls.test_db.name
-        cls.test_db.close()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as _tmp_db:
+            cls.test_db_path = _tmp_db.name
 
         # Create test database with actual schema
         conn = sqlite3.connect(cls.test_db_path)
@@ -77,7 +76,6 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
         """)
 
         # Insert test data
-        from datetime import timedelta
 
         base_time = datetime.now(UTC) - timedelta(days=15)
         test_conversations = [
@@ -140,7 +138,8 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
 
         cursor.executemany(
             """
-        INSERT INTO conversations (conversation_id, dataset_source, tier, title, turn_count, word_count, processing_status, created_at, updated_at)
+        INSERT INTO conversations (conversation_id, dataset_source, tier, title, turn_count,
+        word_count, processing_status, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
             test_conversations,
@@ -211,7 +210,9 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
 
         cursor.executemany(
             """
-        INSERT INTO conversation_quality (quality_id, conversation_id, overall_quality, therapeutic_accuracy, clinical_compliance, safety_score, conversation_coherence, emotional_authenticity, validation_date, validator_version)
+        INSERT INTO conversation_quality (quality_id, conversation_id, overall_quality, therapeutic_accuracy,
+        clinical_compliance, safety_score, conversation_coherence, emotional_authenticity, validation_date,
+        validator_version)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
             test_quality,
@@ -291,7 +292,6 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
         assert all(df_priority["tier"] == "priority_1")
 
         # Test date range filter
-        from datetime import timedelta
 
         base_time = datetime.now(UTC) - timedelta(days=15)
         start_date = base_time + timedelta(days=1)

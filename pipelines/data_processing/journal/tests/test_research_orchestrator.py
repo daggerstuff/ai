@@ -370,6 +370,8 @@ class TestResearchOrchestrator:
         assert len(state.sources) == len(sample_sources)
 
     def test_fallback_strategy_for_discovery_failure(self, sample_sources):
+        del sample_sources
+
         class FailingDiscoveryService:
             def discover_sources(self, _session):
                 raise RuntimeError("Discovery service unavailable")
@@ -405,6 +407,8 @@ class TestResearchOrchestrator:
         assert len(fallback_activities) > 0
 
     def test_fallback_disabled_raises_on_discovery_failure(self, sample_sources):
+        del sample_sources
+
         class FailingDiscoveryService:
             def discover_sources(self, _session):
                 raise RuntimeError("Discovery service unavailable")

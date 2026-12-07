@@ -107,7 +107,7 @@ def test_extract_all_success(mock_exists, mock_unlink):
 
     extractor = BookExtractor(mock_streamer)
 
-    # Mock the extract_pdf and extract_epub methods
+    # Mock the extract_pdf and extract_epub methods, and chunk_text to control exactly what is yielded
     with (
         patch.object(extractor, "extract_pdf", return_value="Short PDF text."),
         patch.object(
@@ -115,38 +115,38 @@ def test_extract_all_success(mock_exists, mock_unlink):
             "extract_epub",
             return_value="This is a very long epub text that should definitely be chunked because it is long enough.",
         ),
+        patch.object(extractor, "chunk_text") as mock_chunk_text,
     ):
-        # Mock chunk_text to control exactly what is yielded
-        with patch.object(extractor, "chunk_text") as mock_chunk_text:
-            # Short text will be skipped if length < 50, long text will be yielded
-            # But here we just mock the chunk_text output directly
-            def side_effect_chunk_text(text, **kwargs):
-                if "PDF" in text:
-                    yield "Short PDF text."
-                else:
-                    yield "This is a very long epub text that should definitely be chunked because it is long enough."
+        # Short text will be skipped if length < 50, long text will be yielded
+        # But here we just mock the chunk_text output directly
+        def side_effect_chunk_text(text, **kwargs):
+            del kwargs
+            if "PDF" in text:
+                yield "Short PDF text."
+            else:
+                yield "This is a very long epub text that should definitely be chunked because it is long enough."
 
-            mock_chunk_text.side_effect = side_effect_chunk_text
+        mock_chunk_text.side_effect = side_effect_chunk_text
 
-            mock_exists.return_value = True
+        mock_exists.return_value = True
 
-            results = list(extractor.extract_all())
+        results = list(extractor.extract_all())
 
-            # Check results
-            assert len(results) == 1  # PDF should be skipped because len < 50
+        # Check results
+        assert len(results) == 1  # PDF should be skipped because len < 50
 
-            assert (
-                results[0]["raw_data"]["text"]
-                == "This is a very long epub text that should definitely be chunked because it is long enough."
-            )
-            assert results[0]["metadata"]["book_name"] == "book2.epub"
-            assert results[0]["metadata"]["chunk_index"] == 0
+        assert (
+            results[0]["raw_data"]["text"]
+            == "This is a very long epub text that should definitely be chunked because it is long enough."
+        )
+        assert results[0]["metadata"]["book_name"] == "book2.epub"
+        assert results[0]["metadata"]["chunk_index"] == 0
 
-            # Check download calls
-            assert mock_streamer.download_to_file.call_count == 2
+        # Check download calls
+        assert mock_streamer.download_to_file.call_count == 2
 
-            # Check unlink calls
-            assert mock_unlink.call_count == 2
+        # Check unlink calls
+        assert mock_unlink.call_count == 2
 
 
 def test_extract_all_missing_dependencies():

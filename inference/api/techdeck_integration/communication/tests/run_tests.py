@@ -107,7 +107,7 @@ class TestRunner:
                 cmd.append("-s")  # Show print statements
 
             # Run pytest
-            result = subprocess.run(cmd, capture_output=True, text=True, cwd=str(self.test_directory))
+            result = subprocess.run(cmd, capture_output=True, text=True, cwd=str(self.test_directory), check=False)
 
             end_time = time.time()
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib
 import logging
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -372,7 +373,7 @@ class EmotionClassifier:
 
         # Keyword → Plutchik mapping
         # Single-word keywords: match in token set. Multi-word: match as substring.
-        KEYWORD_MAP: dict[str, list[str]] = {
+        keyword_map: dict[str, list[str]] = {
             "joy": ["happy", "joy", "glad", "excited", "wonderful", "grateful", "love"],
             "sadness": ["sad", "unhappy", "depressed", "grief", "sorrow", "crying", "tears"],
             "anger": ["angry", "rage", "furious", "frustrated", "irritated", "mad"],
@@ -398,8 +399,8 @@ class EmotionClassifier:
             "self-harm": ["cut myself", "self-harm", "hurt myself", "self injury", "selfharm"],
         }
 
-        MAX_KEYWORDS = 7
-        for emotion, keywords in KEYWORD_MAP.items():
+        max_keywords = 7
+        for emotion, keywords in keyword_map.items():
             count = 0
             for kw in keywords:
                 # Substring match handles multi-word phrases; for single-word
@@ -407,9 +408,9 @@ class EmotionClassifier:
                 if kw.lower() in text_lower:
                     count += 1
             if count > 0:
-                score = min(count / MAX_KEYWORDS, 1.0)
+                score = min(count / max_keywords, 1.0)
                 category_scores[emotion] = score
-                score = min(count / MAX_KEYWORDS, 1.0)
+                score = min(count / max_keywords, 1.0)
                 category_scores[emotion] = score
 
         # VAD from lexicon
@@ -532,7 +533,6 @@ class EmotionTrajectory:
 
 
 def _get_env(key: str, fallback: str) -> str:
-    import os
 
     return os.environ.get(key, fallback)
 

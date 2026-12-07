@@ -681,7 +681,8 @@ class ConversationDiversityCoverageAnalyzer:
         coverage = diversity_results["dataset_coverage"]
         if coverage["dataset_distribution"]["size_ratio"] > 10:
             insights.append(
-                f"⚖️ Significant dataset imbalance - largest dataset is {coverage['dataset_distribution']['size_ratio']:.1f}x larger than smallest"
+                f"⚖️ Significant dataset imbalance - largest dataset "
+                f"is {coverage['dataset_distribution']['size_ratio']:.1f}x larger than smallest"
             )
 
         # Content gaps insights
@@ -696,7 +697,8 @@ class ConversationDiversityCoverageAnalyzer:
         completeness = diversity_results["coverage_completeness"]
         if completeness["overall_completeness_score"] < 70:
             insights.append(
-                f"📊 Overall coverage completeness is {completeness['overall_completeness_score']:.1f}% - needs improvement"
+                f"📊 Overall coverage completeness is {completeness['overall_completeness_score']:.1f}% - needs "
+                f"improvement"
             )
 
         return insights

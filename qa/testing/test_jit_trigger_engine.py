@@ -8,9 +8,7 @@ import tempfile
 from datetime import UTC, datetime, timedelta
 
 # Ensure ai/ is on sys.path for `triggers.*` imports
-_ai_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if _ai_root not in sys.path:
-    sys.path.insert(0, _ai_root)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ai.configs.case_flag import CaseFlag, FlagType
 from ai.configs.flag_store import FlagStore

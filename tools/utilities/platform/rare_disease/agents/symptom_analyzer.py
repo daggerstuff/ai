@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from ..types import PatientCase, Symptom
+from ai.tools.utilities.platform.rare_disease.types import PatientCase, Symptom
 
 """Symptom Analyzer Sub-Agent — maps symptoms to rare-disease phenotype patterns."""
 

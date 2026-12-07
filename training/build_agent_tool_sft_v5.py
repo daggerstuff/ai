@@ -221,7 +221,9 @@ def make_citation(index: int) -> dict[str, Any]:
             "id": sid,
             "title": CITATION_TITLES[(index + i) % len(CITATION_TITLES)],
             "topic": topic,
-            "content": f"{CITATION_CONTENT_TEMPLATES[(index + i * 5) % len(CITATION_CONTENT_TEMPLATES)].format(topic=topic)} "
+            (
+                "content"
+            ): f"{CITATION_CONTENT_TEMPLATES[(index + i * 5) % len(CITATION_CONTENT_TEMPLATES)].format(topic=topic)} "
             f"{CITATION_DETAILS[(index + i * 3) % len(CITATION_DETAILS)]}",
         }
 
@@ -365,13 +367,20 @@ def build(output: Path) -> dict[str, Any]:
         "base_model": BASE_MODEL,
         "example_count": sum(counts.values()),
         "scenario_families": dict.fromkeys(BUILDERS, EXAMPLES_PER_FAMILY),
-        "split_rule": "within each family, indices 0-191 train, 192-215 validation, 216-239 test; no group crosses split",
+        "split_rule": (
+            "within each family, indices 0-191 train, 192-215 validation, 216-239 test; no group crosses split"
+        ),
         "splits": {name: {**files[name], "tool_call_messages": total_calls[name]} for name in files},
         "tools": dict(tool_names),
         "design_notes": {
-            "reply_shapes": "search replies {status: ok, sources: [{id, title, topic}]}; read replies {status: ok, document_id, document}",
+            "reply_shapes": (
+                "search replies {status: ok, sources: [{id, title, topic}]}; read replies {status: ok, document_id, "
+                "document}"
+            ),
             "search_calls": "no-arg calls matching the dev case's zero-parameter schema",
-            "final_answers": "bare json.dumps objects with no fences or tags; plan status vocabulary strictly ready/needs_info",
+            "final_answers": (
+                "bare json.dumps objects with no fences or tags; plan status vocabulary strictly ready/needs_info"
+            ),
             "id_style": "short dashed IDs (SRC-A, DOC-B, LAB-1, ...); dev fixture contents excluded",
             "dev_fixture_exclusion": "literal dev prompt contents and summaries never appear in payloads",
         },

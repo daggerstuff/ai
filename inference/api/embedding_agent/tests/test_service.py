@@ -281,9 +281,9 @@ class TestEdgeCases:
 
         assert response.embedding is not None
 
-    def test_empty_batch(self, _service: EmbeddingAgentService):
+    def test_empty_batch(self):
         """Test that empty batch raises validation error."""
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="at least 1 item"):
             BatchEmbeddingRequest(texts=[])
 
 

@@ -74,7 +74,7 @@ def sample_session(sample_utterances):
 class TestDAICWozAdapter:
     def test_download_creates_readme_on_failure(self, adapter, monkeypatch):
         """When HF download fails, README is created."""
-        monkeypatch.setattr("datasets.load_dataset", lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("no HF")))
+        monkeypatch.setattr("datasets.load_dataset", lambda *_a, **_kw: (_ for _ in ()).throw(RuntimeError("no HF")))
         adapter.download()
         assert (adapter._raw_dir / "README.txt").exists()
 
@@ -163,7 +163,7 @@ class TestDAICWozAdapter:
 
     def test_full_run(self, adapter, sample_utterances, monkeypatch):
         _write_jsonl(adapter._raw_dir / "train.jsonl", sample_utterances)
-        monkeypatch.setattr("datasets.load_dataset", lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("skip")))
+        monkeypatch.setattr("datasets.load_dataset", lambda *_a, **_kw: (_ for _ in ()).throw(RuntimeError("skip")))
         output_path = adapter.run()
         assert output_path.exists()
         lines = output_path.read_text(encoding="utf-8").strip().split("\n")

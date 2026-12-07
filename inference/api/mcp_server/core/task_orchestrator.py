@@ -126,11 +126,12 @@ class TaskAssigner:
         """Select best agent for task based on requirements and load."""
         # Baseline assignment logic: find first active agent with required capabilities
         for agent in agents:
-            if agent.status == AgentStatus.ACTIVE:
+            if agent.status == AgentStatus.ACTIVE and all(
+                cap in agent.capabilities for cap in task.required_capabilities
+            ):
                 # All required capabilities must be present
-                if all(cap in agent.capabilities for cap in task.required_capabilities):
-                    logger.info(f"Assigning task {task.id} to agent {agent.id}")
-                    return agent
+                logger.info(f"Assigning task {task.id} to agent {agent.id}")
+                return agent
         return None
 
 

@@ -13,6 +13,7 @@ import logging
 import random
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -324,6 +325,7 @@ class S3StageOrganizer:
         rng: random.Random,
     ) -> Iterator[dict]:
         """Create a generator that yields records for a specific stage with quota enforcement."""
+        del rng
         yielded = 0
         for record in stream_s3_shards(self.streamer, self.s3_prefix):
             if yielded >= target_count:
@@ -363,6 +365,7 @@ class S3StageOrganizer:
 
     def write_stages(self, stage_counts: dict[Stage, int], total: int) -> dict[Stage, dict[str, int]]:
         """Pass 2: Use GDriveWriter with generators for each stage/split."""
+        del stage_counts
         target_counts = {}
         for stage, config in self.configs.items():
             target_counts[stage] = int(total * config.target_percentage)
@@ -478,7 +481,6 @@ class S3StageOrganizer:
                 )
 
         # Write to local temp file then rclone copy
-        import tempfile
 
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
             json.dump(manifests, f, indent=2)

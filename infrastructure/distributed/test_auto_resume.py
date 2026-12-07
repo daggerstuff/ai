@@ -115,7 +115,7 @@ class AutoResumeTestSuite:
         resume_called = False
         resume_data = {}
 
-        async def test_resume_handler(
+        async def resume_handler(
             resume_point: dict[str, Any],
             _interruption_context: InterruptionContext = None,
         ):
@@ -145,7 +145,7 @@ class AutoResumeTestSuite:
         process_id = "test_basic_resume"
         task_id = "basic_resume_test"
 
-        self.resume_engine.register_process(process_id=process_id, task_id=task_id, resume_handler=test_resume_handler)
+        self.resume_engine.register_process(process_id=process_id, task_id=task_id, resume_handler=resume_handler)
 
         # Create a process with some progress
         self.checkpoint_manager.register_process(
@@ -784,7 +784,9 @@ class AutoResumeTestSuite:
             {
                 "test": "performance_benchmarks",
                 "status": "passed",
-                "details": f"Avg resume: {avg_resume_time:.3f}s, Total: {total_time:.3f}s, Processes: {len(resume_times)}",
+                (
+                    "details"
+                ): f"Avg resume: {avg_resume_time:.3f}s, Total: {total_time:.3f}s, Processes: {len(resume_times)}",
             }
         )
 

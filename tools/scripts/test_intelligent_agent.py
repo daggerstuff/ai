@@ -28,7 +28,9 @@ def test_interview_extraction():
     problem_segment = """
     Interviewer: How can somebody begin to take that path toward healing from complex trauma.
 
-    Tim Fletcher: Well, that's a huge question because unfortunately, most people with complex trauma don't realize they have complex trauma. They think they're just anxious or depressed or they have relationship problems, but they don't understand the underlying root cause.
+    Tim Fletcher: Well, that's a huge question because unfortunately, most people with complex
+    trauma don't realize they have complex trauma. They think they're just anxious or depressed or
+    they have relationship problems, but they don't understand the underlying root cause.
     """
 
     analysis = agent.analyze_segment(problem_segment)
@@ -59,7 +61,9 @@ def test_monologue_content():
     agent = MultiPatternAgent()
 
     monologue_segment = """
-    When a person has a lot of shame deep down that they've never acknowledged, they're pretty sure that if people get to know them, nobody will ever want to meet their needs. So they develop this false self that's designed to get their needs met indirectly through manipulation and control.
+    When a person has a lot of shame deep down that they've never acknowledged, they're pretty sure
+    that if people get to know them, nobody will ever want to meet their needs. So they develop this
+    false self that's designed to get their needs met indirectly through manipulation and control.
     """
 
     analysis = agent.analyze_segment(monologue_segment)
@@ -79,7 +83,8 @@ def test_podcast_content():
     podcast_segment = """
     Host: Today we're discussing trauma recovery. What should people know about starting their healing journey?
 
-    Expert: The first thing I always tell people is that healing isn't linear. You're going to have good days and bad days, and that's completely normal.
+    Expert: The first thing I always tell people is that healing isn't linear. You're going to have
+    good days and bad days, and that's completely normal.
     """
 
     analysis = agent.analyze_segment(podcast_segment)
@@ -98,13 +103,19 @@ def test_semantic_coherence():
 
     # Good match
     good_question = "How does trauma affect relationships?"
-    good_response = "Trauma significantly impacts how we connect with others. When someone has unresolved trauma, they often struggle with trust, intimacy, and healthy boundaries in relationships."
+    good_response = (
+        "Trauma significantly impacts how we connect with others. When someone has unresolved trauma, they often "
+        "struggle with trust, intimacy, and healthy boundaries in relationships."
+    )
 
     good_coherence = agent.validate_semantic_coherence(good_question, good_response)
 
     # Bad match (the original problem)
     bad_question = "What are your favorite recipes?"
-    bad_response = "Trauma significantly impacts how we connect with others. When someone has unresolved trauma, they often struggle with trust, intimacy, and healthy boundaries in relationships."
+    bad_response = (
+        "Trauma significantly impacts how we connect with others. When someone has unresolved trauma, they often "
+        "struggle with trust, intimacy, and healthy boundaries in relationships."
+    )
 
     bad_coherence = agent.validate_semantic_coherence(bad_question, bad_response)
 
@@ -122,19 +133,31 @@ def test_contextual_prompt_generation():
     # Sample segments for different styles
     test_segments = [
         {
-            "text": "When someone has narcissistic traits, they often use manipulation and gaslighting to control others. This creates significant trauma for their victims.",
+            "text": (
+                "When someone has narcissistic traits, they often use manipulation and gaslighting to control others. "
+                "This creates significant trauma for their victims."
+            ),
             "style": "therapeutic",
         },
         {
-            "text": "Here are three practical steps you can take to set healthy boundaries: First, identify your limits. Second, communicate them clearly. Third, enforce them consistently.",
+            "text": (
+                "Here are three practical steps you can take to set healthy boundaries: First, identify your limits. "
+                "Second, communicate them clearly. Third, enforce them consistently."
+            ),
             "style": "practical",
         },
         {
-            "text": "I understand how painful it feels when someone you trusted betrays you. That hurt is real and valid, and you deserve to heal from it.",
+            "text": (
+                "I understand how painful it feels when someone you trusted betrays you. That hurt is real and valid, "
+                "and you deserve to heal from it."
+            ),
             "style": "empathetic",
         },
         {
-            "text": "Complex PTSD differs from regular PTSD in several key ways. It develops from prolonged, repeated trauma, typically in childhood.",
+            "text": (
+                "Complex PTSD differs from regular PTSD in several key ways. It develops from prolonged, repeated "
+                "trauma, typically in childhood."
+            ),
             "style": "educational",
         },
     ]

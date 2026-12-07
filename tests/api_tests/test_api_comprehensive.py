@@ -66,7 +66,10 @@ def sample_conversation():
             },
             {
                 "role": "assistant",
-                "content": "I understand that presentations can trigger anxiety. What specifically about the presentation is causing you the most concern?",
+                "content": (
+                    "I understand that presentations can trigger anxiety. What specifically about the presentation is "
+                    "causing you the most concern?"
+                ),
                 "timestamp": "2025-08-29T08:00:30Z",
             },
         ],

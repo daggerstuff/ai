@@ -247,7 +247,7 @@ class TestMITPsychosisAdapter:
 
     def test_full_run(self, adapter, monkeypatch):
         _make_repo(adapter)
-        monkeypatch.setattr("subprocess.run", lambda *a, **kw: None)
+        monkeypatch.setattr("subprocess.run", lambda *_a, **_kw: None)
         output_path = adapter.run()
         assert output_path.exists()
         lines = output_path.read_text(encoding="utf-8").strip().split("\n")

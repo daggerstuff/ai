@@ -77,7 +77,8 @@ class TherapeuticPairGenerator:
 
                 if not self.authenticity_validator.is_authentic(therapist_text):
                     logger.debug(
-                        f"Rejecting pair due to failed authenticity check (len={len(therapist_text)}, preview={_redacted(therapist_text)})"
+                        f"Rejecting pair due to failed authenticity check (len={len(therapist_text)}, "
+                        f"preview={_redacted(therapist_text)})"
                     )
                     continue
 

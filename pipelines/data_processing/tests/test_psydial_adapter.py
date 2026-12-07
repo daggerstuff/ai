@@ -45,6 +45,7 @@ def adapter(tmp_path):
 
 def _populate_raw(adapter, entries, filename="PsyDial-D101.json"):
     """Populate raw dir. D101 gets entries; D4+D1 get empty arrays."""
+    del filename
     adapter._raw_dir.mkdir(parents=True, exist_ok=True)
     (adapter._raw_dir / "PsyDial-D101.json").write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
     for fname in ("PsyDial-D4.json", "PsyDial-D1.json"):

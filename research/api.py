@@ -51,21 +51,21 @@ class MemoryStore:
 
     def put(self, block: MemoryBlock) -> MemoryBlock:
         self._store[block.id] = block
-        if block.tenantId not in self._index:
-            self._index[block.tenantId] = []
-        if block.id not in self._index[block.tenantId]:
-            self._index[block.tenantId].append(block.id)
+        if block.tenant_id not in self._index:
+            self._index[block.tenant_id] = []
+        if block.id not in self._index[block.tenant_id]:
+            self._index[block.tenant_id].append(block.id)
         return block
 
     def get(self, memory_id: str, tenant_id: str) -> MemoryBlock | None:
         block = self._store.get(memory_id)
-        if block is None or block.tenantId != tenant_id:
+        if block is None or block.tenant_id != tenant_id:
             return None
         return block
 
     def delete(self, memory_id: str, tenant_id: str) -> bool:
         block = self._store.get(memory_id)
-        if block is None or block.tenantId != tenant_id:
+        if block is None or block.tenant_id != tenant_id:
             return False
         del self._store[memory_id]
         if memory_id in self._index.get(tenant_id, []):
@@ -74,28 +74,29 @@ class MemoryStore:
 
     def search(self, filters: MemorySearchFilters) -> list[MemoryBlock]:
         results: list[MemoryBlock] = []
-        ids = self._index.get(filters.tenantId, [])
+        ids = self._index.get(filters.tenant_id, [])
         for mid in ids:
             block = self._store.get(mid)
             if block is None:
                 continue
 
-            if filters.sessionId and block.sessionId != filters.sessionId:
+            if filters.session_id and block.session_id != filters.session_id:
                 continue
-            if filters.minImportance is not None and block.importance.raw < filters.minImportance:
+            if filters.min_importance is not None and block.importance.raw < filters.min_importance:
                 continue
-            if filters.maxImportance is not None and block.importance.raw > filters.maxImportance:
+            if filters.max_importance is not None and block.importance.raw > filters.max_importance:
                 continue
-            if filters.emotions:
-                if not any(c.lower() in [e.lower() for e in filters.emotions] for c in block.emotions.categories):
-                    continue
-            if filters.crisisOnly and not block.gating.crisisFlag:
+            if filters.emotions and not any(
+                c.lower() in [e.lower() for e in filters.emotions] for c in block.emotions.categories
+            ):
                 continue
-            if filters.dateFrom and block.timestamp < filters.dateFrom:
+            if filters.crisis_only and not block.gating.crisis_flag:
                 continue
-            if filters.dateTo and block.timestamp > filters.dateTo:
+            if filters.date_from and block.timestamp < filters.date_from:
                 continue
-            if filters.consolidationPhases and block.consolidation.phase not in filters.consolidationPhases:
+            if filters.date_to and block.timestamp > filters.date_to:
+                continue
+            if filters.consolidation_phases and block.consolidation.phase not in filters.consolidation_phases:
                 continue
 
             results.append(block)
@@ -179,26 +180,26 @@ def _build_memory_block(
         crisis_keywords = ["suicide", "self-harm", "panic"]
         crisis = any(kw in input_data.content.lower() for kw in crisis_keywords)
         gating = MemoryGating(
-            piiStatus=PIIStatus.ABSENT,
-            crisisFlag=crisis,
-            traumaIndicators=[],
-            consentGate=ConsentGate.OPEN,
+            pii_status=PIIStatus.ABSENT,
+            crisis_flag=crisis,
+            trauma_indicators=[],
+            consent_gate=ConsentGate.OPEN,
         )
 
     block = MemoryBlock(
         id=_id(),
-        tenantId=input_data.tenantId,
-        sessionId=input_data.sessionId,
+        tenant_id=input_data.tenant_id,
+        session_id=input_data.session_id,
         content=input_data.content,
         timestamp=now,
-        importance=MemoryImportance(raw=0, recency=0, relevance=0, emotionalWeight=1, actionability=0.5),
+        importance=MemoryImportance(raw=0, recency=0, relevance=0, emotional_weight=1, actionability=0.5),
         emotions=emotions,
         gating=gating,
         consolidation=MemoryConsolidation(
             phase=ConsolidationPhase.RAW,
-            lastProcessed=now,
-            remCycles=3,
-            schemaReferences=[],
+            last_processed=now,
+            rem_cycles=3,
+            schema_references=[],
         ),
     )
 
@@ -282,15 +283,15 @@ async def search_memories(
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
     filters = MemorySearchFilters(
-        tenantId=tenant_id,
-        sessionId=session_id,
-        minImportance=min_importance,
-        maxImportance=max_importance,
+        tenant_id=tenant_id,
+        session_id=session_id,
+        min_importance=min_importance,
+        max_importance=max_importance,
         emotions=[e.strip() for e in emotions.split(",")] if emotions else None,
-        crisisOnly=crisis_only,
-        dateFrom=date_from,
-        dateTo=date_to,
-        consolidationPhases=[ConsolidationPhase(p.strip()) for p in consolidation_phases.split(",")]
+        crisis_only=crisis_only,
+        date_from=date_from,
+        date_to=date_to,
+        consolidation_phases=[ConsolidationPhase(p.strip()) for p in consolidation_phases.split(",")]
         if consolidation_phases
         else None,
         limit=limit,
@@ -342,7 +343,7 @@ async def update_memory(
     if consolidation_phase is not None:
         block.consolidation.phase = consolidation_phase
 
-    block.consolidation.lastProcessed = _now()
+    block.consolidation.last_processed = _now()
     return store.put(block)
 
 
@@ -378,7 +379,7 @@ async def score_memory(
             raw=components["raw"],
             recency=components["recency"],
             relevance=components["relevance"],
-            emotionalWeight=components["emotionalWeight"],
+            emotional_weight=components["emotionalWeight"],
             actionability=components["actionability"],
         ),
         components={
@@ -400,8 +401,8 @@ async def get_trajectory(
 ):
     results = store.search(
         MemorySearchFilters(
-            tenantId=tenant_id,
-            sessionId=session_id,
+            tenant_id=tenant_id,
+            session_id=session_id,
             limit=limit,
             offset=0,
         )

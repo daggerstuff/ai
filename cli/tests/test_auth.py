@@ -13,6 +13,13 @@ from cli.auth import AuthManager, TokenManager
 from cli.exceptions import CLIAuthError
 
 
+def _make_test_jwt() -> str:
+    header = base64.urlsafe_b64encode(b'{"alg":"HS256","typ":"JWT"}').rstrip(b"=").decode()
+    payload = base64.urlsafe_b64encode(b'{"sub":"1234567890","name":"John Doe","iat":1516239022}').rstrip(b"=").decode()
+    signature = base64.urlsafe_b64encode(b"test-signature").rstrip(b"=").decode()
+    return f"{header}.{payload}.{signature}"
+
+
 class TestAuthManager:
     """Test cases for authentication manager"""
 
@@ -498,7 +505,7 @@ class TestTokenManager:
         token_manager = TokenManager()
 
         # Valid JWT format (header.payload.signature)
-        valid_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+        valid_token = _make_test_jwt()
 
         is_valid = token_manager.validate_token_format(valid_token)
         assert is_valid is True
@@ -518,7 +525,7 @@ class TestTokenManager:
         token_manager = TokenManager()
 
         # Valid JWT with payload
-        token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+        token = _make_test_jwt()
 
         payload = token_manager.decode_token_payload(token)
 

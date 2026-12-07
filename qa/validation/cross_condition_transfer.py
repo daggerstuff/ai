@@ -12,6 +12,7 @@ Protocol
 
 from __future__ import annotations
 
+import logging
 import random
 from dataclasses import dataclass, field
 
@@ -25,6 +26,8 @@ from ai.research.hierarchical_contrastive_learning import (
     HierarchicalContrastiveLearner,
 )
 from ai.research.therapeutic_concept_hierarchy import TherapeuticConceptHierarchy
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -233,21 +236,21 @@ class CrossConditionTransferEvaluator:
         )
 
     def print_report(self, report: TransferEvaluationReport) -> None:
-        print("=" * 60)
-        print("Cross-Condition Transfer Evaluation Report")
-        print("=" * 60)
-        print(f"Number of splits: {report.num_splits}")
-        print(f"Mean Hierarchical Accuracy: {report.mean_hierarchical_accuracy:.3f}")
-        print(f"Mean Flat Accuracy:         {report.mean_flat_accuracy:.3f}")
-        print(f"Mean Baseline Accuracy:     {report.mean_baseline_accuracy:.3f}")
-        print(f"Mean Gain vs Flat:          {report.mean_gain_vs_flat:+.3f}")
-        print(f"Mean Gain vs Baseline:      {report.mean_gain_vs_baseline:+.3f}")
-        print("-" * 60)
+        logger.info("=" * 60)
+        logger.info("Cross-Condition Transfer Evaluation Report")
+        logger.info("=" * 60)
+        logger.info(f"Number of splits: {report.num_splits}")
+        logger.info(f"Mean Hierarchical Accuracy: {report.mean_hierarchical_accuracy:.3f}")
+        logger.info(f"Mean Flat Accuracy:         {report.mean_flat_accuracy:.3f}")
+        logger.info(f"Mean Baseline Accuracy:     {report.mean_baseline_accuracy:.3f}")
+        logger.info(f"Mean Gain vs Flat:          {report.mean_gain_vs_flat:+.3f}")
+        logger.info(f"Mean Gain vs Baseline:      {report.mean_gain_vs_baseline:+.3f}")
+        logger.info("-" * 60)
         for r in report.results:
-            print(f"\n{r.split_name}:")
-            print(f"  Train: {len(r.train_conditions)} conditions")
-            print(f"  Test:  {len(r.test_conditions)} conditions")
-            print(f"  Hierarchical: {r.hierarchical_accuracy:.3f}")
-            print(f"  Flat:         {r.flat_accuracy:.3f}")
-            print(f"  Baseline:     {r.baseline_accuracy:.3f}")
-            print(f"  Gain vs Flat: {r.accuracy_gain_vs_flat:+.3f}")
+            logger.info(f"\n{r.split_name}:")
+            logger.info(f"  Train: {len(r.train_conditions)} conditions")
+            logger.info(f"  Test:  {len(r.test_conditions)} conditions")
+            logger.info(f"  Hierarchical: {r.hierarchical_accuracy:.3f}")
+            logger.info(f"  Flat:         {r.flat_accuracy:.3f}")
+            logger.info(f"  Baseline:     {r.baseline_accuracy:.3f}")
+            logger.info(f"  Gain vs Flat: {r.accuracy_gain_vs_flat:+.3f}")

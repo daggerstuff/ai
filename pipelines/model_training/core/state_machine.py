@@ -25,6 +25,7 @@ class PersonaStateMachine:
         self.neglect_count = 0
 
     def transition(self, action: str, metadata: dict[str, Any] | None = None) -> State:
+        del metadata
         self.turn_count += 1
         action_entry = {"turn": self.turn_count, "action": action, "state_before": self.current_state.value}
 

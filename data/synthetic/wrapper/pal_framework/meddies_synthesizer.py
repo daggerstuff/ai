@@ -30,6 +30,7 @@ them up directly.
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import logging
 import os
@@ -394,7 +395,6 @@ def _call_rejected_with_dialogue(
     build_dpo_input generator only knows the rejected_fn came from
     ``_make_synthesizers``, so it dispatches based on declared arity.
     """
-    import inspect
 
     try:
         params = list(inspect.signature(fn).parameters.values())

@@ -17,7 +17,8 @@ def _require_dependency() -> Any:
         return _load_core_middleware()
     except Exception as exc:
         raise RuntimeError(
-            "ai.inference.api.techdeck_integration.auth.middleware is unavailable because optional dependencies are missing."
+            "ai.inference.api.techdeck_integration.auth.middleware is unavailable because optional dependencies "
+            "are missing."
         ) from exc
 
 

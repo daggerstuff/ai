@@ -528,7 +528,8 @@ class DeploymentManager:
 
         # Log the advancement
         self.logger.info(
-            f"Advanced canary deployment {deployment_id} from {old_percentage}% to {deployment.config.traffic_percentage}%"
+            f"Advanced canary deployment {deployment_id} from {old_percentage}% "
+            f"to {deployment.config.traffic_percentage}%"
         )
 
         # Check if we've completed

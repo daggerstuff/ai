@@ -114,8 +114,8 @@ def load_versioned(
     # Parse and return JSONL records.
     records: list[dict[str, Any]] = []
     with open(data_path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if line:
                 records.append(json.loads(line))
     return records

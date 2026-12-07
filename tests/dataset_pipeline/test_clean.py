@@ -70,11 +70,11 @@ def test_empty_dataframe_returns_empty():
 
 def test_malformed_input_raises():
     # Not a DataFrame
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="must be a DataFrame or a list of DataFrames"):
         clean.clean_and_deduplicate([{"text": "foo"}])
     # Missing required columns
     df = pd.DataFrame([{"foo": "bar"}])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Missing required columns"):
         clean.clean_and_deduplicate(df)
 
 

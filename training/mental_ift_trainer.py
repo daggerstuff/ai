@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Any
 
 import torch
-from datasets import Dataset
 from peft import LoraConfig, TaskType, get_peft_model, prepare_model_for_kbit_training
 from transformers import (
     AutoModelForCausalLM,
@@ -32,6 +31,7 @@ from transformers import (
     TrainingArguments,
 )
 
+from datasets import Dataset
 from training.mental_health_instruction_dataset import (
     MentalHealthInstructionDatasetBuilder,
     MentalHealthTaskType,
@@ -85,6 +85,9 @@ class TaskEvalCallback(TrainerCallback):
         self.eval_dataset = eval_dataset
 
     def on_epoch_end(self, args, state, control, **kwargs):
+        del control
+        del kwargs
+        del args
         logger.info(f"Epoch {int(state.epoch)} ended. Running per-task evaluation...")
         results = self.trainer.evaluate_per_task(self.eval_dataset)
         for task, metrics in results.items():

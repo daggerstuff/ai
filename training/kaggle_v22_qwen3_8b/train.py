@@ -16,14 +16,26 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import subprocess
-import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-INPUT_ROOT = Path("/kaggle/input")
+import torch
+try:
+    from training.kaggle_v22_qwen3_8b._kaggle_bootstrap import INPUT_ROOT
+except ImportError:
+    from _kaggle_bootstrap import INPUT_ROOT
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    BitsAndBytesConfig,
+    TrainingArguments,
+)
+
+from datasets import Dataset
+
 OUTPUT_DIR = Path("/kaggle/working")
 DATASET_FILE = "tinker-sft-train.jsonl"
 RECORD_FILE = "tinker-dataset.json"
@@ -55,39 +67,6 @@ ALPHA = 32
 SEED = 20261110
 IGNORE_INDEX = -100
 
-
-def install_dependencies() -> None:
-    """Kaggle's image predates Qwen3 support, so top the stack up before importing."""
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pip",
-            "install",
-            "--quiet",
-            "--upgrade",
-            "transformers>=4.51",
-            "peft>=0.14",
-            "bitsandbytes>=0.45",
-            "accelerate>=1.0",
-            "datasets>=3.0",
-        ],
-        check=True,
-    )
-
-
-if Path("/kaggle/input").exists():
-    install_dependencies()
-
-import torch
-from datasets import Dataset
-from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-from transformers import (
-    AutoModelForCausalLM,
-    AutoTokenizer,
-    BitsAndBytesConfig,
-    TrainingArguments,
-)
 
 if TYPE_CHECKING:
     # transformers resolves to Any under the strict ratchet's --no-site-packages

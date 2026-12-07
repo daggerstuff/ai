@@ -30,7 +30,11 @@ class EvaluateSourcesTool(MCPTool):
         self.service = service
         super().__init__(
             name="evaluate_sources",
-            description="Evaluate dataset sources for a research session. This tool initiates evaluation of sources using the evaluation engine, which assesses therapeutic relevance, data structure quality, training integration, and ethical accessibility.",
+            description=(
+                "Evaluate dataset sources for a research session. This tool initiates evaluation of sources using the "
+                "evaluation engine, which assesses therapeutic relevance, data structure quality, training "
+                "integration, and ethical accessibility."
+            ),
             parameters={
                 "type": "object",
                 "properties": {
@@ -41,7 +45,10 @@ class EvaluateSourcesTool(MCPTool):
                     "source_ids": {
                         "type": "array",
                         "items": {"type": "string"},
-                        "description": "Optional list of source IDs to evaluate. If not provided, all sources in the session will be evaluated.",
+                        "description": (
+                            "Optional list of source IDs to evaluate. If not provided, all sources in the session "
+                            "will be evaluated."
+                        ),
                     },
                 },
                 "required": ["session_id"],
@@ -369,7 +376,10 @@ class UpdateEvaluationTool(MCPTool):
         self.service = service
         super().__init__(
             name="update_evaluation",
-            description="Update evaluation scores and priority tier for a dataset evaluation. The overall score will be automatically recalculated based on the updated scores.",
+            description=(
+                "Update evaluation scores and priority tier for a dataset evaluation. The overall score will be "
+                "automatically recalculated based on the updated scores."
+            ),
             parameters={
                 "type": "object",
                 "properties": {

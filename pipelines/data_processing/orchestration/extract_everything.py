@@ -4,8 +4,6 @@ import glob
 import json
 import logging
 import os
-
-logger = logging.getLogger(__name__)
 import subprocess
 from pathlib import Path
 
@@ -15,6 +13,8 @@ from pipelines.data_processing.extractors.s3_streamer import S3Streamer
 from pipelines.data_processing.processors.chatml_converter import ChatMLConverter
 from pipelines.data_processing.processors.quality_filter import QualityFilter
 from pipelines.data_processing.processors.safety_processors import HackathonSafetyProcessor
+
+logger = logging.getLogger(__name__)
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
@@ -148,8 +148,8 @@ def stream_local_file(filepath, book_ext):
 
     if lower_f.endswith(".jsonl"):
         with open(filepath, encoding="utf-8", errors="replace") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if line:
                     with contextlib.suppress(Exception):
                         yield {
@@ -242,7 +242,11 @@ def stream_gdrive_records(book_ext):
     for remote in GDRIVE_REMOTES:
         try:
             result = subprocess.run(
-                ["rclone", "lsjson", "--recursive", "--files-only", remote], capture_output=True, text=True, timeout=300
+                ["rclone", "lsjson", "--recursive", "--files-only", remote],
+                capture_output=True,
+                text=True,
+                timeout=300,
+                check=False,
             )
             if result.returncode != 0:
                 continue
@@ -264,9 +268,11 @@ def stream_gdrive_records(book_ext):
                 # Use rclone cat to stream the content without saving to disk
                 try:
                     if lower_path.endswith(".jsonl"):
-                        result = subprocess.run(["rclone", "cat", full_path], capture_output=True, timeout=120)
-                        for line in result.stdout.split(b"\n"):
-                            line = line.strip()
+                        result = subprocess.run(
+                            ["rclone", "cat", full_path], capture_output=True, timeout=120, check=False
+                        )
+                        for raw_line in result.stdout.split(b"\n"):
+                            line = raw_line.strip()
                             if line:
                                 with contextlib.suppress(Exception):
                                     yield {
@@ -274,7 +280,9 @@ def stream_gdrive_records(book_ext):
                                         "metadata": {"source_family": category, "file_key": full_path},
                                     }
                     elif lower_path.endswith(".json"):
-                        result = subprocess.run(["rclone", "cat", full_path], capture_output=True, timeout=120)
+                        result = subprocess.run(
+                            ["rclone", "cat", full_path], capture_output=True, timeout=120, check=False
+                        )
                         try:
                             data = json.loads(result.stdout)
                             if isinstance(data, list):
@@ -288,7 +296,9 @@ def stream_gdrive_records(book_ext):
                         except Exception:
                             pass
                     elif lower_path.endswith(".csv"):
-                        result = subprocess.run(["rclone", "cat", full_path], capture_output=True, timeout=120)
+                        result = subprocess.run(
+                            ["rclone", "cat", full_path], capture_output=True, timeout=120, check=False
+                        )
                         import io
 
                         reader = csv_module.DictReader(io.StringIO(result.stdout.decode("utf-8", errors="replace")))
@@ -297,7 +307,7 @@ def stream_gdrive_records(book_ext):
                     elif lower_path.endswith((".epub", ".pdf")):
                         tmp_dir = "/dev/shm" if os.path.exists("/dev/shm") else "/tmp"
                         temp_path = os.path.join(tmp_dir, os.path.basename(path))
-                        subprocess.run(["rclone", "copy", full_path, tmp_dir], timeout=120)
+                        subprocess.run(["rclone", "copy", full_path, tmp_dir], timeout=120, check=False)
                         try:
                             if lower_path.endswith(".epub"):
                                 for chunk in book_ext.extract_epub(temp_path):
@@ -386,6 +396,7 @@ def main():
     shard_num = next_shard
 
     def process_source(source_generator, source_label):
+        del source_label
         nonlocal total_raw, total_valid, total_routed_toxic, current_shard, toxic_review_shard, shard_num
 
         for raw_record in source_generator:

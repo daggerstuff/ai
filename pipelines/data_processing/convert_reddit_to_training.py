@@ -3,6 +3,7 @@ import hashlib
 import json
 import logging
 import random
+import re as _re
 from pathlib import Path
 
 # Configure logging
@@ -35,7 +36,6 @@ class RedditConverter:
 
     def _scrub(self, text: str) -> str:
         """Strip anything that looks like a Reddit /u/ or r/ reference for privacy."""
-        import re as _re
 
         text = _re.sub(r"/u/\w+", "[user]", text)
         return _re.sub(r"/r/\w+", "[subreddit]", text)
@@ -159,8 +159,8 @@ def process_file(file_path, anon: bool = True):
     try:
         with open(file_path, encoding="utf-8") as f:
             if str(file_path).endswith(".jsonl"):
-                for line_num, line in enumerate(f, 1):
-                    line = line.strip()
+                for line_num, raw_line in enumerate(f, 1):
+                    line = raw_line.strip()
                     if not line:
                         continue
                     try:

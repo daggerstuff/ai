@@ -7,6 +7,7 @@ to run cognitive patient simulation sessions.
 from __future__ import annotations
 
 import re
+import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -101,7 +102,6 @@ class PatientPsiEngine:
         self._profile_registry = profile_registry or ProfileRegistry()
         self._style_registry = style_registry or StyleRegistry()
         self._sessions: dict[str, SimulationSession] = {}
-        import threading
 
         self._lock = threading.Lock()
 
@@ -251,7 +251,9 @@ class PatientPsiEngine:
         Uses case-insensitive keyword matching in priority order.
         """
         lower = therapist_utterance.lower()
-        _has = lambda *words: any(re.search(rf"\b{re.escape(w)}\b", lower) for w in words)
+
+        def _has(*words: str) -> bool:
+            return any(re.search(rf"\b{re.escape(w)}\b", lower) for w in words)
 
         if _has("sorry", "trauma"):
             return "trauma_disclosure"

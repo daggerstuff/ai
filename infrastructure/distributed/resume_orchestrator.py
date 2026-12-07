@@ -551,11 +551,13 @@ async def example_orchestrated_resume():
     # Example resume handlers
     async def data_processor_handler(resume_point: dict[str, Any], _interruption_context: InterruptionContext = None):
         # Simulate data processing resume
+        del resume_point
         await asyncio.sleep(2)
         return True
 
     async def model_trainer_handler(resume_point: dict[str, Any], _interruption_context: InterruptionContext = None):
         # Simulate model training resume
+        del resume_point
         await asyncio.sleep(3)
         return True
 

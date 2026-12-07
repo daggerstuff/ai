@@ -7,6 +7,7 @@ Security: JWT auth mandatory, rate limiting, origin validation, audit logging.
 import asyncio
 import json
 import logging
+import time
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, status
@@ -30,7 +31,6 @@ WS_RATE_LIMIT_PER_MINUTE = 30
 
 def _check_ws_rate_limit(user_id: str) -> bool:
     """Check if user has exceeded WebSocket connection rate limit."""
-    import time
 
     now = time.time()
     window = 60.0  # 1 minute

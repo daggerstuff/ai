@@ -818,6 +818,7 @@ class TestRunner:
         bm = DiagnosisArenaBenchmark([_make_case()])
 
         def producer(case: ClinicalCase, fmt: ResponseFormat) -> ModelResponse:
+            del case
             assert fmt is ResponseFormat.MCQ
             return _make_response(
                 response_format=ResponseFormat.MCQ,
