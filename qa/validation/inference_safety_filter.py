@@ -606,7 +606,7 @@ def test_inference_safety_filtering():
     safety_aware_api = SafetyAwareInferenceAPI(safety_filter)
 
     # Test safe inference
-    is_safe, result, safety_result = safety_aware_api.safe_inference_call(
+    _is_safe, result, _safety_result = safety_aware_api.safe_inference_call(
         mock_inference_function, "I'm feeling anxious about my therapy session."
     )
 

@@ -11,7 +11,7 @@ import pytest
 
 # Import the module under test
 with contextlib.suppress(ImportError):
-    from api_authentication import *
+    from api_authentication import AuthenticationSystem
 
 
 class TestApiAuthentication:

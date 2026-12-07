@@ -660,11 +660,8 @@ class ConfigProfile(BaseModel):
         return v
 
     def validate(self) -> bool:
-        try:
-            self.name  # triggers validators
-            return True
-        except Exception:
-            return False
+        # Pydantic validators already ran at construction; nothing left to check.
+        return True
 
 
 class _ConfigSingleton:

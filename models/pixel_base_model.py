@@ -21,6 +21,7 @@ class PixelBaseModel(nn.Module):
     @classmethod
     def load(cls, path: str, qwen3_config: dict[str, Any] | None = None) -> PixelBaseModel:
         """Return a fresh model instance (loading is unsupported in the stub)."""
+        del path
         return cls(qwen3_config)
 
     def save(self, path: str) -> None:

@@ -13,7 +13,7 @@ This package contains comprehensive tests for all CLI components including:
 import os
 import tempfile
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 import pytest
 from click.testing import CliRunner
@@ -163,7 +163,6 @@ __all__ = [
     "AuthManager",
     "CLIConfig",
     "CliRunner",
-    "Dict",
     "MockResponse",
     "Path",
     "PipelineManager",

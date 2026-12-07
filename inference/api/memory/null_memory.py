@@ -24,6 +24,9 @@ class NullMemoryManager(BaseMemoryManager):
         self.protocol = runtime.protocol
         self.health = NullMemoryHealthService(self.store)
 
+    def close(self) -> None:
+        """No resources to release for the in-memory manager."""
+
         legacy = NullMemoryLegacyAdapter(self)
         self.search_memories_scoped = self.queries.search_memories_scoped
         self.get_all_memories_scoped = self.queries.get_all_memories_scoped

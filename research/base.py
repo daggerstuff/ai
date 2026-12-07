@@ -68,12 +68,13 @@ class BaseMemoryManager(ABC):
     def get_provider_name(self) -> str:
         return self.__class__.__name__
 
+    @abstractmethod
     def close(self) -> None:
         """Release any resources held by this manager.
 
-        Subclasses may override to perform teardown (e.g. closing DB
-        connections). The default is a no-op.
+        Subclasses must implement teardown (e.g. closing DB connections).
         """
+        ...
 
 
 @runtime_checkable

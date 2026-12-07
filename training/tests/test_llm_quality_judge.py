@@ -185,7 +185,7 @@ class TestRubricScoring:
         }
         primary = MagicMock()
         secondary = MagicMock()
-        with pytest.raises(ValueError, match="must sum to ~1.0"):
+        with pytest.raises(ValueError, match=r"must sum to ~1\.0"):
             DualModelQualityJudge(primary, secondary, rubric_weights=bad_weights)
 
     def test_missing_dimension_in_weights_rejected(self) -> None:

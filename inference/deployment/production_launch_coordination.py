@@ -407,9 +407,9 @@ class ProductionLaunchCoordinator:
                 category_status[item.category]["completed"] += 1
 
         # Calculate category completion rates
-        for category in category_status:
-            total = category_status[category]["total"]
-            completed = category_status[category]["completed"]
+        for category, stats in category_status.items():
+            total = stats["total"]
+            completed = stats["completed"]
             category_status[category]["completion_rate"] = (completed / total) * 100 if total > 0 else 0
 
         checklist_ready = completion_rate == 100.0 and critical_completion_rate == 100.0

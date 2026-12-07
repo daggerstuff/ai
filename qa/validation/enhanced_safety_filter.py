@@ -1053,7 +1053,7 @@ def test_enhanced_safety_filter():
             pass
 
         # Test filtering
-        is_safe, filtered_content, _filter_result = enhanced_safety_filter.filter_response(content)
+        is_safe, _filtered_content, _filter_result = enhanced_safety_filter.filter_response(content)
         if not is_safe:
             pass
 

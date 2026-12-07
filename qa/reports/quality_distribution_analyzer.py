@@ -255,7 +255,7 @@ class QualityDistributionAnalyzer:
 
             # Test for exponential
             try:
-                ks_stat, ks_p = stats.kstest(values_array, "expon")
+                _ks_stat, ks_p = stats.kstest(values_array, "expon")
                 if ks_p > 0.05:
                     return "exponential"
             except Exception:

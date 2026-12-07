@@ -838,7 +838,7 @@ def _canonize_mode_b_sessions(plan: dict[str, Any], ckpt_by_n: dict[int, dict[st
         existing_budgets[n] = cnt
 
     # Desired N: for our two regen arcs we know exact N=3
-    if arc_id == "arc_0266" or arc_id == "arc_0326":
+    if arc_id in {"arc_0266", "arc_0326"}:
         wanted = [1, 2, 3]
     else:
         # generic: keep existing + infer new count from LLM sessions

@@ -112,7 +112,7 @@ def test_format_dialogue_history_none() -> None:
 
 def test_format_dialogue_history_invalid_type() -> None:
     invalid: Any = 123
-    with pytest.raises(ValueError, match="str | list | None"):
+    with pytest.raises(ValueError, match=r"str \| list \| None"):
         format_dialogue_history(invalid)
 
 

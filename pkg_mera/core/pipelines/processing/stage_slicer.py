@@ -146,7 +146,7 @@ def normalize_record(record: dict[str, Any], source: str, stage_id: str) -> dict
 
     # Preserve additional fields in metadata
     if isinstance(record, dict):
-        for key in record:
+        for key, value in record.items():
             if key not in [
                 "text",
                 "content",
@@ -155,7 +155,7 @@ def normalize_record(record: dict[str, Any], source: str, stage_id: str) -> dict
                 "input",
                 "output",
             ]:
-                normalized["metadata"][key] = record[key]
+                normalized["metadata"][key] = value
 
     return normalized
 

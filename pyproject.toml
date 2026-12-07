@@ -274,8 +274,6 @@ ignore = []
     ]
 # Standalone Click CLI: test files carry assertion literals.
 "cli/**/*.py" = [
-    "B018",
-    "DTZ007",
     "E501",
     "PLC0415",
     "PLR0912",
@@ -283,7 +281,6 @@ ignore = []
     "PLR0917",
     "PLR2004",
     "SIM117",
-    "UP035",
 ]
 # The two legacy research-journal trees carry pre-policy complexity/style
 # debt (arg-count APIs, magic-value assertions, naive datetimes, lazy
@@ -397,7 +394,6 @@ ignore = []
     "SIM108",
     "SIM115",
     "RUF005",
-    "PLC0206",
 ]
 "training/scripts/sprint8/*.py" = [
     "T201",
@@ -408,10 +404,8 @@ ignore = []
     "PLR0913",
     "SIM105",
     "SIM108",
-    "B007",
     "E501",
     "RUF005",
-    "RUF059",
     "PLW1510",
     "UP028",
 ]
@@ -525,7 +519,6 @@ ignore = []
 ]
 "training/tests/test_llm_quality_judge.py" = [
     "PLR2004",
-    "RUF043",
     "PLC0415",
 ]
 "training/dual_judge.py" = [
@@ -642,42 +635,32 @@ ignore = []
 "annotation/**/*.py" = ["PLR0912", "PLR2004", "SIM102"]
 "benchmarks/**/*.py" = ["PLC0415", "PLR2004"]
 "configs/**/*.py" = ["PLC0415", "PLR0915", "PLR2004"]
-"data/**/*.py" = ["E501", "PLC0415", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF043", "T201", "UP042"]
+"data/**/*.py" = ["E501", "PLC0415", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "T201", "UP042"]
 "ehr/**/*.py" = ["E501", "PLR2004"]
 "evals/**/*.py" = ["E501", "PLR0911", "PLR2004", "RUF012", "UP042"]
-"inference/**/*.py" = ["B007", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1508", "PLW1510", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "UP042"]
-"infrastructure/**/*.py" = ["B007", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RUF012", "SIM102", "SIM108", "SIM115"]
+"inference/**/*.py" = ["E501", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "UP042"]
+"infrastructure/**/*.py" = ["E501", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RUF012", "SIM102", "SIM108", "SIM115"]
 "memory/**/*.py" = ["PLC0415", "PLR2004"]
-"models/**/*.py" = ["ARG003", "PLC0415", "PLR0913", "PLR0917", "PLR2004", "RET504", "RUF059", "SIM108", "T201"]
+"models/**/*.py" = ["PLC0415", "PLR0913", "PLR0917", "PLR2004", "RET504", "SIM108", "T201"]
 "monitoring/**/*.py" = ["E501", "PLR0913", "PLR0917", "PLR2004"]
 "multimodal/**/*.py" = ["PLR2004"]
-"pipelines/**/*.py" = ["B007", "C416", "E501", "E741", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115", "T201"]
-"pkg_mera/**/*.py" = ["B007", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "RUF022", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "UP042"]
-"qa/**/*.py" = ["B007", "C416", "E501", "E741", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "RUF059", "SIM102", "SIM105", "SIM115", "SIM117", "T201", "UP042"]
+"pipelines/**/*.py" = ["C416", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF012", "RUF015", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115", "T201"]
+"pkg_mera/**/*.py" = ["E501", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "UP042"]
+"qa/**/*.py" = ["C416", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "SIM102", "SIM105", "SIM115", "SIM117", "T201", "UP042"]
 "rag/**/*.py" = ["E501", "PLC0415", "PLR2004", "T201"]
 "receipts/**/*.py" = ["PLC0415"]
-"research/**/*.py" = ["B007", "C401", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLR2004", "RET503", "RUF005", "RUF012", "SIM102", "UP042"]
+"research/**/*.py" = ["C401", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLR2004", "RET503", "RUF005", "RUF012", "SIM102", "UP042"]
 "scripts/**/*.py" = ["PLC0415"]
-"sourcing/**/*.py" = ["E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM105", "SIM115", "T201"]
-"tests/**/*.py" = ["B007", "E501", "PLC0415", "PLR2004", "RUF059", "SIM115"]
-"tools/**/*.py" = ["B007", "C416", "E501", "E731", "E741", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF005", "RUF012", "SIM102", "SIM103", "SIM105", "SIM115", "T201", "UP028", "UP042"]
-"training/**/*.py" = ["B007", "C401", "C416", "C417", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR1714", "PLR2004", "PLW1510", "RET504", "RUF005", "RUF012", "RUF046", "RUF059", "SIM102", "SIM105", "SIM113", "SIM115", "T201", "UP042"]
+"sourcing/**/*.py" = ["E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "RUF015", "SIM102", "SIM105", "SIM115", "T201"]
+"tests/**/*.py" = ["E501", "PLC0415", "PLR2004", "SIM115"]
+"tools/**/*.py" = ["C416", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF005", "RUF012", "SIM102", "SIM103", "SIM105", "SIM115", "T201", "UP028", "UP042"]
+"training/**/*.py" = ["C401", "C416", "C417", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF005", "RUF012", "RUF046", "SIM102", "SIM105", "SIM113", "SIM115", "T201", "UP042"]
 
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 
 # Smoke script bootstraps sys.path before importing the packages it exercises.
 
 # Mock OpenAI client shape: lowercase class names mirror client.chat.completions.
-
-# Back-compat re-export shims and script tests intentionally use star imports.
-"training/utils/ngc_resources.py" = ["F403"]
-"tools/scripts/test_api_authentication.py" = ["F403", "F405"]
-"tools/scripts/test_safety_monitoring_system.py" = ["F403"]
-"tools/scripts/test_safety_validation_system.py" = ["F403"]
-"tools/scripts/test_security_test_framework.py" = ["F403"]
-
-# Deliberate no-op teardown hook for ABC subclasses; kept non-abstract on purpose.
-"research/base.py" = ["B027"]
 
 # M1 policy triage (PIX-5302): permanent exceptions, file-scoped.
 # Builtin-shadowing names that are deliberate API/UX identifiers, lazy

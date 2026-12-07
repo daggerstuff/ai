@@ -201,7 +201,7 @@ async def main() -> None:
                 break
             error_detail = json.dumps(body)[:500]
             print(f"[ladder] max_tokens={mt} rejected (status={status}): {error_detail}")
-            if status == 401 or status == 403:
+            if status in {401, 403}:
                 break  # auth problem: ladder won't help
 
     if accepted_max_tokens is None:

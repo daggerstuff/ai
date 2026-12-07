@@ -7,7 +7,6 @@ Migrate imports to:
     from ai.tools.utilities.utils.ngc_resources import NGCResourceDownloader, download_nemo_quickstart
 """
 
-from ai.tools.utilities.utils.ngc_resources import *
 from ai.tools.utilities.utils.ngc_resources import (
     NGCResourceDownloader,
     download_nemo_quickstart,

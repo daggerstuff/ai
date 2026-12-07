@@ -246,7 +246,7 @@ def language_filter(text: str, *, target_lang: str = "en") -> tuple[bool, str, f
     """Return ``(keep, language_code, confidence)``."""
 
     lang, conf = detect_language(text)
-    keep = lang == target_lang or lang == "und"
+    keep = lang in {target_lang, "und"}
     return (keep, lang, conf)
 
 

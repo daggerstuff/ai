@@ -374,7 +374,7 @@ class TestUtilityFunctions(unittest.TestCase):
 
         # Test valid data
         valid_data = {"conversation_id": "test_001", "dataset_source": "test_dataset", "tier": "priority_1"}
-        is_valid, message = validate_conversation_data(valid_data)
+        is_valid, _message = validate_conversation_data(valid_data)
         assert is_valid
 
         # Test invalid data

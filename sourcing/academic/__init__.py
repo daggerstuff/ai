@@ -52,8 +52,6 @@ from .academic_sourcing import (
 
 __all__ = [
     "APAPublisher",
-    # API
-    "academic_sourcing_api",
     # Main engine
     "AcademicSourcingEngine",
     "AnonymizationResult",
@@ -81,6 +79,8 @@ __all__ = [
     # Therapy dataset sourcing
     "TherapyDatasetSourcing",
     "WileyPublisher",
+    # API
+    "academic_sourcing_api",
     "create_academic_sourcing_engine",
     "find_therapy_datasets",
     "get_all_publishers",

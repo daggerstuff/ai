@@ -251,7 +251,9 @@ class PatientPsiEngine:
         Uses case-insensitive keyword matching in priority order.
         """
         lower = therapist_utterance.lower()
-        _has = lambda *words: any(re.search(rf"\b{re.escape(w)}\b", lower) for w in words)
+
+        def _has(*words: str) -> bool:
+            return any(re.search(rf"\b{re.escape(w)}\b", lower) for w in words)
 
         if _has("sorry", "trauma"):
             return "trauma_disclosure"

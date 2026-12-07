@@ -335,21 +335,11 @@ def parse_datetime(dt_str: str) -> datetime:
     Raises:
         ValueError: If string cannot be parsed
     """
-    formats = [
-        "%Y-%m-%d %H:%M:%S",
-        "%Y-%m-%dT%H:%M:%S",
-        "%Y-%m-%dT%H:%M:%S.%f",
-        "%Y-%m-%dT%H:%M:%SZ",
-        "%Y-%m-%dT%H:%M:%S.%fZ",
-    ]
-
-    for fmt in formats:
-        try:
-            return datetime.strptime(dt_str, fmt)
-        except ValueError:
-            continue
-
-    raise ValueError(f"Cannot parse datetime: {dt_str}")
+    try:
+        parsed = datetime.fromisoformat(dt_str)
+    except ValueError:
+        raise ValueError(f"Cannot parse datetime: {dt_str}") from None
+    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
 
 
 def truncate_string(s: str, max_length: int = 100) -> str:
