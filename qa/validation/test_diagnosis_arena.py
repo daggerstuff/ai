@@ -112,7 +112,7 @@ def _make_case(
 def _make_response(
     case_id: str = "c1",
     response_id: str = "r1",
-    format: ResponseFormat = ResponseFormat.OPEN_ENDED,
+    response_format: ResponseFormat = ResponseFormat.OPEN_ENDED,
     final_diagnosis: str = "streptococcal pharyngitis",
     differential_list: tuple[str, ...] = (
         "Streptococcal pharyngitis",
@@ -126,7 +126,7 @@ def _make_response(
     return ModelResponse(
         response_id=response_id,
         case_id=case_id,
-        format=format,
+        format=response_format,
         final_diagnosis=final_diagnosis,
         differential_list=differential_list,
         hypothesis_list=hypothesis_list,
@@ -313,7 +313,7 @@ class TestHeuristicJudge:
     def test_mcq_correct_first_option(self) -> None:
         case = _make_case()
         response = _make_response(
-            format=ResponseFormat.MCQ,
+            response_format=ResponseFormat.MCQ,
             final_diagnosis="",
             mcq_selected="Streptococcal pharyngitis",
         )
@@ -323,7 +323,7 @@ class TestHeuristicJudge:
     def test_mcq_wrong_option(self) -> None:
         case = _make_case()
         response = _make_response(
-            format=ResponseFormat.MCQ,
+            response_format=ResponseFormat.MCQ,
             final_diagnosis="",
             mcq_selected="Viral pharyngitis",
         )
@@ -333,7 +333,7 @@ class TestHeuristicJudge:
     def test_mcq_missing_option(self) -> None:
         case = _make_case()
         response = _make_response(
-            format=ResponseFormat.MCQ,
+            response_format=ResponseFormat.MCQ,
             final_diagnosis="",
             mcq_selected="Not on the list",
         )
@@ -545,7 +545,7 @@ class TestErrorTaxonomy:
 def _score_factory(
     case_id: str,
     difficulty: Difficulty = Difficulty.SIMPLE,
-    format: ResponseFormat = ResponseFormat.OPEN_ENDED,
+    response_format: ResponseFormat = ResponseFormat.OPEN_ENDED,
     tier: TierScore = TierScore.IDENTICAL,
     dims: dict[str, float] | None = None,
     errors: tuple[str, ...] = (),
@@ -555,7 +555,7 @@ def _score_factory(
     return CaseScore(
         case_id=case_id,
         difficulty=difficulty,
-        format=format,
+        format=response_format,
         tier=tier,
         tier_numeric=tier.numeric,
         dimensions=dims,
@@ -807,7 +807,7 @@ class TestRunner:
         )
 
         def producer(case: ClinicalCase, fmt: ResponseFormat) -> ModelResponse:
-            return _make_response(case_id=case.case_id, format=fmt)
+            return _make_response(case_id=case.case_id, response_format=fmt)
 
         scores, summary = run(bm, producer, HeuristicJudge(), model_label="m")
         assert len(scores) == 2
@@ -820,7 +820,7 @@ class TestRunner:
         def producer(case: ClinicalCase, fmt: ResponseFormat) -> ModelResponse:
             assert fmt is ResponseFormat.MCQ
             return _make_response(
-                format=ResponseFormat.MCQ,
+                response_format=ResponseFormat.MCQ,
                 final_diagnosis="",
                 mcq_selected="Streptococcal pharyngitis",
             )
@@ -981,7 +981,7 @@ class TestPipeline:
         bm = DiagnosisArenaBenchmark([_make_case()])
 
         def producer(case: ClinicalCase, fmt: ResponseFormat) -> ModelResponse:
-            return _make_response(case_id=case.case_id, format=fmt)
+            return _make_response(case_id=case.case_id, response_format=fmt)
 
         pipe = OpenAIBenchmarkPipeline(
             benchmark=bm,
@@ -1000,12 +1000,12 @@ class TestPipeline:
         )
 
         def good_producer(case: ClinicalCase, fmt: ResponseFormat) -> ModelResponse:
-            return _make_response(case_id=case.case_id, format=fmt)
+            return _make_response(case_id=case.case_id, response_format=fmt)
 
         def bad_producer(case: ClinicalCase, fmt: ResponseFormat) -> ModelResponse:
             return _make_response(
                 case_id=case.case_id,
-                format=fmt,
+                response_format=fmt,
                 final_diagnosis="completely wrong dx",
                 differential_list=("completely wrong dx",),
                 evidence_cited=("nonexistent evidence",),
@@ -1025,7 +1025,7 @@ class TestPipeline:
         bm = DiagnosisArenaBenchmark([_make_case()])
 
         def producer(case: ClinicalCase, fmt: ResponseFormat) -> ModelResponse:
-            return _make_response(case_id=case.case_id, format=fmt)
+            return _make_response(case_id=case.case_id, response_format=fmt)
 
         pipe = OpenAIBenchmarkPipeline(
             benchmark=bm,
@@ -1044,7 +1044,7 @@ class TestPipeline:
         bm = DiagnosisArenaBenchmark([_make_case("a"), _make_case("b", difficulty=Difficulty.MODERATE)])
 
         def producer(case: ClinicalCase, fmt: ResponseFormat) -> ModelResponse:
-            return _make_response(case_id=case.case_id, format=fmt)
+            return _make_response(case_id=case.case_id, response_format=fmt)
 
         lb, outputs = run_multi_system_benchmark(
             bm,

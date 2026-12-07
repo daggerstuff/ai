@@ -585,8 +585,8 @@ class CommandHandlerService:
         self,
         session_id: str,
         report_type: str = "session_report",
-        format: str = "json",
-        _date_range: dict[str, Any] | None = None,
+        report_format: str = "json",
+        date_range: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Generate a report for a session."""
         orchestrator = self.orchestrator
@@ -614,7 +614,7 @@ class CommandHandlerService:
             "report_id": report_id,
             "session_id": session_id,
             "report_type": report_type,
-            "format": format,
+            "format": report_format,
             "generated_date": datetime.now(UTC),
             "content": report_data,
         }

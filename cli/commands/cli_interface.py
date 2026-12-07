@@ -30,7 +30,7 @@ def cli_interface_group(ctx):
 @cli_interface_group.command()
 @click.option(
     "--input",
-    "-i",
+    "-i", "input_file",
     type=click.Path(exists=True),
     required=True,
     help="Input file or directory",
@@ -58,7 +58,7 @@ def cli_interface_group(ctx):
 @click.pass_context
 def run(
     _ctx,
-    input: str,
+    input_file: str,
     pipeline: str,
     output: str | None,
     config: str | None,
@@ -71,13 +71,13 @@ def run(
         config_obj = get_config()
         auth_manager = AuthManager(config_obj)
 
-        input_path = Path(input)
+        input_path = Path(input_file)
         output_path = Path(output) if output else Path.cwd() / "output"
         output_path.mkdir(exist_ok=True)
 
         # Validate input
         if not input_path.exists():
-            click.echo(f"❌ Input path not found: {input}", err=True)
+            click.echo(f"❌ Input path not found: {input_file}", err=True)
             return
 
         # Load pipeline configuration
@@ -160,38 +160,38 @@ def status(_ctx, pipeline_id: str | None, list_all: bool, status: str | None, li
 
 
 @cli_interface_group.command()
-@click.option("--input", "-i", type=click.Path(exists=True), required=True, help="Input data file")
+@click.option("--input", "-i", "input_file", type=click.Path(exists=True), required=True, help="Input data file")
 @click.option("--output", "-o", type=click.Path(), help="Output file")
 @click.option(
-    "--format",
+    "--format", "output_format",
     type=click.Choice(["json", "csv", "parquet"]),
     default="json",
     help="Output format",
 )
 @click.option("--validate-only", is_flag=True, help="Only validate, don't process")
 @click.pass_context
-def process(_ctx, input: str, output: str | None, format: str, validate_only: bool):
+def process(_ctx, input_file: str, output: str | None, output_format: str, validate_only: bool):
     """Process data files through various transformations."""
     try:
         config_obj = get_config()
         auth_manager = AuthManager(config_obj)
 
-        input_path = Path(input)
+        input_path = Path(input_file)
         if not input_path.exists():
-            click.echo(f"❌ Input file not found: {input}", err=True)
+            click.echo(f"❌ Input file not found: {input_file}", err=True)
             return
 
         # Determine output path
         if output:
             output_path = Path(output)
         else:
-            suffix = ".json" if format == "json" else ".csv" if format == "csv" else ".parquet"
+            suffix = ".json" if output_format == "json" else ".csv" if output_format == "csv" else ".parquet"
             output_path = input_path.with_suffix(suffix)
 
         click.echo("📊 Processing data file...")
         click.echo(f"📁 Input: {input_path}")
         click.echo(f"📤 Output: {output_path}")
-        click.echo(f"📋 Format: {format}")
+        click.echo(f"📋 Format: {output_format}")
 
         if validate_only:
             click.echo("🔍 Validation mode - checking data integrity...")
@@ -200,7 +200,7 @@ def process(_ctx, input: str, output: str | None, format: str, validate_only: bo
             return
 
         # Process the file
-        result = _process_data_file(auth_manager, input_path, output_path, format)
+        result = _process_data_file(auth_manager, input_path, output_path, output_format)
 
         if result["success"]:
             click.echo("✅ Data processing completed successfully!")
@@ -225,7 +225,7 @@ def process(_ctx, input: str, output: str | None, format: str, validate_only: bo
 @cli_interface_group.command()
 @click.option("--query", "-q", required=True, help="Search query")
 @click.option(
-    "--type",
+    "--type", "search_type",
     type=click.Choice(["models", "datasets", "pipelines", "results"]),
     default="models",
     help="Search type",
@@ -233,15 +233,15 @@ def process(_ctx, input: str, output: str | None, format: str, validate_only: bo
 @click.option("--limit", default=20, help="Maximum results")
 @click.option("--json-output", is_flag=True, help="Output in JSON format")
 @click.pass_context
-def search(_ctx, query: str, type: str, limit: int, json_output: bool):
+def search(_ctx, query: str, search_type: str, limit: int, json_output: bool):
     """Search through models, datasets, and results."""
     try:
         config_obj = get_config()
         auth_manager = AuthManager(config_obj)
 
-        click.echo(f"🔍 Searching {type} for: {query}")
+        click.echo(f"🔍 Searching {search_type} for: {query}")
 
-        results = _search_resources(auth_manager, query, type, limit)
+        results = _search_resources(auth_manager, query, search_type, limit)
 
         if not results:
             click.echo("❌ No results found")
@@ -250,7 +250,7 @@ def search(_ctx, query: str, type: str, limit: int, json_output: bool):
         if json_output:
             click.echo(json.dumps(results, indent=2))
         else:
-            _display_search_results(results, type)
+            _display_search_results(results, search_type)
 
     except Exception as e:
         logger.error(f"Search failed: {e}")
@@ -291,7 +291,7 @@ def list_resources(_ctx, models: bool, datasets: bool, pipelines: bool, detailed
 @cli_interface_group.command()
 @click.option(
     "--input",
-    "-i",
+    "-i", "input_file",
     type=click.Path(exists=True),
     required=True,
     help="Batch input file with multiple operations",
@@ -300,15 +300,15 @@ def list_resources(_ctx, models: bool, datasets: bool, pipelines: bool, detailed
 @click.option("--parallel", default=1, help="Number of parallel operations")
 @click.option("--continue-on-error", is_flag=True, help="Continue processing on individual errors")
 @click.pass_context
-def batch(_ctx, input: str, output: str | None, parallel: int, continue_on_error: bool):
+def batch(_ctx, input_file: str, output: str | None, parallel: int, continue_on_error: bool):
     """Execute batch operations from a configuration file."""
     try:
         config_obj = get_config()
         auth_manager = AuthManager(config_obj)
 
-        input_path = Path(input)
+        input_path = Path(input_file)
         if not input_path.exists():
-            click.echo(f"❌ Batch input file not found: {input}", err=True)
+            click.echo(f"❌ Batch input file not found: {input_file}", err=True)
             return
 
         # Load batch configuration
@@ -345,13 +345,13 @@ def batch(_ctx, input: str, output: str | None, parallel: int, continue_on_error
 @cli_interface_group.command()
 @click.option("--days", default=7, help="Number of days to show")
 @click.option(
-    "--type",
+    "--type", "activity_type",
     type=click.Choice(["all", "pipeline", "model", "data"]),
     default="all",
     help="Activity type filter",
 )
 @click.pass_context
-def activity(_ctx, days: int, type: str):
+def activity(_ctx, days: int, activity_type: str):
     """Show recent activity and usage statistics."""
     try:
         config_obj = get_config()
@@ -360,13 +360,13 @@ def activity(_ctx, days: int, type: str):
         click.echo(f"📊 Activity Report (last {days} days)")
         click.echo("-" * 50)
 
-        activity_data = _get_activity_data(auth_manager, days, type)
+        activity_data = _get_activity_data(auth_manager, days, activity_type)
 
         if not activity_data:
             click.echo("❌ No activity data available")
             return
 
-        _display_activity_report(activity_data, type)
+        _display_activity_report(activity_data, activity_type)
 
     except Exception as e:
         logger.error(f"Activity report failed: {e}")
@@ -654,15 +654,15 @@ def _get_activity_data(_auth_manager: AuthManager, days: int, _type: str) -> dic
     }
 
 
-def _display_activity_report(activity_data: dict[str, Any], type: str) -> None:
+def _display_activity_report(activity_data: dict[str, Any], activity_type: str) -> None:
     """Display activity report."""
     click.echo(f"📈 Activity Summary ({activity_data['period']}):")
     click.echo(f"  🔄 Pipelines run: {activity_data['pipelines_run']}")
 
-    if type in ["all", "model"]:
+    if activity_type in ["all", "model"]:
         click.echo(f"  🤖 Models trained: {activity_data['models_trained']}")
 
-    if type in ["all", "data"]:
+    if activity_type in ["all", "data"]:
         click.echo(f"  📊 Datasets processed: {activity_data['datasets_processed']}")
 
     click.echo(f"  ⏱️  Total processing time: {activity_data['total_processing_time'] / 3600:.1f} hours")

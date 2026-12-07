@@ -215,7 +215,7 @@ class DatasetCatalog:
             "generated": datetime.now(UTC).isoformat(),
             "statistics": self.get_statistics(),
             "sources": [self._source_to_dict(source) for source in self.sources],
-            "evaluations": [self._evaluation_to_dict(eval) for eval in self.evaluations],
+            "evaluations": [self._evaluation_to_dict(evaluation) for evaluation in self.evaluations],
             "acquired_datasets": [self._acquired_dataset_to_dict(ds) for ds in self.acquired_datasets],
             "integration_plans": [self._integration_plan_to_dict(plan) for plan in self.integration_plans],
         }
@@ -251,7 +251,7 @@ class DatasetCatalog:
 
         # Evaluation score statistics
         if self.evaluations:
-            scores = [eval.overall_score for eval in self.evaluations]
+            scores = [evaluation.overall_score for evaluation in self.evaluations]
             stats["evaluation_score_stats"] = {
                 "average": sum(scores) / len(scores),
                 "min": min(scores),
@@ -260,8 +260,8 @@ class DatasetCatalog:
 
             # Priority tier breakdown
             priority_counts: dict[str, int] = {}
-            for eval in self.evaluations:
-                priority_counts[eval.priority_tier] = priority_counts.get(eval.priority_tier, 0) + 1
+            for evaluation in self.evaluations:
+                priority_counts[evaluation.priority_tier] = priority_counts.get(evaluation.priority_tier, 0) + 1
             stats["evaluations_by_priority"] = priority_counts
 
         # Total dataset size

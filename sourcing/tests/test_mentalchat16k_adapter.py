@@ -22,10 +22,10 @@ def _write_csv(path: Path, rows: list[dict]) -> None:
 
 def _make_row(
     instruction: str = "You are a helpful mental health counselling assistant.",
-    input: str = "I've been feeling anxious lately.",
+    input_text: str = "I've been feeling anxious lately.",
     output: str = "I understand. Let's explore that together.",
 ) -> dict:
-    return {"instruction": instruction, "input": input, "output": output}
+    return {"instruction": instruction, "input": input_text, "output": output}
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def sample_rows():
     return [
         _make_row(),
         _make_row(
-            input="I can't sleep at night.",
+            input_text="I can't sleep at night.",
             output="Let's talk about your sleep hygiene.",
         ),
     ]
@@ -77,7 +77,7 @@ class TestMentalChat16KAdapter:
         assert msgs[0]["content"] == "You are a helpful mental health counselling assistant."
 
     def test_empty_input_skipped(self, adapter):
-        row = _make_row(input="")
+        row = _make_row(input_text="")
         records = adapter.convert_to_chatml([row])
         assert len(records) == 0
 

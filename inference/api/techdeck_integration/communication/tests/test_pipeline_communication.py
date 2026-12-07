@@ -37,7 +37,7 @@ from ai.inference.api.techdeck_integration.communication.progress_tracker import
 from ai.inference.api.techdeck_integration.communication.state_manager import StateManager
 from ai.inference.api.techdeck_integration.error_handling.custom_errors import (
     BiasDetectionError,
-    TimeoutError,
+    TechDeckTimeoutError,
     ValidationError,
 )
 from ai.inference.api.techdeck_integration.integration.redis_client import RedisClient
@@ -395,7 +395,7 @@ class TestErrorHandling:
         )
 
         # Simulate a retryable error
-        error = TimeoutError("Operation timed out")
+        error = TechDeckTimeoutError("Operation timed out")
 
         result = await error_recovery.attempt_stage_recovery(context, "validation", error)
 

@@ -600,7 +600,7 @@ class TherapeuticProgressTracker:
 
         return " ".join(summary_parts)
 
-    def export_client_history(self, client_id: str, output_path: str, format: str = "json"):
+    def export_client_history(self, client_id: str, output_path: str):
         """Export complete client history"""
         sessions = self.get_sessions(client_id)
         goals = self.get_goals(client_id, active_only=False)

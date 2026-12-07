@@ -132,20 +132,20 @@ class _ReportServiceStub:
         self,
         session_id: str,
         report_type: str,
-        format: str,
+        report_format: str,
         date_range: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         self.last_params = {
             "session_id": session_id,
             "report_type": report_type,
-            "format": format,
+            "format": report_format,
             "date_range": date_range,
         }
         return {
             "report_id": f"report_{session_id}",
             "session_id": session_id,
             "report_type": report_type,
-            "format": format,
+            "format": report_format,
             "generated_date": datetime(2025, 1, 1, 0, 0, 0, tzinfo=UTC),
             "content": {"summary": "ok"},
             "file_path": f"/tmp/{session_id}.json",

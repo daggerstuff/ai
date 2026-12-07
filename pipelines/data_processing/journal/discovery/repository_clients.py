@@ -283,7 +283,7 @@ class ZenodoClient:
         """Parse a Zenodo record into a DatasetSource."""
         try:
             metadata = record.get("metadata", {})
-            id = record.get("id", "")
+            record_id = record.get("id", "")
 
             # Extract basic info
             title = metadata.get("title", "Untitled")
@@ -324,10 +324,10 @@ class ZenodoClient:
 
             # Extract URL
             links = record.get("links", {})
-            url = links.get("html") or links.get("self", f"https://zenodo.org/record/{id}")
+            url = links.get("html") or links.get("self", f"https://zenodo.org/record/{record_id}")
 
             # Generate source ID
-            source_id = f"zenodo_{id}"
+            source_id = f"zenodo_{record_id}"
 
             return DatasetSource(
                 source_id=source_id,
