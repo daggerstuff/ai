@@ -58,6 +58,10 @@ from typing import Any
 
 from ai.tools.utilities.pipelines.clinical_accuracy_validator import ClinicalAccuracyValidator
 
+# StageConfig.source_files are written relative to the ``ai/`` package root, so
+# resolve against it rather than the caller's CWD.
+AI_PACKAGE_ROOT = Path(__file__).resolve().parents[4]
+
 # Import from stage_classifier for validation
 
 
@@ -494,8 +498,12 @@ def slice_datasets(
 
             # Check if source exists
             if not source.exists():
-                # Try relative to project root
-                source = Path.cwd() / source_path
+                # Try relative to the ai/ package root, then the caller's CWD
+                for base in (AI_PACKAGE_ROOT, Path.cwd()):
+                    candidate = base / source_path
+                    if candidate.exists():
+                        source = candidate
+                        break
                 if not source.exists():
                     report["warnings"].append(f"Source not found: {source_path}")
                     stage_report["source_files"].append(

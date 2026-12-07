@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import importlib
 import json
 import os
 import sys
@@ -12,7 +13,11 @@ from typing import Any
 
 import aiohttp
 
-from ai.qa.validation.therapy_bench import paired_eval
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+paired_eval = importlib.import_module("ai.qa.validation.therapy_bench.paired_eval")
 
 HTTP_ERROR_STATUS = 400
 

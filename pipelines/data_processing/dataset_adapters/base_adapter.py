@@ -27,6 +27,7 @@ Output records conform to the standardized ChatML schema:
 from __future__ import annotations
 
 import json
+import logging
 from abc import ABC, abstractmethod
 from datetime import UTC, datetime
 from pathlib import Path
@@ -34,6 +35,8 @@ from typing import Any
 
 from ai.pipelines.data_processing.utils.converters import save_jsonl
 from ai.pipelines.data_processing.utils.validators import filter_valid
+
+logger = logging.getLogger(__name__)
 
 
 class BaseDatasetAdapter(ABC):
@@ -85,7 +88,7 @@ class BaseDatasetAdapter(ABC):
         chatml_data = self.convert_to_chatml(raw_data)
         validated_data = self.validate(chatml_data)
         output_path = self._save_as_jsonl(validated_data)
-        print(f"[{self.dataset_name}] {len(validated_data)} records -> {output_path}")
+        logger.info(f"[{self.dataset_name}] {len(validated_data)} records -> {output_path}")
         return output_path
 
     def _save_as_jsonl(self, data: list[dict[str, Any]]) -> Path:

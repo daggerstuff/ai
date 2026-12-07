@@ -619,6 +619,30 @@ ignore = []
 # builder takes one per flag. Printing is this module's entire output surface.
 "training/ovh_v23_qwen3_8b/submit.py" = ["PLR0913", "S603", "T201"]
 
+# T201 script exceptions (PIX-5307): stdout is the interface for these
+# CLI/`__main__` entry points inside otherwise-library trees. Library-path
+# prints were converted to logging instead (dataset_adapters/base_adapter,
+# qa/validation/cross_condition_transfer).
+"inference/api/ift_inference.py" = ["T201"]
+"models/moe_architecture.py" = ["T201"]
+"models/therapeutic_progress_tracker.py" = ["T201"]
+"pkg_mera/platform/mental_ift_orchestrator.py" = ["T201"]
+"rag/nemotron_benchmark.py" = ["T201"]
+"pipelines/**/scripts/*.py" = ["T201"]
+"pipelines/dpo_ingestion.py" = ["T201"]
+"pipelines/ingestion_deduplication.py" = ["T201"]
+"pipelines/orchestration/stage_organizer.py" = ["T201"]
+"pipelines/data_processing/orchestration/extract_everything.py" = ["T201"]
+"pipelines/voice/convert_dialogue_datasets.py" = ["T201"]
+"pipelines/voice/persona_blender.py" = ["T201"]
+"pipelines/voice/pipeline.py" = ["T201"]
+"qa/validation/ift_comparison.py" = ["T201"]
+"qa/validation/therapy_bench/decision_job.py" = ["T201"]
+"qa/validation/therapy_bench/decision_review.py" = ["T201"]
+"qa/validation/therapy_bench/decision_study.py" = ["T201"]
+"qa/validation/therapy_bench/review_kit.py" = ["T201"]
+"tools/utilities/platform/mental_ift_orchestrator.py" = ["T201"]
+
 # Directory-level scoping for the remaining legacy debt (PIX-5253 follow-up):
 # style/complexity rules that predate the lint policy are ignored per top-level
 # tree, exactly matching the rule set each tree actually violates. Correctness
@@ -630,22 +654,22 @@ ignore = []
 "data/**/*.py" = ["PLC0415", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "T201", "UP042"]
 "ehr/**/*.py" = ["PLR2004"]
 "evals/**/*.py" = ["PLR0911", "PLR2004", "RUF012", "UP042"]
-"inference/**/*.py" = ["PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "UP042"]
+"inference/**/*.py" = ["PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "UP042"]
 "infrastructure/**/*.py" = ["PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RUF012", "SIM102", "SIM108", "SIM115"]
 "memory/**/*.py" = ["PLC0415", "PLR2004"]
-"models/**/*.py" = ["PLC0415", "PLR0913", "PLR0917", "PLR2004", "RET504", "SIM108", "T201"]
+"models/**/*.py" = ["PLC0415", "PLR0913", "PLR0917", "PLR2004", "RET504", "SIM108"]
 "monitoring/**/*.py" = ["PLR0913", "PLR0917", "PLR2004"]
 "multimodal/**/*.py" = ["PLR2004"]
-"pipelines/**/*.py" = ["C416", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF012", "RUF015", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115", "T201"]
-"pkg_mera/**/*.py" = ["PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "UP042"]
-"qa/**/*.py" = ["C416", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "SIM102", "SIM105", "SIM115", "SIM117", "T201", "UP042"]
-"rag/**/*.py" = ["PLC0415", "PLR2004", "T201"]
+"pipelines/**/*.py" = ["C416", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF012", "RUF015", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115"]
+"pkg_mera/**/*.py" = ["PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "UP042"]
+"qa/**/*.py" = ["C416", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "SIM102", "SIM105", "SIM115", "SIM117", "UP042"]
+"rag/**/*.py" = ["PLC0415", "PLR2004"]
 "receipts/**/*.py" = ["PLC0415"]
 "research/**/*.py" = ["C401", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLR2004", "RET503", "RUF005", "RUF012", "SIM102", "UP042"]
 "scripts/**/*.py" = ["PLC0415"]
 "sourcing/**/*.py" = ["E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "RUF015", "SIM102", "SIM105", "SIM115", "T201"]
 "tests/**/*.py" = ["PLC0415", "PLR2004", "SIM115"]
-"tools/**/*.py" = ["C416", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF005", "RUF012", "SIM102", "SIM103", "SIM105", "SIM115", "T201", "UP028", "UP042"]
+"tools/**/*.py" = ["C416", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF005", "RUF012", "SIM102", "SIM103", "SIM105", "SIM115", "UP028", "UP042"]
 "training/**/*.py" = ["C401", "C416", "C417", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "RET504", "RUF005", "RUF012", "RUF046", "SIM102", "SIM105", "SIM113", "SIM115", "T201", "UP042"]
 
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
