@@ -4,7 +4,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 from fastapi import HTTPException
 
@@ -24,7 +24,12 @@ from .fastmcp_parsing import (
 )
 
 logger = logging.getLogger("mcp_server")
-_manager_instance = None
+
+
+class _ManagerState:
+    """Holds the lazily-initialised shared memory manager."""
+
+    instance: ClassVar[Any] = None
 
 
 @dataclass(frozen=True)
@@ -35,12 +40,10 @@ class AuthorizedToolContext:
 
 def get_manager() -> Any:
     """Retrieve the global memory manager instance."""
-    global _manager_instance
+    if _ManagerState.instance is None:
+        _ManagerState.instance = get_required_memory_manager()
 
-    if _manager_instance is None:
-        _manager_instance = get_required_memory_manager()
-
-    return _manager_instance
+    return _ManagerState.instance
 
 
 def get_recent_memories(manager: Any, user_id: str, limit: int) -> list[dict[str, Any]]:

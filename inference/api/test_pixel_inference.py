@@ -408,7 +408,6 @@ class TestPalEndpoints:
         ):
             import ai.inference.api.pixel_inference_service as svc
 
-            svc.pal_wrapper = None
             importlib.reload(svc)
             from fastapi.testclient import TestClient
 

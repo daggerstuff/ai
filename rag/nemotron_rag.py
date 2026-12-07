@@ -34,48 +34,50 @@ import warnings
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
-
-faiss: Any | None = None
-FAISS_AVAILABLE = False
-
 from openai import AsyncOpenAI
 from pydantic import BaseModel, ConfigDict, Field
 
 logger = logging.getLogger(__name__)
 
 
+class _FaissLoader:
+    """Caches a successfully-imported faiss module; failures are retried."""
+
+    module: ClassVar[Any] = None
+
+    @classmethod
+    def load(cls) -> Any | None:
+        """Lazily import FAISS to avoid importing the native extension at module import time."""
+        if cls.module is not None:
+            return cls.module
+
+        try:
+            with warnings.catch_warnings():
+                # Keep warning policy strict, but isolate known upstream SWIG warnings so
+                # importing FAISS on CPython 3.13 does not crash test runs.
+                warnings.simplefilter("error", DeprecationWarning)
+                warnings.filterwarnings(
+                    "ignore",
+                    category=DeprecationWarning,
+                    message=(
+                        r"builtin type (SwigPyPacked|SwigPyObject|swigvarlink) "
+                        r"has no __module__ attribute"
+                    ),
+                )
+                import faiss as _faiss
+
+            cls.module = _faiss
+            return cls.module
+        except Exception as exc:  # pragma: no cover - defensive for optional dependency failures
+            logger.debug("FAISS import failed during lazy load: %s", exc)
+            return None
+
+
 def _load_faiss() -> Any | None:
-    """Lazily import FAISS to avoid importing native extension at module import time."""
-    global faiss, FAISS_AVAILABLE
-    if FAISS_AVAILABLE and faiss is not None:
-        return faiss
-
-    try:
-        with warnings.catch_warnings():
-            # Keep warning policy strict, but isolate known upstream SWIG warnings so
-            # importing FAISS on CPython 3.13 does not crash test runs.
-            warnings.simplefilter("error", DeprecationWarning)
-            warnings.filterwarnings(
-                "ignore",
-                category=DeprecationWarning,
-                message=(
-                    r"builtin type (SwigPyPacked|SwigPyObject|swigvarlink) "
-                    r"has no __module__ attribute"
-                ),
-            )
-            import faiss as _faiss
-
-        faiss = _faiss
-        FAISS_AVAILABLE = True
-        return faiss
-    except Exception as exc:  # pragma: no cover - defensive for optional dependency failures
-        logger.debug("FAISS import failed during lazy load: %s", exc)
-        faiss = None
-        FAISS_AVAILABLE = False
-        return None
+    return _FaissLoader.load()
 
 
 # =============================================================================

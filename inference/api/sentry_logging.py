@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any
+from typing import Any, ClassVar
 
 try:
     import sentry_sdk
@@ -12,7 +12,10 @@ except ImportError:
     sentry_sdk = None
 
 
-_SENTRY_INITIALIZED = False
+class _SentryState:
+    """Tracks whether Sentry logging has been initialized."""
+
+    initialized: ClassVar[bool] = False
 
 
 def resolve_sentry_dsn() -> str | None:
@@ -56,8 +59,7 @@ def initialize_sentry_logging(service_name: str | None = None) -> bool:
     if not dsn:
         return False
 
-    global _SENTRY_INITIALIZED
-    if _SENTRY_INITIALIZED:
+    if _SentryState.initialized:
         return True
 
     sentry_sdk.init(
@@ -71,7 +73,7 @@ def initialize_sentry_logging(service_name: str | None = None) -> bool:
         server_name=service_name,
     )
 
-    _SENTRY_INITIALIZED = True
+    _SentryState.initialized = True
     return True
 
 

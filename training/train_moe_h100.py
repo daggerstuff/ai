@@ -10,7 +10,7 @@ import os
 import signal
 import time
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, ClassVar
 
 import torch
 from datasets import Dataset
@@ -29,9 +29,14 @@ from transformers import (
     TrainingArguments,
 )
 
-# Global shutdown flag
-shutdown_requested = False
-training_start_time = None
+
+class _TrainState:
+    """Module-level training state (shutdown flag, start time)."""
+
+    shutdown_requested: ClassVar[bool] = False
+    training_start_time: ClassVar[Any] = None
+
+
 MAX_TRAINING_HOURS = 12
 
 
@@ -60,8 +65,7 @@ def should_apply_safety_filter(sample: dict, safety_config: dict) -> bool:
 
 
 def signal_handler(signum, frame):
-    global shutdown_requested
-    shutdown_requested = True
+    _TrainState.shutdown_requested = True
 
 
 signal.signal(signal.SIGTERM, signal_handler)
@@ -83,7 +87,7 @@ class TimeConstraintCallback(TrainerCallback):
 
     def on_step_end(self, args, state, control, **kwargs):
 
-        if shutdown_requested:
+        if _TrainState.shutdown_requested:
             control.should_training_stop = True
             control.should_save = True
             return control
@@ -137,7 +141,7 @@ class MoETrainingCallback(TrainerCallback):
 
     def on_log(self, args, state, control, model=None, logs=None, **kwargs):
 
-        if shutdown_requested:
+        if _TrainState.shutdown_requested:
             control.should_training_stop = True
             return control
 
@@ -176,7 +180,7 @@ class MoETrainingCallback(TrainerCallback):
                     "training/steps_completed": self.step_count,
                     "training/best_loss": self.best_loss,
                     "training/patience_counter": self.patience_counter,
-                    "system/shutdown_requested": shutdown_requested,
+                    "system/shutdown_requested": _TrainState.shutdown_requested,
                     "safety/edge_case_count": self.edge_case_count,
                     "safety/edge_case_bypass_count": self.edge_case_bypass_count,
                 }
@@ -361,9 +365,7 @@ def create_h100_training_args(
 
 
 def main():
-    global training_start_time
-
-    training_start_time = datetime.now(UTC)
+    _TrainState.training_start_time = datetime.now(UTC)
     wandb_run = None
 
     try:
@@ -496,7 +498,7 @@ def main():
         )
 
         # Train
-        if not shutdown_requested:
+        if not _TrainState.shutdown_requested:
             wandb.log({"training/status": "started"})
 
             (training_args.per_device_train_batch_size * training_args.gradient_accumulation_steps)
@@ -511,7 +513,7 @@ def main():
 
             wandb.log({"training/status": "completed"})
 
-            (datetime.now(UTC) - training_start_time).total_seconds() / 3600
+            (datetime.now(UTC) - _TrainState.training_start_time).total_seconds() / 3600
 
     except KeyboardInterrupt:
         if wandb_run:
@@ -527,8 +529,8 @@ def main():
         if wandb_run:
             with contextlib.suppress(Exception):
                 wandb.finish()
-        if training_start_time:
-            (datetime.now(UTC) - training_start_time).total_seconds() / 3600
+        if _TrainState.training_start_time:
+            (datetime.now(UTC) - _TrainState.training_start_time).total_seconds() / 3600
 
 
 if __name__ == "__main__":
