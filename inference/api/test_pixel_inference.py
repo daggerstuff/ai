@@ -12,9 +12,11 @@ Tests cover:
 """
 
 import asyncio
+import importlib
 import sys
 import time
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -391,8 +393,6 @@ class TestPalEndpoints:
     @pytest.fixture
     def client(self):
         """Build a TestClient with PAL wrapper initialized (stub clients)."""
-        import importlib
-        from unittest.mock import patch
 
         with patch.dict(
             os.environ,

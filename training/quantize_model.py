@@ -48,7 +48,10 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
+import subprocess
 import sys
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -216,8 +219,6 @@ def quantize_gguf(
 
     Returns the output path (the .gguf file).
     """
-    import os
-    import subprocess
 
     llama_dir = os.environ.get("LLAMA_CPP_DIR", "")
     if not llama_dir or not Path(llama_dir).exists():
@@ -289,7 +290,6 @@ def benchmark_latency(
 
     Returns the average tokens/sec across ``rounds`` runs.
     """
-    import time
 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer

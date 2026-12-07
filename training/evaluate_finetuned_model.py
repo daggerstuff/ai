@@ -17,6 +17,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import statistics
@@ -433,7 +434,6 @@ class ModelEvaluator:
 
 def main():
     """CLI entry point."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Evaluate fine-tuned model")
 

@@ -29,6 +29,7 @@ module stays importable — and its pure helpers unit-testable — without them.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -165,7 +166,6 @@ class AdaptionLoraModel:
         cfg: ModelLoadConfig,
     ) -> Any:
         """Text-only load: checkpoint config + prefix-remapped public weights + native PEFT."""
-        import json
 
         import torch
         from huggingface_hub import hf_hub_download

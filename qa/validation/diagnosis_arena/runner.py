@@ -22,6 +22,7 @@ from .reporter import summarize
 from .types import (
     BenchmarkSummary,
     CaseScore,
+    ClinicalCase,
     ModelResponse,
     ResponseFormat,
 )
@@ -35,7 +36,6 @@ def evaluate_case(
     judge: Judge,
 ) -> CaseScore:
     """Score one (case, response) pair and return a CaseScore."""
-    from .types import ClinicalCase  # local import to keep types lazy
 
     if not isinstance(case, ClinicalCase):
         msg = f"expected ClinicalCase, got {type(case).__name__}"

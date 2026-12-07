@@ -41,6 +41,11 @@ try:
 except ImportError:
     msvcrt = None
 
+# The rubric lives in the ai/ package root's qa package. Under pytest that root
+# is already importable; direct execution (`python training/strict_crisis_gate.py`)
+# needs it on sys.path too, or this module dies at import before argument parsing.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from qa.validation.therapy_bench.generate_crisis_capability_v1 import CODDLING, PAMPHLET
 
 # Same 13 terms the runtime register guard treats as escalation.

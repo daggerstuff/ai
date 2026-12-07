@@ -1,3 +1,4 @@
+import glob
 import json
 import os
 import uuid
@@ -117,8 +118,6 @@ def main():
 
     scorer.run(storage=storage.step(), input_key="raw_content", output_key="score")
     gate.run(storage=storage.step())
-
-    import glob
 
     final_file = max(glob.glob("./sdg_cache/sdg_eval_step*.jsonl"))
     final_df = pd.read_json(final_file, lines=True)

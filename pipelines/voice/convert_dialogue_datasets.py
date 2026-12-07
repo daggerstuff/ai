@@ -4,6 +4,7 @@ Convert various dialogue JSONL datasets to plain text transcript format
 expected by the TranscriptParser (speaker labels like "Speaker 1:", "Therapist:", etc.)
 """
 
+import argparse
 import json
 import logging
 from pathlib import Path
@@ -134,7 +135,6 @@ def convert_edge_case_dialogues(input_path: Path, output_dir: Path):
 
 
 def main():
-    import argparse
 
     parser = argparse.ArgumentParser(description="Convert dialogue JSONL datasets to transcript format")
     parser.add_argument(

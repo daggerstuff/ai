@@ -12,7 +12,10 @@ Covers the spec's verification and testing checklist:
 * Evidence Collector: dict/JSON ingest of the three evidence streams.
 """
 
+import json
+import pathlib
 import random
+import tempfile
 import time
 import unittest
 from unittest import mock
@@ -382,9 +385,6 @@ class TestEvidenceCollector(unittest.TestCase):
         assert all(r.source == "safety_alerts" for r in rows)
 
     def test_ingest_json(self):
-        import json
-        import pathlib
-        import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "evidence.json"

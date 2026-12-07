@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib
 import logging
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -532,7 +533,6 @@ class EmotionTrajectory:
 
 
 def _get_env(key: str, fallback: str) -> str:
-    import os
 
     return os.environ.get(key, fallback)
 

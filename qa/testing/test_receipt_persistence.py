@@ -1,6 +1,7 @@
 """R5/INT-5: Receipt-ledger persistence + audit export tests."""
 
 import hashlib
+import sys
 
 import pytest
 
@@ -194,7 +195,6 @@ def test_postgres_store_requires_dsn(monkeypatch):
 
 
 def test_postgres_store_requires_driver(monkeypatch):
-    import sys
 
     # sys.modules None-entry makes `import psycopg[2]` raise ImportError.
     monkeypatch.setitem(sys.modules, "psycopg", None)

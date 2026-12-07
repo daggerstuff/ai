@@ -26,6 +26,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import random
@@ -465,7 +466,6 @@ def train(
 
 def main():
     """CLI entry point."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Fine-tune model with memory-augmented dataset")
 

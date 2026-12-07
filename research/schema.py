@@ -9,6 +9,7 @@ JSON Schema: ai/research/schema.json
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -312,7 +313,6 @@ class ScoringWeights:
 
     @classmethod
     def from_env(cls) -> ScoringWeights:
-        import os
 
         return cls(
             alpha=float(os.environ.get("MEMORY_SCORE_ALPHA", "0.25")),

@@ -7,6 +7,7 @@ to run cognitive patient simulation sessions.
 from __future__ import annotations
 
 import re
+import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -101,7 +102,6 @@ class PatientPsiEngine:
         self._profile_registry = profile_registry or ProfileRegistry()
         self._style_registry = style_registry or StyleRegistry()
         self._sessions: dict[str, SimulationSession] = {}
-        import threading
 
         self._lock = threading.Lock()
 

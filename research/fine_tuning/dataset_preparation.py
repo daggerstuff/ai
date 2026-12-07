@@ -11,6 +11,7 @@ import json
 import logging
 import math
 import random
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -160,7 +161,6 @@ class DatasetPreparator:
 
     def _check_pii(self, examples: list[TrainingExample]) -> bool:
         """Check for PII leakage in training data."""
-        import re
 
         for ex in examples:
             for pattern in PII_PATTERNS:

@@ -268,7 +268,6 @@ class DualModelQualityJudge:
 
     @staticmethod
     def _nebius_client(model: str) -> Any:
-        import os
 
         from ai.tools.utilities.common.llm_client import LLMClient
 
@@ -286,7 +285,6 @@ class DualModelQualityJudge:
 
     @staticmethod
     def _gateway_client(model: str) -> Any:
-        import os
 
         from ai.tools.utilities.common.llm_client import LLMClient
 
@@ -298,7 +296,6 @@ class DualModelQualityJudge:
 
     @staticmethod
     def _nim_client(model: str) -> Any:
-        import os
 
         from ai.tools.utilities.common.llm_client import LLMClient
 
@@ -318,7 +315,6 @@ class DualModelQualityJudge:
 
     @staticmethod
     def _cloudflare_client(model: str) -> Any:
-        import os
 
         from ai.tools.utilities.common.llm_client import LLMClient
 

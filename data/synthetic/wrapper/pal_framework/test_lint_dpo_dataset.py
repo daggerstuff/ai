@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from lint_dpo_dataset import lint_file, validate_record
@@ -103,7 +104,6 @@ def test_lint_file_bad_json(tmp_path: Path):
 
 
 def test_lint_file_mixed(tmp_path: Path):
-    import json
 
     p = tmp_path / "d.jsonl"
     lines = [json.dumps(_valid_record()), "{bad}", json.dumps(_valid_record())]

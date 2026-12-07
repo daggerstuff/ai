@@ -26,7 +26,9 @@ Usage:
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -426,8 +428,6 @@ def create_dream_output(
     emotional_tone: str | None = None,
 ) -> DreamOutput:
     """Helper to create dream output for testing."""
-    import hashlib
-    import time
 
     dream_id = hashlib.sha256(f"{user_id}:{time.time()}".encode()).hexdigest()[:16]
 

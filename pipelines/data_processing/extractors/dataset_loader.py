@@ -1,4 +1,5 @@
 import csv
+import json
 
 from .s3_streamer import S3Streamer
 
@@ -11,7 +12,6 @@ class DatasetLoader:
 
     def load_jsonl(self, prefix, source_family, category):
         """Streams a JSONL or JSON dataset from a specific S3 prefix."""
-        import json
 
         files = list(self.streamer.list_files(prefix))
         for f in files:

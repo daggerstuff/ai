@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Orchestrate sdg_pipeline.py as subprocess for each niche category sequentially."""
 
+import json
 import os
 import subprocess
 import time
@@ -120,8 +121,6 @@ def main():
         mark = "OK" if r["samples"] >= 500 else "LOW"
         log(f"  [{mark}] {r['category']}: {r['samples']} samples ({r['elapsed_s']}s)")
     log(f"Passed: {passed}/{len(results)}")
-
-    import json
 
     report = {
         "completed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

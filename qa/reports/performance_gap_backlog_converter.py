@@ -9,6 +9,7 @@ operational work, not only diagnostics.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from dataclasses import dataclass, field
@@ -371,7 +372,6 @@ class PerformanceGapBacklogConverter:
 
 def _main() -> None:
     """Simple manual invocation for ad-hoc conversion payloads."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Convert performance gaps into backlog updates")
     parser.add_argument(

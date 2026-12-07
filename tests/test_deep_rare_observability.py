@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 
 import pytest
 
@@ -66,7 +67,6 @@ class TestMetricsCollector:
         assert "test_metric" in prom
 
     def test_thread_safety(self, metrics: MetricsCollector):
-        import threading
 
         def worker():
             for _ in range(100):

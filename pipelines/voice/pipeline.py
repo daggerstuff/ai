@@ -7,6 +7,7 @@ Parses Tim Fletcher YouTube transcripts into dialogue turns for voice training.
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import re
@@ -139,7 +140,6 @@ class TranscriptParser:
 
 def main() -> None:
     """CLI entry point for transcript parsing."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Parse transcripts into dialogue turns")
     parser.add_argument(

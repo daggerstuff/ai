@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import json as _json
 import logging
 import sys
 from dataclasses import asdict, dataclass, field
@@ -226,7 +227,6 @@ def recovery_finetune(
 
     Returns a dict with training metrics (loss history, steps).
     """
-    import json as _json
 
     from transformers import TrainingArguments
 

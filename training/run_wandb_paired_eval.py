@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import importlib
 import json
 import os
 import sys
@@ -13,11 +12,12 @@ from typing import Any
 
 import aiohttp
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
+# The rubric lives in the ai/ package root's qa package. Under pytest that root
+# is already importable; direct execution (`python training/run_wandb_paired_eval.py`)
+# needs it on sys.path too, or this module dies at import before argument parsing.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-paired_eval = importlib.import_module("ai.qa.validation.therapy_bench.paired_eval")
+from qa.validation.therapy_bench import paired_eval
 
 HTTP_ERROR_STATUS = 400
 

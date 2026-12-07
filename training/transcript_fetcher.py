@@ -11,6 +11,8 @@ import logging
 import re
 import subprocess
 import sys
+import tempfile
+import time as time_mod
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -334,7 +336,6 @@ def _fetch_video_metadata(url: str) -> dict:
 
 
 def _fetch_subtitles(video_id: str, lang: str) -> Path | None:
-    import tempfile
 
     tmp = Path(tempfile.mkdtemp())
     out_template = tmp / "%(id)s.%(ext)s"
@@ -427,8 +428,6 @@ def run_fetch(args: argparse.Namespace) -> None:
             import time
 
             time.sleep(rate_limit)
-
-    import time as time_mod
 
     manifest = {
         "generated_at": time_mod.strftime("%Y-%m-%dT%H:%M:%SZ", time_mod.gmtime()),

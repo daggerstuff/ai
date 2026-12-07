@@ -5,6 +5,7 @@ Extracts structured metadata from documents (PDF, text, HTML, EPUB)
 for use in the academic sourcing pipeline.
 """
 
+import html.parser
 import logging
 import re
 from dataclasses import dataclass, field
@@ -153,7 +154,6 @@ class MetadataExtractor:
 
     def _extract_html_text(self, path: Path) -> str:
         """Extract text from HTML by stripping tags."""
-        import html.parser
 
         class _Stripper(html.parser.HTMLParser):
             def __init__(self) -> None:

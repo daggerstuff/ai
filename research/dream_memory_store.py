@@ -12,8 +12,10 @@ depending on deployment configuration.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import os
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, ClassVar, Protocol, runtime_checkable
@@ -264,8 +266,6 @@ class MongoDBDreamStore:
         category: str | None = None,
     ) -> str | None:
         """Store a memory document in the unified_memories collection."""
-        import hashlib
-        import time
 
         memory_id = hashlib.sha256(f"{user_id}:{time.time()}:{content[:64]}".encode()).hexdigest()[:24]
 

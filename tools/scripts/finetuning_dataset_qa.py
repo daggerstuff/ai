@@ -15,6 +15,7 @@ Key Features:
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import re
@@ -657,7 +658,6 @@ class QualityAssurance:
 
 def main():
     """CLI entry point for QA checks."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Run quality assurance checks on fine-tuning dataset")
     parser.add_argument(

@@ -13,7 +13,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -76,7 +76,6 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
         """)
 
         # Insert test data
-        from datetime import timedelta
 
         base_time = datetime.now(UTC) - timedelta(days=15)
         test_conversations = [
@@ -293,7 +292,6 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
         assert all(df_priority["tier"] == "priority_1")
 
         # Test date range filter
-        from datetime import timedelta
 
         base_time = datetime.now(UTC) - timedelta(days=15)
         start_date = base_time + timedelta(days=1)

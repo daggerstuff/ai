@@ -28,6 +28,7 @@ Usage
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import json
 import uuid
@@ -1418,7 +1419,6 @@ class QueueMetricsExporter:
 
 def main() -> None:
     """CLI entry point for review queue operations."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Human Review Queue CLI")
     parser.add_argument("command", choices=["list", "approve", "reject", "stats", "metrics", "alerts"])

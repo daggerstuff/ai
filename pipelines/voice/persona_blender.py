@@ -8,6 +8,7 @@ into dialogue pairs for voice training data generation.
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import re
@@ -213,7 +214,6 @@ class PersonaBlender:
 
 def main() -> None:
     """CLI entry point for persona blending."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Blend voice persona into dialogue pairs")
     parser.add_argument(

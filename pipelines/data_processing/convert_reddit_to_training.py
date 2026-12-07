@@ -3,6 +3,7 @@ import hashlib
 import json
 import logging
 import random
+import re as _re
 from pathlib import Path
 
 # Configure logging
@@ -35,7 +36,6 @@ class RedditConverter:
 
     def _scrub(self, text: str) -> str:
         """Strip anything that looks like a Reddit /u/ or r/ reference for privacy."""
-        import re as _re
 
         text = _re.sub(r"/u/\w+", "[user]", text)
         return _re.sub(r"/r/\w+", "[subreddit]", text)

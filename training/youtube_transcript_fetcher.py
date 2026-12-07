@@ -9,7 +9,7 @@ import json
 import logging
 import re
 import sys
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -296,7 +296,6 @@ def main():
             failed += 1
 
     # Create manifest
-    from datetime import datetime
 
     manifest = {
         "generated_at": datetime.now(UTC).isoformat(),

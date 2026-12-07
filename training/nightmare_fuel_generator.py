@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import concurrent.futures
 import json
 import logging
 import math
@@ -496,8 +497,6 @@ def generate_nightmare_scenario(
         asyncio.get_running_loop()
     except RuntimeError:
         return asyncio.run(_run())
-
-    import concurrent.futures
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
         return pool.submit(asyncio.run, _run()).result()

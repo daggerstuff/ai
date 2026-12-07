@@ -2,6 +2,8 @@
 """Tests for Linear backlog dispatch behavior."""
 
 import time
+import urllib.error
+import urllib.request
 
 from ai.qa.reports.linear_backlog_action_builder import build_linear_backlog_payload
 from ai.qa.reports.linear_backlog_dispatcher import LinearBacklogDispatcher
@@ -102,8 +104,6 @@ def test_dispatch_creates_items_when_api_called(monkeypatch, tmp_path):
         assert b"issueCreate" in request_obj.data
         return DummyResponse()
 
-    import urllib.request
-
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
     result = dispatcher.dispatch_backlog_actions(payload)
@@ -173,8 +173,6 @@ def test_dispatch_updates_existing_issue_when_cached_state_present(monkeypatch, 
         assert "issueUpdate" in parsed["query"]
         assert parsed["variables"]["input"]["id"] == "ISSUE-OLD"
         return DummyResponse()
-
-    import urllib.request
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
@@ -258,8 +256,6 @@ def test_dispatch_includes_configured_linear_ids(monkeypatch, tmp_path):
         )
         return DummyResponse()
 
-    import urllib.request
-
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
     result = dispatcher.dispatch_backlog_actions(payload)
@@ -326,9 +322,6 @@ def test_dispatch_retries_transient_url_errors(monkeypatch, tmp_path):
         if attempts["count"] == 1:
             raise urllib.error.URLError("temporary network failure")
         return DummyResponse()
-
-    import urllib.error
-    import urllib.request
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
     monkeypatch.setattr(time, "sleep", lambda _seconds: None)
@@ -402,8 +395,6 @@ def test_dispatch_falls_back_to_create_when_update_id_is_stale(monkeypatch, tmp_
                 '{ "id": "ISSUE-RECOVERED", "title": "Retire stale assignment" }}}}'
             )
         raise AssertionError("unexpected mutation")
-
-    import urllib.request
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 

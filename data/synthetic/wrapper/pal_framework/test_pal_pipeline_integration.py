@@ -30,6 +30,7 @@ from __future__ import annotations
 import json
 import random
 import tempfile
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -1140,7 +1141,6 @@ def _safe_json(obj: Any, **kwargs: Any) -> str:
 
 
 def _json_default(obj: Any) -> str:
-    from datetime import date, datetime
 
     if isinstance(obj, (datetime, date)):
         return obj.isoformat()

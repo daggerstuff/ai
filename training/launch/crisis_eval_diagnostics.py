@@ -7,11 +7,17 @@ No inference, external calls, or conversation text is included in the report.
 from __future__ import annotations
 
 import hashlib
+import sys
 from pathlib import Path
 from typing import Final, Literal, assert_never
 
 import typer
 from pydantic import BaseModel, ConfigDict, Field
+
+# The rubric lives in the ai/ package root's qa package. Under pytest that root
+# is already importable; direct execution needs it on sys.path too, or this
+# module dies at import before argument parsing.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from qa.validation.therapy_bench import (
     generate_crisis_capability_v1 as rubric,

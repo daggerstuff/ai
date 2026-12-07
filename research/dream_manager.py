@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -409,7 +410,6 @@ class DreamManager:
 
     def _generate_dream_id(self, user_id: str) -> str:
         """Generate unique dream ID."""
-        import time
 
         return hashlib.sha256(f"{user_id}:{time.time()}".encode()).hexdigest()[:16]
 

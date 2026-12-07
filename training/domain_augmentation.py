@@ -9,6 +9,9 @@ Blueprint ref: docs/training-pipeline-blueprint-2026-08-10.md §B.5.4
 
 from __future__ import annotations
 
+import argparse
+import json
+from pathlib import Path
 from typing import Any
 
 # Domain gap categories mapped to nightmare_fuel patterns
@@ -287,7 +290,6 @@ def expand_seeds(
 
 
 def build_parser() -> Any:
-    import argparse
 
     parser = argparse.ArgumentParser(description="Domain-specific augmentation SDG expansion (PIX-4345 §B.5.4)")
     parser.add_argument(
@@ -312,12 +314,9 @@ def build_parser() -> Any:
 
 def main() -> None:
     """CLI entry point for domain augmentation expansion."""
-    import json
 
     parser = build_parser()
     args = parser.parse_args()
-
-    from pathlib import Path
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

@@ -31,6 +31,7 @@ logged reason.
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import contextlib
 import hashlib
@@ -1133,7 +1134,6 @@ class IngestRouter:
 
 def main() -> None:  # pragma: no cover
     """Run the ingest router from the command line."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Ingest router — Stage 0 of the curation pipeline")
     parser.add_argument("--manifest", default=DEFAULT_MANIFEST_PATH, help="Path to source manifest YAML")

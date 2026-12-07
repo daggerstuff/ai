@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from ai.research.reprioritization_engine import EvidenceItem, ReprioritizationEngine
 
 
@@ -24,7 +26,6 @@ def test_reprioritization_engine_no_evidence():
 def test_evidence_item_has_timestamp():
     item = EvidenceItem(source_id="s1", evidence_type="gap", score=1.0, details={})
     assert item.timestamp is not None
-    from datetime import datetime
 
     datetime.fromisoformat(item.timestamp)
 

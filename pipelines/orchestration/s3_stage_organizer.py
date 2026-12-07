@@ -13,6 +13,7 @@ import logging
 import random
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -480,7 +481,6 @@ class S3StageOrganizer:
                 )
 
         # Write to local temp file then rclone copy
-        import tempfile
 
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
             json.dump(manifests, f, indent=2)

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
+import time
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -569,8 +571,6 @@ class TestAsyncInterface:
 
     def test_ajudge_runs_concurrently(self) -> None:
         """Verify that async batches calls concurrently (not sequentially)."""
-        import threading
-        import time
 
         active = 0
         max_active = 0

@@ -20,6 +20,11 @@ from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
+# The shared runner lives in the ai/ package root's qa package. Under pytest that
+# root is already importable; direct execution (`python training/local_paired_eval.py`)
+# needs it on sys.path too, or this module dies at import before argument parsing.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from qa.validation.therapy_bench import paired_eval
 
 CONFIG_SCHEMA_VERSION = 1

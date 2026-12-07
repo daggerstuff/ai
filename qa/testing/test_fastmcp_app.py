@@ -195,7 +195,6 @@ def test_fastmcp_surface_exposes_only_memory_primitives() -> None:
     assert str(type(fastmcp_app.mcp)).endswith("FastMCP'>")
 
     # Verify the expected tools are registered on the MCP server
-    import asyncio
 
     async def check_tools():
         tools = await fastmcp_app.mcp.list_tools()

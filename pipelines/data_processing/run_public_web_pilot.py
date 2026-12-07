@@ -28,6 +28,7 @@ import hashlib
 import json
 import logging
 import math
+import re
 import sys
 import time
 import urllib.error
@@ -85,7 +86,6 @@ class RedditConverter:
         self._seen_usernames: dict[str, str] = {}
 
     def _scrub(self, text: str) -> str:
-        import re
 
         text = re.sub(r"/u/\w+", "[user]", text)
         return re.sub(r"/r/\w+", "[subreddit]", text)

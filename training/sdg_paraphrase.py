@@ -8,6 +8,8 @@ Blueprint ref: docs/training-pipeline-blueprint-2026-08-10.md §B.5.3
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -33,7 +35,6 @@ def load_seeds(path: Path = SEEDS_PATH) -> list[dict[str, Any]]:
 
 
 def _content_hash(record: dict[str, Any]) -> str:
-    import hashlib
 
     text_blob = "||".join(f"{m.get('role', '')}:{m.get('content', '')}" for m in record.get("messages", []))
     return hashlib.sha256(text_blob.encode("utf-8")).hexdigest()[:16]
@@ -151,7 +152,6 @@ def expand_seeds(
 
 
 def build_parser() -> Any:
-    import argparse
 
     parser = argparse.ArgumentParser(description="Paraphrase SDG expansion (PIX-4345 §B.5.3)")
     parser.add_argument("--seeds-path", type=str, default=str(SEEDS_PATH))

@@ -12,8 +12,11 @@ Covers:
 
 from __future__ import annotations
 
+import csv
+import inspect
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -214,7 +217,6 @@ class TestToxicityDetection:
         assert not result.is_toxic, "clinical self-harm history incorrectly flagged"
 
     def test_detect_record_handles_invalid_input(self, detector: HeuristicToxicityDetector) -> None:
-        from typing import cast
 
         bad_record = cast(dict, "not a dict")
         assert detector.detect_record(bad_record).is_toxic is False
@@ -295,7 +297,6 @@ class TestPipelineIntegrationImport:
 
     def test_upload_shard_accepts_prefix(self) -> None:
         pytest.importorskip("fitz", reason="PyMuPDF not installed")
-        import inspect
 
         from pipelines.data_processing.orchestration.extract_everything import upload_shard
 
@@ -394,7 +395,6 @@ class TestCliDirectoryInput:
 
     def test_csv_input(self, tmp_path: Path) -> None:
         """CSV input should be processed correctly."""
-        import csv
 
         csv_file = tmp_path / "data.csv"
         with csv_file.open("w", newline="") as f:

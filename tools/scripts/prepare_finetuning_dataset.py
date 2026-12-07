@@ -19,9 +19,11 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import logging
+import random
 import re
 import secrets
 import sys
@@ -658,7 +660,6 @@ class FineTuningDatasetPreparer:
         Returns:
             Dictionary mapping split type to list of examples
         """
-        import random
 
         examples = examples or self.examples
         if not examples:
@@ -897,7 +898,6 @@ class FineTuningDatasetPreparer:
 
 def main():
     """CLI entry point."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Prepare fine-tuning dataset for Pixelated Empathy AI")
     parser.add_argument(

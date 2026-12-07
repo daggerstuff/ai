@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -278,7 +279,6 @@ class IFTComparisonStudy:
         task_type: str,
     ) -> dict[str, Any]:
         """Evaluate a single approach on a task."""
-        import time
 
         latencies: list[float] = []
         correct = 0

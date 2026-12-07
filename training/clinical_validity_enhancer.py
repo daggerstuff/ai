@@ -8,6 +8,7 @@ This pipeline enhances the clinical quality of training data by:
 4. Outputting enhanced training data suitable for therapeutic AI training
 """
 
+import argparse
 import json
 import logging
 from pathlib import Path
@@ -358,7 +359,6 @@ class ClinicalValidityEnhancer:
 
 def main():
     """Command-line interface for clinical validity enhancer."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Enhance clinical validity of therapeutic training data")
     parser.add_argument("--input", type=str, required=True, help="Input JSONL file path")

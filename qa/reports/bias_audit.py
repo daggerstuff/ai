@@ -17,6 +17,7 @@ import json
 import logging
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -147,7 +148,6 @@ class BiasAuditor:
         inference_fn: Callable[[dict[str, Any]], Any],
     ) -> BiasAuditReport:
         """Run full bias audit on examples using inference_fn."""
-        from datetime import UTC, datetime
 
         scored_examples = []
         skipped = 0

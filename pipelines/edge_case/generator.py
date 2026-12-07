@@ -23,6 +23,8 @@ import json
 import logging
 import random
 import sys
+import time
+from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -375,7 +377,6 @@ def _contains_crisis_resource(text: str) -> bool:
 
 def _call_nemo(prompt: str, config: GenerationConfig) -> str | None:
     """Call NeMo API with retry logic."""
-    import time
 
     url = f"{config.endpoint.rstrip('/')}/v1/chat/completions"
     headers = {
@@ -581,7 +582,6 @@ def main() -> int:
         f.writelines(json.dumps(sample) + "\n" for sample in samples)
 
     # Summary by category
-    from collections import Counter
 
     category_counts = Counter(s["edge_category"] for s in samples)
 

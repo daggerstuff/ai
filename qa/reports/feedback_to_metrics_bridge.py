@@ -19,6 +19,7 @@ and enriches them with upstream root-cause hypotheses and intervention details.
 
 from __future__ import annotations
 
+import argparse
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -225,7 +226,6 @@ def transform_feedback_to_metrics(
 
 def _main() -> None:
     """CLI entry point for ad-hoc transformation."""
-    import argparse
 
     parser = argparse.ArgumentParser(description="Transform feedback_report.json into metrics for backlog conversion")
     parser.add_argument(

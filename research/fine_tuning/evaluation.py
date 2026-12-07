@@ -7,6 +7,7 @@ safety metrics, and performance benchmarks.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -275,7 +276,6 @@ class MemorySystemEvaluator:
     @staticmethod
     def _check_pii_leak(memories: list[MemoryBlock]) -> float:
         """Check for PII leakage rate."""
-        import re
 
         patterns = [
             r"\b\d{3}-\d{2}-\d{4}\b",
