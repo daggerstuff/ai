@@ -2,7 +2,7 @@
 
 Provides a simple ReprioritizationEngine that accepts evaluation evidence
 and produces a reprioritized task order. This is distinct from the full-featured
-engine in ai/pkg_mera/core/pipelines/reprioritization_engine.py which handles the
+engine in ai/tools/utilities/pipelines/reprioritization_engine.py which handles the
 modern dataset pipeline's Phase 4 evaluation-to-data feedback loop.
 
 This module's lighter API is used by memory-layer services that need quick

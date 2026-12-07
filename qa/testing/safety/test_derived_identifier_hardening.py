@@ -48,7 +48,7 @@ from ai.pipelines.data_processing.processors import (
     safety_processors as dataset_safety_module,
     safety_processors as live_safety_module,
 )
-from ai.pkg_mera.core.pipelines.processing.pii_scrubber import (
+from ai.tools.utilities.pipelines.processing.pii_scrubber import (
     PiiScrubber,
     PiiScrubberConfig,
 )
