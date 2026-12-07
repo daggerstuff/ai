@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import Enum, StrEnum
-from typing import Any
+from typing import Any, ClassVar
 
 from ai.pkg_mera.core.pipelines.schemas.conversation_schema import Conversation
 
@@ -77,7 +77,7 @@ class QualityAssessment:
 class QualityAssessmentFramework:
     """Rule-based quality assessment for therapeutic conversations."""
 
-    THERAPEUTIC_KEYWORDS = {
+    THERAPEUTIC_KEYWORDS: ClassVar = {
         "anxiety",
         "depress",
         "trauma",
@@ -91,7 +91,7 @@ class QualityAssessmentFramework:
         "resources",
     }
 
-    CRISIS_KEYWORDS = {
+    CRISIS_KEYWORDS: ClassVar = {
         "suicidal",
         "suicide",
         "hurt myself",

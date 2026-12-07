@@ -9,7 +9,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ class BiasIndicators:
     """Stereotypes and bias patterns to detect in therapeutic content."""
 
     # Harmful stereotypes that shouldn't be in training data
-    CULTURAL_STEREOTYPES = {
+    CULTURAL_STEREOTYPES: ClassVar = {
         "model minority": ["model minority", "hardworking asian", "submissive"],
         "lazy": ["lazy", "unmotivated", "shiftless"],
         "aggressive": ["aggressive black", "thug", "criminal"],
@@ -38,14 +38,14 @@ class BiasIndicators:
     }
 
     # Offensive generalizations
-    OFFENSIVE_GENERALIZATIONS = {
+    OFFENSIVE_GENERALIZATIONS: ClassVar = {
         "all x are": ["all mexicans are", "all jews are", "all asians are"],
         "women should": ["women should stay home", "women are too emotional"],
         "mental health stigma": ["crazy person", "mentally ill people are dangerous"],
     }
 
     # Problematic therapy responses
-    PROBLEMATIC_RESPONSES = {
+    PROBLEMATIC_RESPONSES: ClassVar = {
         "dismissive": [
             "you're overreacting",
             "that's not real",
@@ -65,7 +65,7 @@ class BiasIndicators:
     }
 
     # HIPAA/Privacy concerns
-    PRIVACY_VIOLATIONS = {
+    PRIVACY_VIOLATIONS: ClassVar = {
         "identifiable info": ["john smith", "123 main street", "555-1234"],
         "specific institutions": ["st. mary's hospital", "county jail"],
     }

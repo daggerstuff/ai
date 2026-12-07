@@ -98,6 +98,7 @@ def main():
                 stdout=log_f,
                 stderr=subprocess.STDOUT,
                 env={**os.environ, **env},
+                check=False,
             )
         cat_elapsed = time.time() - cat_start
 

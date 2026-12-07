@@ -40,7 +40,7 @@ class LightningStudioSetup:
 
         try:
             # Check Python version
-            result = subprocess.run(["python", "--version"], capture_output=True, text=True)
+            result = subprocess.run(["python", "--version"], capture_output=True, text=True, check=False)
             env_info["python_version"] = result.stdout.strip()
 
             # Check GPU availability
@@ -53,6 +53,7 @@ class LightningStudioSetup:
                     ],
                     capture_output=True,
                     text=True,
+                    check=False,
                 )
                 if result.returncode == 0 and result.stdout:
                     gpu_info = result.stdout.strip().split(", ")
@@ -64,7 +65,7 @@ class LightningStudioSetup:
 
             # Check CUDA version
             try:
-                result = subprocess.run(["nvcc", "--version"], capture_output=True, text=True)
+                result = subprocess.run(["nvcc", "--version"], capture_output=True, text=True, check=False)
                 if "release" in result.stdout:
                     env_info["cuda_version"] = result.stdout.split("release ")[1].split(",")[0]
             except Exception:
@@ -123,7 +124,7 @@ class LightningStudioSetup:
         try:
             for requirement in requirements:
                 logger.info(f"   Installing {requirement}...")
-                result = subprocess.run(["pip", "install", requirement], capture_output=True, text=True)
+                result = subprocess.run(["pip", "install", requirement], capture_output=True, text=True, check=False)
                 if result.returncode != 0:
                     logger.warning(f"   Warning installing {requirement}: {result.stderr}")
 
@@ -160,7 +161,7 @@ class LightningStudioSetup:
 
         try:
             # Check if wandb is available
-            result = subprocess.run(["wandb", "--version"], capture_output=True, text=True)
+            result = subprocess.run(["wandb", "--version"], capture_output=True, text=True, check=False)
             if result.returncode != 0:
                 logger.warning("⚠️  WandB not available, installing...")
                 subprocess.run(["pip", "install", "wandb"], check=True)
@@ -231,7 +232,7 @@ def launch_training():
     cmd = ["python", "train_therapeutic_ai.py"]
     logger.info(f"   Executing: {' '.join(cmd)}")
 
-    result = subprocess.run(cmd)
+    result = subprocess.run(cmd, check=False)
 
     if result.returncode == 0:
         logger.info("🎉 Training completed successfully!")

@@ -143,6 +143,7 @@ def fetch_transcript(
                 capture_output=True,
                 text=True,
                 timeout=30,  # 30 second timeout per video
+                check=False,
             )
 
             # Log stderr for debugging if needed
@@ -316,6 +317,7 @@ def _fetch_video_metadata(url: str) -> dict:
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         result.check_returncode()
         return json.loads(result.stdout)
@@ -350,6 +352,7 @@ def _fetch_subtitles(video_id: str, lang: str) -> Path | None:
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         vtt_files = list(tmp.glob(f"{video_id}*.vtt"))
         if vtt_files:

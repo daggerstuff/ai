@@ -38,7 +38,7 @@ import logging
 from collections.abc import Iterator
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import pandas as pd
 
@@ -150,7 +150,7 @@ class MultiFormatExporter:
     error handling and progress tracking.
     """
 
-    SUPPORTED_FORMATS = {
+    SUPPORTED_FORMATS: ClassVar = {
         ExportFormat.JSONL: ".jsonl",
         ExportFormat.JSON: ".json",
         ExportFormat.CSV: ".csv",

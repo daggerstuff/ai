@@ -164,7 +164,6 @@ def _build_dpo_jsonl(path: Path, n: int) -> int:
 def run_sft(model_id: str, sft_jsonl: Path, output_dir: Path) -> dict[str, Any]:
     """Run SFT with transformers.Trainer + LoRA on CPU. Returns metrics."""
     import torch
-    from datasets import Dataset
     from peft import LoraConfig, get_peft_model
     from transformers import (
         AutoModelForCausalLM,
@@ -172,6 +171,8 @@ def run_sft(model_id: str, sft_jsonl: Path, output_dir: Path) -> dict[str, Any]:
         Trainer,
         TrainingArguments,
     )
+
+    from datasets import Dataset
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -272,10 +273,11 @@ def run_sft(model_id: str, sft_jsonl: Path, output_dir: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 def run_dpo(model_id: str, base_checkpoint: Path, dpo_jsonl: Path, output_dir: Path) -> dict[str, Any]:
     """Run DPO with TRL DPOTrainer + LoRA on CPU. Base model = SFT checkpoint."""
-    from datasets import Dataset
     from peft import LoraConfig
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from trl import DPOConfig, DPOTrainer
+
+    from datasets import Dataset
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

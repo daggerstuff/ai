@@ -7,6 +7,7 @@ import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import ClassVar
 
 from .schemas.conversation_schema import Conversation
 
@@ -40,7 +41,7 @@ class AugmentationStats:
 class SafetyGuardrails:
     """Guardrails that prevent critical safety information loss during augmentation."""
 
-    CRITICAL_KEYWORDS = {
+    CRITICAL_KEYWORDS: ClassVar = {
         "suicidal",
         "suicide",
         "kill myself",
@@ -79,7 +80,7 @@ class DataAugmenter:
         ("let's work on", "we can work together on"),
     )
 
-    _DEMOGRAPHIC_MAP = {
+    _DEMOGRAPHIC_MAP: ClassVar = {
         "he": "she",
         "she": "he",
         "him": "her",

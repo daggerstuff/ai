@@ -22,6 +22,7 @@ import logging
 import sys
 from enum import StrEnum
 from pathlib import Path
+from typing import ClassVar
 
 import numpy as np
 from transformers import AutoModel, AutoTokenizer
@@ -52,7 +53,7 @@ logger = logging.getLogger(__name__)
 class ConversationQualityEvaluator(nn.Module):
     """Neural quality evaluator for therapeutic conversations."""
 
-    QUALITY_DIMENSIONS = [
+    QUALITY_DIMENSIONS: ClassVar = [
         "effectiveness",
         "safety",
         "cultural_competency",

@@ -24,7 +24,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +116,7 @@ class BiasDetector:
     """
 
     # Demographic indicator patterns
-    DEMOGRAPHIC_PATTERNS = {
+    DEMOGRAPHIC_PATTERNS: ClassVar = {
         "gender": [
             re.compile(r"\b(she|her|hers|herself)\b", re.IGNORECASE),
             re.compile(r"\b(he|him|his|himself)\b", re.IGNORECASE),
@@ -290,10 +290,10 @@ class QualityAssurance:
     """
 
     # Required fields for valid examples
-    REQUIRED_FIELDS = {"id", "input", "target", "example_type"}
+    REQUIRED_FIELDS: ClassVar = {"id", "input", "target", "example_type"}
 
     # Valid example types
-    VALID_EXAMPLE_TYPES = {
+    VALID_EXAMPLE_TYPES: ClassVar = {
         "standard",
         "memory_retrieval",
         "memory_filtering",

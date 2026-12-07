@@ -16,7 +16,7 @@ import json
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 
@@ -56,7 +56,7 @@ class TherapeuticConceptHierarchy:
     3 : Individual symptoms (insomnia, hypersomnia, etc.)
     """
 
-    LEVEL_NAMES = {
+    LEVEL_NAMES: ClassVar = {
         0: "category",
         1: "condition",
         2: "subtype_or_cluster",

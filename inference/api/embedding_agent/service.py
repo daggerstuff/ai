@@ -16,7 +16,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from ai.tools.utilities.torch_proxy import torch
 
@@ -90,7 +90,7 @@ class EmbeddingAgentService:
     """
 
     # Model dimension mappings
-    MODEL_DIMENSIONS = {
+    MODEL_DIMENSIONS: ClassVar = {
         EmbeddingModel.MINILM_L6_V2: 384,
         EmbeddingModel.MINILM_L12_V2: 384,
         EmbeddingModel.MPNET_BASE_V2: 768,

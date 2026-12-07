@@ -9,6 +9,7 @@ import logging
 import os
 import sys
 from pathlib import Path
+from typing import ClassVar
 
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -28,7 +29,7 @@ class NGCResourceDownloader:
     """
 
     # Common NeMo resources used in training
-    NEMO_RESOURCES = {
+    NEMO_RESOURCES: ClassVar = {
         "nemo-microservices-quickstart": {
             "path": "nvidia/nemo-microservices/nemo-microservices-quickstart",
             "default_version": "25.10",

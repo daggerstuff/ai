@@ -202,9 +202,10 @@ def save_metrics(output_dir: Path, metrics: dict[str, Any], beta: float) -> None
 
 
 def run_dpo(args: argparse.Namespace) -> None:
-    from datasets import Dataset
     from peft import prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    from datasets import Dataset
 
     try:
         from trl import DPOConfig, DPOTrainer

@@ -47,7 +47,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from datasets import Dataset
 from peft import prepare_model_for_kbit_training
 from transformers import (
     AutoModelForCausalLM,
@@ -55,6 +54,8 @@ from transformers import (
     EarlyStoppingCallback,
     TrainingArguments,
 )
+
+from datasets import Dataset
 
 try:
     import wandb

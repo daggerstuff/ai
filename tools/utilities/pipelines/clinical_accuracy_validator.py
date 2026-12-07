@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 
 @dataclass
@@ -16,11 +16,11 @@ class ClinicalAccuracyResult:
 class ClinicalAccuracyValidator:
     """Lightweight semantic validator for clinical correctness and safe limits."""
 
-    CLINICAL_TERMS = {
+    CLINICAL_TERMS: ClassVar = {
         "grounded": ["cognitive behavioral", "behavioral activation", "sleep hygiene", "grounding"],
         "risk": ["self-harm", "suicidal", "crisis", "safe space", "emergency"],
     }
-    CONTRAINDICATIONS = ["replace medication", "stop taking", "ignore clinician", "forbidden"]
+    CONTRAINDICATIONS: ClassVar = ["replace medication", "stop taking", "ignore clinician", "forbidden"]
 
     def process(self, data: Any) -> ClinicalAccuracyResult:
         if data is None:

@@ -13,6 +13,7 @@ import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +43,7 @@ class DialoguePair:
 class PersonaBlender:
     """Blends Tim Fletcher voice persona into dialogue pairs."""
 
-    THERAPEUTIC_TONE_MARKERS = {
+    THERAPEUTIC_TONE_MARKERS: ClassVar = {
         "reflective_listening": [
             r"what I'm hearing is",
             r"it sounds like",
@@ -75,7 +76,7 @@ class PersonaBlender:
         ],
     }
 
-    VOICE_SIGNATURE_TOKENS = {
+    VOICE_SIGNATURE_TOKENS: ClassVar = {
         "warmth": ["gentle", "compassionate", "caring", "supportive"],
         "curiosity": ["curious", "exploratory", "inquisitive", "open"],
         "validation": ["validating", "affirming", "acknowledging", "accepting"],

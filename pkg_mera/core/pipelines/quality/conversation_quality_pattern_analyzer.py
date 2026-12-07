@@ -48,6 +48,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import ClassVar
 
 from ai.pkg_mera.core.pipelines.quality.quality_assessment_framework import InquiryType
 from ai.pkg_mera.core.pipelines.schemas.conversation_schema import Conversation, Message
@@ -940,7 +941,7 @@ class HallucinationDetector:
     _SCOPE_MAX_NOVEL_ENTITIES = 5
 
     # Number words that the numerical checker recognises.
-    _NUMBER_WORDS: dict[str, int] = {
+    _NUMBER_WORDS: ClassVar[dict[str, int]] = {
         "zero": 0,
         "one": 1,
         "two": 2,

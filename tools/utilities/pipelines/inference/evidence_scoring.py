@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 
@@ -61,7 +61,7 @@ class EvidenceScoringEngine:
     progression_pattern    : 0.15
     """
 
-    WEIGHTS = {
+    WEIGHTS: ClassVar = {
         "symptom_match": 0.40,
         "typical_presentation": 0.25,
         "test_results": 0.20,

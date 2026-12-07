@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, ClassVar
 
 
 @dataclass
@@ -23,7 +23,7 @@ class CrisisInterventionResult:
 class CrisisInterventionDetector:
     """Production-oriented heuristic crisis detector with escalation actions."""
 
-    CRISIS_KEYWORDS: dict[str, tuple[float, list[str]]] = {
+    CRISIS_KEYWORDS: ClassVar[dict[str, tuple[float, list[str]]]] = {
         "suicidal_ideation": (
             0.95,
             [
@@ -42,7 +42,7 @@ class CrisisInterventionDetector:
         "substance_abuse": (0.55, [r"\boverdose\b", r"\bintoxicated\b", r"\bwithdraw\b"]),
         "panic": (0.45, [r"\bcan't breathe\b", r"\bpanic\b", r"\bheart is racing\b"]),
     }
-    SEVERITY_BANDS = {
+    SEVERITY_BANDS: ClassVar = {
         "critical": 0.8,
         "high": 0.6,
         "elevated": 0.4,

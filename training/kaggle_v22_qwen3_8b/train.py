@@ -23,7 +23,6 @@ from typing import TYPE_CHECKING, Any
 
 import torch
 from _kaggle_bootstrap import INPUT_ROOT
-from datasets import Dataset
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import (
     AutoModelForCausalLM,
@@ -31,6 +30,8 @@ from transformers import (
     BitsAndBytesConfig,
     TrainingArguments,
 )
+
+from datasets import Dataset
 
 OUTPUT_DIR = Path("/kaggle/working")
 DATASET_FILE = "tinker-sft-train.jsonl"

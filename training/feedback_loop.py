@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 logging.basicConfig(
     level=logging.INFO,
@@ -167,7 +167,7 @@ class EvaluationParser:
     """Parses evaluation results and extracts failure patterns."""
 
     # Failure pattern templates
-    PATTERN_TEMPLATES = {
+    PATTERN_TEMPLATES: ClassVar = {
         "memory_recall_low": {
             "type": "memory_deficiency",
             "description": "Model fails to recall relevant memories in context",
@@ -312,7 +312,7 @@ class UpstreamCauseMapper:
     """Maps failure patterns to likely upstream causes."""
 
     # Mapping rules
-    MAPPING_RULES = {
+    MAPPING_RULES: ClassVar = {
         "memory_deficiency": {
             "domain": UpstreamDomain.ACQUISITION,
             "hypothesis": "Source data lacks high-quality memory-context pairs",
@@ -394,7 +394,7 @@ class InterventionGenerator:
     """Generates concrete interventions from upstream mappings."""
 
     # Intervention templates
-    INTERVENTION_TEMPLATES = {
+    INTERVENTION_TEMPLATES: ClassVar = {
         UpstreamDomain.ACQUISITION: [
             {
                 "type": InterventionType.PRIORITY_CHANGE,

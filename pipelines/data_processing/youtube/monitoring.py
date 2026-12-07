@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
+from typing import ClassVar
 
 from ai.pipelines.data_processing.youtube.models import Channel, ChannelStatus
 
@@ -69,7 +70,7 @@ class ChannelMonitor:
     """
 
     # Default alert conditions
-    DEFAULT_ALERT_CONDITIONS = [
+    DEFAULT_ALERT_CONDITIONS: ClassVar = [
         AlertCondition(
             name="channel_removed",
             severity=AlertSeverity.CRITICAL,

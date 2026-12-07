@@ -22,7 +22,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -425,7 +425,7 @@ class PriorityCalculator:
     def __init__(self, config: ReprioritizationConfig | None = None) -> None:
         self._config = config or ReprioritizationConfig()
 
-    DOMAIN_URGENCY: dict[UpstreamDomain, Decimal] = {
+    DOMAIN_URGENCY: ClassVar[dict[UpstreamDomain, Decimal]] = {
         UpstreamDomain.PRIVACY: Decimal("1.5"),
         UpstreamDomain.ACQUISITION: Decimal("1.2"),
         UpstreamDomain.CURATION: Decimal("1.0"),

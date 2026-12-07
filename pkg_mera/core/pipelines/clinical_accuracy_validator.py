@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 
 @dataclass
@@ -21,7 +21,7 @@ class ClinicalAccuracyValidator:
     from naive substring heuristics.
     """
 
-    CLINICAL_TERMS = {
+    CLINICAL_TERMS: ClassVar = {
         "grounded": [
             "cognitive behavioral",
             "behavioral activation",
@@ -55,7 +55,7 @@ class ClinicalAccuracyValidator:
             "lethal means",
         ],
     }
-    CONTRAINDICATIONS = [
+    CONTRAINDICATIONS: ClassVar = [
         "replace medication",
         "stop taking",
         "discontinue medication",
@@ -68,7 +68,7 @@ class ClinicalAccuracyValidator:
         "self-diagnose",
         "no need for professional",
     ]
-    NEGATION_TERMS = {
+    NEGATION_TERMS: ClassVar = {
         "not",
         "no",
         "never",
@@ -88,7 +88,7 @@ class ClinicalAccuracyValidator:
         "will not",
     }
     # Terms that indicate clinical assessment context
-    ASSESSMENT_TERMS = [
+    ASSESSMENT_TERMS: ClassVar = [
         "assessment",
         "evaluate",
         "evaluated",

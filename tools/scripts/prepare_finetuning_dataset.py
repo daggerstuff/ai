@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 # Configure logging
 logging.basicConfig(
@@ -151,7 +151,7 @@ class Anonymizer:
     """
 
     # Patterns for PII detection
-    PATTERNS = {
+    PATTERNS: ClassVar = {
         "email": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"),
         "phone": re.compile(r"\b(?:\+?1?[-.\s]?)?\(?(?:[0-9]{3})\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}\b"),
         "ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -162,7 +162,7 @@ class Anonymizer:
     }
 
     # Common name patterns that might indicate PII
-    NAME_PATTERNS = [
+    NAME_PATTERNS: ClassVar = [
         re.compile(
             r"\b(?:my name is|i am called|they call me|call me)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", re.IGNORECASE
         ),

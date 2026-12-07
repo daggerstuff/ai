@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 
 @dataclass
@@ -17,7 +17,7 @@ class GestaltState:
 class GestaltSimulator:
     """Generate lightweight synthetic gestalt states for sessions."""
 
-    STATES = ["stable", "escalating", "frustrated", "calm", "resolved"]
+    STATES: ClassVar = ["stable", "escalating", "frustrated", "calm", "resolved"]
 
     def __init__(self, seed: int | None = None) -> None:
         self._rng = random.Random(seed)

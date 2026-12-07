@@ -3,6 +3,7 @@ import hmac
 import json
 import time
 import uuid
+from typing import ClassVar
 
 import pytest
 from starlette.applications import Starlette
@@ -76,8 +77,8 @@ class _DummyReflectionBootstrap:
         class _Result:
             crisis_detected = False
             requires_manual_review = False
-            memories_preserved = ["m1"]
-            memories_consolidated = []
+            memories_preserved: ClassVar = ["m1"]
+            memories_consolidated: ClassVar = []
 
         return _Result()
 

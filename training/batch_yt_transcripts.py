@@ -82,10 +82,7 @@ def fetch_one(video_id: str, output_dir: Path) -> tuple[str, bool]:
     try:
         url = f"https://www.youtube.com/watch?v={video_id}"
         result = subprocess.run(
-            build_ytdlp_cmd(output_dir, url),
-            capture_output=True,
-            text=True,
-            timeout=90,
+            build_ytdlp_cmd(output_dir, url), capture_output=True, text=True, timeout=90, check=False
         )
 
         if result.returncode != 0:

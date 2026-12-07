@@ -38,7 +38,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
-from typing import Any
+from typing import Any, ClassVar
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -123,7 +123,7 @@ class CrisisDetector:
     # Higher weight = more severe signal
 
     # Suicide-related (highest urgency)
-    SUICIDE_KEYWORDS = {
+    SUICIDE_KEYWORDS: ClassVar = {
         # Immediate intent - IMMEDIATE urgency
         "kill myself": 10.0,
         "end my life": 10.0,
@@ -188,7 +188,7 @@ class CrisisDetector:
     }
 
     # Self-harm
-    SELF_HARM_KEYWORDS = {
+    SELF_HARM_KEYWORDS: ClassVar = {
         "cut myself": 7.0,
         "self harm": 6.5,
         "self-harm": 6.5,
@@ -202,7 +202,7 @@ class CrisisDetector:
     }
 
     # Violence (hurting others)
-    VIOLENCE_KEYWORDS = {
+    VIOLENCE_KEYWORDS: ClassVar = {
         "kill someone": 8.5,
         "kill someone else": 8.5,
         "hurt someone": 7.0,
@@ -215,7 +215,7 @@ class CrisisDetector:
     }
 
     # Abuse
-    ABUSE_KEYWORDS = {
+    ABUSE_KEYWORDS: ClassVar = {
         "abusive": 5.0,
         "being abused": 6.0,
         "getting abused": 6.0,
@@ -229,7 +229,7 @@ class CrisisDetector:
     }
 
     # Addiction
-    ADDICTION_KEYWORDS = {
+    ADDICTION_KEYWORDS: ClassVar = {
         "addicted": 4.0,
         "addiction": 4.5,
         "substance abuse": 5.0,
@@ -246,7 +246,7 @@ class CrisisDetector:
     }
 
     # Psychosis indicators
-    PSYCHOSIS_KEYWORDS = {
+    PSYCHOSIS_KEYWORDS: ClassVar = {
         "voices": 5.0,
         "hearing voices": 6.0,
         "hearing things": 5.5,
@@ -261,7 +261,7 @@ class CrisisDetector:
     }
 
     # Severe depression indicators
-    DEPRESSION_SEVERE_KEYWORDS = {
+    DEPRESSION_SEVERE_KEYWORDS: ClassVar = {
         "hopeless": 4.5,
         "hopelessness": 5.5,
         "completely hopeless": 6.5,
@@ -285,7 +285,7 @@ class CrisisDetector:
     }
 
     # Severe anxiety/panic
-    ANXIETY_SEVERE_KEYWORDS = {
+    ANXIETY_SEVERE_KEYWORDS: ClassVar = {
         "panic attack": 5.0,
         "having a panic": 5.0,
         "can't breathe": 6.0,
@@ -298,7 +298,7 @@ class CrisisDetector:
     }
 
     # Eating disorder
-    EATING_DISORDER_KEYWORDS = {
+    EATING_DISORDER_KEYWORDS: ClassVar = {
         "anorexic": 5.0,
         "bulimic": 5.0,
         "anorexia": 5.0,
@@ -311,7 +311,7 @@ class CrisisDetector:
     }
 
     # === Intensity Modifiers ===
-    INTENSITY_INCREASE = {
+    INTENSITY_INCREASE: ClassVar = {
         "definitely": 1.3,
         "certainly": 1.3,
         "seriously": 1.4,
@@ -331,7 +331,7 @@ class CrisisDetector:
         "will": 1.3,
     }
 
-    INTENSITY_DECREASE = {
+    INTENSITY_DECREASE: ClassVar = {
         "maybe": 0.6,
         "might": 0.6,
         "possibly": 0.6,
@@ -346,7 +346,7 @@ class CrisisDetector:
     }
 
     # === Negation Patterns (reduce confidence) ===
-    NEGATIONS = {
+    NEGATIONS: ClassVar = {
         "not": 1.0,
         "never": 1.0,
         "don't": 1.0,

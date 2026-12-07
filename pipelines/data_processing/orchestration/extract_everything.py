@@ -242,7 +242,11 @@ def stream_gdrive_records(book_ext):
     for remote in GDRIVE_REMOTES:
         try:
             result = subprocess.run(
-                ["rclone", "lsjson", "--recursive", "--files-only", remote], capture_output=True, text=True, timeout=300
+                ["rclone", "lsjson", "--recursive", "--files-only", remote],
+                capture_output=True,
+                text=True,
+                timeout=300,
+                check=False,
             )
             if result.returncode != 0:
                 continue
@@ -264,7 +268,9 @@ def stream_gdrive_records(book_ext):
                 # Use rclone cat to stream the content without saving to disk
                 try:
                     if lower_path.endswith(".jsonl"):
-                        result = subprocess.run(["rclone", "cat", full_path], capture_output=True, timeout=120)
+                        result = subprocess.run(
+                            ["rclone", "cat", full_path], capture_output=True, timeout=120, check=False
+                        )
                         for raw_line in result.stdout.split(b"\n"):
                             line = raw_line.strip()
                             if line:
@@ -274,7 +280,9 @@ def stream_gdrive_records(book_ext):
                                         "metadata": {"source_family": category, "file_key": full_path},
                                     }
                     elif lower_path.endswith(".json"):
-                        result = subprocess.run(["rclone", "cat", full_path], capture_output=True, timeout=120)
+                        result = subprocess.run(
+                            ["rclone", "cat", full_path], capture_output=True, timeout=120, check=False
+                        )
                         try:
                             data = json.loads(result.stdout)
                             if isinstance(data, list):
@@ -288,7 +296,9 @@ def stream_gdrive_records(book_ext):
                         except Exception:
                             pass
                     elif lower_path.endswith(".csv"):
-                        result = subprocess.run(["rclone", "cat", full_path], capture_output=True, timeout=120)
+                        result = subprocess.run(
+                            ["rclone", "cat", full_path], capture_output=True, timeout=120, check=False
+                        )
                         import io
 
                         reader = csv_module.DictReader(io.StringIO(result.stdout.decode("utf-8", errors="replace")))
@@ -297,7 +307,7 @@ def stream_gdrive_records(book_ext):
                     elif lower_path.endswith((".epub", ".pdf")):
                         tmp_dir = "/dev/shm" if os.path.exists("/dev/shm") else "/tmp"
                         temp_path = os.path.join(tmp_dir, os.path.basename(path))
-                        subprocess.run(["rclone", "copy", full_path, tmp_dir], timeout=120)
+                        subprocess.run(["rclone", "copy", full_path, tmp_dir], timeout=120, check=False)
                         try:
                             if lower_path.endswith(".epub"):
                                 for chunk in book_ext.extract_epub(temp_path):

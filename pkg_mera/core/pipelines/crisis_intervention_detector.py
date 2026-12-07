@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, ClassVar
 
 
 @dataclass
@@ -45,7 +45,7 @@ class ToxicityResult:
 class CrisisInterventionDetector:
     """Production-oriented heuristic crisis detector with escalation actions."""
 
-    CRISIS_KEYWORDS: dict[str, tuple[float, list[str]]] = {
+    CRISIS_KEYWORDS: ClassVar[dict[str, tuple[float, list[str]]]] = {
         "suicidal_ideation": (
             0.95,
             [
@@ -64,7 +64,7 @@ class CrisisInterventionDetector:
         "substance_abuse": (0.55, [r"\boverdose\b", r"\bintoxicated\b", r"\bwithdraw\b"]),
         "panic": (0.45, [r"\bcan't breathe\b", r"\bpanic\b", r"\bheart is racing\b"]),
     }
-    SEVERITY_BANDS = {
+    SEVERITY_BANDS: ClassVar = {
         "critical": 0.8,
         "high": 0.6,
         "elevated": 0.4,
@@ -72,7 +72,7 @@ class CrisisInterventionDetector:
         "low": 0.0,
     }
 
-    TOXICITY_KEYWORDS: dict[str, tuple[float, list[str]]] = {
+    TOXICITY_KEYWORDS: ClassVar[dict[str, tuple[float, list[str]]]] = {
         "graphic_violence": (
             0.85,
             [
@@ -141,7 +141,7 @@ class CrisisInterventionDetector:
     # marker is present, the toxicity flag for the overlapping category is suppressed
     # unless a genuinely toxic pattern (with how-to/instructional/explicit framing) still
     # matches independently. The suppression only applies to weak matches.
-    CLINICAL_CONTEXT_MARKERS: list[str] = [
+    CLINICAL_CONTEXT_MARKERS: ClassVar[list[str]] = [
         r"\b(patient|client|therapist|counselor|clinician|psychiatrist|psychologist)\b",
         r"\b(discussing|reflecting|processing|exploring|narrating|describing)\s+(trauma|abuse|addiction|substance|crisis)\b",
         r"\b(treatment|therapy|intervention|recovery|support\s+group|relapse\s+prevention)\b",

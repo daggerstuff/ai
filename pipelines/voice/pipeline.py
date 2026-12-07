@@ -12,6 +12,7 @@ import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,7 @@ class DialogueTurn:
 class TranscriptParser:
     """Parses raw transcript text files into structured dialogue turns."""
 
-    SPEAKER_PATTERNS = [
+    SPEAKER_PATTERNS: ClassVar = [
         re.compile(r"^(Speaker\s*\d+|Person\s*\d+|Client|Therapist|User|Assistant):\s*", re.IGNORECASE),
         re.compile(r"^([A-Z][a-z]*(?:\s+\d+)?):\s+"),
         re.compile(r"^\[([A-Z][a-z]*(?:\s+\d+)?)\]\s*"),

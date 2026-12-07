@@ -7,7 +7,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import Enum
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 import psutil
@@ -112,7 +112,7 @@ class GPUCostModel:
     """Cost model for GPU instances"""
 
     # Hourly rates for different instance types (example rates)
-    INSTANCE_COSTS = {
+    INSTANCE_COSTS: ClassVar = {
         InstanceType.CPU_SMALL: CostModel(hourly_rate=0.05, startup_cost=0.0, idle_cost_multiplier=0.1),
         InstanceType.CPU_MEDIUM: CostModel(hourly_rate=0.15, startup_cost=0.0, idle_cost_multiplier=0.1),
         InstanceType.CPU_LARGE: CostModel(hourly_rate=0.30, startup_cost=0.0, idle_cost_multiplier=0.1),
@@ -135,10 +135,10 @@ class GPUCostModel:
     }
 
     # Data transfer costs (per GB)
-    DATA_TRANSFER_COST = {"intra_region": 0.01, "inter_region": 0.02, "internet_egress": 0.09, "cdn": 0.02}
+    DATA_TRANSFER_COST: ClassVar = {"intra_region": 0.01, "inter_region": 0.02, "internet_egress": 0.09, "cdn": 0.02}
 
     # Storage costs (per GB-hour)
-    STORAGE_COST = {"ssd": 0.0001, "hdd": 0.00005, "cold_storage": 0.00001}
+    STORAGE_COST: ClassVar = {"ssd": 0.0001, "hdd": 0.00005, "cold_storage": 0.00001}
 
 
 class Autoscaler:

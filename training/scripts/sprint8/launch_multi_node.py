@@ -12,13 +12,14 @@ def check_nccl() -> bool:
     return (
         os.path.exists("/usr/lib/libnccl.so")
         or os.path.exists("/usr/lib/libnccl.so.2")
-        or subprocess.run(["ldconfig", "-p"], capture_output=True, text=True).stdout.find("libnccl") != -1
+        or subprocess.run(["ldconfig", "-p"], capture_output=True, text=True, check=False).stdout.find("libnccl") != -1
     )
 
 
 def check_ib() -> bool:
     return os.path.exists("/sys/class/infiniband") and any(
-        "ib_" in line for line in subprocess.run(["lsmod"], capture_output=True, text=True).stdout.splitlines()
+        "ib_" in line
+        for line in subprocess.run(["lsmod"], capture_output=True, text=True, check=False).stdout.splitlines()
     )
 
 
