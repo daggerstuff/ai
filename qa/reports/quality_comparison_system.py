@@ -348,7 +348,7 @@ class QualityComparisonSystem:
                 ax.set_title("Statistical Significance Distribution")
                 ax.set_xlabel("P-value")
                 ax.set_ylabel("Frequency")
-                ax.axvline(0.05, color="red", linestyle="--", label="α = 0.05")
+                ax.axvline(0.05, color="red", linestyle="--", label="\u03b1 = 0.05")
                 ax.legend()
                 ax.grid(True, alpha=0.3)
 

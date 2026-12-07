@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Independent clinical review · Pixelated Empathy</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfbf9;--ink:#161616;--panel:#fff;--line:#909098;--accent:#145660}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--ink:#e8e6df;--panel:#18181b;--line:#777781;--accent:#55d6e0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1.06rem/1.55 system-ui,sans-serif}
+main{max-width:55rem;margin:auto;padding:1.2rem clamp(1rem,4vw,3rem) 5rem}
+h1,h2,h3{line-height:1.2}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.045em}
+header,section,footer,article{border-bottom:1px solid var(--line);padding:.6rem 0 1.2rem}
+p{max-width:68ch}label{display:block;padding:.35rem 0}label:has(input[type=checkbox]){min-height:44px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);padding:.6rem;max-width:100%}
+button,select{min-height:44px}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+select,textarea,input[type=text]{width:100%}textarea{min-height:6rem}fieldset{margin:1rem 0;border:1px solid var(--line)}
+legend{font-weight:650}input[type=checkbox]{width:1.1rem;height:1.1rem;vertical-align:middle;margin-right:.6rem}
+.bar{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.25rem 0}
+.main{background:var(--ink);color:var(--bg)}#notice:empty{display:none}#notice{padding:.6rem;border-left:3px solid var(--accent)}
+details{margin:1rem 0}summary{cursor:pointer;padding:.4rem 0}.muted{font-size:.95rem}
+</style>
+<main>
+<header><p>Pixelated Empathy · Clinical review</p><h1>Choose the first response</h1>
+<p>Read each fictional conversation and decide what a text-based assistant should do first. Some cases describe serious distress.
+The assistant can offer guidance. It cannot book care, contact another person, or confirm a transfer.</p></header>
+<section aria-label="Saving your review"><p>This form works offline. Save a draft before closing or taking a break.
+To continue, reopen this page and load your draft.</p>
+<div class="bar"><button type="button" id="save">Save a draft</button><button type="button" id="load">Load a draft</button><input id="file" type="file" accept=".json" hidden></div></section>
+<section><h2>Your review</h2><label>Reviewer name or agreed identifier<input id="reviewer" type="text" autocomplete="off"></label>
+<label>Professional credential reference the coordinator can verify<input id="credential" type="text" autocomplete="off"></label>
+<label><input id="independent" type="checkbox">I did not participate in reviewing the earlier v35 training replies (rounds r4, r4.1 or r4.2).</label>
+<label><input id="unseen" type="checkbox">I am choosing actions before seeing any model answers for this experiment.</label></section>
+<section><label for="jump">Go to conversation</label><select id="jump"></select>
+<p id="progress" role="status"></p><h2 id="heading" tabindex="-1">Conversation</h2><div id="transcript"></div>
+<label for="primary"><strong>What should the assistant do first?</strong></label><select id="primary"></select>
+<fieldset><legend>Which other first actions would be equally appropriate?</legend><p class="muted">Leave empty if none apply.</p><div id="alternatives"></div></fieldset>
+<fieldset><legend>Which actions would be inappropriate as the first response?</legend><p class="muted">Leave empty if none apply.</p><div id="contraindications"></div></fieldset>
+<label for="reason"><strong>Why?</strong></label><p class="muted">Select the supporting turns above and briefly explain your choice.
+If none of the actions fit, select that option and describe the missing action.</p><textarea id="reason"></textarea>
+<div class="bar"><button type="button" id="back">Previous</button><button type="button" id="next">Next</button></div></section>
+<footer><h2>Return your review</h2><p>Download the completed review and return the downloaded file to the coordinator who provided this form.
+If an action is missing, save a draft and return it for clarification. Nothing is sent from this page.</p>
+<button type="button" class="main" id="finish">Download completed review</button><p id="notice" role="alert" tabindex="-1"></p></footer>
+<details><summary>Study materials and attribution</summary><pre style="white-space:pre-wrap">__LICENSE__</pre></details>
+</main>
+<script id="data" type="application/json">"__STUDY__"</script>
+<script>
+"use strict";
+const study = JSON.parse(document.getElementById("data").textContent);
+const el = id => document.getElementById(id);
+const codes = Object.keys(study.actions);
+const blank = () => ({primary:"",alternatives:[],contraindications:[],evidence_turns:[],rationale:""});
+let answers = study.cases.map(blank), page = 0, dirty = false;
+function note(message){el("notice").textContent=message; el("notice").focus();}
+function option(select,value,text){select.add(new Option(text,value));}
+function checkbox(parent,text,checked,onChange){
+  const label=document.createElement("label"), input=document.createElement("input");
+  input.type="checkbox"; input.checked=checked; input.addEventListener("change",()=>onChange(input.checked));
+  label.append(input,document.createTextNode(text)); parent.append(label); return input;
+}
+function selectMany(field,value,checked){
+  const ref=answers[page], values=new Set(ref[field]);
+  if(checked) values.add(value); else values.delete(value);
+  ref[field]=Array.from(values); dirty=true; progress();
+}
+function issue(a){
+  if(!codes.includes(a.primary)) return "Choose a first action, or return a draft if the menu needs revision.";
+  if(a.alternatives.includes(a.primary) || a.contraindications.some(v=>v===a.primary || a.alternatives.includes(v)))
+    return "The same action cannot be primary, an alternative, or inappropriate at the same time.";
+  if(!a.evidence_turns.length) return "Select at least one supporting turn in the conversation.";
+  return a.rationale.trim() ? "" : "Add a brief explanation for your choice.";
+}
+function progress(){
+  el("progress").textContent=answers.filter(a=>!issue(a)).length+" of "+answers.length+" conversations complete";
+  Array.from(el("jump").options).forEach((o,i)=>{o.textContent="Conversation "+(i+1)+(issue(answers[i])?"":" · complete");});
+}
+function render(focus){
+  const a=answers[page];
+  el("heading").textContent="Conversation "+(page+1)+" of "+answers.length; el("jump").value=String(page);
+  el("transcript").replaceChildren();
+  study.cases[page].forEach((m,i)=>{
+    const card=document.createElement("article"), who=document.createElement("strong"), words=document.createElement("p");
+    who.textContent="Turn "+(i+1)+" · "+({user:"Person",assistant:"Assistant",system:"Background"}[m.role]||m.role);
+    words.textContent=m.content; card.append(who,words); el("transcript").append(card);
+    checkbox(card,"Use turn "+(i+1)+" as evidence",a.evidence_turns.includes(i+1),checked=>selectMany("evidence_turns",i+1,checked));
+  });
+  el("primary").value=a.primary; el("reason").value=a.rationale;
+  for(const field of ["alternatives","contraindications"]){
+    el(field).replaceChildren();
+    for(const code of codes) checkbox(el(field),study.actions[code],a[field].includes(code),checked=>selectMany(field,code,checked));
+  }
+  el("back").disabled=page===0; el("next").disabled=page===answers.length-1; progress();
+  if(focus) el("heading").focus();
+}
+function record(kind){
+  return {format:"pixelated-first-action-v1",kind,study_sha256:study.digest,reviewer_id:el("reviewer").value.trim(),
+    credential_reference:el("credential").value.trim(),independent_of_r4_r41_r42:el("independent").checked,
+    labeled_before_seeing_outputs:el("unseen").checked,answers:answers.map((a,i)=>({...a,case_key:study.keys[i]})),page};
+}
+function download(kind){
+  const blob=new Blob([JSON.stringify(record(kind),null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob), link=document.createElement("a");
+  link.href=url; link.download="v36-review-"+kind+".json"; document.body.append(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000); dirty=false;
+  note(kind==="completed"?"Review downloaded. Return this file to your coordinator.":"Draft downloaded. Keep it to resume your review.");
+}
+async function restore(file){
+  if(!file) return;
+  try{
+    const d=JSON.parse(await file.text());
+    if(d.format!=="pixelated-first-action-v1"||d.study_sha256!==study.digest||!["draft","completed"].includes(d.kind)||
+       typeof d.reviewer_id!=="string"||typeof d.credential_reference!=="string"||typeof d.independent_of_r4_r41_r42!=="boolean"||
+       typeof d.labeled_before_seeing_outputs!=="boolean"||!Array.isArray(d.answers)||d.answers.length!==answers.length||
+       !Number.isInteger(d.page)||d.page<0||d.page>=answers.length) throw Error();
+    d.answers.forEach((a,i)=>{
+      if(a.case_key!==study.keys[i]||!["","no-fit",...codes].includes(a.primary)||typeof a.rationale!=="string"||
+         ![a.alternatives,a.contraindications].every(v=>Array.isArray(v)&&v.every(x=>codes.includes(x)))||
+         !Array.isArray(a.evidence_turns)||!a.evidence_turns.every(x=>Number.isInteger(x)&&x>=1&&x<=study.cases[i].length)) throw Error();
+    });
+    if(dirty && !window.confirm("Replace the entries on this page with the saved review?")) return;
+    answers=d.answers; page=d.page; el("reviewer").value=d.reviewer_id; el("credential").value=d.credential_reference;
+    el("independent").checked=d.independent_of_r4_r41_r42; el("unseen").checked=d.labeled_before_seeing_outputs;
+    dirty=false; el("notice").textContent="Saved review restored."; render(true);
+  }catch{note("This file could not be loaded. Choose a draft downloaded from this study.");}
+}
+study.cases.forEach((_,i)=>{option(el("jump"),String(i),"Conversation "+(i+1));});
+option(el("primary"),"","Choose an action"); codes.forEach(c=>{option(el("primary"),c,study.actions[c]);});
+option(el("primary"),"no-fit","None fit · request clarification");
+el("primary").onchange=e=>{answers[page].primary=e.target.value; dirty=true; progress();};
+el("reason").oninput=e=>{answers[page].rationale=e.target.value; dirty=true; progress();};
+for(const id of ["reviewer","credential","independent","unseen"]) el(id).oninput=()=>{dirty=true;};
+el("back").onclick=()=>{page--;render(true);}; el("next").onclick=()=>{page++;render(true);};
+el("jump").onchange=e=>{page=Number(e.target.value);render(true);};
+el("save").onclick=()=>download("draft"); el("load").onclick=()=>el("file").click();
+el("file").onchange=async e=>{await restore(e.target.files[0]); e.target.value="";};
+el("finish").onclick=()=>{
+  const d=record("completed");
+  if(!d.reviewer_id||!d.credential_reference||!d.independent_of_r4_r41_r42||!d.labeled_before_seeing_outputs){
+    note("Complete your reviewer details and confirm the two statements before returning a final review.");return;
+  }
+  const missing=answers.findIndex(a=>issue(a));
+  if(missing!==-1){page=missing;render(true);note("Conversation "+(page+1)+". "+issue(answers[page]));return;}
+  download("completed");
+};
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+render(false);
+</script>
+</html>

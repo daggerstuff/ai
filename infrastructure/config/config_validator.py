@@ -551,7 +551,7 @@ class ConfigValidator:
 
         if report.results:
             for result in report.results:
-                {"error": "❌", "warning": "⚠️", "info": "ℹ️"}[result.level.value]
+                {"error": "❌", "warning": "⚠️", "info": "\u2139️"}[result.level.value]
 
                 if result.field:
                     pass

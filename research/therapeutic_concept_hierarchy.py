@@ -30,7 +30,7 @@ class ConceptNode:
     level: int
     parent_id: str | None = None
     children: list[str] = field(default_factory=list)
-    # Diagnostic specificity weight (0.0–1.0); higher = more specific
+    # Diagnostic specificity weight (0.0-1.0); higher = more specific
     specificity_weight: float = 0.5
     # Optional metadata (ICD-10, DSM-5 codes, prevalence, etc.)
     metadata: dict[str, Any] = field(default_factory=dict)

@@ -40,7 +40,7 @@ Gate overview
               rather than silently promoted or dropped. Explicit review
               decision is required before promotion.
 
-Promotion is blocked if any of Gates 0–3 returns BLOCK. Items that pass all
+Promotion is blocked if any of Gates 0\u20133 returns BLOCK. Items that pass all
 applicable gates (or receive an explicit human-review override) are promoted
 to the curation stage.
 

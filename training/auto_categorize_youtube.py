@@ -25,7 +25,7 @@ CHANNEL_CATEGORIES: dict[str, str] = {
     "Common Ego": "narcissistic_abuse_recovery",
     "Narcissist Unveiled": "narcissistic_abuse_recovery",
     "Navigating Narcissism": "narcissistic_abuse_recovery",
-    "Unfilteredd： Narcissistic Families": "narcissistic_abuse_recovery",
+    "Unfilteredd\uff1a Narcissistic Families": "narcissistic_abuse_recovery",
     "Natalie Dawson": "narcissistic_abuse_recovery",
     "Prof. Sam Vaknin": "narcissistic_abuse_recovery",
     "Michele Lee Nieves Coaching": "narcissistic_abuse_recovery",

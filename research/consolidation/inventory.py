@@ -1,10 +1,10 @@
-"""Enterprise‑grade in‑memory inventory engine.
+"""Enterprise\u2011grade in\u2011memory inventory engine.
 
 The engine stores arbitrary items identified by a UUID. It provides a simple
 CRUD API plus optional JSON persistence to a file path supplied at
-construction time. The implementation is deliberately lightweight – it does
-not depend on any external database – but includes thorough error handling,
-thread‑safety and type hints to satisfy production quality standards.
+construction time. The implementation is deliberately lightweight \u2013 it does
+not depend on any external database \u2013 but includes thorough error handling,
+thread\u2011safety and type hints to satisfy production quality standards.
 
 Typical usage::
 
@@ -23,7 +23,7 @@ The engine can also be pointed at a JSON file for durable storage:
     ...
     engine.save()   # writes current state back to the file
 
-Thread‑safety is achieved via a ``threading.RLock`` – all public mutating
+Thread\u2011safety is achieved via a ``threading.RLock`` \u2013 all public mutating
 operations acquire the lock before touching the internal dictionary.
 """
 
@@ -49,9 +49,9 @@ class InventoryItem:
     id:
         UUID string uniquely identifying the item.
     name:
-        Human‑readable name for the item.
+        Human\u2011readable name for the item.
     metadata:
-        Optional free‑form mapping with additional details.
+        Optional free\u2011form mapping with additional details.
     """
 
     id: str
@@ -59,7 +59,7 @@ class InventoryItem:
     metadata: Mapping[str, object] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, object]:
-        """Return a JSON‑serialisable representation.
+        """Return a JSON\u2011serialisable representation.
         ``asdict`` works for dataclasses but does not guarantee that ``metadata``
         is a plain ``dict``; we explicitly cast it for safety.
         """
@@ -72,7 +72,7 @@ class InventoryEngine:
     """Manage a collection of :class:`InventoryItem` objects.
 
     The engine is deliberately agnostic of any persistence layer; callers can
-    decide whether to keep the data in‑memory only or persist it to a JSON file
+    decide whether to keep the data in\u2011memory only or persist it to a JSON file
     via :meth:`save`/:meth:`load`.
     """
 
@@ -110,7 +110,7 @@ class InventoryEngine:
                     name=str(item["name"]),
                     metadata=dict(meta),
                 )
-        log.debug("Inventory loaded from %s – %d items", self._storage_path, len(self._items))
+        log.debug("Inventory loaded from %s \u2013 %d items", self._storage_path, len(self._items))
 
     def save(self) -> None:
         """Serialise the current inventory to ``self._storage_path``.
@@ -123,7 +123,7 @@ class InventoryEngine:
             raise FileNotFoundError("No storage_path configured for InventoryEngine")
         with self._lock, self._storage_path.open("w", encoding="utf-8") as f:
             json.dump([item.to_dict() for item in self._items.values()], f, indent=2)
-        log.debug("Inventory saved to %s – %d items", self._storage_path, len(self._items))
+        log.debug("Inventory saved to %s \u2013 %d items", self._storage_path, len(self._items))
 
     # ---------------------------------------------------------------------
     # CRUD API
@@ -206,7 +206,7 @@ class InventoryEngine:
     # ---------------------------------------------------------------------
     # Convenience helpers
     # ---------------------------------------------------------------------
-    def __len__(self) -> int:  # pragma: no cover – simple delegation
+    def __len__(self) -> int:  # pragma: no cover - simple delegation
         return self.count()
 
     def __iter__(self) -> Iterable[InventoryItem]:  # pragma: no cover

@@ -106,7 +106,7 @@ def test_publisher_integration():
         if SourceType.APA_PUBLISHER in engine.publishers:
             logger.info("✅ APA publisher initialized (API key found)")
         else:
-            logger.info("ℹ️  APA publisher not initialized (no API key)")
+            logger.info("\u2139️  APA publisher not initialized (no API key)")
 
         # Verify method exists
         assert hasattr(engine, "fetch_from_publisher")
