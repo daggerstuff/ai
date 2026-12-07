@@ -51,18 +51,7 @@ from pathlib import Path
 
 import aiohttp
 
-# -- Configure featherless backend BEFORE importing pipeline code --
-os.environ["NF_BACKEND"] = "featherless"
-os.environ.setdefault("NF_MAX_TOKENS", "4096")
-
-env_file = Path(__file__).resolve().parents[2] / ".env"
-if env_file.exists():
-    for raw_line in env_file.read_text().splitlines():
-        line = raw_line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, _, v = line.partition("=")
-            os.environ.setdefault(k.strip(), v.strip().strip("'\"").rstrip("\r"))
-
+import training._parent_env
 from training.build_edge_and_nightmare_dataset import (
     _CLIENT_VOICE_SPEC,
     _THERAPIST_VOICE_SPEC,
@@ -77,6 +66,10 @@ from training.dual_judge import (
     runs_self_consistent,
 )
 from training.generation_backend import resolve_backend
+
+# -- Configure featherless backend (read at runtime by resolve_backend) --
+os.environ["NF_BACKEND"] = "featherless"
+os.environ.setdefault("NF_MAX_TOKENS", "4096")
 
 FEATHERLESS_URL = "https://api.featherless.ai/v1/chat/completions"
 OUT_DIR = Path(__file__).resolve().parent / "eval_results"

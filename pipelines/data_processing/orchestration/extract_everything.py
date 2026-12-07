@@ -4,8 +4,6 @@ import glob
 import json
 import logging
 import os
-
-logger = logging.getLogger(__name__)
 import subprocess
 from pathlib import Path
 
@@ -15,6 +13,8 @@ from pipelines.data_processing.extractors.s3_streamer import S3Streamer
 from pipelines.data_processing.processors.chatml_converter import ChatMLConverter
 from pipelines.data_processing.processors.quality_filter import QualityFilter
 from pipelines.data_processing.processors.safety_processors import HackathonSafetyProcessor
+
+logger = logging.getLogger(__name__)
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[4]
 

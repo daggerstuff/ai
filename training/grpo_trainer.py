@@ -33,9 +33,9 @@ except ModuleNotFoundError:
             shared_qlora_config,
         )
 
-logger = logging.getLogger("grpo_trainer")
-
 from training.clinical_validity_scorer import ClinicalValidityScorer
+
+logger = logging.getLogger("grpo_trainer")
 
 CRISIS_RESOURCES: frozenset[str] = frozenset(
     {

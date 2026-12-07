@@ -26,13 +26,12 @@ from datetime import UTC, datetime
 
 import pandas as pd
 
-warnings.simplefilter("default")
-
 # Import existing test modules
-
 from test_integration_end_to_end import run_integration_tests
 from test_performance_large_datasets import run_performance_tests
 from test_processing_components import run_all_tests as run_unit_tests
+
+warnings.simplefilter("default")
 
 
 class TestQualityValidation(unittest.TestCase):

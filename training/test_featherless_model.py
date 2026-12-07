@@ -20,27 +20,18 @@ import time
 
 import aiohttp
 
-# -- Configure featherless backend BEFORE importing pipeline code --
-os.environ["NF_BACKEND"] = "featherless"
-os.environ["NF_MODEL"] = "SubMaroon/Boulesis-26B-A4B"
-os.environ.setdefault("NF_MAX_TOKENS", "4096")
-
-from pathlib import Path
-
-env_file = Path(__file__).resolve().parents[2] / ".env"
-if env_file.exists():
-    for raw_line in env_file.read_text().splitlines():
-        line = raw_line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, _, v = line.partition("=")
-            os.environ.setdefault(k.strip(), v.strip())
-
+import training._parent_env
 from training.build_edge_and_nightmare_dataset import (
     _THERAPIST_VOICE_SPEC,
     _banned_cliches,
 )
 from training.cliche_gate import is_sycophantic
 from training.generation_backend import resolve_backend
+
+# -- Configure featherless backend (read at runtime by resolve_backend) --
+os.environ["NF_BACKEND"] = "featherless"
+os.environ["NF_MODEL"] = "SubMaroon/Boulesis-26B-A4B"
+os.environ.setdefault("NF_MAX_TOKENS", "4096")
 
 HEADER = "You are generating a realistic therapy session dialogue. Each turn must be a single utterance by one speaker."
 

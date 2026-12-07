@@ -23,6 +23,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+from agent_personas import DR_A_PERSONA, DR_B_PERSONA
+
 
 def _load_env_file(dotenv_path: Path) -> None:
     if not dotenv_path.exists():
@@ -65,7 +67,6 @@ except ImportError:
     OPENAI_AVAILABLE = False
 
 
-from agent_personas import DR_A_PERSONA, DR_B_PERSONA
 
 # Constants
 GUIDELINES_PATH = Path(__file__).resolve().parent.parent / "guidelines.md"

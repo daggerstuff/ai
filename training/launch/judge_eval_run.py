@@ -27,13 +27,8 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
-from dotenv import load_dotenv
 
-# Load .env from repo root before anything that reads env vars.
-_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
-if _ENV_FILE.exists():
-    load_dotenv(dotenv_path=_ENV_FILE, override=False)
-
+import training._repo_env
 from training.dual_judge import (
     DIMENSIONS,
     DualJudgeResult,

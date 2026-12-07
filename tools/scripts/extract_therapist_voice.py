@@ -33,6 +33,7 @@ from extraction_config import (
 )
 from extraction_io import generate_quality_report, save_channel_output
 from extraction_models import ChannelResult
+from synthetic_templates import SYNTHETIC_TEMPLATES
 
 logging.basicConfig(
     level=logging.INFO,
@@ -411,7 +412,6 @@ def _get_topics_for_expertise(expertise: list[str]) -> list[str]:
     return topics
 
 
-from synthetic_templates import SYNTHETIC_TEMPLATES
 
 
 def _build_synthetic_dialogue(

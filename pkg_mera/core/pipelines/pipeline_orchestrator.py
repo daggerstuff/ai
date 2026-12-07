@@ -1,6 +1,5 @@
-from __future__ import annotations
-
 """Core pipeline orchestrator for production data processing workflows."""
+from __future__ import annotations
 
 import hashlib
 import json

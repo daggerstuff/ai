@@ -8,6 +8,7 @@ therapeutic conversations with high reliability and psychological safety.
 
 import concurrent.futures
 import json
+import logging
 import os
 import random
 import time
@@ -57,8 +58,6 @@ try:
     OPENAI_AVAILABLE = True
 except ImportError:
     OPENAI_AVAILABLE = False
-
-import logging
 
 logger = logging.getLogger(__name__)
 
