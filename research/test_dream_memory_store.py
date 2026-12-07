@@ -399,8 +399,10 @@ class TestMongoDBDreamStore:
     async def test_close(
         self, mongodb_store: MongoDBDreamStore, mock_mongo_collections: tuple[AsyncMock, AsyncMock]
     ) -> None:
-        # Need to patch the global _motor_client
-        with patch("ai.research.dream_memory_store._motor_client") as mock_client:
+        # The lazy singleton lives on the _MotorState class since the PLW0603 refactor
+        with patch("ai.research.dream_memory_store._MotorState") as mock_state:
+            mock_client = MagicMock()
+            mock_state.client = mock_client
             await mongodb_store.close()
             mock_client.close.assert_called_once()
 
