@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
@@ -668,11 +668,11 @@ def _register_add_memory(router: APIRouter, get_manager: ManagerGetter) -> None:
     async def add_memory(
         request_context: Request,
         request: AddMemoryRequest,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized_for_expected_user(
             action="adding memory",
@@ -696,11 +696,11 @@ def _register_memory_search(router: APIRouter, get_manager: ManagerGetter) -> No
     async def search_memory(
         request_context: Request,
         request: SearchMemoryRequest,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized_for_expected_user(
             action="searching memory",
@@ -724,11 +724,11 @@ def _register_memory_update(
         request_context: Request,
         memory_id: str,
         request: UpdateMemoryRequest,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized_for_expected_user(
             action="updating memory",
@@ -759,11 +759,11 @@ def _register_memory_get(router: APIRouter, get_manager: ManagerGetter) -> None:
         agent_id: str | None = None,
         run_id: str | None = None,
         include_shared: bool = True,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="fetching memory",
@@ -798,11 +798,11 @@ def _register_memory_delete(router: APIRouter, get_manager: ManagerGetter) -> No
         agent_id: str | None = None,
         run_id: str | None = None,
         include_shared: bool = True,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="deleting memory",
@@ -840,12 +840,12 @@ def _register_memory_list(router: APIRouter, get_manager: ManagerGetter) -> None
         limit: int | None = None,
         offset: int = 0,
         category: str | None = None,
-        tags: list[str] | None = Query(default=None),
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        tags: Annotated[list[str] | None, Query()] = None,
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized_for_expected_user(
             action="fetching all memories",
@@ -884,11 +884,11 @@ def _register_memory_stats(router: APIRouter, get_manager: ManagerGetter) -> Non
         agent_id: str | None = None,
         run_id: str | None = None,
         include_shared: bool = True,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized_for_expected_user(
             action="fetching memory stats",
@@ -932,17 +932,17 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
         request_context: Request,
         bank_id: str,
         request: ForesightRetainRequest,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
-        x_memory_org_id: str | None = Header(default=None),
-        x_memory_project_id: str | None = Header(default=None),
-        x_memory_session_id: str | None = Header(default=None),
-        x_memory_agent_id: str | None = Header(default=None),
-        x_memory_run_id: str | None = Header(default=None),
-        x_memory_visibility: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
+        x_memory_org_id: Annotated[str | None, Header()] = None,
+        x_memory_project_id: Annotated[str | None, Header()] = None,
+        x_memory_session_id: Annotated[str | None, Header()] = None,
+        x_memory_agent_id: Annotated[str | None, Header()] = None,
+        x_memory_run_id: Annotated[str | None, Header()] = None,
+        x_memory_visibility: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="retaining foresight memory",
@@ -976,11 +976,11 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
         request_context: Request,
         bank_id: str,
         request: ForesightRecallRequest,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="recalling foresight memory",
@@ -1007,11 +1007,11 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
         bank_id: str,
         limit: int = 100,
         offset: int = 0,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="listing foresight documents",
@@ -1034,11 +1034,11 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
         request_context: Request,
         bank_id: str,
         document_id: str,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="fetching foresight document",
@@ -1061,11 +1061,11 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
         request_context: Request,
         bank_id: str,
         document_id: str,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="deleting foresight document",
@@ -1096,11 +1096,11 @@ def create_legacy_router(get_manager: ManagerGetter) -> APIRouter:
         name: str,
         role: str = "patient",
         metadata: dict[str, Any] | None = None,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="registering memory user",
@@ -1125,11 +1125,11 @@ def create_legacy_router(get_manager: ManagerGetter) -> APIRouter:
     async def get_user(
         request_context: Request,
         user_id: str,
-        x_memory_actor_id: str | None = Header(default=None),
-        x_memory_user_id: str | None = Header(default=None),
-        x_memory_timestamp: str | None = Header(default=None),
-        x_memory_nonce: str | None = Header(default=None),
-        x_memory_signature: str | None = Header(default=None),
+        x_memory_actor_id: Annotated[str | None, Header()] = None,
+        x_memory_user_id: Annotated[str | None, Header()] = None,
+        x_memory_timestamp: Annotated[str | None, Header()] = None,
+        x_memory_nonce: Annotated[str | None, Header()] = None,
+        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="checking user",

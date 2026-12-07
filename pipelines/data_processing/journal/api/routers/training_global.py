@@ -5,7 +5,7 @@ Provides global endpoints for training pipeline status (not session-scoped).
 """
 
 import logging
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -30,8 +30,8 @@ router = APIRouter(prefix="/training", tags=["training"])
     },
 )
 async def get_pipeline_status(
-    _current_user: dict = Depends(require_permission_dependency("training:read")),
-    training_service: TrainingPipelineService = Depends(get_training_pipeline_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("training:read"))],
+    training_service: Annotated[TrainingPipelineService, Depends(get_training_pipeline_service)],
 ) -> dict[str, Any]:
     """
     Get overall training pipeline status.

@@ -5,7 +5,7 @@ Provides endpoints for integrating journal research datasets into the training p
 """
 
 import logging
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -40,9 +40,9 @@ async def integrate_dataset(
     session_id: str,
     source_id: str,
     auto_integrate: bool = True,
-    _current_user: dict = Depends(require_permission_dependency("training:write")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
-    training_service: TrainingPipelineService = Depends(get_training_pipeline_service),
+    _current_user: Annotated[dict | None, Depends(require_permission_dependency("training:write"))] = None,
+    service: Annotated[CommandHandlerService | None, Depends(get_command_handler_service)] = None,
+    training_service: Annotated[TrainingPipelineService | None, Depends(get_training_pipeline_service)] = None,
 ) -> dict[str, Any]:
     """
     Integrate an acquired dataset into the training pipeline.
@@ -131,9 +131,9 @@ async def integrate_dataset(
 )
 async def get_training_status(
     session_id: str,
-    _current_user: dict = Depends(require_permission_dependency("training:read")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
-    training_service: TrainingPipelineService = Depends(get_training_pipeline_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("training:read"))],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
+    training_service: Annotated[TrainingPipelineService, Depends(get_training_pipeline_service)],
 ) -> dict[str, Any]:
     """
     Get training pipeline integration status for a research session.
@@ -172,9 +172,9 @@ async def get_training_status(
 async def integrate_all_datasets(
     session_id: str,
     auto_integrate: bool = True,
-    _current_user: dict = Depends(require_permission_dependency("training:write")),
-    service: CommandHandlerService = Depends(get_command_handler_service),
-    training_service: TrainingPipelineService = Depends(get_training_pipeline_service),
+    _current_user: Annotated[dict | None, Depends(require_permission_dependency("training:write"))] = None,
+    service: Annotated[CommandHandlerService | None, Depends(get_command_handler_service)] = None,
+    training_service: Annotated[TrainingPipelineService | None, Depends(get_training_pipeline_service)] = None,
 ) -> dict[str, Any]:
     """
     Integrate all acquired datasets from a session into the training pipeline.
@@ -288,8 +288,8 @@ async def integrate_all_datasets(
     },
 )
 async def get_pipeline_status(
-    _current_user: dict = Depends(require_permission_dependency("training:read")),
-    training_service: TrainingPipelineService = Depends(get_training_pipeline_service),
+    _current_user: Annotated[dict, Depends(require_permission_dependency("training:read"))],
+    training_service: Annotated[TrainingPipelineService, Depends(get_training_pipeline_service)],
 ) -> dict[str, Any]:
     """
     Get overall training pipeline status.

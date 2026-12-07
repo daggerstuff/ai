@@ -3,7 +3,7 @@ import logging
 import os
 import re
 import sqlite3
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Security, status
 from pydantic import BaseModel
@@ -102,7 +102,7 @@ class QueryResult(BaseModel):
     page_size: int
 
 
-async def get_api_key_user(api_key: str = Security(api_key_header)) -> dict[str, Any]:
+async def get_api_key_user(api_key: Annotated[str, Security(api_key_header)]) -> dict[str, Any]:
     """Dedicated API key authentication dependency"""
     if not api_key:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="API key required")
@@ -119,7 +119,7 @@ async def get_api_key_user(api_key: str = Security(api_key_header)) -> dict[str,
     }
 
 
-async def get_current_active_user_or_api_key(request: Request, api_key: str | None = Depends(api_key_header)):
+async def get_current_active_user_or_api_key(request: Request, api_key: Annotated[str | None, Depends(api_key_header)]):
     """Modified authentication function that supports both user tokens and API keys"""
     # First try to get authenticated user from request state (JWT token auth)
     user = getattr(request.state, "authenticated_user", None)
@@ -165,7 +165,7 @@ async def get_current_active_user_or_api_key(request: Request, api_key: str | No
 
 
 def require_read_scope(
-    current_auth_entity: Any = Depends(get_current_active_user_or_api_key),
+    current_auth_entity: Annotated[Any, Depends(get_current_active_user_or_api_key)],
 ) -> Any:
     """Dependency to enforce READ scope on endpoints."""
     if PermissionLevel.READ not in current_auth_entity.get("scopes", []):
@@ -178,7 +178,7 @@ def require_read_scope(
 
 @app.get("/datasets", response_model=list[DatasetMetadata])
 async def list_datasets(
-    current_auth_entity: Any = Depends(require_read_scope),
+    current_auth_entity: Annotated[Any, Depends(require_read_scope)],
 ):
     """List all available datasets (tables in the database)."""
 
@@ -240,7 +240,7 @@ async def list_datasets(
 @app.get("/datasets/{dataset_id}/metadata", response_model=DatasetMetadata)
 async def get_dataset_metadata(
     dataset_id: str,
-    current_auth_entity: Any = Depends(require_read_scope),
+    current_auth_entity: Annotated[Any, Depends(require_read_scope)],
 ):
     """Get metadata (schema) for a specific dataset (table)."""
 
@@ -298,10 +298,10 @@ async def get_dataset_metadata(
 @app.post("/datasets/{dataset_id}/query", response_model=QueryResult)
 async def query_dataset(
     dataset_id: str,
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(100, ge=1, le=1000, description="Number of items per page"),
+    page: Annotated[int, Query(ge=1, description="Page number")] = 1,
+    page_size: Annotated[int, Query(ge=1, le=1000, description="Number of items per page")] = 100,
     filters: dict[str, Any] | None = None,  # Example: {"column_name": "value"}
-    current_auth_entity: Any = Depends(require_read_scope),
+    current_auth_entity: Annotated[Any, Depends(require_read_scope)] = None,
 ):
     """
     Query data from a specific dataset (table) with optional filters and pagination.

@@ -8,6 +8,7 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncGenerator
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
@@ -34,8 +35,8 @@ router = APIRouter(prefix="/sessions/{session_id}/progress", tags=["progress"])
 @router.get("", response_model=ProgressResponse)
 async def get_progress(
     session_id: str,
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> ProgressResponse:
     """
     Get progress metrics for a session.
@@ -67,8 +68,8 @@ async def get_progress(
 @router.get("/metrics", response_model=ProgressMetricsResponse)
 async def get_progress_metrics(
     session_id: str,
-    _current_user: dict | None = Depends(get_current_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    _current_user: Annotated[dict | None, Depends(get_current_user)],
+    service: Annotated[CommandHandlerService, Depends(get_command_handler_service)],
 ) -> ProgressMetricsResponse:
     """
     Get detailed progress metrics for a session.
@@ -186,9 +187,9 @@ async def generate_progress_events(
 async def stream_progress_events(
     session_id: str,
     request: Request,
-    token: str | None = Query(None, description="JWT token for authentication"),
-    _current_user: dict | None = Depends(get_optional_user),
-    service: CommandHandlerService = Depends(get_command_handler_service),
+    token: Annotated[str | None, Query(description="JWT token for authentication")] = None,
+    _current_user: Annotated[dict | None, Depends(get_optional_user)] = None,
+    service: Annotated[CommandHandlerService | None, Depends(get_command_handler_service)] = None,
 ) -> StreamingResponse:
     """
     Stream progress updates as Server-Sent Events (SSE).
