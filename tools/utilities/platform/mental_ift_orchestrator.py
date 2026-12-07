@@ -114,7 +114,7 @@ class MentalHealthIFTOrchestrator:
                     break
                 builder.examples.append(replace(ex, id=str(uuid.uuid4()), source=f"{ex.source}_augmented"))
 
-        train_path, val_path = builder.save(dataset_dir, format="alpaca")
+        train_path, val_path = builder.save(dataset_dir, output_format="alpaca")
 
         metrics = {
             "total_examples": len(builder.examples),
@@ -338,7 +338,7 @@ class MentalHealthIFTOrchestrator:
         builder = MentalHealthInstructionDatasetBuilder(seed=42)
         builder.add_conversation_turns(approved, source="production_feedback")
         incremental_dir = self.output_dir / "continuous" / datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-        train_path, _ = builder.save(incremental_dir, format="alpaca")
+        train_path, _ = builder.save(incremental_dir, output_format="alpaca")
 
         gate_passed = self._evaluate_continuous_gate(evaluation_gate, approved)
 
