@@ -1,7 +1,7 @@
 """Regression tests: PII pseudonyms must be salted SHA-256, never unsalted MD5.
 
 ``redaction_style="hash"`` in the scrubber
-(``pkg_mera/core/pipelines/processing/pii_scrubber.py``) used to emit
+    (``tools/utilities/pipelines/processing/pii_scrubber.py``) used to emit
 ``md5(match)[:8]``. That digest is reversible from a precomputed table, so a
 pseudonym it produced over personal data was not a pseudonym at all. It now
 emits a salted SHA-256 pseudonym.
@@ -21,12 +21,12 @@ from typing import Any
 
 import pytest
 
-import ai.pkg_mera.core.pipelines.processing.pii_scrubber as p_tier_scrubber_module
+import ai.tools.utilities.pipelines.processing.pii_scrubber as p_tier_scrubber_module
 from ai.pipelines.data_processing.processors.safety_processors import (
     HackathonSafetyProcessor,
     SafetyProcessResult,
 )
-from ai.pkg_mera.core.pipelines.processing.pii_scrubber import (
+from ai.tools.utilities.pipelines.processing.pii_scrubber import (
     PiiScrubber as PiiScrubberP,
     PiiScrubberConfig as PiiScrubberConfigP,
 )

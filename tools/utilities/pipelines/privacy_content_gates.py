@@ -61,7 +61,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
-from ai.pkg_mera.core.pipelines.processing.pii_scrubber import PiiScrubber, PiiScrubberConfig
+from ai.tools.utilities.pipelines.processing.pii_scrubber import PiiScrubber, PiiScrubberConfig
 
 from .crisis_intervention_detector import CrisisInterventionDetector, CrisisInterventionResult
 
