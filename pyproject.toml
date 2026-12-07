@@ -295,6 +295,13 @@ ignore = []
     "SIM117",
     "UP035",
 ]
+# FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
+"pipelines/data_processing/journal/api/**/*.py" = [
+    "B008",
+]
+"sourcing/journal/api/**/*.py" = [
+    "B008",
+]
 # The two legacy research-journal trees carry pre-policy complexity/style
 # debt (arg-count APIs, magic-value assertions, naive datetimes, lazy
 # imports). Same treatment as training/control_plane and prompts/agents;
@@ -805,6 +812,7 @@ ignore = []
 "tools/utilities/torch_proxy.py" = ["PLW0603"]
 "training/annotation/iaa.py" = ["RUF002", "RUF003"]
 "training/auto_categorize_youtube.py" = ["RUF001"]
+"training/configs/stage_configs/storage_config.py" = ["PLW0603"]
 "training/distill_model.py" = ["RUF002"]
 "training/eval_boulesis_vs_ornith.py" = ["RUF001"]
 "training/mental_health_instruction_dataset.py" = ["A002"]
