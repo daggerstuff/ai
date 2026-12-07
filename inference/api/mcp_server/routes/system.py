@@ -54,10 +54,9 @@ def get_metrics():
     try:
         agent_manager = g.agent_manager
         active_agents = 0
-        if agent_manager:
+        if agent_manager and hasattr(agent_manager, "active_agents"):
             # Stats for active agents
-            if hasattr(agent_manager, "active_agents"):
-                active_agents = len(agent_manager.active_agents)
+            active_agents = len(agent_manager.active_agents)
 
         metrics = {
             "agents": {"active_count": active_agents},

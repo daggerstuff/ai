@@ -153,21 +153,25 @@ class ConfigErrorHandler:
 
     def _recover_missing_config(self, error: ConfigError) -> bool:
         """Recover from missing configuration files"""
-        if "not found" in error.message.lower() or "missing" in error.message.lower():
+        if (
+            "not found" in error.message.lower()
+            or ("missing" in error.message.lower()
+            and error.field
+            and error.field.endswith(".yaml"))
+        ):
             # Try to create default configuration
-            if error.field and error.field.endswith(".yaml"):
-                config_path = self.config_dir / error.field
-                default_config = self._get_default_config(error.field)
+            config_path = self.config_dir / error.field
+            default_config = self._get_default_config(error.field)
 
-                if default_config:
-                    try:
-                        config_path.parent.mkdir(parents=True, exist_ok=True)
-                        with open(config_path, "w") as f:
-                            f.write(default_config)
-                        logger.info(f"Created default configuration: {config_path}")
-                        return True
-                    except Exception as e:
-                        logger.error(f"Failed to create default config: {e}")
+            if default_config:
+                try:
+                    config_path.parent.mkdir(parents=True, exist_ok=True)
+                    with open(config_path, "w") as f:
+                        f.write(default_config)
+                    logger.info(f"Created default configuration: {config_path}")
+                    return True
+                except Exception as e:
+                    logger.error(f"Failed to create default config: {e}")
 
         return False
 
@@ -212,20 +216,23 @@ class ConfigErrorHandler:
     def _recover_validation_error(self, error: ConfigError) -> bool:
         """Recover from validation errors"""
         # Try to fix common validation issues
-        if error.field and "URL" in error.field:
+        if (
+            error.field
+            and "URL" in error.field
+            and error.value
+            and not str(error.value).startswith(("http://", "https://", "postgresql://", "redis://"))
+        ):
             # Try to fix URL format
-            if error.value and not str(error.value).startswith(("http://", "https://", "postgresql://", "redis://")):
-                # Add default scheme
-                if "DATABASE" in error.field:
-                    fixed_value = f"postgresql://{error.value}"
-                elif "REDIS" in error.field:
-                    fixed_value = f"redis://{error.value}"
-                else:
-                    fixed_value = f"http://{error.value}"
+            if "DATABASE" in error.field:
+                fixed_value = f"postgresql://{error.value}"
+            elif "REDIS" in error.field:
+                fixed_value = f"redis://{error.value}"
+            else:
+                fixed_value = f"http://{error.value}"
 
-                os.environ[error.field] = fixed_value
-                logger.info(f"Fixed URL format for {error.field}: {fixed_value}")
-                return True
+            os.environ[error.field] = fixed_value
+            logger.info(f"Fixed URL format for {error.field}: {fixed_value}")
+            return True
 
         return False
 

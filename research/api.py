@@ -86,9 +86,10 @@ class MemoryStore:
                 continue
             if filters.max_importance is not None and block.importance.raw > filters.max_importance:
                 continue
-            if filters.emotions:
-                if not any(c.lower() in [e.lower() for e in filters.emotions] for c in block.emotions.categories):
-                    continue
+            if filters.emotions and not any(
+                c.lower() in [e.lower() for e in filters.emotions] for c in block.emotions.categories
+            ):
+                continue
             if filters.crisis_only and not block.gating.crisis_flag:
                 continue
             if filters.date_from and block.timestamp < filters.date_from:

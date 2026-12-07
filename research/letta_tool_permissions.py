@@ -352,11 +352,11 @@ class LettaPermissionHandler:
                 )
 
             # Extra caution for high-severity crisis
-            if crisis_context in [CrisisContext.HIGH, CrisisContext.CRITICAL]:
-                if tool.risk_level in ["medium", "high"]:
-                    return PermissionResult(
-                        allowed=False, reason=f"Tool '{tool_name}' blocked due to high crisis severity"
-                    )
+            if crisis_context in [CrisisContext.HIGH, CrisisContext.CRITICAL] and tool.risk_level in [
+                "medium",
+                "high",
+            ]:
+                return PermissionResult(allowed=False, reason=f"Tool '{tool_name}' blocked due to high crisis severity")
 
         # Apply PII filtering if enabled
         filtered_params = tool_params.copy()

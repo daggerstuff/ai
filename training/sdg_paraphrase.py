@@ -121,9 +121,8 @@ def expand_seeds(
             stage1_result = run_stage1_on_record(record, dedup_index=stage1_index)
             if stage1_result.verdict == FilterVerdict.DROP:
                 continue
-            if stage1_result.transformed_text is not None:
-                if record["messages"] and len(record["messages"]) >= 2:
-                    record["messages"][1]["content"] = stage1_result.transformed_text
+            if stage1_result.transformed_text is not None and record["messages"] and len(record["messages"]) >= 2:
+                record["messages"][1]["content"] = stage1_result.transformed_text
         except Exception:
             continue
         h = _content_hash(record)

@@ -199,12 +199,10 @@ class TestInterpreter:
 
             lr_product = 1.0
             criteria_satisfied: list[str] = []
-            tests_applied = 0
 
             for test in tests:
                 lr, criterion = self._interpret_single_test(test, profile)
                 lr_product *= lr
-                tests_applied += 1
                 if criterion:
                     criteria_satisfied.append(criterion)
 

@@ -6,6 +6,7 @@ Enterprise Production Readiness Framework - Task 6.3
 24/7 monitoring with comprehensive dashboards and operational handover.
 """
 
+import contextlib
 import json
 import logging
 import random
@@ -766,10 +767,8 @@ def main():
         operational_report = monitor.generate_operational_report()
 
         # Keep monitoring active for demonstration
-        try:
+        with contextlib.suppress(KeyboardInterrupt):
             time.sleep(30)  # Run for 30 seconds for demo
-        except KeyboardInterrupt:
-            pass
 
         monitor.stop_monitoring()
         logger.info("Monitoring system stopped")

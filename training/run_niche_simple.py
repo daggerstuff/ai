@@ -103,7 +103,8 @@ def main():
 
         count = 0
         if out_path.exists():
-            count = sum(1 for _ in open(out_path))
+            with out_path.open() as _f:
+                count = sum(1 for _ in _f)
         status = "OK" if result.returncode == 0 else f"EXIT={result.returncode}"
         log(f"  {status} — {count} samples in {cat_elapsed:.0f}s")
         results.append(

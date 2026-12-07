@@ -484,9 +484,12 @@ class ManualReviewSystem:
         for assignment_id in self.review_queue:
             if assignment_id in self.assignments:
                 assignment = self.assignments[assignment_id]
-                if assignment.status == ReviewStatus.PENDING:
-                    if reviewer_id is None or assignment.reviewer_id == reviewer_id:
-                        pending.append(assignment)
+                if (
+                    (assignment.status == ReviewStatus.PENDING
+                    and reviewer_id is None)
+                    or assignment.reviewer_id == reviewer_id
+                ):
+                    pending.append(assignment)
 
         # Sort by priority and due date
         priority_order = {

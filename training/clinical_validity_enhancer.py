@@ -203,11 +203,15 @@ class ClinicalValidityEnhancer:
         enhancement_notes = []
 
         # Strategy 1: Add open-ended questions for exploration
-        if score < 0.4 and not content.strip().endswith("?") and len(content) > 10:
+        if (
+            score < 0.4
+            and not content.strip().endswith("?")
+            and len(content) > 10
+            and not any(word in content.lower() for word in ["how", "what", "tell me", "describe", "explore"])
+        ):
             # Add a gentle open-ended question if not already present
-            if not any(word in content.lower() for word in ["how", "what", "tell me", "describe", "explore"]):
-                content = content.rstrip(".") + ". How does that feel for you?"
-                enhancement_notes.append("Added open-ended question")
+            content = content.rstrip(".") + ". How does that feel for you?"
+            enhancement_notes.append("Added open-ended question")
 
         # Strategy 2: Add reflective statements
         if score < 0.5 and not any(
@@ -219,11 +223,11 @@ class ClinicalValidityEnhancer:
             enhancement_notes.append("Added reflective statement")
 
         # Strategy 3: Normalize and validate experience
-        if score < 0.6:
-            if not any(phrase in content.lower() for phrase in ["makes sense", "understandable", "normal", "common"]):
-                # Add validation
-                content = content + " What you're experiencing makes complete sense."
-                enhancement_notes.append("Added validation statement")
+        if score < 0.6 and not any(
+            phrase in content.lower() for phrase in ["makes sense", "understandable", "normal", "common"]
+        ):
+            content = content + " What you're experiencing makes complete sense."
+            enhancement_notes.append("Added validation statement")
 
         # Strategy 4: Encourage elaboration
         if score < 0.3 and len(content.split()) < 15:  # Very brief response

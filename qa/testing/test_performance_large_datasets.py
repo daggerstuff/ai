@@ -69,9 +69,8 @@ class PerformanceTestBase(unittest.TestCase):
 
     def create_large_test_database(self, num_conversations=10000):
         """Create large test database for performance testing"""
-        test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
-        test_db_path = test_db.name
-        test_db.close()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as _tmp_db:
+            test_db_path = _tmp_db.name
 
         conn = sqlite3.connect(test_db_path)
         cursor = conn.cursor()

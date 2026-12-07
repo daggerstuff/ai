@@ -66,7 +66,8 @@ def main() -> None:
             result = adapter.run()
             if result and result.exists():
                 # Count lines
-                count = sum(1 for _ in open(result, encoding="utf-8"))
+                with result.open(encoding="utf-8") as _f:
+                    count = sum(1 for _ in _f)
                 print(f"  OK: {count} records -> {result}")
                 succeeded.append(name)
             else:

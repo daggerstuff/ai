@@ -195,12 +195,9 @@ class AudioSegmenter:
         """Removes noise/silence and segments audio into consistent chunks."""
         # 1. Silence removal
         non_silent_intervals = librosa.effects.split(y, top_db=30)
-        if non_silent_intervals:
-            y_clean = np.concatenate([y[start:end] for start, end in non_silent_intervals])
-        else:
-            # No non-silent intervals detected; keep the full signal rather
-            # than crashing on np.concatenate([]).
-            y_clean = y
+        # No non-silent intervals detected; keep the full signal rather
+        # than crashing on np.concatenate([]).
+        y_clean = np.concatenate([y[start:end] for start, end in non_silent_intervals]) if non_silent_intervals else y
 
         # 2. Segmentation (emit a trailing partial chunk so no audio is dropped)
         samples_per_chunk = int(self.chunk_length_s * sr)

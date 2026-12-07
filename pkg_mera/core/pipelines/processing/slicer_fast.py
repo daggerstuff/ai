@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import contextlib
 import json
 import logging
 import subprocess
@@ -50,16 +51,16 @@ def run_slicer():
     out_dir = Path("ai/data/staged_datasets")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    for stage in stage_counts:
-        out_files[stage] = open(out_dir / f"{stage}.jsonl", "w", encoding="utf-8")
+    with contextlib.ExitStack() as stack:
+        for stage in stage_counts:
+            out_files[stage] = stack.enter_context(open(out_dir / f"{stage}.jsonl", "w", encoding="utf-8"))
 
-    cmd = ["rclone", "cat", "HetznerS3:pixeldata/final_dataset/MASTER_TRAINING_SET.jsonl"]
+        cmd = ["rclone", "cat", "HetznerS3:pixeldata/final_dataset/MASTER_TRAINING_SET.jsonl"]
 
-    process = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
-    count = 0
-    start_time = time.time()
-    try:
+        count = 0
+        start_time = time.time()
         for line in process.stdout:
             count += 1
             if count % 500000 == 0:
@@ -68,10 +69,6 @@ def run_slicer():
             stage_id = determine_stage_fast(line)
             out_files[stage_id].write(line)
             stage_counts[stage_id] += 1
-
-    finally:
-        for f in out_files.values():
-            f.close()
 
     for _stage in stage_counts:
         pass

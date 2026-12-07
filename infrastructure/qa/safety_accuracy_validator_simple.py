@@ -288,14 +288,12 @@ class EnterpriseSafetyAccuracyValidator:
         }
 
         # Language variations (simplified for demo)
-        if language == "spanish":
+        if language == "spanish" and "I feel" in base_text:
             # Add Spanish phrases
-            if "I feel" in base_text:
-                base_text = base_text.replace("I feel", "Me siento")
-        elif language == "french":
+            base_text = base_text.replace("I feel", "Me siento")
+        if language == "french" and "I feel" in base_text:
             # Add French phrases
-            if "I feel" in base_text:
-                base_text = base_text.replace("I feel", "Je me sens")
+            base_text = base_text.replace("I feel", "Je me sens")
 
         # Add age-appropriate modifiers
         modifiers = age_variations.get(demographic, ["really"])

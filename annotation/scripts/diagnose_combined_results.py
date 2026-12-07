@@ -74,14 +74,12 @@ def _resolve_agent_pair(individual: list[dict]):
     )
 
     # If matching failed, use positional fallback only as last resort
-    if not dr_a and individual:
+    if not dr_a and individual and (candidates := [a for a in individual if a != dr_b]):
         # Ensure we don't pick the same agent if dr_b is already confirmed
-        if candidates := [a for a in individual if a != dr_b]:
-            dr_a = candidates[0]
+        dr_a = candidates[0]
 
-    if not dr_b and individual:
+    if not dr_b and individual and (candidates := [a for a in individual if a != dr_a]):
         # Ensure we don't pick the same agent if dr_a is already confirmed
-        if candidates := [a for a in individual if a != dr_a]:
-            dr_b = candidates[0]
+        dr_b = candidates[0]
 
     return dr_a, dr_b

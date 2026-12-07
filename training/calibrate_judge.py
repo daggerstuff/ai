@@ -86,7 +86,8 @@ def _write_report(out_path: Path, report: dict, kind: str = "report") -> None:
 def _run_dry_run(golden_path: Path, out_path: Path) -> int:
     """Emit a synthetic report for placeholder data without hitting the LLM."""
     print("[calibrate] dry-run: skipping live LLM (placeholder data)")
-    sample_count = sum(bool(_.strip()) for _ in open(golden_path, encoding="utf-8"))
+    with open(golden_path, encoding="utf-8") as _f:
+        sample_count = sum(bool(_l.strip()) for _l in _f)
     report = _build_report(
         golden_path,
         True,

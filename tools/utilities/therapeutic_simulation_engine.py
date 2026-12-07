@@ -451,9 +451,12 @@ class TherapeuticSimulationEngine:
         # Emotional intensity impact
         self.personality_response_modifiers.get(client_profile.personality_type, {})
 
-        if client_profile.personality_type == ClientPersonality.BORDERLINE_TRAITS:
-            if "time is up" in input_lower or "end" in input_lower:
-                impact["emotional_intensity_change"] += 0.3  # Abandonment trigger
+        if (
+            (client_profile.personality_type == ClientPersonality.BORDERLINE_TRAITS
+            and "time is up" in input_lower)
+            or "end" in input_lower
+        ):
+            impact["emotional_intensity_change"] += 0.3  # Abandonment trigger
 
         return impact
 

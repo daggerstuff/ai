@@ -29,15 +29,16 @@ class AlertFatigueTestSuite:
 
     def __init__(self):
         # Use temporary database for testing
-        self.temp_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
-        self.afp_system = AlertFatiguePreventionSystem(self.temp_db.name)
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as _tmp_db:
+            self.temp_db_path = _tmp_db.name
+        self.afp_system = AlertFatiguePreventionSystem(self.temp_db_path)
         self.grouping_engine = IntelligentGroupingEngine()
         self.test_results = []
 
     def cleanup(self):
         """Clean up test resources"""
         with contextlib.suppress(BaseException):
-            os.unlink(self.temp_db.name)
+            os.unlink(self.temp_db_path)
 
     async def run_all_tests(self):
         """Run all test scenarios"""

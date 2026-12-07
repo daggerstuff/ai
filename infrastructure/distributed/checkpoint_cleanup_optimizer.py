@@ -559,11 +559,14 @@ class CheckpointCleanupOptimizer:
 
         for checkpoint in all_checkpoints:
             size_mb = checkpoint.size_bytes / (1024 * 1024)
-            if size_mb >= self.compression_threshold_mb and not checkpoint.compression:
-                if self._compress_checkpoint(checkpoint):
-                    results["checkpoints_compressed"] += 1
-                    # Estimate space savings (typical compression ratio)
-                    results["space_saved_mb"] += size_mb * 0.3  # 30% savings estimate
+            if (
+                size_mb >= self.compression_threshold_mb
+                and not checkpoint.compression
+                and self._compress_checkpoint(checkpoint)
+            ):
+                results["checkpoints_compressed"] += 1
+                # Estimate space savings (typical compression ratio)
+                results["space_saved_mb"] += size_mb * 0.3  # 30% savings estimate
 
         return results
 
@@ -583,9 +586,8 @@ class CheckpointCleanupOptimizer:
 
         # Deduplicate within each process group
         for checkpoints in process_groups.values():
-            if len(checkpoints) > 3:  # Only deduplicate if more than 3 checkpoints
-                if self._deduplicate_checkpoint(checkpoints[0]):  # Use first as reference
-                    results["checkpoints_deduplicated"] += len(checkpoints) - 1
+            if len(checkpoints) > 3 and self._deduplicate_checkpoint(checkpoints[0]):
+                results["checkpoints_deduplicated"] += len(checkpoints) - 1
 
         return results
 

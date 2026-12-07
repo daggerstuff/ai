@@ -39,9 +39,8 @@ class TestDatabaseOperations(unittest.TestCase):
 
     def setUp(self):
         """Set up test database"""
-        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
-        self.test_db_path = self.test_db.name
-        self.test_db.close()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as _tmp_db:
+            self.test_db_path = _tmp_db.name
 
         # Create test database with sample data
         self._create_test_database()

@@ -36,9 +36,8 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         """Set up test database with realistic data."""
-        cls.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
-        cls.test_db_path = cls.test_db.name
-        cls.test_db.close()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as _tmp_db:
+            cls.test_db_path = _tmp_db.name
 
         # Create test database with actual schema
         conn = sqlite3.connect(cls.test_db_path)

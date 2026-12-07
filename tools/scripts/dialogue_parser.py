@@ -193,12 +193,8 @@ class DialogueParser:
         q_keywords = q_words - common_words
         a_keywords = a_words - common_words
 
-        # Check for some thematic overlap
-        overlap = len(q_keywords & a_keywords)
-        if overlap > 0 or len(a_keywords) > 20:  # Either overlap or substantial answer
-            return True
-
-        return False
+        # Check for some thematic overlap (either overlap or substantial answer)
+        return len(q_keywords & a_keywords) > 0 or len(a_keywords) > 20
 
     def process_segment(self, segment: dict) -> dict | None:
         """Process a segment to extract proper Q/A pair"""

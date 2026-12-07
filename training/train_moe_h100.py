@@ -54,14 +54,10 @@ def should_apply_safety_filter(sample: dict, safety_config: dict) -> bool:
     Returns:
         True if safety filtering should be applied, False if bypassed
     """
-    # Check if edge case bypass is enabled
-    if safety_config.get("edge_case_bypass", {}).get("enabled", True):
-        # Bypass safety filtering for training edge cases
-        if sample.get("is_training_edge_case", False):
-            return False
-
-    # Default: apply safety filtering
-    return True
+    # Bypass safety filtering for training edge cases when edge_case_bypass is enabled
+    return not (
+        safety_config.get("edge_case_bypass", {}).get("enabled", True) and sample.get("is_training_edge_case", False)
+    )
 
 
 def signal_handler(signum, frame):

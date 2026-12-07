@@ -152,14 +152,13 @@ def load_preference_dataset(
             "dpo_rejected",
         )
 
-    if pairs:
+    if pairs and conv_coerced:
         # Report schema mix so a silent conversational→string coercion
         # during PAL DPO runs is visible in logs.
-        if conv_coerced:
-            logger_instance.info(
-                "Coerced %d conversational (message-list) records to string form",
-                conv_coerced,
-            )
+        logger_instance.info(
+            "Coerced %d conversational (message-list) records to string form",
+            conv_coerced,
+        )
 
     logger_instance.info(
         "Loaded %d preference pairs (%d skipped due to missing fields)",

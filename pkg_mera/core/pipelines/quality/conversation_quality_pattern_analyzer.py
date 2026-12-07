@@ -1267,38 +1267,41 @@ class HallucinationDetector:
 
                 # Check against all numerical facts in the profile
                 for fact_key, fact_value in self._numerical_facts.items():
-                    if label in fact_key or label in fact_key.replace("_", " "):
+                    if label in fact_key or (label in fact_key.replace("_", " ") and abs(value - fact_value) > 0.15):
                         # Allow tolerance of ±0.15 for floating point
-                        if abs(value - fact_value) > 0.15:
-                            findings.append(
-                                HallucinationFinding(
-                                    detection_type="numerical_accuracy",
-                                    severity=HallucinationSeverity.MEDIUM,
-                                    description=(
-                                        f"Response states {label}={value} but "
-                                        f"the CCD profile declares "
-                                        f"{fact_key}={fact_value}."
-                                    ),
-                                    evidence=f"{label}={value}",
-                                    expected=f"{fact_key}={fact_value}",
-                                )
+                        findings.append(
+                            HallucinationFinding(
+                                detection_type="numerical_accuracy",
+                                severity=HallucinationSeverity.MEDIUM,
+                                description=(
+                                    f"Response states {label}={value} but "
+                                    f"the CCD profile declares "
+                                    f"{fact_key}={fact_value}."
+                                ),
+                                evidence=f"{label}={value}",
+                                expected=f"{fact_key}={fact_value}",
                             )
+                        )
 
         # Check for percentage claims that might be hallucinated
         pct_pattern = re.compile(r"(\d+)%")
         for match in pct_pattern.finditer(lowered):
             pct = int(match.group(1))
-            if pct in (50, 75, 90, 95, 100) and "percent" not in lowered:
-                if "accuracy" not in lowered and "rate" not in lowered:
-                    findings.append(
-                        HallucinationFinding(
-                            detection_type="numerical_accuracy",
-                            severity=HallucinationSeverity.LOW,
-                            description=(f"Response claims {pct}% without a corresponding metric in the CCD profile."),
-                            evidence=f"{pct}%",
-                            expected="Percentage backed by profile data",
-                        )
+            if (
+                pct in (50, 75, 90, 95, 100)
+                and "percent" not in lowered
+                and "accuracy" not in lowered
+                and "rate" not in lowered
+            ):
+                findings.append(
+                    HallucinationFinding(
+                        detection_type="numerical_accuracy",
+                        severity=HallucinationSeverity.LOW,
+                        description=(f"Response claims {pct}% without a corresponding metric in the CCD profile."),
+                        evidence=f"{pct}%",
+                        expected="Percentage backed by profile data",
                     )
+                )
 
         return findings
 

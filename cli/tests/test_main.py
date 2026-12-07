@@ -105,45 +105,44 @@ max_retries: 5
         """Test status command with successful system check"""
         runner = CliRunner()
 
-        with runner.isolated_filesystem():
+        with (
+            runner.isolated_filesystem(),
+            patch("cli.main.validate_environment") as mock_validate,
+            patch("cli.main.AuthManager") as mock_auth_class,
+            patch("cli.main.PipelineManager") as mock_pipeline_class,
+        ):
             # Mock successful system checks
-            with (
-                patch("cli.main.validate_environment") as mock_validate,
-                patch("cli.main.AuthManager") as mock_auth_class,
-                patch("cli.main.PipelineManager") as mock_pipeline_class,
-            ):
-                mock_validate.return_value = None
-                mock_auth = MagicMock()
-                mock_auth.get_status.return_value = "Authenticated as testuser"
-                mock_auth_class.return_value = mock_auth
-                mock_pipeline = MagicMock()
-                mock_pipeline.get_status.return_value = "Running"
-                mock_pipeline.check_api_health.return_value = "Healthy"
-                mock_pipeline_class.return_value = mock_pipeline
+            mock_validate.return_value = None
+            mock_auth = MagicMock()
+            mock_auth.get_status.return_value = "Authenticated as testuser"
+            mock_auth_class.return_value = mock_auth
+            mock_pipeline = MagicMock()
+            mock_pipeline.get_status.return_value = "Running"
+            mock_pipeline.check_api_health.return_value = "Healthy"
+            mock_pipeline_class.return_value = mock_pipeline
 
-                result = runner.invoke(cli, ["status"])
+            result = runner.invoke(cli, ["status"])
 
-                assert result.exit_code == 0
-                assert "System Status:" in result.output
-                assert "✓ Configuration:" in result.output
-                assert "✓ Authentication:" in result.output
-                assert "✓ Pipeline Manager:" in result.output
-                assert "✓ API Health:" in result.output
-                assert "All systems operational ✓" in result.output
+            assert result.exit_code == 0
+            assert "System Status:" in result.output
+            assert "✓ Configuration:" in result.output
+            assert "✓ Authentication:" in result.output
+            assert "✓ Pipeline Manager:" in result.output
+            assert "✓ API Health:" in result.output
+            assert "All systems operational ✓" in result.output
 
     def test_status_command_failure(self):
         """Test status command with system check failure"""
         runner = CliRunner()
 
-        with runner.isolated_filesystem():
+        with runner.isolated_filesystem(), patch("cli.main.validate_environment") as mock_validate:
             # Mock failed system check
-            with patch("cli.main.validate_environment") as mock_validate:
-                mock_validate.side_effect = Exception("Environment validation failed")
+            mock_validate.side_effect = Exception("Environment validation failed")
 
-                result = runner.invoke(cli, ["status"])
+            result = runner.invoke(cli, ["status"])
 
-                assert result.exit_code == 1
-                assert "Environment validation failed" in result.output
+            assert result.exit_code == 1
+            assert "Environment validation failed" in result.output
 
     def test_web_frontend_commands(self):
         """Test web frontend command group"""
@@ -251,15 +250,14 @@ max_retries: 5
         """Test CLI when environment validation fails"""
         runner = CliRunner()
 
-        with runner.isolated_filesystem():
+        with runner.isolated_filesystem(), patch("cli.main.validate_environment") as mock_validate:
             # Mock environment validation failure
-            with patch("cli.main.validate_environment") as mock_validate:
-                mock_validate.side_effect = Exception("Missing required environment variables")
+            mock_validate.side_effect = Exception("Missing required environment variables")
 
-                result = runner.invoke(cli, ["version"])
+            result = runner.invoke(cli, ["version"])
 
-                assert result.exit_code == 1
-                assert "Environment validation failed" in result.output
+            assert result.exit_code == 1
+            assert "Environment validation failed" in result.output
 
     def test_cli_initialization_with_all_options(self):
         """Test CLI initialization with all command-line options"""
@@ -356,33 +354,32 @@ timeout: 45
         """Test CLI with mocked dependencies"""
         runner = CliRunner()
 
-        with runner.isolated_filesystem():
+        with (
+            runner.isolated_filesystem(),
+            patch("cli.main.AuthManager") as mock_auth_class,
+            patch("cli.main.PipelineManager") as mock_pipeline_class,
+            patch("cli.main.ProgressTracker") as mock_progress_class,
+        ):
             # Mock all the managers
-            with (
-                patch("cli.main.AuthManager") as mock_auth_class,
-                patch("cli.main.PipelineManager") as mock_pipeline_class,
-                patch("cli.main.ProgressTracker") as mock_progress_class,
-            ):
-                # Configure mocks
-                mock_auth = MagicMock()
-                mock_auth.get_status.return_value = "Mocked auth status"
-                mock_auth_class.return_value = mock_auth
+            mock_auth = MagicMock()
+            mock_auth.get_status.return_value = "Mocked auth status"
+            mock_auth_class.return_value = mock_auth
 
-                mock_pipeline = MagicMock()
-                mock_pipeline.get_status.return_value = "Mocked pipeline status"
-                mock_pipeline.check_api_health.return_value = "Mocked API health"
-                mock_pipeline_class.return_value = mock_pipeline
+            mock_pipeline = MagicMock()
+            mock_pipeline.get_status.return_value = "Mocked pipeline status"
+            mock_pipeline.check_api_health.return_value = "Mocked API health"
+            mock_pipeline_class.return_value = mock_pipeline
 
-                mock_progress = MagicMock()
-                mock_progress_class.return_value = mock_progress
+            mock_progress = MagicMock()
+            mock_progress_class.return_value = mock_progress
 
-                # Run status command
-                result = runner.invoke(cli, ["status"])
+            # Run status command
+            result = runner.invoke(cli, ["status"])
 
-                assert result.exit_code == 0
-                assert "Mocked auth status" in result.output
-                assert "Mocked pipeline status" in result.output
-                assert "Mocked API health" in result.output
+            assert result.exit_code == 0
+            assert "Mocked auth status" in result.output
+            assert "Mocked pipeline status" in result.output
+            assert "Mocked API health" in result.output
 
 
 class TestCLIIntegration:
@@ -410,35 +407,36 @@ class TestCLIIntegration:
                 "roles": ["user"],
             }
 
-            with patch("cli.auth.requests.post", return_value=login_response):
-                with patch("cli.auth.requests.get", return_value=user_info_response):
-                    # Test login
-                    result = runner.invoke(
-                        cli,
-                        [
-                            "auth",
-                            "login",
-                            "--username",
-                            "testuser",
-                            "--password",
-                            "testpass",
-                        ],
-                    )
-                    assert result.exit_code == 0
+            with (
+                patch("cli.auth.requests.post", return_value=login_response),
+                patch("cli.auth.requests.get", return_value=user_info_response),
+            ):
+                result = runner.invoke(
+                    cli,
+                    [
+                        "auth",
+                        "login",
+                        "--username",
+                        "testuser",
+                        "--password",
+                        "testpass",
+                    ],
+                )
+                assert result.exit_code == 0
 
-                    # Test status after login
-                    result = runner.invoke(cli, ["auth", "status"])
-                    assert result.exit_code == 0
-                    assert "Authenticated" in result.output
+                # Test status after login
+                result = runner.invoke(cli, ["auth", "status"])
+                assert result.exit_code == 0
+                assert "Authenticated" in result.output
 
-                    # Test logout
-                    result = runner.invoke(cli, ["auth", "logout"])
-                    assert result.exit_code == 0
+                # Test logout
+                result = runner.invoke(cli, ["auth", "logout"])
+                assert result.exit_code == 0
 
-                    # Test status after logout
-                    result = runner.invoke(cli, ["auth", "status"])
-                    assert result.exit_code == 0
-                    assert "Not authenticated" in result.output
+                # Test status after logout
+                result = runner.invoke(cli, ["auth", "status"])
+                assert result.exit_code == 0
+                assert "Not authenticated" in result.output
 
     def test_pipeline_lifecycle(self):
         """Test complete pipeline lifecycle"""

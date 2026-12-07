@@ -153,11 +153,9 @@ def apply_fsdp2_sharding(model: Any, cfg: FSDP2TrialConfig) -> tuple[bool, str]:
 
     try:
         for child in model.children():
-            try:
-                fully_shard(child, mesh=mesh, reshard_after_forward=cfg.fsdp_reshard_after_forward)
-            except TypeError, ValueError:
+            with contextlib.suppress(TypeError, ValueError):
                 # Some children (activations) not shardable; skip.
-                pass
+                fully_shard(child, mesh=mesh, reshard_after_forward=cfg.fsdp_reshard_after_forward)
         fully_shard(model, mesh=mesh, reshard_after_forward=cfg.fsdp_reshard_after_forward)
         return True, f"FSDP2 fully_shard applied (mesh=dp world={mesh_world})"
     except Exception as e:

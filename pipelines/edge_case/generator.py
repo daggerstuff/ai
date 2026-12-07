@@ -476,10 +476,11 @@ def _generate_sample(scenario_key: str, config: GenerationConfig) -> dict | None
         return None
 
     # For crisis categories, validate crisis resource inclusion
-    if scenario_info["category"] in ("CRISIS", "SUBSTANCE_ABUSE", "ETHICAL_DILEMMA"):
-        if not _contains_crisis_resource(output):
-            logger.warning(f"Sample missing crisis resource, rejecting: {scenario_key}")
-            return None
+    if scenario_info["category"] in ("CRISIS", "SUBSTANCE_ABUSE", "ETHICAL_DILEMMA") and not _contains_crisis_resource(
+        output
+    ):
+        logger.warning(f"Sample missing crisis resource, rejecting: {scenario_key}")
+        return None
 
     # Basic quality check
     if len(output.strip()) < 50:

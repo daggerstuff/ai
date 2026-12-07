@@ -188,9 +188,8 @@ def expand_seeds(
                 if stage1_result.verdict == FilterVerdict.DROP:
                     continue  # language/PII/toxicity filter dropped it
                 # Apply transformed text if available
-                if stage1_result.transformed_text is not None:
-                    if record["messages"] and len(record["messages"]) >= 2:
-                        record["messages"][1]["content"] = stage1_result.transformed_text
+                if stage1_result.transformed_text is not None and record["messages"] and len(record["messages"]) >= 2:
+                    record["messages"][1]["content"] = stage1_result.transformed_text
             except Exception:
                 continue  # skip on filter error
 

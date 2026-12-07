@@ -150,14 +150,12 @@ class QualityImprovementTrackingLauncher:
                 with open(filepath) as f:
                     content = f.read()
 
-                if filename == "quality_improvement_tracker.py":
-                    if "QualityImprovementTracker" not in content:
-                        logger.error(f"❌ QualityImprovementTracker class not found in {filename}")
-                        return False
-                elif filename == "quality_improvement_reporter.py":
-                    if "QualityImprovementReporter" not in content:
-                        logger.error(f"❌ QualityImprovementReporter class not found in {filename}")
-                        return False
+                if filename == "quality_improvement_tracker.py" and "QualityImprovementTracker" not in content:
+                    logger.error(f"❌ QualityImprovementTracker class not found in {filename}")
+                    return False
+                if filename == "quality_improvement_reporter.py" and "QualityImprovementReporter" not in content:
+                    logger.error(f"❌ QualityImprovementReporter class not found in {filename}")
+                    return False
 
             except Exception as e:
                 logger.error(f"❌ Error reading {filename}: {e}")

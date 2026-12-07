@@ -10,6 +10,7 @@ Two-pass approach:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import logging
 import random
@@ -266,63 +267,60 @@ class StreamingStageOrganizer:
         # Open output files for each stage
         stage_files = {}
         stage_split_files = {}
-        for stage, config in self.configs.items():
-            # Main manifest file
-            manifest_path = self.output_dir / config.manifest_filename
-            stage_files[stage] = open(manifest_path, "w")
+        with contextlib.ExitStack() as stack:
+            for stage, config in self.configs.items():
+                # Main manifest file
+                manifest_path = self.output_dir / config.manifest_filename
+                stage_files[stage] = stack.enter_context(open(manifest_path, "w"))
 
-            # Split files
-            for split_name in ["train", "val", "test"]:
-                split_path = self.output_dir / f"{config.manifest_filename.replace('.jsonl', f'_{split_name}.jsonl')}"
-                stage_split_files[(stage, split_name)] = open(split_path, "w")
+                # Split files
+                for split_name in ["train", "val", "test"]:
+                    split_path = (
+                        self.output_dir / f"{config.manifest_filename.replace('.jsonl', f'_{split_name}.jsonl')}"
+                    )
+                    stage_split_files[(stage, split_name)] = stack.enter_context(open(split_path, "w"))
 
-        # Random generators for splitting
-        rng = random.Random(self.seed)
+            # Random generators for splitting
+            rng = random.Random(self.seed)
 
-        shard_files = sorted(self.input_dir.glob("*.jsonl"))
-        logger.info(f"Pass 2: Writing stage files across {len(shard_files)} shards")
+            shard_files = sorted(self.input_dir.glob("*.jsonl"))
+            logger.info(f"Pass 2: Writing stage files across {len(shard_files)} shards")
 
-        for shard_path in shard_files:
-            logger.info(f"  Writing: {shard_path.name}")
-            with open(shard_path) as f:
-                for raw_line in f:
-                    line = raw_line.strip()
-                    if not line:
-                        continue
-                    try:
-                        record = json.loads(line)
-                        stage = classify_record(record)
-
-                        # Check quota
-                        if written_counts[stage] >= target_counts[stage]:
+            for shard_path in shard_files:
+                logger.info(f"  Writing: {shard_path.name}")
+                with open(shard_path) as f:
+                    for raw_line in f:
+                        line = raw_line.strip()
+                        if not line:
                             continue
+                        try:
+                            record = json.loads(line)
+                            stage = classify_record(record)
 
-                        # Write to main manifest
-                        stage_files[stage].write(line + "\n")
+                            # Check quota
+                            if written_counts[stage] >= target_counts[stage]:
+                                continue
 
-                        # Determine split (80/10/10)
-                        r = rng.random()
-                        if r < 0.80:
-                            split_name = "train"
-                        elif r < 0.90:
-                            split_name = "val"
-                        else:
-                            split_name = "test"
+                            # Write to main manifest
+                            stage_files[stage].write(line + "\n")
 
-                        # Write to split file
-                        stage_split_files[(stage, split_name)].write(line + "\n")
+                            # Determine split (80/10/10)
+                            r = rng.random()
+                            if r < 0.80:
+                                split_name = "train"
+                            elif r < 0.90:
+                                split_name = "val"
+                            else:
+                                split_name = "test"
 
-                        written_counts[stage] += 1
-                        split_counts[stage][split_name] += 1
+                            # Write to split file
+                            stage_split_files[(stage, split_name)].write(line + "\n")
 
-                    except json.JSONDecodeError:
-                        continue
+                            written_counts[stage] += 1
+                            split_counts[stage][split_name] += 1
 
-        # Close all files
-        for f in stage_files.values():
-            f.close()
-        for f in stage_split_files.values():
-            f.close()
+                        except json.JSONDecodeError:
+                            continue
 
         logger.info("Pass 2 complete")
         for stage in Stage:

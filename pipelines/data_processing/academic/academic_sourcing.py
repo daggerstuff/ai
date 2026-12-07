@@ -994,10 +994,11 @@ class AcademicSourcingEngine:
                     all_results.extend(results)
                     time.sleep(1)
 
-        if strategy in [SourcingStrategy.SCRAPING_ONLY, SourcingStrategy.HYBRID]:
+        if strategy in [SourcingStrategy.SCRAPING_ONLY, SourcingStrategy.HYBRID] and should_query(
+            SourceType.GOOGLE_SCHOLAR.value
+        ):
             # Fall back to web scraping (broad coverage but fragile)
-            if should_query(SourceType.GOOGLE_SCHOLAR.value):
-                all_results.extend(self.scrape_google_scholar(query, limit))
+            all_results.extend(self.scrape_google_scholar(query, limit))
 
         # Deduplicate results
         deduplicated = self._deduplicate_results(all_results)

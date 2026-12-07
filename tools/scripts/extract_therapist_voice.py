@@ -148,13 +148,17 @@ def _analyze_single(text: str, profile: dict):
             if p.lower() in sentence.lower():
                 profile["empathy_markers"][p] += 1
 
-        if any(m in sentence.lower() for m in ["like a", "as if", "imagine", "think of"]):
-            if len(sentence) < MAX_MARKED_SENTENCE_LENGTH:
-                profile["analogies"].append(sentence)
+        if (
+            any(m in sentence.lower() for m in ["like a", "as if", "imagine", "think of"])
+            and len(sentence) < MAX_MARKED_SENTENCE_LENGTH
+        ):
+            profile["analogies"].append(sentence)
 
-        if any(m in sentence.lower() for m in ["let's say", "for example", "think back to"]):
-            if len(sentence) < MAX_MARKED_SENTENCE_LENGTH:
-                profile["examples"].append(sentence)
+        if (
+            any(m in sentence.lower() for m in ["let's say", "for example", "think back to"])
+            and len(sentence) < MAX_MARKED_SENTENCE_LENGTH
+        ):
+            profile["examples"].append(sentence)
 
 
 def _extract_common_phrases(text: str, profile: dict):

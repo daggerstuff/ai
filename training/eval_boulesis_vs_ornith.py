@@ -380,10 +380,9 @@ async def build_client_lines(scenarios: list[dict]) -> dict:
     missing = [sid for sid, _ in want if sid not in client_lines]
     async with aiohttp.ClientSession() as session:
         sec_url, sec_headers = _secondary_judge_target()
-        done = 0
         total_missing = len(missing)
         scenarios_gen = dict(zip((s for s, _ in want), scenarios, strict=False))
-        for sid in missing:
+        for done, sid in enumerate(missing, 1):
             payload = {
                 "model": "@cf/zai-org/glm-5.2",
                 "messages": [{"role": "system", "content": client_system_prompt(scenarios_gen[sid])}],
@@ -398,7 +397,6 @@ async def build_client_lines(scenarios: list[dict]) -> dict:
             line = (data["choices"][0]["message"].get("content") or "").strip()
             line = re.sub(r"^(Client|Patient)\s*:\s*", "", line).strip(_QC + " \n")
             client_lines[sid] = re.sub(r"\s*\n\s*", " ", line)
-            done += 1
             print(f"[client] ({done}/{total_missing}) {sid}", flush=True)
     out = {"scenarios": list(scen_by_id.values()), "client_lines": client_lines}
     cache_path.write_text(json.dumps(out, indent=2))

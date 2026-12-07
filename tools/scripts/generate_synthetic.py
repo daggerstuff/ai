@@ -1,4 +1,5 @@
 import argparse
+import contextlib
 import importlib.util
 import json
 import os
@@ -260,13 +261,14 @@ if __name__ == "__main__":
             templates = load_templates(args.templates)
             chain_templates = load_chain_templates(args.chain_templates, args.chain_type) if args.chain else None
 
-            with (
-                open(output_path, "w", encoding="utf-8") as outfile,
-                open(raw_output_path, "w", encoding="utf-8") as rawfile,
-            ):
-                chainfile = None
-                if args.chain and chained_output_path:
-                    chainfile = open(chained_output_path, "w", encoding="utf-8")
+            with contextlib.ExitStack() as stack:
+                outfile = stack.enter_context(open(output_path, "w", encoding="utf-8"))
+                rawfile = stack.enter_context(open(raw_output_path, "w", encoding="utf-8"))
+                chainfile = (
+                    stack.enter_context(open(chained_output_path, "w", encoding="utf-8"))
+                    if args.chain and chained_output_path
+                    else None
+                )
                 total_pairs = 0
                 total_chained = 0
                 for prompt_id, scenario in tqdm(
@@ -351,8 +353,6 @@ if __name__ == "__main__":
                 log(f"Total Q&A pairs generated: {total_pairs}", log_file)
                 if args.chain:
                     log(f"Total chained outputs generated: {total_chained}", log_file)
-                if chainfile:
-                    chainfile.close()
             if args.chain:
                 pass
             if args.chain:

@@ -409,9 +409,11 @@ class AlertManager:
             if should_alert:
                 # Check if alert is suppressed
                 suppression_key = f"{metric_name}:{comparison}:{threshold}"
-                if suppression_key in self.alert_suppression:
-                    if current_time - self.alert_suppression[suppression_key] < self.suppression_duration:
-                        continue  # Skip suppressed alert
+                if (
+                    suppression_key in self.alert_suppression
+                    and current_time - self.alert_suppression[suppression_key] < self.suppression_duration
+                ):
+                    continue  # Skip suppressed alert
 
                 # Create alert
                 alert = Alert(

@@ -1026,10 +1026,8 @@ class HealthCheckManager:
         """Flush logs to ensure all entries are written"""
         try:
             for handler in logging.root.handlers:
-                try:
+                with contextlib.suppress(Exception):  # Ignore errors during flushing
                     handler.flush()
-                except Exception:
-                    pass  # Ignore errors during flushing
 
             self.logger.info("Logs flushed successfully")
             return True

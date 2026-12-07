@@ -32,6 +32,7 @@ logged reason.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import json
 import logging
@@ -194,6 +195,7 @@ class ShardWriter:
         self._shard_size = shard_size
         self._records_in_shard = 0
         self._fh: IO[str] | None = None
+        self._file_stack = contextlib.ExitStack()
         self._total_written = 0
 
         existing = list(output_dir.glob("shard-*.jsonl")) if output_dir.exists() else []
@@ -211,7 +213,7 @@ class ShardWriter:
             if count < shard_size:
                 self._records_in_shard = count
                 self._total_written = count
-                self._fh = open(last_shard, "a", encoding="utf-8")
+                self._fh = self._file_stack.enter_context(last_shard.open("a", encoding="utf-8"))
             else:
                 self._records_in_shard = shard_size
 
@@ -220,10 +222,10 @@ class ShardWriter:
 
     def _open_new_shard(self) -> None:
         self._output_dir.mkdir(parents=True, exist_ok=True)
-        if self._fh is not None:
-            self._fh.close()
+        self._file_stack.close()
+        self._file_stack = contextlib.ExitStack()
         path = self._shard_path()
-        self._fh = open(path, "w", encoding="utf-8")
+        self._fh = self._file_stack.enter_context(path.open("w", encoding="utf-8"))
         self._records_in_shard = 0
         logger.info("Opened shard %s for source_type=%s", path, self._source_type)
 
@@ -237,9 +239,8 @@ class ShardWriter:
         self._total_written += 1
 
     def close(self) -> None:
-        if self._fh is not None:
-            self._fh.close()
-            self._fh = None
+        self._file_stack.close()
+        self._fh = None
         logger.info(
             "Shard writer closed: %d records written across %d shards for source_type=%s",
             self._total_written,

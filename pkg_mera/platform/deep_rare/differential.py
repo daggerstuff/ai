@@ -85,9 +85,12 @@ class DifferentialDiagnosisManager:
         for h in state.active_hypotheses:
             if h.posterior_probability < self._pruning_threshold:
                 # Clinical safety: don't prune life-threatening conditions without evidence
-                if self._protect_life_threatening and h.is_life_threatening:
-                    if len(h.evidence_list) < _MIN_EVIDENCE_TO_ELIMINATE:
-                        continue  # Protect — not enough evidence to eliminate
+                if (
+                    self._protect_life_threatening
+                    and h.is_life_threatening
+                    and len(h.evidence_list) < _MIN_EVIDENCE_TO_ELIMINATE
+                ):
+                    continue  # Protect — not enough evidence to eliminate
                 to_prune.append(h)
 
         for h in to_prune:
