@@ -1259,7 +1259,7 @@ class HallucinationDetector:
 
                 # Check against all numerical facts in the profile
                 for fact_key, fact_value in self._numerical_facts.items():
-                    if label in fact_key or (label in fact_key.replace("_", " ") and abs(value - fact_value) > 0.15):
+                    if (label in fact_key or label in fact_key.replace("_", " ")) and abs(value - fact_value) > 0.15:
                         # Allow tolerance of ±0.15 for floating point
                         findings.append(
                             HallucinationFinding(

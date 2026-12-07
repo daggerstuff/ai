@@ -22,7 +22,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import torch
-from _kaggle_bootstrap import INPUT_ROOT
+try:
+    from training.kaggle_v22_qwen3_8b._kaggle_bootstrap import INPUT_ROOT
+except ImportError:
+    from _kaggle_bootstrap import INPUT_ROOT
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import (
     AutoModelForCausalLM,
