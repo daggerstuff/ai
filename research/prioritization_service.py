@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from ai.pkg_mera.core.pipelines.acquisition_rubric import AcquisitionScore
+from ai.tools.utilities.pipelines.acquisition_rubric import AcquisitionScore
 
 from .reprioritization_engine import EvidenceItem, ReprioritizationEngine
 
