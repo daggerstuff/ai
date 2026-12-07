@@ -7,7 +7,7 @@
   Gate 3 — Consent-Gated Retrieval
   Gate 4 — Human Review Queue
 
-Mirrors ai/pkg_mera/core/pipelines/privacy_content_gates.py but scoped to per-memory-block
+Mirrors ai/tools/utilities/pipelines/privacy_content_gates.py but scoped to per-memory-block
 ingestion rather than dataset-level promotion.
 """
 

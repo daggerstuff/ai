@@ -39,7 +39,7 @@ def test_save_alpaca_format():
     with tempfile.TemporaryDirectory() as tmp:
         builder = MentalHealthInstructionDatasetBuilder(seed=42)
         builder.build_from_seed_vignettes(augment_per_vignette=1)
-        train_path, val_path = builder.save(tmp, format="alpaca")
+        train_path, val_path = builder.save(tmp, output_format="alpaca")
         assert Path(train_path).exists()
         assert Path(val_path).exists()
 

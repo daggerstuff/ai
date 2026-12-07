@@ -69,8 +69,8 @@ def test_cpu_decision_experiment(tmp_path: Path, monkeypatch) -> None:
             "chat_template_kwargs": {"enable_thinking": False},
         },
         "pricing": {
-            "input_usd_per_million_tokens": 0.0,
-            "output_usd_per_million_tokens": 0.0,
+            "input_usd_per_million_tokens": None,
+            "output_usd_per_million_tokens": None,
             "hard_cap_usd": None,
             "require_usage": True,
             "require_finish_reason": True,
@@ -98,8 +98,7 @@ def test_cpu_decision_experiment(tmp_path: Path, monkeypatch) -> None:
     assert (manifest["success_count"], manifest["error_count"]) == (144, 0)
     assert set(json.loads((out / "predictions.json").read_bytes()).values()) <= decision_study.ACTIONS.keys()
     receipt = json.loads((out / "receipt.json").read_bytes())
-    assert receipt["gpu"] is None
-    assert len(receipt["matched_prompt_tokens"]) == 18
+    assert receipt["gpu"] is None and len(receipt["matched_prompt_tokens"]) == 18
     for name, digest in receipt["sha256"].items():
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
     (tmp_path / "study.json").write_bytes((data / "study.json").read_bytes())

@@ -324,9 +324,10 @@ class PipelineService:
             for config_id in config_ids:
                 config_key = f"pipeline_config:{config_id}"
                 config_record = self.redis_client.get_json(config_key)
-                if (config_record and is_active is None) or config_record.get("is_active") == is_active:
+                if config_record:
                     # Apply active status filter if provided
-                    configs.append(config_record)
+                    if is_active is None or config_record.get("is_active") == is_active:
+                        configs.append(config_record)
 
             # Apply pagination
             total_count = len(configs)
@@ -557,23 +558,22 @@ class PipelineService:
 
             for key in keys:
                 execution_record = self.redis_client.get_json(key)
-                if (
-                    execution_record and execution_record["user_id"] == user_id and status is None
-                ) or execution_record.get("status") == status:
+                if execution_record and execution_record["user_id"] == user_id:
                     # Apply status filter if provided
-                    user_executions.append(
-                        {
-                            "id": execution_record["id"],
-                            "config_id": execution_record["config_id"],
-                            "dataset_id": execution_record["dataset_id"],
-                            "status": execution_record["status"],
-                            "progress_percent": execution_record["progress_percent"],
-                            "current_stage": execution_record["current_stage"],
-                            "started_at": execution_record["started_at"],
-                            "completed_at": execution_record.get("completed_at"),
-                            "error_message": execution_record.get("error_message"),
-                        }
-                    )
+                    if status is None or execution_record.get("status") == status:
+                        user_executions.append(
+                            {
+                                "id": execution_record["id"],
+                                "config_id": execution_record["config_id"],
+                                "dataset_id": execution_record["dataset_id"],
+                                "status": execution_record["status"],
+                                "progress_percent": execution_record["progress_percent"],
+                                "current_stage": execution_record["current_stage"],
+                                "started_at": execution_record["started_at"],
+                                "completed_at": execution_record.get("completed_at"),
+                                "error_message": execution_record.get("error_message"),
+                            }
+                        )
 
             # Sort by started_at (newest first)
             user_executions.sort(key=lambda x: x["started_at"], reverse=True)
@@ -680,9 +680,7 @@ class PipelineService:
                 # Recent executions (last 7 days)
                 cutoff_date = datetime.now(UTC).timestamp() - (7 * 24 * 3600)
                 recent_executions = sum(
-                    1
-                    for execution in executions
-                    if datetime.fromisoformat(execution["started_at"]).timestamp() > cutoff_date
+                    1 for execution in executions if datetime.fromisoformat(execution["started_at"]).timestamp() > cutoff_date
                 )
 
             # Get configuration statistics

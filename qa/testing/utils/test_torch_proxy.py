@@ -3,20 +3,25 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import ai.tools.utilities.torch_proxy as torch_proxy_mod
-from ai.tools.utilities.torch_proxy import _load_torch, _TorchAttrProxy, _TorchModuleProxy
+from ai.tools.utilities.torch_proxy import _load_torch, _TorchAttrProxy, _TorchLoader, _TorchModuleProxy
+
+
+@pytest.fixture(autouse=True)
+def _reset_torch_loader():
+    _TorchLoader.module = None
+    _TorchLoader.import_error = None
+    yield
+    _TorchLoader.module = None
+    _TorchLoader.import_error = None
 
 
 def test_load_torch_success():
-    torch_proxy_mod._torch_module = None
-    torch_proxy_mod._torch_import_error = None
-
     with patch("ai.tools.utilities.torch_proxy.import_module") as mock_import:
         mock_import.return_value = "mocked_torch"
         module = _load_torch()
         assert module == "mocked_torch"
-        assert torch_proxy_mod._torch_module == "mocked_torch"
+        assert _TorchLoader.module == "mocked_torch"
 
-        # Calling again should return cached module
         mock_import.reset_mock()
         module2 = _load_torch()
         assert module2 == "mocked_torch"
@@ -24,18 +29,14 @@ def test_load_torch_success():
 
 
 def test_load_torch_import_error():
-    torch_proxy_mod._torch_module = None
-    torch_proxy_mod._torch_import_error = None
-
     with patch("ai.tools.utilities.torch_proxy.import_module") as mock_import:
         mock_import.side_effect = ImportError("No module named 'torch'")
 
         with pytest.raises(RuntimeError, match="torch is unavailable in this environment"):
             _load_torch()
 
-        assert torch_proxy_mod._torch_import_error is not None
+        assert _TorchLoader.import_error is not None
 
-        # Calling again should raise cached error
         mock_import.reset_mock()
         with pytest.raises(RuntimeError, match="torch is unavailable"):
             _load_torch()
@@ -43,9 +44,6 @@ def test_load_torch_import_error():
 
 
 def test_torch_module_proxy_getattr():
-    torch_proxy_mod._torch_module = None
-    torch_proxy_mod._torch_import_error = None
-
     mock_torch = MagicMock()
     mock_torch.tensor = "tensor_func"
 
@@ -55,9 +53,6 @@ def test_torch_module_proxy_getattr():
 
 
 def test_torch_module_proxy_dir():
-    torch_proxy_mod._torch_module = None
-    torch_proxy_mod._torch_import_error = None
-
     mock_torch = MagicMock()
     mock_torch.__dir__ = MagicMock(return_value=["tensor", "nn"])
 
@@ -67,18 +62,12 @@ def test_torch_module_proxy_dir():
 
 
 def test_torch_module_proxy_dir_error():
-    torch_proxy_mod._torch_module = None
-    torch_proxy_mod._torch_import_error = None
-
     with patch("ai.tools.utilities.torch_proxy.import_module", side_effect=ImportError):
         proxy = _TorchModuleProxy()
         assert dir(proxy) == []
 
 
 def test_torch_attr_proxy():
-    torch_proxy_mod._torch_module = None
-    torch_proxy_mod._torch_import_error = None
-
     mock_torch = MagicMock()
     mock_nn = MagicMock()
     mock_nn.Linear = "LinearLayer"
@@ -87,10 +76,8 @@ def test_torch_attr_proxy():
     with patch("ai.tools.utilities.torch_proxy.import_module", return_value=mock_torch):
         proxy = _TorchAttrProxy("nn")
 
-        # Test getattr
         assert proxy.Linear == "LinearLayer"
 
-        # Test call
         mock_nn.return_value = "called_nn"
         assert proxy(1, 2, kw="arg") == "called_nn"
         mock_nn.assert_called_once_with(1, 2, kw="arg")

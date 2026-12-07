@@ -22,14 +22,16 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
-
 import wandb
+from dotenv import load_dotenv
 
 # Cwd-independent bootstrap (same convention as generate_arc_corpus.py): make
 # ai/ importable and load the repo .env so backend/model selection is
 # authoritative regardless of the caller's inherited environment.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from training._parent_env_force import AI_ROOT
+_HERE = Path(__file__).resolve()
+sys.path.insert(0, str(_HERE.parents[1]))
+load_dotenv(_HERE.parents[2] / ".env", override=True)
+
 from training.cliche_gate import (
     BANNED_OPENERS,
     CAVING_PHRASES,
@@ -50,8 +52,8 @@ from training.generation_backend import (
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("edge_and_nightmare")
 
-# Cwd-independent paths: AI_ROOT is ai/.
-_AI_ROOT = AI_ROOT
+# Cwd-independent paths: parents[1] of ai/training/ is ai/.
+_AI_ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS_JSONL = _AI_ROOT / "data" / "synthetic" / "assets" / "empathy_nightmare_fuel" / "scenarios.jsonl"
 
 # NF_OUTPUT_DIR lets a Colab run point output/checkpoint at a Google Drive mount so a

@@ -10,7 +10,7 @@ from unittest.mock import patch
 import pytest
 
 # Import the module being tested
-from ai.pkg_mera.core.pipelines.therapeutic_response_generator import (
+from ai.tools.utilities.pipelines.therapeutic_response_generator import (
     TherapeuticResponseGenerator,
 )
 

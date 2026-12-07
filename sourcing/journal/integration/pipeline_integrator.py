@@ -240,8 +240,8 @@ class PipelineFormatConverter:
         elif dataset_format == "jsonl":
             records = []
             with open(file_path, encoding="utf-8") as f:
-                for raw_line in f:
-                    line = raw_line.strip()
+                for line in f:
+                    line = line.strip()
                     if line:
                         records.append(json.loads(line))
             return records
@@ -511,7 +511,9 @@ class PipelineSchemaValidator:
         self.pipeline_schema = pipeline_schema or TRAINING_PIPELINE_SCHEMA
         logger.info("Initialized Pipeline Schema Validator")
 
-    def validate_dataset(self, dataset_path: str, target_format: str = "chatml") -> ValidationResult:
+    def validate_dataset(
+        self, dataset_path: str, target_format: str = "chatml"
+    ) -> ValidationResult:
         """
         Validate dataset against training pipeline schema.
 
@@ -607,8 +609,8 @@ class PipelineSchemaValidator:
         """Load dataset from JSONL file."""
         records = []
         with open(file_path, encoding="utf-8") as f:
-            for raw_line in f:
-                line = raw_line.strip()
+            for line in f:
+                line = line.strip()
                 if line:
                     records.append(json.loads(line))
         return records
@@ -823,8 +825,8 @@ class DatasetMerger:
         """Load dataset from JSONL file."""
         records = []
         with open(file_path, encoding="utf-8") as f:
-            for raw_line in f:
-                line = raw_line.strip()
+            for line in f:
+                line = line.strip()
                 if line:
                     records.append(json.loads(line))
         return records
@@ -1104,8 +1106,8 @@ class QualityChecker:
         """Load dataset from JSONL file."""
         records = []
         with open(file_path, encoding="utf-8") as f:
-            for raw_line in f:
-                line = raw_line.strip()
+            for line in f:
+                line = line.strip()
                 if line:
                     records.append(json.loads(line))
         return records

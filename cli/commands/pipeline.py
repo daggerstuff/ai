@@ -38,8 +38,7 @@ def pipeline_group(ctx):
 )
 @click.option(
     "--input",
-    "-i",
-    "input_file",
+    "-i", "input_file",
     type=click.Path(exists=True),
     required=True,
     help="Input data file or directory",
@@ -410,8 +409,7 @@ def analyze(_ctx, pipeline_id: str, metric: str, output: str | None):
 @click.option("--input", "-i", "input_file", type=click.Path(exists=True), required=True, help="Input data file")
 @click.option("--output", "-o", type=click.Path(), help="Output file")
 @click.option(
-    "--format",
-    "_export_format",
+    "--format", "_export_format",
     type=click.Choice(["json", "csv", "parquet"]),
     default="json",
     help="Output format",
