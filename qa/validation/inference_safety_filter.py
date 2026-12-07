@@ -16,10 +16,10 @@ from typing import Any
 # ..dataset_pipeline.traceability_system is not yet available in the
 # current package layout. Uncomment and adjust the import path once the
 # traceability system package is restructured.
-from ..reports.observability import observability
+from ai.qa.reports.observability import observability
 
 # Import our existing systems
-from .enhanced_safety_filter import (
+from ai.qa.validation.enhanced_safety_filter import (
     EnhancedSafetyFilter,
     SafetyCategory,
     SafetyLevel,

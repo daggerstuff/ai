@@ -16,8 +16,8 @@ from flask import g, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_socketio import SocketIO, emit, join_room, leave_room
 
-from ..error_handling.custom_errors import ValidationError, WebSocketError
-from ..integration.redis_client import RedisClient
+from ai.inference.api.techdeck_integration.error_handling.custom_errors import ValidationError, WebSocketError
+from ai.inference.api.techdeck_integration.integration.redis_client import RedisClient
 
 
 class ProgressStatus(Enum):

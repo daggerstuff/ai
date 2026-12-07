@@ -18,7 +18,7 @@ import re
 from collections import Counter
 from typing import TYPE_CHECKING
 
-from ..schema import (
+from ai.pkg_mera.platform.deep_rare.schema import (
     EvidenceGrade,
     Hypothesis,
     LiteratureMatch,
@@ -27,7 +27,7 @@ from ..schema import (
 )
 
 if TYPE_CHECKING:
-    from ..knowledge_base import RareDiseaseKnowledgeBase
+        from ai.pkg_mera.platform.deep_rare.knowledge_base import RareDiseaseKnowledgeBase
 
 
 # --- MeSH term catalog (curated for rare diseases) ---

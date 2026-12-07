@@ -18,7 +18,7 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass
 
-from ..schema import ConsolidationPhase, MemoryBlock
+from ai.research.schema import ConsolidationPhase, MemoryBlock
 
 log = logging.getLogger(__name__)
 

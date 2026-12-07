@@ -15,12 +15,12 @@ from typing import Any
 
 from werkzeug.datastructures import FileStorage
 
-from ..error_handling.custom_errors import (
+from ai.inference.api.techdeck_integration.error_handling.custom_errors import (
     FileProcessingError,
     StorageError,
     ValidationError,
 )
-from ..utils.validation import sanitize_input
+from ai.inference.api.techdeck_integration.utils.validation import sanitize_input
 
 
 class FileHandler:

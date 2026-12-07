@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ..schema import ConsolidationPhase, MemoryBlock
+from ai.research.schema import ConsolidationPhase, MemoryBlock
 
 log = logging.getLogger(__name__)
 

@@ -12,8 +12,8 @@ import time
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ..consolidation_rules import ConsolidationConfig, ConsolidationRules
-from ..schema import MemoryBlock
+from ai.research.consolidation_rules import ConsolidationConfig, ConsolidationRules
+from ai.research.schema import MemoryBlock
 
 log = logging.getLogger(__name__)
 

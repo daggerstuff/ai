@@ -31,20 +31,20 @@ Usage:
 
 # audio_emotion_recognition moved to models/artifacts/; re-exported here so
 # `from ai.multimodal import AudioEmotionRecognizer` stays a valid public path.
-from ..models.artifacts.audio_emotion_recognition import (
+from ai.models.artifacts.audio_emotion_recognition import (
     AudioEmotionRecognizer,
     AudioEmotionResult,
     EmotionalState,
     EmotionTrajectory,
 )
-from .multimodal_fusion import (
+from ai.multimodal.multimodal_fusion import (
     FusedEmotionalState,
     ModalityWeights,
     MultimodalFusion,
     MultimodalResponseGenerator,
     TextToSpeechGenerator,
 )
-from .speech_recognition import (
+from ai.multimodal.speech_recognition import (
     AudioPreprocessor as SpeechAudioPreprocessor,
     SpeechRecognizer,
     TranscriptionResult,

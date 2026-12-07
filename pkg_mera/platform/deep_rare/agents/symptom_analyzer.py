@@ -22,7 +22,7 @@ import math
 from difflib import SequenceMatcher
 from typing import TYPE_CHECKING
 
-from ..schema import (
+from ai.pkg_mera.platform.deep_rare.schema import (
     DiseaseProfile,
     Hypothesis,
     PatientCase,
@@ -32,7 +32,7 @@ from ..schema import (
 )
 
 if TYPE_CHECKING:
-    from ..knowledge_base import RareDiseaseKnowledgeBase
+        from ai.pkg_mera.platform.deep_rare.knowledge_base import RareDiseaseKnowledgeBase
 
 # X-linked diseases — higher prior probability for male patients
 _XLINKED_DISEASES: frozenset[str] = frozenset(

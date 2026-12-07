@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ..data_splitter import DataSplitter
+from ai.pkg_mera.core.pipelines.data_splitter import DataSplitter
 
 
 @dataclass

@@ -16,7 +16,7 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass
 
-from ..schema import MemoryBlock
+from ai.research.schema import MemoryBlock
 
 log = logging.getLogger(__name__)
 

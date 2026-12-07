@@ -25,7 +25,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
-from ..schema import (
+from ai.pkg_mera.platform.deep_rare.schema import (
     ConfidenceLevel,
     DiseaseProfile,
     EvidenceGrade,
@@ -36,7 +36,7 @@ from ..schema import (
 )
 
 if TYPE_CHECKING:
-    from ..knowledge_base import RareDiseaseKnowledgeBase
+        from ai.pkg_mera.platform.deep_rare.knowledge_base import RareDiseaseKnowledgeBase
 
 
 # Evidence-based likelihood ratios (published clinical literature)
