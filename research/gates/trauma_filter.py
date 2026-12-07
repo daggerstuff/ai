@@ -144,7 +144,7 @@ class TraumaFilter:
 
     def to_dict(self, result: TraumaFilterResult) -> dict[str, Any]:
         """Return a JSON-serializable trauma filter result."""
-        gating = MemoryGating(traumaIndicators=result.indicators)
+        gating = MemoryGating(trauma_indicators=result.indicators)
         return {
             **result.to_dict(),
             "gating": gating.model_dump(mode="json"),

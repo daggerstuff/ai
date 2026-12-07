@@ -209,7 +209,7 @@ class ConsentGateChecker:
     def evaluate(self, user_id: str, memory_id: str | None = None) -> GateResult:
         """Map consent state to the shared gate result interface."""
         result = self.check_consent(user_id=user_id, memory_id=memory_id)
-        gating = MemoryGating(consentGate=result.consent_tier)
+        gating = MemoryGating(consent_gate=result.consent_tier)
         details = [
             f"consent_tier: {result.consent_tier.value}",
             f"consent_gate: {gating.consent_gate.value}",

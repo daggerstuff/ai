@@ -157,26 +157,26 @@ class MemoryBlock(BaseModel):
 
     importance: MemoryImportance = Field(
         default_factory=lambda: MemoryImportance(
-            raw=0.0, recency=0.0, relevance=0.0, emotionalWeight=1.0, actionability=0.0, reveriePotential=0.0
+            raw=0.0, recency=0.0, relevance=0.0, emotional_weight=1.0, actionability=0.0, reverie_potential=0.0
         )
     )
     emotions: MemoryEmotions = Field(default_factory=lambda: MemoryEmotions(valence=0.0, arousal=0.0, categories=[]))
     gating: MemoryGating = Field(
         default_factory=lambda: MemoryGating(
-            piiStatus=PIIStatus.ABSENT,
-            crisisFlag=False,
-            traumaIndicators=[],
-            consentGate=ConsentGate.OPEN,
+            pii_status=PIIStatus.ABSENT,
+            crisis_flag=False,
+            trauma_indicators=[],
+            consent_gate=ConsentGate.OPEN,
         )
     )
     consolidation: MemoryConsolidation = Field(
         default_factory=lambda: MemoryConsolidation(
             phase=ConsolidationPhase.RAW,
-            lastProcessed=0,
-            remCycles=0,
-            schemaReferences=[],
-            reverieEligible=False,
-            reveriePhase="dormant",
+            last_processed=0,
+            rem_cycles=0,
+            schema_references=[],
+            reverie_eligible=False,
+            reverie_phase="dormant",
         )
     )
 
@@ -233,10 +233,11 @@ class MemoryRef(BaseModel):
     session_id: str = Field(validation_alias=AliasChoices("session_id", "sessionId"), serialization_alias="sessionId")
     content: str  # Truncated / redacted
     timestamp: int
-    importance_raw: float = Field(alias="importance.raw", serialization_alias="importance_raw", ge=0.0, le=1.0)
-    emotions_valence: float = Field(alias="emotions.valence", serialization_alias="emotions_valence", ge=-1.0, le=1.0)
+    importance_raw: float = Field(alias="importance.raw", serialization_alias="importance.raw", ge=0.0, le=1.0)
+    emotions_valence: float = Field(alias="emotions.valence", serialization_alias="emotions.valence", ge=-1.0, le=1.0)
     crisis_flag: bool = Field(
-        validation_alias=AliasChoices("crisis_flag", "crisisFlag"), serialization_alias="crisisFlag"
+        validation_alias=AliasChoices("crisis_flag", "crisisFlag", "gating.crisisFlag"),
+        serialization_alias="gating.crisisFlag",
     )
 
     model_config = {"populate_by_name": True, "serialize_by_alias": True}

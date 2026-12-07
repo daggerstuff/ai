@@ -180,26 +180,26 @@ def _build_memory_block(
         crisis_keywords = ["suicide", "self-harm", "panic"]
         crisis = any(kw in input_data.content.lower() for kw in crisis_keywords)
         gating = MemoryGating(
-            piiStatus=PIIStatus.ABSENT,
-            crisisFlag=crisis,
-            traumaIndicators=[],
-            consentGate=ConsentGate.OPEN,
+            pii_status=PIIStatus.ABSENT,
+            crisis_flag=crisis,
+            trauma_indicators=[],
+            consent_gate=ConsentGate.OPEN,
         )
 
     block = MemoryBlock(
         id=_id(),
-        tenantId=input_data.tenant_id,
-        sessionId=input_data.session_id,
+        tenant_id=input_data.tenant_id,
+        session_id=input_data.session_id,
         content=input_data.content,
         timestamp=now,
-        importance=MemoryImportance(raw=0, recency=0, relevance=0, emotionalWeight=1, actionability=0.5),
+        importance=MemoryImportance(raw=0, recency=0, relevance=0, emotional_weight=1, actionability=0.5),
         emotions=emotions,
         gating=gating,
         consolidation=MemoryConsolidation(
             phase=ConsolidationPhase.RAW,
-            lastProcessed=now,
-            remCycles=3,
-            schemaReferences=[],
+            last_processed=now,
+            rem_cycles=3,
+            schema_references=[],
         ),
     )
 
@@ -283,15 +283,15 @@ async def search_memories(
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
     filters = MemorySearchFilters(
-        tenantId=tenant_id,
-        sessionId=session_id,
-        minImportance=min_importance,
-        maxImportance=max_importance,
+        tenant_id=tenant_id,
+        session_id=session_id,
+        min_importance=min_importance,
+        max_importance=max_importance,
         emotions=[e.strip() for e in emotions.split(",")] if emotions else None,
-        crisisOnly=crisis_only,
-        dateFrom=date_from,
-        dateTo=date_to,
-        consolidationPhases=[ConsolidationPhase(p.strip()) for p in consolidation_phases.split(",")]
+        crisis_only=crisis_only,
+        date_from=date_from,
+        date_to=date_to,
+        consolidation_phases=[ConsolidationPhase(p.strip()) for p in consolidation_phases.split(",")]
         if consolidation_phases
         else None,
         limit=limit,
@@ -379,7 +379,7 @@ async def score_memory(
             raw=components["raw"],
             recency=components["recency"],
             relevance=components["relevance"],
-            emotionalWeight=components["emotionalWeight"],
+            emotional_weight=components["emotionalWeight"],
             actionability=components["actionability"],
         ),
         components={
@@ -401,8 +401,8 @@ async def get_trajectory(
 ):
     results = store.search(
         MemorySearchFilters(
-            tenantId=tenant_id,
-            sessionId=session_id,
+            tenant_id=tenant_id,
+            session_id=session_id,
             limit=limit,
             offset=0,
         )
