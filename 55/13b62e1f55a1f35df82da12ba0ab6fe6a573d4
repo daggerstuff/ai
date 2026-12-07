@@ -1,0 +1,82 @@
+qa/testing/safety/test_derived_identifier_hardening.py
+  s_47d6015821aa39::t_240660718007d4 51
+pipelines/data_processing/processors/safety_processors.py
+  s_47d6015821aa39::t_4a455b1be72462 37
+tests/test_pipeline_orchestrator.py
+  s_47d6015821aa39::t_c873f4cdb40133 14
+tests/test_crisis_intervention_detector.py
+  s_47d6015821aa39::t_f7ac2f2961206e 14
+research/reprioritization_engine.py
+  s_47d6015821aa39::t_7aa7a92bda6948 5
+tools/utilities/pipelines/processing/transcript_quality_pipeline.py
+  s_47d6015821aa39::t_4413480e378e56 9
+qa/testing/safety/test_pii_pseudonymization.py
+  s_47d6015821aa39::t_78f230021bc2ec 4,24,29
+tests/dataset_pipeline/quality/test_quality_assessment.py
+  s_47d6015821aa39::t_0b6f233547846b 3
+tests/dataset_pipeline/processing/test_cleaning_components.py
+  s_47d6015821aa39::t_b69a6211ed33d0 6
+tests/test_safety_ethics_validator.py
+  s_47d6015821aa39::t_e8b441fa36eee3 14
+tests/dataset_pipeline/test_load.py
+  s_47d6015821aa39::t_c99d4c3be0ea19 23
+tests/pipelines/test_unsloth_finetune.py
+  s_47d6015821aa39::t_b7acd4deb5daf7 22
+tests/dataset_pipeline/quality/test_conversation_quality_pattern_analyzer.py
+  s_47d6015821aa39::t_7a95de60802ca5 13,27
+research/prioritization_service.py
+  s_47d6015821aa39::t_0cc7394973d433 8
+tests/test_emotional_cartography.py
+  s_47d6015821aa39::t_d1ba2323c6410e 3
+memory/gates/crisis_detector.py
+  s_47d6015821aa39::t_2c61f84640588b 16
+memory/reprioritization_engine.py
+  s_47d6015821aa39::t_4e971c18321db6 5
+tests/dataset_pipeline/processing/test_data_augmentation.py
+  s_47d6015821aa39::t_cbd9889dcf7b10 3,8
+tests/test_analytics_dashboard.py
+  s_47d6015821aa39::t_036276b7e5dc7e 14
+tests/dataset_pipeline/quality/test_quality_validator.py
+  s_47d6015821aa39::t_f6f826ff3b0d63 3-4
+tests/dataset_pipeline/test_clean.py
+  s_47d6015821aa39::t_0e9760a2f75fe1 20
+memory/gates/review_queue_api.py
+  s_47d6015821aa39::t_e5cc5c5010cffa 11
+tests/dataset_pipeline/test_acquisition_rubric.py
+  s_47d6015821aa39::t_aa339d693bede1 4
+research/gates/pii_redactor.py
+  s_47d6015821aa39::t_ff4e643c1a3bbb 14
+tests/safety/test_hackathon_safety_processor.py
+  s_47d6015821aa39::t_7038d43fc81121 28
+training/utils/s3_dataset_loader.py
+  s_47d6015821aa39::t_4f3661ed3ed10f 16
+  s_47d6015821aa39::t_3fd31235911cb2 3
+tests/test_clinical_accuracy_validator.py
+  s_47d6015821aa39::t_204e0ff22f1761 4,9
+tests/test_therapeutic_response_generator.py
+  s_47d6015821aa39::t_91a366b5b6d417 13
+research/gates/__init__.py
+  s_47d6015821aa39::t_99882516b2ebef 10
+qa/testing/safety/test_pii_scrubber_overlap.py
+  s_47d6015821aa39::t_ba7a9ffd5482c4 3,40
+qa/testing/utils/test_s3_dataset_loader.py
+  s_47d6015821aa39::t_08621db3538c0a 7,114,278
+tools/utilities/pipelines/privacy_content_gates.py
+  s_47d6015821aa39::t_088606bb82169c 64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5513b62e1f55a1f35df82da12ba0ab6fe6a573d4",
+  "prompts": {},
+  "sessions": {
+    "s_47d6015821aa39": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9f151d54-7901-49d2-bb4d-2eefe42a09ad",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": null
+    }
+  }
+}
