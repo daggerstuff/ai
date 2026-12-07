@@ -126,7 +126,7 @@ class TestScoringMathematics(unittest.TestCase):
         assert ids == sorted(ids)
 
     def test_weights_must_be_positive(self):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="All criteria weights must be positive"):
             MultiCriteriaScorer(weights=PriorityWeights(performance_gap=0)).rank_order_tickets([_make_ticket("a")])
 
     def test_criteria_columns_match_weights(self):
@@ -228,7 +228,7 @@ class TestWeightPerturbation(unittest.TestCase):
         scorer = MultiCriteriaScorer()
         baseline = scorer.rank_order_tickets(tickets)
         perturbed = scorer.rank_order_tickets(tickets[:-1])
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="same length"):
             scorer.rank_shift_audit(baseline, perturbed)
 
     def test_identical_weights_produce_zero_shifts(self):
@@ -261,7 +261,7 @@ class TestPrioritySyncBridge(unittest.TestCase):
             assert TIER_TO_LABEL[tier] == label
 
     def test_unknown_label_raises(self):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="Unknown external priority label"):
             self.bridge.label_to_tier("Blocker")
 
     def test_build_mapping_flags_updates(self):

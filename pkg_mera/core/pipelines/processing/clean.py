@@ -136,6 +136,8 @@ def clean_and_deduplicate(
 
     if isinstance(dataframes, pd.DataFrame):
         dataframes = [dataframes]
+    elif not isinstance(dataframes, (list, tuple)) or not all(isinstance(df, pd.DataFrame) for df in dataframes):
+        raise ValueError("dataframes must be a DataFrame or a list of DataFrames")
 
     log = logger or logging.getLogger(__name__)
     cfg = dict(config or {})

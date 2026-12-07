@@ -79,7 +79,8 @@ def test_no_json_leakage():
     rng = random.Random(2)
     example = g.build_selection_example("d", PERSONAS, 0, n_distractors=3, rng=rng)
     user = example.messages[1]["content"]
-    assert "{" not in user and "}" not in user
+    assert "{" not in user
+    assert "}" not in user
 
 
 def test_generate_dataset_roundtrip(tmp_path: Path):

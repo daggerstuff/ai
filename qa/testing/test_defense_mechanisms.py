@@ -303,7 +303,7 @@ class TestCrossValidation:
         assert total_samples == 20
 
     def test_invalid_fold_index(self, sample_dialogue_samples, mock_tokenizer):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="out of range"):
             create_fold_datasets(
                 samples=sample_dialogue_samples,
                 tokenizer=mock_tokenizer,

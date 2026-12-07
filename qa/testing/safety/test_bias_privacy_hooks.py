@@ -117,7 +117,7 @@ def test_integration_bias_privacy(dummy_bias_text, mock_bias_engine, mock_privac
 
 def test_error_on_invalid_input():
     """Given invalid input, When pipeline runs, Then ValueError is raised."""
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Input text cannot be None"):
         hooks.run_bias_privacy_pipeline(None)
 
 

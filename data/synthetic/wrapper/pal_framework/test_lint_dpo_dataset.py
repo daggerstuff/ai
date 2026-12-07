@@ -90,14 +90,16 @@ def test_lint_file_ok(tmp_path: Path):
     p = tmp_path / "d.jsonl"
     p.write_text(__import__("json").dumps(_valid_record()) + "\n", encoding="utf-8")
     report = lint_file(p)
-    assert report.ok and report.total == 1
+    assert report.ok
+    assert report.total == 1
 
 
 def test_lint_file_bad_json(tmp_path: Path):
     p = tmp_path / "d.jsonl"
     p.write_text("{not json}\n", encoding="utf-8")
     report = lint_file(p)
-    assert not report.ok and any(i.field == "json" for i in report.issues)
+    assert not report.ok
+    assert any(i.field == "json" for i in report.issues)
 
 
 def test_lint_file_mixed(tmp_path: Path):

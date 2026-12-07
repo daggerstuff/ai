@@ -78,9 +78,8 @@ class TestStyleRegistry:
         assert len(results) > 1, "Expected random selection to vary across 50 draws"
 
     def test_get_utterance_invalid_type_raises(self) -> None:
-        with pytest.raises(ValueError) as cm:
+        with pytest.raises(ValueError, match="Unknown utterance_type"):
             self.registry.get_utterance(ConversationalStyle.NEUTRAL, "invalid_type")
-        assert "Unknown utterance_type" in str(cm.value)
 
     def test_get_utterance_empty_context_produces_output(self) -> None:
         result = self.registry.get_utterance(ConversationalStyle.ANXIOUS, "response", context={})

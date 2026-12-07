@@ -80,7 +80,7 @@ class TestInputModels:
         assert len(params.content) == 10000
 
         # Invalid empty content
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="at least 1 character"):
             MemoryStoreInput(content="", user_id="user-1")
 
     def test_memory_query_input_validates_limit(self):
@@ -90,11 +90,11 @@ class TestInputModels:
         assert params.limit == 50
 
         # Invalid limit too high
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="less than or equal to 100"):
             MemoryQueryInput(query="test", user_id="user-1", limit=200)
 
         # Invalid limit zero
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="greater than or equal to 1"):
             MemoryQueryInput(query="test", user_id="user-1", limit=0)
 
     def test_response_format_enum(self):
@@ -106,7 +106,7 @@ class TestInputModels:
         assert params.response_format == ResponseFormat.MARKDOWN
 
         # Invalid format
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="Input should be"):
             MemoryStoreInput(content="test", user_id="user-1", response_format="xml")
 
 

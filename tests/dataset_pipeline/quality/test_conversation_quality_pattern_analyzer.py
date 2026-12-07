@@ -223,13 +223,13 @@ class TestInquiryTypeClassification(unittest.TestCase):
     # ── Configuration / API surface ───────────────────────────────
 
     def test_classifier_validates_min_confidence(self):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="min_confidence must be in"):
             InquiryTypeClassifier(min_confidence=-0.1)
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="min_confidence must be in"):
             InquiryTypeClassifier(min_confidence=1.5)
 
     def test_classifier_validates_win_margin(self):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="win_margin must be in"):
             InquiryTypeClassifier(win_margin=2.0)
 
     def test_recommended_ratios_have_all_four_types(self):

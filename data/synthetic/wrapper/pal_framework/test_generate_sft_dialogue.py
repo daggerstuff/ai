@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import generate_sft_dialogue as g
+import pytest
 
 PERSONA = {
     "demographics": {"age": 45, "gender": "female", "location": "Hanoi"},
@@ -111,11 +112,8 @@ def test_build_sft_example_metadata():
 
 def test_build_sft_example_oversize_raises():
     big_response = "x" * 10_000
-    try:
+    with pytest.raises(ValueError, match="token bound"):
         g.build_sft_example(PERSONA, DIALOGUE, big_response, max_tokens=100)
-        raise AssertionError("expected ValueError")
-    except ValueError as exc:
-        assert "token bound" in str(exc)
 
 
 def test_generate_dataset_roundtrip(tmp_path: Path):
@@ -159,11 +157,8 @@ def test_generate_dataset_oversize_raises_without_flag(tmp_path: Path):
         {"persona": PERSONA, "dialogue": DIALOGUE, "response": big_response},
     ]
     inp.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
-    try:
+    with pytest.raises(ValueError, match="token bound"):
         g.generate_dataset(inp, out, max_tokens=100, min_records=1)
-        raise AssertionError("expected ValueError")
-    except ValueError as exc:
-        assert "token bound" in str(exc)
 
 
 def test_generate_dataset_below_minimum_raises(tmp_path: Path):
@@ -171,11 +166,8 @@ def test_generate_dataset_below_minimum_raises(tmp_path: Path):
     out = tmp_path / "out.jsonl"
     records = [{"persona": PERSONA, "dialogue": DIALOGUE, "response": RESPONSE}]
     inp.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
-    try:
+    with pytest.raises(ValueError, match="5000"):
         g.generate_dataset(inp, out, min_records=5000)
-        raise AssertionError("expected ValueError")
-    except ValueError as exc:
-        assert "5000" in str(exc)
 
 
 def test_generate_dataset_skips_blank_lines(tmp_path: Path):

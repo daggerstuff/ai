@@ -620,8 +620,10 @@ def test_temperature_passed_when_client_supports_it() -> None:
     secondary = TempClient()
     judge = DualModelQualityJudge(primary, secondary, temperature=0.1)
     judge.judge(make_conversation(n_turns=1))
-    assert primary.last_kwargs is not None and primary.last_kwargs.get("temperature") == 0.1
-    assert secondary.last_kwargs is not None and secondary.last_kwargs.get("temperature") == 0.1
+    assert primary.last_kwargs is not None
+    assert primary.last_kwargs.get("temperature") == 0.1
+    assert secondary.last_kwargs is not None
+    assert secondary.last_kwargs.get("temperature") == 0.1
 
 
 def test_llm_call_failed_flag_when_all_samples_are_none() -> None:

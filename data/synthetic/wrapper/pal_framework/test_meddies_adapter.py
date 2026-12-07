@@ -53,7 +53,7 @@ def test_adapt_unknown_vietnamese_string_falls_through():
 
 
 @pytest.mark.parametrize(
-    "vi,en",
+    ("vi", "en"),
     [
         ("Nam", "male"),
         ("Nữ", "female"),
@@ -67,7 +67,7 @@ def test_gender_translations(vi, en):
 
 
 @pytest.mark.parametrize(
-    "vi,en",
+    ("vi", "en"),
     [
         ("Thấp", "low"),
         ("Trung bình", "average"),
@@ -81,7 +81,7 @@ def test_health_literacy_translations(vi, en):
 
 
 @pytest.mark.parametrize(
-    "vi,en",
+    ("vi", "en"),
     [
         ("Ưu tiên Đông y", "traditional medicine"),
         ("Ưu tiên Tây y", "modern medicine"),
@@ -112,7 +112,8 @@ def test_real_meddies_record_shape_round_trips_through_format_persona():
     adapted = adapt_record(raw)
     s = format_persona(adapted)
     assert isinstance(s, str)
-    assert "{" not in s and "}" not in s
+    assert "{" not in s
+    assert "}" not in s
     assert "60-year-old male" in s
     assert "high health literacy" in s
     assert "prefers modern medicine" in s

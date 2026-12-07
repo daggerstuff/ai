@@ -59,7 +59,14 @@ def test_invalid_returns_leave_blank_intact(kit: tuple, error: str) -> None:
     path = folder / "return.json"
     path.write_text(json.dumps(data))
     before = (folder / "action-labels.json").read_bytes()
-    with pytest.raises(ValueError):
+    expected = {
+        "draft": "a completed review for this study is required",
+        "reordered": "return does not match the original case order",
+        "conflict": "contradictory action labels",
+        "unsigned": "reviewer independence and prospective labeling required",
+        "wrong study": "a completed review for this study is required",
+    }
+    with pytest.raises(ValueError, match=expected[error]):
         review_kit.import_return(folder, path)
     assert before == (folder / "action-labels.json").read_bytes()
     assert not (folder / "independent-review-return.json").exists()

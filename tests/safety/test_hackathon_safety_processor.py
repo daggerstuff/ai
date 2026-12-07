@@ -269,7 +269,8 @@ class TestHackathonSafetyProcessor:
         id1 = processor.process(record).report.record_id
         id2 = processor.process(record).report.record_id
         assert id1 == id2, "record_id not stable"
-        assert id1 is not None and len(id1) == 16
+        assert id1 is not None
+        assert len(id1) == 16
 
     def test_raises_on_non_dict_input(self, processor: HackathonSafetyProcessor) -> None:
         with pytest.raises(TypeError):

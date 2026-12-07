@@ -189,7 +189,8 @@ def stratified_split(
     hash of the family key. Evaluation/restricted material is blocked from
     the train split and redirected to val.
     """
-    assert len(ratio) == 3 and sum(ratio) == 100, f"ratio must sum to 100, got {ratio}"
+    assert len(ratio) == 3, f"ratio must sum to 100, got {ratio}"
+    assert sum(ratio) == 100, f"ratio must sum to 100, got {ratio}"
     thresholds = (ratio[0], ratio[0] + ratio[1])
 
     # Group by source family for leakage prevention

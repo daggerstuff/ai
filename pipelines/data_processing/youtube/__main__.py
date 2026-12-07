@@ -16,8 +16,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from ai.pipelines.data_processing.youtube.api_impl import (
+    check_api_connection,
     get_api_quota_status,
-    test_api_connection,
 )
 from ai.pipelines.data_processing.youtube.channel_registry import ChannelRegistryDB
 from ai.pipelines.data_processing.youtube.models import (
@@ -70,7 +70,7 @@ def command_test_connection(args) -> int:
     if hasattr(args, "api_key") and args.api_key:
         api_key = args.api_key
 
-    success = test_api_connection(api_key)
+    success = check_api_connection(api_key)
     return 0 if success else 1
 
 

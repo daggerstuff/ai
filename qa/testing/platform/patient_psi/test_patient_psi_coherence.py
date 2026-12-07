@@ -20,7 +20,7 @@ class TestCoherenceScore:
         assert score.cognitive_dissonance == 0.0
 
     def test_fields_clamped_to_0_1(self) -> None:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="less than or equal to 1"):
             CoherenceScore(overall=1.5)  # type: ignore[arg-type]
 
 

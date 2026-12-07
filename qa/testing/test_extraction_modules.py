@@ -117,7 +117,8 @@ class TestConfigConstants:
         for category, topics in TOPIC_BANK.items():
             assert len(topics) > 0, f"Category {category!r} has no topics"
             for topic in topics:
-                assert isinstance(topic, str) and len(topic) > 10, f"Short topic in {category}: {topic!r}"
+                assert isinstance(topic, str), f"Short topic in {category}: {topic!r}"
+                assert len(topic) > 10, f"Short topic in {category}: {topic!r}"
 
 
 # ===================================================================

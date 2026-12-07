@@ -52,10 +52,10 @@ class TestPipelineOrchestrator(unittest.TestCase):
         with pytest.raises((TypeError, ValueError, AttributeError)):
             self.module.process(None)
 
-    @patch("builtins.print")
-    def test_logging(self, _mock_print):
+    def test_logging(self):
         """Test logging functionality."""
-        self.module.process(self.test_data)
+        with patch("builtins.print"):
+            self.module.process(self.test_data)
         # Add specific logging tests here
 
 
