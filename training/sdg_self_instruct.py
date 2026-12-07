@@ -72,9 +72,18 @@ def generate_variant(seed_prompt: str, model: str = "@cf/deepseek-ai/deepseek-v4
     # Simple deterministic-ish variant generation
     del model
     variants = [
-        "I hear you. It sounds like you're going through a really difficult time. Would you like to tell me more about what you're experiencing?",
-        "Thank you for sharing that with me. I can see this is important to you. How long have you been feeling this way?",
-        "I'm glad you reached out. You don't have to go through this alone. What support do you have around you right now?",
+        (
+            "I hear you. It sounds like you're going through a really difficult time. Would you like to tell me more "
+            "about what you're experiencing?"
+        ),
+        (
+            "Thank you for sharing that with me. I can see this is important to you. How long have you been feeling "
+            "this way?"
+        ),
+        (
+            "I'm glad you reached out. You don't have to go through this alone. What support do you have around you "
+            "right now?"
+        ),
     ]
     # Cycle through variants based on hash of seed prompt for determinism
     idx = hash(seed_prompt) % len(variants)

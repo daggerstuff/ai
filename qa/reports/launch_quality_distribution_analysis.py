@@ -134,7 +134,8 @@ class QualityDistributionAnalysisLauncher:
                 return False
 
             logger.info(
-                f"✅ Database validated: {total_conversations} conversations, {tier_count} tiers, {dataset_count} datasets"
+                f"✅ Database validated: {total_conversations} conversations, {tier_count} tiers, {dataset_count} "
+                f"datasets"
             )
             logger.info(f"📅 Data range: {earliest_date} to {latest_date}")
             conn.close()
@@ -169,9 +170,7 @@ class QualityDistributionAnalysisLauncher:
                 if filename == "quality_distribution_analyzer.py" and "QualityDistributionAnalyzer" not in content:
                     logger.error(f"❌ QualityDistributionAnalyzer class not found in {filename}")
                     return False
-                if (
-                    filename == "quality_distribution_comparator.py" and "QualityDistributionComparator" not in content
-                ):
+                if filename == "quality_distribution_comparator.py" and "QualityDistributionComparator" not in content:
                     logger.error(f"❌ QualityDistributionComparator class not found in {filename}")
                     return False
                 if filename == "quality_distribution_reporter.py" and "QualityDistributionReporter" not in content:

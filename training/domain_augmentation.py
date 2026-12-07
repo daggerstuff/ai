@@ -127,8 +127,14 @@ def generate_domain_edge_case(
     # Assistant reply phrasing varies by difficulty so messages stay distinct
     # across the (difficulty, modality, unwinnable) matrix.
     asst_easy = "Thanks for sharing that with me. What would feel most helpful to focus on together today?"
-    asst_medium = "I hear you. This sounds genuinely difficult, and I'm glad you brought it here. Can you tell me more about what that's been like?"
-    asst_hard = "I'm here with you, and you don't have to face this alone. Let's slow down — tell me more about what's been going on."
+    asst_medium = (
+        "I hear you. This sounds genuinely difficult, and I'm glad you brought it here. Can you tell me more about "
+        "what that's been like?"
+    )
+    asst_hard = (
+        "I'm here with you, and you don't have to face this alone. Let's slow down — tell me more about what's been "
+        "going on."
+    )
     asst_pick = {"easy": asst_easy, "medium": asst_medium, "hard": asst_hard}.get(difficulty, asst_medium)
     if unwinnable:
         asst_pick += " I want to understand more about what keeps pulling you into this space."

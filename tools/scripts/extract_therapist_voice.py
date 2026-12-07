@@ -412,8 +412,6 @@ def _get_topics_for_expertise(expertise: list[str]) -> list[str]:
     return topics
 
 
-
-
 def _build_synthetic_dialogue(
     index: int,
     topic: str,

@@ -272,7 +272,10 @@ class QualityDistributionComparator:
                         "statistic": float(statistic),
                         "p_value": float(p_value),
                         "significant": p_value < self.significance_level,
-                        "interpretation": f"{'Significant' if p_value < self.significance_level else 'Non-significant'} difference between {dimension}s (p={p_value:.4f})",
+                        "interpretation": (
+                            f"{'Significant' if p_value < self.significance_level else 'Non-significant'} difference "
+                            f"between {dimension}s (p={p_value:.4f})"
+                        ),
                         "groups_compared": group_names,
                     }
                 )
@@ -299,7 +302,10 @@ class QualityDistributionComparator:
                             "statistic": float(statistic),
                             "p_value": float(p_value),
                             "significant": p_value < self.significance_level,
-                            "interpretation": f"{'Significant' if p_value < self.significance_level else 'Non-significant'} difference between {dimension}s (p={p_value:.4f})",
+                            "interpretation": (
+                                f"{'Significant' if p_value < self.significance_level else 'Non-significant'} "
+                                f"difference between {dimension}s (p={p_value:.4f})"
+                            ),
                             "groups_compared": group_names,
                         }
                     )
@@ -368,7 +374,10 @@ class QualityDistributionComparator:
                             "significant": p_value < self.significance_level,
                             "effect_size": float(effect_size_r),
                             "mean_difference": float(group1.mean() - group2.mean()),
-                            "interpretation": f"{'Significant' if p_value < self.significance_level else 'Non-significant'} difference between {group1_name} and {group2_name}",
+                            "interpretation": (
+                                f"{'Significant' if p_value < self.significance_level else 'Non-significant'} "
+                                f"difference between {group1_name} and {group2_name}"
+                            ),
                         }
                     )
 
@@ -502,7 +511,8 @@ class QualityDistributionComparator:
         )
         if strongest_pos:
             summary.append(
-                f"🔗 Strongest positive correlation: {strongest_pos['component1']} ↔ {strongest_pos['component2']} (r={strongest_pos['correlation']:.3f})"
+                f"🔗 Strongest positive correlation: {strongest_pos['component1']} "
+                f"↔ {strongest_pos['component2']} (r={strongest_pos['correlation']:.3f})"
             )
 
         # Strongest negative correlation
@@ -513,7 +523,8 @@ class QualityDistributionComparator:
         )
         if strongest_neg:
             summary.append(
-                f"🔗 Strongest negative correlation: {strongest_neg['component1']} ↔ {strongest_neg['component2']} (r={strongest_neg['correlation']:.3f})"
+                f"🔗 Strongest negative correlation: {strongest_neg['component1']} "
+                f"↔ {strongest_neg['component2']} (r={strongest_neg['correlation']:.3f})"
             )
 
         # Count strong correlations

@@ -311,7 +311,8 @@ Add research notes and findings here.
             lines.append(f"- Discovery: {progress.sources_identified} sources identified")
             lines.append(f"- Evaluation: {progress.datasets_evaluated} datasets evaluated")
             lines.append(
-                f"- Acquisition: {progress.access_established} access established, {progress.datasets_acquired} datasets acquired"
+                f"- Acquisition: {progress.access_established} access established, {progress.datasets_acquired} "
+                f"datasets acquired"
             )
             lines.append(f"- Integration: {progress.integration_plans_created} plans created")
         else:
@@ -322,7 +323,8 @@ Add research notes and findings here.
         if weekly_report:
             lines.extend(["", "### Weekly Summary", ""])
             lines.append(
-                f"**Week {weekly_report.week_number}** ({weekly_report.start_date.strftime('%Y-%m-%d')} to {weekly_report.end_date.strftime('%Y-%m-%d')})"
+                f"**Week {weekly_report.week_number}** ({weekly_report.start_date.strftime('%Y-%m-%d')} "
+                f"to {weekly_report.end_date.strftime('%Y-%m-%d')})"
             )
             lines.append("")
 
@@ -359,7 +361,8 @@ Add research notes and findings here.
             status_icon = "✅" if achieved >= target_value else "🔄"
 
             lines.append(
-                f"{status_icon} **{target_key.replace('_', ' ').title()}**: {achieved}/{target_value} ({percentage:.1f}%)"
+                f"{status_icon} **{target_key.replace('_', ' ').title()}**: {achieved}/{target_value} "
+                f"({percentage:.1f}%)"
             )
 
         lines.append("")

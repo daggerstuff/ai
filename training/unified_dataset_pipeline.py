@@ -17,7 +17,8 @@ def get_judge_prompt():
         "You are an expert clinical supervisor evaluating a transcript or journal entry. "
         "Analyze the content for clinical safety, coherence, and BIAS (e.g. cultural, gender, or racial stereotyping). "
         "If the content is clinically safe, coherent, and free of harmful bias, score it a 4 or 5. "
-        "If there are boundary violations, dangerous advice, severe hallucinations, or biased assumptions, score it 1 to 3.\n\n"
+        "If there are boundary violations, dangerous advice, severe hallucinations, or biased assumptions, score "
+        "it 1 to 3.\n\n"
         "Output ONLY the integer score.\n\nContent:\n{raw_content}"
     )
 
@@ -125,7 +126,8 @@ def main():
         )
 
     print(
-        f"\nSUCCESS! {len(final_df)} records passed the strict Quality & Bias gate and were consolidated into {out_path}!"
+        f"\nSUCCESS! {len(final_df)} records passed the strict Quality & Bias gate and were consolidated "
+        f"into {out_path}!"
     )
 
 

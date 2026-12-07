@@ -581,7 +581,11 @@ def generate_report(samples: list[dict], gate1: Gate1Results, gate2: Gate2Result
         f"({', '.join(SUBREDDITS)}), fetching and converting {len(samples)} training samples",
         f"from a target of {limit} posts.",
         "",
-        f"**Recommendation**: {'GO — promote public-web as a secondary acquisition lane' if (gate1.passed and gate2.passed) else 'HOLD — address failures before promotion'}",
+        f"**Recommendation**: {
+            ('GO — promote public-web as a secondary acquisition lane')
+            if (gate1.passed and gate2.passed)
+            else 'HOLD — address failures before promotion'
+        }",
         "",
         "---",
         "",
@@ -589,10 +593,22 @@ def generate_report(samples: list[dict], gate1: Gate1Results, gate2: Gate2Result
         "",
         "| Criterion | Threshold | Actual | Result |",
         "|-----------|-----------|--------|--------|",
-        f"| Overall score | ≥{GATE_1_SCORE_FLOOR} | {gate1.overall_pilot_score:.2f} | {'✅' if gate1.overall_pilot_score >= GATE_1_SCORE_FLOOR else '❌'} |",
-        f"| Therapeutic relevance | ≥{GATE_1_RELEVANCE_FLOOR} | {gate1.therapeutic_relevance_score} | {'✅' if gate1.therapeutic_relevance_score >= GATE_1_RELEVANCE_FLOOR else '❌'} |",
-        f"| Schema coverage | ≥{GATE_1_SCHEMA_FLOOR}% | {gate1.schema_coverage_pct:.1f}% | {'✅' if gate1.schema_coverage_pct >= GATE_1_SCHEMA_FLOOR else '❌'} |",
-        f"| Dedup rate | <{GATE_1_DEDUP_CEILING}% | {gate1.dedup_rate:.1f}% | {'✅' if gate1.dedup_rate < GATE_1_DEDUP_CEILING else '❌'} |",
+        (
+            f"| Overall score | ≥{GATE_1_SCORE_FLOOR} | {gate1.overall_pilot_score:.2f} "
+            f"| {'✅' if gate1.overall_pilot_score >= GATE_1_SCORE_FLOOR else '❌'} |"
+        ),
+        (
+            f"| Therapeutic relevance | ≥{GATE_1_RELEVANCE_FLOOR} | {gate1.therapeutic_relevance_score} "
+            f"| {'✅' if gate1.therapeutic_relevance_score >= GATE_1_RELEVANCE_FLOOR else '❌'} |"
+        ),
+        (
+            f"| Schema coverage | ≥{GATE_1_SCHEMA_FLOOR}% | {gate1.schema_coverage_pct:.1f}% "
+            f"| {'✅' if gate1.schema_coverage_pct >= GATE_1_SCHEMA_FLOOR else '❌'} |"
+        ),
+        (
+            f"| Dedup rate | <{GATE_1_DEDUP_CEILING}% | {gate1.dedup_rate:.1f}% "
+            f"| {'✅' if gate1.dedup_rate < GATE_1_DEDUP_CEILING else '❌'} |"
+        ),
         "",
         f"**Gate 1**: {'✅ PASS' if gate1.passed else '❌ FAIL'}",
         "",
@@ -600,8 +616,14 @@ def generate_report(samples: list[dict], gate1: Gate1Results, gate2: Gate2Result
         "",
         "| Criterion | Threshold | Actual | Result |",
         "|-----------|-----------|--------|--------|",
-        f"| Net retention | ≥{GATE_2_RETENTION_FLOOR}% | {gate2.net_retention_pct:.1f}% | {'✅' if gate2.net_retention_pct >= GATE_2_RETENTION_FLOOR else '❌'} |",
-        f"| Schema validation | ≥{GATE_2_SCHEMA_FLOOR}% | {gate2.schema_validation_pct:.1f}% | {'✅' if gate2.schema_validation_pct >= GATE_2_SCHEMA_FLOOR else '❌'} |",
+        (
+            f"| Net retention | ≥{GATE_2_RETENTION_FLOOR}% | {gate2.net_retention_pct:.1f}% "
+            f"| {'✅' if gate2.net_retention_pct >= GATE_2_RETENTION_FLOOR else '❌'} |"
+        ),
+        (
+            f"| Schema validation | ≥{GATE_2_SCHEMA_FLOOR}% | {gate2.schema_validation_pct:.1f}% "
+            f"| {'✅' if gate2.schema_validation_pct >= GATE_2_SCHEMA_FLOOR else '❌'} |"
+        ),
         "",
         f"**Gate 2**: {'✅ PASS' if gate2.passed else '❌ FAIL'}",
         "",
@@ -618,7 +640,14 @@ def generate_report(samples: list[dict], gate1: Gate1Results, gate2: Gate2Result
         "2. **Pilot executed** with real Pushshift API data (no Reddit API credentials needed)",
         "3. **Gate 1 and Gate 2 evaluated** using `acquisition_rubric.py` with actual metrics",
         "",
-        f"**Outcome**: {'GO — public-web acquisition is promoted to a secondary lane.' if (gate1.passed and gate2.passed) else 'HOLD — see failure details above. Pilot artifacts saved.'}",
+        (
+            f"**Outcome**:"
+            f" {
+                ('GO — public-web acquisition is promoted to a secondary lane.')
+                if (gate1.passed and gate2.passed)
+                else 'HOLD — see failure details above. Pilot artifacts saved.'
+            }"
+        ),
     ]
     return "\n".join(lines)
 

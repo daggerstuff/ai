@@ -64,7 +64,10 @@ class TestDatasetEvaluationEngine:
             source_type="journal",
             url="https://example.com/dataset",
             doi="10.1000/test",
-            abstract="A comprehensive dataset of therapy session transcripts for training AI models in mental health counseling.",
+            abstract=(
+                "A comprehensive dataset of therapy session transcripts for training AI models in mental health "
+                "counseling."
+            ),
             keywords=["therapy", "counseling", "mental health", "transcripts"],
             open_access=True,
             data_availability="available",
@@ -95,7 +98,10 @@ class TestDatasetEvaluationEngine:
             source_type="repository",
             url="https://example.com/high-quality",
             doi="10.1000/high-quality",
-            abstract="A large dataset of Cognitive Behavioral Therapy session transcripts with comprehensive metadata and anonymized patient data. Includes outcome measures and treatment protocols.",
+            abstract=(
+                "A large dataset of Cognitive Behavioral Therapy session transcripts with comprehensive metadata and "
+                "anonymized patient data. Includes outcome measures and treatment protocols."
+            ),
             keywords=["cbt", "cognitive behavioral therapy", "transcripts", "evidence-based"],
             open_access=True,
             data_availability="available",

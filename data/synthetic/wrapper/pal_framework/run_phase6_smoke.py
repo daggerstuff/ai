@@ -620,16 +620,20 @@ def main() -> int:
     print("=" * 60)
     print(f"Tiny model: {TINY_MODEL}")
     print(
-        f"SFT:    shape_ok={report.sft.get('checkpoint_shape_ok')} loss={report.sft.get('train_loss')} elapsed={report.sft.get('elapsed_seconds')}s"
+        f"SFT:    shape_ok={report.sft.get('checkpoint_shape_ok')} loss={report.sft.get('train_loss')} "
+        f"elapsed={report.sft.get('elapsed_seconds')}s"
     )
     print(
-        f"DPO:    shape_ok={report.dpo.get('checkpoint_shape_ok')} loss={report.dpo.get('train_loss')} elapsed={report.dpo.get('elapsed_seconds')}s"
+        f"DPO:    shape_ok={report.dpo.get('checkpoint_shape_ok')} loss={report.dpo.get('train_loss')} "
+        f"elapsed={report.dpo.get('elapsed_seconds')}s"
     )
     print(
-        f"Latency: within_budget={report.inference.get('latency_within_budget')} mean={report.inference.get('latency_on_mean')}s max={report.inference.get('latency_on_max')}s"
+        f"Latency: within_budget={report.inference.get('latency_within_budget')} "
+        f"mean={report.inference.get('latency_on_mean')}s max={report.inference.get('latency_on_max')}s"
     )
     print(
-        f"C.score: ON={report.inference.get('c_score_on')}  OFF={report.inference.get('c_score_off')}  delta={report.inference.get('c_score_delta')}"
+        f"C.score: ON={report.inference.get('c_score_on')}  OFF={report.inference.get('c_score_off')}  "
+        f"delta={report.inference.get('c_score_delta')}"
     )
     print(f"Backend: {report.inference.get('c_score_backend')}")
     print(f"Overall: {'PASS' if report.overall_success else 'FAIL'}")

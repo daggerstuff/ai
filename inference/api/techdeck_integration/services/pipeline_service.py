@@ -558,11 +558,8 @@ class PipelineService:
             for key in keys:
                 execution_record = self.redis_client.get_json(key)
                 if (
-                    (execution_record
-                    and execution_record["user_id"] == user_id
-                    and status is None)
-                    or execution_record.get("status") == status
-                ):
+                    execution_record and execution_record["user_id"] == user_id and status is None
+                ) or execution_record.get("status") == status:
                     # Apply status filter if provided
                     user_executions.append(
                         {

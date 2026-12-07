@@ -357,7 +357,8 @@ class AlertFatigueTestSuite:
             suppressed_count = sum(1 for r in results if not r["should_notify"])
 
             assert suppressed_count >= scenario["expected_suppressed"], (
-                f"Scenario {scenario['name']}: expected at least {scenario['expected_suppressed']} suppressed, got {suppressed_count}"
+                f"Scenario {scenario['name']}: expected at least {scenario['expected_suppressed']} suppressed, "
+                f"got {suppressed_count}"
             )
 
         self.test_results.append(
@@ -405,7 +406,10 @@ class AlertFatigueTestSuite:
             {
                 "test": "high_volume_scenario",
                 "status": "passed",
-                "details": f"Processed {len(alerts)} alerts in {processing_time:.2f}s, created {unique_groups} groups, suppressed {suppressed_count}",
+                "details": (
+                    f"Processed {len(alerts)} alerts in {processing_time:.2f}s, created {unique_groups} groups, "
+                    f"suppressed {suppressed_count}"
+                ),
             }
         )
 

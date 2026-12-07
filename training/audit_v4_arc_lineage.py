@@ -161,7 +161,9 @@ def main() -> None:
     report = {
         "schema_version": 1,
         "release_id": "wandb-full-corpus-current-master-20261019-v4",
-        "scope": "ARC provenance/content binding only; no rights, privacy, semantic quality, or clinical clearance claim",
+        "scope": (
+            "ARC provenance/content binding only; no rights, privacy, semantic quality, or clinical clearance claim"
+        ),
         "candidate_path": str(CANDIDATE.relative_to(ROOT)),
         "candidate_sha256": sha256(CANDIDATE.read_bytes()),
         "candidate_rowrefs_path": str(ROWREFS.relative_to(ROOT)),
@@ -184,7 +186,10 @@ def main() -> None:
         "message_sha256_unique_count": len(candidate_messages_hashes),
         "source_label_checks": "all ARC candidate source labels equal arc_corpus_<arc_id>",
         "source_metadata_checks": "all bound archive entries have writer_model, auditor_model, and plan_path",
-        "privacy_handling": "source archive snapshot and rowref sidecar mode 0600 under mode 0700 directory; no message text written to sidecar/report",
+        "privacy_handling": (
+            "source archive snapshot and rowref sidecar mode 0600 under mode 0700 directory; no message text written "
+            "to sidecar/report"
+        ),
         "limitations": [
             "Machine audit verdict and exact content binding do not establish clinician review or clinical quality.",
             "This binding does not resolve generation-provider identity/terms, source rights, or privacy clearance.",

@@ -19,7 +19,10 @@ class AcquireDatasetsPrompt(MCPPrompt):
         """Initialize AcquireDatasetsPrompt."""
         super().__init__(
             name="acquire_datasets_workflow",
-            description="Guide for acquiring datasets from identified sources. This prompt provides step-by-step instructions for using the acquisition workflow to download and store datasets.",
+            description=(
+                "Guide for acquiring datasets from identified sources. This prompt provides step-by-step instructions "
+                "for using the acquisition workflow to download and store datasets."
+            ),
             arguments=[
                 {
                     "name": "session_id",
@@ -30,7 +33,10 @@ class AcquireDatasetsPrompt(MCPPrompt):
                 {
                     "name": "source_ids",
                     "type": "array",
-                    "description": "Optional list of specific source IDs to acquire. If not provided, all evaluated sources in the session will be acquired.",
+                    "description": (
+                        "Optional list of specific source IDs to acquire. If not provided, all evaluated sources in "
+                        "the session will be acquired."
+                    ),
                     "required": False,
                 },
             ],

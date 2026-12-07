@@ -244,7 +244,13 @@ def test_ai_router():
     # Test segments of different types
     test_segments = [
         {
-            "text": "And I guess to take this one step further, I've heard you talk about that one of the main problems with society today is that a lot of people who have mental health struggles. How can somebody begin to take that path and make sure that they're finding somebody that is trained in trauma? That's a huge question because unfortunately, look, I've been through medical training. I'm a physician. And the average physician never hears any of the stuff I just talked about.",
+            "text": (
+                "And I guess to take this one step further, I've heard you talk about that one of the main problems "
+                "with society today is that a lot of people who have mental health struggles. How can somebody begin "
+                "to take that path and make sure that they're finding somebody that is trained in trauma? That's a "
+                "huge question because unfortunately, look, I've been through medical training. I'm a physician. And "
+                "the average physician never hears any of the stuff I just talked about."
+            ),
             "style": "therapeutic",
             "confidence": 1.0,
             "quality": 0.8,
@@ -252,7 +258,11 @@ def test_ai_router():
             "file": "test.txt",
         },
         {
-            "text": "Let me explain what happens when someone has complex trauma. First, their nervous system becomes dysregulated. Second, they develop coping mechanisms that may have helped them survive but now cause problems. The key thing to understand is that this is a normal response to abnormal circumstances.",
+            "text": (
+                "Let me explain what happens when someone has complex trauma. First, their nervous system becomes "
+                "dysregulated. Second, they develop coping mechanisms that may have helped them survive but now cause "
+                "problems. The key thing to understand is that this is a normal response to abnormal circumstances."
+            ),
             "style": "educational",
             "confidence": 1.0,
             "quality": 0.8,

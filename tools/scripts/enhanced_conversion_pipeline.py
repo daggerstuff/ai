@@ -205,7 +205,8 @@ class EnhancedConversionPipeline:
 
         logger.info(f"  Completed {input_path.name}: {file_stats.processed}/{file_stats.total_segments} segments")
         logger.info(
-            f"  Quality: High={file_stats.high_quality}, Medium={file_stats.medium_quality}, Low={file_stats.low_quality}"
+            f"  Quality: High={file_stats.high_quality}, Medium={file_stats.medium_quality}, "
+            f"Low={file_stats.low_quality}"
         )
         logger.info(
             f"  Methods: Extracted={file_stats.interview_extracted}, Contextual={file_stats.contextual_generated}"
@@ -368,7 +369,11 @@ def main():
         # Create sample data for testing
         sample_segments = [
             {
-                "text": "When someone has narcissistic traits, they often use manipulation and gaslighting to control others. This creates significant trauma for their victims who may struggle with self-doubt and confusion.",
+                "text": (
+                    "When someone has narcissistic traits, they often use manipulation and gaslighting to control "
+                    "others. This creates significant trauma for their victims who may struggle with self-doubt and "
+                    "confusion."
+                ),
                 "style": "therapeutic",
                 "confidence": 0.85,
                 "quality": 0.75,
@@ -376,7 +381,11 @@ def main():
                 "file": "narcissism_and_trauma.txt",
             },
             {
-                "text": "Interviewer: How can somebody begin to heal from childhood trauma. Tim Fletcher: Well, that's a huge question because unfortunately, most people don't realize the depth of their childhood wounds.",
+                "text": (
+                    "Interviewer: How can somebody begin to heal from childhood trauma. Tim Fletcher: Well, that's a "
+                    "huge question because unfortunately, most people don't realize the depth of their childhood "
+                    "wounds."
+                ),
                 "style": "therapeutic",
                 "confidence": 0.92,
                 "quality": 0.68,
@@ -417,7 +426,9 @@ def main():
         logger.info(f"✅ Total Conversations: {len(all_training_pairs)}")
         logger.info(f"✅ Success Rate: {report['conversion_summary']['overall_success_rate']:.1%}")
         logger.info(
-            f"✅ Quality Distribution: High={report['quality_analysis']['high_quality']}, Medium={report['quality_analysis']['medium_quality']}, Low={report['quality_analysis']['low_quality']}"
+            f"✅ Quality Distribution: High={report['quality_analysis']['high_quality']}, "
+            f"Medium={report['quality_analysis']['medium_quality']}, "
+            f"Low={report['quality_analysis']['low_quality']}"
         )
         logger.info(f"✅ Extracted Questions: {report['generation_methods']['extracted_questions']}")
         logger.info(f"✅ Contextual Questions: {report['generation_methods']['contextual_questions']}")

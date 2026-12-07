@@ -386,7 +386,9 @@ class SafetyMonitor:
             escalation_level=1,
             channels_notified=[],
             response_required=True,
-            clinical_notes=f"Automated alert triggered. Anomaly: {metrics.anomaly_detected}, Trend: {metrics.trend_direction}",
+            clinical_notes=(
+                f"Automated alert triggered. Anomaly: {metrics.anomaly_detected}, Trend: {metrics.trend_direction}"
+            ),
         )
 
         # Determine escalation level based on safety level
@@ -436,7 +438,10 @@ class SafetyMonitor:
 
     async def _send_sms_alert(self, alert: SafetyAlert, contact: ClinicalContact):
         """Send SMS alert (simulated)"""
-        message = f"SAFETY ALERT: User {alert.user_id} - {alert.safety_level.value.upper()} - Risk: {alert.risk_score:.2f} - Respond within {contact.response_time_sla} min"
+        message = (
+            f"SAFETY ALERT: User {alert.user_id} - {alert.safety_level.value.upper()} - Risk: {alert.risk_score:.2f} "
+            f"- Respond within {contact.response_time_sla} min"
+        )
         logger.info(f"SMS sent to {contact.phone}: {message}")
 
     async def _send_email_alert(self, alert: SafetyAlert, contact: ClinicalContact):

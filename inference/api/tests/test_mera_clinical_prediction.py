@@ -32,7 +32,9 @@ class TestMeraClinicalPredictionEngine:
     @pytest.mark.asyncio
     async def test_predict_returns_ranked_diagnoses(self, engine):
         req = ClinicalPredictionRequest(
-            patient_presentation="Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks.",
+            patient_presentation=(
+                "Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks."
+            ),
             top_k=3,
         )
         resp = await engine.predict(req)
@@ -51,7 +53,9 @@ class TestMeraClinicalPredictionEngine:
     @pytest.mark.asyncio
     async def test_predict_with_evidence(self, engine):
         req = ClinicalPredictionRequest(
-            patient_presentation="Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks.",
+            patient_presentation=(
+                "Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks."
+            ),
             top_k=5,
             include_evidence=True,
         )
@@ -67,7 +71,9 @@ class TestMeraClinicalPredictionEngine:
     @pytest.mark.asyncio
     async def test_predict_with_test_results(self, engine):
         req = ClinicalPredictionRequest(
-            patient_presentation="Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks.",
+            patient_presentation=(
+                "Patient reports depressed mood, insomnia, poor concentration, and fatigue for 3 weeks."
+            ),
             top_k=2,
             test_results=[
                 {"name": "sleep_study", "value": "abnormal", "flag": "abnormal"},

@@ -113,7 +113,8 @@ def fetch_transcript_with_selenium(video_id: str, language_code: str = "en") -> 
         options.add_argument("--disable-gpu")
         options.add_argument("--window-size=1920,1080")
         options.add_argument(
-            "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+            "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/91.0.4472.124 Safari/537.36"
         )
 
         # Initialize the driver
@@ -133,7 +134,9 @@ def fetch_transcript_with_selenium(video_id: str, language_code: str = "en") -> 
         # The button has an aria-label that contains "More actions"
         try:
             more_actions_button = wait.until(
-                expected_conditions.element_to_be_clickable((By.XPATH, "//button[contains(@aria-label, 'More actions')]"))
+                expected_conditions.element_to_be_clickable(
+                    (By.XPATH, "//button[contains(@aria-label, 'More actions')]")
+                )
             )
             more_actions_button.click()
             time.sleep(1)
@@ -147,7 +150,9 @@ def fetch_transcript_with_selenium(video_id: str, language_code: str = "en") -> 
             # The transcript option is in the menu that appears after clicking "More actions"
             # We'll look for an item with the text "Open transcript"
             transcript_option = wait.until(
-                expected_conditions.element_to_be_clickable((By.XPATH, "//yt-formatted-string[text()='Open transcript']"))
+                expected_conditions.element_to_be_clickable(
+                    (By.XPATH, "//yt-formatted-string[text()='Open transcript']")
+                )
             )
             transcript_option.click()
             time.sleep(2)

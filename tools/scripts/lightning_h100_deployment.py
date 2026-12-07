@@ -378,7 +378,9 @@ if __name__ == "__main__":
         deployment_config = {
             "lightning_app": {
                 "name": "therapeutic-ai-training",
-                "description": "H100 LoRA training for therapeutic conversation AI with intelligent multi-pattern dataset",
+                "description": (
+                    "H100 LoRA training for therapeutic conversation AI with intelligent multi-pattern dataset"
+                ),
                 "compute": {"type": "gpu-h100", "count": 1, "memory": "80GB"},
             },
             "environment": {
@@ -522,13 +524,16 @@ if __name__ == "__main__":
 
 ## 🎯 **Mission: Deploy Intelligent Therapeutic AI Training**
 
-This deployment uses the breakthrough multi-pattern intelligent dataset that solves the "100% generic questions" problem with contextually appropriate Q/A pairs.
+This deployment uses the breakthrough multi-pattern intelligent dataset that solves the
+"100% generic questions" problem with contextually appropriate Q/A pairs.
 
 ## 📊 **Dataset Validation Results**
 - **Total Conversations:** {validation_results["total_conversations"]:,}
 - **Expert Distribution:** {validation_results["expert_distribution"]}
 - **Quality Metrics:** High-quality therapeutic training data with intelligent agent processing
-- **Files Ready:** {len(validation_results["files_present"])}/{len(validation_results["files_present"]) + len(validation_results["missing_files"])}
+- **Files Ready:** {len(validation_results["files_present"])}/{
+            len(validation_results["files_present"]) + len(validation_results["missing_files"])
+        }
 
 ## 🚀 **Lightning.ai Deployment Steps**
 
@@ -613,7 +618,9 @@ After training completion:
 
 ---
 
-**This deployment represents a breakthrough in therapeutic AI training, using intelligent multi-pattern analysis to create the highest quality therapeutic conversation dataset ever assembled.** 🚀
+**This deployment represents a breakthrough in therapeutic AI training, using intelligent
+multi-pattern analysis to create the highest quality therapeutic conversation dataset ever
+assembled.** 🚀
 
 ## 📞 **Support**
 - Training Issues: Check lightning logs and reduce batch size if needed

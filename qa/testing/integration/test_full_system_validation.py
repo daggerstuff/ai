@@ -459,7 +459,9 @@ class FullSystemValidator:
 **Duration**: {results["test_summary"].get("duration_seconds", 0):.1f} seconds
 
 ## Summary
-- **Total Operations**: {results["test_summary"]["successful_operations"] + results["test_summary"]["failed_operations"]}
+- **Total Operations**: {
+            results["test_summary"][("successful_operations")] + results["test_summary"]["failed_operations"]
+        }
 - **Successful**: {results["test_summary"]["successful_operations"]}
 - **Failed**: {results["test_summary"]["failed_operations"]}
 - **Success Rate**: {results["test_summary"]["success_rate"]:.1f}%

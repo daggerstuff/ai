@@ -104,7 +104,10 @@ class ProgressReportingMixin(RetryMixin):
             f"**Session ID**: {session.session_id}",
             f"**Current Phase**: {session.current_phase.title()}",
             f"**Session Start**: {session.start_date.strftime('%Y-%m-%d %H:%M:%S')}",
-            f"**Last Updated**: {progress.last_updated.strftime('%Y-%m-%d %H:%M:%S') if progress.last_updated else 'N/A'}",
+            (
+                f"**Last "
+                f"Updated**: {progress.last_updated.strftime('%Y-%m-%d %H:%M:%S') if progress.last_updated else 'N/A'}"
+            ),
             "",
             "## Progress Metrics",
         ]

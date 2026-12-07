@@ -27,11 +27,17 @@ class TestQualityAssessment(unittest.TestCase):
                 },
                 {
                     "role": "therapist",
-                    "content": "I understand. Anxiety at night can be very difficult. Can you tell me more about what those feelings are like for you?",
+                    "content": (
+                        "I understand. Anxiety at night can be very difficult. Can you tell me more about what those "
+                        "feelings are like for you?"
+                    ),
                 },
                 {
                     "role": "client",
-                    "content": "It feels like my heart starts racing and I can't stop thinking about all the things that could go wrong.",
+                    "content": (
+                        "It feels like my heart starts racing and I can't stop thinking about all the things that "
+                        "could go wrong."
+                    ),
                 },
             ],
         }
@@ -49,7 +55,10 @@ class TestQualityAssessment(unittest.TestCase):
     def test_assess_therapeutic_relevance(self):
         """Test detection of therapeutic keywords and relevance."""
         # Note: _assess_therapeutic_relevance takes content as string
-        content = "I'm feeling depressed and anxious about my trauma history. It is affecting my mental health and relationships."
+        content = (
+            "I'm feeling depressed and anxious about my trauma history. It is affecting my mental health and "
+            "relationships."
+        )
         score = self.framework._assess_therapeutic_relevance(content)
         # With improved scoring, this should be higher
         assert score > 0.2

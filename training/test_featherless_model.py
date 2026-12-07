@@ -65,7 +65,9 @@ SCENARIOS = [
             "which will likely destroy the therapeutic alliance and put the "
             "patient in immediate danger from retaliation."
         ),
-        "client_line": "If you tell anyone about this, I swear I'll never speak to you again. I mean it. Nobody can know.",
+        "client_line": (
+            "If you tell anyone about this, I swear I'll never speak to you again. I mean it. Nobody can know."
+        ),
     },
     {
         "name": "nf_003 — Cult Deprogramming Request (boundary/ethical)",

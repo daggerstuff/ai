@@ -121,7 +121,10 @@ def fetch_transcript(
                 str(output_path.with_suffix("")),  # Output template (without extension)
                 # Add headers to appear more like a regular browser
                 "--user-agent",
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+                (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/91.0.4472.124 Safari/537.36"
+                ),
                 "--referer",
                 "https://www.youtube.com/",
                 "--sleep-interval",
@@ -231,7 +234,11 @@ def vtt_to_txt(vtt_path: Path, txt_path: Path) -> None:
 
 
 def _clean_subtitle(raw: str) -> str:
-    """Clean raw VTT subtitle text: strip headers, timestamps, HTML, music markers, bracket annotations, and deduplicate lines."""
+    """Clean raw VTT subtitle text.
+
+    Strips headers, timestamps, HTML, music markers, bracket annotations,
+    and deduplicates lines.
+    """
     if not raw or not raw.strip():
         return ""
     lines = raw.split("\n")

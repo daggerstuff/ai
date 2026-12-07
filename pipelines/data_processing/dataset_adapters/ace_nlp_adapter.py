@@ -133,7 +133,9 @@ class AceNlpAdapter(BaseDatasetAdapter):
             messages: list[dict[str, str]] = [
                 {
                     "role": "system",
-                    "content": "ACE-NLP: Adverse Childhood Experiences concept detection from Reddit mental health posts.",
+                    "content": (
+                        "ACE-NLP: Adverse Childhood Experiences concept detection from Reddit mental health posts."
+                    ),
                 },
                 {"role": "user", "content": user_content},
                 {"role": "assistant", "content": assistant_content},

@@ -776,7 +776,10 @@ if __name__ == "__main__":
                 conversations=[
                     {"human": "I'm feeling very anxious about my upcoming presentation."},
                     {
-                        "assistant": "I understand that presentations can be anxiety-provoking. Let's explore some coping strategies."
+                        "assistant": (
+                            "I understand that presentations can be anxiety-provoking. Let's explore some coping "
+                            "strategies."
+                        )
                     },
                 ],
                 overall_quality=0.85,
@@ -794,7 +797,10 @@ if __name__ == "__main__":
                 conversations=[
                     {"human": "I've been feeling depressed lately."},
                     {
-                        "assistant": "Thank you for sharing that with me. Depression is a serious condition that we can work through together."
+                        "assistant": (
+                            "Thank you for sharing that with me. Depression is a serious condition that we can work "
+                            "through together."
+                        )
                     },
                 ],
                 overall_quality=0.90,

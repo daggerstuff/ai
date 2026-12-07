@@ -75,7 +75,10 @@ class ResearchInstrumentAcquisition:
             InstrumentType.GAD_7: {
                 "name": "GAD-7",
                 "full_name": "Generalized Anxiety Disorder-7",
-                "description": "Seven-item self-report questionnaire for screening and measuring severity of generalized anxiety disorder",
+                "description": (
+                    "Seven-item self-report questionnaire for screening and measuring severity of generalized anxiety "
+                    "disorder"
+                ),
                 "source": "https://www.phqscreeners.com",
                 "license": "Public domain",
                 "language": "English",
@@ -192,7 +195,9 @@ class ResearchInstrumentAcquisition:
             InstrumentType.KID_SADS: {
                 "name": "KID-SADS",
                 "full_name": "Schedule for Affective Disorders and Schizophrenia for School-Age Children",
-                "description": "Semi-structured interview for diagnosing psychiatric disorders in children and adolescents",
+                "description": (
+                    "Semi-structured interview for diagnosing psychiatric disorders in children and adolescents"
+                ),
                 "source": "https://www.ncbi.nlm.nih.gov",
                 "license": "Copyrighted",
                 "language": "English",
@@ -275,7 +280,10 @@ class ResearchInstrumentAcquisition:
                     },
                     {
                         "item": "6",
-                        "question": "Feeling bad about yourself - or that you are a failure or have let yourself or your family down",
+                        "question": (
+                            "Feeling bad about yourself - or that you are a failure or have let yourself or your "
+                            "family down"
+                        ),
                         "options": [
                             "Not at all",
                             "Several days",
@@ -285,7 +293,9 @@ class ResearchInstrumentAcquisition:
                     },
                     {
                         "item": "7",
-                        "question": "Trouble concentrating on things, such as reading the newspaper or watching television",
+                        "question": (
+                            "Trouble concentrating on things, such as reading the newspaper or watching television"
+                        ),
                         "options": [
                             "Not at all",
                             "Several days",
@@ -295,7 +305,10 @@ class ResearchInstrumentAcquisition:
                     },
                     {
                         "item": "8",
-                        "question": "Moving or speaking so slowly that other people could have noticed? Or the opposite - being so fidgety or restless that you have been moving around a lot more than usual",
+                        "question": (
+                            "Moving or speaking so slowly that other people could have noticed? Or the opposite - "
+                            "being so fidgety or restless that you have been moving around a lot more than usual"
+                        ),
                         "options": [
                             "Not at all",
                             "Several days",
@@ -554,18 +567,39 @@ class ResearchInstrumentAcquisition:
                 # Add items for PCL-5 (20 items)
                 pcl_items = [
                     "Recurrent, involuntary, and intrusive distressing memories of the traumatic event",
-                    "Recurrent distressing dreams in which the content and/or affect of the dream are related to the traumatic event",
-                    "Dissociative reactions (e.g., flashbacks) in which the individual feels or acts as if the traumatic event were recurring",
-                    "Intense or prolonged psychological distress at exposure to internal or external cues that symbolize or resemble an aspect of the traumatic event",
-                    "Marked physiological reactions to internal or external cues that symbolize or resemble an aspect of the traumatic event",
+                    (
+                        "Recurrent distressing dreams in which the content and/or affect of the dream are related to "
+                        "the traumatic event"
+                    ),
+                    (
+                        "Dissociative reactions (e.g., flashbacks) in which the individual feels or acts as if the "
+                        "traumatic event were recurring"
+                    ),
+                    (
+                        "Intense or prolonged psychological distress at exposure to internal or external cues that "
+                        "symbolize or resemble an aspect of the traumatic event"
+                    ),
+                    (
+                        "Marked physiological reactions to internal or external cues that symbolize or resemble an "
+                        "aspect of the traumatic event"
+                    ),
                     "Inability to remember an important aspect of the traumatic event",
                     "Persistent and exaggerated negative beliefs or expectations about oneself, others, or the world",
-                    "Persistent, distorted cognitions about the cause or consequences of the traumatic event that lead the individual to blame himself/herself or others",
+                    (
+                        "Persistent, distorted cognitions about the cause or consequences of the traumatic event that "
+                        "lead the individual to blame himself/herself or others"
+                    ),
                     "Persistent negative emotional state (e.g., fear, horror, anger, guilt, or shame)",
                     "Markedly diminished interest or participation in significant activities",
                     "Feelings of detachment or estrangement from others",
-                    "Persistent inability to experience positive emotions (e.g., happiness, satisfaction, or loving feelings)",
-                    "Irritable behavior and angry outbursts (with little or no provocation) typically expressed as verbal or physical aggression toward people or objects",
+                    (
+                        "Persistent inability to experience positive emotions (e.g., happiness, satisfaction, or "
+                        "loving feelings)"
+                    ),
+                    (
+                        "Irritable behavior and angry outbursts (with little or no provocation) typically expressed "
+                        "as verbal or physical aggression toward people or objects"
+                    ),
                     "Reckless or self-destructive behavior",
                     "Hypervigilance",
                     "Exaggerated startle response",

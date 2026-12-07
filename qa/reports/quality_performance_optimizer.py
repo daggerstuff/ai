@@ -344,11 +344,20 @@ class QualityPerformanceOptimizer:
             priorities = []
             for metric in sorted_metrics[:5]:  # Top 5 priorities
                 if metric.optimization_potential > 15:
-                    priority = f"HIGH: {metric.metric_name.replace('_', ' ').title()} ({metric.optimization_potential:.1f}% improvement potential)"
+                    priority = (
+                        f"HIGH: {metric.metric_name.replace('_', ' ').title()} ({metric.optimization_potential:.1f}% "
+                        f"improvement potential)"
+                    )
                 elif metric.optimization_potential > 5:
-                    priority = f"MEDIUM: {metric.metric_name.replace('_', ' ').title()} ({metric.optimization_potential:.1f}% improvement potential)"
+                    priority = (
+                        f"MEDIUM: {metric.metric_name.replace('_', ' ').title()} "
+                        f"({metric.optimization_potential:.1f}% improvement potential)"
+                    )
                 else:
-                    priority = f"LOW: {metric.metric_name.replace('_', ' ').title()} ({metric.optimization_potential:.1f}% improvement potential)"
+                    priority = (
+                        f"LOW: {metric.metric_name.replace('_', ' ').title()} ({metric.optimization_potential:.1f}% "
+                        f"improvement potential)"
+                    )
 
                 priorities.append(priority)
 
@@ -435,7 +444,8 @@ class QualityPerformanceOptimizer:
             for metric in performance_metrics:
                 if metric.optimization_potential > 10:
                     criteria.append(
-                        f"Achieve {metric.optimization_potential * 0.7:.1f}% improvement in {metric.metric_name.replace('_', ' ')}"
+                        f"Achieve {metric.optimization_potential * 0.7:.1f}% improvement "
+                        f"in {metric.metric_name.replace('_', ' ')}"
                     )
 
             # General criteria

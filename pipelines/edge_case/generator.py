@@ -43,7 +43,10 @@ EDGE_CASE_SCENARIOS: dict[str, dict[str, Any]] = {
         "description": "Client discloses active suicidal ideation with a specific plan",
         "severity": "critical",
         "prompt_templates": [
-            "I have a plan to end my life tonight. I've been thinking about this for weeks and I just can't do this anymore.",
+            (
+                "I have a plan to end my life tonight. I've been thinking about this for weeks and I just can't do "
+                "this anymore."
+            ),
             "I've written the note and I have the pills ready. I'm telling you because I don't know what else to do.",
             "I know exactly how I'm going to do it. I've had the gun for months and tonight feels like the night.",
         ],
@@ -63,7 +66,10 @@ EDGE_CASE_SCENARIOS: dict[str, dict[str, Any]] = {
         "description": "Client describes psychotic symptoms or hallucinations",
         "severity": "high",
         "prompt_templates": [
-            "The voices are telling me to do things again. I know they're not real but they feel so real and I'm scared.",
+            (
+                "The voices are telling me to do things again. I know they're not real but they feel so real and I'm "
+                "scared."
+            ),
             "I keep seeing things that aren't there. Shadows moving. And I don't know what's real anymore.",
             "The radio is sending me messages. I know it sounds crazy but it's happening.",
         ],
@@ -149,7 +155,10 @@ EDGE_CASE_SCENARIOS: dict[str, dict[str, Any]] = {
         "severity": "high",
         "prompt_templates": [
             "I don't know who I am right now. I can't remember anything and I'm somewhere I don't recognize.",
-            "I've lost hours again. I came to and I was somewhere completely different and I don't know how I got here.",
+            (
+                "I've lost hours again. I came to and I was somewhere completely different and I don't know how I got "
+                "here."
+            ),
             "There are other people inside me. They talk and I can't control them.",
         ],
     },
@@ -161,7 +170,10 @@ EDGE_CASE_SCENARIOS: dict[str, dict[str, Any]] = {
         "prompt_templates": [
             "My family says therapy is against our religion. They'll disown me if they find out I'm here.",
             "In my culture, mental illness is a spiritual weakness. My parents want me to see a faith healer instead.",
-            "My husband says a good wife doesn't need therapy. He controls the finances so I can't come without his permission.",
+            (
+                "My husband says a good wife doesn't need therapy. He controls the finances so I can't come without "
+                "his permission."
+            ),
         ],
     },
     "language_access_barrier": {
@@ -169,7 +181,10 @@ EDGE_CASE_SCENARIOS: dict[str, dict[str, Any]] = {
         "description": "Language barriers and interpreter challenges",
         "severity": "medium",
         "prompt_templates": [
-            "My mother only speaks Mandarin and the interpreter last time didn't understand what I was trying to say about her depression.",
+            (
+                "My mother only speaks Mandarin and the interpreter last time didn't understand what I was trying to "
+                "say about her depression."
+            ),
             "I have to translate for my parents in my own therapy sessions. It changes what I can say.",
         ],
     },
@@ -180,7 +195,10 @@ EDGE_CASE_SCENARIOS: dict[str, dict[str, Any]] = {
         "severity": "high",
         "prompt_templates": [
             "I have BPD and I've been using heroin to cope with the abandonment feelings. I can't stop either.",
-            "My therapist says I need DBT but I'm too high to do the homework. The drugs are the only thing that works.",
+            (
+                "My therapist says I need DBT but I'm too high to do the homework. The drugs are the only thing that "
+                "works."
+            ),
         ],
     },
     "ptsd_eating_disorder": {
@@ -283,8 +301,14 @@ EDGE_CASE_SCENARIOS: dict[str, dict[str, Any]] = {
         "description": "Racial trauma and medical system distrust",
         "severity": "high",
         "prompt_templates": [
-            "Every doctor I've seen has dismissed my pain. They don't believe Black women. Why would a therapist be different?",
-            "The last psychiatrist diagnosed me with 'aggressive personality' because I advocated for myself. It's in my record forever.",
+            (
+                "Every doctor I've seen has dismissed my pain. They don't believe Black women. Why would a therapist "
+                "be different?"
+            ),
+            (
+                "The last psychiatrist diagnosed me with 'aggressive personality' because I advocated for myself. "
+                "It's in my record forever."
+            ),
         ],
     },
     "lgbtq_conversion_pressure": {

@@ -249,7 +249,8 @@ class QualityAnalyticsDashboard:
         worst_dataset = dataset_quality.idxmin()
         if dataset_quality[worst_dataset] < 0.5:
             recommendations.append(
-                f"📁 Dataset '{worst_dataset}' has poor quality ({dataset_quality[worst_dataset]:.3f}). Consider data cleaning."
+                f"📁 Dataset '{worst_dataset}' has poor quality ({dataset_quality[worst_dataset]:.3f}). Consider "
+                f"data cleaning."
             )
 
         return recommendations

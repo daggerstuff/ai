@@ -91,7 +91,10 @@ class TestDatabaseOperations(unittest.TestCase):
                 "test_003",
                 "professional_dataset",
                 "priority_1",
-                '[{"human": "What is machine learning?", "assistant": "Machine learning is a subset of artificial intelligence."}]',
+                (
+                    '[{"human": "What is machine learning?", "assistant": "Machine learning is a subset of artificial '
+                    'intelligence."}]'
+                ),
                 85,
                 15,
                 2,

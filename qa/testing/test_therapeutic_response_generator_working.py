@@ -383,7 +383,10 @@ class TestTherapeuticResponseGenerator(unittest.TestCase):
             "depression": "I feel so sad and hopeless. Nothing seems to matter anymore.",
             "anger": "I'm so frustrated with everything. I just want to scream.",
             "positive": "I had a really good day today and I'm feeling hopeful.",
-            "complex": "I'm dealing with anxiety about work, sadness about my relationship, and I'm not sure how to handle all these emotions at once.",
+            "complex": (
+                "I'm dealing with anxiety about work, sadness about my relationship, and I'm not sure how to handle "
+                "all these emotions at once."
+            ),
         }
 
     def test_initialization(self):

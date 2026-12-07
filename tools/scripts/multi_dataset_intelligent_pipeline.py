@@ -646,7 +646,8 @@ def main():
     logger.info(f"✅ Processed {pipeline.stats.total_sources} sources with {pipeline.stats.total_files} files")
     logger.info(f"✅ Generated {len(unified_conversations)} high-quality conversations")
     logger.info(
-        f"✅ Intelligent agent extraction rate: {(pipeline.stats.extracted_questions / max(1, pipeline.stats.processed_conversations)) * 100:.1f}%"
+        f"✅ Intelligent agent extraction "
+        f"rate: {(pipeline.stats.extracted_questions / max(1, pipeline.stats.processed_conversations)) * 100:.1f}%"
     )
     logger.info(f"✅ Deduplication: {pipeline.stats.duplicates_removed} duplicates removed")
     logger.info("🚀 Unified dataset ready for Lightning.ai H100 training!")

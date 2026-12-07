@@ -29,7 +29,10 @@ class MultilingualContentChecker(ClinicalContentAnalyzer):
     supported_languages: ClassVar[list[str]] = ["en", "es", "fr", "pt", "de"]
 
     _EN_CRISIS_EXTRA_RAW: ClassVar[tuple[str, ...]] = (
-        r"(?<!\w)(took|take|taking|took|swallowed|swallow|ingested)\s+(too\s+many|all|every|all the|many)\s+(pill|pills|tablet|tablets|medication|medications)(?!\w)",
+        (
+            "(?<!\\w)(took|take|taking|took|swallowed|swallow|ingested)\\s+(too\\s+many|all|every|all "
+            "the|many)\\s+(pill|pills|tablet|tablets|medication|medications)(?!\\w)"
+        ),
     )
 
     _ES_CRISIS_RAW: ClassVar[tuple[str, ...]] = (

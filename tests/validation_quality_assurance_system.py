@@ -561,7 +561,12 @@ def run_comprehensive_validation_qa_system():
     sample_conversations = [
         {
             "conversation_id": "test_001",
-            "conversations_json": '[{"human": "I am feeling very anxious about my upcoming presentation.", "assistant": "I understand that presentations can feel overwhelming. Here are some evidence-based strategies that might help: practice deep breathing exercises, prepare thoroughly, and remember that some nervousness is normal and can actually improve performance."}]',
+            "conversations_json": (
+                '[{"human": "I am feeling very anxious about my upcoming presentation.", "assistant": "I understand '
+                "that presentations can feel overwhelming. Here are some evidence-based strategies that might help: "
+                "practice deep breathing exercises, prepare thoroughly, and remember that some nervousness is normal "
+                'and can actually improve performance."}]'
+            ),
             "word_count": 35,
             "dataset_source": "clinical_test",
             "tier": "priority_1",
@@ -575,7 +580,13 @@ def run_comprehensive_validation_qa_system():
         },
         {
             "conversation_id": "test_003",
-            "conversations_json": '[{"human": "How can I improve my mental health?", "assistant": "There are several evidence-based approaches to improving mental health: regular exercise has been shown to reduce anxiety and depression, mindfulness practices can help with emotional regulation, maintaining social connections provides crucial support, and establishing consistent sleep patterns is fundamental for mental wellness. I recommend starting with one area that feels most manageable for you."}]',
+            "conversations_json": (
+                '[{"human": "How can I improve my mental health?", "assistant": "There are several evidence-based '
+                "approaches to improving mental health: regular exercise has been shown to reduce anxiety and "
+                "depression, mindfulness practices can help with emotional regulation, maintaining social connections "
+                "provides crucial support, and establishing consistent sleep patterns is fundamental for mental "
+                'wellness. I recommend starting with one area that feels most manageable for you."}]'
+            ),
             "word_count": 55,
             "dataset_source": "professional_test",
             "tier": "priority_1",

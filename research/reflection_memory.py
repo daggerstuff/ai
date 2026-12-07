@@ -7,6 +7,7 @@ single async-friendly adapter over the shared local memory service.
 Gate evaluation is handled by LocalForesightMemoryManager.add_memory()
 which routes through gated_add_memory() — no duplicate gating needed here.
 """
+
 from __future__ import annotations
 
 import asyncio

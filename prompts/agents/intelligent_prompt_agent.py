@@ -79,7 +79,10 @@ class MultiPatternAgent:
 
         # Response boundary detection patterns
         self.response_boundary_patterns = [
-            r"(?:that's a huge question|unfortunately|look|well|you know|the thing is|what happens is|here's what|let me tell you|i think|the reality is)",
+            (
+                "(?:that's a huge question|unfortunately|look|well|you know|the thing is|what happens is|here's "
+                "what|let me tell you|i think|the reality is)"
+            ),
             r"(?:now|so|first|basically|essentially|fundamentally)",
             r"(?:when a person|if someone|people who|those who)",
         ]
@@ -440,7 +443,9 @@ if __name__ == "__main__":
     sample_interview = """
     Interviewer: How can somebody begin to take that path toward healing from complex trauma.
 
-    Tim Fletcher: Well, that's a huge question because unfortunately, most people with complex trauma don't realize they have complex trauma. They think they're just anxious or depressed or they have relationship problems, but they don't understand the underlying root cause.
+    Tim Fletcher: Well, that's a huge question because unfortunately, most people with complex
+    trauma don't realize they have complex trauma. They think they're just anxious or depressed or
+    they have relationship problems, but they don't understand the underlying root cause.
     """
 
     analysis = agent.analyze_segment(sample_interview)

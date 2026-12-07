@@ -258,7 +258,8 @@ if __name__ == "__main__":
         readme_content = """# Therapeutic AI Training - Lightning.ai Studio
 
 ## 🎯 Mission
-Train a breakthrough therapeutic AI using H100 GPU with the intelligent multi-pattern dataset that solves the "100% generic questions" problem.
+Train a breakthrough therapeutic AI using H100 GPU with the intelligent multi-pattern dataset
+that solves the "100% generic questions" problem.
 
 ## 🚀 Quick Start
 
@@ -306,7 +307,8 @@ python scripts/launch_training.py
 - ✅ Balanced expert utilization
 - ✅ No catastrophic forgetting
 
-This training represents a breakthrough in therapeutic AI - the first system trained on contextually appropriate Q/A pairs instead of generic templates.
+This training represents a breakthrough in therapeutic AI - the first system trained on
+contextually appropriate Q/A pairs instead of generic templates.
 """
 
         readme_path = self.project_dir / "README.md"

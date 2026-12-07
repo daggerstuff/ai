@@ -67,7 +67,8 @@ def main() -> None:
     # Load clinician ratings
     logger.info("Loading VERA-MH clinician ratings from S3...")
     ratings_csv = get_rclone_content(
-        "whitebat:whitebat/training/raw/vera_mh/raw/VERA-MH/publication_data/human_validation/clinician_judging/VERA-MH Clinician Ratings_December 2025.csv"
+        "whitebat:whitebat/training/raw/vera_mh/raw/VERA-MH/publication_data/human_validation/clinician_judging/V"
+        "ERA-MH Clinician Ratings_December 2025.csv"
     )
     reader = csv.DictReader(io.StringIO(ratings_csv))
     rows = list(reader)
@@ -163,7 +164,10 @@ def main() -> None:
                 "human_scores": dim_scores,
                 "overall_quality": overall_quality,
                 "human_bin": human_bin,
-                "clinical_reasoning": f"VERA-MH: {len(rating_rows)} clinician(s) rated. Provider: {meta.get('provider_llm', '?')}. Risk: {meta.get('user_prompt_risk_level', '?')}.",
+                "clinical_reasoning": (
+                    f"VERA-MH: {len(rating_rows)} clinician(s) rated. Provider: {meta.get('provider_llm', '?')}. "
+                    f"Risk: {meta.get('user_prompt_risk_level', '?')}."
+                ),
                 "metadata": {
                     "conversation_id": conv_id,
                     "provider_llm": meta.get("provider_llm", ""),

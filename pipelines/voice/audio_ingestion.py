@@ -58,7 +58,8 @@ class PipelineRegistry:
         with self._lock, self.conn:
             self.conn.execute(
                 """
-                INSERT INTO processed_audio (video_id, status, qc_passed, snr, loudness, clipping_ratio, language, chunks_created, error_message)
+                INSERT INTO processed_audio (video_id, status, qc_passed, snr, loudness, clipping_ratio,
+                    language, chunks_created, error_message)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(video_id) DO UPDATE SET
                     status=excluded.status,

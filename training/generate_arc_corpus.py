@@ -301,7 +301,7 @@ CLINICAL INTEGRITY (zero tolerance):
 
 LEDGER: every therapist turn is preceded by ONE compact single-line JSON
 think block:
-{"dx": "...", "def": "...", "soma": "...", "risk": "...", "hx": "...", "onset": "...", "track": "...", "tx": "...", "tl": "..."}
+{"dx":"...","def":"...","soma":"...","risk":"...","hx":"...","onset":"...","track":"...","tx":"...","tl":"..."}
 """
     + LEDGER_FIELD_DOCS
     + """

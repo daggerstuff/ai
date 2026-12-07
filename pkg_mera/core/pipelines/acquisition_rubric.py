@@ -51,7 +51,10 @@ class PilotReport:
     notes: str = ""
 
     def __str__(self) -> str:
-        return f"PilotReport({self.source_id}: {self.sample_size}/{self.population_size} samples, score={self.overall_pilot_score})"
+        return (
+            f"PilotReport({self.source_id}: {self.sample_size}/{self.population_size} samples, "
+            f"score={self.overall_pilot_score})"
+        )
 
 
 @dataclass

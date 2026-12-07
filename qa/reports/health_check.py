@@ -141,7 +141,10 @@ class EvaluationGate:
         elif self.gate_type == GateType.RANGE_THRESHOLD:
             if self.secondary_threshold is not None:
                 passed = self.threshold_value <= metric_value <= self.secondary_threshold
-                reason = f"Value {metric_value} {'is in' if passed else 'is out of'} range [{self.threshold_value}, {self.secondary_threshold}]"
+                reason = (
+                    f"Value {metric_value} {'is in' if passed else 'is out of'} range "
+                    f"[{self.threshold_value}, {self.secondary_threshold}]"
+                )
             else:
                 passed = False
                 reason = "Range threshold requires secondary threshold value, got None"
@@ -904,7 +907,8 @@ class HealthCheckManager:
                 self.logger.info(f"✅ Graceful shutdown completed successfully in {duration:.2f} seconds")
             else:
                 self.logger.warning(
-                    f"⚠️ Graceful shutdown completed with {len(failed_components)} failed components in {duration:.2f} seconds"
+                    f"⚠️ Graceful shutdown completed with {len(failed_components)} failed components "
+                    f"in {duration:.2f} seconds"
                 )
                 for failed_component in failed_components:
                     self.logger.warning(f"  Failed component: {failed_component}")

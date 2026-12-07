@@ -24,7 +24,10 @@ from typing import Any
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 
-_S3_PREFIX = "whitebat:training/pixelated-empathy/output/mitch_hamidi_bpd_nlp/raw/may-2024-mental-health-nlp/Scraping_Reddit_for_Data/"
+_S3_PREFIX = (
+    "whitebat:training/pixelated-empathy/output/mitch_hamidi_bpd_nlp/raw/may-2024-mental-health-nlp/Scraping_Reddit_f"
+    "or_Data/"
+)
 _SOURCE_URL = "https://github.com/mitchellhamidi/may-2024-mental-health-nlp"
 
 _CATEGORIES = ["diagnosed", "drug", "medicine", "prescribed", "recovery", "therapy", "treatment"]

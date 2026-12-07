@@ -95,7 +95,10 @@ class PerformanceTestBase(unittest.TestCase):
 
                 # Create varied conversation content
                 human_msg = f"This is test question {i + 1} about {dataset} with some additional context and details."
-                assistant_msg = f"This is a comprehensive response for {dataset} question {i + 1} providing detailed information and helpful guidance with multiple sentences to create realistic content length."
+                assistant_msg = (
+                    f"This is a comprehensive response for {dataset} question {i + 1} providing detailed information "
+                    f"and helpful guidance with multiple sentences to create realistic content length."
+                )
 
                 conversation_json = json.dumps([{"human": human_msg}, {"assistant": assistant_msg}])
 

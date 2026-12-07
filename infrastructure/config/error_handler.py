@@ -153,11 +153,8 @@ class ConfigErrorHandler:
 
     def _recover_missing_config(self, error: ConfigError) -> bool:
         """Recover from missing configuration files"""
-        if (
-            "not found" in error.message.lower()
-            or ("missing" in error.message.lower()
-            and error.field
-            and error.field.endswith(".yaml"))
+        if "not found" in error.message.lower() or (
+            "missing" in error.message.lower() and error.field and error.field.endswith(".yaml")
         ):
             # Try to create default configuration
             config_path = self.config_dir / error.field

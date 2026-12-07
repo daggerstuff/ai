@@ -490,7 +490,8 @@ class ReviewConsistencyGuideline:
         for finding in crisis_findings:
             if finding.get("requires_escalation"):
                 checklist.append(
-                    f"Clinical review required: {finding.get('crisis_type', 'unknown')} (score={finding.get('score', 0):.2f})"
+                    f"Clinical review required: {finding.get('crisis_type', 'unknown')} "
+                    f"(score={finding.get('score', 0):.2f})"
                 )
 
         # License checklist
@@ -1362,7 +1363,10 @@ class QueueMetricsExporter:
                     "metric": "queue_depth_pending",
                     "value": metrics.queue_depth_pending,
                     "threshold": thresholds["queue_depth_pending"],
-                    "message": f"Human review queue depth ({metrics.queue_depth_pending}) exceeds threshold ({thresholds['queue_depth_pending']})",
+                    "message": (
+                        f"Human review queue depth ({metrics.queue_depth_pending}) exceeds threshold "
+                        f"({thresholds['queue_depth_pending']})"
+                    ),
                     "timestamp": datetime.now(UTC).isoformat(),
                 }
             )
@@ -1377,7 +1381,10 @@ class QueueMetricsExporter:
                         "metric": "avg_queue_time_hours",
                         "value": avg_hours,
                         "threshold": thresholds["avg_queue_time_hours"],
-                        "message": f"Average queue time ({avg_hours:.1f}h) exceeds threshold ({thresholds['avg_queue_time_hours']}h)",
+                        "message": (
+                            f"Average queue time ({avg_hours:.1f}h) exceeds threshold "
+                            f"({thresholds['avg_queue_time_hours']}h)"
+                        ),
                         "timestamp": datetime.now(UTC).isoformat(),
                     }
                 )
@@ -1393,7 +1400,10 @@ class QueueMetricsExporter:
                         "metric": "rejection_rate",
                         "value": rejection_rate,
                         "threshold": thresholds["rejection_rate"],
-                        "message": f"Review rejection rate ({rejection_rate:.1%}) exceeds threshold ({thresholds['rejection_rate']:.1%})",
+                        "message": (
+                            f"Review rejection rate ({rejection_rate:.1%}) exceeds threshold "
+                            f"({thresholds['rejection_rate']:.1%})"
+                        ),
                         "timestamp": datetime.now(UTC).isoformat(),
                     }
                 )

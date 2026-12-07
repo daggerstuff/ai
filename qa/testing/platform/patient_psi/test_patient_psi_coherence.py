@@ -158,6 +158,7 @@ class TestCoherenceModel:
 
     def test_hedging_does_not_artificially_inflate_coherence(self) -> None:
         score = self.model_dep.evaluate(
-            "I guess maybe sort of feel kind of okay I suppose perhaps but I don't know and it's confusing to me right now"
+            "I guess maybe sort of feel kind of okay I suppose perhaps but I don't know and it's confusing to me "
+            "right now"
         )
         assert score.narrative_coherence < 0.5

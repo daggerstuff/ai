@@ -36,7 +36,7 @@ from ai.pkg_mera.platform.deep_rare.schema import (
 )
 
 if TYPE_CHECKING:
-        from ai.pkg_mera.platform.deep_rare.knowledge_base import RareDiseaseKnowledgeBase
+    from ai.pkg_mera.platform.deep_rare.knowledge_base import RareDiseaseKnowledgeBase
 
 
 # Evidence-based likelihood ratios (published clinical literature)

@@ -30,7 +30,12 @@ class GenerateReportTool(MCPTool):
         self.service = service
         super().__init__(
             name="generate_report",
-            description="Generate a report for a research session. This tool creates comprehensive reports including session details, progress metrics, sources, evaluations, acquired datasets, and integration plans. Reports can be generated in different formats (json, markdown) and for different report types (session_report, weekly_report, summary_report).",
+            description=(
+                "Generate a report for a research session. This tool creates comprehensive reports including session "
+                "details, progress metrics, sources, evaluations, acquired datasets, and integration plans. Reports "
+                "can be generated in different formats (json, markdown) and for different report types "
+                "(session_report, weekly_report, summary_report)."
+            ),
             parameters={
                 "type": "object",
                 "properties": {
@@ -146,7 +151,10 @@ class GetReportTool(MCPTool):
         self.service = service
         super().__init__(
             name="get_report",
-            description="Get details of a specific report by report ID. This tool retrieves a previously generated report including its content, format, and metadata.",
+            description=(
+                "Get details of a specific report by report ID. This tool retrieves a previously generated report "
+                "including its content, format, and metadata."
+            ),
             parameters={
                 "type": "object",
                 "properties": {
@@ -228,7 +236,10 @@ class ListReportsTool(MCPTool):
         self.service = service
         super().__init__(
             name="list_reports",
-            description="List all reports for a research session. Returns a list of report metadata including report IDs, types, formats, and generation dates.",
+            description=(
+                "List all reports for a research session. Returns a list of report metadata including report IDs, "
+                "types, formats, and generation dates."
+            ),
             parameters={
                 "type": "object",
                 "properties": {

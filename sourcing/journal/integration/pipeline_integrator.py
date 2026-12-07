@@ -511,9 +511,7 @@ class PipelineSchemaValidator:
         self.pipeline_schema = pipeline_schema or TRAINING_PIPELINE_SCHEMA
         logger.info("Initialized Pipeline Schema Validator")
 
-    def validate_dataset(
-        self, dataset_path: str, target_format: str = "chatml"
-    ) -> ValidationResult:
+    def validate_dataset(self, dataset_path: str, target_format: str = "chatml") -> ValidationResult:
         """
         Validate dataset against training pipeline schema.
 

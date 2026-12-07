@@ -244,7 +244,8 @@ def init_wandb(cfg: HSDPCPTrialConfig) -> tuple[Any, str]:
 
 def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
     print(
-        f"[PIX-4350] HSDP+CP trial config: model={cfg.model_name} cp={cfg.cp_size} hsdp_group={cfg.hybrid_shard_group_size}"
+        f"[PIX-4350] HSDP+CP trial config: model={cfg.model_name} cp={cfg.cp_size} "
+        f"hsdp_group={cfg.hybrid_shard_group_size}"
     )
 
     errs = cfg.validate()
@@ -271,7 +272,8 @@ def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
     # CP check: per @167 context > 32K triggers CP
     cp_triggered = cfg.context_length > 32_768
     print(
-        f"[PIX-4350] CP: context={cfg.context_length} > 32K={cfg.context_length > 32_768} -> cp_triggered={cp_triggered} cp_size={cfg.cp_size}"
+        f"[PIX-4350] CP: context={cfg.context_length} > 32K={cfg.context_length > 32_768} -> "
+        f"cp_triggered={cp_triggered} cp_size={cfg.cp_size}"
     )
     print(f"[PIX-4350] CP backend: {cfg.attention_backend} (SDPA/TE per @292; MATH incompatible w/ DTensor)")
 

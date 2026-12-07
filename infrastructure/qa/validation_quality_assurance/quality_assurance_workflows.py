@@ -647,7 +647,11 @@ def main():
             },
             {
                 "role": "assistant",
-                "content": "I understand you're experiencing anxiety and sleep difficulties. These are common concerns that many people face. Let's explore some coping strategies and consider whether professional support might be helpful. Can you tell me more about when these feelings started?",
+                "content": (
+                    "I understand you're experiencing anxiety and sleep difficulties. These are common concerns that "
+                    "many people face. Let's explore some coping strategies and consider whether professional support "
+                    "might be helpful. Can you tell me more about when these feelings started?"
+                ),
             },
         ],
     }

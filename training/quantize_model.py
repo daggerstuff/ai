@@ -473,12 +473,14 @@ def main() -> int:
     report_path.write_text(json.dumps(stats.to_dict(), indent=2) + "\n", encoding="utf-8")
     print(f"[quantize] report written to {report_path}")
     print(
-        f"[quantize] {args.method}: {original_size:.1f} MB → {quantized_size:.1f} MB ({compression_ratio:.1f}x compression)"
+        f"[quantize] {args.method}: {original_size:.1f} MB → {quantized_size:.1f} MB ({compression_ratio:.1f}x "
+        f"compression)"
     )
 
     if stats.speedup is not None:
         print(
-            f"[quantize] latency: {stats.latency_quantized_tps:.1f} tps (baseline: {stats.latency_baseline_tps:.1f} tps, {stats.speedup:.2f}x speedup)"
+            f"[quantize] latency: {stats.latency_quantized_tps:.1f} tps "
+            f"(baseline: {stats.latency_baseline_tps:.1f} tps, {stats.speedup:.2f}x speedup)"
         )
 
     return 0

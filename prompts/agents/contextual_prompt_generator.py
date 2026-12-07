@@ -141,7 +141,12 @@ def test_contextual_generation():
     # Test segments
     test_segments = [
         {
-            "text": "Narcissists become master manipulators because they have deep shame they've never acknowledged. They're pretty sure that if people get to know them, nobody will ever want to meet their needs. So the only way they can get their needs met is not to express them, but to learn how to manipulate them.",
+            "text": (
+                "Narcissists become master manipulators because they have deep shame they've never acknowledged. "
+                "They're pretty sure that if people get to know them, nobody will ever want to meet their needs. So "
+                "the only way they can get their needs met is not to express them, but to learn how to manipulate "
+                "them."
+            ),
             "style": "therapeutic",
             "confidence": 1.0,
             "quality": 0.8,
@@ -149,7 +154,11 @@ def test_contextual_generation():
             "file": "test.txt",
         },
         {
-            "text": "When you're in crisis and afraid for your life, you have to fall back on that training, on that muscle memory. You have to incorporate some level of structure and ritual. Use sensory and auditory stimuli, temperature regulation like warm baths, cold packs.",
+            "text": (
+                "When you're in crisis and afraid for your life, you have to fall back on that training, on that "
+                "muscle memory. You have to incorporate some level of structure and ritual. Use sensory and auditory "
+                "stimuli, temperature regulation like warm baths, cold packs."
+            ),
             "style": "practical",
             "confidence": 1.0,
             "quality": 0.7,

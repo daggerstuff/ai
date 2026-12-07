@@ -123,7 +123,9 @@ class PsychEvalAdapter(BaseDatasetAdapter):
 
             system_parts = [
                 f"あなたは{modality_name}の臨床カウンセラーです。",
-                f"クライアント: {traits.get('name', '不明')}, {traits.get('age', '不明')}, {traits.get('gender', '不明')}",
+                f"クライアント: {traits.get('name', '不明')}, {traits.get('age', '不明')}, {
+                    traits.get(('gender'), '不明')
+                }",
             ]
             if main_problem:
                 system_parts.append(f"主訴: {main_problem}")

@@ -31,7 +31,11 @@ class CreateIntegrationPlansTool(MCPTool):
         self.service = service
         super().__init__(
             name="create_integration_plans",
-            description="Create integration plans for acquired datasets in a research session. This tool initiates integration planning by analyzing dataset structures and creating transformation specifications for integrating datasets into the training pipeline.",
+            description=(
+                "Create integration plans for acquired datasets in a research session. This tool initiates "
+                "integration planning by analyzing dataset structures and creating transformation specifications for "
+                "integrating datasets into the training pipeline."
+            ),
             parameters={
                 "type": "object",
                 "properties": {
@@ -42,7 +46,10 @@ class CreateIntegrationPlansTool(MCPTool):
                     "source_ids": {
                         "type": "array",
                         "items": {"type": "string"},
-                        "description": "Optional list of source IDs to create integration plans for. If not provided, all acquired datasets in the session will be used.",
+                        "description": (
+                            "Optional list of source IDs to create integration plans for. If not provided, all "
+                            "acquired datasets in the session will be used."
+                        ),
                     },
                     "target_format": {
                         "type": "string",
@@ -398,7 +405,10 @@ class GeneratePreprocessingScriptTool(MCPTool):
         self.service = service
         super().__init__(
             name="generate_preprocessing_script",
-            description="Generate a Python preprocessing script from an integration plan. The script includes dataset loading, transformation logic, and schema mapping based on the integration plan specifications.",
+            description=(
+                "Generate a Python preprocessing script from an integration plan. The script includes dataset "
+                "loading, transformation logic, and schema mapping based on the integration plan specifications."
+            ),
             parameters={
                 "type": "object",
                 "properties": {
@@ -412,7 +422,10 @@ class GeneratePreprocessingScriptTool(MCPTool):
                     },
                     "output_path": {
                         "type": "string",
-                        "description": "Optional output path for the generated script. If not provided, a default path will be used.",
+                        "description": (
+                            "Optional output path for the generated script. If not provided, a default path will be "
+                            "used."
+                        ),
                     },
                 },
                 "required": ["session_id", "plan_id"],

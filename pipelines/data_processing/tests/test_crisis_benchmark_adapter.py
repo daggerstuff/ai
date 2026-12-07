@@ -46,12 +46,16 @@ def _write_jsonl(path: Path, data: Any) -> None:
 
 class TestCrisisBenchmarkAdapter:
     def test_download_creates_readme(self, adapter, monkeypatch):
-        monkeypatch.setattr("datasets.load_dataset", lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("no network")))
+        monkeypatch.setattr(
+            "datasets.load_dataset", lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("no network"))
+        )
         adapter.download()
         assert (adapter._raw_dir / "README.txt").exists()
 
     def test_download_idempotent(self, adapter, monkeypatch):
-        monkeypatch.setattr("datasets.load_dataset", lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("no network")))
+        monkeypatch.setattr(
+            "datasets.load_dataset", lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("no network"))
+        )
         adapter.download()
         adapter.download()
         assert (adapter._raw_dir / "README.txt").exists()
@@ -99,7 +103,9 @@ class TestCrisisBenchmarkAdapter:
 
     def test_full_run(self, adapter, sample_json_data, monkeypatch):
         _write_jsonl(adapter._raw_dir / "crisis.json", sample_json_data)
-        monkeypatch.setattr("datasets.load_dataset", lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("no network")))
+        monkeypatch.setattr(
+            "datasets.load_dataset", lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("no network"))
+        )
         output_path = adapter.run()
         assert output_path.exists()
         lines = output_path.read_text(encoding="utf-8").strip().split("\n")

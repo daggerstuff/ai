@@ -45,7 +45,8 @@ export TORCHINDUCTOR_CACHE_DIR="$ROOT/cache/torchinductor"
 export TOKENIZERS_PARALLELISM=false
 export HF_HUB_DISABLE_XET=1
 python -m compileall -q "$ROOT/code"
-python -m pip install --user --quiet --no-cache-dir --break-system-packages transformers==5.22.2 peft==0.21.3 accelerate==1.15.0 click==8.5.1 spin==0.19
+python -m pip install --user --quiet --no-cache-dir --break-system-packages \
+    transformers==5.22.2 peft==0.21.3 accelerate==1.15.0 click==8.5.1 spin==0.19
 if [ "${IMPORT_ONLY:-0}" = "1" ]; then
     python -c 'import sys; from qa.validation.therapy_bench import run_decision_study; print(sys.version)'
     exit 0

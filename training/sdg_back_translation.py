@@ -317,9 +317,18 @@ def expand_seeds(
             # brief input-agnostic acknowledgment that varies by seed hash so
             # duplicates are still caught by content_hash + NearDuplicateIndex.
             reply_variants = [
-                "I hear you. That sounds genuinely difficult, and I'm glad you're sharing it with me. Can you tell me more about what's been going on for you?",
-                "Thank you for reaching out. This matters, and you don't have to carry it alone. What would feel most helpful to talk through first?",
-                "I'm here with you. It takes courage to put this into words. What's been weighing on you the most lately?",
+                (
+                    "I hear you. That sounds genuinely difficult, and I'm glad you're sharing it with me. Can you "
+                    "tell me more about what's been going on for you?"
+                ),
+                (
+                    "Thank you for reaching out. This matters, and you don't have to carry it alone. What would feel "
+                    "most helpful to talk through first?"
+                ),
+                (
+                    "I'm here with you. It takes courage to put this into words. What's been weighing on you the most "
+                    "lately?"
+                ),
             ]
             assistant_reply = reply_variants[
                 (hash(seed.get("id", seed.get("prompt", ""))) + hash(lang)) % len(reply_variants)

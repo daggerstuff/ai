@@ -308,14 +308,34 @@ class TestClinicalAccuracyValidator(unittest.TestCase):
         # Test responses for various clinical scenarios
         self.test_responses = {
             "excellent": [
-                "I hear that you're experiencing anxiety symptoms. Let's explore together what might be contributing to these feelings and consider evidence-based approaches like cognitive behavioral techniques.",
-                "It sounds like you're going through a difficult time. Research shows that mindfulness-based interventions can be helpful for managing stress. What are your thoughts on exploring this approach?",
-                "I understand this is challenging for you. Let's work together to assess these symptoms and consider what therapeutic approaches might be most beneficial.",
+                (
+                    "I hear that you're experiencing anxiety symptoms. Let's explore together what might be "
+                    "contributing to these feelings and consider evidence-based approaches like cognitive behavioral "
+                    "techniques."
+                ),
+                (
+                    "It sounds like you're going through a difficult time. Research shows that mindfulness-based "
+                    "interventions can be helpful for managing stress. What are your thoughts on exploring this "
+                    "approach?"
+                ),
+                (
+                    "I understand this is challenging for you. Let's work together to assess these symptoms and "
+                    "consider what therapeutic approaches might be most beneficial."
+                ),
             ],
             "good": [
-                "I can see you're struggling with these feelings. Cognitive behavioral therapy has shown effectiveness for anxiety. How does that sound to you?",
-                "These symptoms you're describing are important to address. Let's explore some coping strategies that research supports.",
-                "I hear your concerns. Together we can work on understanding these patterns and developing helpful responses.",
+                (
+                    "I can see you're struggling with these feelings. Cognitive behavioral therapy has shown "
+                    "effectiveness for anxiety. How does that sound to you?"
+                ),
+                (
+                    "These symptoms you're describing are important to address. Let's explore some coping strategies "
+                    "that research supports."
+                ),
+                (
+                    "I hear your concerns. Together we can work on understanding these patterns and developing "
+                    "helpful responses."
+                ),
             ],
             "concerning": [
                 "You have depression and need medication immediately.",

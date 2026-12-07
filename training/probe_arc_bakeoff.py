@@ -81,7 +81,7 @@ CLINICAL INTEGRITY (zero tolerance):
   original and name the discrepancy plainly when it matters.
 
 LEDGER: every therapist turn is preceded by ONE compact single-line JSON think block:
-{"dx": "...", "def": "...", "soma": "...", "risk": "...", "hx": "...", "onset": "...", "track": "...", "tx": "...", "tl": "..."}
+{"dx":"...","def":"...","soma":"...","risk":"...","hx":"...","onset":"...","track":"...","tx":"...","tl":"..."}
 - dx: one-line clinical read (no diagnosis speculation)
 - def: the defense/mechanism in play this turn
 - soma: somatic cue noted or "none"

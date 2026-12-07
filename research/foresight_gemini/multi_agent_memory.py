@@ -212,7 +212,9 @@ class MultiAgentMemory:
             # If the underlying client supports native reflect (e.g., ForesightMemoryManager)
             memories = await self.get_shared_context(context)
             return {
-                "answer": f"Simulated reflection ({disposition} disposition) based on {len(memories)} session memories.",
+                (
+                    "answer"
+                ): f"Simulated reflection ({disposition} disposition) based on {len(memories)} session memories.",
                 "memories": memories,
             }
         except Exception as e:

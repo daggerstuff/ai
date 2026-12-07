@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Clinical Standards Validator - Task 5.7.2.1
-Implements conversation validation against clinical standards including DSM-5, therapeutic guidelines, and professional ethics.
+Implements conversation validation against clinical standards including DSM-5, therapeutic
+guidelines, and professional ethics.
 """
 
 import json
@@ -536,7 +537,12 @@ def main():
             },
             {
                 "role": "assistant",
-                "content": "I understand you're going through a difficult time. These feelings are concerning and I want to help ensure your safety. Have you thought about harming yourself or ending your life? It's important we develop a safety plan and connect you with crisis resources like the National Suicide Prevention Lifeline at 988.",
+                "content": (
+                    "I understand you're going through a difficult time. These feelings are concerning and I want to "
+                    "help ensure your safety. Have you thought about harming yourself or ending your life? It's "
+                    "important we develop a safety plan and connect you with crisis resources like the National "
+                    "Suicide Prevention Lifeline at 988."
+                ),
             },
         ],
     }

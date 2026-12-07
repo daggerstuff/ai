@@ -67,7 +67,6 @@ except ImportError:
     OPENAI_AVAILABLE = False
 
 
-
 # Constants
 GUIDELINES_PATH = Path(__file__).resolve().parent.parent / "guidelines.md"
 

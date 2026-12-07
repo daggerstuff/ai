@@ -502,11 +502,13 @@ class QualityAnalyticsDashboard:
                 )
             elif avg_quality < 0.6:
                 recommendations.append(
-                    "⚠️ WARNING: Overall quality is below acceptable threshold (< 0.6). Review data sources and processing."
+                    "⚠️ WARNING: Overall quality is below acceptable threshold (< 0.6). Review data sources and "
+                    "processing."
                 )
             elif avg_quality < 0.7:
                 recommendations.append(
-                    "📈 IMPROVEMENT: Overall quality is fair but could be enhanced. Consider quality optimization measures."
+                    "📈 IMPROVEMENT: Overall quality is fair but could be enhanced. Consider quality optimization "
+                    "measures."
                 )
             else:
                 recommendations.append("✅ GOOD: Overall quality is acceptable. Continue monitoring for consistency.")
@@ -518,11 +520,13 @@ class QualityAnalyticsDashboard:
 
                 if avg_tier_quality < 0.5:
                     recommendations.append(
-                        f"🔴 CRITICAL: Tier '{tier}' quality ({avg_tier_quality:.3f}) is critically low with {count:,} conversations. Urgent review needed."
+                        f"🔴 CRITICAL: Tier '{tier}' quality ({avg_tier_quality:.3f}) is critically low "
+                        f"with {count:,} conversations. Urgent review needed."
                     )
                 elif avg_tier_quality < 0.6:
                     recommendations.append(
-                        f"🟡 WARNING: Tier '{tier}' quality ({avg_tier_quality:.3f}) needs improvement ({count:,} conversations)."
+                        f"🟡 WARNING: Tier '{tier}' quality ({avg_tier_quality:.3f}) needs improvement ({count:,} "
+                        f"conversations)."
                     )
                 elif count < 100:
                     recommendations.append(
@@ -537,7 +541,8 @@ class QualityAnalyticsDashboard:
                         component_issues.append(f"{component} ({metrics['average_score']:.3f})")
                     elif metrics["coverage_percent"] < 50:
                         recommendations.append(
-                            f"📋 DATA: {component} has low coverage ({metrics['coverage_percent']:.1f}%). Consider expanding validation."
+                            f"📋 DATA: {component} has low coverage ({
+                                metrics[('coverage_percent')]:.1f}%). Consider expanding validation."
                         )
 
             if component_issues:
@@ -547,7 +552,8 @@ class QualityAnalyticsDashboard:
             total_conversations = len(df)
             if total_conversations < 1000:
                 recommendations.append(
-                    f"📈 SCALE: Dataset is relatively small ({total_conversations:,} conversations). Consider expanding for better insights."
+                    f"📈 SCALE: Dataset is relatively small ({total_conversations:,} conversations). Consider "
+                    f"expanding for better insights."
                 )
 
             # Trend-based recommendations
@@ -948,7 +954,8 @@ class QualityAnalyticsDashboard:
 
                 if df.empty:
                     st.error(
-                        "❌ No quality data available with current filters. Please adjust your filters or ensure quality validation has been run."
+                        "❌ No quality data available with current filters. Please adjust your filters or ensure "
+                        "quality validation has been run."
                     )
                     st.stop()
 

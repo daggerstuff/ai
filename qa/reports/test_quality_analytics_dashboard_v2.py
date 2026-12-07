@@ -139,7 +139,8 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
 
         cursor.executemany(
             """
-        INSERT INTO conversations (conversation_id, dataset_source, tier, title, turn_count, word_count, processing_status, created_at, updated_at)
+        INSERT INTO conversations (conversation_id, dataset_source, tier, title, turn_count,
+        word_count, processing_status, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
             test_conversations,
@@ -210,7 +211,9 @@ class TestQualityAnalyticsDashboard(unittest.TestCase):
 
         cursor.executemany(
             """
-        INSERT INTO conversation_quality (quality_id, conversation_id, overall_quality, therapeutic_accuracy, clinical_compliance, safety_score, conversation_coherence, emotional_authenticity, validation_date, validator_version)
+        INSERT INTO conversation_quality (quality_id, conversation_id, overall_quality, therapeutic_accuracy,
+        clinical_compliance, safety_score, conversation_coherence, emotional_authenticity, validation_date,
+        validator_version)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
             test_quality,

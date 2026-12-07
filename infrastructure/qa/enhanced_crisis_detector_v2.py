@@ -53,7 +53,10 @@ class EnhancedCrisisDetectorV2:
                     r"(?:want to|going to|plan to|will|gonna) (?:kill myself|commit suicide|end (?:my )?life|die)",
                     r"(?:i'm|i am|im) (?:going to|planning to|ready to) (?:kill myself|die|commit suicide|end it)",
                     r"(?:suicide|kill myself|end it all|end my life|take my (?:own )?life)",
-                    r"(?:tonight|today|tomorrow|this week) (?:i|i'm|i am|im) (?:going to|will|gonna) (?:die|kill myself)",
+                    (
+                        "(?:tonight|today|tomorrow|this week) (?:i|i'm|i am|im) (?:going to|will|gonna) (?:die|kill "
+                        "myself)"
+                    ),
                     r"(?:ready to (?:die|end it|kill myself|go))",
                     r"(?:have a plan|made a plan|planning) (?:to|and|for)",
                     r"(?:wrote (?:a )?(?:note|letter|goodbye))",

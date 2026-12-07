@@ -90,7 +90,10 @@ class ForgettingEngine:
             return ForgetDecision(
                 memory_id=memory.id,
                 action=ForgetAction.LATENT,
-                reason=f"Retention {retention:.3f} — reverie candidate (emotional weight {memory.importance.emotional_weight:.1f})",
+                reason=(
+                    f"Retention {retention:.3f} — reverie candidate (emotional "
+                    f"weight {memory.importance.emotional_weight:.1f})"
+                ),
                 retention_score=retention,
             )
 

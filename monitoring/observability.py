@@ -504,7 +504,10 @@ class ObservabilityManager:
             )
         else:
             self.logger.error(
-                f"Failed traced operation: {span.operation_name} after {duration:.2f}ms - {error_message or 'Unknown error'}",
+                (
+                    f"Failed traced operation: {span.operation_name} after {duration:.2f}ms "
+                    f"- {error_message or 'Unknown error'}"
+                ),
                 trace_id=span.trace_id,
                 span_id=span.span_id,
                 duration_ms=duration,

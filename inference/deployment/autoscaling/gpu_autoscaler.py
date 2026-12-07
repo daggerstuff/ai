@@ -237,7 +237,10 @@ class Autoscaler:
                 action="scale_up",
                 current_instances=self.current_instances,
                 target_instances=target_instances,
-                reason=f"Utilization ({utilization_metric:.1f}%) above scale-up threshold ({self.scaling_policy.scale_up_threshold}%)",
+                reason=(
+                    f"Utilization ({utilization_metric:.1f}%) above scale-up threshold "
+                    f"({self.scaling_policy.scale_up_threshold}%)"
+                ),
                 confidence=0.8,
                 estimated_cost_impact=self._estimate_cost_impact(self.current_instances, target_instances),
             )
@@ -252,7 +255,10 @@ class Autoscaler:
                 action="scale_down",
                 current_instances=self.current_instances,
                 target_instances=target_instances,
-                reason=f"Utilization ({utilization_metric:.1f}%) below scale-down threshold ({self.scaling_policy.scale_down_threshold}%)",
+                reason=(
+                    f"Utilization ({utilization_metric:.1f}%) below scale-down threshold "
+                    f"({self.scaling_policy.scale_down_threshold}%)"
+                ),
                 confidence=0.7,
                 estimated_cost_impact=self._estimate_cost_impact(self.current_instances, target_instances),
             )
@@ -292,7 +298,8 @@ class Autoscaler:
             self.current_instances = decision.target_instances
 
         self.logger.info(
-            f"Scaling decision: {decision.action} from {decision.current_instances} to {decision.target_instances} instances"
+            f"Scaling decision: {decision.action} from {decision.current_instances} "
+            f"to {decision.target_instances} instances"
         )
 
         return decision

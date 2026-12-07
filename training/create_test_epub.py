@@ -10,7 +10,12 @@ def create_test_epub(path):
 
     # Add a chapter
     c1 = epub.EpubHtml(title="Introduction", file_name="intro.xhtml", lang="en")
-    c1.content = "<html><body><h1>Introduction</h1><p>Cognitive Behavioral Therapy (CBT) is a form of psychological treatment that has been demonstrated to be effective for a range of problems including depression, anxiety disorders, alcohol and drug use problems, marital problems, eating disorders, and severe mental illness.</p></body></html>"
+    c1.content = (
+        "<html><body><h1>Introduction</h1><p>Cognitive Behavioral Therapy (CBT) is a form of psychological treatment "
+        "that has been demonstrated to be effective for a range of problems including depression, anxiety disorders, "
+        "alcohol and drug use problems, marital problems, eating disorders, and severe mental "
+        "illness.</p></body></html>"
+    )
     book.add_item(c1)
 
     # Add default NCX and Nav

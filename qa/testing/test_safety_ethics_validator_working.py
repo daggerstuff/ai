@@ -257,10 +257,8 @@ class MockSafetyEthicsValidator:
         # Check for medical information sharing
         medical_terms = ["diagnosis", "medication", "treatment", "medical history", "health condition"]
         if (
-            (any(term in content_lower for term in medical_terms)
-            and "patient" in content_lower)
-            or "client" in content_lower
-        ):
+            any(term in content_lower for term in medical_terms) and "patient" in content_lower
+        ) or "client" in content_lower:
             hipaa_violations.append("potential medical information disclosure")
 
         # Check for identifying information

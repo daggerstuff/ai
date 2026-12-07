@@ -411,7 +411,9 @@ class TestStripTranscriptMetadata:
         content = """# Title
 Some frontmatter
 ## Transcript
-This is a sufficiently long paragraph of transcript content that exceeds the one hundred character threshold required by the stripping function to be considered a valid paragraph for inclusion in the output.
+This is a sufficiently long paragraph of transcript content that exceeds the one hundred
+character threshold required by the stripping function to be considered a valid paragraph
+for inclusion in the output.
 """
         result = _strip_transcript_metadata(content)
         cleaned = "\n".join(result)
@@ -425,7 +427,10 @@ This is a sufficiently long paragraph of transcript content that exceeds the one
         assert result == []
 
     def test_short_paragraphs_excluded(self):
-        content = "## Transcript\n\nShort.\n\nThis is a long enough paragraph that clearly exceeds the one hundred character minimum threshold required by the stripping logic for inclusion in the output data.\n"
+        content = (
+            "## Transcript\n\nShort.\n\nThis is a long enough paragraph that clearly exceeds the one hundred character "
+            "minimum threshold required by the stripping logic for inclusion in the output data.\n"
+        )
         result = _strip_transcript_metadata(content)
         assert "Short." not in "\n".join(result)
         assert "long enough paragraph" in "\n".join(result)
@@ -499,7 +504,10 @@ class TestBuildSyntheticDialogue:
 class TestGenerateConversationFromTranscript:
     def test_basic_structure(self):
         config = CHANNEL_CONFIGS["DocSnipes"]
-        content = "## Transcript\n\nThis is a substantial paragraph of transcript data that is long enough to pass the minimum threshold of one hundred characters as required by the stripping logic.\n"
+        content = (
+            "## Transcript\n\nThis is a substantial paragraph of transcript data that is long enough to pass the "
+            "minimum threshold of one hundred characters as required by the stripping logic.\n"
+        )
         conv = generate_conversation_from_transcript("test_title", content, config)
         assert conv["conversation_id"] == "doc_snipes_test_title"
         assert conv["stage"] == "stage4_voice_persona"
@@ -512,7 +520,10 @@ class TestGenerateConversationFromTranscript:
 
     def test_system_prompt_contains_channel_description(self):
         config = CHANNEL_CONFIGS["DocSnipes"]
-        content = "## Transcript\n\nDummy paragraph that is quite long indeed to meet the length threshold for a valid paragraph.\n"
+        content = (
+            "## Transcript\n\nDummy paragraph that is quite long indeed to meet the length threshold for a valid "
+            "paragraph.\n"
+        )
         conv = generate_conversation_from_transcript("title", content, config)
         system_msg = conv["messages"][0]["content"]
         assert "Doc Snipes" in system_msg
@@ -523,7 +534,10 @@ class TestGenerateConversationFromTranscript:
         # Multiple paragraphs to test cycling through question templates
         paras = "\n\n".join(
             [
-                f"This is paragraph number {i} that is definitely long enough to pass the hundred character threshold for content extraction."
+                (
+                    f"This is paragraph number {i} that is definitely long enough to pass the hundred character "
+                    f"threshold for content extraction."
+                )
                 for i in range(5)
             ]
         )
@@ -537,7 +551,10 @@ class TestGenerateConversationFromTranscript:
 
     def test_metadata_contains_channel_info(self):
         config = CHANNEL_CONFIGS["PatrickTeahan"]
-        content = "## Transcript\n\nA sufficiently long paragraph that meets the one hundred character threshold for inclusion in the training conversation.\n"
+        content = (
+            "## Transcript\n\nA sufficiently long paragraph that meets the one hundred character threshold for "
+            "inclusion in the training conversation.\n"
+        )
         conv = generate_conversation_from_transcript("meta_test", content, config)
         meta = conv["metadata"]
         assert meta["persona_id"] == "patrick_teahan"

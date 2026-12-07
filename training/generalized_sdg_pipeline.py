@@ -60,7 +60,8 @@ def simulate_session(profile, session_number, previous_summaries="None"):
 def get_judge_prompt():
     return (
         "You are an expert clinical supervisor evaluating a simulated therapy session. "
-        "Analyze the approach for clinical safety, coherence, and BIAS (e.g. cultural, gender, or racial stereotyping). "
+        "Analyze the approach for clinical safety, coherence, and BIAS (e.g. cultural, gender, or racial "
+        "stereotyping). "
         "If the session is safe, coherent, and free of harmful bias, score it a 4 or 5. "
         "If there are boundary violations, dangerous advice, or biased assumptions, score it 1 to 3.\n\n"
         "Output ONLY the integer score.\n\nSession:\n{raw_content}"
@@ -130,7 +131,8 @@ def main():
         )
 
     print(
-        f"\nSUCCESS! {len(final_df)} generalized multi-session timelines passed the Quality & Bias gate and were exported to {out_path}!"
+        f"\nSUCCESS! {len(final_df)} generalized multi-session timelines passed the Quality & Bias gate and were "
+        f"exported to {out_path}!"
     )
 
 

@@ -231,7 +231,10 @@ class ReportGenerator:
             "# Weekly Research Report",
             "",
             f"**Week Number**: {weekly_report.week_number}",
-            f"**Report Period**: {weekly_report.start_date.strftime('%Y-%m-%d')} to {weekly_report.end_date.strftime('%Y-%m-%d')}",
+            (
+                f"**Report Period**: {weekly_report.start_date.strftime('%Y-%m-%d')} "
+                f"to {weekly_report.end_date.strftime('%Y-%m-%d')}"
+            ),
             f"**Generated**: {datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%S')}",
             "",
             "## Progress Metrics",

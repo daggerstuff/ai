@@ -77,7 +77,11 @@ class TestQualityValidation(unittest.TestCase):
         # Test high-quality conversation
         quality_conversation = {
             "conversation_id": "test_002",
-            "conversations_json": '[{"human": "How can I improve my mental health?", "assistant": "There are several evidence-based strategies you can use to improve your mental health, including regular exercise, mindfulness practices, and maintaining social connections."}]',
+            "conversations_json": (
+                '[{"human": "How can I improve my mental health?", "assistant": "There are several evidence-based '
+                "strategies you can use to improve your mental health, including regular exercise, mindfulness "
+                'practices, and maintaining social connections."}]'
+            ),
             "word_count": 25,
         }
         is_valid, issues = validate_conversation_quality(quality_conversation)

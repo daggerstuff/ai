@@ -784,7 +784,9 @@ class AutoResumeTestSuite:
             {
                 "test": "performance_benchmarks",
                 "status": "passed",
-                "details": f"Avg resume: {avg_resume_time:.3f}s, Total: {total_time:.3f}s, Processes: {len(resume_times)}",
+                (
+                    "details"
+                ): f"Avg resume: {avg_resume_time:.3f}s, Total: {total_time:.3f}s, Processes: {len(resume_times)}",
             }
         )
 

@@ -25,7 +25,10 @@ def sample_esconv_data():
                 {"speaker": "seeker", "utterance": "I can't focus on anything"},
                 {
                     "speaker": "supporter",
-                    "utterance": "It's completely normal to feel that way under pressure. What would help you feel a bit more in control?",
+                    "utterance": (
+                        "It's completely normal to feel that way under pressure. What would help you feel a bit more "
+                        "in control?"
+                    ),
                 },
             ],
         },

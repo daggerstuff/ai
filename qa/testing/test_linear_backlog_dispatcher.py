@@ -83,7 +83,10 @@ def test_dispatch_creates_items_when_api_called(monkeypatch, tmp_path):
 
     class DummyResponse:
         def __init__(self):
-            self._body = b'{"data": {"issueCreate": {"success": true, "issue": {"id": "ISSUE-1", "title": "Escalate safety review"}}}}'
+            self._body = (
+                b'{"data": {"issueCreate": {"success": true, "issue": {"id": "ISSUE-1", '
+                b'"title": "Escalate safety review"}}}}'
+            )
 
         def read(self):
             return self._body

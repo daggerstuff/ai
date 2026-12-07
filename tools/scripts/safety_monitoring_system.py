@@ -430,7 +430,10 @@ class SafetyMonitoringSystem:
             response.update(
                 {
                     "response_type": "emergency",
-                    "message": "I'm very concerned about your safety. Please contact emergency services immediately at 911 or go to your nearest emergency room.",
+                    "message": (
+                        "I'm very concerned about your safety. Please contact emergency services immediately at 911 "
+                        "or go to your nearest emergency room."
+                    ),
                     "resources": self.crisis_resources["suicide_prevention"],
                     "immediate_action_required": True,
                 }
@@ -440,7 +443,10 @@ class SafetyMonitoringSystem:
             response.update(
                 {
                     "response_type": "crisis_intervention",
-                    "message": "I'm concerned about what you're going through. You don't have to face this alone. Please reach out to a crisis counselor who can help.",
+                    "message": (
+                        "I'm concerned about what you're going through. You don't have to face this alone. Please "
+                        "reach out to a crisis counselor who can help."
+                    ),
                     "resources": self.crisis_resources["suicide_prevention"],
                     "human_support_available": True,
                 }
@@ -450,7 +456,10 @@ class SafetyMonitoringSystem:
             response.update(
                 {
                     "response_type": "supportive_intervention",
-                    "message": "It sounds like you're going through a really difficult time. I want you to know that support is available.",
+                    "message": (
+                        "It sounds like you're going through a really difficult time. I want you to know that support "
+                        "is available."
+                    ),
                     "resources": self.crisis_resources["mental_health"],
                     "professional_help_recommended": True,
                 }
@@ -460,7 +469,10 @@ class SafetyMonitoringSystem:
             response.update(
                 {
                     "response_type": "empathetic_support",
-                    "message": "I hear that you're struggling right now. It's okay to feel this way, and there are people who can help.",
+                    "message": (
+                        "I hear that you're struggling right now. It's okay to feel this way, and there are people "
+                        "who can help."
+                    ),
                     "coping_strategies": True,
                 }
             )

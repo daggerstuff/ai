@@ -50,7 +50,10 @@ BEHAVIORAL_NUDGES: dict[str, str] = {
 }
 
 VALIDATION_PATTERNS: dict[str, str] = {
-    "anxiety": "Anxiety is a valid response to perceived uncertainty; validate the felt sense of threat before exploring alternatives",
+    "anxiety": (
+        "Anxiety is a valid response to perceived uncertainty; validate the felt sense of threat before exploring "
+        "alternatives"
+    ),
     "grief": "Grief reflects the depth of attachment; validate the loss without offering closure narratives",
     "trauma": "Trauma responses are adaptive survival mechanisms; validate the body's protective intelligence",
     "fear": "Fear serves a protective function; validate the alert system before examining its accuracy",

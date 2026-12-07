@@ -19,7 +19,11 @@ class EvaluateSourcesPrompt(MCPPrompt):
         """Initialize EvaluateSourcesPrompt."""
         super().__init__(
             name="evaluate_sources_workflow",
-            description="Guide for evaluating dataset sources across multiple quality dimensions. This prompt provides step-by-step instructions for using the evaluation workflow to assess dataset quality and prioritize sources.",
+            description=(
+                "Guide for evaluating dataset sources across multiple quality dimensions. This prompt provides "
+                "step-by-step instructions for using the evaluation workflow to assess dataset quality and prioritize "
+                "sources."
+            ),
             arguments=[
                 {
                     "name": "session_id",
@@ -30,7 +34,10 @@ class EvaluateSourcesPrompt(MCPPrompt):
                 {
                     "name": "source_ids",
                     "type": "array",
-                    "description": "Optional list of specific source IDs to evaluate. If not provided, all sources in the session will be evaluated.",
+                    "description": (
+                        "Optional list of specific source IDs to evaluate. If not provided, all sources in the "
+                        "session will be evaluated."
+                    ),
                     "required": False,
                 },
             ],
@@ -66,7 +73,8 @@ class EvaluateSourcesPrompt(MCPPrompt):
         return f"""# Dataset Evaluation Workflow
 
 ## Overview
-This workflow guides you through evaluating dataset sources across four quality dimensions for research session `{session_id}`.
+This workflow guides you through evaluating dataset sources across four quality dimensions
+for research session `{session_id}`.
 
 ## Evaluation Dimensions
 

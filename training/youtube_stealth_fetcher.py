@@ -119,7 +119,8 @@ def fetch_transcript_with_stealth(video_id: str, language_code: str = "en") -> s
         chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
         chrome_options.add_experimental_option("useAutomationExtension", False)
         chrome_options.add_argument(
-            "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.7727.116 Safari/537.36"
+            "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/147.0.7727.116 Safari/537.36"
         )
 
         # Set up the driver with webdriver-manager
@@ -143,7 +144,9 @@ def fetch_transcript_with_stealth(video_id: str, language_code: str = "en") -> s
         # Try to click the "More actions" button (three dots below the video)
         try:
             more_actions_button = wait.until(
-                expected_conditions.element_to_be_clickable((By.XPATH, "//button[contains(@aria-label, 'More actions')]"))
+                expected_conditions.element_to_be_clickable(
+                    (By.XPATH, "//button[contains(@aria-label, 'More actions')]")
+                )
             )
             more_actions_button.click()
             time.sleep(1)
@@ -154,7 +157,9 @@ def fetch_transcript_with_stealth(video_id: str, language_code: str = "en") -> s
         # Try to click the "Open transcript" option in the menu
         try:
             transcript_option = wait.until(
-                expected_conditions.element_to_be_clickable((By.XPATH, "//yt-formatted-string[text()='Open transcript']"))
+                expected_conditions.element_to_be_clickable(
+                    (By.XPATH, "//yt-formatted-string[text()='Open transcript']")
+                )
             )
             transcript_option.click()
             time.sleep(2)

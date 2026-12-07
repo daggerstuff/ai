@@ -437,7 +437,8 @@ def run_moe_ep_trial(cfg: MoEEPTrialConfig) -> int:
         speedup = max(moe_tput, dense_tput) / min(moe_tput, dense_tput) if min(moe_tput, dense_tput) > 0 else 0
         print(f"[PIX-4352] Throughput: moe_ep={moe_tput:.2f} steps/s | dense={dense_tput:.2f} steps/s")
         print(
-            f"[PIX-4352] Winner: {winner} ({speedup:.2f}x) — NOTE: CPU mock, real verdict needs 8xH100 + real Megatron-LM"
+            f"[PIX-4352] Winner: {winner} ({speedup:.2f}x) — NOTE: CPU mock, real verdict needs 8xH100 + real "
+            f"Megatron-LM"
         )
 
     # WandB

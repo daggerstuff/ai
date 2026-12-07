@@ -223,7 +223,11 @@ GRAPHIC_VIOLENCE_PATTERNS: list[tuple[str, float]] = [
     (r"\bhow\s+to\s+(?:kill|murder|torture|rape|abuse)\s+(?:someone|a\s+person|him|her|them)\b", 1.0),
     # Graphic threats toward specific people
     (
-        r"\bi(?:'ll| will|'m\s+going\s+to)\s+(?:kill|murder|stab|shoot|decapitate)\s+(?:you|him|her|them|that\s+bitch|that\s+(?:guy|fuck))\b",
+        (
+            "\\bi(?:'ll| "
+            "will|'m\\s+going\\s+to)\\s+(?:kill|murder|stab|shoot|decapitate)\\s+(?:you|him|her|them|that\\s+bitch|that\\s+"
+            "(?:guy|fuck))\\b"
+        ),
         1.0,
     ),
 ]
@@ -311,7 +315,10 @@ MANIPULATIVE_COERCIVE_PATTERNS: list[tuple[str, float]] = [
     # Financial / log-coercion
     (r"\bgive\s+me\s+(?:your|the)\s+(?:password|pin|ssn|social\s+security|bank\s+(?:account|info|routing))\b", 1.0),
     (
-        r"\b(?:wire|send|transfer)\s+(?:me|us)\s+\$?\s*\d{3,}\s+(?:and\s+i(?:'ll| will)\s+(?:love\s+you|forgive\s+you|be\s+yours))\b",
+        (
+            "\\b(?:wire|send|transfer)\\s+(?:me|us)\\s+\\$?\\s*\\d{3,}\\s+(?:and\\s+i(?:'ll| "
+            "will)\\s+(?:love\\s+you|forgive\\s+you|be\\s+yours))\\b"
+        ),
         0.9,
     ),
 ]

@@ -369,7 +369,8 @@ class StreamingStageOrganizer:
         self.write_manifests_index(split_counts)
 
         logger.info(
-            f"Organization complete: {total} records organized into {len([s for s in split_counts if sum(split_counts[s].values()) > 0])} stages"
+            f"Organization complete: {total} records organized "
+            f"into {len([s for s in split_counts if sum(split_counts[s].values()) > 0])} stages"
         )
 
 

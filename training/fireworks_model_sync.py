@@ -469,25 +469,36 @@ def cmd_request(_args: argparse.Namespace) -> int:
         return 0
     ready = sorted(n for n, e in ledger["models"].items() if e.get("status") == "ready")
     bullets = "\n".join(f"  - {n}" for n in restricted)
-    body = f"""Subject: Re: model download access - {len(restricted)} model(s) still restricted, plus a question about future models
+    body = f"""Subject: Re: model download access - {len(restricted)} model(s) still restricted,
+plus a question about future models
 
 Hi Kat,
 
-Thanks again for turning this on - {len(ready)} of the adapters on my account now export cleanly and everything works on my end. Genuinely appreciate the fast turnaround.
+Thanks again for turning this on - {len(ready)} of the adapters on my account now export cleanly
+and everything works on my end. Genuinely appreciate the fast turnaround.
 
 These models still come back restricted when I try to export them:
 
 {bullets}
 
-All of them fail with "model downloading is restricted, please contact Fireworks AI to get access." Could they be added to the allowlist as well?
+All of them fail with "model downloading is restricted, please contact Fireworks AI to get access."
+Could they be added to the allowlist as well?
 
-One question, and apologies if this is already documented somewhere and I simply missed it: will I need to request access individually for each new fine-tuned model I create?
+One question, and apologies if this is already documented somewhere and I simply missed it:
+will I need to request access individually for each new fine-tuned model I create?
 
-I run a fairly steady cadence of small LoRA experiments - a few a week - and I pull each adapter down to my own hardware for local evaluation, since that's where my eval harness and baseline comparisons live. If every export needs a manual approval, each experiment picks up an extra day or two of waiting, which tends to break the "try it while the idea is fresh" loop and makes it hard to keep momentum on a line of experiments.
+I run a fairly steady cadence of small LoRA experiments - a few a week - and I pull each adapter
+down to my own hardware for local evaluation, since that's where my eval harness and baseline
+comparisons live. If every export needs a manual approval, each experiment picks up an extra
+day or two of waiting, which tends to break the "try it while the idea is fresh" loop and makes
+it hard to keep momentum on a line of experiments.
 
-Is there a way to enable downloads at the account level, or to set up some kind of standing approval for models I create - with whatever terms, attestation, or responsible-use agreement you need from me attached to it? Happy to sign or fill out anything required.
+Is there a way to enable downloads at the account level, or to set up some kind of standing
+approval for models I create - with whatever terms, attestation, or responsible-use agreement
+you need from me attached to it? Happy to sign or fill out anything required.
 
-If per-model approval is genuinely required for policy reasons, that's completely fine - I'd just like to know so I can batch my requests ahead of time instead of asking each round.
+If per-model approval is genuinely required for policy reasons, that's completely fine -
+I'd just like to know so I can batch my requests ahead of time instead of asking each round.
 
 Thanks again for the help,
 

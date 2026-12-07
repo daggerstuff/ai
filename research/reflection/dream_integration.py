@@ -98,7 +98,10 @@ class DreamReflectionIntegrator:
                     DreamReflectionInsight(
                         insight_id=f"insight_dream_{self._insight_counter}",
                         source="dream",
-                        content=f"Emotional co-occurrence: memories {link.memory_a_id} and {link.memory_b_id} (similarity {link.similarity:.2f})",
+                        content=(
+                            f"Emotional co-occurrence: memories {link.memory_a_id} and {link.memory_b_id} "
+                            f"(similarity {link.similarity:.2f})"
+                        ),
                         confidence=link.similarity,
                         related_memory_ids=[link.memory_a_id, link.memory_b_id],
                     )
@@ -146,7 +149,9 @@ class DreamReflectionIntegrator:
                     DreamReflectionInsight(
                         insight_id=f"insight_pattern_{self._insight_counter}",
                         source="pattern",
-                        content=f"Recurring theme '{theme.theme}' across {theme.frequency} sessions (trend: {theme.trend})",
+                        content=(
+                            f"Recurring theme '{theme.theme}' across {theme.frequency} sessions (trend: {theme.trend})"
+                        ),
                         confidence=min(theme.frequency / 5.0, 1.0),
                         related_memory_ids=[],
                     )
@@ -158,7 +163,10 @@ class DreamReflectionIntegrator:
                 DreamReflectionInsight(
                     insight_id=f"insight_pattern_{self._insight_counter}",
                     source="pattern",
-                    content=f"Trigger pattern: '{trigger.trigger}' → '{trigger.response}' (confidence {trigger.confidence:.2f})",
+                    content=(
+                        f"Trigger pattern: '{trigger.trigger}' → '{trigger.response}' "
+                        f"(confidence {trigger.confidence:.2f})"
+                    ),
                     confidence=trigger.confidence,
                     related_memory_ids=[],
                 )

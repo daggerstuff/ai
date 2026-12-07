@@ -1282,7 +1282,10 @@ class RareDiseaseKnowledgeBase:
                 diagnostic_criteria=[
                     DiagnosticCriterion(
                         name="NIH diagnostic criteria",
-                        description="≥2 of: ≥6 CAL macules, neurofibromas, freckling, optic glioma, Lisch nodules, family history",
+                        description=(
+                            "≥2 of: ≥6 CAL macules, neurofibromas, freckling, optic glioma, Lisch nodules, family "
+                            "history"
+                        ),
                         is_required=True,
                         test_type="clinical",
                     ),

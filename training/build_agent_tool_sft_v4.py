@@ -460,7 +460,9 @@ def build(output: Path) -> dict[str, Any]:
         "base_model": BASE_MODEL,
         "example_count": sum(counts.values()),
         "scenario_families": dict.fromkeys(BUILDERS, EXAMPLES_PER_FAMILY),
-        "split_rule": "within each family, indices 0-119 train, 120-134 validation, 135-149 test; no group crosses split",
+        "split_rule": (
+            "within each family, indices 0-119 train, 120-134 validation, 135-149 test; no group crosses split"
+        ),
         "splits": {name: {**files[name], "tool_call_messages": total_calls[name]} for name in files},
         "tool_name_inventory": sorted(tool_names),
         "format_contract_note": (

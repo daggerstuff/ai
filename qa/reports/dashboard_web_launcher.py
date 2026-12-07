@@ -279,7 +279,8 @@ class DashboardWebLauncher:
                 <h3><span class="icon" aria-hidden="true">📊</span>Executive Dashboard</h3>
                 <p>High-level KPIs, ROI analysis, and strategic metrics for executive decision-making.</p>
                 <div class="button-group">
-                    <a href="/dashboard/executive" class="btn btn-primary" aria-label="View Executive Dashboard">View Dashboard</a>
+                    <a href="/dashboard/executive" class="btn btn-primary"
+                       aria-label="View Executive Dashboard">View Dashboard</a>
                     <a href="/export/executive" class="btn btn-secondary">Export PDF</a>
                 </div>
             </div>
@@ -288,7 +289,8 @@ class DashboardWebLauncher:
                 <h3><span class="icon" aria-hidden="true">⚙️</span>Operational Dashboard</h3>
                 <p>Real-time monitoring, system health, and operational metrics for daily management.</p>
                 <div class="button-group">
-                    <a href="/dashboard/operational" class="btn btn-primary" aria-label="View Operational Dashboard">View Dashboard</a>
+                    <a href="/dashboard/operational" class="btn btn-primary"
+                       aria-label="View Operational Dashboard">View Dashboard</a>
                     <a href="/refresh/operational" class="btn btn-success">Refresh Data</a>
                 </div>
             </div>
@@ -297,7 +299,8 @@ class DashboardWebLauncher:
                 <h3><span class="icon" aria-hidden="true">🔧</span>Technical Dashboard</h3>
                 <p>Detailed system metrics, performance analysis, and technical monitoring.</p>
                 <div class="button-group">
-                    <a href="/dashboard/technical" class="btn btn-primary" aria-label="View Technical Dashboard">View Dashboard</a>
+                    <a href="/dashboard/technical" class="btn btn-primary"
+                       aria-label="View Technical Dashboard">View Dashboard</a>
                     <a href="/logs/technical" class="btn btn-secondary">View Logs</a>
                 </div>
             </div>

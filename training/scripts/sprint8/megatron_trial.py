@@ -327,12 +327,14 @@ def run_megatron_trial(cfg: MegatronTrialConfig) -> int:
     model = build_megatron_mock_model(cfg)
     n_params = sum(p.numel() for p in model.parameters())
     print(
-        f"[PIX-4351] mock model: {n_params} params, dim={cfg.mock_dim} layers={cfg.mock_layers} (TP shards per linear={cfg.tp_size})"
+        f"[PIX-4351] mock model: {n_params} params, dim={cfg.mock_dim} layers={cfg.mock_layers} (TP shards per "
+        f"linear={cfg.tp_size})"
     )
 
     stages = split_into_pp_stages(model, cfg.pp_size)
     print(
-        f"[PIX-4351] PP stages: {len(stages)} (layers/stage={cfg.mock_layers // cfg.pp_size}, schedule={cfg.pp_schedule} -> gpipe mock)"
+        f"[PIX-4351] PP stages: {len(stages)} (layers/stage={cfg.mock_layers // cfg.pp_size}, "
+        f"schedule={cfg.pp_schedule} -> gpipe mock)"
     )
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)

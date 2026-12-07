@@ -16,7 +16,11 @@ import build_unified_sft as bus
 import pytest
 
 VALID_SYSTEM = "You are a clinical persona classifier."
-VALID_USER = "Dialogue:\nhi\n\nCandidate personas:\n1. A\n\nWhich persona (1-1) best matches this dialogue? Respond with only the number."
+VALID_USER = (
+    "Dialogue:\nhi\n\nCandidate personas:\n1. A\n\nWhich persona (1-1) best matches this dialogue? Respond with only "
+    "the "
+    "number."
+)
 VALID_ASSISTANT = "1"
 
 

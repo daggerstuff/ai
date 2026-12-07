@@ -835,7 +835,10 @@ class DatasetPerformanceImpactAnalyzer:
         if high_scalability_datasets:
             recommendations["strategic_initiatives"].extend(
                 [
-                    f"Launch scaling initiatives for high-potential datasets: {', '.join(high_scalability_datasets[:2])}",
+                    (
+                        f"Launch scaling initiatives for high-potential "
+                        f"datasets: {', '.join(high_scalability_datasets[:2])}"
+                    ),
                     "Develop standardized scaling frameworks",
                     "Create performance monitoring dashboards",
                 ]

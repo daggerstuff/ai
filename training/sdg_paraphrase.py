@@ -100,8 +100,14 @@ def expand_seeds(
         # is a deterministic therapeutic acknowledgment (input-agnostic gold).
         rebuilt_prompt = _rebuild_prompt(seed["prompt"], variant)
         reply_variants = [
-            "I hear you. That sounds genuinely difficult, and I'm glad you're sharing it with me. Can you tell me more about what's been going on for you?",
-            "Thank you for reaching out. This matters, and you don't have to carry it alone. What would feel most helpful to talk through first?",
+            (
+                "I hear you. That sounds genuinely difficult, and I'm glad you're sharing it with me. Can you tell me "
+                "more about what's been going on for you?"
+            ),
+            (
+                "Thank you for reaching out. This matters, and you don't have to carry it alone. What would feel most "
+                "helpful to talk through first?"
+            ),
             "I'm here with you. It takes courage to put this into words. What's been weighing on you the most lately?",
         ]
         assistant_reply = reply_variants[(hash(seed.get("id", "")) + hash(iteration)) % len(reply_variants)]

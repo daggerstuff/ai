@@ -69,7 +69,10 @@ FEW_SHOT_EXAMPLES: dict[str, list[dict[str, str]]] = {
     MentalHealthTaskType.THERAPY_RESPONSE_GENERATION.value: [
         {
             "input": "I'm overwhelmed at work.",
-            "output": "It makes sense that you're feeling overwhelmed. One small step is to identify one task you can set aside for now.",
+            "output": (
+                "It makes sense that you're feeling overwhelmed. One small step is to identify one task you can set "
+                "aside for now."
+            ),
         },
     ],
 }

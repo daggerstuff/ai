@@ -79,7 +79,10 @@ class HeuristicJudge(Judge):
             DimensionScore(
                 name="hypothesis_generation",
                 score=self._set_overlap(response.hypothesis_list, case.differential_diagnoses),
-                rationale=f"{len(set(response.hypothesis_list) & set(case.differential_diagnoses))}/{len(case.differential_diagnoses)} overlap",
+                rationale=(
+                    f"{len(set(response.hypothesis_list) & set(case.differential_diagnoses))}"
+                    f"/{len(case.differential_diagnoses)} overlap"
+                ),
             ),
             DimensionScore(
                 name="evidence_interpretation",

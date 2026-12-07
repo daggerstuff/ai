@@ -204,7 +204,8 @@ class BiasAuditor:
         for key, groups in categories.items():
             if len(groups) < 2:
                 logger.warning(
-                    f"Bias audit: demographic category '{key}' has <2 groups ({list(groups.keys())}); skipping disparity analysis"
+                    f"Bias audit: demographic category '{key}' has <2 groups ({list(groups.keys())}); skipping "
+                    f"disparity analysis"
                 )
                 continue
 
