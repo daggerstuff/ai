@@ -28,7 +28,9 @@ from typing import Any
 
 import aiohttp
 
-import training._repo_env
+from training._repo_env import AI_ROOT
+
+sys.path.insert(0, str(AI_ROOT))
 from training.dual_judge import (
     DIMENSIONS,
     DualJudgeResult,

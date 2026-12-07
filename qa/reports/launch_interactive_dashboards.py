@@ -2,11 +2,7 @@
 import sys
 from pathlib import Path
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-sys.path.append(str(_PROJECT_ROOT))
-
-from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from qa.reports.interactive_dashboard_system import InteractiveDashboardSystem
 

@@ -3,15 +3,12 @@
 
 import os
 import sys
-import types
 from datetime import UTC, datetime, timedelta
 
 import pandas as pd
 import pytest
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
-sys.modules.setdefault("streamlit", types.ModuleType("streamlit"))
 
 from clinical_validity_dashboard import ClinicalValidityDashboard
 

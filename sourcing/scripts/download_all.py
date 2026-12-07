@@ -14,13 +14,10 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import os
 import pkgutil
 import sys
 import traceback
 from pathlib import Path
-
-import _hf_env
 
 import ai.sourcing.dataset_adapters as _adapters_pkg
 from ai.sourcing.dataset_adapters.adapter_factory import get_adapter, list_available_adapters

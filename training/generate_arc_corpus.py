@@ -27,21 +27,8 @@ from typing import Any
 import aiohttp
 from dotenv import load_dotenv
 
-_HERE = Path(__file__).resolve()
-_TRAIN_DIR = _HERE.parents[0]  # ai/training
-_AI_DIR = _HERE.parents[1]  # ai
-_REPO_DIR = _HERE.parents[2]  # pixelated
-sys.path.insert(0, str(_AI_DIR))
-load_dotenv(_REPO_DIR / ".env", override=True)
-# Multi-lane writer support: ARC_ENV_FILE layers a small diff file on top of
-# the root .env so a second generator process can run a different writer
-# backend concurrently (root .env alone is single-writer). Each lane keeps
-# its own --output/--checkpoint files and merges into the canonical ones at
-# completion.
-_lane_env = os.environ.get("ARC_ENV_FILE")
-if _lane_env:
-    load_dotenv(Path(_lane_env), override=True)
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from training._parent_env_force import AI_ROOT
 from training.cliche_gate import (
     BANNED_OPENERS,
     CAVING_PHRASES,
@@ -52,6 +39,15 @@ from training.cliche_gate import (
 )
 from training.featherless_keys import KeyPool, is_rotate_status
 from training.ledger_gate import ledger_gate_failures
+
+# Multi-lane writer support: ARC_ENV_FILE layers a small diff file on top of
+# the root .env so a second generator process can run a different writer
+# backend concurrently (root .env alone is single-writer). Each lane keeps
+# its own --output/--checkpoint files and merges into the canonical ones at
+# completion.
+_lane_env = os.environ.get("ARC_ENV_FILE")
+if _lane_env:
+    load_dotenv(Path(_lane_env), override=True)
 
 # Unicode punctuation variants are authorial noise for verbatim-containment
 # checks: the writer model freely substitutes em-dashes for spaced hyphens and
@@ -167,6 +163,7 @@ TURN_TOLERANCE_CAP = 6
 TURN_TOLERANCE_FRACTION = float(os.environ.get("ARC_TURN_TOLERANCE_FRACTION", "0.40"))
 LEDGER_KEYS = ["dx", "def", "soma", "risk", "hx", "onset", "track", "tx", "tl"]
 
+_TRAIN_DIR = AI_ROOT / "training"
 PLANS_DIR = _TRAIN_DIR / "arc_plans"
 OUT_DIR = _TRAIN_DIR / "output" / "arc_corpus"
 RUN_LOG_DIR = _TRAIN_DIR / "output" / "arc_corpus" / "run_logs"

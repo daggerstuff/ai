@@ -27,20 +27,15 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, overload
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import contextlib
+
+import aiohttp
+
+from training._parent_env_force import AI_ROOT
+from training.lint_arc_plans import lint_plan
+
 # --- env bootstrap: .env + ~/.nine_router_env fallback ---
-_HERE = Path(__file__).resolve()
-_TRAIN_DIR = _HERE.parents[0]
-_AI_DIR = _HERE.parents[1]
-_REPO_DIR = _HERE.parents[2]
-sys.path.insert(0, str(_AI_DIR))
-
-try:
-    from dotenv import load_dotenv
-
-    load_dotenv(_REPO_DIR / ".env", override=True)
-except Exception:
-    pass
-
 # fallback for NINE_ROUTER_API_KEY (non-interactive shells may not have sourced it)
 if not os.environ.get("NINE_ROUTER_API_KEY"):
     for _p in [Path.home() / ".nine_router_env", Path.home() / ".bashrc", Path.home() / ".zshrc"]:
@@ -53,13 +48,8 @@ if not os.environ.get("NINE_ROUTER_API_KEY"):
             except Exception:
                 continue
 
-import contextlib
-
-import aiohttp
-
-from training.lint_arc_plans import lint_plan
-
 # --- constants ---
+_TRAIN_DIR = AI_ROOT / "training"
 OUT_DIR = _TRAIN_DIR / "arc_plans"
 RECORDS_PATH = _TRAIN_DIR / "output/arc_corpus/arc_records.jsonl"
 CHECKPOINT_PATH = _TRAIN_DIR / "output/arc_corpus/sessions_checkpoint.jsonl"

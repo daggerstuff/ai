@@ -1,7 +1,5 @@
-"""TechDeck integration package."""
+"""TechDeck integration package.
 
-__all__ = []
-"""
 TechDeck-Python Pipeline Integration Flask API Service.
 
 This package provides a comprehensive Flask API service for integrating TechDeck React frontend

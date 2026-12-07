@@ -25,10 +25,7 @@ Or from the repo root::
 from __future__ import annotations
 
 import json
-import logging
-import os
 import shutil
-import sys
 import tempfile
 import time
 import traceback
@@ -36,26 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-# ---------------------------------------------------------------------------
-# Paths — make pal_framework + training/ importable regardless of CWD
-# ---------------------------------------------------------------------------
-_HERE = Path(__file__).resolve().parent  # training_corpus/wrapper/pal_framework
-_REPO_ROOT = _HERE.parents[2]  # repo root (ai/)
-sys.path.insert(0, str(_HERE))  # pal_framework package
-sys.path.insert(0, str(_REPO_ROOT / "training"))  # training/ package
-
-# Reduce HF verbosity + disable WandB prompting
-os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
-os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
-os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
-os.environ.setdefault("WANDB_MODE", "disabled")
-os.environ.setdefault("WANDB_DISABLED", "true")
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
-logger = logging.getLogger("phase6_smoke")
+from _smoke_bootstrap import REPO_ROOT, logger
 
 # ---------------------------------------------------------------------------
 # Imports from pal_framework + training
@@ -574,7 +552,7 @@ class Phase6Report:
 
 
 def main() -> int:
-    repo_root = _REPO_ROOT
+    repo_root = REPO_ROOT
     work_dir = Path(tempfile.mkdtemp(prefix="phase6_smoke_"))
     logger.info("Phase 6 smoke: work_dir=%s", work_dir)
 

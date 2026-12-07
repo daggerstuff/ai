@@ -31,7 +31,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-import training._parent_env_force
+from training._parent_env_force import AI_ROOT
 from training.dual_judge import (
     ACCEPT_THRESHOLD,
     SECONDARY_MODEL,
@@ -43,7 +43,7 @@ logger = logging.getLogger("judge_edge_and_nightmare")
 CHECKPOINT_DIR = (
     Path(os.environ["NF_OUTPUT_DIR"])
     if os.environ.get("NF_OUTPUT_DIR")
-    else Path(__file__).resolve().parent / "output" / "nightmare_fuel" / "checkpoints"
+    else AI_ROOT / "training" / "output" / "nightmare_fuel" / "checkpoints"
 )
 IN_GENERATED = Path(os.environ.get("NF_JUDGE_INPUT", CHECKPOINT_DIR / "edge_and_nightmare_generated.jsonl"))
 OUT_JUDGED = Path(os.environ.get("NF_JUDGE_OUTPUT", CHECKPOINT_DIR / "edge_and_nightmare_judged.jsonl"))

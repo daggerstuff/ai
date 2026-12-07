@@ -18,15 +18,9 @@ import time
 from pathlib import Path
 
 import aiohttp
-from dotenv import load_dotenv
 
-_HERE = Path(__file__).resolve()
-_TRAIN_DIR = _HERE.parents[0]  # ai/training
-_AI_DIR = _HERE.parents[1]  # ai
-_REPO_DIR = _HERE.parents[2]  # pixelated
-sys.path.insert(0, str(_AI_DIR))
-load_dotenv(_REPO_DIR / ".env", override=True)
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from training._parent_env_force import AI_ROOT
 from training.cliche_gate import (
     BANNED_OPENERS,
     CAVING_PHRASES,
@@ -56,6 +50,7 @@ FEATHERLESS_URL = "https://api.featherless.ai/v1/chat/completions"
 WRITER_MODEL = os.environ.get("ARC_WRITER_MODEL", "deepseek-ai/DeepSeek-V4.1-Flash")
 MAX_TOKENS_LADDER = [32768, 16384]
 CALL_TIMEOUT = int(os.environ.get("ARC_PROBE_TIMEOUT", "780"))
+_TRAIN_DIR = AI_ROOT / "training"
 OUT_DIR = _TRAIN_DIR / "output" / "nightmare_fuel" / "checkpoints"
 LEDGER_KEYS = ["dx", "def", "soma", "risk", "hx", "onset", "track", "tx", "tl"]
 

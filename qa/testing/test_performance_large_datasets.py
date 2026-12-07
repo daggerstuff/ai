@@ -1,10 +1,3 @@
-import queue
-import threading
-
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
-
 #!/usr/bin/env python3
 """
 Performance Tests for Large Dataset Processing
@@ -21,25 +14,22 @@ Tests system performance with large datasets:
 import gc
 import json
 import os
+import queue
 import sqlite3
-import sys
 import tempfile
+import threading
 import time
 import unittest
 import warnings
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import psutil
-
-_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.model_selection import train_test_split
 
 warnings.simplefilter("default")
-
-# Add paths for imports
-sys.path.append(str(_PROJECT_ROOT / "ai" / "monitoring"))
-sys.path.append(str(_PROJECT_ROOT / "ai"))
 
 
 class PerformanceTestBase(unittest.TestCase):

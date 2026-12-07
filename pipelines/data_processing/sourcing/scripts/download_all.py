@@ -13,12 +13,9 @@ Options:
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 import traceback
 from pathlib import Path
-
-import _hf_env
 
 # Import all adapter modules to trigger @register_adapter registration
 from ai.pipelines.data_processing.dataset_adapters.adapter_factory import get_adapter, list_available_adapters

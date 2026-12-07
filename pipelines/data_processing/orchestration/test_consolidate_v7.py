@@ -8,9 +8,7 @@ import os
 import sys
 
 # Ensure ai/ is on sys.path for `dataset_pipeline.*` imports
-_ai_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if _ai_root not in sys.path:
-    sys.path.insert(0, _ai_root)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from pipelines.data_processing.orchestration.consolidate_v7 import (
     DEFAULT_SYSTEM_PROMPT,

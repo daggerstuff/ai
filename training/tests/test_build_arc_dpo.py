@@ -7,10 +7,8 @@ from typing import Any
 
 import pytest
 
-_HERE = Path(__file__).resolve()
-for _p in (_HERE.parents[1], _HERE.parents[2]):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import training.build_arc_dpo as bd
 from training.generate_arc_corpus import SYSTEM_PROMPT, build_session_prompt

@@ -1,7 +1,3 @@
-from datetime import datetime
-
-import pytest
-
 #!/usr/bin/env python3
 """
 Comprehensive Unit Tests for Processing Components
@@ -18,23 +14,17 @@ Tests all core processing components including:
 import json
 import os
 import sqlite3
-import sys
 import tempfile
 import unittest
 import warnings
-from pathlib import Path
+from datetime import datetime
 from unittest.mock import Mock, patch
 
 import numpy as np
 import pandas as pd
-
-_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+import pytest
 
 warnings.simplefilter("default")
-
-# Add the monitoring directory to the path for imports
-sys.path.append(str(_PROJECT_ROOT / "ai" / "monitoring"))
-sys.path.append(str(_PROJECT_ROOT / "ai"))
 
 
 class TestDatabaseOperations(unittest.TestCase):

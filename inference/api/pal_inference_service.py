@@ -28,11 +28,7 @@ from pydantic import BaseModel, Field
 # ---------------------------------------------------------------------------
 # Ensure the pal_framework package is importable
 # ---------------------------------------------------------------------------
-_PAL_PATH = str(
-    Path(__file__).resolve().parents[2] / "data" / "synthetic" / "wrapper" / "pal_framework",
-)
-if _PAL_PATH not in sys.path:
-    sys.path.insert(0, _PAL_PATH)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "data" / "synthetic" / "wrapper" / "pal_framework"))
 
 from inference_wrapper import (  # type: ignore[import-untyped]
     DEFAULT_LATENCY_BUDGET_SECONDS,

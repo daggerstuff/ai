@@ -12,10 +12,11 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "ai"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "ai"))
 
 import training.launch.wandb_sft_g04 as g04
+
+ROOT = Path(__file__).resolve().parents[3]
 
 MANIFEST = ROOT / "docs/training/execution-2026-10-19/wandb-full-corpus-current-master-20261019-v4.json"
 STATE_DIR = ROOT / "docs/training/execution-2026-10-19/wandb-sft-state"

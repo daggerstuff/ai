@@ -245,7 +245,7 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "Stage1_Training_Notebook.ipynb" = [
-    "E402",
+
     "PLC0415",
     "Q000",
     "I001",
@@ -258,7 +258,7 @@ ignore = []
 "prompts/agents/*.py" = [
     "T201",
     "PLC0415",
-    "E402",
+
     "PLR2004",
     "PLR0911",
     "PLR0912",
@@ -325,7 +325,7 @@ ignore = []
     "PLR0915",
 ]
 "training/launch/judge_eval_run.py" = [
-    "E402",
+
     "PLC0415",
     "PLR0913",
     "PLR0917",
@@ -480,7 +480,7 @@ ignore = []
 ]
 "sourcing/scripts/extract_kaggle.py" = [
     "T201",
-    "E402",
+
     "PLR2004",
 ]
 "pipelines/data_processing/orchestration/consolidate_v7.py" = [
@@ -488,14 +488,14 @@ ignore = []
 ]
 "pipelines/data_processing/orchestration/test_consolidate_v7.py" = [
     "PLR2004",
-    "E402",
+
     "PLR0913",
     "PLR0917",
 ]
 "pipelines/data_processing/processors/test_minhash_lsh.py" = [
     "PLR2004",
     "PLC0415",
-    "E402",
+
 ]
 "pipelines/data_processing/processors/integrity_test.py" = [
     "PLR0913",
@@ -504,11 +504,11 @@ ignore = []
 ]
 "pipelines/data_processing/processors/test_integrity.py" = [
     "PLR2004",
-    "E402",
+
 ]
 "pipelines/data_processing/scripts/test_s3_atomic_sync.py" = [
     "PLR2004",
-    "E402",
+
     "PT012",
 ]
 "pipelines/data_processing/scripts/s3_atomic_sync.py" = [
@@ -588,7 +588,7 @@ ignore = []
 "training/tests/test_local_paired_eval.py" = ["PLR2004"]
 # The Kaggle kernel has to pip-install a transformers new enough for Qwen3 before it
 # can import it, so the third-party imports necessarily sit below a call.
-"training/kaggle_v22_qwen3_8b/train.py" = ["E402", "PLC0415", "T201"]
+"training/kaggle_v22_qwen3_8b/train.py" = ["PLC0415", "T201"]
 # The OVH job is a batch script: its whole output surface is the log, and it imports
 # the Kaggle kernel's helpers from the working directory the container mounts.
 # liger-kernel is a GPU-only extra the launch script installs in-container, so the
@@ -645,34 +645,33 @@ ignore = []
 # tree, exactly matching the rule set each tree actually violates. Correctness
 # rules (F*, E9*, S*, B*, DTZ*, RUF006/100, PLW0127/0602, RUF034) stay enabled
 # everywhere and are fixed, not ignored.
-"annotation/**/*.py" = ["E402", "PLR0912", "PLR2004", "SIM102"]
+"annotation/**/*.py" = ["PLR0912", "PLR2004", "SIM102"]
 "benchmarks/**/*.py" = ["PLC0415", "PLR2004"]
 "configs/**/*.py" = ["PLC0415", "PLR0915", "PLR2004"]
 "data/**/*.py" = ["E501", "PLC0415", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PT006", "PT011", "PT017", "PT018", "RET504", "RUF043", "T201", "TID252", "UP042"]
 "ehr/**/*.py" = ["E501", "PLR2004"]
-"evals/**/*.py" = ["E402", "E501", "PLR0911", "PLR2004", "RUF012", "UP042"]
-"inference/**/*.py" = ["B007", "E402", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1508", "PLW1510", "PT011", "PT019", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "TID252", "UP042"]
-"infrastructure/**/*.py" = ["B007", "E402", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "PT019", "RUF012", "SIM102", "SIM108", "SIM115"]
-"memory/**/*.py" = ["E402", "PLC0415", "PLR2004", "TID252"]
+"evals/**/*.py" = ["E501", "PLR0911", "PLR2004", "RUF012", "UP042"]
+"inference/**/*.py" = ["B007", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1508", "PLW1510", "PT011", "PT019", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "TID252", "UP042"]
+"infrastructure/**/*.py" = ["B007", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "PT019", "RUF012", "SIM102", "SIM108", "SIM115"]
+"memory/**/*.py" = ["PLC0415", "PLR2004", "TID252"]
 "models/**/*.py" = ["ARG003", "PLC0415", "PLR0913", "PLR0917", "PLR2004", "RET504", "RUF059", "SIM108", "T201"]
 "monitoring/**/*.py" = ["E501", "PLR0913", "PLR0917", "PLR2004"]
 "multimodal/**/*.py" = ["PLR2004", "TID252"]
-"pipelines/**/*.py" = ["B007", "C416", "E402", "E501", "E741", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "PT028", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115", "T201"]
-"pkg_mera/**/*.py" = ["B007", "E402", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "RUF022", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "TID252", "UP042"]
-"qa/**/*.py" = ["B007", "C416", "E402", "E501", "E741", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PT011", "PT018", "PT019", "RET504", "RUF012", "RUF059", "SIM102", "SIM105", "SIM115", "SIM117", "T201", "TID252", "UP042"]
-"rag/**/*.py" = ["E402", "E501", "PLC0415", "PLR2004", "T201"]
+"pipelines/**/*.py" = ["B007", "C416", "E501", "E741", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "PT028", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115", "T201"]
+"pkg_mera/**/*.py" = ["B007", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "RUF022", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "TID252", "UP042"]
+"qa/**/*.py" = ["B007", "C416", "E501", "E741", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PT011", "PT018", "PT019", "RET504", "RUF012", "RUF059", "SIM102", "SIM105", "SIM115", "SIM117", "T201", "TID252", "UP042"]
+"rag/**/*.py" = ["E501", "PLC0415", "PLR2004", "T201"]
 "receipts/**/*.py" = ["PLC0415"]
-"research/**/*.py" = ["B007", "C401", "E402", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLR2004", "RET503", "RUF005", "RUF012", "SIM102", "TID252", "UP042"]
+"research/**/*.py" = ["B007", "C401", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLR2004", "RET503", "RUF005", "RUF012", "SIM102", "TID252", "UP042"]
 "scripts/**/*.py" = ["PLC0415"]
-"sourcing/**/*.py" = ["E402", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM105", "SIM115", "T201"]
-"tests/**/*.py" = ["B007", "E402", "E501", "PLC0415", "PLR2004", "PT011", "PT018", "PT019", "PT027", "RUF059", "SIM115"]
-"tools/**/*.py" = ["B007", "C416", "E402", "E501", "E731", "E741", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "PT011", "PT027", "RET504", "RUF005", "RUF012", "SIM102", "SIM103", "SIM105", "SIM115", "T201", "TID252", "UP028", "UP042"]
-"training/**/*.py" = ["B007", "C401", "C416", "C417", "E402", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR1714", "PLR2004", "PLW1510", "RET504", "RUF005", "RUF012", "RUF046", "RUF059", "SIM102", "SIM105", "SIM113", "SIM115", "T201", "UP042"]
+"sourcing/**/*.py" = ["E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM105", "SIM115", "T201"]
+"tests/**/*.py" = ["B007", "E501", "PLC0415", "PLR2004", "PT011", "PT018", "PT019", "PT027", "RUF059", "SIM115"]
+"tools/**/*.py" = ["B007", "C416", "E501", "E731", "E741", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "PLW1510", "PT011", "PT027", "RET504", "RUF005", "RUF012", "SIM102", "SIM103", "SIM105", "SIM115", "T201", "TID252", "UP028", "UP042"]
+"training/**/*.py" = ["B007", "C401", "C416", "C417", "E501", "E741", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR1714", "PLR2004", "PLW1510", "RET504", "RUF005", "RUF012", "RUF046", "RUF059", "SIM102", "SIM105", "SIM113", "SIM115", "T201", "UP042"]
 
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 
 # Smoke script bootstraps sys.path before importing the packages it exercises.
-"data/synthetic/wrapper/pal_framework/run_phase6_smoke.py" = ["E402"]
 
 # Mock OpenAI client shape: lowercase class names mirror client.chat.completions.
 

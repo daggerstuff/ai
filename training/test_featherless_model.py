@@ -16,11 +16,14 @@ from __future__ import annotations
 import asyncio
 import os
 import re
+import sys
 import time
 
 import aiohttp
 
-import training._parent_env
+from training._parent_env import AI_ROOT
+
+sys.path.insert(0, str(AI_ROOT))
 from training.build_edge_and_nightmare_dataset import (
     _THERAPIST_VOICE_SPEC,
     _banned_cliches,

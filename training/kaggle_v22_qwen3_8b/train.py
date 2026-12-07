@@ -16,15 +16,13 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import subprocess
-import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import _kaggle_bootstrap
 import torch
+from _kaggle_bootstrap import INPUT_ROOT
 from datasets import Dataset
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import (
@@ -34,7 +32,6 @@ from transformers import (
     TrainingArguments,
 )
 
-INPUT_ROOT = Path("/kaggle/input")
 OUTPUT_DIR = Path("/kaggle/working")
 DATASET_FILE = "tinker-sft-train.jsonl"
 RECORD_FILE = "tinker-dataset.json"
@@ -65,7 +62,6 @@ RANK = 32
 ALPHA = 32
 SEED = 20261110
 IGNORE_INDEX = -100
-
 
 
 if TYPE_CHECKING:

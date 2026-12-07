@@ -4,6 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+INPUT_ROOT = Path("/kaggle/input")
+
 
 def install_dependencies() -> None:
     """Kaggle's image predates Qwen3 support, so top the stack up before importing."""

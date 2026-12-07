@@ -47,11 +47,10 @@ import random
 import re
 import sys
 import time
-from pathlib import Path
 
 import aiohttp
 
-import training._parent_env
+from training._parent_env import AI_ROOT
 from training.build_edge_and_nightmare_dataset import (
     _CLIENT_VOICE_SPEC,
     _THERAPIST_VOICE_SPEC,
@@ -72,9 +71,9 @@ os.environ["NF_BACKEND"] = "featherless"
 os.environ.setdefault("NF_MAX_TOKENS", "4096")
 
 FEATHERLESS_URL = "https://api.featherless.ai/v1/chat/completions"
-OUT_DIR = Path(__file__).resolve().parent / "eval_results"
+OUT_DIR = AI_ROOT / "training" / "eval_results"
 OUT_DIR.mkdir(exist_ok=True)
-SCENARIOS_PATH = Path(__file__).resolve().parents[1] / "data/synthetic/assets/empathy_nightmare_fuel/scenarios.jsonl"
+SCENARIOS_PATH = AI_ROOT / "data/synthetic/assets/empathy_nightmare_fuel/scenarios.jsonl"
 
 ARMS: dict[str, dict] = {
     "boulesis": {

@@ -14,11 +14,9 @@ import sys
 from pathlib import Path
 
 import aiohttp
-from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=True)
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from training._parent_env_force import AI_ROOT
 from training.dual_judge import JudgeVerdict, _call_judge_model
 from training.probe_secondary_judge import join_pairs, load_records
 
@@ -31,8 +29,8 @@ K = 2
 MAX_TOKENS = 8192
 TIMEOUT_S = 240
 
-GEN_PATH = Path(__file__).resolve().parent / "output/nightmare_fuel/checkpoints/edge_and_nightmare_generated.jsonl"
-OUT_PATH = Path(__file__).resolve().parent / "output/nightmare_fuel/checkpoints/new_judge_validation.json"
+GEN_PATH = AI_ROOT / "training" / "output/nightmare_fuel/checkpoints/edge_and_nightmare_generated.jsonl"
+OUT_PATH = AI_ROOT / "training" / "output/nightmare_fuel/checkpoints/new_judge_validation.json"
 
 
 async def main() -> None:

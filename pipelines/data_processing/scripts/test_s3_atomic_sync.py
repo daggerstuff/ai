@@ -8,9 +8,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 # Ensure ai/ is on sys.path
-_ai_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if _ai_root not in sys.path:
-    sys.path.insert(0, _ai_root)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from pipelines.data_processing.scripts.s3_atomic_sync import (
     S3AtomicSync,

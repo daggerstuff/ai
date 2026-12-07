@@ -37,6 +37,7 @@ import asyncio
 import json
 import logging
 import os
+import sys
 import time
 from collections import Counter
 from pathlib import Path
@@ -54,7 +55,9 @@ except ImportError:
 
 import aiohttp
 
-import training._parent_env_force
+from training._parent_env_force import AI_ROOT
+
+sys.path.insert(0, str(AI_ROOT))
 from training.dual_judge import (
     ACCEPT_THRESHOLD,
     DUAL_CONSISTENCY_DIFF_MAX,

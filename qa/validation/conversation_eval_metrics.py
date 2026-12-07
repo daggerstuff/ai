@@ -24,7 +24,24 @@ from enum import StrEnum
 from pathlib import Path
 
 import numpy as np
+from transformers import AutoModel, AutoTokenizer
 
+from ai.qa.validation.diagnosis_arena import (
+    BenchmarkArtifactStore,
+    ClinicalCase,
+    ClinicalDiagnosisJudge,
+    DiagnosisArenaBenchmark,
+    Difficulty,
+    ErrorTaxonomy,
+    EvaluationReport,
+    GeneratedDiagnosis,
+    JudgmentResult,
+    OpenAIBenchmarkPipeline,
+    OpenAIDiagnosisJudge,
+    run_multi_system_benchmark,
+    write_leaderboard,
+)
+from ai.qa.validation.diagnosis_arena.pipeline import solve_case_for_system
 from ai.tools.utilities.torch_proxy import nn, torch
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -255,28 +272,6 @@ class DiagnosticDimension(StrEnum):
 # system leaderboard, and continuous evaluation pipeline that were previously
 # implemented inline here with schema drift from ``diagnosis_arena/types.py``.
 # ---------------------------------------------------------------------------
-import logging
-from pathlib import Path
-
-from transformers import AutoModel, AutoTokenizer
-
-from ai.qa.validation.diagnosis_arena import (
-    BenchmarkArtifactStore,
-    ClinicalCase,
-    ClinicalDiagnosisJudge,
-    DiagnosisArenaBenchmark,
-    Difficulty,
-    ErrorTaxonomy,
-    EvaluationReport,
-    GeneratedDiagnosis,
-    JudgmentResult,
-    OpenAIBenchmarkPipeline,
-    OpenAIDiagnosisJudge,
-    run_multi_system_benchmark,
-    write_leaderboard,
-)
-from ai.qa.validation.diagnosis_arena.pipeline import solve_case_for_system
-
 logger = logging.getLogger(__name__)
 
 

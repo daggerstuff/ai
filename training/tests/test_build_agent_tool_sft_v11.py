@@ -9,8 +9,7 @@ from typing import Any
 
 import pytest
 
-TRAINING_DIR = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(TRAINING_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_agent_tool_sft_v11 as v11
 

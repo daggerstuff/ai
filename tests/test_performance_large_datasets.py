@@ -1,10 +1,3 @@
-import queue
-import threading
-
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
-
 #!/usr/bin/env python3
 """
 Performance Tests for Large Dataset Processing
@@ -21,9 +14,10 @@ Tests system performance with large datasets:
 import gc
 import json
 import os
+import queue
 import sqlite3
-import sys
 import tempfile
+import threading
 import time
 import unittest
 import warnings
@@ -31,12 +25,11 @@ import warnings
 import numpy as np
 import pandas as pd
 import psutil
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.model_selection import train_test_split
 
 warnings.simplefilter("default")
-
-# Add paths for imports
-sys.path.append("/home/vivi/pixelated/ai/monitoring")
-sys.path.append("/home/vivi/pixelated/ai")
 
 
 class PerformanceTestBase(unittest.TestCase):

@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, TypeVar
 
+from .conversation_database import ConversationDatabase
+
 # Enterprise imports - disabled, modules not available
 # import sys
 # sys.path.append(str(Path(__file__).parent.parent / "enterprise_config"))
@@ -51,10 +53,6 @@ def with_retry(*_args: Any, **_kwargs: Any) -> Callable[[F], F]:
         return func
 
     return decorator
-
-
-# Database imports
-from .conversation_database import ConversationDatabase
 
 
 @dataclass
