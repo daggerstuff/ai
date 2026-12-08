@@ -54,7 +54,6 @@ def main():
     search_dirs = [
         str(AI_DIR / "docs"),
         str(AI_DIR / "inference/api"),
-        str(AI_DIR / "inference/deployment/qa/reports"),
     ]
 
     # File extensions to process

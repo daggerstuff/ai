@@ -17,7 +17,7 @@ from unittest.mock import patch
 
 import pytest
 
-from ai.inference.deployment.autoscaling.gpu_autoscaler import (
+from ai.infrastructure.deployment.gpu_autoscaler import (
     InstanceType,
     ScalingPolicy,
     register_model_for_autoscaling,

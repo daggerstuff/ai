@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from ai.inference.deployment.pre_launch_validator import PreLaunchValidator, ValidationStatus
+from ai.infrastructure.deployment.pre_launch_validator import PreLaunchValidator, ValidationStatus
 
 
 @pytest.fixture
