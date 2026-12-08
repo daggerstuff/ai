@@ -232,7 +232,7 @@ export AI_DISABLE_SAFETY_ML_MODELS=1
 ### API Deployment
 
 - API endpoints: `inference/api/`
-- Deployment configs: `inference/deployment/`
+- Deployment modules: `infrastructure/deployment/`
 - Service implementations: `inference/services/`
 
 ## Development Workflow
@@ -241,7 +241,7 @@ export AI_DISABLE_SAFETY_ML_MODELS=1
 2. **Data Sourcing**: Use `sourcing/`
 3. **Model Training**: Use `training/` (flat modules + `training/scripts/`)
 4. **Model Evaluation**: Use `pipelines/evaluation/`
-5. **Deployment**: Use configurations in `inference/deployment/`
+5. **Deployment**: Use configurations in `infrastructure/` and modules in `infrastructure/deployment/`
 6. **Quality Assurance**: Use `qa/validation/` and `qa/testing/`
 
 ## Legacy Files

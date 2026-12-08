@@ -173,7 +173,7 @@ members = [
 # Bandit matches these as globs against the scanned path, or as plain
 # substrings when the entry contains no glob. Keep them as globs: a bare
 # "tests" would also swallow production files such as
-# training/ab_test_validity_gating.py and inference/deployment/qa/scripts/fix_critical_tests.py.
+# training/ab_test_validity_gating.py and infrastructure/qa/scripts/fix_critical_tests.py.
 exclude_dirs = [
     "*/.venv/*",
     "*/venv/*",
