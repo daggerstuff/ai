@@ -43,6 +43,8 @@ from training.tinker_sft_release import (
     DEFAULT_RANK,
     DEFAULT_SEED,
     Plan,
+    PlanConfig,
+    TrainOptions,
     http_get,
     plan_run,
     train,
@@ -273,10 +275,12 @@ def main(argv: list[str] | None = None) -> int:
     plan = plan_run(
         args.dataset_dir,
         base_model=args.base_model,
-        batch_size=args.batch_size,
-        rank=args.rank,
-        seed=args.seed,
-        limit=args.limit,
+        config=PlanConfig(
+            batch_size=args.batch_size,
+            rank=args.rank,
+            seed=args.seed,
+            limit=args.limit,
+        ),
     )
     print(json.dumps(plan.to_dict(), indent=2, sort_keys=True))
     if plan.recipe_degenerate:
@@ -303,12 +307,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         record = train(
             plan,
-            service=service,
-            run=run,
-            save_every=args.save_every,
-            run_prefix=RUN_PREFIX,
-            schema=RUN_SCHEMA,
-            run_name=checkpoint_name(plan),
+            options=TrainOptions(
+                service=service,
+                run=run,
+                save_every=args.save_every,
+                run_prefix=RUN_PREFIX,
+                schema=RUN_SCHEMA,
+                run_name=checkpoint_name(plan),
+            ),
         )
         if args.promote:
             record["promoted"] = promote(

@@ -323,6 +323,49 @@ def _attempt_reformat(record: dict) -> dict | None:
     return None
 
 
+def _normalize_chatml_record(
+    record: dict,
+    input_path: Path,
+    line_no: int,
+    rejection_log: list[dict],
+    reason: str,
+) -> tuple[dict | None, bool]:
+    if _verify_chatml_boundary(record):
+        return record, False
+    reformatted_rec = _attempt_reformat(record)
+    if reformatted_rec:
+        return reformatted_rec, True
+    rejection_log.append({"file": str(input_path), "line": line_no, "reason": reason})
+    return None, False
+
+
+def _check_near_duplicate(
+    text: str,
+    text_hash: str,
+    ctx: ProcessingContext,
+    jaccard_threshold: float,
+    near_dedup_window: int,
+) -> tuple[bool, set[str]]:
+    tokens = _token_set(text)
+    if ctx.simhash_index is not None:
+        sig = _simhash_signature(text)
+        is_near_dup = ctx.simhash_index.is_near_duplicate(sig, text_hash)
+        if not is_near_dup:
+            ctx.simhash_index.add(text_hash, sig)
+        return is_near_dup, tokens
+    if ctx.lsh_index is not None:
+        sig = _minhash_signature(text, ctx.lsh_index.num_perm)
+        is_near_dup = ctx.lsh_index.is_near_duplicate(sig, text_hash)
+        if not is_near_dup:
+            ctx.lsh_index.add(text_hash, sig)
+        return is_near_dup, tokens
+    compare_window = ctx.token_sets[-near_dedup_window:] if near_dedup_window else ctx.token_sets
+    for existing_tokens, existing_hash in compare_window:
+        if existing_hash != text_hash and _jaccard_similarity(tokens, existing_tokens) > jaccard_threshold:
+            return True, tokens
+    return False, tokens
+
+
 def process_file(
     input_path: Path,
     jaccard_threshold: float,
@@ -335,16 +378,12 @@ def process_file(
     Returns DedupStats.
     """
     kept: list[dict] = []
-    exact_dupes = 0
-    near_dupes = 0
-    chatml_failures = 0
-    reformatted = 0
-    total_read = 0
+    counts = {"exact_dupes": 0, "near_dupes": 0, "chatml_failures": 0, "reformatted": 0, "total_read": 0}
 
     try:
         with open(input_path, encoding="utf-8", errors="replace") as f:
             for line_no, line in enumerate(f, 1):
-                total_read += 1
+                counts["total_read"] += 1
                 try:
                     record = json.loads(line)
                 except json.JSONDecodeError:
@@ -356,93 +395,44 @@ def process_file(
 
                 if _is_edge_case(record):
                     ctx.edge_case_hashes.add(text_hash)
-                    if not _verify_chatml_boundary(record):
-                        reformatted_rec = _attempt_reformat(record)
-                        if reformatted_rec:
-                            record = reformatted_rec
-                            reformatted += 1
-                        else:
-                            chatml_failures += 1
-                            rejection_log.append(
-                                {
-                                    "file": str(input_path),
-                                    "line": line_no,
-                                    "reason": "ChatML boundary failure (edge case)",
-                                }
-                            )
-                            continue
-                    kept.append(record)
+                    normalized, was_reformatted = _normalize_chatml_record(
+                        record, input_path, line_no, rejection_log, "ChatML boundary failure (edge case)"
+                    )
+                    if normalized is None:
+                        counts["chatml_failures"] += 1
+                        continue
+                    counts["reformatted"] += int(was_reformatted)
+                    kept.append(normalized)
                     continue
 
                 if text_hash in ctx.seen_hashes or text_hash in ctx.edge_case_hashes:
-                    exact_dupes += 1
+                    counts["exact_dupes"] += 1
                     continue
 
-                tokens = _token_set(text)
-                is_near_dup = False
-                if ctx.simhash_index is not None:
-                    sig = _simhash_signature(text)
-                    is_near_dup = ctx.simhash_index.is_near_duplicate(sig, text_hash)
-                    if not is_near_dup:
-                        ctx.simhash_index.add(text_hash, sig)
-                elif ctx.lsh_index is not None:
-                    sig = _minhash_signature(text, ctx.lsh_index.num_perm)
-                    is_near_dup = ctx.lsh_index.is_near_duplicate(sig, text_hash)
-                    if not is_near_dup:
-                        ctx.lsh_index.add(text_hash, sig)
-                else:
-                    compare_window = ctx.token_sets[-near_dedup_window:] if near_dedup_window else ctx.token_sets
-                    for existing_tokens, existing_hash in compare_window:
-                        if existing_hash == text_hash:
-                            continue
-                        if _jaccard_similarity(tokens, existing_tokens) > jaccard_threshold:
-                            is_near_dup = True
-                            break
-
+                is_near_dup, tokens = _check_near_duplicate(text, text_hash, ctx, jaccard_threshold, near_dedup_window)
                 if is_near_dup:
-                    near_dupes += 1
+                    counts["near_dupes"] += 1
                     continue
 
-                if not _verify_chatml_boundary(record):
-                    reformatted_rec = _attempt_reformat(record)
-                    if reformatted_rec:
-                        record = reformatted_rec
-                        reformatted += 1
-                    else:
-                        chatml_failures += 1
-                        rejection_log.append(
-                            {
-                                "file": str(input_path),
-                                "line": line_no,
-                                "reason": "ChatML boundary failure",
-                            }
-                        )
-                        continue
+                normalized, was_reformatted = _normalize_chatml_record(
+                    record, input_path, line_no, rejection_log, "ChatML boundary failure"
+                )
+                if normalized is None:
+                    counts["chatml_failures"] += 1
+                    continue
+                counts["reformatted"] += int(was_reformatted)
 
                 ctx.seen_hashes.add(text_hash)
                 ctx.token_sets.append((tokens, text_hash))
-                kept.append(record)
+                kept.append(normalized)
 
     except OSError as exc:
         logger.warning("Cannot read %s: %s", input_path, exc)
 
-    return DedupStats(
-        kept=kept,
-        exact_dupes=exact_dupes,
-        near_dupes=near_dupes,
-        chatml_failures=chatml_failures,
-        reformatted=reformatted,
-        total_read=total_read,
-    )
+    return DedupStats(kept=kept, **counts)
 
 
-def run_dedup(args: argparse.Namespace) -> None:
-    output_dir = Path(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    jaccard_threshold = args.jaccard_threshold
-    shard_size = args.shard_size
-
+def _create_processing_context(args: argparse.Namespace) -> ProcessingContext:
     lsh_index: _MinHashIndex | None = None
     simhash_index: SimHashIndex | None = None
     if args.semantic_dedup == "lsh":
@@ -450,7 +440,7 @@ def run_dedup(args: argparse.Namespace) -> None:
             num_perm=args.num_perm,
             bands=args.lsh_bands,
             rows=args.lsh_rows,
-            jaccard_threshold=jaccard_threshold,
+            jaccard_threshold=args.jaccard_threshold,
             use_datasketch=args.use_datasketch,
         )
         logger.info(
@@ -468,50 +458,22 @@ def run_dedup(args: argparse.Namespace) -> None:
             simhash_index.bands,
             simhash_index.hamming_threshold,
         )
-
-    ctx = ProcessingContext(
+    return ProcessingContext(
         seen_hashes=set(),
         edge_case_hashes=set(),
         token_sets=[],
         lsh_index=lsh_index,
         simhash_index=simhash_index,
     )
-    rejection_log: list[dict] = []
 
-    all_kept: list[dict] = []
-    total_in = 0
-    total_exact_dup = 0
-    total_near_dup = 0
-    total_chatml_fail = 0
-    total_reformatted = 0
-    total_edge_preserved = 0
 
-    for input_dir in args.input_dirs:
-        input_path = Path(input_dir)
-        if not input_path.exists():
-            logger.warning("Input directory not found: %s", input_path)
-            continue
-        for jsonl_file in sorted(input_path.rglob("*.jsonl")):
-            logger.info(f"Processing {jsonl_file.name}...")
-            stats = process_file(
-                jsonl_file,
-                jaccard_threshold,
-                rejection_log,
-                ctx,
-                args.near_dedup_window,
-            )
-            logger.info(
-                f"  {jsonl_file.name}: {stats.total_read} read, {len(stats.kept)} kept, {stats.exact_dupes} "
-                f"exact, {stats.near_dupes} near dup"
-            )
-            all_kept.extend(stats.kept)
-            total_in += stats.total_read
-            total_exact_dup += stats.exact_dupes
-            total_near_dup += stats.near_dupes
-            total_chatml_fail += stats.chatml_failures
-            total_reformatted += stats.reformatted
-            total_edge_preserved += sum(1 for r in stats.kept if _is_edge_case(r))
-
+def _write_dedup_outputs(
+    output_dir: Path,
+    all_kept: list[dict],
+    shard_size: int,
+    rejection_log: list[dict],
+    rejection_log_name: str,
+) -> int:
     shard_count = 0
     if shard_size > 0:
         for i in range(0, len(all_kept), shard_size):
@@ -527,23 +489,62 @@ def run_dedup(args: argparse.Namespace) -> None:
         shard_count = 1
 
     if rejection_log:
-        rejection_path = output_dir / args.rejection_log
+        rejection_path = output_dir / rejection_log_name
         with open(rejection_path, "w", encoding="utf-8") as f:
             f.writelines(json.dumps(entry) + "\n" for entry in rejection_log)
+    return shard_count
 
+
+def run_dedup(args: argparse.Namespace) -> None:
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    ctx = _create_processing_context(args)
+    rejection_log: list[dict] = []
+    all_kept: list[dict] = []
+    totals = {"in": 0, "exact": 0, "near": 0, "chatml_fail": 0, "reformatted": 0, "edge": 0}
+
+    for input_dir in args.input_dirs:
+        input_path = Path(input_dir)
+        if not input_path.exists():
+            logger.warning("Input directory not found: %s", input_path)
+            continue
+        for jsonl_file in sorted(input_path.rglob("*.jsonl")):
+            logger.info(f"Processing {jsonl_file.name}...")
+            stats = process_file(
+                jsonl_file,
+                args.jaccard_threshold,
+                rejection_log,
+                ctx,
+                args.near_dedup_window,
+            )
+            logger.info(
+                f"  {jsonl_file.name}: {stats.total_read} read, {len(stats.kept)} kept, {stats.exact_dupes} "
+                f"exact, {stats.near_dupes} near dup"
+            )
+            all_kept.extend(stats.kept)
+            totals["in"] += stats.total_read
+            totals["exact"] += stats.exact_dupes
+            totals["near"] += stats.near_dupes
+            totals["chatml_fail"] += stats.chatml_failures
+            totals["reformatted"] += stats.reformatted
+            totals["edge"] += sum(1 for r in stats.kept if _is_edge_case(r))
+
+    shard_count = _write_dedup_outputs(output_dir, all_kept, args.shard_size, rejection_log, args.rejection_log)
+    lsh_index, simhash_index = ctx.lsh_index, ctx.simhash_index
     report = {
         "generated_at": datetime.now(UTC).isoformat(),
         "input_dirs": args.input_dirs,
-        "total_samples_in": total_in,
-        "exact_duplicates": total_exact_dup,
-        "near_duplicates": total_near_dup,
-        "chatml_failures": total_chatml_fail,
-        "reformatted": total_reformatted,
-        "edge_cases_preserved": total_edge_preserved,
+        "total_samples_in": totals["in"],
+        "exact_duplicates": totals["exact"],
+        "near_duplicates": totals["near"],
+        "chatml_failures": totals["chatml_fail"],
+        "reformatted": totals["reformatted"],
+        "edge_cases_preserved": totals["edge"],
         "total_samples_out": len(all_kept),
         "shard_count": shard_count,
-        "jaccard_threshold": jaccard_threshold,
-        "shard_size": shard_size,
+        "jaccard_threshold": args.jaccard_threshold,
+        "shard_size": args.shard_size,
         "semantic_dedup": args.semantic_dedup,
         "lsh_config": {
             "num_perm": args.num_perm,
@@ -568,12 +569,12 @@ def run_dedup(args: argparse.Namespace) -> None:
 
     logger.info(
         "Dedup complete: %d in → %d out (%d exact dup, %d near dup, %d ChatML fail, %d edge preserved)",
-        total_in,
+        totals["in"],
         len(all_kept),
-        total_exact_dup,
-        total_near_dup,
-        total_chatml_fail,
-        total_edge_preserved,
+        totals["exact"],
+        totals["near"],
+        totals["chatml_fail"],
+        totals["edge"],
     )
 
 

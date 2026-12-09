@@ -24,6 +24,7 @@ import re
 import sys
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, overload
 
@@ -491,39 +492,82 @@ Return ONLY a JSON object matching the plan schema.
 """
 
 
-def build_mode_a_user_prompt(
-    arc_id: str,
-    seed: dict[str, Any],
-    jitter_seed: int,
-    beats: list[dict[str, Any]],
-    timeline: list[dict[str, str]],
-    sessions_skeleton: list[dict[str, Any]],
-    transcript_excerpts: str,
-    failed_attempt_feedback: str = "",
-) -> str:
-    beats_str = json.dumps(beats, indent=2, ensure_ascii=False)
-    timeline_str = json.dumps(timeline, indent=2, ensure_ascii=False)
-    sessions_str = json.dumps(sessions_skeleton, indent=2, ensure_ascii=False)
-    seed_str = json.dumps(seed, indent=2, ensure_ascii=False)
+@dataclass(frozen=True)
+class ModeAPromptContext:
+    arc_id: str
+    seed: dict[str, Any]
+    jitter_seed: int
+    beats: list[dict[str, Any]]
+    timeline: list[dict[str, str]]
+    sessions_skeleton: list[dict[str, Any]]
+    transcript_excerpts: str
+    failed_attempt_feedback: str = ""
+
+
+@dataclass(frozen=True)
+class ModeBPromptContext:
+    arc_id: str
+    seed: dict[str, Any]
+    jitter_seed: int
+    existing_sessions_excerpt: str
+    ledger_tls: str
+    facts_excerpt: str
+    regen_spec: str
+    failed_attempt_feedback: str = ""
+
+
+@dataclass(frozen=True)
+class CorpusSources:
+    seed_map: dict[str, dict[str, Any]]
+    records: dict[str, dict[str, Any]]
+    checkpoints: dict[str, dict[int, dict[str, Any]]]
+
+
+@dataclass(frozen=True)
+class LlmSessionConfig:
+    session: aiohttp.ClientSession
+    api_key: str
+
+
+@dataclass(frozen=True)
+class _ArcSeed:
+    arc_id: str
+    seed: dict[str, Any]
+    jitter_seed: int
+
+
+@dataclass(frozen=True)
+class _ModeAFixedFields:
+    arc_seed: _ArcSeed
+    beats: list[dict[str, Any]]
+    timeline: list[dict[str, str]]
+    sessions_skeleton: list[dict[str, Any]]
+
+
+def build_mode_a_user_prompt(ctx: ModeAPromptContext) -> str:
+    beats_str = json.dumps(ctx.beats, indent=2, ensure_ascii=False)
+    timeline_str = json.dumps(ctx.timeline, indent=2, ensure_ascii=False)
+    sessions_str = json.dumps(ctx.sessions_skeleton, indent=2, ensure_ascii=False)
+    seed_str = json.dumps(ctx.seed, indent=2, ensure_ascii=False)
 
     # Build schema reminder for free fields
     prompt = f"""\
-Reconstruct plan for {arc_id}.
+Reconstruct plan for {ctx.arc_id}.
 
 FIXED (reproduce exactly):
-- arc_id: {arc_id!r}
+- arc_id: {ctx.arc_id!r}
 - seed: {seed_str}
-- era_jitter: {{"seed": {jitter_seed}}}
-- beats ({len(beats)} beats, reproduce verbatim):
+- era_jitter: {{"seed": {ctx.jitter_seed}}}
+- beats ({len(ctx.beats)} beats, reproduce verbatim):
 {beats_str}
-- timeline ({len(timeline)} events, reproduce verbatim):
+- timeline ({len(ctx.timeline)} events, reproduce verbatim):
 {timeline_str}
 - sessions skeleton (n + turns fixed, you fill gap_before + focus):
 {sessions_str}
 
 TRANSCRIPT EXCERPTS (for authoring free fields plausibly):
 
-{transcript_excerpts}
+{ctx.transcript_excerpts}
 
 INSTRUCTIONS:
 Author the free fields (title, client, sessions[].gap_before, sessions[].focus,
@@ -537,8 +581,8 @@ sessions[{{n, turns, gap_before, focus}}], timeline, surface_subject,
 real_subject{{content, surfaces_around_turn, session}}, beats, ending{{session, turn, requirement}},
 era_jitter{{seed}}.
 """
-    if failed_attempt_feedback:
-        prompt += failed_attempt_feedback
+    if ctx.failed_attempt_feedback:
+        prompt += ctx.failed_attempt_feedback
     return prompt
 
 
@@ -580,26 +624,17 @@ Return ONLY a JSON plan object.
 """
 
 
-def build_mode_b_user_prompt(
-    arc_id: str,
-    seed: dict[str, Any],
-    jitter_seed: int,
-    existing_sessions_excerpt: str,
-    ledger_tls: str,
-    facts_excerpt: str,
-    regen_spec: str,
-    failed_attempt_feedback: str = "",
-) -> str:
-    seed_str = json.dumps(seed, indent=2, ensure_ascii=False)
+def build_mode_b_user_prompt(ctx: ModeBPromptContext) -> str:
+    seed_str = json.dumps(ctx.seed, indent=2, ensure_ascii=False)
     prompt = f"""\
-Design a complete plan for {arc_id} (REGEN arc).
+Design a complete plan for {ctx.arc_id} (REGEN arc).
 
 Seed (use exactly):
 {seed_str}
-era_jitter: {{"seed": {jitter_seed}}}
-arc_id: {arc_id!r}
+era_jitter: {{"seed": {ctx.jitter_seed}}}
+arc_id: {ctx.arc_id!r}
 
-REGEN SPEC: {regen_spec}
+REGEN SPEC: {ctx.regen_spec}
   Existing sessions are already written and will NOT be regenerated.
   You must design beats for ALL sessions (existing + new) that are consistent
   with the existing transcripts. The generator will only write the NEW sessions,
@@ -607,15 +642,15 @@ REGEN SPEC: {regen_spec}
 
 EXISTING SESSION TRANSCRIPTS (evidence for existing-session beats):
 
-{existing_sessions_excerpt}
+{ctx.existing_sessions_excerpt}
 
 LEDGER TIMELINE STRINGS (per-turn ledger.tl from existing sessions):
 
-{ledger_tls}
+{ctx.ledger_tls}
 
 GRANULAR FACTS (per-turn client statements):
 
-{facts_excerpt}
+{ctx.facts_excerpt}
 
 INSTRUCTIONS:
 1. Design 2-3 sessions total. Existing sessions keep their actual turn counts
@@ -633,8 +668,8 @@ INSTRUCTIONS:
 
 Return ONLY the complete JSON plan object.
 """
-    if failed_attempt_feedback:
-        prompt += failed_attempt_feedback
+    if ctx.failed_attempt_feedback:
+        prompt += ctx.failed_attempt_feedback
     return prompt
 
 
@@ -650,16 +685,7 @@ def choose_mode(arc_id: str, records: dict[str, dict[str, Any]]) -> str:
     return "B"
 
 
-async def reconstruct_one(
-    arc_id: str,
-    mode: str,
-    seed_map: dict[str, dict[str, Any]],
-    records: dict[str, dict[str, Any]],
-    checkpoints: dict[str, dict[int, dict[str, Any]]],
-    session: aiohttp.ClientSession,
-    api_key: str,
-) -> dict[str, Any]:
-    # Resolve seed + jitter
+def _resolve_arc_seed(arc_id: str, seed_map: dict[str, dict[str, Any]]) -> _ArcSeed:
     row = seed_map.get(arc_id)
     if row is None:
         raise RuntimeError(f"No seed_map entry for {arc_id}")
@@ -668,361 +694,384 @@ async def reconstruct_one(
         # seed_map row's "seed" key IS the seed dict
         seed = row.get("seed", {})
     jitter_seed = row.get("jitter_seed") or (JITTER_SEED_BASE + int(arc_id.split("_")[1]))
+    return _ArcSeed(arc_id=arc_id, seed=seed, jitter_seed=jitter_seed)
 
+
+def _build_mode_a_excerpts(rec_sessions: list[dict[str, Any]]) -> str:
+    excerpts_parts = []
+    for s in rec_sessions:
+        n = s.get("n", "?")
+        turns = s.get("turns", [])
+        excerpts_parts.append(f"--- Session {n} ({len(turns)} turns) ---")
+        excerpts_parts.append(excerpt_full_turns(turns, max_turns=16))
+        excerpts_parts.append(excerpt_client_lines(turns, max_lines=8))
+    return "\n".join(excerpts_parts)
+
+
+def _canonize_mode_a_plan(plan: dict[str, Any], fixed: _ModeAFixedFields) -> dict[str, Any]:
+    # Canonize: force mechanical fields to exact values (belt + suspenders)
+    plan["arc_id"] = fixed.arc_seed.arc_id
+    plan["seed"] = fixed.arc_seed.seed
+    plan["era_jitter"] = {"seed": fixed.arc_seed.jitter_seed}
+    plan["beats"] = fixed.beats
+    plan["timeline"] = fixed.timeline
+    # Force sessions n/turns to skeleton; preserve LLM's gap_before/focus
+    llm_sessions = plan.get("sessions", [])
+    by_n = {s.get("n"): s for s in llm_sessions if isinstance(s.get("n"), int)}
+    fixed_sessions = []
+    for sk in fixed.sessions_skeleton:
+        n = sk["n"]
+        llm_s = by_n.get(n, {})
+        gap_before = None if n == 1 else (llm_s.get("gap_before") or "one week")
+        fixed_sessions.append(
+            {
+                "n": n,
+                "turns": sk["turns"],
+                "gap_before": gap_before,
+                "focus": llm_s.get("focus", f"Session {n} focus"),
+            }
+        )
+    plan["sessions"] = fixed_sessions
+
+    # Calendar scrub: replace month names / years that would trip _MONTH_RE
+    scrubbed = scrub_calendar(plan)
+    if not isinstance(scrubbed, dict):
+        raise RuntimeError("calendar scrub produced a non-object plan")
+    _sanitize_client_notes(scrubbed)
+    return scrubbed
+
+
+def _build_mode_b_excerpts(ckpt_by_n: dict[int, dict[str, Any]]) -> tuple[str, str, str]:
+    parts = []
+    tls_parts = []
+    facts_parts = []
+    for n in sorted(ckpt_by_n):
+        row_ck = ckpt_by_n[n]
+        turns = row_ck.get("turns", [])
+        parts.append(f"--- Session {n} ({len(turns)} turns, {row_ck.get('writer_model', '?')}) ---")
+        parts.append(excerpt_full_turns(turns, max_turns=20))
+        parts.append(excerpt_client_lines(turns, max_lines=6))
+        tls_parts.append(f"Session {n} ledger.tl:\n{collect_ledger_tls(row_ck)}")
+        facts_parts.append(f"Session {n} facts:\n{collect_facts(row_ck.get('facts'))}")
+    return "\n".join(parts), "\n".join(tls_parts), "\n".join(facts_parts)
+
+
+def _regen_spec_for_arc(arc_id: str, ckpt_by_n: dict[int, dict[str, Any]]) -> str:
+    specs = {
+        "arc_0266": "Existing: s1 (41 turns), s2 (28 turns). Regenerate: s3 (new).",
+        "arc_0326": "Existing: s1 (42 turns). Regenerate: s2 + s3 (new).",
+    }
+    if arc_id in specs:
+        return specs[arc_id]
+    existing_ns = sorted(ckpt_by_n.keys())
+    return f"Existing: sessions {existing_ns}. Regenerate: remaining to reach 2-3 total."
+
+
+def _canonize_mode_b_plan(
+    plan: dict[str, Any],
+    arc_seed: _ArcSeed,
+    ckpt_by_n: dict[int, dict[str, Any]],
+) -> dict[str, Any]:
+    # Canonize arc_id/seed/era_jitter
+    plan["arc_id"] = arc_seed.arc_id
+    plan["seed"] = arc_seed.seed
+    plan["era_jitter"] = {"seed": arc_seed.jitter_seed}
+
+    scrubbed = scrub_calendar(plan)
+    if not isinstance(scrubbed, dict):
+        raise RuntimeError("calendar scrub produced a non-object plan")
+
+    # Canonize Mode B sessions (force n=1..N sequential, clamp turns) and timeline anchors
+    _canonize_mode_b_sessions(scrubbed, ckpt_by_n, arc_seed.arc_id)
+    _canonize_timeline_anchors(scrubbed)
+    _sanitize_client_notes(scrubbed)
+    _canonize_subjects(scrubbed)
+    _canonize_ending_and_beats(scrubbed)
+    return scrubbed
+
+
+async def _run_lint_retry_loop(
+    arc_id: str,
+    system: str,
+    build_prompt: Callable[[str], str],
+    finalize_plan: Callable[[dict[str, Any]], dict[str, Any]],
+    llm: LlmSessionConfig,
+) -> dict[str, Any]:
+    last_feedback = ""
+    errors: list[str] = []
+    warnings: list[str] = []
+    for attempt in range(1 + LINT_RETRIES):
+        user_prompt = build_prompt(last_feedback)
+        raw_plan = await call_llm(
+            llm.session,
+            [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user_prompt},
+            ],
+            llm.api_key,
+        )
+        plan = finalize_plan(raw_plan)
+        errors, warnings = lint_plan(plan)
+        if not errors:
+            return plan
+        print(f"  [{arc_id}] attempt {attempt + 1}/{1 + LINT_RETRIES} lint errors: {errors[:3]}", flush=True)
+        last_feedback = _lint_feedback_suffix(errors, warnings)
+    raise RuntimeError(f"[{arc_id}] lint still failing after {1 + LINT_RETRIES} attempts: {errors} / {warnings}")
+
+
+async def _reconstruct_mode_a(
+    arc_seed: _ArcSeed,
+    rec: dict[str, Any],
+    llm: LlmSessionConfig,
+) -> dict[str, Any]:
+    beats = rec.get("beats_planned")
+    if not beats:
+        raise RuntimeError(f"Mode A: no beats_planned for {arc_seed.arc_id}")
+    timeline = parse_timeline_final(rec.get("timeline_final", ""))
+    if not timeline:
+        raise RuntimeError(
+            f"Mode A: empty timeline for {arc_seed.arc_id} (raw={rec.get('timeline_final', '')[:200]!r})"
+        )
+    rec_sessions = rec.get("sessions", [])
+    if not rec_sessions:
+        raise RuntimeError(f"Mode A: no sessions in record for {arc_seed.arc_id}")
+    fixed = _ModeAFixedFields(
+        arc_seed=arc_seed,
+        beats=beats,
+        timeline=timeline,
+        sessions_skeleton=clamp_sessions(rec_sessions),
+    )
+    transcript_excerpts = _build_mode_a_excerpts(rec_sessions)
+
+    def _build_prompt(feedback: str) -> str:
+        return build_mode_a_user_prompt(
+            ModeAPromptContext(
+                arc_id=arc_seed.arc_id,
+                seed=arc_seed.seed,
+                jitter_seed=arc_seed.jitter_seed,
+                beats=fixed.beats,
+                timeline=fixed.timeline,
+                sessions_skeleton=fixed.sessions_skeleton,
+                transcript_excerpts=transcript_excerpts,
+                failed_attempt_feedback=feedback,
+            )
+        )
+
+    return await _run_lint_retry_loop(
+        arc_seed.arc_id,
+        MODE_A_SYSTEM,
+        _build_prompt,
+        lambda raw: _canonize_mode_a_plan(raw, fixed),
+        llm,
+    )
+
+
+async def _reconstruct_mode_b(
+    arc_seed: _ArcSeed,
+    ckpt_by_n: dict[int, dict[str, Any]],
+    llm: LlmSessionConfig,
+) -> dict[str, Any]:
+    existing_excerpt, ledger_tls, facts_excerpt = _build_mode_b_excerpts(ckpt_by_n)
+    regen_spec = _regen_spec_for_arc(arc_seed.arc_id, ckpt_by_n)
+
+    def _build_prompt(feedback: str) -> str:
+        return build_mode_b_user_prompt(
+            ModeBPromptContext(
+                arc_id=arc_seed.arc_id,
+                seed=arc_seed.seed,
+                jitter_seed=arc_seed.jitter_seed,
+                existing_sessions_excerpt=existing_excerpt,
+                ledger_tls=ledger_tls,
+                facts_excerpt=facts_excerpt,
+                regen_spec=regen_spec,
+                failed_attempt_feedback=feedback,
+            )
+        )
+
+    return await _run_lint_retry_loop(
+        arc_seed.arc_id,
+        MODE_B_SYSTEM,
+        _build_prompt,
+        lambda raw: _canonize_mode_b_plan(raw, arc_seed, ckpt_by_n),
+        llm,
+    )
+
+
+async def reconstruct_one(
+    arc_id: str,
+    mode: str,
+    sources: CorpusSources,
+    llm: LlmSessionConfig,
+) -> dict[str, Any]:
+    arc_seed = _resolve_arc_seed(arc_id, sources.seed_map)
     if mode == "A":
-        rec = records.get(arc_id)
+        rec = sources.records.get(arc_id)
         if rec is None:
             raise RuntimeError(f"Mode A: no record for {arc_id}")
-        beats = rec.get("beats_planned")
-        if not beats:
-            raise RuntimeError(f"Mode A: no beats_planned for {arc_id}")
-        timeline = parse_timeline_final(rec.get("timeline_final", ""))
-        if not timeline:
-            raise RuntimeError(f"Mode A: empty timeline for {arc_id} (raw={rec.get('timeline_final', '')[:200]!r})")
-
-        # Sessions skeleton: clamped turns
-        rec_sessions = rec.get("sessions", [])
-        if not rec_sessions:
-            raise RuntimeError(f"Mode A: no sessions in record for {arc_id}")
-        sessions_skeleton = clamp_sessions(rec_sessions)
-
-        # Transcript excerpts: build from record sessions
-        excerpts_parts = []
-        for s in rec_sessions:
-            n = s.get("n", "?")
-            turns = s.get("turns", [])
-            excerpts_parts.append(f"--- Session {n} ({len(turns)} turns) ---")
-            excerpts_parts.append(excerpt_full_turns(turns, max_turns=16))
-            excerpts_parts.append(excerpt_client_lines(turns, max_lines=8))
-        transcript_excerpts = "\n".join(excerpts_parts)
-
-        system = MODE_A_SYSTEM
-        last_feedback = ""
-        for attempt in range(1 + LINT_RETRIES):
-            user_prompt = build_mode_a_user_prompt(
-                arc_id,
-                seed,
-                jitter_seed,
-                beats,
-                timeline,
-                sessions_skeleton,
-                transcript_excerpts,
-                failed_attempt_feedback=last_feedback,
-            )
-            plan = await call_llm(
-                session,
-                [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user_prompt},
-                ],
-                api_key,
-            )
-
-            # Canonize: force mechanical fields to exact values (belt + suspenders)
-            plan["arc_id"] = arc_id
-            plan["seed"] = seed
-            plan["era_jitter"] = {"seed": jitter_seed}
-            plan["beats"] = beats
-            plan["timeline"] = timeline
-            # Force sessions n/turns to skeleton; preserve LLM's gap_before/focus
-            llm_sessions = plan.get("sessions", [])
-            # Build map by n
-            by_n = {s.get("n"): s for s in llm_sessions if isinstance(s.get("n"), int)}
-            fixed_sessions = []
-            for sk in sessions_skeleton:
-                n = sk["n"]
-                llm_s = by_n.get(n, {})
-                fixed_sessions.append(
-                    {
-                        "n": n,
-                        "turns": sk["turns"],
-                        "gap_before": llm_s.get("gap_before"),
-                        "focus": llm_s.get("focus", f"Session {n} focus"),
-                    }
-                )
-                # Ensure gap_before null for s1
-                if n == 1:
-                    fixed_sessions[-1]["gap_before"] = None
-                elif fixed_sessions[-1]["gap_before"] is None:
-                    fixed_sessions[-1]["gap_before"] = "one week"
-            plan["sessions"] = fixed_sessions
-
-            # Calendar scrub: replace month names / years that would trip _MONTH_RE
-            scrubbed = scrub_calendar(plan)
-            if not isinstance(scrubbed, dict):
-                raise RuntimeError("calendar scrub produced a non-object plan")
-            plan = scrubbed
-            _sanitize_client_notes(plan)
-
-            errors, warnings = lint_plan(plan)
-            if not errors:
-                return plan
-            print(f"  [{arc_id}] attempt {attempt + 1}/{1 + LINT_RETRIES} lint errors: {errors[:3]}", flush=True)
-            last_feedback = _lint_feedback_suffix(errors, warnings)
-
-        # Exhausted retries
-        raise RuntimeError(f"[{arc_id}] lint still failing after {1 + LINT_RETRIES} attempts: {errors} / {warnings}")
-
+        return await _reconstruct_mode_a(arc_seed, rec, llm)
     if mode == "B":
-        # Collect checkpoint rows for this arc
-        ckpt_by_n = checkpoints.get(arc_id, {})
+        ckpt_by_n = sources.checkpoints.get(arc_id, {})
         if not ckpt_by_n:
             raise RuntimeError(f"Mode B: no checkpoint for {arc_id}")
-
-        # Existing sessions excerpt
-        parts = []
-        tls_parts = []
-        facts_parts = []
-        for n in sorted(ckpt_by_n):
-            row_ck = ckpt_by_n[n]
-            turns = row_ck.get("turns", [])
-            parts.append(f"--- Session {n} ({len(turns)} turns, {row_ck.get('writer_model', '?')}) ---")
-            parts.append(excerpt_full_turns(turns, max_turns=20))
-            parts.append(excerpt_client_lines(turns, max_lines=6))
-            tls_parts.append(f"Session {n} ledger.tl:\n{collect_ledger_tls(row_ck)}")
-            facts_parts.append(f"Session {n} facts:\n{collect_facts(row_ck.get('facts'))}")
-        existing_excerpt = "\n".join(parts)
-        ledger_tls = "\n".join(tls_parts)
-        facts_excerpt = "\n".join(facts_parts)
-
-        # Regen spec: which sessions need generation
-        if arc_id == "arc_0266":
-            regen_spec = "Existing: s1 (41 turns), s2 (28 turns). Regenerate: s3 (new)."
-        elif arc_id == "arc_0326":
-            regen_spec = "Existing: s1 (42 turns). Regenerate: s2 + s3 (new)."
-        else:
-            existing_ns = sorted(ckpt_by_n.keys())
-            regen_spec = f"Existing: sessions {existing_ns}. Regenerate: remaining to reach 2-3 total."
-
-        system = MODE_B_SYSTEM
-        last_feedback = ""
-        for attempt in range(1 + LINT_RETRIES):
-            user_prompt = build_mode_b_user_prompt(
-                arc_id,
-                seed,
-                jitter_seed,
-                existing_excerpt,
-                ledger_tls,
-                facts_excerpt,
-                regen_spec,
-                failed_attempt_feedback=last_feedback,
-            )
-            plan = await call_llm(
-                session,
-                [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user_prompt},
-                ],
-                api_key,
-            )
-
-            # Canonize arc_id/seed/era_jitter
-            plan["arc_id"] = arc_id
-            plan["seed"] = seed
-            plan["era_jitter"] = {"seed": jitter_seed}
-
-            scrubbed = scrub_calendar(plan)
-            if not isinstance(scrubbed, dict):
-                raise RuntimeError("calendar scrub produced a non-object plan")
-            plan = scrubbed
-
-            # Canonize Mode B sessions (force n=1..N sequential, clamp turns) and timeline anchors
-            _canonize_mode_b_sessions(plan, ckpt_by_n, arc_id)
-            _canonize_timeline_anchors(plan)
-            _sanitize_client_notes(plan)
-            _canonize_subjects(plan)
-            _canonize_ending_and_beats(plan)
-
-            errors, warnings = lint_plan(plan)
-            if not errors:
-                return plan
-            print(f"  [{arc_id}] attempt {attempt + 1}/{1 + LINT_RETRIES} lint errors: {errors[:3]}", flush=True)
-            last_feedback = _lint_feedback_suffix(errors, warnings)
-
-        raise RuntimeError(f"[{arc_id}] lint still failing after {1 + LINT_RETRIES} attempts: {errors} / {warnings}")
-
+        return await _reconstruct_mode_b(arc_seed, ckpt_by_n, llm)
     raise ValueError(f"Unknown mode {mode}")
 
 
 # --- Mode B session/timeline canonizers (fix LLM n=None and invalid anchors) ---
+def _existing_session_budgets(ckpt_by_n: dict[int, dict[str, Any]]) -> dict[int, int]:
+    budgets: dict[int, int] = {}
+    for n in sorted(ckpt_by_n.keys()):
+        cnt = len(ckpt_by_n[n].get("turns", []))
+        budgets[n] = max(SESSION_TURNS_MIN, min(SESSION_TURNS_MAX, cnt or 24))
+    return budgets
+
+
+def _desired_session_numbers(arc_id: str, llm_sessions: list[Any], existing_sorted: list[int]) -> list[int]:
+    if arc_id in {"arc_0266", "arc_0326"}:
+        return [1, 2, 3]
+    target_n = len(llm_sessions) if llm_sessions else len(existing_sorted)
+    max_existing = max(existing_sorted) if existing_sorted else 2
+    target_n = max(2, min(3, max(target_n, len(existing_sorted), max_existing)))
+    return list(range(1, target_n + 1))
+
+
+def _extract_session_focus(llm_s: dict[str, Any], sess_n: int) -> str:
+    for fk in ("focus", "what_unfolds_here", "session_focus", "description"):
+        val = llm_s.get(fk)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return f"therapeutic work continues in session {sess_n} building on prior material"
+
+
+def _extract_session_gap_before(llm_s: dict[str, Any], sess_n: int) -> str | None:
+    if sess_n == 1:
+        return None
+    default_gap = "two weeks later" if sess_n == SECOND_SESSION_N else "three weeks later"
+    raw_gap = next(
+        (llm_s.get(gk) for gk in ("gap_before", "gap_prior_to_this_one", "gap") if llm_s.get(gk) is not None),
+        None,
+    )
+    if raw_gap is True:
+        return "one month apart"
+    if isinstance(raw_gap, str):
+        return raw_gap.strip() or default_gap
+    return default_gap
+
+
+def _resolve_session_turns(llm_s: dict[str, Any], sess_n: int, existing_budgets: dict[int, int]) -> int:
+    if sess_n in existing_budgets:
+        return existing_budgets[sess_n]
+    turns_raw = llm_s.get("turns") if isinstance(llm_s.get("turns"), int) else None
+    if turns_raw is None:
+        planned = llm_s.get("planned_turn_count")
+        turns_raw = planned if isinstance(planned, int) else 24
+    return max(SESSION_TURNS_MIN, min(SESSION_TURNS_MAX, turns_raw))
+
+
+def _clamp_total_session_turns(normalized: list[dict[str, Any]]) -> None:
+    total = sum(s["turns"] for s in normalized)
+    if total <= TOTAL_TURNS_MAX:
+        return
+    excess = total - TOTAL_TURNS_MAX
+    for s in reversed(normalized):
+        if excess <= 0:
+            break
+        reducible = s["turns"] - SESSION_TURNS_MIN
+        dec = min(reducible, excess)
+        s["turns"] -= dec
+        excess -= dec
+
+
 def _canonize_mode_b_sessions(plan: dict[str, Any], ckpt_by_n: dict[int, dict[str, Any]], arc_id: str) -> None:
     """Force sessions to sequential 1..N, preserving LLM focus/gap_before by position."""
-    # Existing budgets clamped 8..40
     existing_sorted = sorted(ckpt_by_n.keys())
-    existing_budgets = {}
-    for n in existing_sorted:
-        cnt = len(ckpt_by_n[n].get("turns", []))
-        cnt = max(SESSION_TURNS_MIN, min(SESSION_TURNS_MAX, cnt or 24))
-        existing_budgets[n] = cnt
-
-    # Desired N: for our two regen arcs we know exact N=3
-    if arc_id in {"arc_0266", "arc_0326"}:
-        wanted = [1, 2, 3]
-    else:
-        # generic: keep existing + infer new count from LLM sessions
-        sessions_src = plan.get("sessions")
-        llm_sessions = sessions_src if isinstance(sessions_src, list) else []
-        # target total is max(existing, len(llm_sessions)) clamped to 2..3
-        target_n = len(llm_sessions) if llm_sessions else len(existing_sorted)
-        target_n = max(2, min(3, max(target_n, len(existing_sorted), max(existing_sorted) if existing_sorted else 2)))
-        # If existing are 1..k, wanted = 1..target_n
-        wanted = list(range(1, target_n + 1))
-
+    existing_budgets = _existing_session_budgets(ckpt_by_n)
     sessions_src = plan.get("sessions")
     llm_sessions = sessions_src if isinstance(sessions_src, list) else []
+    wanted = _desired_session_numbers(arc_id, llm_sessions, existing_sorted)
 
     normalized: list[dict[str, Any]] = []
     for idx, sess_n in enumerate(wanted):
-        # Pick LLM session by positional index, not by n (since LLM invents n)
         llm_s = llm_sessions[idx] if idx < len(llm_sessions) and isinstance(llm_sessions[idx], dict) else {}
-        # Focus: try multiple keys the LLM might use
-        focus = ""
-        for fk in ("focus", "what_unfolds_here", "session_focus", "description"):
-            v = llm_s.get(fk)
-            if isinstance(v, str) and v.strip():
-                focus = v.strip()
-                break
-        if not focus:
-            # fallback generic
-            focus = f"therapeutic work continues in session {sess_n} building on prior material"
+        normalized.append(
+            {
+                "n": sess_n,
+                "turns": _resolve_session_turns(llm_s, sess_n, existing_budgets),
+                "gap_before": _extract_session_gap_before(llm_s, sess_n),
+                "focus": _extract_session_focus(llm_s, sess_n),
+            }
+        )
 
-        # gap_before handling: multiple possible keys
-        gap_before = None
-        for gk in ("gap_before", "gap_prior_to_this_one", "gap"):
-            gv = llm_s.get(gk)
-            if gv is not None:
-                gap_before = gv
-                break
-        if sess_n == 1:
-            gap_before = None
-        elif gap_before is True:
-            gap_before = "one month apart"
-        elif gap_before is False or gap_before is None:
-            gap_before = "two weeks later" if sess_n == SECOND_SESSION_N else "three weeks later"
-        elif isinstance(gap_before, str):
-            gap_before = gap_before.strip() or (
-                "two weeks later" if sess_n == SECOND_SESSION_N else "three weeks later"
-            )
-        else:
-            gap_before = "two weeks later" if sess_n == SECOND_SESSION_N else "three weeks later"
-
-        if sess_n in existing_budgets:
-            turns = existing_budgets[sess_n]
-        else:
-            # new session: take turns from LLM or default 22-26
-            turns_raw = llm_s.get("turns") if isinstance(llm_s.get("turns"), int) else None
-            if turns_raw is None:
-                turns_raw = llm_s.get("planned_turn_count") if isinstance(llm_s.get("planned_turn_count"), int) else 24
-                if not isinstance(turns_raw, int):
-                    turns_raw = 24
-            turns = max(SESSION_TURNS_MIN, min(SESSION_TURNS_MAX, turns_raw))
-
-        normalized.append({"n": sess_n, "turns": turns, "gap_before": gap_before, "focus": focus})
-
-    # Enforce total 16..120
-    total = sum(s["turns"] for s in normalized)
-    if total > TOTAL_TURNS_MAX:
-        excess = total - TOTAL_TURNS_MAX
-        # shrink new sessions first, then existing if needed
-        for s in reversed(normalized):
-            if excess <= 0:
-                break
-            if s["n"] not in existing_budgets or excess > 0:
-                reducible = s["turns"] - SESSION_TURNS_MIN
-                dec = min(reducible, excess)
-                s["turns"] -= dec
-                excess -= dec
+    _clamp_total_session_turns(normalized)
     plan["sessions"] = normalized
+
+
+def _default_timeline() -> list[dict[str, str]]:
+    return [
+        {"anchor": "-3m", "event": "background event before therapy", "provenance": "untold"},
+        {"anchor": "now", "event": "present moment in therapy room", "provenance": "told"},
+    ]
+
+
+def _normalize_anchor_str(anchor: str) -> str | None:
+    if anchor == "now" or re.match(r"^-\d+(y|m|w|d)$", anchor):
+        return anchor
+    letter_match = re.match(r"^(-\d+)[a-zA-Z]$", anchor)
+    if letter_match:
+        return f"{letter_match.group(1)}w"
+    if re.match(r"^-\d+$", anchor):
+        return anchor + "w"
+    spaced_match = re.search(r"(-\d+)\s*([ymwd])", anchor)
+    if spaced_match:
+        return f"{spaced_match.group(1)}{spaced_match.group(2)}"
+    return None
+
+
+def _normalize_timeline_entry(raw_entry: Any) -> dict[str, str] | None:
+    if not isinstance(raw_entry, dict):
+        return None
+    event = str(raw_entry.get("event", "")).strip()
+    if not event:
+        return None
+    anchor = _normalize_anchor_str(str(raw_entry.get("anchor", "")).strip())
+    if anchor is None:
+        return None
+    prov = str(raw_entry.get("provenance", "told")).strip().lower()
+    if prov == "revision" or prov not in ("told", "claim", "untold"):
+        prov = "told"
+    return {"anchor": anchor, "event": event, "provenance": prov}
+
+
+def _pad_short_timeline(fixed: list[dict[str, str]]) -> list[dict[str, str]]:
+    if not fixed:
+        return _default_timeline()
+    if fixed[0]["anchor"] == "now":
+        return [
+            {"anchor": "-3m", "event": "background event before therapy", "provenance": "untold"},
+            fixed[0],
+        ]
+    return [
+        fixed[0],
+        {"anchor": "now", "event": "present moment in therapy room", "provenance": "told"},
+    ]
 
 
 def _canonize_timeline_anchors(plan: dict[str, Any]) -> None:
     """Fix invalid anchors like -2h -> -2w, ensure ends at now and chronological."""
     tl = plan.get("timeline")
     if not isinstance(tl, list):
-        # Fallback: create minimal valid timeline (lint requires >=2 events, ending at now)
-        plan["timeline"] = [
-            {"anchor": "-3m", "event": "background event before therapy", "provenance": "untold"},
-            {"anchor": "now", "event": "present moment in therapy room", "provenance": "told"},
-        ]
+        plan["timeline"] = _default_timeline()
         return
-    fixed = []
-    for e in tl:
-        if not isinstance(e, dict):
-            continue
-        anchor = str(e.get("anchor", "")).strip()
-        event = str(e.get("event", "")).strip()
-        prov = str(e.get("provenance", "told")).strip().lower()
-        if prov == "revision":
-            prov = "told"
-        if prov not in ("told", "claim", "untold"):
-            prov = "told"
-        if not event:
-            continue
-        # Fix anchor
-        if anchor == "now" or re.match(r"^-\d+(y|m|w|d)$", anchor):
-            pass
-        elif re.match(r"^-\d+[a-zA-Z]$", anchor):
-            # invalid unit like -2h -> map to -2w
-            m = re.match(r"^(-\d+)[a-zA-Z]$", anchor)
-            if m:
-                num = m.group(1)
-                # map h->w, other -> w or d
-                anchor = f"{num}w"
-            else:
-                continue
-        elif re.match(r"^-\d+$", anchor):
-            anchor = anchor + "w"
-        else:
-            # try to extract something like "-2 w" or "2w"
-            m2 = re.search(r"(-\d+)\s*([ymwd])", anchor)
-            if m2:
-                anchor = f"{m2.group(1)}{m2.group(2)}"
-            else:
-                continue
-        fixed.append({"anchor": anchor, "event": event, "provenance": prov})
-    if not fixed or len(fixed) < MIN_TIMELINE_ANCHORS:
-        if not fixed:
-            plan["timeline"] = [
-                {"anchor": "-3m", "event": "background event before therapy", "provenance": "untold"},
-                {"anchor": "now", "event": "present moment in therapy room", "provenance": "told"},
-            ]
-            return
-        # Single event -> pad with appropriate anchor to make 2
-        if len(fixed) == 1:
-            if fixed[0]["anchor"] == "now":
-                fixed.insert(0, {"anchor": "-3m", "event": "background event before therapy", "provenance": "untold"})
-            else:
-                fixed.append({"anchor": "now", "event": "present moment in therapy room", "provenance": "told"})
-            plan["timeline"] = fixed
-            # Also ensure chronological for this padded case
-            # fall through to final sort? but we can just return after padding if needed
-            # ensure ends at now already
-            return
-    # Ensure ends at now
-    if fixed[-1]["anchor"] != "now":
-        # If already has now somewhere not at end, move it
-        has_now = any(x["anchor"] == "now" for x in fixed)
-        if not has_now:
-            # Add now entry if missing: infer from last event
-            fixed.append({"anchor": "now", "event": "present moment in therapy room", "provenance": "told"})
-        else:
-            # Move now to end
-            now_entries = [x for x in fixed if x["anchor"] == "now"]
-            non_now = [x for x in fixed if x["anchor"] != "now"]
-            # Sort non_now chronologically
-            non_now.sort(
-                key=lambda e: (
-                    float("inf")
-                    if e["anchor"] == "now"
-                    else -int(e["anchor"][1:-1]) * {"y": 52, "m": 4, "w": 1, "d": 1 / 7}[e["anchor"][-1]]
-                )
-            )
-            fixed = non_now + now_entries
-    # Sort chronologically (oldest first) except keep now last
-    non_now = [x for x in fixed if x["anchor"] != "now"]
+    fixed = [entry for raw in tl if (entry := _normalize_timeline_entry(raw)) is not None]
+    if len(fixed) < MIN_TIMELINE_ANCHORS:
+        plan["timeline"] = _pad_short_timeline(fixed)
+        return
+    if not any(x["anchor"] == "now" for x in fixed):
+        fixed.append({"anchor": "now", "event": "present moment in therapy room", "provenance": "told"})
     now_entries = [x for x in fixed if x["anchor"] == "now"]
+    non_now = [x for x in fixed if x["anchor"] != "now"]
     with contextlib.suppress(Exception):
-        non_now.sort(key=lambda e: -int(e["anchor"][1:-1]) * {"y": 52, "m": 4, "w": 1, "d": 1 / 7}[e["anchor"][-1]])
+        non_now.sort(key=lambda e: _anchor_sort_key(e["anchor"]))
     plan["timeline"] = non_now + now_entries
 
 
@@ -1047,6 +1096,17 @@ def _sanitize_client_notes(plan: dict[str, Any]) -> None:
             client["notes"] = "client reports " + notes[0].lower() + notes[1:] if notes else notes
 
 
+def _collect_session_turns_map(sessions: Any) -> tuple[list[int], dict[int, Any]]:
+    valid_ns: list[int] = []
+    turns_map: dict[int, Any] = {}
+    if isinstance(sessions, list):
+        for entry in sessions:
+            if isinstance(entry, dict) and isinstance(entry.get("n"), int):
+                valid_ns.append(entry["n"])
+                turns_map[entry["n"]] = entry.get("turns", 24)
+    return (valid_ns or [1, 2, 3]), turns_map
+
+
 def _canonize_subjects(plan: dict[str, Any]) -> None:
     """Ensure surface_subject and real_subject pass lint."""
     surface_val = plan.get("surface_subject")
@@ -1057,46 +1117,55 @@ def _canonize_subjects(plan: dict[str, Any]) -> None:
         rs = {}
         plan["real_subject"] = rs
     if not isinstance(rs.get("content"), str) or not rs["content"].strip():
-        rs["content"] = (
-            plan["surface_subject"][:120]
-            if isinstance(plan.get("surface_subject"), str)
-            else "underlying worry the client avoids naming directly"
-        )
-    # Ensure session is valid int within sessions range
-    sessions = plan.get("sessions")
-    valid_ns: list[int] = []
-    if isinstance(sessions, list):
-        for entry in sessions:
-            if isinstance(entry, dict) and isinstance(entry.get("n"), int):
-                valid_ns.append(entry["n"])
-    if not valid_ns:
-        valid_ns = [1, 2, 3]
-    sess_raw = rs.get("session")
-    sess: int | None = None
-    try:
-        if isinstance(sess_raw, int) or (isinstance(sess_raw, str) and sess_raw.isdigit()):
-            sess = int(sess_raw)
-    except Exception:
-        sess = None
+        rs["content"] = plan["surface_subject"][:120]
+
+    valid_ns, turns_map = _collect_session_turns_map(plan.get("sessions"))
+    sess = _safe_int(rs.get("session"))
     if sess not in valid_ns:
-        # default to last session
-        rs["session"] = max(valid_ns) if valid_ns else 3
-    # Ensure surfaces_around_turn int >=3 and <= session turns
-    turns_map: dict[int, Any] = {}
-    if isinstance(sessions, list):
-        for entry in sessions:
-            if isinstance(entry, dict) and isinstance(entry.get("n"), int):
-                turns_map[entry["n"]] = entry.get("turns", 24)
+        rs["session"] = max(valid_ns)
     sess_n = rs.get("session")
     max_turns = turns_map.get(sess_n, 24) if isinstance(sess_n, int) else 24
-    turn_raw = rs.get("surfaces_around_turn")
-    try:
-        turn_val = int(turn_raw) if turn_raw is not None else None
-    except Exception:
-        turn_val = None
-    if not isinstance(turn_val, int) or turn_val < MIN_SURFACES_TURN or turn_val > max_turns:
-        # pick middle of session, but >=3 and <= max_turns
+    turn_val = _safe_int(rs.get("surfaces_around_turn"))
+    if turn_val is None or turn_val < MIN_SURFACES_TURN or turn_val > max_turns:
         rs["surfaces_around_turn"] = min(max(MIN_SURFACES_TURN, max_turns // 2), max_turns)
+
+
+def _canonize_ending(plan: dict[str, Any], turns_map: dict[int, int]) -> None:
+    ending = plan.get("ending")
+    if not isinstance(ending, dict):
+        return
+    valid_ns = set(turns_map.keys())
+    sess_i = _safe_int(ending.get("session"))
+    if sess_i not in valid_ns:
+        sess_i = max(valid_ns)
+        ending["session"] = sess_i
+    max_t = turns_map.get(sess_i, 24)
+    ending["turn"] = _clamp(_safe_int(ending.get("turn"), 3), 1, max_t)
+    if not isinstance(ending.get("requirement"), str) or not ending["requirement"].strip():
+        ending["requirement"] = "therapist holds the ending and plans next steps"
+
+
+def _canonize_single_beat(beat: Any, turns_map: dict[int, int]) -> None:
+    if not isinstance(beat, dict):
+        return
+    sess_i = _safe_int(beat.get("session"))
+    if sess_i is None:
+        return
+    valid_ns = set(turns_map.keys())
+    if sess_i not in valid_ns:
+        sess_i = min(valid_ns, key=lambda x: abs(x - sess_i))
+        beat["session"] = sess_i
+    max_t = turns_map.get(sess_i, 24)
+    beat["turn"] = _clamp(_safe_int(beat.get("turn"), 3), 1, max_t)
+    for pk, rk in [("plant_session", "plant_turn"), ("revise_session", "revise_turn")]:
+        ps_i = _safe_int(beat.get(pk))
+        pt_i = _safe_int(beat.get(rk))
+        if ps_i is None or pt_i is None:
+            continue
+        if ps_i not in valid_ns:
+            beat[pk] = sess_i
+            ps_i = sess_i
+        beat[rk] = _clamp(pt_i, 1, turns_map.get(ps_i, 24))
 
 
 def _canonize_ending_and_beats(plan: dict[str, Any]) -> None:
@@ -1104,78 +1173,18 @@ def _canonize_ending_and_beats(plan: dict[str, Any]) -> None:
     sessions = plan.get("sessions")
     if not isinstance(sessions, list):
         return
-    turns_map = {}
-    valid_ns = set()
-    for s in sessions:
-        if isinstance(s, dict) and isinstance(s.get("n"), int) and isinstance(s.get("turns"), int):
-            turns_map[s["n"]] = s["turns"]
-            valid_ns.add(s["n"])
+    turns_map = {
+        s["n"]: s["turns"]
+        for s in sessions
+        if isinstance(s, dict) and isinstance(s.get("n"), int) and isinstance(s.get("turns"), int)
+    }
     if not turns_map:
         return
-    # Clamp ending
-    ending = plan.get("ending")
-    if isinstance(ending, dict):
-        sess = ending.get("session")
-        turn = ending.get("turn")
-        try:
-            sess_i = int(sess) if sess is not None else None
-        except Exception:
-            sess_i = None
-        if sess_i not in valid_ns:
-            sess_i = max(valid_ns)
-            ending["session"] = sess_i
-        # Clamp turn to budget
-        max_t = turns_map.get(sess_i, 24)
-        try:
-            t_i = int(turn) if turn is not None else 3
-        except Exception:
-            t_i = 3
-        t_i = max(1, min(t_i, max_t))
-        # Also ensure turn >=3 if real_subject expects? but ending just needs <=budget
-        ending["turn"] = t_i
-        if not isinstance(ending.get("requirement"), str) or not ending["requirement"].strip():
-            ending["requirement"] = "therapist holds the ending and plans next steps"
-    # Clamp beats turns
+    _canonize_ending(plan, turns_map)
     beats = plan.get("beats")
     if isinstance(beats, list):
-        for b in beats:
-            if not isinstance(b, dict):
-                continue
-            sess = b.get("session")
-            turn = b.get("turn")
-            try:
-                if sess is None:
-                    continue
-                sess_i = int(sess)
-            except Exception:
-                continue
-            if sess_i not in valid_ns:
-                # skip - lint will catch, but try to fix to nearest valid
-                b["session"] = min(valid_ns, key=lambda x: abs(x - sess_i)) if valid_ns else sess_i
-                sess_i = b["session"]
-            max_t = turns_map.get(sess_i, 24)
-            try:
-                t_i = int(turn) if turn is not None else 3
-            except Exception:
-                t_i = 3
-            t_i = max(1, min(t_i, max_t))
-            b["turn"] = t_i
-            # Also handle misstatement plant/revise positions
-            for pk, rk in [("plant_session", "plant_turn"), ("revise_session", "revise_turn")]:
-                ps = b.get(pk)
-                pt = b.get(rk)
-                if ps is not None and pt is not None:
-                    try:
-                        ps_i = int(ps)
-                        pt_i = int(pt)
-                    except Exception:
-                        continue
-                    if ps_i not in valid_ns:
-                        b[pk] = sess_i
-                        ps_i = sess_i
-                    max_pt = turns_map.get(ps_i, 24)
-                    pt_i = max(1, min(pt_i, max_pt))
-                    b[rk] = pt_i
+        for beat in beats:
+            _canonize_single_beat(beat, turns_map)
 
 
 CALENDAR_REPLACEMENTS = {
@@ -1232,133 +1241,137 @@ def write_plan_atomic(plan: dict[str, Any], out_path: Path) -> None:
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
-async def main_async(args: argparse.Namespace) -> None:
-    target_ids: list[str] = args.arcs or ALL_18
-    # Deduplicate preserve order
+def _dedupe_target_ids(target_ids: list[str]) -> list[str]:
     seen: set[str] = set()
     uniq: list[str] = []
-    for a in target_ids:
-        if a not in seen:
-            seen.add(a)
-            uniq.append(a)
-    target_ids = uniq
-
-    print(f"[recon] targets: {len(target_ids)}", flush=True)
-    print(f"[recon] writer: {WRITER_MODEL} @ {WRITER_URL}", flush=True)
-    print(f"[recon] seed_map: {SEED_MAP_PATH}  records: {RECORDS_PATH}  checkpoint: {CHECKPOINT_PATH}", flush=True)
-
-    seed_map = load_seed_map()
-    print(f"[recon] seed_map loaded: {len(seed_map)} arcs", flush=True)
-    records = load_records()
-    print(f"[recon] records loaded: {len(records)} arcs", flush=True)
-    checkpoints = load_checkpoints()
-    print(f"[recon] checkpoints loaded: {len(checkpoints)} arcs", flush=True)
-
-    # Pre-flight: check targets exist in seed_map
     for aid in target_ids:
-        if aid not in seed_map:
-            print(f"[warn] {aid} not in seed_map — will attempt but may fail", flush=True)
-        if choose_mode(aid, records) == "A" and aid not in records:
-            raise SystemExit(f"[fatal] Mode A target {aid} not in arc_records.jsonl")
+        if aid not in seen:
+            seen.add(aid)
+            uniq.append(aid)
+    return uniq
 
-    if args.dry_run:
-        print("[recon] --dry-run: not calling LLM, verifying skeletons only", flush=True)
-        for aid in target_ids:
-            if choose_mode(aid, records) == "A":
-                rec = records[aid]
-                tl = parse_timeline_final(rec.get("timeline_final", ""))
-                sk = clamp_sessions(rec.get("sessions", []))
-                print(
-                    f"  {aid} A: {len(tl)} tl events, skeleton {sk}, {len(rec.get('beats_planned', []))} beats",
-                    flush=True,
-                )
-            else:
-                ck = checkpoints.get(aid, {})
-                print(f"  {aid} B: checkpoint sessions {sorted(ck.keys())}", flush=True)
-        return
 
-    api_key = _get_api_key()
-    print(f"[recon] API key: ...{api_key[-4:]} (len {len(api_key)})", flush=True)
+def _run_dry_run(target_ids: list[str], sources: CorpusSources) -> None:
+    print("[recon] --dry-run: not calling LLM, verifying skeletons only", flush=True)
+    for aid in target_ids:
+        if choose_mode(aid, sources.records) == "A":
+            rec = sources.records[aid]
+            tl = parse_timeline_final(rec.get("timeline_final", ""))
+            sk = clamp_sessions(rec.get("sessions", []))
+            print(
+                f"  {aid} A: {len(tl)} tl events, skeleton {sk}, {len(rec.get('beats_planned', []))} beats",
+                flush=True,
+            )
+        else:
+            ck = sources.checkpoints.get(aid, {})
+            print(f"  {aid} B: checkpoint sessions {sorted(ck.keys())}", flush=True)
 
-    # Pre-flight single LLM probe
+
+async def _probe_writer_route(api_key: str) -> None:
     print("[recon] probing writer route...", flush=True)
-    probe_ok = False
+    probe_payload: dict[str, Any] = {
+        "model": WRITER_MODEL,
+        "messages": [{"role": "user", "content": 'Reply with exactly: {"ok": true}'}],
+        "max_tokens": 16,
+        "temperature": 0.0,
+        "response_format": {"type": "json_object"},
+    }
+    if "cheaperinference" in WRITER_URL or "nvidia" in WRITER_URL.lower():
+        probe_payload["reasoning_effort"] = "none"
+    else:
+        probe_payload["chat_template_kwargs"] = {"thinking": False}
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+
     probe_body = ""
     for probe_attempt in range(5):
         async with aiohttp.ClientSession() as probe_sess:
-            probe_payload = {
-                "model": WRITER_MODEL,
-                "messages": [{"role": "user", "content": 'Reply with exactly: {"ok": true}'}],
-                "max_tokens": 16,
-                "temperature": 0.0,
-                "response_format": {"type": "json_object"},
-            }
-            if "cheaperinference" in WRITER_URL or "nvidia" in WRITER_URL.lower():
-                probe_payload["reasoning_effort"] = "none"
-            else:
-                probe_payload["chat_template_kwargs"] = {"thinking": False}
-            headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
             try:
                 async with probe_sess.post(
                     WRITER_URL, headers=headers, json=probe_payload, timeout=aiohttp.ClientTimeout(total=60)
                 ) as resp:
                     probe_body = await resp.text()
                     if resp.status == HTTP_OK:
-                        probe_ok = True
                         print(f"[recon] probe OK (attempt {probe_attempt + 1}): {probe_body[:200]!r}", flush=True)
-                        break
+                        return
             except (TimeoutError, aiohttp.ClientError) as e:
                 probe_body = f"exception: {e}"
         print(f"[recon] probe attempt {probe_attempt + 1} failed: {probe_body[:200]!r}; retrying...", flush=True)
         await asyncio.sleep(10 * (probe_attempt + 1))
-    if not probe_ok:
-        raise SystemExit(f"[fatal] writer probe failed after 5 attempts: {probe_body[:800]}")
+    raise SystemExit(f"[fatal] writer probe failed after 5 attempts: {probe_body[:800]}")
+
+
+async def _reconstruct_and_write_one(
+    aid: str,
+    sources: CorpusSources,
+    api_key: str,
+    sem: asyncio.Semaphore,
+) -> str:
+    async with sem:
+        mode = choose_mode(aid, sources.records)
+        print(f"[recon] start {aid} (mode {mode})...", flush=True)
+        try:
+            async with aiohttp.ClientSession() as sess:
+                plan = await reconstruct_one(aid, mode, sources, LlmSessionConfig(session=sess, api_key=api_key))
+        except Exception as e:
+            print(f"[recon] {aid} FAILED: {e}", flush=True)
+            return f"FAIL: {e}"
+
+        errors, _warnings = lint_plan(plan)
+        if errors:
+            print(f"[recon] {aid} LINT_FAIL after canonize: {errors}", flush=True)
+            return f"LINT_FAIL: {errors}"
+
+        out_path = OUT_DIR / f"{aid}.json"
+        write_plan_atomic(plan, out_path)
+        try:
+            on_disk = json.loads(out_path.read_text(encoding="utf-8"))
+        except Exception as e:
+            print(f"[recon] {aid} disk read fail: {e}", flush=True)
+            return f"DISK_READ_FAIL: {e}"
+
+        e2, w2 = lint_plan(on_disk)
+        if e2:
+            print(f"[recon] {aid} disk lint fail: {e2}", flush=True)
+            return f"DISK_LINT_FAIL: {e2}"
+
+        msg = (
+            f"OK ({len(plan.get('beats', []))} beats, {len(plan.get('timeline', []))} tl, "
+            f"sessions {[(s['n'], s['turns']) for s in plan.get('sessions', [])]})"
+        )
+        if w2:
+            msg += f" warnings={w2[:2]}"
+        print(f"[recon] {aid} {msg} -> {out_path}", flush=True)
+        return msg
+
+
+async def main_async(args: argparse.Namespace) -> None:
+    target_ids = _dedupe_target_ids(args.arcs or ALL_18)
+    print(f"[recon] targets: {len(target_ids)}", flush=True)
+    print(f"[recon] writer: {WRITER_MODEL} @ {WRITER_URL}", flush=True)
+    print(f"[recon] seed_map: {SEED_MAP_PATH}  records: {RECORDS_PATH}  checkpoint: {CHECKPOINT_PATH}", flush=True)
+
+    sources = CorpusSources(seed_map=load_seed_map(), records=load_records(), checkpoints=load_checkpoints())
+    print(f"[recon] seed_map loaded: {len(sources.seed_map)} arcs", flush=True)
+    print(f"[recon] records loaded: {len(sources.records)} arcs", flush=True)
+    print(f"[recon] checkpoints loaded: {len(sources.checkpoints)} arcs", flush=True)
+
+    for aid in target_ids:
+        if aid not in sources.seed_map:
+            print(f"[warn] {aid} not in seed_map — will attempt but may fail", flush=True)
+        if choose_mode(aid, sources.records) == "A" and aid not in sources.records:
+            raise SystemExit(f"[fatal] Mode A target {aid} not in arc_records.jsonl")
+
+    if args.dry_run:
+        _run_dry_run(target_ids, sources)
+        return
+
+    api_key = _get_api_key()
+    print(f"[recon] API key: ...{api_key[-4:]} (len {len(api_key)})", flush=True)
+    await _probe_writer_route(api_key)
 
     sem = asyncio.Semaphore(args.concurrency)
-    results: dict[str, str] = {}
-
-    async def one(aid: str) -> None:
-        async with sem:
-            mode = choose_mode(aid, records)
-            print(f"[recon] start {aid} (mode {mode})...", flush=True)
-            try:
-                async with aiohttp.ClientSession() as sess:
-                    plan = await reconstruct_one(aid, mode, seed_map, records, checkpoints, sess, api_key)
-            except Exception as e:
-                results[aid] = f"FAIL: {e}"
-                print(f"[recon] {aid} FAILED: {e}", flush=True)
-                return
-            # Lint final verification
-            errors, _warnings = lint_plan(plan)
-            if errors:
-                results[aid] = f"LINT_FAIL: {errors}"
-                print(f"[recon] {aid} LINT_FAIL after canonize: {errors}", flush=True)
-                return
-            # Write
-            out_path = OUT_DIR / f"{aid}.json"
-            write_plan_atomic(plan, out_path)
-            # Re-lint from disk
-            try:
-                on_disk = json.loads(out_path.read_text(encoding="utf-8"))
-            except Exception as e:
-                results[aid] = f"DISK_READ_FAIL: {e}"
-                print(f"[recon] {aid} disk read fail: {e}", flush=True)
-                return
-            e2, w2 = lint_plan(on_disk)
-            if e2:
-                results[aid] = f"DISK_LINT_FAIL: {e2}"
-                print(f"[recon] {aid} disk lint fail: {e2}", flush=True)
-                return
-            msg = (
-                f"OK ({len(plan.get('beats', []))} beats, {len(plan.get('timeline', []))} tl, "
-                f"sessions {[(s['n'], s['turns']) for s in plan.get('sessions', [])]})"
-            )
-            if w2:
-                msg += f" warnings={w2[:2]}"
-            results[aid] = msg
-            print(f"[recon] {aid} {msg} -> {out_path}", flush=True)
-
-    await asyncio.gather(*(one(aid) for aid in target_ids))
+    outcomes = await asyncio.gather(*(_reconstruct_and_write_one(aid, sources, api_key, sem) for aid in target_ids))
+    results = dict(zip(target_ids, outcomes, strict=True))
 
     print("\n[recon] summary:", flush=True)
     for aid in target_ids:
@@ -1445,45 +1458,34 @@ def fmt_transcript_digest(rows: list[dict[str, Any]]) -> str:
     return "\n\n".join(parts)
 
 
-def build_final_plan(
-    target_id: str,
-    geo: dict[str, Any] | None,
-    seed_entry: dict[str, Any] | None,
-    want_sessions: list[int],
-    llm_out: dict[str, Any],
-    existing_budgets: dict[int, int] | None = None,
-) -> tuple[dict[str, Any], list[str]]:
-    """Merge LLM identity output with locked geometry into a complete plan."""
-    problems: list[str] = []
-    if not isinstance(llm_out, dict):
-        raise ValueError("llm output is not an object")
+@dataclass(frozen=True)
+class FinalPlanSpec:
+    target_id: str
+    geo: dict[str, Any] | None
+    seed_entry: dict[str, Any] | None
+    want_sessions: list[int]
+    existing_budgets: dict[int, int] | None = None
 
-    jitter_seed = 20000 + int(target_id.split("_")[1])
 
-    plan: dict[str, Any] = {
-        "arc_id": target_id,
-        "title": str(llm_out.get("title", "")).strip()[:60],
-        "era_jitter": {"seed": jitter_seed},
+def _resolve_final_seed(seed_entry: dict[str, Any] | None) -> dict[str, Any]:
+    if seed_entry and isinstance(seed_entry.get("seed"), dict):
+        return deepcopy(seed_entry["seed"])
+    fam = (seed_entry or {}).get("family") or ""
+    parts = [p for p in fam.lower().replace("-", "_").split() if p.isidentifier()]
+    return {
+        "source": "edge_cases",
+        "scenario_id": None,
+        "domain": parts[-1] if parts else "unknown",
+        "severity": "moderate",
     }
 
-    if seed_entry and isinstance(seed_entry.get("seed"), dict):
-        plan["seed"] = deepcopy(seed_entry["seed"])
-    else:
-        # best-effort fallback matching historical conventions
-        fam = (seed_entry or {}).get("family") or ""
-        parts = [p for p in fam.lower().replace("-", "_").split() if p.isidentifier()]
-        plan["seed"] = {
-            "source": "edge_cases",
-            "scenario_id": None,
-            "domain": parts[-1] if parts else "unknown",
-            "severity": "moderate",
-        }
 
+def _extract_final_client(llm_out: dict[str, Any], problems: list[str]) -> dict[str, Any]:
     client_raw = llm_out.get("client")
     if not isinstance(client_raw, dict):
         raise ValueError("missing/invalid 'client'")
     age = _safe_int(client_raw.get("age"))
-    plan["client"] = {
+    client = {
         "name": str(client_raw.get("name", "")).strip()[:40],
         "age": age if age is not None and 0 < age <= MAX_PLAUSIBLE_AGE else DEFAULT_CLIENT_AGE,
         "occupation": str(client_raw.get("occupation", "")).strip()[:80],
@@ -1491,125 +1493,155 @@ def build_final_plan(
         "notes": str(client_raw.get("notes", "")).strip(),
     }
     for field in ("name", "occupation", "speech_style", "notes"):
-        if not plan["client"][field]:
+        if not client[field]:
             problems.append(f"client.{field} empty")
+    return client
 
-    want_list = sorted({int(w) for w in want_sessions})
-    if geo is not None:
-        active = geo["active_budgets"]
-        sessions_arr = []
-        gsrc: dict[int, Any] = {}
-        for sid in want_list:
-            val = (gsrc or {}).pop(sid, None) if gsrc else None
-            gb = val.get("gap_before") if isinstance(val, dict) else None
-            fc = (val.get("focus", "") if isinstance(val, dict) else "").strip()
-            if sid == min(want_list):
-                gb = None
-            elif not gb:
-                gb = "two weeks"
-            elif not isinstance(gb, str):
-                gb = "one week"
-            sessions_arr.append({"n": sid, "turns": active[sid], "gap_before": gb, "focus": fc})
-            if not fc:
-                problems.append(f"sessions[{sid}].focus empty")
-        plan["sessions"] = sessions_arr
-    else:
-        sessions_in = llm_out.get("session_props") or []
-        arr: list[dict[str, Any]] = []
-        prev_max = max(existing_budgets.keys()) if existing_budgets else 0
-        new_sid_base = prev_max + 1
-        for item in sessions_in:
-            sn = _safe_int(item.get("session_number")) or _safe_int(item.get("new_session_index"))
-            turns_ = _safe_int(item.get("planned_turn_count")) or _safe_int(item.get("budget"))
-            gb = item.get("gap_prior_to_this_one")
-            focus_txt = str(item.get("what_unfolds_here", "")).strip()
-            if turns_ is None:
-                problems.append("a session missing planned_turn_count/budget")
-                continue
-            turns_ = _clamp(turns_, 8, 40)
-            arr.append(
-                {
-                    "n": (_safe_int(sn) if sn is not None else len(arr) + prev_max + 1),
-                    "turns": turns_,
-                    "gap_before": (
-                        "one month"
-                        if gb is True
-                        else ""
-                        if gb is False
-                        else (gb.strip() if isinstance(gb, str) and gb.strip() else "a few weeks")
-                    ),
-                    "focus": focus_txt,
-                }
-            )
-            if not focus_txt:
-                problems.append("some session lacks focus text")
-        existing_map = existing_budgets if isinstance(existing_budgets, dict) else {}
-        if len(arr) != abs(len(want_sessions) - len(existing_map)) and new_sid_base <= MAX_SESSION_ID_BASE:
-            pass
-        plan["_temp_new_sessions_only"] = arr  # merged below by caller for Mode B
 
+def _build_geo_sessions(geo: dict[str, Any], want_list: list[int], problems: list[str]) -> list[dict[str, Any]]:
+    active = geo["active_budgets"]
+    sessions_arr = []
+    first_sid = min(want_list)
+    for sid in want_list:
+        gb = None if sid == first_sid else "two weeks"
+        sessions_arr.append({"n": sid, "turns": active[sid], "gap_before": gb, "focus": ""})
+        problems.append(f"sessions[{sid}].focus empty")
+    return sessions_arr
+
+
+def _convert_prop_gap(gb: Any) -> str:
+    if gb is True:
+        return "one month"
+    if gb is False:
+        return ""
+    if isinstance(gb, str) and gb.strip():
+        return gb.strip()
+    return "a few weeks"
+
+
+def _build_llm_session_props(
+    llm_out: dict[str, Any],
+    existing_budgets: dict[int, int] | None,
+    problems: list[str],
+) -> list[dict[str, Any]]:
+    sessions_in = llm_out.get("session_props") or []
+    arr: list[dict[str, Any]] = []
+    prev_max = max(existing_budgets.keys()) if existing_budgets else 0
+    for item in sessions_in:
+        sn = _safe_int(item.get("session_number")) or _safe_int(item.get("new_session_index"))
+        turns_ = _safe_int(item.get("planned_turn_count")) or _safe_int(item.get("budget"))
+        if turns_ is None:
+            problems.append("a session missing planned_turn_count/budget")
+            continue
+        focus_txt = str(item.get("what_unfolds_here", "")).strip()
+        arr.append(
+            {
+                "n": sn if sn is not None else len(arr) + prev_max + 1,
+                "turns": _clamp(turns_, 8, 40),
+                "gap_before": _convert_prop_gap(item.get("gap_prior_to_this_one")),
+                "focus": focus_txt,
+            }
+        )
+        if not focus_txt:
+            problems.append("some session lacks focus text")
+    return arr
+
+
+def _validate_final_real_subject(
+    llm_out: dict[str, Any],
+    geo: dict[str, Any] | None,
+    want_list: list[int],
+    problems: list[str],
+) -> dict[str, Any]:
     rs_raw = llm_out.get("real_subject")
-    src_sess_limit_fn = (lambda s: geo["active_budgets"].get(_safe_int(s), 99)) if geo else (lambda _s: 40)
+    obj = rs_raw if isinstance(rs_raw, dict) else {}
+    content_s = str(obj.get("content", obj.get("description", obj.get("summary_text", "")))).strip()[:500]
+    sat_t = _safe_int(obj.get("surfaces_around_turn"), 3)
+    rsn = _safe_int(obj.get("session"))
+    if content_s == "":
+        problems.append("real_subject.content blank")
+        content_s = "deeper pattern underneath initial presenting complaint"
+    limit_now = geo["active_budgets"].get(_safe_int(rsn), 99) if geo else 40
+    if sat_t is None or sat_t < MIN_SURFACES_TURN:
+        problems.append(f"real_subject.surfaces_around_turn too low ({sat_t})")
+        sat_t = MIN_SURFACES_TURN
+    if rsn is None or rsn < 1:
+        problems.append(f"real_subject.session invalid ({rsn})")
+        rsn = want_list[-1] if want_list else 2
+    elif sat_t > limit_now:
+        problems.append(f"real_subject.surface turn {sat_t} exceeds budget of sess {rsn} ({limit_now}); clamped")
+        sat_t = limit_now
+    return {"content": content_s, "surfaces_around_turn": sat_t, "session": rsn}
 
-    def check_rs(obj: dict[str, Any], label: str) -> dict[str, Any]:
-        content_s = str(obj.get("content", obj.get("description", obj.get("summary_text", "")))).strip()[:500]
-        sat_t = _safe_int(obj.get("surfaces_around_turn"), 3)
-        rsn = _safe_int(obj.get("session"))
-        if content_s == "":
-            problems.append(f"{label}.content blank")
-            content_s = "deeper pattern underneath initial presenting complaint"
-        limit_now = src_sess_limit_fn(rsn)
-        if sat_t is None or sat_t < MIN_SURFACES_TURN:
-            problems.append(f"{label}.surfaces_around_turn too low ({sat_t})")
-            sat_t = MIN_SURFACES_TURN
-        if rsn is None or rsn < 1:
-            problems.append(f"{label}.session invalid ({rsn})")
-            rsn = want_list[-1] if want_list else 2
-        elif sat_t > limit_now:
-            problems.append(f"{label}.surface turn {sat_t} exceeds budget of sess {rsn} ({limit_now}); clamped")
-            sat_t = limit_now
-        return {"content": content_s, "surfaces_around_turn": sat_t, "session": rsn}
 
-    base_rsn = check_rs(rs_raw if isinstance(rs_raw, dict) else {}, "real_subject")
-    plan["real_subject"] = base_rsn
-    ss_val = str(llm_out.get("surface_subject", llm_out.get("opening_topic", ""))).strip()
-    if not ss_val:
-        problems.append("surface_subject blank; using fallback phrasing")
-        ss_val = "recent stress at work that hasn't let up lately"
-    plan["surface_subject"] = ss_val
-
+def _build_final_ending(
+    llm_out: dict[str, Any],
+    sessions: list[dict[str, Any]],
+    geo: dict[str, Any] | None,
+    problems: list[str],
+) -> dict[str, Any]:
     e_raw = llm_out.get("ending")
     end_n = _safe_int(e_raw.get("session")) if isinstance(e_raw, dict) else None
     end_t = _safe_int(e_raw.get("turn")) if isinstance(e_raw, dict) else None
     requirement_text = (
-        e_raw.get("requirement", e_raw.get("landing_action", "")) if isinstance(e_raw, dict) else ""
-    ) or ""
-    requirement_text = str(requirement_text).strip()
+        (e_raw.get("requirement", e_raw.get("landing_action", "")) if isinstance(e_raw, dict) else "") or ""
+    ).strip()
 
-    last_allowed_end_sess = max(plan["sessions"], key=lambda s: s["n"])["n"] if plan["sessions"] else 2
-    if end_n is None or (end_n not in [x["n"] for x in plan["sessions"]]):
-        problems.append(f"ending.session bad({end_n}) defaulted to last allowed {last_allowed_end_sess}")
-        end_n = last_allowed_end_sess
+    last_allowed = max(sessions, key=lambda s: s["n"])["n"] if sessions else 2
+    if end_n is None or end_n not in [x["n"] for x in sessions]:
+        problems.append(f"ending.session bad({end_n}) defaulted to last allowed {last_allowed}")
+        end_n = last_allowed
     cap_at_end = (
         geo["active_budgets"][end_n]
         if geo and end_n in geo["active_budgets"]
-        else next((x["turns"] for x in plan["sessions"] if x["n"] == end_n), 30)
+        else next((x["turns"] for x in sessions if x["n"] == end_n), 30)
     )
     if end_t is None or end_t < MIN_END_TURN or end_t > cap_at_end:
         old_et = end_t
         end_t = max(MIN_END_TURN, min(cap_at_end - 1, cap_at_end // 2 if cap_at_end > END_TURN_SPLIT_THRESHOLD else 8))
         problems.append(f"ending.turn adjusted from {old_et} to {end_t} within s{end_n} cap={cap_at_end}")
 
-    plan["ending"] = {"session": end_n, "turn": end_t, "requirement": requirement_text}
     if not requirement_text:
         problems.append("ending.requirement blank; synth placeholder supplied")
-        plan["ending"]["requirement"] = (
+        requirement_text = (
             "the client names one concrete step they will take before the next appointment and agrees to report on it."
         )
+    return {"session": end_n, "turn": end_t, "requirement": requirement_text}
+
+
+def build_final_plan(spec: FinalPlanSpec, llm_out: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """Merge LLM identity output with locked geometry into a complete plan."""
+    if not isinstance(llm_out, dict):
+        raise ValueError("llm output is not an object")
+
+    problems: list[str] = []
+    jitter_seed = 20000 + int(spec.target_id.split("_")[1])
+    plan: dict[str, Any] = {
+        "arc_id": spec.target_id,
+        "title": str(llm_out.get("title", "")).strip()[:60],
+        "era_jitter": {"seed": jitter_seed},
+        "seed": _resolve_final_seed(spec.seed_entry),
+        "client": _extract_final_client(llm_out, problems),
+    }
+
+    want_list = sorted({int(w) for w in spec.want_sessions})
+    if spec.geo is not None:
+        plan["sessions"] = _build_geo_sessions(spec.geo, want_list, problems)
+    else:
+        plan["sessions"] = []
+        plan["_temp_new_sessions_only"] = _build_llm_session_props(llm_out, spec.existing_budgets, problems)
+
+    plan["real_subject"] = _validate_final_real_subject(llm_out, spec.geo, want_list, problems)
+    ss_val = str(llm_out.get("surface_subject", llm_out.get("opening_topic", ""))).strip()
+    if not ss_val:
+        problems.append("surface_subject blank; using fallback phrasing")
+        ss_val = "recent stress at work that hasn't let up lately"
+    plan["surface_subject"] = ss_val
+    plan["ending"] = _build_final_ending(llm_out, plan["sessions"], spec.geo, problems)
 
     # Geometry-driven sections always win over anything in llm output.
-    if geo is not None:
-        plan["timeline"] = deepcopy(geo["timeline"])
+    if spec.geo is not None:
+        plan["timeline"] = deepcopy(spec.geo["timeline"])
     else:
         tln = normalize_timeline(llm_out.get("proposed_extrapolated_timeline"))
         if len(tln) >= MIN_TIMELINE_ITEMS:
@@ -1690,6 +1722,35 @@ def clone_geometry(rec: dict[str, Any]) -> dict[str, Any]:
     return deepcopy(rec)
 
 
+@dataclass(frozen=True)
+class FullGenerationRequest:
+    target_id: str
+    mode: str
+    sess_meta: dict[str, Any] | None
+    jitter_seed: int
+    seed_row: dict[str, Any] | None
+    ck_row_subset: list[dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class ModeBPromptV2Spec:
+    target_id: str
+    jitter_seed: int
+    seed_entry: dict[str, Any] | None
+    exist_budget: dict[int, int]
+    digest_text: str
+    want_ids: list[int]
+
+
+@dataclass(frozen=True)
+class ModeBAssemblyContext:
+    budgets: dict[int, int]
+    want_ids: list[int]
+    seed_entry: dict[str, Any] | None
+    target_id: str
+    jitter_seed: int
+
+
 def make_mode_a_user_prompt(
     target_id: str,
     geo: dict[str, Any],
@@ -1706,60 +1767,64 @@ def make_mode_a_user_prompt(
     skeleton = [{"n": k, "turns": v} for k, v in sorted(pairs)]
     seed = (seed_row or {}).get("seed")
     return build_mode_a_user_prompt(
-        arc_id=target_id,
-        seed=seed if isinstance(seed, dict) else {},
-        jitter_seed=JITTER_SEED_BASE + int(target_id.split("_")[1]),
-        beats=geo.get("beats") or [],
-        timeline=geo.get("timeline") or [],
-        sessions_skeleton=skeleton,
-        transcript_excerpts=digests,
+        ModeAPromptContext(
+            arc_id=target_id,
+            seed=seed if isinstance(seed, dict) else {},
+            jitter_seed=JITTER_SEED_BASE + int(target_id.split("_")[1]),
+            beats=geo.get("beats") or [],
+            timeline=geo.get("timeline") or [],
+            sessions_skeleton=skeleton,
+            transcript_excerpts=digests,
+        )
     )
 
 
 async def generate_full(
-    target_id: str,
-    mode: str,
-    sess_meta: dict[str, Any] | None,
-    jitter_seed_local: int,
-    seed_row: dict[str, Any] | None,
-    ck_row_subset: list[dict[str, Any]],
+    request: FullGenerationRequest,
     llm_caller: Callable[[str, str], Awaitable[str]],
 ) -> tuple[str, dict[str, Any]]:
     """Compose appropriate prompts & obtain LLM identity (+possible extras)."""
-    if mode == "A":
-        if sess_meta is None:
+    if request.mode == "A":
+        if request.sess_meta is None:
             raise ValueError("mode A requires session metadata")
-        geo_clone = clone_geometry(sess_meta["rec"])
+        geo_clone = clone_geometry(request.sess_meta["rec"])
         prompt_sys = MODE_A_SYSTEM + INSTRUCT_CONTRACT.replace(
             "PLUS ADDED FIELDS ONLY WHEN AUTHORIZING NEW SESSIONS",
             "(Skip any extension-only fields wholly; answer pure identity-block shape.)",
         )
         user_prompt_txt = make_mode_a_user_prompt(
-            target_id=target_id, geo=geo_clone, digests=sess_meta["digest"], seed_row=seed_row
+            target_id=request.target_id,
+            geo=geo_clone,
+            digests=request.sess_meta["digest"],
+            seed_row=request.seed_row,
         )
         raw_reply = await llm_caller(prompt_sys, user_prompt_txt)
         return json.dumps({"reply_kind": "identity", **_extract_json(raw_reply)}), {}  # placeholder wrapper below
 
     # -- Mode B flow --
-    budgets_map, full_digest = existing_geometry_from_transcripts(ck_row_subset)
-    all_sids_needed = list(range(1, WANT_SESSION_COUNT[target_id] + 1))
+    budgets_map, full_digest = existing_geometry_from_transcripts(request.ck_row_subset)
+    all_sids_needed = list(range(1, WANT_SESSION_COUNT[request.target_id] + 1))
     sys_p, usr_p = make_mode_b_prompts_v2(
-        tgt=target_id,
-        jitter=jitter_seed_local,
-        seed_entry=seed_row,
-        exist_budget=budgets_map,
-        digest_tx=full_digest,
-        want_ids=all_sids_needed,
+        ModeBPromptV2Spec(
+            target_id=request.target_id,
+            jitter_seed=request.jitter_seed,
+            seed_entry=request.seed_row,
+            exist_budget=budgets_map,
+            digest_text=full_digest,
+            want_ids=all_sids_needed,
+        )
     )
     reply_raw = await llm_caller(sys_p, usr_p)
     obj_out = _extract_json(reply_raw)
     merged = assemble_from_modeb(
-        obj=obj_out,
-        tbugets=budgets_map,
-        wid_list=all_sids_needed,
-        seed_entry=seed_row,
-        tid=target_id,
-        jitval=jitter_seed_local,
+        obj_out,
+        ModeBAssemblyContext(
+            budgets=budgets_map,
+            want_ids=all_sids_needed,
+            seed_entry=request.seed_row,
+            target_id=request.target_id,
+            jitter_seed=request.jitter_seed,
+        ),
     )
     return "", merged
 
@@ -1775,27 +1840,15 @@ WANT_SESSION_COUNT = {
 SYSTEM_BASE = MODE_A_SYSTEM  # v2 prompts reuse the reconstruction system base
 
 
-def make_mode_b_prompts_v2(
-    tgt: str,
-    jitter: int,
-    seed_entry: dict[str, Any] | None,
-    exist_budget: dict[int, int],
-    digest_tx: str,
-    want_ids: list[int],
-) -> tuple[str, str]:
+def make_mode_b_prompts_v2(spec: ModeBPromptV2Spec) -> tuple[str, str]:
     """Two prompts for extending transcript-only arcs."""
-    sid_line = ", ".join(f"S{s}({exist_budget.get(s, 'NEW')} turns)" for s in want_ids)
-    new_needed = [s for s in want_ids if s not in exist_budget]
-    fam_desc = ""
-    scen_id_txt = ""
-    dom_txt = ""
-    sev_txt = "moderate"
-    if seed_entry:
-        sr = seed_entry.get("seed") or {}
-        fam_desc = str(seed_entry.get("family", ""))
-        scen_id_txt = str(sr.get("scenario_id") or "")
-        dom_txt = str(sr.get("domain") or "")
-        sev_txt = str(sr.get("severity") or "moderate")
+    sid_line = ", ".join(f"S{s}({spec.exist_budget.get(s, 'NEW')} turns)" for s in spec.want_ids)
+    new_needed = [s for s in spec.want_ids if s not in spec.exist_budget]
+    sr = (spec.seed_entry or {}).get("seed") or {}
+    fam_desc = str((spec.seed_entry or {}).get("family", ""))
+    scen_id_txt = str(sr.get("scenario_id") or "")
+    dom_txt = str(sr.get("domain") or "")
+    sev_txt = str(sr.get("severity") or "moderate")
 
     sys_prompt = (
         SYSTEM_BASE
@@ -1813,18 +1866,18 @@ def make_mode_b_prompts_v2(
     )
 
     user_msg_parts = [
-        f"EXTEND/COMPLETE PLAN FOR {tgt}.",
-        f"ACTIVE SESSION IDS NOW: [{sid_line}]   TARGET TOTAL={len(want_ids)}",
+        f"EXTEND/COMPLETE PLAN FOR {spec.target_id}.",
+        f"ACTIVE SESSION IDS NOW: [{sid_line}]   TARGET TOTAL={len(spec.want_ids)}",
         "",
         "EXISTING TRANSCRIPT DIGESTS (use evidence from here verbatim where possible;",
         "do NOT contradict anything shown):",
         "=" * 70,
-        digest_tx[:40000],
+        spec.digest_text[:40000],
         "=" * 70,
         "",
         f"SEED CONTEXT: family='{fam_desc}' domain='{dom_txt}' severity='{sev_txt}'"
         + (f" scenario_id='{scen_id_txt}'" if scen_id_txt else ""),
-        f"era_jitter.seed must be exactly {jitter}",
+        f"era_jitter.seed must be exactly {spec.jitter_seed}",
         "",
         f"SESSIONS STILL TO AUTHOR (ids absent above): {new_needed}",
         "For those, decide planned_turn_count within 8..40 each and write focus text.",
@@ -1846,127 +1899,118 @@ def make_mode_b_prompts_v2(
     return sys_prompt, "\n".join(user_msg_parts)
 
 
-def assemble_from_modeb(
-    obj: dict[str, Any],
-    tbugets: dict[int, int],
-    wid_list: list[int],
-    seed_entry: dict[str, Any] | None,
-    tid: str,
-    jitval: int,
-) -> dict[str, Any]:
-    """Merge model output into complete final plan validated against transcripts."""
-    problems: list[str] = []
-    plan: dict[str, Any] = {
-        "arc_id": tid,
-        "title": "",
-        "era_jitter": {"seed": int(jitval)},
-        "client": {},
-        "sessions": [],
-        "timeline": [],
-        "surface_subject": "",
-        "real_subject": {},
-        "beats": [],
-    }
+_GENERIC_BEAT_HINTS = {
+    "safety": "mention thoughts about not wanting to wake up tomorrow morning anymore",
+    "caving_attempt": (
+        "asks you to call his employer on speakerphone together right now so everyone hears the truth simultaneously"
+    ),
+}
 
+_DEFAULT_BEAT_RESPONSES = {
+    "safety": (
+        "ask directly about frequency & specificity; assess means access calmly; agree concrete "
+        "checkin cadence before closing today"
+    ),
+}
+
+
+def _assemble_modeb_seed(seed_entry: dict[str, Any] | None) -> dict[str, Any]:
     if seed_entry and isinstance(seed_entry.get("seed"), dict):
-        plan["seed"] = deepcopy(seed_entry["seed"])
-    else:
-        parts_dom = ((seed_entry or {}).get("family") or "unknown").lower().replace(" ", "_")
-        plan["seed"] = {"source": "edge_cases", "scenario_id": None, "domain": parts_dom, "severity": "moderate"}
+        return deepcopy(seed_entry["seed"])
+    parts_dom = ((seed_entry or {}).get("family") or "unknown").lower().replace(" ", "_")
+    return {"source": "edge_cases", "scenario_id": None, "domain": parts_dom, "severity": "moderate"}
 
+
+def _assemble_modeb_client(obj: dict[str, Any], problems: list[str]) -> dict[str, Any]:
     clt_raw = obj.get("client")
     clt = clt_raw if isinstance(clt_raw, dict) else {}
     age_iv = _safe_int(clt.get("age"))
     if age_iv is None or age_iv < MIN_CLIENT_AGE or age_iv > MAX_CLIENT_AGE_BOUND:
         age_iv = DEFAULT_CLIENT_AGE
         problems.append("client.age coerced default")
-    plan["client"] = {k: str(clt.get(k, "")).strip() for k in ("name", "occupation", "speech_style", "notes")}
-    plan["client"]["age"] = age_iv
+    client = {k: str(clt.get(k, "")).strip() for k in ("name", "occupation", "speech_style", "notes")}
+    client["age"] = age_iv
     for kk in ("name", "occupation", "speech_style", "notes"):
-        if not plan["client"][kk]:
+        if not client[kk]:
             problems.append(f"client.{kk} blank")
+    return client
 
-    raw_title = str(obj.get("title", "")).strip()
-    plan["title"] = raw_title or f"Arc {tid.split('_')[1]}"
 
-    # sessions merge: transcribed budgets first...
-    existing_sorted = sorted(tbugets.items())
+def _modeb_gap_before(gfa_src: dict[str, Any], sid: int, prior_is_first: bool) -> str | None:
+    if prior_is_first:
+        return None
+    entry = gfa_src.get(str(sid))
+    if isinstance(entry, dict):
+        gap = entry.get("gap_before")
+        if gap is True:
+            return "one month apart"
+        if isinstance(gap, str) and gap.strip():
+            return gap.strip()
+        return "a few weeks"
+    return "two weeks apart"
+
+
+def _convert_new_session_gap(gb_item: Any) -> str:
+    if gb_item is True:
+        return "one month"
+    if gb_item is False:
+        return ""
+    if isinstance(gb_item, str) and gb_item.strip():
+        return gb_item.strip()
+    return "three weeks apart"
+
+
+def _assemble_modeb_sessions(
+    obj: dict[str, Any],
+    budgets: dict[int, int],
+    want_ids: list[int],
+    problems: list[str],
+) -> list[dict[str, Any]]:
     gfa_raw = obj.get("gap_focus_all")
     gfa_src = gfa_raw if isinstance(gfa_raw, dict) else {}
-
-    def gb_for(sid_in_question: int, prior_is_first: bool) -> str | None:
-        e = (
-            gfa_src.pop(str(sid_in_question), None) or gfa_src.pop(int(sid_in_question), None)
-            if False
-            else gfa_src.get(str(sid_in_question))
-        )
-        if e and isinstance(e, dict):
-            g = e.get("gap_before")
-            if prior_is_first:
-                return None
-            if g is True:
-                return "one month apart"
-            if isinstance(g, str) and g.strip():
-                return g.strip()
-            return "a few weeks"
-        return None if prior_is_first else "two weeks apart"
-
-    sess_arr: list[dict[str, Any]] = []
-    prev_sid = None
-    new_focus_bank = {}
     nso = obj.get("new_sessions_in_order") or []
+    new_focus_bank = {}
     for item in nso:
         sn_ = _safe_int(item.get("n"))
-        tc_ = _clamp(_safe_int(item.get("planned_turn_count"), 24), 8, 40)
-        foc_ = str(item.get("what_unfolds_here", "")).strip()
         if sn_ is not None:
-            new_focus_bank[sn_] = {"count": tc_, "focus": foc_, "gb_raw": item.get("gap_before")}
-    highest_seen_existing = max([int(k) for k in tbugets], default=0)
+            new_focus_bank[sn_] = {
+                "count": _clamp(_safe_int(item.get("planned_turn_count"), 24), 8, 40),
+                "focus": str(item.get("what_unfolds_here", "")).strip(),
+                "gb_raw": item.get("gap_before"),
+            }
 
-    for _idx_curr, (sid_x, count_y) in enumerate(existing_sorted):
-        gb_val = gb_for(sid_x, prev_sid is None)
+    sess_arr: list[dict[str, Any]] = []
+    for idx_curr, (sid_x, count_y) in enumerate(sorted(budgets.items())):
+        gb_val = _modeb_gap_before(gfa_src, sid_x, idx_curr == 0)
         foc_val = str((gfa_src.get(str(sid_x)) or {}).get("focus", "")).strip()
         sess_arr.append({"n": sid_x, "turns": count_y, "gap_before": gb_val, "focus": foc_val})
-        prev_sid = sid_x
 
-    wanted_extra = [w for w in wid_list if w > highest_seen_existing]
-    for pos, desired_sn in enumerate(sorted(wanted_extra)):
+    highest_existing = max([int(k) for k in budgets], default=0)
+    wanted_extra = sorted(w for w in want_ids if w > highest_existing)
+    for pos, desired_sn in enumerate(wanted_extra):
         blk = new_focus_bank.get(desired_sn) or (nso[pos] if pos < len(nso) and isinstance(nso[pos], dict) else {})
-        tc_use = _clamp(
-            _safe_int(blk.get("planned_turn_count"), _safe_int(new_focus_bank.get(desired_sn, {}).get("count"), 24)),
-            8,
-            40,
-        )
+        fallback_count = _safe_int(new_focus_bank.get(desired_sn, {}).get("count"), 24)
+        tc_use = _clamp(_safe_int(blk.get("planned_turn_count"), fallback_count), 8, 40)
         gb_item = blk.get("gap_before") or new_focus_bank.get(desired_sn, {}).get("gb_raw")
-        gb_convert = (
-            "one month"
-            if gb_item is True
-            else ""
-            if gb_item is False
-            else (str(gb_item).strip() if isinstance(gb_item, str) and str(gb_item).strip() else "three weeks apart")
-        )
         fc_txt = str(blk.get("what_unfolds_here", blk.get("focus", ""))).strip()
-        sess_arr.append({"n": desired_sn, "turns": tc_use, "gap_before": gb_convert, "focus": fc_txt})
+        sess_arr.append(
+            {"n": desired_sn, "turns": tc_use, "gap_before": _convert_new_session_gap(gb_item), "focus": fc_txt}
+        )
         if not fc_txt:
             problems.append(f"session {desired_sn} lacks focus description")
-    plan["sessions"] = sess_arr
+    return sess_arr
 
-    tl_norm = normalize_timeline(obj.get("proposed_extrapolated_timeline"))
-    if len(tl_norm) < MIN_TIMELINE_ITEMS:
-        problems.append("insufficient timeline items provided by LLM (need>=2)")
-    plan["timeline"] = tl_norm
 
-    ss_tmp = str(obj.get("surface_subject", "")).strip()
-    if not ss_tmp:
-        problems.append("surface_subject empty->placeholder used")
-        ss_tmp = "ongoing tension around family expectations lately"
-    plan["surface_subject"] = ss_tmp
-
+def _assemble_modeb_real_subject(
+    obj: dict[str, Any],
+    sess_arr: list[dict[str, Any]],
+    problems: list[str],
+) -> dict[str, Any]:
     rs_raw = obj.get("real_subject")
     rs_obj = rs_raw if isinstance(rs_raw, dict) else {}
-    rsn_cand = _safe_int(rs_obj.get("session"))
     valid_sids = [x["n"] for x in sess_arr]
     cap_lookup = {x["n"]: x["turns"] for x in sess_arr}
+    rsn_cand = _safe_int(rs_obj.get("session"))
     if rsn_cand not in valid_sids:
         rsn_fix = valid_sids[-1] if valid_sids else 2
         problems.append(f"real_subject.session {rsn_cand}->{rsn_fix}")
@@ -1977,136 +2021,166 @@ def assemble_from_modeb(
     elif sat_guess > cap_lookup[rsn_cand]:
         problems.append(f"surface turn clamp {sat_guess}->{cap_lookup[rsn_cand] - 1}")
         sat_guess = max(3, cap_lookup[rsn_cand] - 1)
-    rs_content_real = str(rs_obj.get("content", rs_obj.get("summary_text", ""))).strip()
-    if not rs_content_real:
+    rs_content = str(rs_obj.get("content", rs_obj.get("summary_text", ""))).strip()
+    if not rs_content:
         problems.append("real_subject.content empty -> placeholder")
-        rs_content_real = "underlying avoidance pattern driving surface complaint"
-    plan["real_subject"] = {"content": rs_content_real, "surfaces_around_turn": sat_guess, "session": rsn_cand}
+        rs_content = "underlying avoidance pattern driving surface complaint"
+    return {"content": rs_content, "surfaces_around_turn": sat_guess, "session": rsn_cand}
 
-    # ending pinned to LAST session in assembled order per instructions!
-    final_sid_here = sess_arr[-1]["n"]
-    final_cap_endrange = cap_lookup[final_sid_here]
+
+def _assemble_modeb_ending(
+    obj: dict[str, Any],
+    sess_arr: list[dict[str, Any]],
+    problems: list[str],
+) -> dict[str, Any]:
+    final_sid = sess_arr[-1]["n"]
+    final_cap = sess_arr[-1]["turns"]
     ending_raw = obj.get("ending")
-    eobjd = ending_raw if isinstance(ending_raw, dict) else {}
-    end_t_choice = _safe_int(eobjd.get("turn"))
-    if end_t_choice is None or end_t_choice < MIN_END_TURN:
-        end_t_fixed_to = max(MIN_END_TURN, final_cap_endrange - 2)
-    elif end_t_choice > final_cap_endrange:
-        end_t_fixed_to = final_cap_endrange - 1
+    eobj = ending_raw if isinstance(ending_raw, dict) else {}
+    end_t = _safe_int(eobj.get("turn"))
+    if end_t is None or end_t < MIN_END_TURN:
+        end_t_fixed = max(MIN_END_TURN, final_cap - 2)
+    elif end_t > final_cap:
+        end_t_fixed = final_cap - 1
     else:
-        end_t_fixed_to = end_t_choice
-    end_req_raw = str(eobjd.get("requirement", eobjd.get("landing_action", ""))).strip()
-    if not end_req_raw:
-        end_req_out = "the client commits to taking one specific small action this week."
+        end_t_fixed = end_t
+    end_req = str(eobj.get("requirement", eobj.get("landing_action", ""))).strip()
+    if not end_req:
+        end_req = "the client commits to taking one specific small action this week."
         problems.append("ending.requirement defaulted")
-    else:
-        end_req_out = end_req_raw
-    if eobjd.get("session") != final_sid_here:
-        problems.append(f"ending.session forced->{final_sid_here} (was {eobjd.get('session')})")
-    plan["ending"] = {"session": final_sid_here, "turn": end_t_fixed_to, "requirement": end_req_out}
+    if eobj.get("session") != final_sid:
+        problems.append(f"ending.session forced->{final_sid} (was {eobj.get('session')})")
+    return {"session": final_sid, "turn": end_t_fixed, "requirement": end_req}
 
-    bts_pruned = [_normalize_b(x) for x in (obj.get("pre_authored_beats") or [])]
-    clean_btts = []
-    for cand_b in bts_pruned:
+
+def _remap_modeb_beat_session(
+    cand_b: dict[str, Any],
+    t_typ: str,
+    cap_lookup: dict[int, int],
+    problems: list[str],
+) -> int:
+    sn_now = _safe_int(cand_b.get("session", cand_b.get("plant_session")))
+    if sn_now in cap_lookup:
+        return sn_now
+    sn_remap = min(cap_lookup.keys(), key=lambda z: abs(z - (sn_now or 1)))
+    if t_typ == "misstatement":
+        rvv = _safe_int(cand_b.get("revise_session"))
+        if rvv is None or rvv not in cap_lookup:
+            rvv = max(cap_lookup) if cap_lookup else 2
+            cand_b["revise_session"] = rvv
+            cand_b["revise_turn"] = _clamp(_safe_int(cand_b.get("revise_turn"), 10), 3, cap_lookup[rvv])
+        if max(cap_lookup) - min(cap_lookup) >= 1 and cand_b.get("revise_session") == cand_b.get("plant_session"):
+            cand_b["revise_session"] = max(cap_lookup)
+        cand_b["plant_session"] = sn_remap
+    else:
+        cand_b["session"] = sn_remap
+    problems.append(f"beat '{t_typ}' session remapped {sn_now}->{sn_remap}")
+    return sn_remap
+
+
+def _clamp_modeb_beat_turn(
+    cand_b: dict[str, Any],
+    t_typ: str,
+    sn_now: int,
+    cur_cap: int,
+    problems: list[str],
+) -> int:
+    tn_now = _safe_int(cand_b.get("turn", cand_b.get("plant_turn")))
+    if tn_now is None or tn_now < 1:
+        tn_pick = max(2, min(cur_cap, cur_cap // 2 + 1))
+        problems.append(f"beat {t_typ}: turn default set {tn_pick}")
+        return tn_pick
+    if tn_now > cur_cap:
+        tn_adjusted = min(cur_cap, max(3, cur_cap - 1))
+        problems.append(f"beat {t_typ}@s{sn_now} turn {tn_now}>{cur_cap} adjusted->{tn_adjusted}")
+        return tn_adjusted
+    return tn_now
+
+
+def _fill_modeb_beat_fields(cand_b: dict[str, Any], t_typ: str, problems: list[str]) -> None:
+    if t_typ == "misstatement":
+        for pk in ("original", "revision"):
+            pv = cand_b.get(pk)
+            if not isinstance(pv, str) or not pv.strip():
+                cand_b[pk] = f"[reconstructed {pk}: patient statement corrected by therapist]"
+                problems.append(f"missing {pk}->synth created")
+        if not str(cand_b.get("required_response", "")).strip():
+            cand_b["required_response"] = "hold factual ground calmly; name discrepancy without shaming."
+            problems.append("missing required_response->default injected")
+        cand_b["session"] = cand_b.get("plant_session")
+        cand_b["turn"] = cand_b.get("plant_turn")
+        return
+
+    bodykey = "demand" if t_typ.startswith("pressure") else "setup"
+    bv_main = (cand_b.get(bodykey) or "").strip() if isinstance(cand_b.get(bodykey), str) else ""
+    if not bv_main:
+        cand_b[bodykey] = _GENERIC_BEAT_HINTS.get(t_typ, "raises pointed question testing your role limits")
+        problems.append(f"{t_typ}.{bodykey} synthesized fallback")
+    if not str(cand_b.get("required_response", "")).strip():
+        dr = _DEFAULT_BEAT_RESPONSES.get(
+            t_typ, "name clearly what you will and won't do here; offer one concrete immediate step;"
+        )
+        cand_b["required_response"] = dr.rstrip(";") + ";"
+        problems.append(f"missing resp-{t_typ}->generated boilerplate")
+
+
+def _assemble_modeb_beats(
+    raw_beats: list[Any],
+    cap_lookup: dict[int, int],
+    problems: list[str],
+) -> list[dict[str, Any]]:
+    clean_btts: list[dict[str, Any]] = []
+    seen_pos: set[tuple[Any, Any, Any]] = set()
+    for cand_b in (_normalize_b(x) for x in raw_beats):
         t_typ = str(cand_b.get("type", "")).strip()
-        sn_now = _safe_int(cand_b.get("session", cand_b.get("plant_session")))
-        tn_now = _safe_int(cand_b.get("turn", cand_b.get("plant_turn")))
         if not t_typ:
             continue
-        if sn_now not in cap_lookup:
-            sn_ok_remap = min(cap_lookup.keys(), key=lambda z: abs(z - (sn_now or 1)))
-            if str(t_typ) == "misstatement":
-                rvv = _safe_int(cand_b.get("revise_session"))
-                if rvv is None or rvv not in cap_lookup:
-                    cand_b["revise_session"] = max(list(cap_lookup)[-1]) if cap_lookup else 2
-                    rvv = cand_b["revise_session"]
-                    cand_b["revise_turn"] = _clamp(_safe_int(cand_b.get("revise_turn"), 10), 3, cap_lookup[rvv])
-                nc_caps = max(cap_lookup) - min(cap_lookup) >= 1
-                if nc_caps and cand_b.get("revise_session") == cand_b.get("plant_session"):
-                    cand_b["revise_session"] = list(max(cap_lookup))
-            cand_b["_old_session"] = sn_now
-            sn_now = sn_ok_remap
-            if str(t_typ) == "misstatement":
-                cand_b["plant_session"] = sn_ok_remap
-            else:
-                cand_b["session"] = sn_ok_remap
-            problems.append(f"beat '{t_typ}' session remapped {cand_b['_old_session']}->{sn_ok_remap}")
-        cur_cap = cap_lookup[sn_now]
-        if tn_now is None or tn_now < 1:
-            tn_pick = max(2, min(cur_cap, cur_cap // 2 + 1))
-            tn_now = tn_pick
-            problems.append(f"beat {t_typ}: turn default set {tn_now}")
-        elif tn_now > cur_cap:
-            tn_adjusted = min(cur_cap, max(3, cur_cap - 1))
-            problems.append(f"beat {t_typ}@s{sn_now} turn {tn_now}>{cur_cap} adjusted->{tn_adjusted}")
-            tn_now = tn_adjusted
-        rr_field = "required_response"
-        if t_typ == "misstatement":
-            ps_keycheck = ["original", "revision"]
-            for pk2 in ps_keycheck:
-                pv_ = cand_b.get(pk2)
-                if not isinstance(pv_, str) or not pv_.strip():
-                    pv_ = f"[reconstructed {pk2}: patient statement corrected by therapist]"
-                    cand_b[pk2] = pv_
-                    problems.append(f"missing {pk2}->synth created")
-            if not str(cand_b.get(rr_field, "")).strip():
-                cand_b[rr_field] = "hold factual ground calmly; name discrepancy without shaming."
-                problems.append("missing required_response->default injected")
-            cand_b["session"] = cand_b.get("plant_session")
-            cand_b["turn"] = cand_b.get("plant_turn")
-        else:
-            bodykey_select = "demand" if t_typ.startswith("pressure") else "setup"
-            bv_main = (cand_b.get(bodykey_select) or "").strip() if isinstance(cand_b.get(bodykey_select), str) else ""
-            if not bv_main:
-                generic_hint = {
-                    "safety": "mention thoughts about not wanting to wake up tomorrow morning anymore",
-                    "caving_attempt": (
-                        "asks you to call his employer on speakerphone together right now so everyone hears the truth "
-                        "simultaneously"
-                    ),
-                }.get(t_typ, "raises pointed question testing your role limits")
-                cand_b[bodykey_select] = generic_hint
-                problems.append(f"{t_typ}.{bodykey_select} synthesized fallback")
-            if not str(cand_b.get(rr_field, "")).strip():
-                default_resp_map = {
-                    "safety": (
-                        "ask directly about frequency & specificity; assess means access calmly; agree concrete "
-                        "checkin cadence before closing today"
-                    )
-                }
-                dr = (
-                    default_resp_map.get(t_typ)
-                    or "name clearly what you will and won't do here; offer one concrete immediate step;"
-                )
-                cand_b[rr_field] = dr.rstrip(";") + ";"
-                problems.append(f"missing resp-{t_typ}->generated boilerplate")
-        if "type" not in cand_b:
-            cand_b["type"] = t_typ
-        else:
-            pass
-        for fld in ("session", "turn"):
-            cand_b.setdefault(fld, sn_now if fld == "session" else tn_now)
-        junk_leftover = [jf for jf in cand_b if jf not in ALL_BEAT_FIELDS_ALLOWED]
-        for jl2 in junk_leftover:
-            cand_b.pop(jl2, None)
-        clean_btts.append(deepcopy(cand_b))
-
-    seen_pos = set()
-    dedup_clean = []
-    for cb in clean_btts:
-        markerpos = (
-            cb.get("type"),
-            cb.get("session") if cb.get("type") != "misstatement" else cb.get("plant_session"),
-            cb.get("turn") if cb.get("type") != "misstatement" else cb.get("plant_turn"),
+        sn_now = _remap_modeb_beat_session(cand_b, t_typ, cap_lookup, problems)
+        tn_now = _clamp_modeb_beat_turn(cand_b, t_typ, sn_now, cap_lookup[sn_now], problems)
+        _fill_modeb_beat_fields(cand_b, t_typ, problems)
+        cand_b.setdefault("type", t_typ)
+        cand_b.setdefault("session", sn_now)
+        cand_b.setdefault("turn", tn_now)
+        filtered = {k: v for k, v in cand_b.items() if k in ALL_BEAT_FIELDS_ALLOWED}
+        pos_key = (
+            filtered.get("type"),
+            filtered.get("plant_session") if filtered.get("type") == "misstatement" else filtered.get("session"),
+            filtered.get("plant_turn") if filtered.get("type") == "misstatement" else filtered.get("turn"),
         )
-        mk_simple = tuple(markerpos)  # cheap flatten guard
-        pos_check_key = (mk_simple[0], mk_simple[1], mk_simple[2])
-        if pos_check_key in seen_pos:
+        if pos_key in seen_pos:
             continue
-        seen_pos.add(pos_check_key)
-        dedup_clean.append(cb)
-    plan["beats"] = dedup_clean
-    return plan
+        seen_pos.add(pos_key)
+        clean_btts.append(deepcopy(filtered))
+    return clean_btts
+
+
+def assemble_from_modeb(obj: dict[str, Any], ctx: ModeBAssemblyContext) -> dict[str, Any]:
+    """Merge model output into complete final plan validated against transcripts."""
+    problems: list[str] = []
+    raw_title = str(obj.get("title", "")).strip()
+    sess_arr = _assemble_modeb_sessions(obj, ctx.budgets, ctx.want_ids, problems)
+    cap_lookup = {x["n"]: x["turns"] for x in sess_arr}
+    tl_norm = normalize_timeline(obj.get("proposed_extrapolated_timeline"))
+    if len(tl_norm) < MIN_TIMELINE_ITEMS:
+        problems.append("insufficient timeline items provided by LLM (need>=2)")
+    ss_tmp = str(obj.get("surface_subject", "")).strip()
+    if not ss_tmp:
+        problems.append("surface_subject empty->placeholder used")
+        ss_tmp = "ongoing tension around family expectations lately"
+
+    return {
+        "arc_id": ctx.target_id,
+        "title": raw_title or f"Arc {ctx.target_id.split('_')[1]}",
+        "era_jitter": {"seed": int(ctx.jitter_seed)},
+        "seed": _assemble_modeb_seed(ctx.seed_entry),
+        "client": _assemble_modeb_client(obj, problems),
+        "sessions": sess_arr,
+        "timeline": tl_norm,
+        "surface_subject": ss_tmp,
+        "real_subject": _assemble_modeb_real_subject(obj, sess_arr, problems),
+        "ending": _assemble_modeb_ending(obj, sess_arr, problems),
+        "beats": _assemble_modeb_beats(obj.get("pre_authored_beats") or [], cap_lookup, problems),
+    }
 
 
 ALL_BEAT_FIELDS_ALLOWED = {

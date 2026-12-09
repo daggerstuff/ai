@@ -12,6 +12,7 @@ import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from selenium import webdriver
@@ -97,6 +98,63 @@ def sanitize_filename(text: str) -> str:
     return text or "unknown"
 
 
+def _create_stealth_driver() -> tuple[Any, Any]:
+    chrome_options = Options()
+    chrome_options.add_argument("--headless=new")
+    chrome_options.add_argument("--no-sandbox")
+    chrome_options.add_argument("--disable-dev-shm-usage")
+    chrome_options.add_argument("--disable-gpu")
+    chrome_options.add_argument("--window-size=1920,1080")
+    chrome_options.add_argument("--disable-blink-features=AutomationControlled")
+    chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
+    chrome_options.add_experimental_option("useAutomationExtension", False)
+    chrome_options.add_argument(
+        "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/147.0.7727.116 Safari/537.36"
+    )
+
+    service = Service(ChromeDriverManager().install())
+    driver = webdriver.Chrome(service=service, options=chrome_options)
+    driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+    return driver, WebDriverWait(driver, 20)
+
+
+def _open_transcript_panel(driver: Any, wait: Any, video_id: str) -> bool:
+    url = f"https://www.youtube.com/watch?v={video_id}"
+    logger.info(f"Loading URL: {url}")
+    driver.get(url)
+
+    wait.until(expected_conditions.presence_of_element_located((By.ID, "movie_player")))
+    time.sleep(2)
+
+    try:
+        more_actions_button = wait.until(
+            expected_conditions.element_to_be_clickable((By.XPATH, "//button[contains(@aria-label, 'More actions')]"))
+        )
+        more_actions_button.click()
+        time.sleep(1)
+    except TimeoutException:
+        logger.warning(f"Could not find 'More actions' button for video {video_id}")
+
+    try:
+        transcript_option = wait.until(
+            expected_conditions.element_to_be_clickable((By.XPATH, "//yt-formatted-string[text()='Open transcript']"))
+        )
+        transcript_option.click()
+        time.sleep(2)
+    except TimeoutException:
+        logger.warning(f"Could not find 'Open transcript' option for video {video_id}")
+        return False
+
+    try:
+        wait.until(expected_conditions.presence_of_element_located((By.ID, "body")))
+        time.sleep(1)
+    except TimeoutException:
+        logger.warning(f"Transcript panel did not load for video {video_id}")
+        return False
+    return True
+
+
 def fetch_transcript_with_stealth(video_id: str, language_code: str = "en") -> str | None:
     """
     Fetch transcript for a single video using Selenium with stealth settings.
@@ -111,86 +169,15 @@ def fetch_transcript_with_stealth(video_id: str, language_code: str = "en") -> s
     del language_code
     driver = None
     try:
-        # Set up Chrome options with anti-detection measures
-        chrome_options = Options()
-        chrome_options.add_argument("--headless=new")  # Use new headless mode
-        chrome_options.add_argument("--no-sandbox")
-        chrome_options.add_argument("--disable-dev-shm-usage")
-        chrome_options.add_argument("--disable-gpu")
-        chrome_options.add_argument("--window-size=1920,1080")
-        chrome_options.add_argument("--disable-blink-features=AutomationControlled")
-        chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
-        chrome_options.add_experimental_option("useAutomationExtension", False)
-        chrome_options.add_argument(
-            "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/147.0.7727.116 Safari/537.36"
-        )
-
-        # Set up the driver with webdriver-manager
-        service = Service(ChromeDriverManager().install())
-        driver = webdriver.Chrome(service=service, options=chrome_options)
-
-        # Execute script to remove webdriver property
-        driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
-
-        wait = WebDriverWait(driver, 20)
-
-        # Load the YouTube video page
-        url = f"https://www.youtube.com/watch?v={video_id}"
-        logger.info(f"Loading URL: {url}")
-        driver.get(url)
-
-        # Wait for the page to load (wait for the video player to be present)
-        wait.until(expected_conditions.presence_of_element_located((By.ID, "movie_player")))
-        time.sleep(2)  # Additional wait for page to stabilize
-
-        # Try to click the "More actions" button (three dots below the video)
-        try:
-            more_actions_button = wait.until(
-                expected_conditions.element_to_be_clickable(
-                    (By.XPATH, "//button[contains(@aria-label, 'More actions')]")
-                )
-            )
-            more_actions_button.click()
-            time.sleep(1)
-        except TimeoutException:
-            logger.warning(f"Could not find 'More actions' button for video {video_id}")
-            # Continue anyway, maybe transcript button is directly available?
-
-        # Try to click the "Open transcript" option in the menu
-        try:
-            transcript_option = wait.until(
-                expected_conditions.element_to_be_clickable(
-                    (By.XPATH, "//yt-formatted-string[text()='Open transcript']")
-                )
-            )
-            transcript_option.click()
-            time.sleep(2)
-        except TimeoutException:
-            logger.warning(f"Could not find 'Open transcript' option for video {video_id}")
-            # If we can't open the transcript, we might try to get it from the API directly via the browser's network?
-            # But for now, we'll return None.
+        driver, wait = _create_stealth_driver()
+        if not _open_transcript_panel(driver, wait, video_id):
             return None
 
-        # Wait for the transcript panel to load
-        try:
-            wait.until(expected_conditions.presence_of_element_located((By.ID, "body")))
-            time.sleep(1)
-        except TimeoutException:
-            logger.warning(f"Transcript panel did not load for video {video_id}")
-            return None
-
-        # Extract the transcript text from the panel
         transcript_lines = driver.find_elements(By.CSS_SELECTOR, "#body .cue-group")
         if not transcript_lines:
             transcript_lines = driver.find_elements(By.CSS_SELECTOR, "#body div")
 
-        transcript_texts = []
-        for line in transcript_lines:
-            text = line.text.strip()
-            if text:
-                transcript_texts.append(text)
-
+        transcript_texts = [line.text.strip() for line in transcript_lines if line.text.strip()]
         if not transcript_texts:
             logger.warning(f"No transcript text found for video {video_id}")
             return None
@@ -228,7 +215,7 @@ def save_transcript(video_id: str, text: str, output_path: Path) -> bool:
         return False
 
 
-def main():
+def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Fetch YouTube transcripts using Selenium with anti-detection measures."
     )
@@ -250,10 +237,42 @@ def main():
     parser.add_argument("--language", type=str, default="en", help="Language code for transcripts (default: en)")
     parser.add_argument("--max-videos", type=int, default=0, help="Maximum number of videos to process (0 for all)")
     parser.add_argument("--skip-existing", action="store_true", help="Skip videos that already have transcript files")
+    return parser
 
-    args = parser.parse_args()
 
-    # Parse arguments
+def _write_manifest(
+    output_dir: Path,
+    channel_name: str,
+    total_urls: int,
+    counts: tuple[int, int, int],
+    language_code: str,
+) -> None:
+    successful, failed, skipped = counts
+    manifest = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "channel": channel_name,
+        "total_urls_processed": total_urls,
+        "successful": successful,
+        "failed": failed,
+        "skipped_existing": skipped,
+        "output_directory": str(output_dir),
+        "languages_attempted": [language_code],
+        "method": "stealth-selenium-webdriver-manager",
+    }
+    manifest_path = output_dir / "manifest.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+    logger.info("Processing complete:")
+    logger.info(f"  Successful: {successful}")
+    logger.info(f"  Failed: {failed}")
+    logger.info(f"  Skipped (existing): {skipped}")
+    logger.info(f"  Manifest saved to: {manifest_path}")
+
+
+def main():
+    args = _build_arg_parser().parse_args()
+
     playlists_file = Path(args.playlists_file)
     output_dir = Path(args.output_dir) / args.channel_name
     channel_name = args.channel_name
@@ -267,77 +286,38 @@ def main():
     logger.info(f"Channel name: {channel_name}")
     logger.info(f"Language: {language_code}")
 
-    # Read and deduplicate URLs
     urls = read_youtube_playlists(playlists_file)
     if not urls:
         logger.error("No URLs to process")
         return 1
 
-    # Apply max videos limit if specified
     if max_videos > 0:
         urls = urls[:max_videos]
         logger.info(f"Limited to first {max_videos} videos")
 
-    # Process each URL
-    successful = 0
-    failed = 0
-    skipped = 0
-
+    successful, failed, skipped = 0, 0, 0
     for i, url in enumerate(urls, 1):
         logger.info(f"Processing [{i}/{len(urls)}]: {url}")
-
         try:
             video_id = extract_video_id(url)
             if not video_id:
                 failed += 1
                 continue
-
-            # Check if file already exists
             output_file = output_dir / f"{video_id}.txt"
             if skip_existing and output_file.exists():
                 logger.debug(f"Skipping existing transcript for {video_id}")
                 skipped += 1
                 continue
-
-            # Fetch transcript
             transcript_text = fetch_transcript_with_stealth(video_id, language_code)
-            if transcript_text:
-                if save_transcript(video_id, transcript_text, output_file):
-                    successful += 1
-                else:
-                    failed += 1
+            if transcript_text and save_transcript(video_id, transcript_text, output_file):
+                successful += 1
             else:
                 failed += 1
-
         except Exception as e:
             logger.error(f"Unexpected error processing {url}: {e}")
             failed += 1
 
-    # Create manifest
-
-    manifest = {
-        "generated_at": datetime.now(UTC).isoformat(),
-        "channel": channel_name,
-        "total_urls_processed": len(urls),
-        "successful": successful,
-        "failed": failed,
-        "skipped_existing": skipped,
-        "output_directory": str(output_dir),
-        "languages_attempted": [language_code],
-        "method": "stealth-selenium-webdriver-manager",
-    }
-
-    manifest_path = output_dir / "manifest.json"
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(manifest_path, "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2)
-
-    logger.info("Processing complete:")
-    logger.info(f"  Successful: {successful}")
-    logger.info(f"  Failed: {failed}")
-    logger.info(f"  Skipped (existing): {skipped}")
-    logger.info(f"  Manifest saved to: {manifest_path}")
-
+    _write_manifest(output_dir, channel_name, len(urls), (successful, failed, skipped), language_code)
     return 0 if failed == 0 else 1
 
 

@@ -35,6 +35,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -134,14 +135,21 @@ def _file_md5(path: Path) -> str:
     return digest.hexdigest()
 
 
+@dataclass(frozen=True)
+class UploadOptions:
+    """Optional controls for mirroring a directory into R2."""
+
+    s3_client: Any | None = None
+    skip_unchanged: bool = False
+    include: Iterable[str] | None = None
+
+
 def upload_dir(
     source: Path,
     *,
     bucket: str,
     prefix: str,
-    s3_client: Any | None = None,
-    skip_unchanged: bool = False,
-    include: Iterable[str] | None = None,
+    options: UploadOptions | None = None,
 ) -> list[str]:
     """Mirror a local directory under ``prefix``. Returns the uploaded keys.
 
@@ -162,11 +170,12 @@ def upload_dir(
     :func:`client` and pass it in: credentials are resolved in exactly one
     place, and nothing here reads the environment behind the caller's back.
     """
-    s3 = s3_client if s3_client is not None else client()
+    opts = options or UploadOptions()
+    s3 = opts.s3_client if opts.s3_client is not None else client()
     base = prefix.strip("/")
-    allowed = None if include is None else {PurePosixPath(relative).as_posix() for relative in include}
+    allowed = None if opts.include is None else {PurePosixPath(relative).as_posix() for relative in opts.include}
     existing: dict[str, tuple[int, str]] = {}
-    if skip_unchanged:
+    if opts.skip_unchanged:
         existing = {
             entry["key"]: (entry["size"], entry["etag"])
             for entry in list_prefix(bucket=bucket, prefix=base, s3_client=s3)
@@ -179,7 +188,7 @@ def upload_dir(
         if allowed is not None and relative not in allowed:
             continue
         key = f"{base}/{relative}" if base else relative
-        if skip_unchanged:
+        if opts.skip_unchanged:
             known = existing.get(key)
             if known is not None and known[0] == path.stat().st_size and known[1] == _file_md5(path):
                 continue
@@ -443,7 +452,7 @@ def _run_list(args: argparse.Namespace) -> int:
 
 def _run_upload(args: argparse.Namespace) -> int:
     s3, bucket = _signed_target(args)
-    keys = upload_dir(args.source, bucket=bucket, prefix=args.prefix, s3_client=s3)
+    keys = upload_dir(args.source, bucket=bucket, prefix=args.prefix, options=UploadOptions(s3_client=s3))
     sys.stdout.write(f"uploaded {len(keys)} objects to {bucket}/{args.prefix}\n")
     return 0
 

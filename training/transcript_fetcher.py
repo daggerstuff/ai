@@ -448,7 +448,7 @@ def run_fetch(args: argparse.Namespace) -> None:
     )
 
 
-def main():
+def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Fetch YouTube transcripts using yt-dlp for therapeutic AI training.")
     parser.add_argument(
         "--playlists-file",
@@ -476,10 +476,40 @@ def main():
     parser.add_argument(
         "--cookies-from-browser", type=str, help="Load cookies from browser (firefox, chrome, chromium, brave, etc.)"
     )
+    return parser
 
-    args = parser.parse_args()
 
-    # Parse arguments
+def _write_fetch_manifest(
+    output_dir: Path,
+    channel_name: str,
+    total_urls: int,
+    counts: tuple[int, int, int],
+    languages: list[str],
+) -> None:
+    successful, failed, skipped = counts
+    manifest = {
+        "generated_at": subprocess.check_output(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], text=True).strip(),
+        "channel": channel_name,
+        "total_urls_processed": total_urls,
+        "successful": successful,
+        "failed": failed,
+        "skipped_existing": skipped,
+        "output_directory": str(output_dir),
+        "languages_attempted": languages,
+    }
+    manifest_path = output_dir / "manifest.json"
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+    logger.info("Processing complete:")
+    logger.info(f"  Successful: {successful}")
+    logger.info(f"  Failed: {failed}")
+    logger.info(f"  Skipped (existing): {skipped}")
+    logger.info(f"  Manifest saved to: {manifest_path}")
+
+
+def main():
+    args = _build_arg_parser().parse_args()
+
     playlists_file = Path(args.playlists_file)
     output_dir = Path(args.output_dir) / args.channel_name
     channel_name = args.channel_name
@@ -496,71 +526,38 @@ def main():
     if cookies_from_browser:
         logger.info(f"Using cookies from: {cookies_from_browser}")
 
-    # Read and deduplicate URLs
     urls = read_youtube_playlists(playlists_file)
     if not urls:
         logger.error("No URLs to process")
         return 1
 
-    # Apply max videos limit if specified
     if max_videos > 0:
         urls = urls[:max_videos]
         logger.info(f"Limited to first {max_videos} videos")
 
-    # Process each URL
-    successful = 0
-    failed = 0
-    skipped = 0
-
+    successful, failed, skipped = 0, 0, 0
     for i, url in enumerate(urls, 1):
         logger.info(f"Processing [{i}/{len(urls)}]: {url}")
-
         try:
             video_id = extract_video_id(url)
-            if not video_id or len(video_id) != YOUTUBE_VIDEO_ID_LENGTH:  # Standard YouTube video ID length
+            if not video_id or len(video_id) != YOUTUBE_VIDEO_ID_LENGTH:
                 logger.warning(f"Could not extract valid video ID from URL: {url}")
                 failed += 1
                 continue
-
-            # Check if file already exists
             output_file = output_dir / f"{video_id}.txt"
             if skip_existing and output_file.exists():
                 logger.debug(f"Skipping existing transcript for {video_id}")
                 skipped += 1
                 continue
-
-            # Fetch transcript
             if fetch_transcript(video_id, output_file, languages, cookies_from_browser):
                 successful += 1
             else:
                 failed += 1
-
         except Exception as e:
             logger.error(f"Unexpected error processing {url}: {e}")
             failed += 1
 
-    # Create manifest
-    manifest = {
-        "generated_at": subprocess.check_output(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], text=True).strip(),
-        "channel": channel_name,
-        "total_urls_processed": len(urls),
-        "successful": successful,
-        "failed": failed,
-        "skipped_existing": skipped,
-        "output_directory": str(output_dir),
-        "languages_attempted": languages,
-    }
-
-    manifest_path = output_dir / "manifest.json"
-    with open(manifest_path, "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2)
-
-    logger.info("Processing complete:")
-    logger.info(f"  Successful: {successful}")
-    logger.info(f"  Failed: {failed}")
-    logger.info(f"  Skipped (existing): {skipped}")
-    logger.info(f"  Manifest saved to: {manifest_path}")
-
+    _write_fetch_manifest(output_dir, channel_name, len(urls), (successful, failed, skipped), languages)
     return 0 if failed == 0 else 1
 
 

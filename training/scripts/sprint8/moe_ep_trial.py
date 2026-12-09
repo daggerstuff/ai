@@ -128,9 +128,8 @@ def _make_ep_linear_cls() -> type:
     import torch
     from torch import nn
 
-    def _ep_init(
-        self: Any, in_features: int, out_features: int, num_experts: int, ep_size: int, *, bias: bool = True
-    ) -> None:
+    def _ep_init(self: Any, features: tuple[int, int], num_experts: int, ep_size: int, *, bias: bool = True) -> None:
+        in_features, out_features = features
         nn.Module.__init__(self)
         self.in_features = in_features
         self.out_features = out_features
@@ -235,16 +234,16 @@ def _make_moe_layer_cls() -> type:
     """MoE layer: router (Linear D->num_experts) + ExpertParallelLinear + residual."""
     from torch import nn
 
-    def _moe_init(self: Any, *, dim: int, num_experts: int, ep_size: int, top_k: int, aux_weight: float) -> None:
+    def _moe_init(self: Any, cfg: MoEEPTrialConfig) -> None:
         nn.Module.__init__(self)
-        self.dim = dim
-        self.num_experts = num_experts
-        self.ep_size = ep_size
-        self.top_k = top_k
-        self.aux_weight = aux_weight
-        self.router = nn.Linear(dim, num_experts, bias=False)
+        self.dim = cfg.mock_dim
+        self.num_experts = cfg.num_experts
+        self.ep_size = cfg.ep_size
+        self.top_k = cfg.top_k
+        self.aux_weight = cfg.aux_loss_weight
+        self.router = nn.Linear(cfg.mock_dim, cfg.num_experts, bias=False)
         ep_linear = _make_ep_linear_cls()
-        self.expert_layer = ep_linear(dim, dim, num_experts, ep_size, bias=True)
+        self.expert_layer = ep_linear((cfg.mock_dim, cfg.mock_dim), cfg.num_experts, cfg.ep_size, bias=True)
 
     def _moe_forward(self: Any, x: Any) -> Any:
         router_logits = self.router(x)  # (B,S,E)
@@ -265,15 +264,7 @@ def build_moe_mock_model(cfg: MoEEPTrialConfig) -> Any:
     layers = []
     for _i in range(cfg.mock_layers):
         layers.append(self_attn_block(cfg.mock_dim, cfg.mock_n_heads))
-        layers.append(
-            moe_layer(
-                dim=cfg.mock_dim,
-                num_experts=cfg.num_experts,
-                ep_size=cfg.ep_size,
-                top_k=cfg.top_k,
-                aux_weight=cfg.aux_loss_weight,
-            )
-        )
+        layers.append(moe_layer(cfg))
         layers.append(nn.GELU())
     return nn.Sequential(*layers)
 
@@ -330,6 +321,85 @@ def _timed_train_steps(model: Any, cfg: MoEEPTrialConfig, optimizer: Any, is_moe
     return elapsed, last_loss, last_aux
 
 
+def _verify_ep_shard_map(cfg: MoEEPTrialConfig) -> int:
+    print("[PIX-4352] EP shard map (expert_id -> ep_rank):")
+    experts_per_rank = cfg.num_experts // cfg.ep_size
+    ranks = [expert_ep_rank(e, cfg.num_experts, cfg.ep_size) for e in range(cfg.num_experts)]
+    for e, r in enumerate(ranks):
+        if e < EDGE_EXPERT_HEAD_COUNT or e >= cfg.num_experts - EDGE_EXPERT_TAIL_COUNT:
+            print(f"  expert {e} -> ep_rank {r} ({experts_per_rank} experts/rank)")
+    assert all(0 <= r < cfg.ep_size for r in ranks), "EP rank out of range"
+    print(
+        f"[PIX-4352] EP verified: {cfg.num_experts} experts across {cfg.ep_size} ranks, "
+        f"{experts_per_rank} experts/rank, top_k={cfg.top_k}"
+    )
+    return experts_per_rank
+
+
+def _smoke_test_moe_layer(cfg: MoEEPTrialConfig, torch_mod: Any) -> bool:
+    moe_layer = _make_moe_layer_cls()
+    test_moe = moe_layer(cfg)
+    test_x = torch_mod.randn(2, 8, cfg.mock_dim)
+    test_out = test_moe(test_x)
+    test_aux = test_moe.expert_layer.last_aux
+    print(
+        f"[PIX-4352] MoE layer test: in={tuple(test_x.shape)} -> out={tuple(test_out.shape)} "
+        f"aux_loss={float(test_aux):.4f} (residual preserved: {test_out.shape == test_x.shape})"
+    )
+    return test_out.shape == test_x.shape
+
+
+def _run_dense_baseline(cfg: MoEEPTrialConfig, torch_mod: Any) -> tuple[float, float]:
+    print("[PIX-4352] Building dense (non-MoE) baseline for throughput comparison")
+    dense_model = build_dense_baseline_model(cfg)
+    dense_n = sum(p.numel() for p in dense_model.parameters())
+    print(f"[PIX-4352] dense baseline: {dense_n} params (FFN 4D, no expert split)")
+    dense_opt = torch_mod.optim.AdamW(dense_model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
+    dense_time, dense_loss, _ = _timed_train_steps(dense_model, cfg, dense_opt, is_moe=False)
+    print(f"[PIX-4352] dense: {cfg.train_steps} steps in {dense_time:.3f}s, last_loss={dense_loss:.4f}")
+    return dense_time, dense_loss
+
+
+def _log_moe_metrics(
+    cfg: MoEEPTrialConfig,
+    metrics: dict[str, Any],
+    dense_time: float | None,
+    dense_loss: float | None,
+) -> None:
+    if dense_time is not None:
+        moe_time = metrics["moe_ep/time_s"]
+        moe_tput = cfg.train_steps / moe_time if moe_time > 0 else 0
+        dense_tput = cfg.train_steps / dense_time if dense_time > 0 else 0
+        metrics["dense/time_s"] = dense_time
+        metrics["dense/loss"] = dense_loss
+        metrics["dense/steps_per_s"] = dense_tput
+        metrics["moe_ep/steps_per_s"] = moe_tput
+        winner = "moe_ep" if moe_tput > dense_tput else "dense"
+        metrics["winner"] = winner
+        speedup = max(moe_tput, dense_tput) / min(moe_tput, dense_tput) if min(moe_tput, dense_tput) > 0 else 0
+        print(f"[PIX-4352] Throughput: moe_ep={moe_tput:.2f} steps/s | dense={dense_tput:.2f} steps/s")
+        print(
+            f"[PIX-4352] Winner: {winner} ({speedup:.2f}x) — NOTE: CPU mock, real verdict needs 8xH100 + real "
+            f"Megatron-LM"
+        )
+
+    if cfg.use_wandb:
+        try:
+            import wandb
+
+            os.environ.setdefault("WANDB_MODE", "disabled")
+            run = wandb.init(
+                project=cfg.wandb_project,
+                name=cfg.wandb_run_name,
+                config=vars(cfg),
+                mode=os.environ.get("WANDB_MODE", "disabled"),
+            )
+            run.log(metrics)
+            run.finish()
+        except Exception as e:
+            print(f"[PIX-4352] wandb skipped: {e}")
+
+
 def run_moe_ep_trial(cfg: MoEEPTrialConfig) -> int:
     print(
         f"[PIX-4352] MoE+EP trial: strategy={cfg.strategy} ep_size={cfg.ep_size} "
@@ -354,70 +424,23 @@ def run_moe_ep_trial(cfg: MoEEPTrialConfig) -> int:
         print("[PIX-4352] FAIL: torch not installed")
         return 3
 
-    # Verify EP shard mapping
-    print("[PIX-4352] EP shard map (expert_id -> ep_rank):")
-    experts_per_rank = cfg.num_experts // cfg.ep_size
-    for e in range(cfg.num_experts):
-        r = expert_ep_rank(e, cfg.num_experts, cfg.ep_size)
-        if e < EDGE_EXPERT_HEAD_COUNT or e >= cfg.num_experts - EDGE_EXPERT_TAIL_COUNT:
-            print(f"  expert {e} -> ep_rank {r} ({experts_per_rank} experts/rank)")
-    assert all(
-        0 <= r < cfg.ep_size for r in [expert_ep_rank(e, cfg.num_experts, cfg.ep_size) for e in range(cfg.num_experts)]
-    ), "EP rank out of range"
-    print(
-        f"[PIX-4352] EP verified: {cfg.num_experts} experts across {cfg.ep_size} ranks, "
-        f"{experts_per_rank} experts/rank, top_k={cfg.top_k}"
-    )
+    experts_per_rank = _verify_ep_shard_map(cfg)
 
-    # --- MoE+EP path ---
     print(f"[PIX-4352] Building MoE mock (ep={cfg.ep_size}, experts={cfg.num_experts}, top_k={cfg.top_k})")
     model = build_moe_mock_model(cfg)
     n_params = sum(p.numel() for p in model.parameters())
     print(f"[PIX-4352] mock MoE model: {n_params} params, dim={cfg.mock_dim} layers={cfg.mock_layers}")
 
-    # Direct MoE forward test (verify router + expert dispatch + aux loss)
-    moe_layer = _make_moe_layer_cls()
-    test_moe = moe_layer(
-        dim=cfg.mock_dim,
-        num_experts=cfg.num_experts,
-        ep_size=cfg.ep_size,
-        top_k=cfg.top_k,
-        aux_weight=cfg.aux_loss_weight,
-    )
-    test_x = __import__("torch").randn(2, 8, cfg.mock_dim)
-    test_out = test_moe(test_x)
-    test_aux = test_moe.expert_layer.last_aux
-    print(
-        f"[PIX-4352] MoE layer test: in={tuple(test_x.shape)} -> out={tuple(test_out.shape)} "
-        f"aux_loss={float(test_aux):.4f} (residual preserved: {test_out.shape == test_x.shape})"
-    )
-    if test_out.shape != test_x.shape:
+    if not _smoke_test_moe_layer(cfg, torch):
         print("[PIX-4352] FAIL: MoE output shape mismatch")
         return 4
 
-    optimizer = (
-        torch.optim.AdamW(model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
-        if False
-        else __import__("torch").optim.AdamW(model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
-    )
-    import torch
-
+    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
     moe_time, moe_loss, _moe_aux = _timed_train_steps(model, cfg, optimizer, is_moe=True)
     print(f"[PIX-4352] MoE+EP: {cfg.train_steps} steps in {moe_time:.3f}s, last_loss={moe_loss:.4f}")
 
-    # --- Dense baseline ---
-    dense_time = None
-    dense_loss = None
-    if cfg.compare_dense:
-        print("[PIX-4352] Building dense (non-MoE) baseline for throughput comparison")
-        dense_model = build_dense_baseline_model(cfg)
-        dense_n = sum(p.numel() for p in dense_model.parameters())
-        print(f"[PIX-4352] dense baseline: {dense_n} params (FFN 4D, no expert split)")
-        dense_opt = torch.optim.AdamW(dense_model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
-        dense_time, dense_loss, _ = _timed_train_steps(dense_model, cfg, dense_opt, is_moe=False)
-        print(f"[PIX-4352] dense: {cfg.train_steps} steps in {dense_time:.3f}s, last_loss={dense_loss:.4f}")
+    dense_time, dense_loss = _run_dense_baseline(cfg, torch) if cfg.compare_dense else (None, None)
 
-    # --- Throughput comparison ---
     metrics = {
         "moe_ep/time_s": moe_time,
         "moe_ep/loss": moe_loss,
@@ -428,38 +451,7 @@ def run_moe_ep_trial(cfg: MoEEPTrialConfig) -> int:
         "moe_ep/n_params": n_params,
         "strategy": cfg.strategy,
     }
-    if dense_time is not None:
-        moe_tput = cfg.train_steps / moe_time if moe_time > 0 else 0
-        dense_tput = cfg.train_steps / dense_time if dense_time > 0 else 0
-        metrics["dense/time_s"] = dense_time
-        metrics["dense/loss"] = dense_loss
-        metrics["dense/steps_per_s"] = dense_tput
-        metrics["moe_ep/steps_per_s"] = moe_tput
-        winner = "moe_ep" if moe_tput > dense_tput else "dense"
-        metrics["winner"] = winner
-        speedup = max(moe_tput, dense_tput) / min(moe_tput, dense_tput) if min(moe_tput, dense_tput) > 0 else 0
-        print(f"[PIX-4352] Throughput: moe_ep={moe_tput:.2f} steps/s | dense={dense_tput:.2f} steps/s")
-        print(
-            f"[PIX-4352] Winner: {winner} ({speedup:.2f}x) — NOTE: CPU mock, real verdict needs 8xH100 + real "
-            f"Megatron-LM"
-        )
-
-    # WandB
-    if cfg.use_wandb:
-        try:
-            import wandb
-
-            os.environ.setdefault("WANDB_MODE", "disabled")
-            run = wandb.init(
-                project=cfg.wandb_project,
-                name=cfg.wandb_run_name,
-                config=vars(cfg),
-                mode=os.environ.get("WANDB_MODE", "disabled"),
-            )
-            run.log(metrics)
-            run.finish()
-        except Exception as e:
-            print(f"[PIX-4352] wandb skipped: {e}")
+    _log_moe_metrics(cfg, metrics, dense_time, dense_loss)
 
     print("[PIX-4352] OK: MoE+EP trial completed (EP topology + router dispatch + aux loss + teardown)")
     return 0

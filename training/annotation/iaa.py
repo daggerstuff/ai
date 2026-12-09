@@ -481,6 +481,41 @@ def _per_sample_fleiss_kappa(
     return fleiss_kappa(n, 1, k, n_i)
 
 
+def _compute_overall_kappa(
+    by_sample: dict[str, list[AnnotatorLabel]],
+    sample_ids: list[str],
+    all_categories: list[str],
+    num_annotators: int,
+) -> float:
+    n_samples = len(sample_ids)
+    n_cats = len(all_categories)
+    if not (n_samples > 0 and n_cats > 0 and num_annotators > 1):
+        return 0.0
+    flat_n_i: list[int] = []
+    for sid in sample_ids:
+        cat_counts = Counter(label.metadata.get("category", "unknown") for label in by_sample[sid])
+        for cat in all_categories:
+            flat_n_i.append(cat_counts.get(cat, 0))
+    return fleiss_kappa(num_annotators, n_samples, n_cats, flat_n_i)
+
+
+def _collect_label_distributions(
+    labels: list[AnnotatorLabel],
+) -> tuple[int, Counter, Counter]:
+    reviewer_overrides = 0
+    stages_distribution: Counter = Counter()
+    reject_reasons: Counter = Counter()
+    for label in labels:
+        stage = label.metadata.get("annotation_stage")
+        if stage == AnnotationStage.ADJUDICATED.value:
+            reviewer_overrides += 1
+        if stage:
+            stages_distribution[stage] += 1
+        if label.reject_reason:
+            reject_reasons[label.reject_reason] += 1
+    return reviewer_overrides, stages_distribution, reject_reasons
+
+
 def compute_iaa_from_labels(
     labels: list[AnnotatorLabel],
     num_annotators: int,
@@ -551,38 +586,10 @@ def compute_iaa_from_labels(
             retraining.append(sid)
 
     # Overall Fleiss' kappa (aggregate across all samples)
-    N = num_samples
-    k = len(all_categories)
-    n = num_annotators
+    overall_kappa = _compute_overall_kappa(by_sample, sample_ids, all_categories, num_annotators)
 
-    if N > 0 and k > 0 and n > 1:
-        flat_n_i: list[int] = []
-        for sid in sample_ids:
-            sample_labels = by_sample[sid]
-            cat_counts = Counter(label.metadata.get("category", "unknown") for label in sample_labels)
-            for cat in all_categories:
-                flat_n_i.append(cat_counts.get(cat, 0))
-        overall_kappa = fleiss_kappa(n, N, k, flat_n_i)
-    else:
-        overall_kappa = 0.0
-
-    # Reviewer overrides
-    reviewer_overrides = sum(
-        1 for label in labels if label.metadata.get("annotation_stage") == AnnotationStage.ADJUDICATED.value
-    )
-
-    # Stages distribution
-    stages_distribution: Counter = Counter()
-    for label in labels:
-        stage = label.metadata.get("annotation_stage")
-        if stage:
-            stages_distribution[stage] += 1
-
-    # Reject reasons
-    reject_reasons: Counter = Counter()
-    for label in labels:
-        if label.reject_reason:
-            reject_reasons[label.reject_reason] += 1
+    # Reviewer overrides, stages distribution, reject reasons
+    reviewer_overrides, stages_distribution, reject_reasons = _collect_label_distributions(labels)
 
     return IaaResult(
         num_samples=num_samples,

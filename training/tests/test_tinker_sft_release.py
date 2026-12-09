@@ -165,7 +165,7 @@ def test_loss_reads_the_sum_metric_the_trainer_reports() -> None:
 def test_plan_reuses_the_release_lr_recipe(tmp_path: Path) -> None:
     dataset = write_export(tmp_path, many_rows(48))
 
-    plan = trainer.plan_run(dataset, batch_size=1)
+    plan = trainer.plan_run(dataset, config=trainer.PlanConfig(batch_size=1))
 
     assert plan.steps == 48
     assert plan.schedule == learning_rate_schedule(48)
@@ -176,7 +176,7 @@ def test_plan_reuses_the_release_lr_recipe(tmp_path: Path) -> None:
 def test_plan_holds_peak_lr_when_a_run_is_too_short_for_the_recipe(tmp_path: Path) -> None:
     dataset = write_export(tmp_path, many_rows(8))
 
-    plan = trainer.plan_run(dataset, batch_size=16)
+    plan = trainer.plan_run(dataset, config=trainer.PlanConfig(batch_size=16))
 
     assert plan.steps == 1
     assert plan.schedule == [PEAK_LR]
@@ -221,7 +221,7 @@ def test_plan_trusts_the_record_base_model_when_none_is_requested(tmp_path: Path
 def test_limit_skips_the_full_export_verification(tmp_path: Path) -> None:
     dataset = write_export(tmp_path, many_rows(64))
 
-    plan = trainer.plan_run(dataset, batch_size=16, limit=16)
+    plan = trainer.plan_run(dataset, config=trainer.PlanConfig(batch_size=16, limit=16))
 
     assert plan.datums == 16
     assert plan.steps == 1
@@ -240,16 +240,18 @@ def test_datum_carries_the_exported_mask(tmp_path: Path) -> None:
 
 def test_train_replays_the_schedule_and_saves_weights(tmp_path: Path) -> None:
     dataset = write_export(tmp_path, many_rows(48))
-    plan = trainer.plan_run(dataset, batch_size=16)
+    plan = trainer.plan_run(dataset, config=trainer.PlanConfig(batch_size=16))
     service = FakeService()
     run = FakeRun()
 
     record = trainer.train(
         plan,
-        service=service,
-        tinker=FAKE_TINKER,
-        run=run,
-        log=lambda *_: None,
+        options=trainer.TrainOptions(
+            service=service,
+            tinker=FAKE_TINKER,
+            run=run,
+            log=lambda *_: None,
+        ),
     )
 
     assert service.requests == [{"base_model": trainer.DEFAULT_BASE_MODEL, "rank": 32, "seed": 20261110}]
@@ -265,15 +267,17 @@ def test_train_replays_the_schedule_and_saves_weights(tmp_path: Path) -> None:
 
 def test_train_saves_intermediate_state_when_asked(tmp_path: Path) -> None:
     dataset = write_export(tmp_path, many_rows(48))
-    plan = trainer.plan_run(dataset, batch_size=16)
+    plan = trainer.plan_run(dataset, config=trainer.PlanConfig(batch_size=16))
     service = FakeService()
 
     trainer.train(
         plan,
-        service=service,
-        tinker=FAKE_TINKER,
-        log=lambda *_: None,
-        save_every=1,
+        options=trainer.TrainOptions(
+            service=service,
+            tinker=FAKE_TINKER,
+            log=lambda *_: None,
+            save_every=1,
+        ),
     )
 
     assert service.client.saved_states == [
@@ -287,15 +291,17 @@ def test_train_uses_a_caller_supplied_run_name(tmp_path: Path) -> None:
     # Fireworks rejects checkpoint names over 63 characters, so the transport
     # has to be able to shorten the derived name without patching the loop.
     dataset = write_export(tmp_path, many_rows(16))
-    plan = trainer.plan_run(dataset, batch_size=16)
+    plan = trainer.plan_run(dataset, config=trainer.PlanConfig(batch_size=16))
     service = FakeService()
 
     record = trainer.train(
         plan,
-        service=service,
-        tinker=FAKE_TINKER,
-        log=lambda *_: None,
-        run_name="fw-stub-release",
+        options=trainer.TrainOptions(
+            service=service,
+            tinker=FAKE_TINKER,
+            log=lambda *_: None,
+            run_name="fw-stub-release",
+        ),
     )
 
     assert service.client.sampled == ["fw-stub-release"]

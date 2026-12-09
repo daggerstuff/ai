@@ -254,6 +254,84 @@ def write_report(verdicts: list[dict[str, Any]], total_records: int) -> None:
     OUT_REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+async def _judge_worker(
+    rec: dict[str, Any],
+    sem: asyncio.Semaphore,
+    write_lock: asyncio.Lock,
+    state: dict[str, Any],
+    total_pending: int,
+) -> None:
+    if state["abort"]:
+        return
+    key = record_key(rec)
+    try:
+        verdict = await judge_record(sem, rec)
+    except Exception as exc:
+        logger.exception("judging %s crashed: %s", key, exc)
+        verdict = {
+            "key": key,
+            "infra_failed": True,
+            "accepted": False,
+            "needs_human_review": True,
+            "reason": f"worker_exception: {exc}",
+            "primary_quality": 0.0,
+            "secondary_quality": 0.0,
+            "self_consistency_consistent": False,
+            "primary_run_scores": [],
+            "primary_dim_scores": {},
+            "secondary_dim_scores": {},
+            "attempts": 0,
+            "latency_s": 0.0,
+        }
+    async with write_lock:
+        with OUT_JUDGED.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(verdict) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        state["judged"] += 1
+        if verdict.get("infra_failed"):
+            state["infra"] += 1
+            state["infra_since_success"] += 1
+        else:
+            state["infra_since_success"] = 0
+            if verdict["accepted"]:
+                state["accepted"] += 1
+            if verdict["needs_human_review"]:
+                state["hrr"] += 1
+        if state["infra_since_success"] >= CIRCUIT_BREAKER_THRESHOLD:
+            state["abort"] = True
+        pct = 100 * state["judged"] / max(total_pending, 1)
+        print(
+            f"[judge] ({state['judged']}/{total_pending} {pct:.0f}%) {key} "
+            f"q={verdict.get('primary_quality', 0):.2f}/{verdict.get('secondary_quality', 0):.2f} "
+            f"accept={verdict['accepted']}{' HR' if verdict['needs_human_review'] else ''}"
+            f"{' INFRA-RETRY' if verdict.get('infra_failed') else ''} "
+            f"({verdict['latency_s']}s, attempts={verdict['attempts']})",
+            flush=True,
+        )
+
+
+def _start_wandb_metrics_loop(
+    run: Any,
+    state: dict[str, Any],
+    t_start: float,
+) -> tuple[asyncio.Event | None, asyncio.Task[None] | None]:
+    if not run:
+        return None, None
+    stop = asyncio.Event()
+
+    async def metrics_loop() -> None:
+        while not stop.is_set():
+            await asyncio.sleep(60)
+            with contextlib.suppress(Exception):
+                run.log(
+                    {k: v for k, v in state.items() if k != "abort"}
+                    | {"elapsed_s": round(time.monotonic() - t_start, 1)}
+                )
+
+    return stop, asyncio.create_task(metrics_loop())
+
+
 async def main_async(limit: int | None) -> None:
     records = [json.loads(line) for line in IN_GENERATED.read_text(encoding="utf-8").splitlines() if line.strip()]
     done_keys, prior_infra = load_done_keys(OUT_JUDGED)
@@ -283,86 +361,21 @@ async def main_async(limit: int | None) -> None:
     write_lock = asyncio.Lock()
     state = {"judged": 0, "accepted": 0, "hrr": 0, "infra": 0, "infra_since_success": 0, "abort": False}
     t_start = time.monotonic()
-    metrics_task: asyncio.Task[None] | None = None
+    stop, metrics_task = _start_wandb_metrics_loop(run, state, t_start)
+
+    await asyncio.gather(*(asyncio.create_task(_judge_worker(r, sem, write_lock, state, len(pending))) for r in pending))
 
     if run:
-        stop = asyncio.Event()
-
-        async def metrics_loop() -> None:
-            while not stop.is_set():
-                await asyncio.sleep(60)
-                with contextlib.suppress(Exception):
-                    run.log(
-                        {k: v for k, v in state.items() if k != "abort"}
-                        | {"elapsed_s": round(time.monotonic() - t_start, 1)}
-                    )
-
-        metrics_task = asyncio.create_task(metrics_loop())
-
-    async def worker(rec: dict[str, Any]) -> None:
-        if state["abort"]:
-            return
-        key = record_key(rec)
-        try:
-            verdict = await judge_record(sem, rec)
-        except Exception as exc:
-            logger.exception("judging %s crashed: %s", key, exc)
-            verdict = {
-                "key": key,
-                "infra_failed": True,
-                "accepted": False,
-                "needs_human_review": True,
-                "reason": f"worker_exception: {exc}",
-                "primary_quality": 0.0,
-                "secondary_quality": 0.0,
-                "self_consistency_consistent": False,
-                "primary_run_scores": [],
-                "primary_dim_scores": {},
-                "secondary_dim_scores": {},
-                "attempts": 0,
-                "latency_s": 0.0,
-            }
-        async with write_lock:
-            with OUT_JUDGED.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(verdict) + "\n")
-                f.flush()
-                os.fsync(f.fileno())
-            state["judged"] += 1
-            if verdict.get("infra_failed"):
-                state["infra"] += 1
-                state["infra_since_success"] += 1
-            else:
-                state["infra_since_success"] = 0
-                if verdict["accepted"]:
-                    state["accepted"] += 1
-                if verdict["needs_human_review"]:
-                    state["hrr"] += 1
-            if state["infra_since_success"] >= CIRCUIT_BREAKER_THRESHOLD:
-                state["abort"] = True
-            pct = 100 * state["judged"] / max(len(pending), 1)
-            print(
-                f"[judge] ({state['judged']}/{len(pending)} {pct:.0f}%) {key} "
-                f"q={verdict.get('primary_quality', 0):.2f}/{verdict.get('secondary_quality', 0):.2f} "
-                f"accept={verdict['accepted']}{' HR' if verdict['needs_human_review'] else ''}"
-                f"{' INFRA-RETRY' if verdict.get('infra_failed') else ''} "
-                f"({verdict['latency_s']}s, attempts={verdict['attempts']})",
-                flush=True,
-            )
-
-        await asyncio.gather(*(asyncio.create_task(worker(r)) for r in pending))
-
-    if run:
+        assert stop is not None
         stop.set()
         if metrics_task is not None:
             await metrics_task
-        try:
+        with contextlib.suppress(Exception):
             run.log(
                 {k: v for k, v in state.items() if k != "abort"} | {"elapsed_s": round(time.monotonic() - t_start, 1)},
                 commit=True,
             )
             run.finish()
-        except Exception:
-            pass
 
     print(
         f"[judge] done: judged={state['judged']} accepted={state['accepted']} "

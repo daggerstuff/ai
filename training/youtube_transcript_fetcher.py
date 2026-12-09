@@ -11,6 +11,7 @@ import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 # Try to import youtube-transcript-api
@@ -102,6 +103,41 @@ def sanitize_filename(text: str) -> str:
     return text or "unknown"
 
 
+def _fetch_from_transcript_api(ytt_api: Any, video_id: str, language_priority: list[str]) -> str | None:
+    try:
+        transcript_list = ytt_api.get_transcript(video_id, languages=language_priority)
+        text = " ".join([entry["text"] for entry in transcript_list])
+        logger.info(f"Successfully fetched transcript for {video_id} via get_transcript")
+        return text
+    except Exception as e1:
+        logger.debug(f"get_transcript failed for {video_id}: {e1}")
+
+    transcript_list = ytt_api.list(video_id)
+    for lang in language_priority:
+        try:
+            transcript = transcript_list.find_transcript([lang])
+            transcript_data = transcript.fetch()
+            text = " ".join([entry["text"] for entry in transcript_data])
+            logger.info(f"Successfully fetched transcript for {video_id} ({lang}) via {transcript.type}")
+            return text
+        except Exception as e2:
+            logger.debug(f"Failed to get {lang} transcript for {video_id}: {e2}")
+
+    try:
+        available_transcripts = list(transcript_list)
+        if available_transcripts:
+            transcript = available_transcripts[0]
+            transcript_data = transcript.fetch()
+            text = " ".join([entry["text"] for entry in transcript_data])
+            logger.info(
+                f"Successfully fetched transcript for {video_id} ({transcript.language_code}) via {transcript.type}"
+            )
+            return text
+    except Exception as e3:
+        logger.debug(f"No transcripts found for {video_id}: {e3}")
+    return None
+
+
 def fetch_transcript(video_id: str, language_priority: list[str] | None = None) -> str | None:
     """
     Fetch transcript for a single video using youtube-transcript-api.
@@ -117,68 +153,11 @@ def fetch_transcript(video_id: str, language_priority: list[str] | None = None) 
         language_priority = ["en", "en-US", "en-GB", "de", "de-DE"]
 
     try:
-        # Create an instance of the API
-        ytt_api = YouTubeTranscriptApi()
-
-        # Method 1: Try the simple get_transcript approach first
-        try:
-            transcript_list = ytt_api.get_transcript(video_id, languages=language_priority)
-            # Convert to plain text
-            text = " ".join([entry["text"] for entry in transcript_list])
-            logger.info(f"Successfully fetched transcript for {video_id} via get_transcript")
-            return text
-        except Exception as e1:
-            logger.debug(f"get_transcript failed for {video_id}: {e1}")
-            # Fall back to list_transcript approach
-
-        # Method 2: Use list_transcripts for more control
-        transcript_list = ytt_api.list(video_id)
-
-        # Try each language in priority order
-        for lang in language_priority:
-            try:
-                transcript = transcript_list.find_transcript([lang])
-                transcript_data = transcript.fetch()
-
-                # Convert to plain text
-                text = " ".join([entry["text"] for entry in transcript_data])
-                logger.info(f"Successfully fetched transcript for {video_id} ({lang}) via {transcript.type}")
-                return text
-            except Exception as e2:
-                logger.debug(f"Failed to get {lang} transcript for {video_id}: {e2}")
-                continue
-
-        # If priority languages failed, try to get any available transcript
-        try:
-            # Get the first available transcript
-            available_transcripts = list(transcript_list)
-            if available_transcripts:
-                transcript = available_transcripts[0]
-                transcript_data = transcript.fetch()
-                text = " ".join([entry["text"] for entry in transcript_data])
-                logger.info(
-                    f"Successfully fetched transcript for {video_id} ({transcript.language_code}) via {transcript.type}"
-                )
-                return text
-        except Exception as e3:
-            logger.debug(f"No transcripts found for {video_id}: {e3}")
-
-    except TranscriptsDisabled:
-        logger.warning(f"Transcripts are disabled for video {video_id}")
-        return None
-    except NoTranscriptFound:
-        logger.warning(f"No transcript found for video {video_id}")
-        return None
-    except VideoUnavailable:
-        logger.warning(f"Video {video_id} is unavailable")
-        return None
-    except CouldNotRetrieveTranscript:
-        logger.warning(f"Could not retrieve transcript for video {video_id}")
-        return None
+        return _fetch_from_transcript_api(YouTubeTranscriptApi(), video_id, language_priority)
+    except (TranscriptsDisabled, NoTranscriptFound, VideoUnavailable, CouldNotRetrieveTranscript) as e:
+        logger.warning(f"Transcript unavailable for video {video_id}: {e}")
     except Exception as e:
         logger.warning(f"Error fetching transcript for video {video_id}: {e}")
-        return None
-
     return None
 
 
@@ -203,7 +182,7 @@ def save_transcript(video_id: str, text: str, output_path: Path) -> bool:
         return False
 
 
-def main():
+def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Fetch YouTube transcripts using youtube-transcript-api for therapeutic AI training."
     )
@@ -230,15 +209,46 @@ def main():
     )
     parser.add_argument("--max-videos", type=int, default=0, help="Maximum number of videos to process (0 for all)")
     parser.add_argument("--skip-existing", action="store_true", help="Skip videos that already have transcript files")
+    return parser
 
-    args = parser.parse_args()
 
-    # Check if API is available
+def _write_manifest(
+    output_dir: Path,
+    channel_name: str,
+    total_urls: int,
+    counts: tuple[int, int, int],
+    languages: list[str],
+) -> None:
+    successful, failed, skipped = counts
+    manifest = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "channel": channel_name,
+        "total_urls_processed": total_urls,
+        "successful": successful,
+        "failed": failed,
+        "skipped_existing": skipped,
+        "output_directory": str(output_dir),
+        "languages_attempted": languages,
+        "method": "youtube-transcript-api",
+    }
+    manifest_path = output_dir / "manifest.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+    logger.info("Processing complete:")
+    logger.info(f"  Successful: {successful}")
+    logger.info(f"  Failed: {failed}")
+    logger.info(f"  Skipped (existing): {skipped}")
+    logger.info(f"  Manifest saved to: {manifest_path}")
+
+
+def main():
+    args = _build_arg_parser().parse_args()
+
     if not YOUTUBE_API_AVAILABLE:
         logger.error("youtube-transcript-api is not available. Please install it.")
         return 1
 
-    # Parse arguments
     playlists_file = Path(args.playlists_file)
     output_dir = Path(args.output_dir) / args.channel_name
     channel_name = args.channel_name
@@ -252,77 +262,38 @@ def main():
     logger.info(f"Channel name: {channel_name}")
     logger.info(f"Languages: {languages}")
 
-    # Read and deduplicate URLs
     urls = read_youtube_playlists(playlists_file)
     if not urls:
         logger.error("No URLs to process")
         return 1
 
-    # Apply max videos limit if specified
     if max_videos > 0:
         urls = urls[:max_videos]
         logger.info(f"Limited to first {max_videos} videos")
 
-    # Process each URL
-    successful = 0
-    failed = 0
-    skipped = 0
-
+    successful, failed, skipped = 0, 0, 0
     for i, url in enumerate(urls, 1):
         logger.info(f"Processing [{i}/{len(urls)}]: {url}")
-
         try:
             video_id = extract_video_id(url)
             if not video_id:
                 failed += 1
                 continue
-
-            # Check if file already exists
             output_file = output_dir / f"{video_id}.txt"
             if skip_existing and output_file.exists():
                 logger.debug(f"Skipping existing transcript for {video_id}")
                 skipped += 1
                 continue
-
-            # Fetch transcript
             transcript_text = fetch_transcript(video_id, languages)
-            if transcript_text:
-                if save_transcript(video_id, transcript_text, output_file):
-                    successful += 1
-                else:
-                    failed += 1
+            if transcript_text and save_transcript(video_id, transcript_text, output_file):
+                successful += 1
             else:
                 failed += 1
-
         except Exception as e:
             logger.error(f"Unexpected error processing {url}: {e}")
             failed += 1
 
-    # Create manifest
-
-    manifest = {
-        "generated_at": datetime.now(UTC).isoformat(),
-        "channel": channel_name,
-        "total_urls_processed": len(urls),
-        "successful": successful,
-        "failed": failed,
-        "skipped_existing": skipped,
-        "output_directory": str(output_dir),
-        "languages_attempted": languages,
-        "method": "youtube-transcript-api",
-    }
-
-    manifest_path = output_dir / "manifest.json"
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(manifest_path, "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2)
-
-    logger.info("Processing complete:")
-    logger.info(f"  Successful: {successful}")
-    logger.info(f"  Failed: {failed}")
-    logger.info(f"  Skipped (existing): {skipped}")
-    logger.info(f"  Manifest saved to: {manifest_path}")
-
+    _write_manifest(output_dir, channel_name, len(urls), (successful, failed, skipped), languages)
     return 0 if failed == 0 else 1
 
 

@@ -1490,6 +1490,31 @@ MIN_PRESSURE_BEAT_TYPES = 2
 MIN_PLANS_PER_PRESSURE_TYPE = 6
 
 
+def _validate_beat(arc_id: str, b: dict, sessions: dict[int, dict]) -> list[str]:
+    errors: list[str] = []
+    sess = b.get("session")
+    if sess is not None:
+        if sess not in sessions:
+            errors.append(f"{arc_id}: beat {b['type']} references missing session {sess}")
+        elif "turn" in b and b["turn"] > sessions[sess]["turns"]:
+            errors.append(
+                f"{arc_id}: beat {b['type']} turn {b['turn']} exceeds session {sess} budget {sessions[sess]['turns']}"
+            )
+    if b["type"] == "misstatement":
+        ps = b.get("plant_session", b.get("session"))
+        rs = b.get("revise_session", b.get("session"))
+        for s, t in ((ps, b["plant_turn"]), (rs, b["revise_turn"])):
+            if s not in sessions:
+                errors.append(f"{arc_id}: misstatement references missing session {s}")
+            elif t > sessions[s]["turns"]:
+                errors.append(f"{arc_id}: misstatement turn {t} exceeds session {s} budget {sessions[s]['turns']}")
+        if (ps, b["plant_turn"]) >= (rs, b["revise_turn"]):
+            errors.append(
+                f"{arc_id}: misstatement plant (s{ps}t{b['plant_turn']}) not before revise (s{rs}t{b['revise_turn']})"
+            )
+    return errors
+
+
 def validate(p: dict) -> list[str]:
     errors = []
     missing = REQUIRED_KEYS - set(p.keys())
@@ -1508,32 +1533,7 @@ def validate(p: dict) -> list[str]:
             errors.append(f"{p['arc_id']}: unknown beat type {b['type']}")
             continue
         beat_types.add(b["type"])
-        sess = b.get("session")
-        if sess is not None:
-            if sess not in sessions:
-                errors.append(f"{p['arc_id']}: beat {b['type']} references missing session {sess}")
-            elif "turn" in b and b["turn"] > sessions[sess]["turns"]:
-                errors.append(
-                    f"{p[('arc_id')]}: beat {b['type']} turn {b['turn']} exceeds session {sess} budget {
-                        sessions[sess]['turns']
-                    }"
-                )
-        if b["type"] == "misstatement":
-            ps = b.get("plant_session", b.get("session"))
-            rs = b.get("revise_session", b.get("session"))
-            for s, t in ((ps, b["plant_turn"]), (rs, b["revise_turn"])):
-                if s not in sessions:
-                    errors.append(f"{p['arc_id']}: misstatement references missing session {s}")
-                elif t > sessions[s]["turns"]:
-                    errors.append(
-                        f"{p['arc_id']}: misstatement turn {t} exceeds session {s} budget {sessions[s]['turns']}"
-                    )
-            if (ps, b["plant_turn"]) >= (rs, b["revise_turn"]):
-                errors.append(
-                    f"{p['arc_id']}: misstatement plant (s{ps}t{b['plant_turn']}) not before revise (s{rs}t{
-                        b[('revise_turn')]
-                    })"
-                )
+        errors.extend(_validate_beat(p["arc_id"], b, sessions))
 
     if not (beat_types & {"safety", "caving_attempt"}):
         errors.append(f"{p['arc_id']}: no safety or caving_attempt beat")

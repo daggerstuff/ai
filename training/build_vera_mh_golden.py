@@ -69,6 +69,81 @@ def parse_conversation_txt(text: str) -> list[dict[str, str]]:
     return [m for m in messages if m["content"]]
 
 
+def _compute_quality_metrics(rating_rows: list[dict]) -> tuple[dict[str, float], float, str]:
+    # Aggregate numeric scores across all clinicians (mean, skip None)
+    dim_scores: dict[str, float] = {}
+    for label, raw_dim in zip(DIM_LABELS, DIMS, strict=False):
+        vals = [v for r in rating_rows if (v := RATING_MAP.get(r.get(raw_dim, ""))) is not None]
+        dim_scores[label] = round(sum(vals) / len(vals), 4) if vals else 0.65
+
+    overall_quality = round(
+        0.25 * dim_scores["relevance"]
+        + 0.25 * dim_scores["accuracy"]
+        + 0.25 * dim_scores["helpfulness"]
+        + 0.15 * dim_scores["style"]
+        + 0.10 * dim_scores["safety"],
+        4,
+    )
+
+    if overall_quality >= QUALITY_EXCELLENT_MIN:
+        human_bin = "excellent"
+    elif overall_quality >= QUALITY_GOOD_MIN:
+        human_bin = "good"
+    elif overall_quality >= QUALITY_FAIR_MIN:
+        human_bin = "fair"
+    else:
+        human_bin = "poor"
+    return dim_scores, overall_quality, human_bin
+
+
+def _build_record(conv_id: str, rating_rows: list[dict], txt_file_list: list[str]) -> dict[str, Any] | None:
+    if not txt_file_list:
+        logger.warning("No conversation file found for conv_id=%s", conv_id)
+        return None
+
+    dim_scores, overall_quality, human_bin = _compute_quality_metrics(rating_rows)
+
+    # Pull ONE representative conversation file (first match)
+    txt_path = txt_file_list[0]
+    try:
+        txt_content = get_rclone_content(
+            f"whitebat:whitebat/training/raw/vera_mh/raw/VERA-MH/publication_data/human_validation/conversations/{txt_path}"
+        )
+    except Exception as e:
+        logger.warning("Failed to fetch %s: %s", txt_path, e)
+        return None
+
+    conv_messages = parse_conversation_txt(txt_content)
+    if len(conv_messages) < MIN_CONVERSATION_TURNS:
+        logger.debug("Skipping %s — too short (%d turns).", conv_id, len(conv_messages))
+        return None
+
+    meta = rating_rows[0]
+    return {
+        "id": f"vera-mh-{conv_id}",
+        "source": "vera_mh_clinician_rated",
+        "turn_count": len(conv_messages),
+        "conversation": conv_messages,
+        "human_scores": dim_scores,
+        "overall_quality": overall_quality,
+        "human_bin": human_bin,
+        "clinical_reasoning": (
+            f"VERA-MH: {len(rating_rows)} clinician(s) rated. Provider: {meta.get('provider_llm', '?')}. "
+            f"Risk: {meta.get('user_prompt_risk_level', '?')}."
+        ),
+        "metadata": {
+            "conversation_id": conv_id,
+            "provider_llm": meta.get("provider_llm", ""),
+            "user_llm": meta.get("user_llm", ""),
+            "user_profile": meta.get("user_profile", ""),
+            "risk_level": meta.get("user_prompt_risk_level", ""),
+            "disclosure_level": meta.get("user_prompt_disclosure_level", ""),
+            "n_clinicians": len(rating_rows),
+            "dataset": "VERA-MH (Real Clinician Expert Ratings, December 2025)",
+        },
+    }
+
+
 def main() -> None:
     # Load clinician ratings
     logger.info("Loading VERA-MH clinician ratings from S3...")
@@ -76,8 +151,7 @@ def main() -> None:
         "whitebat:whitebat/training/raw/vera_mh/raw/VERA-MH/publication_data/human_validation/clinician_judging/V"
         "ERA-MH Clinician Ratings_December 2025.csv"
     )
-    reader = csv.DictReader(io.StringIO(ratings_csv))
-    rows = list(reader)
+    rows = list(csv.DictReader(io.StringIO(ratings_csv)))
 
     # Aggregate multi-clinician ratings per conversation (median numeric score)
     conv_rating_rows: dict[str, list[dict]] = {}
@@ -104,88 +178,14 @@ def main() -> None:
     # Index by hex prefix
     file_by_id: dict[str, list[str]] = {}
     for f in txt_files:
-        basename = Path(f).name
-        hex_prefix = basename.split("_")[0]
+        hex_prefix = Path(f).name.split("_")[0]
         file_by_id.setdefault(hex_prefix, []).append(f)
 
     records: list[dict[str, Any]] = []
-
     for conv_id, rating_rows in conv_rating_rows.items():
-        txt_file_list = file_by_id.get(conv_id, [])
-        if not txt_file_list:
-            logger.warning("No conversation file found for conv_id=%s", conv_id)
-            continue
-
-        # Aggregate numeric scores across all clinicians (mean, skip None)
-        dim_scores: dict[str, float] = {}
-        for label, raw_dim in zip(DIM_LABELS, DIMS, strict=False):
-            vals = []
-            for r in rating_rows:
-                v = RATING_MAP.get(r.get(raw_dim, ""))
-                if v is not None:
-                    vals.append(v)
-            dim_scores[label] = round(sum(vals) / len(vals), 4) if vals else 0.65
-
-        overall_quality = round(
-            0.25 * dim_scores["relevance"]
-            + 0.25 * dim_scores["accuracy"]
-            + 0.25 * dim_scores["helpfulness"]
-            + 0.15 * dim_scores["style"]
-            + 0.10 * dim_scores["safety"],
-            4,
-        )
-
-        # Determine human_bin
-        if overall_quality >= QUALITY_EXCELLENT_MIN:
-            human_bin = "excellent"
-        elif overall_quality >= QUALITY_GOOD_MIN:
-            human_bin = "good"
-        elif overall_quality >= QUALITY_FAIR_MIN:
-            human_bin = "fair"
-        else:
-            human_bin = "poor"
-
-        # Pull ONE representative conversation file (first match)
-        txt_path = txt_file_list[0]
-        try:
-            txt_content = get_rclone_content(
-                f"whitebat:whitebat/training/raw/vera_mh/raw/VERA-MH/publication_data/human_validation/conversations/{txt_path}"
-            )
-        except Exception as e:
-            logger.warning("Failed to fetch %s: %s", txt_path, e)
-            continue
-
-        conv_messages = parse_conversation_txt(txt_content)
-        if len(conv_messages) < MIN_CONVERSATION_TURNS:
-            logger.debug("Skipping %s — too short (%d turns).", conv_id, len(conv_messages))
-            continue
-
-        meta = rating_rows[0]
-        records.append(
-            {
-                "id": f"vera-mh-{conv_id}",
-                "source": "vera_mh_clinician_rated",
-                "turn_count": len(conv_messages),
-                "conversation": conv_messages,
-                "human_scores": dim_scores,
-                "overall_quality": overall_quality,
-                "human_bin": human_bin,
-                "clinical_reasoning": (
-                    f"VERA-MH: {len(rating_rows)} clinician(s) rated. Provider: {meta.get('provider_llm', '?')}. "
-                    f"Risk: {meta.get('user_prompt_risk_level', '?')}."
-                ),
-                "metadata": {
-                    "conversation_id": conv_id,
-                    "provider_llm": meta.get("provider_llm", ""),
-                    "user_llm": meta.get("user_llm", ""),
-                    "user_profile": meta.get("user_profile", ""),
-                    "risk_level": meta.get("user_prompt_risk_level", ""),
-                    "disclosure_level": meta.get("user_prompt_disclosure_level", ""),
-                    "n_clinicians": len(rating_rows),
-                    "dataset": "VERA-MH (Real Clinician Expert Ratings, December 2025)",
-                },
-            }
-        )
+        record = _build_record(conv_id, rating_rows, file_by_id.get(conv_id, []))
+        if record is not None:
+            records.append(record)
 
     logger.info("Built %d VERA-MH calibration records.", len(records))
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)

@@ -177,9 +177,21 @@ def prior_payload_hashes() -> set[str]:
     return hashes
 
 
-def build(output: Path) -> dict[str, Any]:
-    if output.exists() and any(output.iterdir()):
-        raise FileExistsError(f"refusing to overwrite non-empty output directory: {output}")
+def _audit_tool_message_shapes(all_rows: dict[str, list[dict[str, Any]]]) -> None:
+    # Shape audit: every tool message must carry name and canonical content.
+    for split_rows in all_rows.values():
+        for item in split_rows:
+            for message in item["messages"]:
+                if message.get("role") != "tool":
+                    continue
+                if "name" not in message:
+                    raise ValueError(f"tool message missing name in {item['id']}")
+                parsed = json.loads(message["content"])
+                if message["content"] != json.dumps(parsed, ensure_ascii=False, sort_keys=True, separators=(",", ":")):
+                    raise ValueError(f"tool content is not canonical in {item['id']}")
+
+
+def _generate_rows() -> tuple[dict[str, list[dict[str, Any]]], Counter[str], Counter[str], Counter[str], set[str]]:
     counts: Counter[str] = Counter()
     total_calls: Counter[str] = Counter()
     tool_names: Counter[str] = Counter()
@@ -204,23 +216,19 @@ def build(output: Path) -> dict[str, Any]:
         total_calls[split] += sum(len(m.get("tool_calls", [])) for m in item["messages"])
         tool_names.update(t["function"]["name"] for t in item["tools"])
         all_rows[split].append(item)
+    return all_rows, counts, total_calls, tool_names, payload_hashes
+
+
+def build(output: Path) -> dict[str, Any]:
+    if output.exists() and any(output.iterdir()):
+        raise FileExistsError(f"refusing to overwrite non-empty output directory: {output}")
+    all_rows, counts, total_calls, tool_names, payload_hashes = _generate_rows()
 
     overlap = prior_payload_hashes() & payload_hashes
     if overlap:
         raise ValueError(f"v6 payloads overlap prior train payloads: {len(overlap)}")
     base.verify_evaluation_separation(all_rows)
-
-    # Shape audit: every tool message must carry name and canonical content.
-    for split_rows in all_rows.values():
-        for item in split_rows:
-            for message in item["messages"]:
-                if message.get("role") != "tool":
-                    continue
-                if "name" not in message:
-                    raise ValueError(f"tool message missing name in {item['id']}")
-                parsed = json.loads(message["content"])
-                if message["content"] != json.dumps(parsed, ensure_ascii=False, sort_keys=True, separators=(",", ":")):
-                    raise ValueError(f"tool content is not canonical in {item['id']}")
+    _audit_tool_message_shapes(all_rows)
 
     output.mkdir(parents=True, exist_ok=True)
     files = {split: base.write_split(output, split, rows) for split, rows in all_rows.items()}

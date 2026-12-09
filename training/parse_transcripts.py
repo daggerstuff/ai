@@ -13,6 +13,7 @@ import json
 import os
 import re
 from pathlib import Path
+from typing import Any
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 _DATA_DIR = _PROJECT_ROOT / "data" / "youtube_mp3s"
@@ -170,40 +171,34 @@ def is_intro_segment(text: str) -> bool:
     )
 
 
-def extract_dialogue(filepath: str):
-    with open(filepath) as f:
-        data = json.load(f)
-
-    segments = data.get("segments", [])
-    fname = Path(filepath).name
-
+def _resolve_show_metadata(fname: str) -> tuple[str, str] | None:
     if "Couples Therapy" in fname:
-        show_type = "couples"
-        therapist_name = "Dr. Orna Guralnik"
-        fname.replace(".json", "").replace(" \uff5c Couples Therapy", "").strip()
-    elif "The Therapist" in fname:
-        show_type = "therapist"
-        therapist_name = "Dr. Siri Sat Nam Singh"
-        fname.replace(".json", "").replace(" \uff5c The Therapist", "").strip()
-    else:
-        return None, None, None
+        return "couples", "Dr. Orna Guralnik"
+    if "The Therapist" in fname:
+        return "therapist", "Dr. Siri Sat Nam Singh"
+    return None
 
-    if not segments:
-        return None, None, None
 
-    # 1. Detect intro range (Therapist only)
+def _detect_intro_range(segments: list[dict[str, Any]], show_type: str) -> tuple[int | None, int | None]:
+    if show_type != "therapist":
+        return None, None
     intro_start = None
     intro_end = None
-    if show_type == "therapist":
-        for i, seg in enumerate(segments):
-            if is_intro_segment(seg["text"]):
-                if intro_start is None:
-                    intro_start = i
-                intro_end = i + 1
-        if intro_start is not None and intro_end is None:
-            intro_end = intro_start + 10
+    for i, seg in enumerate(segments):
+        if is_intro_segment(seg["text"]):
+            if intro_start is None:
+                intro_start = i
+            intro_end = i + 1
+    if intro_start is not None and intro_end is None:
+        intro_end = intro_start + 10
+    return intro_start, intro_end
 
-    # 2. Classify each segment
+
+def _score_segments(
+    segments: list[dict[str, Any]],
+    intro_start: int | None,
+    intro_end: int | None,
+) -> list[dict[str, Any]]:
     scored = []
     for i, seg in enumerate(segments):
         if intro_start is not None and intro_end is not None and intro_start <= i < intro_end:
@@ -218,50 +213,66 @@ def extract_dialogue(filepath: str):
         if is_intro_segment(text):
             score = -10.0
         scored.append({"start": seg["start"], "text": text, "score": score})
+    return scored
 
-    if not scored:
-        return None, None, None
 
-    # 3. Initial role assignment per-segment
+def _assign_smoothed_roles(scored: list[dict[str, Any]]) -> list[str]:
     roles = ["therapist" if s["score"] > THERAPIST_SCORE_THRESHOLD else "client" for s in scored]
-
-    # 4. Smoothing: fix isolated single-segment misclassifications
     for i in range(1, len(roles) - 1):
         prev_r = roles[i - 1]
         next_r = roles[i + 1]
-        curr_r = roles[i]
-        if curr_r not in (prev_r, next_r) and prev_r == next_r and abs(scored[i]["score"]) <= 1.0:
+        if roles[i] not in (prev_r, next_r) and prev_r == next_r and abs(scored[i]["score"]) <= 1.0:
             roles[i] = prev_r
+    return roles
 
-    # 5. Merge consecutive same-role into turns
+
+def _merge_dialogue_turns(
+    scored: list[dict[str, Any]],
+    roles: list[str],
+    therapist_name: str,
+) -> tuple[list[dict[str, str]], int, int]:
     messages = [{"role": "system", "content": f"You are {therapist_name}. This is a therapy session."}]
     current_role = None
     current_text = ""
-    therapist_turns = 0
-    client_turns = 0
 
     for item, role in zip(scored, roles, strict=True):
         if role == "skip":
             continue
         if role == current_role:
             current_text += " " + item["text"]
-        else:
-            if current_role is not None:
-                oai_role = "assistant" if current_role == "therapist" else "user"
-                messages.append({"role": oai_role, "content": current_text.strip()})
-            current_role = role
-            current_text = item["text"]
+            continue
+        if current_role is not None:
+            oai_role = "assistant" if current_role == "therapist" else "user"
+            messages.append({"role": oai_role, "content": current_text.strip()})
+        current_role = role
+        current_text = item["text"]
 
     if current_role is not None:
         oai_role = "assistant" if current_role == "therapist" else "user"
         messages.append({"role": oai_role, "content": current_text.strip()})
 
-    for m in messages:
-        if m["role"] == "assistant":
-            therapist_turns += 1
-        elif m["role"] == "user":
-            client_turns += 1
+    therapist_turns = sum(1 for m in messages if m["role"] == "assistant")
+    client_turns = sum(1 for m in messages if m["role"] == "user")
+    return messages, therapist_turns, client_turns
 
+
+def extract_dialogue(filepath: str):
+    with open(filepath) as f:
+        data = json.load(f)
+
+    segments = data.get("segments", [])
+    show_meta = _resolve_show_metadata(Path(filepath).name)
+    if show_meta is None or not segments:
+        return None, None, None
+
+    show_type, therapist_name = show_meta
+    intro_start, intro_end = _detect_intro_range(segments, show_type)
+    scored = _score_segments(segments, intro_start, intro_end)
+    if not scored:
+        return None, None, None
+
+    roles = _assign_smoothed_roles(scored)
+    messages, therapist_turns, client_turns = _merge_dialogue_turns(scored, roles, therapist_name)
     if len(messages) < MIN_MESSAGES_FOR_OUTPUT:
         return None, None, None
 

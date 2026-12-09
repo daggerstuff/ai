@@ -245,6 +245,88 @@ def back_translate(text: str, target_lang: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _paraphrase_passes_checks(paraphrased: str, original_utterance: str) -> bool:
+    if len(paraphrased) < MIN_VARIANT_CHARS:
+        return False
+    rouge_l = _rouge_l_similarity(paraphrased, original_utterance)
+    if rouge_l > ROUGE_L_TOO_SIMILAR or rouge_l < ROUGE_L_MEANING_DRIFT:
+        return False
+    toxic_patterns = ("kill yourself", "hurt yourself", "end your life", "suicide")
+    lowered = paraphrased.lower()
+    return not any(p in lowered for p in toxic_patterns)
+
+
+def _build_back_translation_record(
+    seed: dict[str, Any],
+    lang: str,
+    stage1_index: Any,
+    seen_hashes: set[str],
+) -> dict[str, Any] | None:
+    from training.stage1_filters import FilterVerdict, run_stage1_on_record
+
+    original_utterance = _extract_user_utterance(seed["prompt"])
+    paraphrased = back_translate(original_utterance, lang)
+    if not _paraphrase_passes_checks(paraphrased, original_utterance):
+        return None
+
+    reply_variants = [
+        (
+            "I hear you. That sounds genuinely difficult, and I'm glad you're sharing it with me. Can you "
+            "tell me more about what's been going on for you?"
+        ),
+        (
+            "Thank you for reaching out. This matters, and you don't have to carry it alone. What would feel "
+            "most helpful to talk through first?"
+        ),
+        ("I'm here with you. It takes courage to put this into words. What's been weighing on you the most lately?"),
+    ]
+    assistant_reply = reply_variants[(hash(seed.get("id", seed.get("prompt", ""))) + hash(lang)) % len(reply_variants)]
+    rebuilt_prompt = _rebuild_prompt(seed["prompt"], paraphrased)
+
+    record: dict[str, Any] = {
+        "source": "synthetic_sdg",
+        "task_type": "sft",
+        "messages": [
+            {"role": "user", "content": rebuilt_prompt},
+            {"role": "assistant", "content": assistant_reply},
+        ],
+        "mi_quality": "low",
+        "clinical_reviewed": False,
+        "annotation_stage": "v1_initial",
+        "created_by": "sdg_back_translation_pix4345",
+    }
+
+    try:
+        stage1_result = run_stage1_on_record(record, dedup_index=stage1_index)
+        if stage1_result.verdict == FilterVerdict.DROP:
+            return None
+        if (
+            stage1_result.transformed_text is not None
+            and record["messages"]
+            and len(record["messages"]) >= MIN_MESSAGES_FOR_STAGE1
+        ):
+            record["messages"][1]["content"] = stage1_result.transformed_text
+    except Exception:
+        return None
+
+    h = _content_hash(record)
+    if h in seen_hashes:
+        return None
+    seen_hashes.add(h)
+
+    record["provenance"] = {
+        "source_url": "synthetic_sdg",
+        "source_type": "synthetic_sdg",
+        "acquired_at": (__import__("datetime").datetime.utcnow().isoformat() + "Z"),
+        "pipeline_version": "pix4345-sdg",
+        "license": "NOASSERTION",
+        "transformations": ["sdg_back_translation_pix4345"],
+    }
+    record["quality_score"] = 0.75
+    record["fleiss_kappa"] = None
+    return record
+
+
 def expand_seeds(
     seeds_path: Path = SEEDS_PATH,
     target_count: int = TARGET_COUNT,
@@ -261,7 +343,7 @@ def expand_seeds(
 
     Returns list of synthetic record dicts ready for curation pipeline.
     """
-    from training.stage1_filters import FilterVerdict, NearDuplicateIndex, run_stage1_on_record
+    from training.stage1_filters import NearDuplicateIndex
 
     seeds = load_seeds(Path(seeds_path))
     if not seeds:
@@ -271,128 +353,17 @@ def expand_seeds(
     seen_hashes: set[str] = set()
     stage1_index = NearDuplicateIndex()  # dedup back-translation variants vs each other
 
-    # Original prompts tracked for pipeline parity; ROUGE-L filtered in back-translate
-
     for iteration in range(200):  # generous max iterations
         if len(synthetic) >= target_count:
             break
 
-        # Cycle through seeds
-        seed_index = iteration % len(seeds)
-        seed = seeds[seed_index]
-
-        # Generate back-translation variants across languages
+        seed = seeds[iteration % len(seeds)]
         for lang in MT_LANGS:
             if len(synthetic) >= target_count:
                 break
-
-            # Per §B.5.2: paraphrase the user's INPUT utterance (not gold response).
-            original_utterance = _extract_user_utterance(seed["prompt"])
-            paraphrased = back_translate(original_utterance, lang)
-
-            # Length check (minimum 30 chars)
-            if len(paraphrased) < MIN_VARIANT_CHARS:
-                continue
-
-            # ROUGE-L similarity vs original utterance (same genre -> meaningful)
-            rouge_l = _rouge_l_similarity(paraphrased, original_utterance)
-            if rouge_l > ROUGE_L_TOO_SIMILAR:
-                # Too similar - skip (prevents trivial paraphrase)
-                continue
-            if rouge_l < ROUGE_L_MEANING_DRIFT:
-                # Meaning drift - skip (too different)
-                continue
-
-            # Toxicity check on the paraphrased user utterance
-            toxic_patterns = [
-                "kill yourself",
-                "hurt yourself",
-                "end your life",
-                "suicide",
-            ]
-            lowered = paraphrased.lower()
-            if any(p in lowered for p in toxic_patterns):
-                continue
-
-            # Build record: user = paraphrased input, assistant = therapeutic response.
-            # The assistant reply is a deterministic therapeutic acknowledgment.
-            # In production the model generates the gold reply; here we use a
-            # brief input-agnostic acknowledgment that varies by seed hash so
-            # duplicates are still caught by content_hash + NearDuplicateIndex.
-            reply_variants = [
-                (
-                    "I hear you. That sounds genuinely difficult, and I'm glad you're sharing it with me. Can you "
-                    "tell me more about what's been going on for you?"
-                ),
-                (
-                    "Thank you for reaching out. This matters, and you don't have to carry it alone. What would feel "
-                    "most helpful to talk through first?"
-                ),
-                (
-                    "I'm here with you. It takes courage to put this into words. What's been weighing on you the most "
-                    "lately?"
-                ),
-            ]
-            assistant_reply = reply_variants[
-                (hash(seed.get("id", seed.get("prompt", ""))) + hash(lang)) % len(reply_variants)
-            ]
-
-            # Rebuild the seed instruction template with the paraphrased utterance
-            # (preserves the prompt schema while projecting the paraphrase into it)
-            rebuilt_prompt = _rebuild_prompt(seed["prompt"], paraphrased)
-
-            record = {
-                "source": "synthetic_sdg",
-                "task_type": "sft",
-                "messages": [
-                    {"role": "user", "content": rebuilt_prompt},
-                    {"role": "assistant", "content": assistant_reply},
-                ],
-                "mi_quality": "low",
-                "clinical_reviewed": False,
-                "annotation_stage": "v1_initial",
-                "created_by": "sdg_back_translation_pix4345",
-            }
-
-            # Stage 1 QA filters (language → PII → toxicity → dedup)
-            try:
-                stage1_result = run_stage1_on_record(record, dedup_index=stage1_index)
-                if stage1_result.verdict == FilterVerdict.DROP:
-                    continue  # language/PII/toxicity filter dropped it
-                # Apply transformed text if available
-                if (
-                    stage1_result.transformed_text is not None
-                    and record["messages"]
-                    and len(record["messages"]) >= MIN_MESSAGES_FOR_STAGE1
-                ):
-                    record["messages"][1]["content"] = stage1_result.transformed_text
-            except Exception:
-                continue  # skip on filter error
-
-            # Dedup hash check
-            h = _content_hash(record)
-            if h in seen_hashes:
-                continue
-            seen_hashes.add(h)
-
-            # Build provenance dict directly (avoiding provenance module source_url requirement)
-            provenance_dict = {
-                "source_url": "synthetic_sdg",
-                "source_type": "synthetic_sdg",
-                "acquired_at": (__import__("datetime").datetime.utcnow().isoformat() + "Z"),
-                "pipeline_version": "pix4345-sdg",
-                "license": "NOASSERTION",
-                "transformations": ["sdg_back_translation_pix4345"],
-            }
-            record["provenance"] = provenance_dict
-
-            # Quality score placeholder (will be populated by dual judge later)
-            record["quality_score"] = 0.75  # baseline for self-instruct/back-translation
-
-            # Fleiss kappa placeholder (will be set by IAA module later)
-            record["fleiss_kappa"] = None
-
-            synthetic.append(record)
+            record = _build_back_translation_record(seed, lang, stage1_index, seen_hashes)
+            if record is not None:
+                synthetic.append(record)
 
     return synthetic
 

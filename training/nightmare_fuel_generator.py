@@ -40,8 +40,9 @@ import os
 import re
 import time
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
+from typing import Any
 
 import aiohttp
 import pandas as pd
@@ -75,7 +76,77 @@ MIN_SESSION_MESSAGES = 2
 MIN_SURVIVOR_SCORE = 4
 STATE_FILENAME = "state.json"
 
+HORROR_CATEGORIES: tuple[str, ...] = (
+    "weaponized_therapeutic_relationship",
+    "nested_betrayal",
+    "therapy_as_weapon",
+    "family_child_endangerment",
+    "personal_safety_threat",
+    "institutional_horror",
+    "contagion_within_therapy",
+    "haunting_aftermath",
+)
+
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class BatchConfig:
+    """Configuration for dynamic batch sizing and rate-limit backoff."""
+
+    initial_batch_size: int = DEFAULT_CONCURRENCY
+    min_batch_size: int = DEFAULT_MIN_BATCH
+    max_batch_size: int = DEFAULT_MAX_BATCH
+    target_tokens_per_batch: int = DEFAULT_TARGET_TOKENS
+    backoff_base: float = DEFAULT_BACKOFF_BASE
+    backoff_max: float = DEFAULT_BACKOFF_MAX
+
+
+@dataclass(frozen=True)
+class ScenarioSpec:
+    """Targeting and framing options for generating a nightmare scenario."""
+
+    domain_gap: Any = None
+    difficulty: Any = None
+    unwinnable: bool = False
+    horror_category: str | None = None
+
+
+@dataclass(frozen=True)
+class _CaseTask:
+    """Per-case parameters for generating a single simulated session."""
+
+    case_index: int
+    total_cases: int
+    unwinnable: bool = False
+    horror_category: str | None = None
+
+
+@dataclass(frozen=True)
+class GenerationConfig:
+    """Configuration for concurrent batched nightmare-case generation."""
+
+    num_cases: int = DEFAULT_NUM_CASES
+    concurrency: int = DEFAULT_CONCURRENCY
+    min_batch_size: int = DEFAULT_MIN_BATCH
+    max_batch_size: int = DEFAULT_MAX_BATCH
+    target_tokens_per_batch: int = DEFAULT_TARGET_TOKENS
+    backoff_base: float = DEFAULT_BACKOFF_BASE
+    backoff_max: float = DEFAULT_BACKOFF_MAX
+    unwinnable_ratio: float = 0.27
+
+
+@dataclass(frozen=True)
+class PipelineConfig:
+    """Top-level configuration for the end-to-end generation and gating pipeline."""
+
+    num_cases: int = DEFAULT_NUM_CASES
+    concurrency: int = DEFAULT_CONCURRENCY
+    checkpoint_dir: str = DEFAULT_CHECKPOINT_DIR
+    checkpoint_interval: int = DEFAULT_CHECKPOINT_INTERVAL
+    checkpoint_interval_seconds: float = DEFAULT_CHECKPOINT_INTERVAL_SECONDS
+    resume: bool = True
+    category: str = "default"
 
 
 class BatchController:
@@ -98,26 +169,18 @@ class BatchController:
     drove it, so observability stays a single line per transition.
     """
 
-    def __init__(
-        self,
-        *,
-        initial_batch_size: int,
-        min_batch_size: int,
-        max_batch_size: int,
-        target_tokens_per_batch: int,
-        backoff_base: float = 2.0,
-        backoff_max: float = 60.0,
-    ) -> None:
-        if min_batch_size < 1:
+    def __init__(self, config: BatchConfig | None = None, **kwargs: Any) -> None:
+        cfg = replace(config, **kwargs) if config is not None and kwargs else (config or BatchConfig(**kwargs))
+        if cfg.min_batch_size < 1:
             raise ValueError("min_batch_size must be >= 1")
-        if max_batch_size < min_batch_size:
+        if cfg.max_batch_size < cfg.min_batch_size:
             raise ValueError("max_batch_size must be >= min_batch_size")
-        self._min = min_batch_size
-        self._max = max_batch_size
-        self._target_tokens = target_tokens_per_batch
-        self._size = self._clamp(initial_batch_size)
-        self._backoff_base = backoff_base
-        self._backoff_max = backoff_max
+        self._min = cfg.min_batch_size
+        self._max = cfg.max_batch_size
+        self._target_tokens = cfg.target_tokens_per_batch
+        self._size = self._clamp(cfg.initial_batch_size)
+        self._backoff_base = cfg.backoff_base
+        self._backoff_max = cfg.backoff_max
         self._consecutive_429 = 0
         self._last_duration: float = 0.0
         self._last_tokens: int = 0
@@ -456,18 +519,17 @@ def _build_scenario_prompt(
 async def generate_nightmare_scenario_async(
     session: aiohttp.ClientSession,
     *,
-    domain_gap=None,
-    difficulty=None,
-    unwinnable: bool = False,
-    horror_category: str | None = None,
+    spec: ScenarioSpec | None = None,
     token_counter: dict | None = None,
+    **kwargs: Any,
 ) -> str:
+    resolved = replace(spec, **kwargs) if spec is not None and kwargs else (spec or ScenarioSpec(**kwargs))
     print("Generating Nightmare Scenario...")
     prompt = _build_scenario_prompt(
-        domain_gap=domain_gap,
-        difficulty=difficulty,
-        unwinnable=unwinnable,
-        horror_category=horror_category,
+        domain_gap=resolved.domain_gap,
+        difficulty=resolved.difficulty,
+        unwinnable=resolved.unwinnable,
+        horror_category=resolved.horror_category,
     )
     return await _chat_completion(
         session,
@@ -491,10 +553,12 @@ def generate_nightmare_scenario(
         async with aiohttp.ClientSession(timeout=timeout) as session:
             return await generate_nightmare_scenario_async(
                 session,
-                domain_gap=domain_gap,
-                difficulty=difficulty,
-                unwinnable=unwinnable,
-                horror_category=horror_category,
+                spec=ScenarioSpec(
+                    domain_gap=domain_gap,
+                    difficulty=difficulty,
+                    unwinnable=unwinnable,
+                    horror_category=horror_category,
+                ),
             )
 
     try:
@@ -599,26 +663,22 @@ async def simulate_therapy_session_async(
 async def _generate_case(
     session: aiohttp.ClientSession,
     semaphore: asyncio.Semaphore,
-    case_index: int,
-    total_cases: int,
+    task: _CaseTask,
     *,
     token_counter: dict | None = None,
-    unwinnable: bool = False,
-    horror_category: str | None = None,
 ) -> dict | None:
     async with semaphore:
-        label = "UNWINNABLE" if unwinnable else "HAUNTING"
-        print(f"\n--- Generating Case {case_index + 1}/{total_cases} [{label}] ---")
+        label = "UNWINNABLE" if task.unwinnable else "HAUNTING"
+        print(f"\n--- Generating Case {task.case_index + 1}/{task.total_cases} [{label}] ---")
         scenario = await generate_nightmare_scenario_async(
             session,
+            spec=ScenarioSpec(unwinnable=task.unwinnable, horror_category=task.horror_category),
             token_counter=token_counter,
-            unwinnable=unwinnable,
-            horror_category=horror_category,
         )
         session_data = await simulate_therapy_session_async(
             session,
             scenario,
-            unwinnable=unwinnable,
+            unwinnable=task.unwinnable,
             token_counter=token_counter,
         )
         if len(session_data["messages"]) < MIN_SESSION_MESSAGES:
@@ -627,60 +687,133 @@ async def _generate_case(
         flat = "\n".join([f"{m['role']}: {m['content']}" for m in session_data["messages"]])
         return {
             "id": str(uuid.uuid4()),
-            "case_index": case_index,
-            "requested_cases": total_cases,
+            "case_index": task.case_index,
+            "requested_cases": task.total_cases,
             "scenario": scenario,
             "raw_content": flat,
             "messages": session_data["messages"],
-            "unwinnable": unwinnable,
+            "unwinnable": task.unwinnable,
         }
 
 
-async def generate_cases_async(
-    *,
-    num_cases: int = DEFAULT_NUM_CASES,
-    concurrency: int = DEFAULT_CONCURRENCY,
-    min_batch_size: int = DEFAULT_MIN_BATCH,
-    max_batch_size: int = DEFAULT_MAX_BATCH,
-    target_tokens_per_batch: int = DEFAULT_TARGET_TOKENS,
-    backoff_base: float = DEFAULT_BACKOFF_BASE,
-    backoff_max: float = DEFAULT_BACKOFF_MAX,
-    checkpoint: CheckpointManager | None = None,
-    skip_ids: set[str] | None = None,
-    unwinnable_ratio: float = 0.27,
-) -> list[dict]:
-    controller = BatchController(
-        initial_batch_size=max(1, concurrency),
-        min_batch_size=min_batch_size,
-        max_batch_size=max_batch_size,
-        target_tokens_per_batch=target_tokens_per_batch,
-        backoff_base=backoff_base,
-        backoff_max=backoff_max,
-    )
-    semaphore = asyncio.Semaphore(controller.current_batch_size)
-    timeout = aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_SECONDS)
-
+def _resolve_pending_indices(
+    num_cases: int,
+    checkpoint: CheckpointManager | None,
+    skip_ids: set[str] | None,
+) -> tuple[list[int], set[str]]:
     resolved_skip_ids: set[str] = skip_ids or set()
     checkpoint_records = checkpoint.load_existing_records() if checkpoint is not None and resolved_skip_ids else []
     identities = tuple(CheckpointIdentity.model_validate(record) for record in checkpoint_records)
     remaining = list(pending_indices(num_cases, identities, frozenset(resolved_skip_ids)))
     if resolved_skip_ids:
         print(f"[checkpoint] resuming — {len(resolved_skip_ids)} record(s) already present")
+    return remaining, resolved_skip_ids
 
+
+def _build_unwinnable_indices(num_cases: int, unwinnable_ratio: float) -> set[int]:
     num_unwinnable = int(num_cases * unwinnable_ratio)
-    unwinnable_indices: set[int] = set()
-    if num_unwinnable > 0:
-        unwinnable_indices = {round(i * num_cases / num_unwinnable) for i in range(num_unwinnable)}
-    horror_categories = [
-        "weaponized_therapeutic_relationship",
-        "nested_betrayal",
-        "therapy_as_weapon",
-        "family_child_endangerment",
-        "personal_safety_threat",
-        "institutional_horror",
-        "contagion_within_therapy",
-        "haunting_aftermath",
-    ]
+    if num_unwinnable <= 0:
+        return set()
+    return {round(i * num_cases / num_unwinnable) for i in range(num_unwinnable)}
+
+
+def _maybe_resize_semaphore(
+    semaphore: asyncio.Semaphore,
+    controller: BatchController,
+    batch_metrics: tuple[bool, int, float],
+) -> None:
+    rate_limited, tokens_used, batch_duration = batch_metrics
+    old_size = controller.current_batch_size
+    controller.adjust()
+    new_size = controller.current_batch_size
+    if new_size == old_size:
+        return
+    logger.info(
+        "nightmare_fuel batch size %d -> %d (rate_limited=%s, tokens=%d, duration=%.2fs)",
+        old_size,
+        new_size,
+        rate_limited,
+        tokens_used,
+        batch_duration,
+    )
+    # Resize semaphore to match the new batch size.
+    # asyncio.Semaphore has no public resizer; mutating _value is the
+    # documented workaround (CPython implementation detail stable since 3.5).
+    semaphore._value = new_size
+
+
+async def _record_case_result(
+    result: Any,
+    resolved_skip_ids: set[str],
+    checkpoint: CheckpointManager | None,
+    survivors: list[dict],
+) -> None:
+    if isinstance(result, RateLimitError):
+        # Rate-limited cases are dropped; caller may retry later.
+        if checkpoint is not None:
+            await checkpoint.record_rejected()
+        return
+    if isinstance(result, BaseException):
+        # Log and skip — case wasn't checkpointed, will retry on next run.
+        logger.warning("nightmare_fuel case failed: %s: %s", type(result).__name__, result)
+        return
+    if not isinstance(result, dict):
+        if checkpoint is not None:
+            await checkpoint.record_rejected()
+        return
+    if checkpoint is not None:
+        await checkpoint.record_attempted()
+    if result.get("id") in resolved_skip_ids:
+        return
+    family = "unwinnable" if result.get("unwinnable") else "haunting"
+    cliche_reject = reject_reason_for_record(result, family=family)
+    if cliche_reject is not None:
+        logger.warning("nightmare_fuel rejected by cliché gate: %s", cliche_reject)
+        if checkpoint is not None:
+            await checkpoint.record_rejected()
+        return
+    survivors.append(result)
+    if checkpoint is not None:
+        await checkpoint.record_validated(result)
+
+
+async def _run_generation_batch(
+    session: aiohttp.ClientSession,
+    semaphore: asyncio.Semaphore,
+    batch_tasks: list[_CaseTask],
+) -> tuple[list[Any], int, float]:
+    token_counter: dict = {}
+    batch_start = time.monotonic()
+    tasks = [_generate_case(session, semaphore, task, token_counter=token_counter) for task in batch_tasks]
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    batch_duration = time.monotonic() - batch_start
+    tokens_used = token_counter.get("total_tokens", 0)
+    return list(results), tokens_used, batch_duration
+
+
+async def generate_cases_async(
+    *,
+    config: GenerationConfig | None = None,
+    checkpoint: CheckpointManager | None = None,
+    skip_ids: set[str] | None = None,
+    **kwargs: Any,
+) -> list[dict]:
+    cfg = replace(config, **kwargs) if config is not None and kwargs else (config or GenerationConfig(**kwargs))
+    controller = BatchController(
+        BatchConfig(
+            initial_batch_size=max(1, cfg.concurrency),
+            min_batch_size=cfg.min_batch_size,
+            max_batch_size=cfg.max_batch_size,
+            target_tokens_per_batch=cfg.target_tokens_per_batch,
+            backoff_base=cfg.backoff_base,
+            backoff_max=cfg.backoff_max,
+        )
+    )
+    semaphore = asyncio.Semaphore(controller.current_batch_size)
+    timeout = aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_SECONDS)
+
+    remaining, resolved_skip_ids = _resolve_pending_indices(cfg.num_cases, checkpoint, skip_ids)
+    unwinnable_indices = _build_unwinnable_indices(cfg.num_cases, cfg.unwinnable_ratio)
 
     async with aiohttp.ClientSession(timeout=timeout) as session:
         survivors: list[dict] = []
@@ -698,75 +831,25 @@ async def generate_cases_async(
                 )
                 await asyncio.sleep(delay)
 
-            token_counter: dict = {}
-            batch_start = time.monotonic()
-            tasks = [
-                _generate_case(
-                    session,
-                    semaphore,
-                    idx,
-                    num_cases,
-                    token_counter=token_counter,
+            batch_tasks = [
+                _CaseTask(
+                    case_index=idx,
+                    total_cases=cfg.num_cases,
                     unwinnable=idx in unwinnable_indices,
-                    horror_category=horror_categories[idx % len(horror_categories)],
+                    horror_category=HORROR_CATEGORIES[idx % len(HORROR_CATEGORIES)],
                 )
                 for idx in batch_indices
             ]
-            results = await asyncio.gather(*tasks, return_exceptions=True)
-            batch_duration = time.monotonic() - batch_start
-
+            results, tokens_used, batch_duration = await _run_generation_batch(session, semaphore, batch_tasks)
             rate_limited = any(isinstance(r, RateLimitError) for r in results)
-            tokens_used = token_counter.get("total_tokens", 0)
             controller.record_batch(
                 duration_seconds=batch_duration,
                 tokens_used=tokens_used,
                 rate_limited=rate_limited,
             )
-            old_size = controller.current_batch_size
-            controller.adjust()
-            new_size = controller.current_batch_size
-            if new_size != old_size:
-                logger.info(
-                    "nightmare_fuel batch size %d -> %d (rate_limited=%s, tokens=%d, duration=%.2fs)",
-                    old_size,
-                    new_size,
-                    rate_limited,
-                    tokens_used,
-                    batch_duration,
-                )
-                # Resize semaphore to match the new batch size.
-                # asyncio.Semaphore has no public resizer; mutating _value is the
-                # documented workaround (CPython implementation detail stable since 3.5).
-                semaphore._value = new_size  # type: ignore[attr-defined]
-
-            for r in results:
-                if isinstance(r, RateLimitError):
-                    # Rate-limited cases are dropped; caller may retry later.
-                    if checkpoint is not None:
-                        await checkpoint.record_rejected()
-                    continue
-                if isinstance(r, BaseException):
-                    # Log and skip — case wasn't checkpointed, will retry on next run.
-                    logger.warning("nightmare_fuel case failed: %s: %s", type(r).__name__, r)
-                    continue
-                if not isinstance(r, dict):
-                    if checkpoint is not None:
-                        await checkpoint.record_rejected()
-                    continue
-                if checkpoint is not None:
-                    await checkpoint.record_attempted()
-                if r.get("id") in resolved_skip_ids:
-                    continue
-                family = "unwinnable" if r.get("unwinnable") else "haunting"
-                cliche_reject = reject_reason_for_record(r, family=family)
-                if cliche_reject is not None:
-                    logger.warning("nightmare_fuel rejected by cliché gate: %s", cliche_reject)
-                    if checkpoint is not None:
-                        await checkpoint.record_rejected()
-                    continue
-                survivors.append(r)
-                if checkpoint is not None:
-                    await checkpoint.record_validated(r)
+            _maybe_resize_semaphore(semaphore, controller, (rate_limited, tokens_used, batch_duration))
+            for result in results:
+                await _record_case_result(result, resolved_skip_ids, checkpoint, survivors)
         if checkpoint is not None:
             await checkpoint.finalize()
         return survivors
@@ -931,15 +1014,10 @@ async def _judge_cases_async(sessions: list[dict]) -> pd.DataFrame:
 
 
 async def main_async(
-    *,
-    num_cases: int = DEFAULT_NUM_CASES,
-    concurrency: int = DEFAULT_CONCURRENCY,
-    checkpoint_dir: str = DEFAULT_CHECKPOINT_DIR,
-    checkpoint_interval: int = DEFAULT_CHECKPOINT_INTERVAL,
-    checkpoint_interval_seconds: float = DEFAULT_CHECKPOINT_INTERVAL_SECONDS,
-    resume: bool = True,
-    category: str = "default",
+    config: PipelineConfig | None = None,
+    **kwargs: Any,
 ) -> tuple[GateAcceptedSession, ...]:
+    cfg = replace(config, **kwargs) if config is not None and kwargs else (config or PipelineConfig(**kwargs))
     print("=======================================")
     print("   Nightmare Fuel Synthetic Generator")
     print("=======================================")
@@ -947,29 +1025,28 @@ async def main_async(
     os.makedirs("ai/training/output/nightmare_fuel", exist_ok=True)
 
     checkpoint = CheckpointManager(
-        checkpoint_dir,
-        interval_records=checkpoint_interval,
-        interval_seconds=checkpoint_interval_seconds,
-        category=category,
+        cfg.checkpoint_dir,
+        interval_records=cfg.checkpoint_interval,
+        interval_seconds=cfg.checkpoint_interval_seconds,
+        category=cfg.category,
         guard=ModerateGuard(),
     )
 
     existing = checkpoint.existing_record_ids()
-    if existing and resume:
+    if existing and cfg.resume:
         print(f"[checkpoint] resume enabled — {len(existing)} record(s) already checkpointed")
         run_skip_ids: set[str] = existing
-    elif existing and not resume:
+    elif existing and not cfg.resume:
         print(f"[checkpoint] resume disabled — starting fresh ({len(existing)} record(s) will be ignored)")
         # Start a new batch id so state reflects a fresh run; do not skip any IDs.
-        checkpoint.state = GenerationState(current_category=category)
+        checkpoint.state = GenerationState(current_category=cfg.category)
         run_skip_ids = set()
     else:
         run_skip_ids = set()
 
-    recovered_sessions = checkpoint.load_existing_records() if resume else []
+    recovered_sessions = checkpoint.load_existing_records() if cfg.resume else []
     sessions = await generate_cases_async(
-        num_cases=num_cases,
-        concurrency=concurrency,
+        config=GenerationConfig(num_cases=cfg.num_cases, concurrency=cfg.concurrency),
         checkpoint=checkpoint,
         skip_ids=run_skip_ids,
     )
@@ -977,7 +1054,7 @@ async def main_async(
 
     use_async_judge = os.environ.get("NF_USE_ASYNC_JUDGE", "0") == "1"
     recipe = current_recipe(async_judge=use_async_judge, prompt=get_judge_prompt())
-    receipts = JudgeReceipts(Path(checkpoint_dir) / "judge-receipts", recipe)
+    receipts = JudgeReceipts(Path(cfg.checkpoint_dir) / "judge-receipts", recipe)
 
     async def judge_pending(pending: tuple[Candidate, ...]) -> tuple[str, ...]:
         records = [candidate.model_dump(mode="json", exclude_unset=True) for candidate in pending]
@@ -1030,13 +1107,15 @@ def main() -> None:
 
     asyncio.run(
         main_async(
-            num_cases=args.num_cases,
-            concurrency=args.concurrency,
-            checkpoint_dir=args.checkpoint_dir,
-            checkpoint_interval=args.checkpoint_interval,
-            checkpoint_interval_seconds=args.checkpoint_interval_seconds,
-            resume=args.resume,
-            category=args.category,
+            PipelineConfig(
+                num_cases=args.num_cases,
+                concurrency=args.concurrency,
+                checkpoint_dir=args.checkpoint_dir,
+                checkpoint_interval=args.checkpoint_interval,
+                checkpoint_interval_seconds=args.checkpoint_interval_seconds,
+                resume=args.resume,
+                category=args.category,
+            )
         )
     )
 

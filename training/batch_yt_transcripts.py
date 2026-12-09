@@ -70,6 +70,40 @@ def build_ytdlp_cmd(output_dir: Path, url: str) -> list[str]:
     return cmd
 
 
+def _download_and_convert(video_id: str, output_dir: Path, txt_file: Path) -> bool:
+    url = f"https://www.youtube.com/watch?v={video_id}"
+    result = subprocess.run(
+        build_ytdlp_cmd(output_dir, url), capture_output=True, text=True, timeout=90, check=False
+    )
+    if result.returncode != 0:
+        logger.warning(f"{video_id}: yt-dlp failed (rc={result.returncode})")
+        return False
+
+    # Find the .vtt file that was created
+    vtt_files = list(output_dir.glob(f"{video_id}*.vtt"))
+    if not vtt_files:
+        logger.warning(f"{video_id}: no subtitle file created")
+        return False
+
+    # Convert VTT to plain text
+    vtt_path = vtt_files[0]
+    text = convert_vtt_to_text(vtt_path)
+    if not text:
+        logger.warning(f"{video_id}: empty transcript after conversion")
+        vtt_path.unlink(missing_ok=True)
+        return False
+
+    with open(txt_file, "w", encoding="utf-8") as f:
+        f.write(text)
+
+    # Remove .vtt file
+    vtt_path.unlink(missing_ok=True)
+
+    word_count = len(text.split())
+    logger.info(f"{video_id}: SUCCESS - {word_count} words")
+    return True
+
+
 def fetch_one(video_id: str, output_dir: Path) -> tuple[str, bool]:
     """Download a single video's auto-subtitles using yt-dlp."""
     output_dir / f"{video_id}.vtt"
@@ -80,39 +114,7 @@ def fetch_one(video_id: str, output_dir: Path) -> tuple[str, bool]:
         return video_id, True  # already done
 
     try:
-        url = f"https://www.youtube.com/watch?v={video_id}"
-        result = subprocess.run(
-            build_ytdlp_cmd(output_dir, url), capture_output=True, text=True, timeout=90, check=False
-        )
-
-        if result.returncode != 0:
-            logger.warning(f"{video_id}: yt-dlp failed (rc={result.returncode})")
-            return video_id, False
-
-        # Find the .vtt file that was created
-        vtt_files = list(output_dir.glob(f"{video_id}*.vtt"))
-        if not vtt_files:
-            logger.warning(f"{video_id}: no subtitle file created")
-            return video_id, False
-
-        # Convert VTT to plain text
-        vtt_path = vtt_files[0]
-        text = convert_vtt_to_text(vtt_path)
-        if not text:
-            logger.warning(f"{video_id}: empty transcript after conversion")
-            vtt_path.unlink(missing_ok=True)
-            return video_id, False
-
-        with open(txt_file, "w", encoding="utf-8") as f:
-            f.write(text)
-
-        # Remove .vtt file
-        vtt_path.unlink(missing_ok=True)
-
-        word_count = len(text.split())
-        logger.info(f"{video_id}: SUCCESS - {word_count} words")
-        return video_id, True
-
+        return video_id, _download_and_convert(video_id, output_dir, txt_file)
     except subprocess.TimeoutExpired:
         logger.warning(f"{video_id}: timeout")
         return video_id, False
@@ -143,7 +145,7 @@ def convert_vtt_to_text(vtt_path: Path) -> str:
     return " ".join(text_lines)
 
 
-def main():
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Batch YouTube transcript downloader using yt-dlp",
         epilog=(
@@ -166,7 +168,77 @@ def main():
         default=None,
         help="Browser to extract cookies from (e.g. 'chrome', 'firefox')",
     )
-    args = parser.parse_args()
+    return parser
+
+
+def _collect_channels(
+    channel: str | None, playlists_dir: Path, output_base: Path
+) -> list[tuple[str, list[str], Path]] | None:
+    if channel:
+        playlist_file = playlists_dir / f"{channel}.txt"
+        if not playlist_file.exists():
+            logger.error(f"Playlist not found: {playlist_file}")
+            return None
+        return [(channel, read_urls(playlist_file), output_base / channel)]
+
+    channels = []
+    for playlist_path in sorted(playlists_dir.glob("*.txt")):
+        if playlist_path.name == "youtube_playlists.txt":
+            continue
+        urls = read_urls(playlist_path)
+        if urls:
+            channel_name = playlist_path.stem
+            channels.append((channel_name, urls, output_base / channel_name))
+    return channels
+
+
+def _process_channel(channel_name: str, urls: list[str], output_dir: Path, max_workers: int) -> tuple[int, int, int]:
+    logger.info(f"\n{'=' * 60}")
+    logger.info(f"Channel: {channel_name} ({len(urls)} videos)")
+    logger.info(f"Output: {output_dir}")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    video_ids = []
+    for url in urls:
+        vid = extract_video_id(url)
+        if vid:
+            video_ids.append(vid)
+        else:
+            logger.warning(f"Could not extract ID from: {url}")
+
+    existing = sum(1 for vid in video_ids if (output_dir / f"{vid}.txt").exists())
+    if existing:
+        logger.info(f"  {existing}/{len(video_ids)} already have .txt files")
+
+    success = 0
+    fail = 0
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {executor.submit(fetch_one, vid, output_dir): vid for vid in video_ids}
+        for future in as_completed(futures):
+            _vid, ok = future.result()
+            if ok:
+                success += 1
+            else:
+                fail += 1
+
+    logger.info(f"  {channel_name}: {success} success, {fail} failed")
+
+    manifest = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "channel": channel_name,
+        "urls_processed": len(urls),
+        "successful": success,
+        "failed": fail,
+        "skipped_existing": existing,
+        "total_files": len(list(output_dir.glob("*.txt"))),
+    }
+    with open(output_dir / "manifest.json", "w") as f:
+        json.dump(manifest, f, indent=2)
+    return success, fail, existing
+
+
+def main():
+    args = _build_parser().parse_args()
 
     playlists_dir = Path(args.playlists_dir)
     output_base = Path(args.output_dir)
@@ -179,81 +251,18 @@ def main():
         build_ytdlp_cmd.cookies_from_browser = args.cookies_from_browser
         logger.info("Using cookies from browser: %s", args.cookies_from_browser)
 
-    # Build channel list
-    channels = []
-    if args.channel:
-        # Single channel mode
-        playlist_file = playlists_dir / f"{args.channel}.txt"
-        if not playlist_file.exists():
-            logger.error(f"Playlist not found: {playlist_file}")
-            return 1
-        urls = read_urls(playlist_file)
-        channel_name = args.channel
-        output_dir = output_base / channel_name
-        channels.append((channel_name, urls, output_dir))
-    else:
-        # All playlists
-        for playlist_path in sorted(playlists_dir.glob("*.txt")):
-            if playlist_path.name == "youtube_playlists.txt":
-                continue
-            channel_name = playlist_path.stem
-            urls = read_urls(playlist_path)
-            if urls:
-                channels.append((channel_name, urls, output_base / channel_name))
+    channels = _collect_channels(args.channel, playlists_dir, output_base)
+    if channels is None:
+        return 1
 
     total_success = 0
     total_fail = 0
     total_skipped = 0
-
     for channel_name, urls, output_dir in channels:
-        logger.info(f"\n{'=' * 60}")
-        logger.info(f"Channel: {channel_name} ({len(urls)} videos)")
-        logger.info(f"Output: {output_dir}")
-        output_dir.mkdir(parents=True, exist_ok=True)
-
-        # Extract video IDs
-        video_ids = []
-        for url in urls:
-            vid = extract_video_id(url)
-            if vid:
-                video_ids.append(vid)
-            else:
-                logger.warning(f"Could not extract ID from: {url}")
-
-        # Count existing
-        existing = sum(1 for vid in video_ids if (output_dir / f"{vid}.txt").exists())
-        if existing:
-            logger.info(f"  {existing}/{len(video_ids)} already have .txt files")
-            total_skipped += existing
-
-        # Download in parallel
-        success = 0
-        fail = 0
-        with ThreadPoolExecutor(max_workers=args.max_workers) as executor:
-            futures = {executor.submit(fetch_one, vid, output_dir): vid for vid in video_ids}
-            for future in as_completed(futures):
-                vid, ok = future.result()
-                if ok:
-                    success += 1
-                else:
-                    fail += 1
-
-        logger.info(f"  {channel_name}: {success} success, {fail} failed")
+        success, fail, existing = _process_channel(channel_name, urls, output_dir, args.max_workers)
         total_success += success
         total_fail += fail
-
-        # Save manifest
-        manifest = {
-            "generated_at": datetime.now(UTC).isoformat(),
-            "channel": channel_name,
-            "urls_processed": len(urls),
-            "successful": success,
-            "failed": fail,
-            "skipped_existing": existing,
-            "total_files": len(list(output_dir.glob("*.txt"))),
-        }
-        with open(output_dir / "manifest.json", "w") as f:
-            json.dump(manifest, f, indent=2)
+        total_skipped += existing
 
     logger.info(f"\n{'=' * 60}")
     logger.info(f"TOTAL: {total_success} success, {total_fail} failed, {total_skipped} skipped")

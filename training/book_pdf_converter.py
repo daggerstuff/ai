@@ -499,6 +499,64 @@ def _text_to_qa_pairs(
     return pairs
 
 
+def _enrich_llm_pairs(pairs: list[dict], title: str, ts: str) -> list[dict]:
+    enriched: list[dict] = []
+    meta = {
+        "source_book": title,
+        "source_type": "clinical_literature",
+        "distillation_version": "2.0.0",
+        "generated_at": ts,
+    }
+    for pair in pairs:
+        if "messages" in pair:
+            enriched.append({"messages": pair["messages"], "metadata": dict(meta)})
+        elif "instruction" in pair and "output" in pair:
+            enriched.append({"instruction": pair["instruction"], "output": pair["output"], "metadata": dict(meta)})
+    return enriched
+
+
+def _convert_book_llm(
+    book_path: Path,
+    output_file: Path,
+    text: str,
+    max_chunks: int | None,
+) -> dict:
+    title = book_path.stem
+    chunks = _chunk_text(text, chunk_size=6000)
+    if max_chunks:
+        chunks = chunks[:max_chunks]
+        logger.info(f"Limited to {max_chunks} chunks for testing.")
+
+    all_pairs: list[dict] = []
+    max_workers = min(int(os.environ.get("LLM_WORKERS", "2")), len(chunks))
+
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        fut_to_idx = {pool.submit(distill_chunk, c, title): i for i, c in enumerate(chunks)}
+        for fut in as_completed(fut_to_idx):
+            idx = fut_to_idx[fut]
+            try:
+                pairs = fut.result()
+            except Exception as exc:
+                logger.warning(f"  Chunk {idx + 1}/{len(chunks)} failed: {exc}")
+                continue
+            if not pairs:
+                logger.warning(f"    No pairs generated for chunk {idx + 1}")
+                continue
+            all_pairs.extend(_enrich_llm_pairs(pairs, title, datetime.now(UTC).isoformat()))
+
+    # Write all pairs at once (order-independent)
+    with open(output_file, "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(p, ensure_ascii=False) + "\n" for p in all_pairs)
+
+    return {
+        "book": str(book_path),
+        "title": title,
+        "status": "converted" if all_pairs else "empty",
+        "pairs": len(all_pairs),
+        "chunks_processed": len(chunks),
+    }
+
+
 def convert_book(
     book_path: Path,
     output_dir: Path,
@@ -535,65 +593,7 @@ def convert_book(
     if use_llm:
         # LLM distillation path — slow, requires API key, higher quality
         # Uses larger chunks (6000 chars) and parallel workers for throughput.
-        chunks = _chunk_text(text, chunk_size=6000)
-        if max_chunks:
-            chunks = chunks[:max_chunks]
-            logger.info(f"Limited to {max_chunks} chunks for testing.")
-
-        all_pairs: list[dict] = []
-        max_workers = min(int(os.environ.get("LLM_WORKERS", "2")), len(chunks))
-
-        with ThreadPoolExecutor(max_workers=max_workers) as pool:
-            fut_to_idx = {pool.submit(distill_chunk, c, title): i for i, c in enumerate(chunks)}
-            for fut in as_completed(fut_to_idx):
-                idx = fut_to_idx[fut]
-                try:
-                    pairs = fut.result()
-                except Exception as exc:
-                    logger.warning(f"  Chunk {idx + 1}/{len(chunks)} failed: {exc}")
-                    continue
-                if not pairs:
-                    logger.warning(f"    No pairs generated for chunk {idx + 1}")
-                    continue
-
-                ts = datetime.now(UTC).isoformat()
-                for pair in pairs:
-                    if "messages" in pair:
-                        enriched_pair = {
-                            "messages": pair["messages"],
-                            "metadata": {
-                                "source_book": title,
-                                "source_type": "clinical_literature",
-                                "distillation_version": "2.0.0",
-                                "generated_at": ts,
-                            },
-                        }
-                    elif "instruction" in pair and "output" in pair:
-                        enriched_pair = {
-                            "instruction": pair["instruction"],
-                            "output": pair["output"],
-                            "metadata": {
-                                "source_book": title,
-                                "source_type": "clinical_literature",
-                                "distillation_version": "2.0.0",
-                                "generated_at": ts,
-                            },
-                        }
-                    else:
-                        continue
-                    all_pairs.append(enriched_pair)
-
-        # Write all pairs at once (order-independent)
-        with open(output_file, "w", encoding="utf-8") as f:
-            f.writelines(json.dumps(p, ensure_ascii=False) + "\n" for p in all_pairs)
-
-        return {
-            "book": str(book_path),
-            "title": title,
-            "status": "converted" if all_pairs else "empty",
-            "pairs": len(all_pairs),
-            "chunks_processed": len(chunks),
-        }
+        return _convert_book_llm(book_path, output_file, text, max_chunks)
 
     # Simple path — no API calls, fast, uses raw excerpts with generic instructions
     pairs = _text_to_qa_pairs(text, title, is_dsm, chunk_size=2000)

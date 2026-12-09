@@ -511,6 +511,174 @@ def to_safety(record: dict[str, Any], tier: str) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+def _stage_record(
+    record: dict[str, Any],
+    tier: str,
+    group_meta: dict[str, Any],
+    staged: dict[str, list[dict[str, Any]]],
+) -> bool:
+    if tier == "T4_SAFETY":
+        staged["safety"].append({**to_safety(record, tier), "metadata": group_meta})
+        return True
+    task_type = record.get("task_type", "")
+    sys_prompt = SYSTEM_PROMPTS.get(task_type, DEFAULT_SYSTEM_PROMPT)
+    chatml_record = to_chatml(record, tier, sys_prompt)
+    if not chatml_record:
+        return False
+    staged["sft_chatml"].append({**chatml_record, "metadata": group_meta})
+    alpaca_record = to_alpaca(record, tier)
+    if alpaca_record:
+        staged["sft_alpaca"].append({**alpaca_record, "metadata": group_meta})
+        # Also stage the ChatML version of the same record
+        staged["sft_alpaca_chatml"].append({**to_chatml_from_alpaca(alpaca_record), "metadata": group_meta})
+    return True
+
+
+def _process_stream_record(
+    record: dict[str, Any],
+    seen_hashes: set[str],
+    staged: dict[str, list[dict[str, Any]]],
+    stats: PipelineStats,
+    *,
+    dry_run: bool,
+) -> None:
+    tier = classify_tier(record)
+    tier_stats = stats.get_or_create_tier(tier)
+    tier_stats.total += 1
+    tier_stats.source_counts[record.get("source", "unknown")] += 1
+    tier_stats.task_type_counts[record.get("task_type", "unknown")] += 1
+
+    chash = content_hash(record)
+    if chash in seen_hashes:
+        stats.total_deduped += 1
+        tier_stats.excluded += 1
+        return
+    seen_hashes.add(chash)
+
+    if tier == "T3_BRONZE" and not should_keep(record.get("source", ""), chash):
+        tier_stats.excluded += 1
+        stats.total_excluded += 1
+        return
+
+    # Synthetic QC gate (§B.5.5) — stricter than natural data.
+    # Applied to synthetic records from the SDG pipeline (PIX-4345).
+    # Sits after tier classification + dedup + downsample so it only
+    # inspects records that would otherwise be included.
+    if record.get("source", "") == "synthetic_sdg" and gate_synthetic_record is not None:
+        passed, reason = gate_synthetic_record(record)
+        if not passed:
+            tier_stats.excluded += 1
+            stats.total_excluded += 1
+            return
+        if "needs_human_review" in reason:
+            record["synthetic_qc_note"] = reason
+
+    group_meta = _split_group_metadata(record, chash)
+    if dry_run or _stage_record(record, tier, group_meta, staged):
+        tier_stats.included += 1
+        stats.total_included += 1
+
+
+def _run_split_phase(
+    staged: dict[str, list[dict[str, Any]]],
+    output_dir: str,
+    stats: PipelineStats,
+) -> None:
+    master = staged["sft_chatml"]
+    master_splits: dict[str, list[dict[str, Any]]] = {}
+    if master:
+        master_splits = stratified_split(master)
+        gates_passed, gate_issues = integrity_gates(master_splits)
+        stats.split_integrity["sft_chatml"] = {
+            "passed": gates_passed,
+            "issues": gate_issues,
+            "records": len(master),
+        }
+        enforce = len(master) >= GATE_ENFORCEMENT_MIN_RECORDS
+        if not gates_passed and enforce:
+            print(
+                "ERROR: sft_chatml split failed integrity gates "
+                f"({len(master)} master records, enforcement ON); "
+                "refusing to write split outputs.",
+                file=sys.stderr,
+            )
+            for issue in gate_issues:
+                print(f"  - {issue}", file=sys.stderr)
+            raise RuntimeError(
+                f"sft_chatml split failed integrity gates on {len(master)} master records: {gate_issues}"
+            )
+        if not gates_passed:
+            print(
+                f"WARNING: sft_chatml split failed integrity gates on "
+                f"{len(master)} master records; below the "
+                f"{GATE_ENFORCEMENT_MIN_RECORDS}-record enforcement threshold, "
+                "verdict recorded in stats.split_integrity.",
+                file=sys.stderr,
+            )
+        else:
+            print(
+                "Integrity gates PASSED on sft_chatml split "
+                f"({len(master)} master records): hash-disjoint, "
+                "source-family disjoint, eval-in-train, ratio ±2pp, "
+                "domain balance ±2pp.",
+                file=sys.stderr,
+            )
+
+    # Write every staged format through stratified_split
+    for subdir in FORMATS:
+        records = staged[subdir]
+        if not records:
+            continue
+        split_dir = Path(output_dir) / subdir
+        split_dir.mkdir(parents=True, exist_ok=True)
+        by_split = master_splits if subdir == "sft_chatml" else stratified_split(records)
+        for split_name in ("train", "val", "test"):
+            out_path = split_dir / f"{split_name}.jsonl"
+            with open(out_path, "w", encoding="utf-8") as f:
+                for item in by_split.get(split_name, []):
+                    payload = {k: v for k, v in item.items() if k != "metadata"}
+                    f.write(json.dumps(payload, ensure_ascii=False) + "\n")
+            stats.split_counts[subdir][split_name] = len(by_split.get(split_name, []))
+
+        # P13 evidence (PIX-4584): the master split emits its release
+        # manifest next to the shards it describes, via the same builder
+        # the standalone splitter CLI uses.
+        if subdir == "sft_chatml" and master_splits:
+            _emit_release_manifest(
+                master_splits,
+                split_dir,
+                gates_passed=bool(stats.split_integrity["sft_chatml"]["passed"]),
+            )
+
+
+def _finalize_stage1_and_stats(
+    stage1_chain: Any,
+    stats: PipelineStats,
+    output_dir: str,
+    *,
+    dry_run: bool,
+) -> None:
+    if stage1_chain is not None:
+        stage1_summary = stage1_chain.summary()
+        print("\n" + stage1_summary, file=sys.stderr)
+        # Propagate Stage 1 filter drops into pipeline stats
+        for fname, fs in stage1_chain.stats.filter_stats.items():
+            dropped = fs.dropped
+            if fname == "dedup":
+                stats.total_deduped += dropped
+            else:
+                stats.total_excluded += dropped
+        stage1_chain.close()
+
+    if not dry_run:
+        stats_path = Path(output_dir) / "stats.json"
+        with open(stats_path, "w", encoding="utf-8") as f:
+            stats_data = stats.to_dict()
+            if stage1_chain is not None:
+                stats_data["stage1_filters"] = stage1_chain.stats_dict()
+            json.dump(stats_data, f, indent=2, ensure_ascii=False)
+
+
 def run_pipeline(
     input_path: str,
     output_dir: str,
@@ -525,12 +693,9 @@ def run_pipeline(
     # Converted records staged per format (PIX-4584); the stratified split
     # + integrity gates run once the full stream has been seen.
     staged: dict[str, list[dict[str, Any]]] = {subdir: [] for subdir in FORMATS}
-
-    # Initialize split counters
     for subdir in FORMATS:
         stats.split_counts[subdir] = Counter()
 
-    # Initialize Stage 1 filter chain (PIX-4342)
     stage1_chain: Any = None
     if stage1_filters and Stage1FilterChain is not None:
         stage1_chain = Stage1FilterChain(config=FilterChainConfig(dedup_store_path=dedup_store_path))
@@ -556,81 +721,10 @@ def run_pipeline(
                 except json.JSONDecodeError:
                     continue
 
-    # Build the processing iterator — optionally through the Stage 1 filter chain
     record_iter = stage1_chain.filter(_read_records()) if stage1_chain is not None else _read_records()
 
     for record in record_iter:
-        # stats.total_read is assigned from raw_count once iteration finishes
-
-        # Classify tier
-        tier = classify_tier(record)
-        tier_stats = stats.get_or_create_tier(tier)
-        tier_stats.total += 1
-        tier_stats.source_counts[record.get("source", "unknown")] += 1
-        tier_stats.task_type_counts[record.get("task_type", "unknown")] += 1
-
-        # Dedup check
-        chash = content_hash(record)
-        if chash in seen_hashes:
-            stats.total_deduped += 1
-            tier_stats.excluded += 1
-            continue
-        seen_hashes.add(chash)
-
-        # Downsampling for T3_BRONZE
-        if tier == "T3_BRONZE":
-            source = record.get("source", "")
-            if not should_keep(source, chash):
-                tier_stats.excluded += 1
-                stats.total_excluded += 1
-                continue
-
-        # Synthetic QC gate (§B.5.5) — stricter than natural data.
-        # Applied to synthetic records from the SDG pipeline (PIX-4345).
-        # Sits after tier classification + dedup + downsample so it only
-        # inspects records that would otherwise be included.
-        source_type = record.get("source", "")
-        if source_type == "synthetic_sdg" and gate_synthetic_record is not None:
-            passed, reason = gate_synthetic_record(record)
-            if not passed:
-                tier_stats.excluded += 1
-                stats.total_excluded += 1
-                continue
-            # If passed with flag (needs human review), attach note
-            if "needs_human_review" in reason:
-                record["synthetic_qc_note"] = reason
-
-        # Determine split group for the stratified splitter (PIX-4584).
-        # The actual stratified_split() + integrity_gates() pass happens
-        # after the full stream has been staged.
-        group_meta = _split_group_metadata(record, chash)
-
-        if dry_run:
-            tier_stats.included += 1
-            stats.total_included += 1
-            continue
-
-        # Stage converted records per format; split assignment happens
-        # once the full stream has been seen.
-        if tier == "T4_SAFETY":
-            staged["safety"].append({**to_safety(record, tier), "metadata": group_meta})
-        else:
-            task_type = record.get("task_type", "")
-            sys_prompt = SYSTEM_PROMPTS.get(task_type, DEFAULT_SYSTEM_PROMPT)
-            chatml_record = to_chatml(record, tier, sys_prompt)
-            if not chatml_record:
-                continue
-            staged["sft_chatml"].append({**chatml_record, "metadata": group_meta})
-            alpaca_record = to_alpaca(record, tier)
-            if alpaca_record:
-                staged["sft_alpaca"].append({**alpaca_record, "metadata": group_meta})
-                # Also stage the ChatML version of the same record
-                staged["sft_alpaca_chatml"].append({**to_chatml_from_alpaca(alpaca_record), "metadata": group_meta})
-
-        tier_stats.included += 1
-        stats.total_included += 1
-
-        # Progress (use raw_count because stats.total_read is assigned after the loop)
+        _process_stream_record(record, seen_hashes, staged, stats, dry_run=dry_run)
         if raw_count % 100000 == 0:
             print(
                 f"  Processed {raw_count:,} records | "
@@ -640,97 +734,10 @@ def run_pipeline(
                 file=sys.stderr,
             )
 
-    # Capture total raw records read (before any Stage 1 filtering)
     stats.total_read = raw_count
-
-    # --- Split phase (PIX-4584): delegate to the canonical stratified splitter
     if not dry_run:
-        master = staged["sft_chatml"]
-        master_splits: dict[str, list[dict[str, Any]]] = {}
-        if master:
-            master_splits = stratified_split(master)
-            gates_passed, gate_issues = integrity_gates(master_splits)
-            stats.split_integrity["sft_chatml"] = {
-                "passed": gates_passed,
-                "issues": gate_issues,
-                "records": len(master),
-            }
-            enforce = len(master) >= GATE_ENFORCEMENT_MIN_RECORDS
-            if not gates_passed and enforce:
-                print(
-                    "ERROR: sft_chatml split failed integrity gates "
-                    f"({len(master)} master records, enforcement ON); "
-                    "refusing to write split outputs.",
-                    file=sys.stderr,
-                )
-                for issue in gate_issues:
-                    print(f"  - {issue}", file=sys.stderr)
-                raise RuntimeError(
-                    f"sft_chatml split failed integrity gates on {len(master)} master records: {gate_issues}"
-                )
-            if not gates_passed:
-                print(
-                    f"WARNING: sft_chatml split failed integrity gates on "
-                    f"{len(master)} master records; below the "
-                    f"{GATE_ENFORCEMENT_MIN_RECORDS}-record enforcement threshold, "
-                    "verdict recorded in stats.split_integrity.",
-                    file=sys.stderr,
-                )
-            else:
-                print(
-                    "Integrity gates PASSED on sft_chatml split "
-                    f"({len(master)} master records): hash-disjoint, "
-                    "source-family disjoint, eval-in-train, ratio ±2pp, "
-                    "domain balance ±2pp.",
-                    file=sys.stderr,
-                )
-
-        # Write every staged format through stratified_split
-        for subdir in FORMATS:
-            records = staged[subdir]
-            if not records:
-                continue
-            split_dir = Path(output_dir) / subdir
-            split_dir.mkdir(parents=True, exist_ok=True)
-            by_split = master_splits if subdir == "sft_chatml" else stratified_split(records)
-            for split_name in ("train", "val", "test"):
-                out_path = split_dir / f"{split_name}.jsonl"
-                with open(out_path, "w", encoding="utf-8") as f:
-                    for item in by_split.get(split_name, []):
-                        payload = {k: v for k, v in item.items() if k != "metadata"}
-                        f.write(json.dumps(payload, ensure_ascii=False) + "\n")
-                stats.split_counts[subdir][split_name] = len(by_split.get(split_name, []))
-
-            # P13 evidence (PIX-4584): the master split emits its release
-            # manifest next to the shards it describes, via the same builder
-            # the standalone splitter CLI uses.
-            if subdir == "sft_chatml" and master_splits:
-                _emit_release_manifest(
-                    master_splits,
-                    split_dir,
-                    gates_passed=bool(stats.split_integrity["sft_chatml"]["passed"]),
-                )
-
-    if stage1_chain is not None:
-        stage1_summary = stage1_chain.summary()
-        print("\n" + stage1_summary, file=sys.stderr)
-        # Propagate Stage 1 filter drops into pipeline stats
-        for fname, fs in stage1_chain.stats.filter_stats.items():
-            dropped = fs.dropped
-            if fname == "dedup":
-                stats.total_deduped += dropped
-            else:
-                stats.total_excluded += dropped
-        stage1_chain.close()
-
-    if not dry_run:
-        stats_path = Path(output_dir) / "stats.json"
-        with open(stats_path, "w", encoding="utf-8") as f:
-            stats_data = stats.to_dict()
-            if stage1_chain is not None:
-                stats_data["stage1_filters"] = stage1_chain.stats_dict()
-            json.dump(stats_data, f, indent=2, ensure_ascii=False)
-
+        _run_split_phase(staged, output_dir, stats)
+    _finalize_stage1_and_stats(stage1_chain, stats, output_dir, dry_run=dry_run)
     return stats
 
 

@@ -196,6 +196,55 @@ class AsyncJudgePipeline:
         # guarantees single-threaded scheduling so plain integers are safe.
         self.metrics = PipelineMetrics()
 
+    async def _produce_candidates(
+        self,
+        candidates: AsyncIterator[tuple[Any, str]],
+        queue: asyncio.Queue[tuple[Any, str] | None],
+    ) -> None:
+        gen_started = time.monotonic()
+        produced = 0
+        try:
+            async for case_id, text in candidates:
+                await queue.put((case_id, text))
+                produced += 1
+        finally:
+            # One sentinel per worker signals completion.
+            for _ in range(self._max_workers):
+                await queue.put(None)
+        gen_seconds = max(1e-9, time.monotonic() - gen_started)
+        self.metrics.generated = produced
+        self.metrics.gen_throughput = produced / gen_seconds
+
+    async def _evaluate_worker(
+        self,
+        queue: asyncio.Queue[tuple[Any, str] | None],
+        results: asyncio.Queue[dict[str, Any]],
+        eval_state: list[float | None],
+    ) -> None:
+        while True:
+            item = await queue.get()
+            queue.task_done()
+            if item is None:
+                break
+            case_id, text = item
+            if eval_state[0] is None:
+                eval_state[0] = time.monotonic()
+            try:
+                result = await AsyncClinicalJudge.evaluate(text, self._nemo_config)
+                out = {"case_id": case_id, "text": text, "eval": result}
+                score = float(result.get("validity_score", 0.0))
+                self.metrics.evaluated += 1
+                if score >= self._accept_threshold:
+                    self.metrics.accepted += 1
+                    out["accepted"] = True
+                else:
+                    self.metrics.rejected += 1
+                    out["accepted"] = False
+                await results.put(out)
+            except Exception:
+                self.metrics.errors += 1
+                logger.exception("AsyncJudgePipeline worker error judging case_id=%r", case_id)
+
     async def run(
         self,
         candidates: AsyncIterator[tuple[Any, str]],
@@ -207,54 +256,13 @@ class AsyncJudgePipeline:
         """
         queue: asyncio.Queue[tuple[Any, str] | None] = asyncio.Queue(self._queue_maxsize)
         results: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
-
-        gen_started = time.monotonic()
-        eval_started_or_first: float | None = None
-
-        async def producer() -> None:
-            nonlocal gen_started
-            produced = 0
-            try:
-                async for case_id, text in candidates:
-                    await queue.put((case_id, text))
-                    produced += 1
-            finally:
-                # One sentinel per worker signals completion.
-                for _ in range(self._max_workers):
-                    await queue.put(None)
-            gen_seconds = max(1e-9, time.monotonic() - gen_started)
-            self.metrics.generated = produced
-            self.metrics.gen_throughput = produced / gen_seconds
-
-        async def worker() -> None:
-            nonlocal eval_started_or_first
-            while True:
-                item = await queue.get()
-                queue.task_done()
-                if item is None:
-                    break
-                case_id, text = item
-                if eval_started_or_first is None:
-                    eval_started_or_first = time.monotonic()
-                try:
-                    result = await AsyncClinicalJudge.evaluate(text, self._nemo_config)
-                    out = {"case_id": case_id, "text": text, "eval": result}
-                    score = float(result.get("validity_score", 0.0))
-                    self.metrics.evaluated += 1
-                    if score >= self._accept_threshold:
-                        self.metrics.accepted += 1
-                        out["accepted"] = True
-                    else:
-                        self.metrics.rejected += 1
-                        out["accepted"] = False
-                    await results.put(out)
-                except Exception:
-                    self.metrics.errors += 1
-                    logger.exception("AsyncJudgePipeline worker error judging case_id=%r", case_id)
+        eval_state: list[float | None] = [None]
 
         wall_start = time.monotonic()
-        producer_task = asyncio.create_task(producer())
-        worker_tasks = [asyncio.create_task(worker()) for _ in range(self._max_workers)]
+        producer_task = asyncio.create_task(self._produce_candidates(candidates, queue))
+        worker_tasks = [
+            asyncio.create_task(self._evaluate_worker(queue, results, eval_state)) for _ in range(self._max_workers)
+        ]
         await producer_task
         # Drain the queue of all candidate items so workers can receive sentinels.
         await queue.join()
@@ -266,10 +274,9 @@ class AsyncJudgePipeline:
             out = results.get_nowait()
             (accepted if out.get("accepted") else rejected).append(out)
 
-        wall = time.monotonic() - wall_start
-        self.metrics.wall_seconds = wall
-        if eval_started_or_first is not None:
-            eval_seconds = max(1e-9, time.monotonic() - eval_started_or_first)
+        self.metrics.wall_seconds = time.monotonic() - wall_start
+        if eval_state[0] is not None:
+            eval_seconds = max(1e-9, time.monotonic() - eval_state[0])
             self.metrics.eval_throughput = self.metrics.evaluated / eval_seconds
         return PipelineResult(accepted=accepted, rejected=rejected, metrics=self.metrics)
 

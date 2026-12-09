@@ -350,15 +350,58 @@ def _verified_selection(
     return selections, counts, source_train_sha256
 
 
+@dataclass(frozen=True)
+class TokenizeConfig:
+    """Tokenization budget and template settings for datum export."""
+
+    max_tokens: int = DEFAULT_MAX_TOKENS
+    final_exchange_tokens: int = DEFAULT_FINAL_EXCHANGE_TOKENS
+    end_token: str = DEFAULT_END_TOKEN
+    template_kwargs: Mapping[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class ExportOptions:
+    """Configuration for exporting a release manifest to Tinker datums."""
+
+    base_model: str = DEFAULT_BASE_MODEL
+    tokenizer_model: str | None = None
+    end_token: str = DEFAULT_END_TOKEN
+    template_kwargs: Mapping[str, Any] | None = None
+    options: SelectionOptions | None = None
+    max_tokens: int = DEFAULT_MAX_TOKENS
+    final_exchange_tokens: int = DEFAULT_FINAL_EXCHANGE_TOKENS
+    limit: int | None = None
+    tokenizer: Any | None = None
+    dry_run: bool = False
+
+
+@dataclass(frozen=True)
+class ExportReceipt:
+    """Payload and metadata required to write Tinker export artifacts."""
+
+    base_model: str
+    tokenizer: Any
+    end_token: str
+    template_kwargs: Mapping[str, Any] | None
+    manifest_path: Path
+    manifest_bytes: bytes
+    manifest: Mapping[str, Any]
+    source_train_sha256: str
+    rows: list[Datum]
+    counts: Mapping[str, int]
+    source_rows: int
+    max_tokens: int
+    final_exchange_tokens: int
+    selection: str = "narrow"
+
+
 def tokenize_selections(
     selections: list[Selection],
     tokenizer: Any,
-    *,
-    max_tokens: int,
-    final_exchange_tokens: int,
-    end_token: str,
-    template_kwargs: Mapping[str, Any] | None,
+    config: TokenizeConfig | None = None,
 ) -> tuple[list[Datum], dict[str, int]]:
+    cfg = config or TokenizeConfig()
     trimmed_opening = 0
     trimmed_history = 0
     skipped_too_long = 0
@@ -377,9 +420,9 @@ def tokenize_selections(
         messages, ids, weights, trimmed = trim_to_budget(
             tokenizer,
             messages,
-            max_tokens,
-            end_token=end_token,
-            template_kwargs=template_kwargs,
+            cfg.max_tokens,
+            end_token=cfg.end_token,
+            template_kwargs=cfg.template_kwargs,
         )
         if trimmed:
             trimmed_history += 1
@@ -387,7 +430,7 @@ def tokenize_selections(
         if len(ids) < MIN_DATUM_TOKENS or not any(targets):
             skipped_empty += 1
             continue
-        limits = TokenLimits(max_tokens=max_tokens, final_exchange_tokens=final_exchange_tokens)
+        limits = TokenLimits(max_tokens=cfg.max_tokens, final_exchange_tokens=cfg.final_exchange_tokens)
         if len(ids) > limits.budget(trimmed=trimmed, message_count=len(messages)):
             skipped_too_long += 1
             continue
@@ -408,27 +451,13 @@ def selection_mode(options: SelectionOptions) -> str:
 
 def write_export(
     out_dir: Path,
-    *,
-    base_model: str,
-    tokenizer: Any,
-    end_token: str,
-    template_kwargs: Mapping[str, Any] | None,
-    manifest_path: Path,
-    manifest_bytes: bytes,
-    manifest: Mapping[str, Any],
-    source_train_sha256: str,
-    rows: list[Datum],
-    counts: Mapping[str, int],
-    source_rows: int,
-    max_tokens: int,
-    final_exchange_tokens: int,
-    selection: str = "narrow",
+    receipt: ExportReceipt,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "tinker-sft-train.jsonl"
     tmp = path.with_name(path.name + ".tmp")
     with tmp.open("w", encoding="utf-8") as handle:
-        for datum in rows:
+        for datum in receipt.rows:
             handle.write(datum.line())
             handle.write("\n")
         handle.flush()
@@ -436,23 +465,23 @@ def write_export(
     os.replace(tmp, path)
     record = {
         "schema": DATASET_SCHEMA,
-        "base_model": base_model,
-        "tokenizer": getattr(tokenizer, "name_or_path", base_model),
-        "end_token": end_token,
-        "template_kwargs": dict(template_kwargs or {}),
-        "source_manifest": str(manifest_path),
-        "source_manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
-        "source_release_id": manifest.get("release_id"),
-        "source_train_sha256": source_train_sha256,
+        "base_model": receipt.base_model,
+        "tokenizer": getattr(receipt.tokenizer, "name_or_path", receipt.base_model),
+        "end_token": receipt.end_token,
+        "template_kwargs": dict(receipt.template_kwargs or {}),
+        "source_manifest": str(receipt.manifest_path),
+        "source_manifest_sha256": hashlib.sha256(receipt.manifest_bytes).hexdigest(),
+        "source_release_id": receipt.manifest.get("release_id"),
+        "source_train_sha256": receipt.source_train_sha256,
         "path": str(path),
         "sha256": _sha256(path),
         "bytes": path.stat().st_size,
-        "datums": len(rows),
-        "source_rows": source_rows,
-        "counts": dict(counts),
-        "max_tokens": max_tokens,
-        "max_final_exchange_tokens": final_exchange_tokens,
-        "selection_mode": selection,
+        "datums": len(receipt.rows),
+        "source_rows": receipt.source_rows,
+        "counts": dict(receipt.counts),
+        "max_tokens": receipt.max_tokens,
+        "max_final_exchange_tokens": receipt.final_exchange_tokens,
+        "selection_mode": receipt.selection,
     }
     (out_dir / "tinker-dataset.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -460,43 +489,37 @@ def write_export(
 def export(
     manifest_path: Path,
     out_dir: Path,
-    *,
-    base_model: str = DEFAULT_BASE_MODEL,
-    tokenizer_model: str | None = None,
-    end_token: str = DEFAULT_END_TOKEN,
-    template_kwargs: Mapping[str, Any] | None = None,
-    options: SelectionOptions | None = None,
-    max_tokens: int = DEFAULT_MAX_TOKENS,
-    final_exchange_tokens: int = DEFAULT_FINAL_EXCHANGE_TOKENS,
-    limit: int | None = None,
-    tokenizer: Any | None = None,
-    dry_run: bool = False,
+    config: ExportOptions | None = None,
 ) -> Export:
     """Tokenize the selected train rows and write the datum file."""
+    cfg = config or ExportOptions()
     manifest_bytes = manifest_path.read_bytes()
     manifest = json.loads(manifest_bytes)
     train_path = Path(manifest["partitions"]["train"]["path"])
     if not train_path.is_absolute():
         train_path = ROOT / train_path
 
-    resolved = options if options is not None else SelectionOptions.full_corpus()
-    selections, counts, source_train_sha256 = _verified_selection(manifest, train_path, resolved, limit)
+    resolved = cfg.options if cfg.options is not None else SelectionOptions.full_corpus()
+    selections, counts, source_train_sha256 = _verified_selection(manifest, train_path, resolved, cfg.limit)
     result = Export(counts=counts, source_rows=len(selections))
 
+    tokenizer = cfg.tokenizer
     if tokenizer is None:
         from transformers import AutoTokenizer
 
         # A Fireworks-hosted model is not on the Hub, so its tokenizer is named
         # separately from the model the trainer will load.
-        tokenizer = AutoTokenizer.from_pretrained(tokenizer_model or base_model, fast=True)
+        tokenizer = AutoTokenizer.from_pretrained(cfg.tokenizer_model or cfg.base_model, fast=True)
 
     rows, token_counts = tokenize_selections(
         selections,
         tokenizer,
-        max_tokens=max_tokens,
-        final_exchange_tokens=final_exchange_tokens,
-        end_token=end_token,
-        template_kwargs=template_kwargs,
+        TokenizeConfig(
+            max_tokens=cfg.max_tokens,
+            final_exchange_tokens=cfg.final_exchange_tokens,
+            end_token=cfg.end_token,
+            template_kwargs=cfg.template_kwargs,
+        ),
     )
     result.rows.extend(rows)
     result.counts.update(token_counts)
@@ -504,23 +527,25 @@ def export(
     result.counts["trained_tokens"] = sum(datum.trained_tokens for datum in result.rows)
     result.counts["total_tokens"] = sum(len(datum.input_ids) for datum in result.rows)
 
-    if not dry_run:
+    if not cfg.dry_run:
         write_export(
             out_dir,
-            base_model=base_model,
-            tokenizer=tokenizer,
-            end_token=end_token,
-            template_kwargs=template_kwargs,
-            manifest_path=manifest_path,
-            manifest_bytes=manifest_bytes,
-            manifest=manifest,
-            source_train_sha256=source_train_sha256,
-            rows=result.rows,
-            counts=result.counts,
-            source_rows=result.source_rows,
-            max_tokens=max_tokens,
-            final_exchange_tokens=final_exchange_tokens,
-            selection=selection_mode(resolved),
+            ExportReceipt(
+                base_model=cfg.base_model,
+                tokenizer=tokenizer,
+                end_token=cfg.end_token,
+                template_kwargs=cfg.template_kwargs,
+                manifest_path=manifest_path,
+                manifest_bytes=manifest_bytes,
+                manifest=manifest,
+                source_train_sha256=source_train_sha256,
+                rows=result.rows,
+                counts=result.counts,
+                source_rows=result.source_rows,
+                max_tokens=cfg.max_tokens,
+                final_exchange_tokens=cfg.final_exchange_tokens,
+                selection=selection_mode(resolved),
+            ),
         )
     return result
 
@@ -660,15 +685,17 @@ def main(argv: list[str] | None = None) -> int:
         result = export(
             args.manifest,
             args.out_dir,
-            base_model=args.base_model,
-            end_token=args.end_token,
-            template_kwargs=template_kwargs,
-            options=options,
-            max_tokens=args.max_tokens,
-            final_exchange_tokens=args.final_exchange_tokens,
-            limit=args.limit,
-            tokenizer=tokenizer,
-            dry_run=True,
+            ExportOptions(
+                base_model=args.base_model,
+                end_token=args.end_token,
+                template_kwargs=template_kwargs,
+                options=options,
+                max_tokens=args.max_tokens,
+                final_exchange_tokens=args.final_exchange_tokens,
+                limit=args.limit,
+                tokenizer=tokenizer,
+                dry_run=True,
+            ),
         )
         print(_summary(result))
         return 0
@@ -676,14 +703,16 @@ def main(argv: list[str] | None = None) -> int:
     result = export(
         args.manifest,
         args.out_dir,
-        base_model=args.base_model,
-        tokenizer_model=args.tokenizer_model,
-        end_token=args.end_token,
-        template_kwargs=template_kwargs,
-        options=options,
-        max_tokens=args.max_tokens,
-        final_exchange_tokens=args.final_exchange_tokens,
-        limit=args.limit,
+        ExportOptions(
+            base_model=args.base_model,
+            tokenizer_model=args.tokenizer_model,
+            end_token=args.end_token,
+            template_kwargs=template_kwargs,
+            options=options,
+            max_tokens=args.max_tokens,
+            final_exchange_tokens=args.final_exchange_tokens,
+            limit=args.limit,
+        ),
     )
     print(_summary(result))
     print(f"wrote {args.out_dir / 'tinker-sft-train.jsonl'}")

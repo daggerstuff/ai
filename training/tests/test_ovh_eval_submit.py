@@ -45,7 +45,10 @@ def test_result_keys_sign_every_file_of_every_run() -> None:
 def test_job_env_round_trips_the_signed_map() -> None:
     plan = {"tag": "v23", "bucket": "training", "download": {"code/launch.sh": "https://example.test/a"}}
 
-    env = dict(entry.split("=", 1) for entry in submit.build_job_env(tag="v23", plan=plan, out_prefix="", flavor="l4"))
+    env = dict(
+        entry.split("=", 1)
+        for entry in submit.build_job_env(submit.JobEnvSpec(tag="v23", plan=plan, out_prefix="", flavor="l4"))
+    )
     decoded = r2_sync.decode_map(env["R2_MAP_B64"])
 
     assert decoded == plan
@@ -54,7 +57,9 @@ def test_job_env_round_trips_the_signed_map() -> None:
 
 
 def test_command_mounts_no_volume_and_runs_the_bootstrap() -> None:
-    argv = submit.build_command(image="img:1", name="job", flavor="l4-1-gpu", gpu=1, timeout="2h", env=["A=1", "B=2"])
+    argv = submit.build_command(
+        submit.CommandSpec(image="img:1", name="job", flavor="l4-1-gpu", gpu=1, timeout="2h", env=["A=1", "B=2"])
+    )
 
     assert "--volume" not in argv
     assert [argv[index + 1] for index, part in enumerate(argv) if part == "--env"] == ["A=1", "B=2"]
@@ -124,7 +129,7 @@ def test_submit_signs_every_input_and_every_result(tmp_path: Path, monkeypatch: 
     monkeypatch.setattr(submit.r2_sync, "credentials", lambda **_: {"R2_BUCKET": "training"})
     monkeypatch.setattr(submit.r2_sync, "upload_dir", lambda *_, **__: ["code/launch.sh"])
 
-    report = submit.submit(tag="v23", stage_dir=stage_dir, restage=False)
+    report = submit.submit(submit.SubmitRequest(tag="v23", stage_dir=stage_dir, restage=False))
 
     env = dict(
         entry.split("=", 1)
@@ -174,7 +179,7 @@ def test_submit_signs_the_files_below_a_nested_adapter_bundle(tmp_path: Path, mo
         lambda *, prefix, **__: [{"key": f"{prefix}/{relative}", "size": 1, "etag": ""} for relative in staged],
     )
 
-    report = submit.submit(tag="v23", stage_dir=stage_dir, restage=False)
+    report = submit.submit(submit.SubmitRequest(tag="v23", stage_dir=stage_dir, restage=False))
 
     env = dict(
         entry.split("=", 1)
@@ -213,7 +218,7 @@ def test_submit_refuses_to_launch_when_an_input_did_not_land(tmp_path: Path, mon
     )
 
     with pytest.raises(SystemExit, match=r"adapters/sft/adapter_config\.json"):
-        submit.submit(tag="v28", stage_dir=stage_dir, restage=False)
+        submit.submit(submit.SubmitRequest(tag="v28", stage_dir=stage_dir, restage=False))
 
 
 def _fake_repo(tmp_path: Path) -> tuple[Path, dict[str, Path]]:
@@ -310,7 +315,7 @@ def test_job_env_carries_the_labels_the_launcher_will_score() -> None:
     env = dict(
         entry.split("=", 1)
         for entry in submit.build_job_env(
-            tag="v23", plan=plan, out_prefix="", flavor="l4", labels=("v23",), run_label="v23"
+            submit.JobEnvSpec(tag="v23", plan=plan, out_prefix="", flavor="l4", labels=("v23",), run_label="v23")
         )
     )
 
@@ -321,7 +326,7 @@ def test_job_env_carries_the_labels_the_launcher_will_score() -> None:
 def test_job_env_never_emits_an_empty_value() -> None:
     plan = {"tag": "v23", "bucket": "training", "download": {}}
 
-    env = submit.build_job_env(tag="v23", plan=plan, out_prefix="", flavor="l4")
+    env = submit.build_job_env(submit.JobEnvSpec(tag="v23", plan=plan, out_prefix="", flavor="l4"))
 
     assert all(entry.split("=", 1)[1] for entry in env)
     assert "OUT_PREFIX" not in dict(entry.split("=", 1) for entry in env)

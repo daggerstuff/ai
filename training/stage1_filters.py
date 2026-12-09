@@ -519,72 +519,42 @@ class PIIFilter:
             logger.warning("LLM PII confirmation failed: %s", e)
             return False
 
-    def __call__(self, record: dict[str, Any]) -> FilterResult:
-        text = _extract_text(record)
-        if not text.strip():
-            return FilterResult(passed=False, reason="empty_text", metadata={"pii_found": False})
-
-        analyzer = self._load_analyzer()
-        if analyzer is None:
-            # Regex fallback: redact PII in-place using regex patterns
-            hits = _redact_record_inplace(record)
-            if hits > 0:
+    def _handle_high_confidence_pii(
+        self,
+        record: dict[str, Any],
+        analyzer: Any,
+        high_confidence: list[Any],
+    ) -> FilterResult:
+        entity_types = [getattr(r, "entity_type", "unknown") for r in high_confidence]
+        hits = _redact_record_inplace(record)
+        if hits > 0:
+            try:
+                re_results = analyzer.analyze(text=_extract_text(record), entities=self._entities, language="en")
+            except Exception as e:
+                logger.warning("Presidio re-analysis failed: %s", e)
+                re_results = []
+            still_high = [r for r in re_results if getattr(r, "score", 0) >= self.PII_CONFIDENCE_THRESHOLD]
+            if not still_high:
                 return FilterResult(
                     passed=True,
                     reason="pii_redacted_regex",
-                    metadata={"pii_found": True, "redaction_method": "regex", "hits": hits},
+                    metadata={
+                        "pii_found": True,
+                        "redaction_method": "regex",
+                        "hits": hits,
+                        "entity_types": entity_types,
+                        "confidence": "high",
+                    },
                 )
-            return FilterResult(passed=True, reason="", metadata={"pii_found": False, "analyzer_unavailable": True})
+        return FilterResult(
+            passed=False,
+            reason=f"pii_confirmed:{','.join(entity_types)}",
+            metadata={"pii_found": True, "entity_types": entity_types, "confidence": "high"},
+        )
 
-        try:
-            results = analyzer.analyze(text=text, entities=self._entities, language="en")
-        except Exception as e:
-            logger.warning("Presidio analysis failed: %s", e)
-            return FilterResult(passed=True, reason="", metadata={"pii_found": False, "analyzer_error": str(e)})
-
-        if not results:
-            return FilterResult(passed=True, reason="", metadata={"pii_found": False})
-
-        # Check confidence levels
-        high_confidence = [r for r in results if getattr(r, "score", 0) >= self.PII_CONFIDENCE_THRESHOLD]
-        borderline = [r for r in results if getattr(r, "score", 0) < self.PII_CONFIDENCE_THRESHOLD]
-
-        # High-confidence PII → attempt deterministic regex redaction first,
-        # then re-verify with presidio. Drop only what regex cannot scrub.
-        # Keeps semantics identical whether or not presidio is installed (the
-        # presidio-absent path already redacts via _redact_record_inplace).
-        if high_confidence:
-            entity_types = [getattr(r, "entity_type", "unknown") for r in high_confidence]
-            hits = _redact_record_inplace(record)
-            if hits > 0:
-                try:
-                    re_results = analyzer.analyze(text=_extract_text(record), entities=self._entities, language="en")
-                except Exception as e:
-                    logger.warning("Presidio re-analysis failed: %s", e)
-                    re_results = []
-                still_high = [r for r in re_results if getattr(r, "score", 0) >= self.PII_CONFIDENCE_THRESHOLD]
-                if not still_high:
-                    return FilterResult(
-                        passed=True,
-                        reason="pii_redacted_regex",
-                        metadata={
-                            "pii_found": True,
-                            "redaction_method": "regex",
-                            "hits": hits,
-                            "entity_types": entity_types,
-                            "confidence": "high",
-                        },
-                    )
-            return FilterResult(
-                passed=False,
-                reason=f"pii_confirmed:{','.join(entity_types)}",
-                metadata={"pii_found": True, "entity_types": entity_types, "confidence": "high"},
-            )
-
-        # Borderline PII → LLM second-opinion if enabled, otherwise pass
+    def _handle_borderline_pii(self, text: str, borderline: list[Any]) -> FilterResult:
         if borderline and self._llm_borderline:
-            llm_confirms = self._llm_confirm_pii(text)
-            if llm_confirms:
+            if self._llm_confirm_pii(text):
                 entity_types = [getattr(r, "entity_type", "unknown") for r in borderline]
                 return FilterResult(
                     passed=False,
@@ -596,13 +566,45 @@ class PIIFilter:
                 reason="pii_borderline_llm_rejected",
                 metadata={"pii_found": False, "borderline_entities": len(borderline)},
             )
-
-        # Borderline without LLM → pass (conservative)
         return FilterResult(
             passed=True,
             reason="pii_borderline_no_llm",
             metadata={"pii_found": False, "borderline_entities": len(borderline)},
         )
+
+    def __call__(self, record: dict[str, Any]) -> FilterResult:
+        text = _extract_text(record)
+        if not text.strip():
+            return FilterResult(passed=False, reason="empty_text", metadata={"pii_found": False})
+
+        analyzer = self._load_analyzer()
+        if analyzer is None:
+            hits = _redact_record_inplace(record)
+            return (
+                FilterResult(
+                    passed=True,
+                    reason="pii_redacted_regex",
+                    metadata={"pii_found": True, "redaction_method": "regex", "hits": hits},
+                )
+                if hits > 0
+                else FilterResult(passed=True, reason="", metadata={"pii_found": False, "analyzer_unavailable": True})
+            )
+
+        try:
+            results = analyzer.analyze(text=text, entities=self._entities, language="en")
+        except Exception as e:
+            logger.warning("Presidio analysis failed: %s", e)
+            return FilterResult(passed=True, reason="", metadata={"pii_found": False, "analyzer_error": str(e)})
+
+        if not results:
+            return FilterResult(passed=True, reason="", metadata={"pii_found": False})
+
+        high_confidence = [r for r in results if getattr(r, "score", 0) >= self.PII_CONFIDENCE_THRESHOLD]
+        if high_confidence:
+            return self._handle_high_confidence_pii(record, analyzer, high_confidence)
+
+        borderline = [r for r in results if getattr(r, "score", 0) < self.PII_CONFIDENCE_THRESHOLD]
+        return self._handle_borderline_pii(text, borderline)
 
 
 # ---------------------------------------------------------------------------

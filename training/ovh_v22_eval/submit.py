@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from training.launch import r2_sync
@@ -232,92 +233,117 @@ def bundle_digest(stage_dir: Path, staged: list[str]) -> str:
     return digest.hexdigest()
 
 
-def build_job_env(
-    *,
-    tag: str,
-    plan: dict[str, object],
-    out_prefix: str,
-    flavor: str,
-    labels: tuple[str, ...] = DEFAULT_LABELS,
-    run_label: str = DEFAULT_RUN_LABEL,
-    suite: str = DEFAULT_SUITE,
-) -> list[str]:
+@dataclass(frozen=True)
+class JobEnvSpec:
+    """Environment parameters passed into the OVH eval container."""
+
+    tag: str
+    plan: dict[str, object]
+    out_prefix: str = ""
+    flavor: str = DEFAULT_FLAVOR
+    labels: tuple[str, ...] = DEFAULT_LABELS
+    run_label: str = DEFAULT_RUN_LABEL
+    suite: str = DEFAULT_SUITE
+
+
+@dataclass(frozen=True)
+class CommandSpec:
+    """``ovhai job run`` arguments for launching an eval container."""
+
+    image: str
+    name: str
+    flavor: str
+    gpu: int
+    timeout: str
+    env: list[str]
+
+
+@dataclass(frozen=True)
+class SubmitRequest:
+    """Full configuration for staging, uploading, and submitting an eval run."""
+
+    tag: str
+    stage_dir: Path = DEFAULT_STAGE_DIR
+    inputs_prefix: str = "inputs/v22"
+    out_prefix: str = ""
+    image: str = DEFAULT_IMAGE
+    flavor: str = DEFAULT_FLAVOR
+    gpu: int = 1
+    timeout: str = DEFAULT_TIMEOUT
+    name: str | None = None
+    execute: bool = False
+    restage: bool = True
+    adapters: dict[str, Path] | None = None
+    labels: tuple[str, ...] = DEFAULT_LABELS
+    run_label: str = DEFAULT_RUN_LABEL
+    suite: str = DEFAULT_SUITE
+
+
+def build_job_env(spec: JobEnvSpec) -> list[str]:
     env = [
-        f"R2_MAP_B64={r2_sync.encode_map(plan)}",
+        f"R2_MAP_B64={r2_sync.encode_map(spec.plan)}",
         f"BOOTSTRAP={BOOTSTRAP}",
         f"ROOT={REMOTE_ROOT}",
         "OUT_ROOT=/tmp/out",
-        f"LABELS={' '.join(labels)}",
-        f"RUN_LABEL={run_label}",
-        f"EVAL_TAG={tag}",
-        f"EVAL_FLAVOR={flavor}",
-        f"CRISIS_SUITE_VERSION={suite}",
+        f"LABELS={' '.join(spec.labels)}",
+        f"RUN_LABEL={spec.run_label}",
+        f"EVAL_TAG={spec.tag}",
+        f"EVAL_FLAVOR={spec.flavor}",
+        f"CRISIS_SUITE_VERSION={spec.suite}",
     ]
-    if out_prefix:
+    if spec.out_prefix:
         # ovhai rejects empty env values; the launcher already defaults to no prefix.
-        env.append(f"OUT_PREFIX={out_prefix}")
+        env.append(f"OUT_PREFIX={spec.out_prefix}")
     return env
 
 
-def build_command(*, image: str, name: str, flavor: str, gpu: int, timeout: str, env: list[str]) -> list[str]:
+def build_command(spec: CommandSpec) -> list[str]:
     """The ``ovhai job run`` argv. No volume: the whole point of the move to R2."""
     argv = [
         "ovhai",
         "job",
         "run",
         "--name",
-        name,
+        spec.name,
         "--flavor",
-        flavor,
+        spec.flavor,
         "--gpu",
-        str(gpu),
+        str(spec.gpu),
         "--timeout",
-        timeout,
+        spec.timeout,
     ]
-    for entry in env:
+    for entry in spec.env:
         argv += ["--env", entry]
-    argv += [image, "--", "bash", "-lc", 'python3 -c "$BOOTSTRAP"']
+    argv += [spec.image, "--", "bash", "-lc", 'python3 -c "$BOOTSTRAP"']
     return argv
 
 
-def submit(
-    *,
-    tag: str,
-    stage_dir: Path = DEFAULT_STAGE_DIR,
-    inputs_prefix: str = "inputs/v22",
-    out_prefix: str = "",
-    image: str = DEFAULT_IMAGE,
-    flavor: str = DEFAULT_FLAVOR,
-    gpu: int = 1,
-    timeout: str = DEFAULT_TIMEOUT,
-    name: str | None = None,
-    execute: bool = False,
-    restage: bool = True,
-    adapters: dict[str, Path] | None = None,
-    labels: tuple[str, ...] = DEFAULT_LABELS,
-    run_label: str = DEFAULT_RUN_LABEL,
-    suite: str = DEFAULT_SUITE,
-) -> dict[str, object]:
+def submit(request: SubmitRequest) -> dict[str, object]:
     """Upload the bundle, sign the map, and launch (or print) the job."""
-    if "/" in out_prefix or "\\" in out_prefix:
+    if "/" in request.out_prefix or "\\" in request.out_prefix:
         # The upload map is keyed by run-directory name, so a prefix carrying a
         # separator signs keys the launcher never looks up and every upload is
         # silently skipped.
         raise SystemExit("--out-prefix must not contain a path separator")
-    adapters = DEFAULT_ADAPTERS if adapters is None else adapters
-    if restage:
-        stage(stage_dir, adapters=adapters, suite=suite)
+    adapters = DEFAULT_ADAPTERS if request.adapters is None else request.adapters
+    if request.restage:
+        stage(request.stage_dir, adapters=adapters, suite=request.suite)
     # `stage` returns top-level entries, and a nested adapter bundle comes back
     # as its directory: the digest and the download map need the files below it,
     # not the directory, or `_file_digest` raises IsADirectoryError. The skip
     # filter keeps the list equal to what `upload_dir` really uploads, or the
     # presence check below rejects a valid bundle over a stray __pycache__ file.
-    staged = [relative for relative in staged_files(stage_dir) if not r2_sync._skip(Path(relative))]
-    inputs_prefix = f"{inputs_prefix.strip('/')}/{bundle_digest(stage_dir, staged)}"
+    staged = [relative for relative in staged_files(request.stage_dir) if not r2_sync._skip(Path(relative))]
+    inputs_prefix = f"{request.inputs_prefix.strip('/')}/{bundle_digest(request.stage_dir, staged)}"
 
     s3 = r2_sync.client()
     bucket = r2_sync.credentials()[r2_sync.DEFAULT_BUCKET_ENV]
-    uploaded = r2_sync.upload_dir(stage_dir, bucket=bucket, prefix=inputs_prefix, s3_client=s3, skip_unchanged=True)
+    uploaded = r2_sync.upload_dir(
+        request.stage_dir,
+        bucket=bucket,
+        prefix=inputs_prefix,
+        options=r2_sync.UploadOptions(s3_client=s3, skip_unchanged=True),
+    )
     # A presigned GET signs a key whether or not the object exists, so a bundle
     # that is one upload short only fails once the job is already running. List
     # the prefix and refuse to launch until every staged file is really there.
@@ -331,22 +357,39 @@ def submit(
     )
     download = {relative: download_urls[f"{inputs_prefix}/{relative}"] for relative in staged}
 
-    names = run_names(labels=labels, out_prefix=out_prefix)
-    keys = result_keys(tag, names=names)
+    names = run_names(labels=request.labels, out_prefix=request.out_prefix)
+    keys = result_keys(request.tag, names=names)
     upload = {
         relative: r2_sync.presign([key], bucket=bucket, method="put", s3_client=s3)[key]
         for relative, key in keys.items()
     }
 
-    job_name = name or f"v22-eval-{tag}"
-    plan: dict[str, object] = {"tag": tag, "bucket": bucket, "download": download, "upload": upload}
+    job_name = request.name or f"v22-eval-{request.tag}"
+    plan: dict[str, object] = {"tag": request.tag, "bucket": bucket, "download": download, "upload": upload}
     env = build_job_env(
-        tag=tag, plan=plan, out_prefix=out_prefix, flavor=flavor, labels=labels, run_label=run_label, suite=suite
+        JobEnvSpec(
+            tag=request.tag,
+            plan=plan,
+            out_prefix=request.out_prefix,
+            flavor=request.flavor,
+            labels=request.labels,
+            run_label=request.run_label,
+            suite=request.suite,
+        )
     )
-    argv = build_command(image=image, name=job_name, flavor=flavor, gpu=gpu, timeout=timeout, env=env)
+    argv = build_command(
+        CommandSpec(
+            image=request.image,
+            name=job_name,
+            flavor=request.flavor,
+            gpu=request.gpu,
+            timeout=request.timeout,
+            env=env,
+        )
+    )
 
     result: dict[str, object] = {
-        "tag": tag,
+        "tag": request.tag,
         "job_name": job_name,
         "bucket": bucket,
         "inputs_prefix": inputs_prefix,
@@ -356,11 +399,11 @@ def submit(
         "upload_objects": len(upload),
         "map_bytes": len(r2_sync.encode_map(plan)),
         "runs": names,
-        "labels": list(labels),
+        "labels": list(request.labels),
         "command": argv,
         "executed": False,
     }
-    if execute:
+    if request.execute:
         # Publish the remote name before the job is submitted so a
         # cancel racing the launch can still target it (training/control_plane/runner.py).
         print(f"ovhai_job_name={job_name}", flush=True)
@@ -458,21 +501,23 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     report = submit(
-        tag=args.tag,
-        stage_dir=args.stage_dir,
-        inputs_prefix=args.inputs_prefix,
-        out_prefix=args.out_prefix,
-        image=args.image,
-        flavor=args.flavor,
-        gpu=args.gpu,
-        timeout=args.timeout,
-        name=args.name,
-        execute=args.execute,
-        restage=not args.no_restage,
-        adapters=_selected_adapters(parser, args),
-        labels=tuple(item.strip() for item in args.labels.split(",") if item.strip()),
-        run_label=args.run_label,
-        suite=args.suite,
+        SubmitRequest(
+            tag=args.tag,
+            stage_dir=args.stage_dir,
+            inputs_prefix=args.inputs_prefix,
+            out_prefix=args.out_prefix,
+            image=args.image,
+            flavor=args.flavor,
+            gpu=args.gpu,
+            timeout=args.timeout,
+            name=args.name,
+            execute=args.execute,
+            restage=not args.no_restage,
+            adapters=_selected_adapters(parser, args),
+            labels=tuple(item.strip() for item in args.labels.split(",") if item.strip()),
+            run_label=args.run_label,
+            suite=args.suite,
+        )
     )
     sys.stdout.write(json.dumps({key: value for key, value in report.items() if key != "command"}, indent=2) + "\n")
     sys.stdout.write("\novhai job run ... " + " ".join(report["command"][-3:]) + "\n")

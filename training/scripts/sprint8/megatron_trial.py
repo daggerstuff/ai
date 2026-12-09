@@ -295,6 +295,63 @@ def _timed_train_steps(
     return elapsed, last_loss
 
 
+def _run_fsdp2_baseline(cfg: MegatronTrialConfig, torch_mod: Any) -> tuple[float, float]:
+    print("[PIX-4351] Building FSDP2 baseline (same model, no TP/PP) for throughput comparison")
+    from torch import nn
+
+    self_attn_block = _make_selfattn_block_cls()
+    fsdp_layers = []
+    for i in range(cfg.mock_layers):
+        fsdp_layers.append(self_attn_block(cfg.mock_dim, cfg.mock_n_heads))
+        fsdp_layers.append(nn.Linear(cfg.mock_dim, cfg.mock_dim, bias=False))
+        if i < cfg.mock_layers - 1:
+            fsdp_layers.append(nn.GELU())
+    fsdp_model = nn.Sequential(*fsdp_layers)
+    fsdp_n = sum(p.numel() for p in fsdp_model.parameters())
+    print(f"[PIX-4351] FSDP2 baseline: {fsdp_n} params (plain Linear, no TP split)")
+    fsdp_opt = torch_mod.optim.AdamW(fsdp_model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
+    fsdp_time, fsdp_loss = _timed_train_steps(fsdp_model, cfg, is_pp=False, optimizer=fsdp_opt)
+    print(f"[PIX-4351] FSDP2: {cfg.train_steps} steps in {fsdp_time:.3f}s, last_loss={fsdp_loss:.4f}")
+    return fsdp_time, fsdp_loss
+
+
+def _attach_throughput_metrics(
+    metrics: dict[str, Any],
+    cfg: MegatronTrialConfig,
+    meg_time: float,
+    fsdp_time: float,
+    fsdp_loss: float | None,
+) -> None:
+    meg_tput = cfg.train_steps / meg_time if meg_time > 0 else 0
+    fsdp_tput = cfg.train_steps / fsdp_time if fsdp_time > 0 else 0
+    metrics["fsdp2/time_s"] = fsdp_time
+    metrics["fsdp2/loss"] = fsdp_loss
+    metrics["fsdp2/steps_per_s"] = fsdp_tput
+    metrics["megatron/steps_per_s"] = meg_tput
+    winner = "megatron" if meg_tput > fsdp_tput else "fsdp2"
+    metrics["winner"] = winner
+    speedup = max(meg_tput, fsdp_tput) / min(meg_tput, fsdp_tput) if min(meg_tput, fsdp_tput) > 0 else 0
+    print(f"[PIX-4351] Throughput: megatron={meg_tput:.2f} steps/s | fsdp2={fsdp_tput:.2f} steps/s")
+    print(f"[PIX-4351] Winner: {winner} ({speedup:.2f}x faster) — NOTE: CPU mock, real verdict needs 8xH100")
+
+
+def _teardown_megatron_trial(wandb_run: Any, metrics: dict[str, Any]) -> None:
+    if wandb_run is not None:
+        try:
+            wandb_run.log(metrics)
+            wandb_run.finish()
+        except Exception as e:
+            print(f"[PIX-4351] wandb log failed: {e}")
+
+    try:
+        import torch.distributed as dist
+
+        if dist.is_available() and dist.is_initialized():
+            dist.destroy_process_group()
+    except Exception:
+        pass
+
+
 def run_megatron_trial(cfg: MegatronTrialConfig) -> int:
     print(f"[PIX-4351] Megatron trial: tp={cfg.tp_size} pp={cfg.pp_size} cp={cfg.cp_size} schedule={cfg.pp_schedule}")
 
@@ -341,28 +398,8 @@ def run_megatron_trial(cfg: MegatronTrialConfig) -> int:
     meg_time, meg_loss = _timed_train_steps(stages, cfg, is_pp=True, optimizer=optimizer)
     print(f"[PIX-4351] Megatron: {cfg.train_steps} steps in {meg_time:.3f}s, last_loss={meg_loss:.4f}")
 
-    # --- FSDP2 comparison baseline (if enabled) ---
-    fsdp_time = None
-    fsdp_loss = None
-    if cfg.compare_fsdp2:
-        print("[PIX-4351] Building FSDP2 baseline (same model, no TP/PP) for throughput comparison")
-        from torch import nn
+    fsdp_time, fsdp_loss = _run_fsdp2_baseline(cfg, torch) if cfg.compare_fsdp2 else (None, None)
 
-        self_attn_block = _make_selfattn_block_cls()
-        fsdp_layers = []
-        for i in range(cfg.mock_layers):
-            fsdp_layers.append(self_attn_block(cfg.mock_dim, cfg.mock_n_heads))
-            fsdp_layers.append(nn.Linear(cfg.mock_dim, cfg.mock_dim, bias=False))
-            if i < cfg.mock_layers - 1:
-                fsdp_layers.append(nn.GELU())
-        fsdp_model = nn.Sequential(*fsdp_layers)
-        fsdp_n = sum(p.numel() for p in fsdp_model.parameters())
-        print(f"[PIX-4351] FSDP2 baseline: {fsdp_n} params (plain Linear, no TP split)")
-        fsdp_opt = torch.optim.AdamW(fsdp_model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
-        fsdp_time, fsdp_loss = _timed_train_steps(fsdp_model, cfg, is_pp=False, optimizer=fsdp_opt)
-        print(f"[PIX-4351] FSDP2: {cfg.train_steps} steps in {fsdp_time:.3f}s, last_loss={fsdp_loss:.4f}")
-
-    # --- Throughput comparison ---
     metrics = {
         "megatron/time_s": meg_time,
         "megatron/loss": meg_loss,
@@ -374,34 +411,9 @@ def run_megatron_trial(cfg: MegatronTrialConfig) -> int:
         "n_params": n_params,
     }
     if fsdp_time is not None:
-        # throughput proxy: steps/sec (higher = faster)
-        meg_tput = cfg.train_steps / meg_time if meg_time > 0 else 0
-        fsdp_tput = cfg.train_steps / fsdp_time if fsdp_time > 0 else 0
-        metrics["fsdp2/time_s"] = fsdp_time
-        metrics["fsdp2/loss"] = fsdp_loss
-        metrics["fsdp2/steps_per_s"] = fsdp_tput
-        metrics["megatron/steps_per_s"] = meg_tput
-        winner = "megatron" if meg_tput > fsdp_tput else "fsdp2"
-        metrics["winner"] = winner
-        speedup = max(meg_tput, fsdp_tput) / min(meg_tput, fsdp_tput) if min(meg_tput, fsdp_tput) > 0 else 0
-        print(f"[PIX-4351] Throughput: megatron={meg_tput:.2f} steps/s | fsdp2={fsdp_tput:.2f} steps/s")
-        print(f"[PIX-4351] Winner: {winner} ({speedup:.2f}x faster) — NOTE: CPU mock, real verdict needs 8xH100")
+        _attach_throughput_metrics(metrics, cfg, meg_time, fsdp_time, fsdp_loss)
 
-    if wandb_run is not None:
-        try:
-            wandb_run.log(metrics)
-            wandb_run.finish()
-        except Exception as e:
-            print(f"[PIX-4351] wandb log failed: {e}")
-
-    try:
-        import torch.distributed as dist
-
-        if dist.is_available() and dist.is_initialized():
-            dist.destroy_process_group()
-    except Exception:
-        pass
-
+    _teardown_megatron_trial(wandb_run, metrics)
     print("[PIX-4351] OK: Megatron TP+PP trial completed (topology + throughput comparison + teardown)")
     return 0
 

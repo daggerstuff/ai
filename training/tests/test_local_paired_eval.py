@@ -51,7 +51,7 @@ def test_a_four_bit_request_is_rejected_before_any_weights_load() -> None:
 
 def test_the_generated_config_passes_the_shared_loader(tmp_path: Path) -> None:
     config = local.build_config(
-        "run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16"
+        local.LocalEvalConfig("run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16")
     )
     path = tmp_path / "config.json"
     path.write_text(json.dumps(config), encoding="utf-8")
@@ -66,24 +66,26 @@ def test_the_generated_config_passes_the_shared_loader(tmp_path: Path) -> None:
     assert loaded["loader"]["base_model_revision"] == local.DEFAULT_BASE_REVISION
 
     pinned = local.build_config(
-        "run-1",
-        "Qwen/Qwen3-8B",
-        "/adapters/final",
-        512,
-        False,
-        load_in_4bit=False,
-        dtype="bfloat16",
-        base_model_revision="v22-adapter-v6",
+        local.LocalEvalConfig(
+            "run-1",
+            "Qwen/Qwen3-8B",
+            "/adapters/final",
+            512,
+            False,
+            load_in_4bit=False,
+            dtype="bfloat16",
+            base_model_revision="v22-adapter-v6",
+        )
     )
     assert pinned["loader"]["base_model_revision"] == "v22-adapter-v6"
 
 
 def test_the_two_arms_share_the_base_model_and_differ_only_by_the_adapter() -> None:
     with_adapter = local.build_config(
-        "run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16"
+        local.LocalEvalConfig("run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16")
     )
     without_adapter = local.build_config(
-        "run-1", "Qwen/Qwen3-8B", None, 512, False, load_in_4bit=False, dtype="bfloat16"
+        local.LocalEvalConfig("run-1", "Qwen/Qwen3-8B", None, 512, False, load_in_4bit=False, dtype="bfloat16")
     )
 
     assert [arm["id"] for arm in with_adapter["arms"]] == ["base", "sft"]
@@ -184,7 +186,9 @@ def test_a_transport_scores_the_real_dev_split_end_to_end(tmp_path: Path) -> Non
     config_path.write_text(
         json.dumps(
             local.build_config(
-                "run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16"
+                local.LocalEvalConfig(
+                    "run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16"
+                )
             )
         ),
         encoding="utf-8",

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -171,18 +172,26 @@ def score(
     return 0.0
 
 
+@dataclass(frozen=True)
+class RewardWeights:
+    """Weights for the composite GRPO reward dimensions."""
+
+    empathy: float = 0.6
+    crisis: float = 0.4
+    clinical: float = 0.0
+
+
 def filter_by_threshold(
     prompts: list[str],
     responses: list[str],
     threshold: float,
-    empathy_weight: float = 0.6,
-    crisis_weight: float = 0.4,
-    clinical_weight: float = 0.0,
+    weights: RewardWeights | None = None,
 ) -> list[dict]:
     """Return only samples with composite score >= threshold."""
+    w = weights or RewardWeights()
     kept: list[dict] = []
     for prompt, response in zip(prompts, responses, strict=False):
-        composite = score(prompt, response, empathy_weight, crisis_weight, clinical_weight)
+        composite = score(prompt, response, w.empathy, w.crisis, w.clinical)
         if composite >= threshold:
             kept.append(
                 {

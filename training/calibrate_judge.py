@@ -131,42 +131,7 @@ def _build_report(
     }
 
 
-def main() -> int:
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    parser = argparse.ArgumentParser(description="LLM judge calibration runner (PIX-4345 §B.4 step 2B)")
-    parser.add_argument("--golden", type=str, default=str(GOLDEN_CALIB_PATH), help="Path to golden JSONL")
-    parser.add_argument(
-        "--out", type=str, default="ai/training/output/calibration_report.json", help="Path to write report JSON"
-    )
-    parser.add_argument(
-        "--allow-placeholder", action="store_true", help="Run against placeholder golden data (dry-run only)"
-    )
-    args = parser.parse_args()
-
-    golden_path = Path(args.golden)
-    out_path = Path(args.out)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    if not golden_path.exists():
-        print(f"FAIL: golden calibration file not found: {golden_path}")
-        return 2
-
-    placeholder = _is_placeholder(golden_path)
-    if placeholder and not args.allow_placeholder:
-        print(f"REFUSING to run: {golden_path} looks like placeholder data.")
-        print(f"  {PLACEHOLDER_NOTICE}")
-        print("  Pass --allow-placeholder for a dry-run against the synthetic set.")
-        return 3
-
-    print(f"[calibrate] golden={golden_path} placeholder={placeholder}")
-    if placeholder:
-        print(f"[calibrate] WARN: {PLACEHOLDER_NOTICE}")
-
-    # Dry-run on placeholder data: do NOT hit the LLM. Emit a synthetic report
-    # so the harness is exercised without spending API calls on fake labels.
-    if placeholder:
-        return _run_dry_run(golden_path, out_path)
-
+def _check_provider_credentials() -> bool:
     provider_keys = (
         "AI_GATEWAY_API_KEY",
         "LLM_API_KEY",
@@ -179,7 +144,11 @@ def main() -> int:
         "CF_AIG_TOKEN",
         "CLOUDFLARE_API_TOKEN",
     )
-    if not any(os.environ.get(key) for key in provider_keys):
+    return any(os.environ.get(key) for key in provider_keys)
+
+
+def _run_live_calibration(golden_path: Path, out_path: Path, placeholder: bool) -> int:
+    if not _check_provider_credentials():
         print("FAIL: no AI Gateway, NVIDIA NIM, or Cloudflare credentials set — judge needs a live LLM endpoint.")
         print(
             "  Configure AI_GATEWAY_API_KEY / NVIDIA_NIM_API_KEY / CLOUDFLARE_* "
@@ -230,6 +199,43 @@ def main() -> int:
             "but calibration is advisory and does not fail the pipeline."
         )
     return 0
+
+
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    parser = argparse.ArgumentParser(description="LLM judge calibration runner (PIX-4345 §B.4 step 2B)")
+    parser.add_argument("--golden", type=str, default=str(GOLDEN_CALIB_PATH), help="Path to golden JSONL")
+    parser.add_argument(
+        "--out", type=str, default="ai/training/output/calibration_report.json", help="Path to write report JSON"
+    )
+    parser.add_argument(
+        "--allow-placeholder", action="store_true", help="Run against placeholder golden data (dry-run only)"
+    )
+    args = parser.parse_args()
+
+    golden_path = Path(args.golden)
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if not golden_path.exists():
+        print(f"FAIL: golden calibration file not found: {golden_path}")
+        return 2
+
+    placeholder = _is_placeholder(golden_path)
+    if placeholder and not args.allow_placeholder:
+        print(f"REFUSING to run: {golden_path} looks like placeholder data.")
+        print(f"  {PLACEHOLDER_NOTICE}")
+        print("  Pass --allow-placeholder for a dry-run against the synthetic set.")
+        return 3
+
+    print(f"[calibrate] golden={golden_path} placeholder={placeholder}")
+    if placeholder:
+        print(f"[calibrate] WARN: {PLACEHOLDER_NOTICE}")
+        # Dry-run on placeholder data: do NOT hit the LLM. Emit a synthetic report
+        # so the harness is exercised without spending API calls on fake labels.
+        return _run_dry_run(golden_path, out_path)
+
+    return _run_live_calibration(golden_path, out_path, placeholder)
 
 
 if __name__ == "__main__":

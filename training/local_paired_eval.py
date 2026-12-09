@@ -17,6 +17,7 @@ import json
 import os
 import sys
 from contextlib import nullcontext
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -41,34 +42,49 @@ V22_TRAINING_DTYPE = "float16"
 DEFAULT_BASE_REVISION = os.environ.get("BASE_MODEL_REVISION", "main")
 
 
-def build_config(
-    run_id: str,
-    base_model: str,
-    adapter: str | None,
-    max_new_tokens: int,
-    enable_thinking: bool,
-    *,
-    load_in_4bit: bool,
-    dtype: str,
-    base_model_revision: str = DEFAULT_BASE_REVISION,
-) -> dict[str, Any]:
+@dataclass(frozen=True)
+class LocalEvalConfig:
+    """Configuration for building a two-arm local evaluation config."""
+
+    run_id: str
+    base_model: str
+    adapter: str | None
+    max_new_tokens: int
+    enable_thinking: bool
+    load_in_4bit: bool = False
+    dtype: str = "bfloat16"
+    base_model_revision: str = DEFAULT_BASE_REVISION
+
+
+@dataclass(frozen=True)
+class LocalModelSpec:
+    """Model and precision parameters for LocalChatTransport."""
+
+    base_model: str
+    adapter: str | None
+    device: str
+    dtype: str
+    enable_thinking: bool
+
+
+def build_config(cfg: LocalEvalConfig) -> dict[str, Any]:
     """Build the two-arm config the shared loader validates."""
     return {
         "schema_version": CONFIG_SCHEMA_VERSION,
-        "run_id": run_id,
+        "run_id": cfg.run_id,
         # Loading settings change what the model computes, so they are part of
         # the hashed identity: a resume under another loading mode or another
         # base revision must not inherit replies produced by this one.
         "loader": {
-            "load_in_4bit": load_in_4bit,
-            "dtype": dtype,
-            "base_model_revision": base_model_revision,
+            "load_in_4bit": cfg.load_in_4bit,
+            "dtype": cfg.dtype,
+            "base_model_revision": cfg.base_model_revision,
         },
         "decoding": {
             "temperature": 0,
-            "max_tokens": max_new_tokens,
+            "max_tokens": cfg.max_new_tokens,
             "stop": list(DEFAULT_STOPS),
-            "chat_template_kwargs": {"enable_thinking": enable_thinking},
+            "chat_template_kwargs": {"enable_thinking": cfg.enable_thinking},
         },
         "pricing": {
             "input_usd_per_million_tokens": None,
@@ -82,14 +98,14 @@ def build_config(
                 "id": "base",
                 "provider": LOCAL_PROVIDER,
                 "base_url": LOCAL_BASE_URL,
-                "model": base_model,
+                "model": cfg.base_model,
                 "api_key_env": LOCAL_API_KEY_ENV,
             },
             {
                 "id": "sft",
                 "provider": LOCAL_PROVIDER,
                 "base_url": LOCAL_BASE_URL,
-                "model": adapter or base_model,
+                "model": cfg.adapter or cfg.base_model,
                 "api_key_env": LOCAL_API_KEY_ENV,
             },
         ],
@@ -148,20 +164,16 @@ class LocalChatTransport:
 
     def __init__(
         self,
-        base_model: str,
-        adapter: str | None,
-        device: str,
-        dtype: str,
-        enable_thinking: bool,
+        spec: LocalModelSpec,
         *,
         load_in_4bit: bool = False,
         base_model_revision: str = DEFAULT_BASE_REVISION,
     ) -> None:
-        validate_4bit_request(device, dtype, load_in_4bit)
+        validate_4bit_request(spec.device, spec.dtype, load_in_4bit)
         import torch
         from transformers import AutoConfig, AutoTokenizer
 
-        model_type = AutoConfig.from_pretrained(base_model, revision=base_model_revision).model_type
+        model_type = AutoConfig.from_pretrained(spec.base_model, revision=base_model_revision).model_type
         if model_type == "muse_glimmer":
             # Muse-Glimmer is a multimodal conditional-generation model; the
             # causal-LM auto mapping does not cover it in transformers 5.x.
@@ -170,19 +182,19 @@ class LocalChatTransport:
             from transformers import AutoModelForCausalLM
 
         self.torch = torch
-        self.tokenizer = AutoTokenizer.from_pretrained(base_model, revision=base_model_revision)
+        self.tokenizer = AutoTokenizer.from_pretrained(spec.base_model, revision=base_model_revision)
         if self.tokenizer.pad_token_id is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
         self.tokenizer.padding_side = "left"
-        self.enable_thinking = enable_thinking
+        self.enable_thinking = spec.enable_thinking
         self.load_in_4bit = load_in_4bit
         self.model_type = model_type
         if load_in_4bit:
             from transformers import BitsAndBytesConfig
 
             self.model = AutoModelForCausalLM.from_pretrained(
-                base_model,
-                device_map={"": device},
+                spec.base_model,
+                device_map={"": spec.device},
                 revision=base_model_revision,
                 quantization_config=BitsAndBytesConfig(
                     load_in_4bit=True,
@@ -190,25 +202,25 @@ class LocalChatTransport:
                     bnb_4bit_use_double_quant=True,
                     bnb_4bit_compute_dtype=getattr(torch, V22_TRAINING_DTYPE),
                 ),
-                dtype=getattr(torch, dtype),
+                dtype=getattr(torch, spec.dtype),
                 attn_implementation="sdpa",
             )
         else:
             self.model = AutoModelForCausalLM.from_pretrained(
-                base_model,
-                device_map=None if device == "cpu" else {"": device},
+                spec.base_model,
+                device_map=None if spec.device == "cpu" else {"": spec.device},
                 revision=base_model_revision,
-                dtype=getattr(torch, dtype),
+                dtype=getattr(torch, spec.dtype),
                 attn_implementation="sdpa",
             )
-            if device == "cpu":
+            if spec.device == "cpu":
                 self.model.to("cpu")
         self.model.eval()
-        self.has_adapter = adapter is not None
-        if adapter is not None:
+        self.has_adapter = spec.adapter is not None
+        if spec.adapter is not None:
             from peft import PeftModel
 
-            self.model = PeftModel.from_pretrained(self.model, adapter)
+            self.model = PeftModel.from_pretrained(self.model, spec.adapter)
             self.model.eval()
 
     def _render(self, messages: list[dict[str, Any]], decoding: dict[str, Any]) -> str:
@@ -286,15 +298,18 @@ def main() -> int:
     run_id = args.run_id or (args.adapter.name if args.adapter else Path(args.base_model).name)
     results_dir = args.results_dir
     results_dir.mkdir(parents=True, exist_ok=True)
+    adapter_str = str(args.adapter) if args.adapter else None
     config = build_config(
-        run_id,
-        args.base_model,
-        str(args.adapter) if args.adapter else None,
-        args.max_new_tokens,
-        args.enable_thinking,
-        load_in_4bit=args.load_in_4bit,
-        dtype=args.dtype,
-        base_model_revision=args.base_model_revision,
+        LocalEvalConfig(
+            run_id=run_id,
+            base_model=args.base_model,
+            adapter=adapter_str,
+            max_new_tokens=args.max_new_tokens,
+            enable_thinking=args.enable_thinking,
+            load_in_4bit=args.load_in_4bit,
+            dtype=args.dtype,
+            base_model_revision=args.base_model_revision,
+        )
     )
     config_path = results_dir / "config.json"
     # The config is built here and travels to the runner in memory, so nothing
@@ -304,11 +319,13 @@ def main() -> int:
     paired_eval.validate_config(config)
 
     transport = LocalChatTransport(
-        args.base_model,
-        str(args.adapter) if args.adapter else None,
-        args.device,
-        args.dtype,
-        args.enable_thinking,
+        LocalModelSpec(
+            base_model=args.base_model,
+            adapter=adapter_str,
+            device=args.device,
+            dtype=args.dtype,
+            enable_thinking=args.enable_thinking,
+        ),
         load_in_4bit=args.load_in_4bit,
         base_model_revision=args.base_model_revision,
     )

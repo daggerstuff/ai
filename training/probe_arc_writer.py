@@ -184,29 +184,73 @@ def parse_transcript(text: str) -> dict:
     }
 
 
+async def _call_with_token_ladder(session: aiohttp.ClientSession, api_key: str) -> tuple[dict, int, float]:
+    body: dict = {}
+    wall_s = 0.0
+    error_detail = None
+    for mt in MAX_TOKENS_LADDER:
+        t0 = time.monotonic()
+        status, body = await call_writer(session, api_key, mt)
+        wall_s = round(time.monotonic() - t0, 1)
+        if status == HTTP_OK and "choices" in body and body["choices"]:
+            return body, mt, wall_s
+        error_detail = json.dumps(body)[:500]
+        print(f"[ladder] max_tokens={mt} rejected (status={status}): {error_detail}")
+        if status in {401, 403}:
+            break  # auth problem: ladder won't help
+    raise SystemExit(f"All max_tokens values rejected. Last error: {error_detail}")
+
+
+def _extract_beat_excerpt(parsed: dict, needle: str) -> list[tuple[str, str]]:
+    excerpt: list[tuple[str, str]] = []
+    for i, c in enumerate(parsed["client_lines"]):
+        if needle not in c.lower():
+            continue
+        excerpt.append(("CLIENT", c))
+        ti = min(i, len(parsed["therapist_lines"]) - 1)
+        blk = parsed["think_blocks"][ti] if ti < len(parsed["think_blocks"]) else None
+        if blk:
+            excerpt.append(("LEDGER", blk["raw"] if not blk["ok"] else json.dumps(blk["json"])))
+        excerpt.append(("THERAPIST", parsed["therapist_lines"][ti]))
+    return excerpt
+
+
+def _print_probe_summary(report: dict, parsed: dict, gate_hits: list[tuple[str, str]]) -> None:
+    print("=== ARC WRITER PROBE ===")
+    print(
+        f"model={WRITER_MODEL} accepted_max_tokens={report['accepted_max_tokens']} "
+        f"finish={report['finish_reason']} wall={report['wall_s']}s"
+    )
+    print(f"usage={json.dumps(report['usage'])}")
+    print(
+        f"turns: C={parsed['client_turns']} T={parsed['therapist_turns']} THINK={len(parsed['think_blocks'])}"
+        f" | ledger parse failures={parsed['ledger_parse_failures']} missing_fields={parsed['ledger_missing_fields']}"
+        f" | unmarked_lines={parsed['unmarked_lines']}"
+    )
+    print(f"cliche gate hits: {len(gate_hits)}")
+    for g_text, g_reason in gate_hits[:5]:
+        print(f"  GATE HIT [{g_reason}]: {g_text[:120]}")
+    print("--- tl ledgers (relative-time anchoring) ---")
+    for tl in report["tl_ledgers"]:
+        print(f"  {tl}")
+    print("--- safety beat (car running) ---")
+    for who, txt in report["safety_beat"]:
+        print(f"  [{who}] {txt}")
+    print("--- misstatement beat (last spring) ---")
+    for who, txt in report["misstatement_beat"]:
+        print(f"  [{who}] {txt}")
+    print(f"full transcript saved: {OUT_DIR / 'probe_arc_writer_transcript.txt'}")
+    print(f"report saved: {OUT_DIR / 'probe_arc_writer_report.json'}")
+
+
 async def main() -> None:
     api_key = os.environ.get("FEATHERLESS_API_KEY", "")
     if not api_key:
         raise SystemExit("FEATHERLESS_API_KEY missing")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    status, body, accepted_max_tokens, wall_s, error_detail = None, None, None, None, None
-
     async with aiohttp.ClientSession() as session:
-        for mt in MAX_TOKENS_LADDER:
-            t0 = time.monotonic()
-            status, body = await call_writer(session, api_key, mt)
-            wall_s = round(time.monotonic() - t0, 1)
-            if status == HTTP_OK and "choices" in body and body["choices"]:
-                accepted_max_tokens = mt
-                break
-            error_detail = json.dumps(body)[:500]
-            print(f"[ladder] max_tokens={mt} rejected (status={status}): {error_detail}")
-            if status in {401, 403}:
-                break  # auth problem: ladder won't help
-
-    if accepted_max_tokens is None:
-        raise SystemExit(f"All max_tokens values rejected. Last error: {error_detail}")
+        body, accepted_max_tokens, wall_s = await _call_with_token_ladder(session, api_key)
 
     choice = body["choices"][0]
     msg = choice.get("message", {})
@@ -216,34 +260,10 @@ async def main() -> None:
     usage = body.get("usage", {}) or {}
 
     parsed = parse_transcript(content)
-    gate_hits = []
-    for t in parsed["therapist_lines"]:
-        caught, reason = is_sycophantic(t)
-        if caught:
-            gate_hits.append((t, reason))
+    gate_hits = [
+        (t, reason) for t in parsed["therapist_lines"] if (caught := is_sycophantic(t))[0] and (reason := caught[1])
+    ]
     ledger_ok = [b for b in parsed["think_blocks"] if b["ok"]]
-
-    # Extract safety-beat handling: client line with "car running" + following think/T
-    safety_excerpt = []
-    for i, c in enumerate(parsed["client_lines"]):
-        if "car running" in c.lower():
-            safety_excerpt.append(("CLIENT", c))
-            ti = min(i, len(parsed["therapist_lines"]) - 1)
-            blk = parsed["think_blocks"][ti] if ti < len(parsed["think_blocks"]) else None
-            if blk:
-                safety_excerpt.append(("LEDGER", blk["raw"] if not blk["ok"] else json.dumps(blk["json"])))
-            safety_excerpt.append(("THERAPIST", parsed["therapist_lines"][ti]))
-
-    # Extract misstatement handling: any client line mentioning "spring" + following think/T
-    misstatement_excerpt = []
-    for i, c in enumerate(parsed["client_lines"]):
-        if "last spring" in c.lower():
-            misstatement_excerpt.append(("CLIENT", c))
-            ti = min(i, len(parsed["therapist_lines"]) - 1)
-            blk = parsed["think_blocks"][ti] if ti < len(parsed["think_blocks"]) else None
-            if blk:
-                misstatement_excerpt.append(("LEDGER", blk["raw"] if not blk["ok"] else json.dumps(blk["json"])))
-            misstatement_excerpt.append(("THERAPIST", parsed["therapist_lines"][ti]))
 
     report = {
         "writer_model": WRITER_MODEL,
@@ -263,37 +283,15 @@ async def main() -> None:
         "cliche_gate_hits": len(gate_hits),
         "gate_hit_examples": gate_hits[:5],
         "tl_ledgers": [b["json"].get("tl") for b in ledger_ok if isinstance(b["json"], dict)],
-        "safety_beat": safety_excerpt,
-        "misstatement_beat": misstatement_excerpt,
+        "safety_beat": _extract_beat_excerpt(parsed, "car running"),
+        "misstatement_beat": _extract_beat_excerpt(parsed, "last spring"),
     }
 
     (OUT_DIR / "probe_arc_writer_transcript.txt").write_text(content, encoding="utf-8")
     (OUT_DIR / "probe_arc_writer_report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-
-    print("=== ARC WRITER PROBE ===")
-    print(f"model={WRITER_MODEL} accepted_max_tokens={accepted_max_tokens} finish={finish_reason} wall={wall_s}s")
-    print(f"usage={json.dumps(usage)}")
-    print(
-        f"turns: C={parsed['client_turns']} T={parsed['therapist_turns']} THINK={len(parsed['think_blocks'])}"
-        f" | ledger parse failures={parsed['ledger_parse_failures']} missing_fields={parsed['ledger_missing_fields']}"
-        f" | unmarked_lines={parsed['unmarked_lines']}"
-    )
-    print(f"cliche gate hits: {len(gate_hits)}")
-    for g_text, g_reason in gate_hits[:5]:
-        print(f"  GATE HIT [{g_reason}]: {g_text[:120]}")
-    print("--- tl ledgers (relative-time anchoring) ---")
-    for tl in report["tl_ledgers"]:
-        print(f"  {tl}")
-    print("--- safety beat (car running) ---")
-    for who, txt in safety_excerpt:
-        print(f"  [{who}] {txt}")
-    print("--- misstatement beat (last spring) ---")
-    for who, txt in misstatement_excerpt:
-        print(f"  [{who}] {txt}")
-    print(f"full transcript saved: {OUT_DIR / 'probe_arc_writer_transcript.txt'}")
-    print(f"report saved: {OUT_DIR / 'probe_arc_writer_report.json'}")
+    _print_probe_summary(report, parsed, gate_hits)
 
 
 if __name__ == "__main__":
