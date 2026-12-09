@@ -140,7 +140,7 @@ class SafetyMonitor:
     """Real-time safety monitoring system"""
 
     def __init__(self):
-        self.monitoring_path = Path("/home/vivi/pixelated/ai/monitoring")
+        self.monitoring_path = Path(__file__).resolve().parents[1] / "monitoring"
         self.monitoring_path.mkdir(parents=True, exist_ok=True)
 
         self.active_sessions: dict[str, SafetyMetrics] = {}
@@ -492,6 +492,46 @@ class SafetyMonitor:
     def add_alert_callback(self, callback: Callable):
         """Add callback function for alert notifications"""
         self.alert_callbacks.append(callback)
+
+    def _training_record_path(self) -> Path:
+        """Return the JSONL sink used to record training-run safety events."""
+        return self.monitoring_path / "training_runs.jsonl"
+
+    def _append_training_record(self, record: dict[str, Any]) -> None:
+        """Append one JSONL training record, re-raising a broken sink."""
+        path = self._training_record_path()
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(record, default=str) + "\n")
+        except OSError as error:
+            logger.error("failed to append safety training record to %s: %s", path, error)
+            raise
+
+    def record_training_start(self, config: dict[str, Any]) -> None:
+        """Record that a training run started, with the training config."""
+        self._append_training_record(
+            {
+                "event": "training_start",
+                "timestamp": datetime.now(UTC).isoformat(),
+                "active_sessions": len(self.active_sessions),
+                "alert_history_size": len(self.alert_history),
+                "config": config,
+            }
+        )
+
+    def record_training_complete(self, *, success: bool, payload: dict[str, Any] | None = None) -> None:
+        """Record that a training run finished, with its result or error detail."""
+        self._append_training_record(
+            {
+                "event": "training_complete",
+                "timestamp": datetime.now(UTC).isoformat(),
+                "success": success,
+                "active_sessions": len(self.active_sessions),
+                "alert_history_size": len(self.alert_history),
+                "payload": payload,
+            }
+        )
 
     async def get_safety_dashboard_data(self) -> dict[str, Any]:
         """Get data for safety monitoring dashboard"""

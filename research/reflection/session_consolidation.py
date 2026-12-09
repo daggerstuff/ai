@@ -145,7 +145,7 @@ class SessionConsolidator:
         negative_end = [
             m
             for m in memories
-            if m.emotions.valence < -NEGATIVE_VALENCE_THRESHOLD and m.timestamp == max(x.timestamp for x in memories)
+            if m.emotions.valence < NEGATIVE_VALENCE_THRESHOLD and m.timestamp == max(x.timestamp for x in memories)
         ]
 
         unresolved: list[str] = []

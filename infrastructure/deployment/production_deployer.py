@@ -416,7 +416,7 @@ class ProductionDeployer:
         try:
             # Simulate health check with high success rate
 
-            return random.random() > DEPLOYMENT_SUCCESS_RATE  # 95% success rate
+            return random.random() < DEPLOYMENT_SUCCESS_RATE  # 95% success rate
         except Exception:
             return False
 

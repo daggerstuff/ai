@@ -163,7 +163,7 @@ class PatternDetector:
         valences = [s.emotional_arc.avg_valence for s in sorted_sessions]
 
         slope = self._linear_slope(valences)
-        direction = "improving" if slope > SLOPE_SIGNIFICANT else "declining" if slope < -SLOPE_DECLINE else "stable"
+        direction = "improving" if slope > SLOPE_SIGNIFICANT else "declining" if slope < SLOPE_DECLINE else "stable"
         confidence = min(abs(slope) * 10, 1.0)
 
         return [

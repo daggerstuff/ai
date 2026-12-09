@@ -193,7 +193,7 @@ class DeploymentPackager:
 
         if crisis_count > len(memories) * 0.1:
             alerts.append("High crisis memory ratio (>10%)")
-        if avg_valence < -NEGATIVE_VALENCE_THRESHOLD:
+        if avg_valence < NEGATIVE_VALENCE_THRESHOLD:
             alerts.append("Negative average valence detected")
         if raw_count > len(memories) * 0.5:
             alerts.append("High raw memory ratio — consolidation may be needed")

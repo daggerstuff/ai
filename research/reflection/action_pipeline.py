@@ -206,7 +206,7 @@ class ActionPipeline:
 
         if (
             summary.emotional_arc.trend == "declining"
-            and summary.emotional_arc.end_valence < -NEGATIVE_VALENCE_THRESHOLD
+            and summary.emotional_arc.end_valence < NEGATIVE_VALENCE_THRESHOLD
         ):
             self._counter += 1
             notifications.append(

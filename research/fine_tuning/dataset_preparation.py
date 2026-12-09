@@ -142,7 +142,7 @@ class DatasetPreparator:
         }
         for ex in examples:
             v = ex.metadata.get("valence", 0)
-            if v < -VALENCE_NEGATIVE_THRESHOLD:
+            if v < VALENCE_NEGATIVE_THRESHOLD:
                 buckets["negative"].append(ex)
             elif v > VALENCE_POSITIVE_THRESHOLD:
                 buckets["positive"].append(ex)
@@ -231,7 +231,7 @@ class DatasetPreparator:
         emotion_labels = ", ".join(memory.emotions.categories or ["general"])
         valence_desc = (
             "negative emotional state"
-            if memory.emotions.valence < -VALENCE_NEGATIVE_THRESHOLD
+            if memory.emotions.valence < VALENCE_NEGATIVE_THRESHOLD
             else "positive emotional state"
             if memory.emotions.valence > VALENCE_POSITIVE_THRESHOLD
             else "neutral emotional state"
