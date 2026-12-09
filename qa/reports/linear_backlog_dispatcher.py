@@ -245,16 +245,62 @@ class LinearBacklogDispatcher:
             str(error) if error else None,
         )
 
+    def _find_existing_issue_id(self, action: dict[str, Any]) -> str | None:
+        """Look up an existing issue by exact title in the target team.
+
+        The local state file is the primary dedupe key, but it is lost on a
+        fresh checkout or cleared artifact directory. Without this lookup the
+        dispatcher would recreate every backlog item, which is how duplicate
+        bursts get produced.
+        """
+        title = str(action.get("title") or "").strip()
+        if not title:
+            return None
+        team_id = self.linear_team_id or self._fetch_team_id()
+        if not team_id:
+            return None
+        query = {
+            "query": """
+                query FindIssueByTitle($teamId: ID!, $title: String!) {
+                    issues(
+                        first: 1
+                        filter: {
+                            team: { id: { eq: $teamId } }
+                            title: { eq: $title }
+                        }
+                    ) {
+                        nodes { id }
+                    }
+                }
+            """,
+            "variables": {"teamId": team_id, "title": title},
+        }
+        try:
+            response = self._post_graphql(query)
+        except Exception:
+            return None
+        nodes = ((response.get("data") or {}).get("issues") or {}).get("nodes") or []
+        if nodes and isinstance(nodes[0], dict):
+            issue_id = nodes[0].get("id")
+            if isinstance(issue_id, str) and issue_id:
+                return issue_id
+        return None
+
     def _resolve_dispatch_status(
         self,
         action: dict[str, Any],
         issue_state: dict[str, str],
     ) -> tuple[str, dict[str, Any] | None, str | None]:
-        existing_issue_id = issue_state.get(action.get("change_id") or "")
+        change_id = action.get("change_id") or ""
+        existing_issue_id = issue_state.get(change_id)
+        if not existing_issue_id:
+            existing_issue_id = self._find_existing_issue_id(action)
+            if existing_issue_id and change_id:
+                issue_state[change_id] = existing_issue_id
         if existing_issue_id:
             status, issue, error = self._dispatch_update(action, existing_issue_id)
             if status == "failed" and self._is_stale_issue_error(error):
-                issue_state.pop(action.get("change_id") or "", None)
+                issue_state.pop(change_id, None)
                 return self._dispatch_create(action)
             return status, issue, error
         return self._dispatch_create(action)
