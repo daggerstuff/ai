@@ -10,6 +10,9 @@ from ai.pipelines.data_processing.research_system.models import DatasetSource
 
 from .metadata_parser import MetadataParser
 
+AUTHOR_SIMILARITY_MIN = 0.5
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -113,7 +116,7 @@ class DatasetDeduplicator:
                 author_similarity = intersection / union if union > 0 else 0.0
 
                 # Require at least 50% author overlap
-                if author_similarity < 0.5:
+                if author_similarity < AUTHOR_SIMILARITY_MIN:
                     return False
 
         # Check publication year similarity (within 1 year)

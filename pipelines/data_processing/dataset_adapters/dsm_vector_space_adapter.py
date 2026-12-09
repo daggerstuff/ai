@@ -20,6 +20,9 @@ from typing import Any
 from ai.pipelines.data_processing.dataset_adapters.adapter_factory import register_adapter
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 
+MIN_CRITERIA_PARTS = 2
+
+
 _S3_PREFIX = "whitebat:training/pixelated-empathy/output/dsm_vector_space/raw/dsm-in-vector-space/data/"
 _SOURCE_URL = "https://github.com/savelee/dsm-in-vector-space"
 
@@ -104,7 +107,7 @@ class DsmVectorSpaceAdapter(BaseDatasetAdapter):
                 else:
                     criteria_parts.append(f"Symptoms: {symptoms}")
 
-            if len(criteria_parts) < 2:
+            if len(criteria_parts) < MIN_CRITERIA_PARTS:
                 continue
 
             criteria_text = "\n".join(criteria_parts)

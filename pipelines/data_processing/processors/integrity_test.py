@@ -16,6 +16,9 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+MIN_TURNS = 2
+
+
 logger = logging.getLogger(__name__)
 
 # --- Defaults ---
@@ -126,7 +129,7 @@ def _check_role_validity(messages: list[dict]) -> str | None:
 
     # Check alternating pattern (system exempt from alternation)
     conversation_msgs = [m for m in messages if m.get("role") != "system"]
-    if len(conversation_msgs) >= 2:
+    if len(conversation_msgs) >= MIN_TURNS:
         for i in range(len(conversation_msgs) - 1):
             if conversation_msgs[i]["role"] == conversation_msgs[i + 1]["role"]:
                 return f"Consecutive same-role '{conversation_msgs[i]['role']}' at conversation position {i}-{i + 1}"
@@ -174,7 +177,7 @@ def _check_chatml_structure(record: dict) -> str | None:
     messages = record.get("messages")
     if not isinstance(messages, list):
         return "Missing or invalid 'messages' field"
-    if len(messages) < 2:
+    if len(messages) < MIN_TURNS:
         return f"Too few messages ({len(messages)} < 2)"
 
     for i, msg in enumerate(messages):

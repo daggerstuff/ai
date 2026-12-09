@@ -32,6 +32,10 @@ from ai.pipelines.data_processing.youtube.models import (
 # Removed unused imports: ChannelRegistry, LicensingInfo, ChannelMonitor
 
 
+DESCRIPTION_MIN_CHARS_FOR_QUALITY = 80
+LONG_TAG_MIN_CHARS = 8
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -253,7 +257,7 @@ class ChannelProcessor:
 
         # Content quality: documentation depth and clinical topic coverage.
         content_quality = 0.45
-        if len(description) >= 80:
+        if len(description) >= DESCRIPTION_MIN_CHARS_FOR_QUALITY:
             content_quality += 0.25
         if any(term in text for term in ("therapy", "trauma", "cptsd", "dbt", "cbt")):
             content_quality += 0.2
@@ -297,7 +301,7 @@ class ChannelProcessor:
         )
         metrics.consistency_score = min(1.0, max(0.2, 0.35 + 0.65 * (sample_count + 1) / 5))
         metrics.credibility_score = min(
-            1.0, metrics.credibility_score + 0.02 + (0.05 if any(len(tag) > 8 for tag in tags) else 0)
+            1.0, metrics.credibility_score + 0.02 + (0.05 if any(len(tag) > LONG_TAG_MIN_CHARS for tag in tags) else 0)
         )
         metrics._sample_count = sample_count + 1
 

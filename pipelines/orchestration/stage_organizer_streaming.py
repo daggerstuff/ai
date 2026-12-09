@@ -20,6 +20,10 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+TRAIN_SPLIT_MAX = 0.80
+VAL_SPLIT_MAX = 0.90
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -306,9 +310,9 @@ class StreamingStageOrganizer:
 
                             # Determine split (80/10/10)
                             r = rng.random()
-                            if r < 0.80:
+                            if r < TRAIN_SPLIT_MAX:
                                 split_name = "train"
-                            elif r < 0.90:
+                            elif r < VAL_SPLIT_MAX:
                                 split_name = "val"
                             else:
                                 split_name = "test"

@@ -18,6 +18,9 @@ except ImportError:
     ) from None
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+MIN_RANKED_CANDIDATES = 2
+
+
 logger = logging.getLogger("TranscriptionPipeline")
 
 
@@ -41,7 +44,7 @@ def _assign_roles_by_duration(result: dict[str, Any]) -> dict[str, str]:
     role_map: dict[str, str] = {}
     if len(ranked) >= 1:
         role_map[ranked[0][0]] = "Therapist"
-    if len(ranked) >= 2:
+    if len(ranked) >= MIN_RANKED_CANDIDATES:
         role_map[ranked[1][0]] = "Client"
     return role_map
 

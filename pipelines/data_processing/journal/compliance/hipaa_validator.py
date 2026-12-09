@@ -10,6 +10,9 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import ClassVar
 
+MIN_IMPLEMENTED_SAFEGUARDS = 2
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -260,7 +263,7 @@ class HIPAAValidator:
                 "risk_assessment",
             ]
             other_implemented = sum(1 for item in other_items if checklist_items.get(item, False))
-            if other_implemented >= 2:
+            if other_implemented >= MIN_IMPLEMENTED_SAFEGUARDS:
                 return HIPAAComplianceStatus.COMPLIANT
             return HIPAAComplianceStatus.PARTIALLY_COMPLIANT
         if implemented_count >= total_required * 0.5:

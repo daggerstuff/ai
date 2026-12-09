@@ -11,6 +11,9 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, ClassVar
 
+MIN_LICENSE_CONFIDENCE = 0.5
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -453,5 +456,5 @@ class LicenseChecker:
         return (
             LicenseCompatibility.INCOMPATIBLE in (result.ai_training_compatible, result.commercial_use_compatible)
             or LicenseCompatibility.REQUIRES_REVIEW in (result.ai_training_compatible, result.commercial_use_compatible)
-            or result.confidence < 0.5
+            or result.confidence < MIN_LICENSE_CONFIDENCE
         )

@@ -11,6 +11,9 @@ from typing import Any
 
 import requests
 
+HTTP_OK = 200
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -86,7 +89,7 @@ class DOIResolver:
             url = f"{self.crossref_api}/{doi}"
             response = self.session.get(url, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 return None
 
             data = response.json()
@@ -152,7 +155,7 @@ class DOIResolver:
             url = f"{self.datacite_api}/{doi}"
             response = self.session.get(url, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 return None
 
             data = response.json()
@@ -256,7 +259,7 @@ class DOISearcher:
         try:
             response = self.session.get(self.crossref_api, params=params, timeout=15)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"CrossRef search error: {response.status_code}")
                 return []
 

@@ -29,6 +29,11 @@ from bs4 import BeautifulSoup
 from pipelines.data_processing.academic.publishers.apa_publisher import APAPublisher
 from pipelines.data_processing.academic.publishers.base_publisher import BasePublisher
 
+HTTP_OK = 200
+HTTP_TOO_MANY_REQUESTS = 429
+YEAR_PART_LENGTH = 4
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -242,7 +247,7 @@ class AcademicSourcingEngine:
         try:
             response = requests.get(self.arxiv_endpoint, params=params, timeout=15)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"ArXiv Error: {response.status_code}")
                 return []
 
@@ -319,11 +324,11 @@ class AcademicSourcingEngine:
                 timeout=10,
             )
 
-            if response.status_code == 429:
+            if response.status_code == HTTP_TOO_MANY_REQUESTS:
                 logger.warning("Rate limit exceeded for Semantic Scholar API")
                 return []
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"Semantic Scholar Error: {response.status_code}")
                 return []
 
@@ -392,7 +397,7 @@ class AcademicSourcingEngine:
         try:
             response = requests.get(self.crossref_endpoint, params=params, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"CrossRef Error: {response.status_code}")
                 return []
 
@@ -476,7 +481,7 @@ class AcademicSourcingEngine:
 
             search_response = requests.get(search_url, params=search_params, timeout=10)
 
-            if search_response.status_code != 200:
+            if search_response.status_code != HTTP_OK:
                 logger.error(f"PubMed Search Error: {search_response.status_code}")
                 return []
 
@@ -500,7 +505,7 @@ class AcademicSourcingEngine:
 
             fetch_response = requests.get(fetch_url, params=fetch_params, timeout=10)
 
-            if fetch_response.status_code != 200:
+            if fetch_response.status_code != HTTP_OK:
                 logger.error(f"PubMed Fetch Error: {fetch_response.status_code}")
                 return []
 
@@ -581,7 +586,7 @@ class AcademicSourcingEngine:
         try:
             response = requests.get(self.openalex_endpoint, params=params, headers=headers, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"OpenAlex Error: {response.status_code}")
                 return []
 
@@ -663,7 +668,7 @@ class AcademicSourcingEngine:
         try:
             response = requests.get(self.core_endpoint, params=params, headers=headers, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"CORE Error: {response.status_code}")
                 return []
 
@@ -735,7 +740,7 @@ class AcademicSourcingEngine:
         try:
             response = requests.get(search_url, params=params, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"Europe PMC Error: {response.status_code}")
                 return []
 
@@ -857,7 +862,7 @@ class AcademicSourcingEngine:
         try:
             response = requests.get(url, params=params, headers=self.scraping_headers, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"Google Scholar Error: {response.status_code}")
                 return []
 
@@ -889,7 +894,7 @@ class AcademicSourcingEngine:
                     # Extract year
                     year = 0
                     for part in author_pub_text.split():
-                        if len(part) == 4 and part.isdigit():
+                        if len(part) == YEAR_PART_LENGTH and part.isdigit():
                             year = int(part)
                             break
 

@@ -25,6 +25,10 @@ from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatas
 csv.field_size_limit(min(sys.maxsize, 2**31 - 1))
 
 
+MIN_CONVERSATIONS = 2
+MIN_MESSAGES = 3
+
+
 def _parse_python_list(s: str) -> list[dict[str, str]] | None:
     """Parse a Python repr list-of-dicts string that uses newlines instead of commas between items."""
     s = re.sub(r"\}\s*\{", "}, {", s)
@@ -79,7 +83,7 @@ class KaggleTherapyAdapter(BaseDatasetAdapter):
                 if not conv_raw.strip():
                     continue
                 conversations = _parse_python_list(conv_raw)
-                if not isinstance(conversations, list) or len(conversations) < 2:
+                if not isinstance(conversations, list) or len(conversations) < MIN_CONVERSATIONS:
                     continue
 
                 messages: list[dict[str, str]] = [{"role": "system", "content": _SYSTEM_PROMPT}]
@@ -91,7 +95,7 @@ class KaggleTherapyAdapter(BaseDatasetAdapter):
                     role = "user" if role_raw == "human" else "assistant"
                     messages.append({"role": role, "content": value})
 
-                if len(messages) < 3:
+                if len(messages) < MIN_MESSAGES:
                     continue
                 records.append({"messages": messages, "_source_file": "train.csv"})
         return records
@@ -150,7 +154,7 @@ class KaggleTherapyAdapter(BaseDatasetAdapter):
         records: list[dict[str, Any]] = []
         for raw in raw_data:
             messages = raw["messages"]
-            if len(messages) < 3:
+            if len(messages) < MIN_MESSAGES:
                 continue
             record: dict[str, Any] = {
                 "messages": messages,

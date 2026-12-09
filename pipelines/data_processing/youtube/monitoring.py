@@ -17,6 +17,18 @@ from typing import ClassVar
 
 from ai.pipelines.data_processing.youtube.models import Channel, ChannelStatus
 
+# Channel-health scoring tiers — preserve exact values.
+QUALITY_DECLINE_THRESHOLD = 0.7
+ACTIVE_RECENT_DAYS_MAX = 7
+ACTIVE_MODERATE_DAYS_MAX = 30
+INACTIVE_DAYS_MIN = 90
+AT_RISK_DAYS_MIN = 30
+VIDEO_COUNT_HIGH_MIN = 100
+VIDEO_COUNT_MEDIUM_MIN = 50
+VIDEO_COUNT_LOW_MIN = 20
+QUALITY_SCORE_WARNING_MAX = 0.7
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -96,7 +108,7 @@ class ChannelMonitor:
             name="quality_decline",
             severity=AlertSeverity.WARNING,
             description="Quality score dropped below threshold",
-            check=lambda c: c.quality_score < 0.7,
+            check=lambda c: c.quality_score < QUALITY_DECLINE_THRESHOLD,
             action="Schedule content review, re-evaluate channel",
         ),
     ]
@@ -183,19 +195,19 @@ class ChannelMonitor:
         # Activity weight (20%)
         if channel.last_updated:
             days_inactive = (datetime.now(UTC) - channel.last_updated).days
-            if days_inactive < 7:
+            if days_inactive < ACTIVE_RECENT_DAYS_MAX:
                 score += 0.2
-            elif days_inactive < 30:
+            elif days_inactive < ACTIVE_MODERATE_DAYS_MAX:
                 score += 0.15
-            elif days_inactive < 90:
+            elif days_inactive < INACTIVE_DAYS_MIN:
                 score += 0.1
 
         # Content volume weight (10%)
-        if channel.video_count >= 100:
+        if channel.video_count >= VIDEO_COUNT_HIGH_MIN:
             score += 0.1
-        elif channel.video_count >= 50:
+        elif channel.video_count >= VIDEO_COUNT_MEDIUM_MIN:
             score += 0.07
-        elif channel.video_count >= 20:
+        elif channel.video_count >= VIDEO_COUNT_LOW_MIN:
             score += 0.05
 
         return min(score, 1.0)
@@ -323,9 +335,9 @@ def health_check_channel(channel: Channel) -> dict:
     activity_status = "active"
     if channel.last_updated:
         days_inactive = (today - channel.last_updated).days
-        if days_inactive > 90:
+        if days_inactive > INACTIVE_DAYS_MIN:
             activity_status = "inactive"
-        elif days_inactive > 30:
+        elif days_inactive > AT_RISK_DAYS_MIN:
             activity_status = "at_risk"
 
     return {

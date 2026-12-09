@@ -15,6 +15,12 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import ClassVar
 
+MAX_PERSONAL_DATES = 5
+ANONYMIZATION_RATIO_HIGH = 0.7
+ANONYMIZATION_RATIO_MEDIUM = 0.4
+PII_RATIO_MAX = 0.3
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -231,7 +237,7 @@ class PrivacyVerifier:
 
         # Check for dates (potential birth dates)
         dates = self.DATE_PATTERN.findall(text)
-        if len(dates) > 5:  # Multiple dates might indicate personal information
+        if len(dates) > MAX_PERSONAL_DATES:  # Multiple dates might indicate personal information
             pii_types.add("dates")
             pii_count += len(dates)
 
@@ -276,11 +282,11 @@ class PrivacyVerifier:
         pii_ratio = len(pii_types) / 10.0  # Normalize to 0-1
         anonymization_ratio = anonymization_indicators / max(1, len(pii_types))
 
-        if anonymization_ratio > 0.7:
+        if anonymization_ratio > ANONYMIZATION_RATIO_HIGH:
             return AnonymizationQuality.GOOD
-        if anonymization_ratio > 0.4:
+        if anonymization_ratio > ANONYMIZATION_RATIO_MEDIUM:
             return AnonymizationQuality.ADEQUATE
-        if pii_ratio < 0.3:
+        if pii_ratio < PII_RATIO_MAX:
             return AnonymizationQuality.POOR
         return AnonymizationQuality.NONE
 

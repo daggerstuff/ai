@@ -55,6 +55,17 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
 )
+HTTP_TOO_MANY_REQUESTS = 429
+HTTP_SERVER_ERROR_MIN = 500
+MIN_SAMPLES = 2
+MIN_KEYWORDS_STRONG = 5
+MIN_KEYWORDS_MEDIUM = 3
+SCHEMA_COVERAGE_HIGH = 98
+SCHEMA_COVERAGE_MEDIUM = 95
+MIN_SELF_TEXT_CHARS = 100
+MIN_MESSAGES = 2
+
+
 log = logging.getLogger("pilot")
 
 
@@ -183,11 +194,11 @@ def _fetch_with_backoff(url: str) -> list[dict]:
                 return data.get("data", [])
         except urllib.error.HTTPError as e:
             log.warning("HTTP %d on attempt %d: %s", e.code, attempt + 1, url)
-            if e.code == 429:
+            if e.code == HTTP_TOO_MANY_REQUESTS:
                 backoff = BACKOFF_BASE ** (attempt + 1)
                 log.info("Rate-limited. Sleeping %ds before retry.", backoff)
                 time.sleep(backoff)
-            elif e.code >= 500:
+            elif e.code >= HTTP_SERVER_ERROR_MIN:
                 backoff = BACKOFF_BASE ** (attempt + 1)
                 log.info("Server error. Sleeping %ds before retry.", backoff)
                 time.sleep(backoff)
@@ -273,7 +284,7 @@ def evaluate_schema_coverage(samples: list[dict]) -> float:
         if isinstance(s, dict)
         and "messages" in s
         and isinstance(s["messages"], list)
-        and len(s["messages"]) >= 2
+        and len(s["messages"]) >= MIN_MESSAGES
         and s["messages"][0].get("content", "").strip()
         and s["messages"][1].get("content", "").strip()
     )
@@ -282,7 +293,7 @@ def evaluate_schema_coverage(samples: list[dict]) -> float:
 
 def evaluate_dedup_rate(samples: list[dict]) -> float:
     """Approximate dedup: ratio of duplicate content by hashed prompt text."""
-    if len(samples) < 2:
+    if len(samples) < MIN_SAMPLES:
         return 0.0
 
     def _hash(s: dict) -> str:
@@ -339,9 +350,9 @@ def evaluate_therapeutic_relevance(samples: list[dict]) -> int:
     for sample in samples:
         text = " ".join(msg.get("content", "").lower() for msg in sample.get("messages", []))
         keywords_found = sum(1 for kw in therapeutic_keywords if kw in text)
-        if keywords_found >= 5:
+        if keywords_found >= MIN_KEYWORDS_STRONG:
             score_buckets[9] += 1
-        elif keywords_found >= 3:
+        elif keywords_found >= MIN_KEYWORDS_MEDIUM:
             score_buckets[7] += 1
         elif keywords_found >= 1:
             score_buckets[6] += 1
@@ -361,7 +372,7 @@ def evaluate_gate1(
     dedup = evaluate_dedup_rate(samples)
     relevance = evaluate_therapeutic_relevance(samples)
     # Data structure quality: how well-formatted the Reddit data is
-    structure = 8 if schema_cov >= 98 else 7 if schema_cov >= 95 else 6
+    structure = 8 if schema_cov >= SCHEMA_COVERAGE_HIGH else 7 if schema_cov >= SCHEMA_COVERAGE_MEDIUM else 6
     # Training integration: Reddit content is inherently conversational
     training_integration = 8
     # Ethical accessibility: public, anonymized, CC-licensed
@@ -402,7 +413,7 @@ def evaluate_gate2(
         try:
             # "retained" = has messages and survives normalization
             msgs = sample.get("messages")
-            if not isinstance(msgs, list) or len(msgs) < 2:
+            if not isinstance(msgs, list) or len(msgs) < MIN_MESSAGES:
                 continue
             # Normalize (normalizer tolerates 'meta' key via passthrough)
             result = normalizer.normalize_record(sample)
@@ -421,7 +432,7 @@ def evaluate_gate2(
                 msgs = r["messages"]
                 if (
                     isinstance(msgs, list)
-                    and len(msgs) >= 2
+                    and len(msgs) >= MIN_MESSAGES
                     and all(
                         isinstance(m, dict) and "content" in m and m["content"].strip()
                         for m in msgs
@@ -488,7 +499,7 @@ def run_pilot(limit: int, output_dir: Path, max_per_sub: int = 200) -> tuple[lis
             # (skip posts where neither comment nor rich selftext exists)
             if "top_comment" not in post_with_comment:
                 selftext = post.get("selftext", "").strip()
-                if selftext and len(selftext) > 100:
+                if selftext and len(selftext) > MIN_SELF_TEXT_CHARS:
                     # Use selftext as a "self-response" for posts that are Q&A style
                     post_with_comment["fallback_self"] = selftext
 

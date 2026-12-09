@@ -20,6 +20,9 @@ from typing import Any
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 
+MIN_MESSAGES = 3
+
+
 _S3_PREFIX = "whitebat:training/pixelated-empathy/output/psy_insight/raw/Psy-Insight/data/"
 _SOURCE_URL = "https://github.com/Psy-Insight/Psy-Insight"
 
@@ -108,7 +111,7 @@ class PsyInsightAdapter(BaseDatasetAdapter):
                 else:
                     messages.append({"role": "user", "content": content})
 
-            if len(messages) < 3:
+            if len(messages) < MIN_MESSAGES:
                 continue
 
             has_user = any(m["role"] == "user" for m in messages)

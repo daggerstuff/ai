@@ -21,6 +21,9 @@ from typing import Any
 from ai.pipelines.data_processing.dataset_adapters.adapter_factory import register_adapter
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 
+MIN_TURNS = 2
+
+
 _SOURCE_URL = "https://github.com/Advanced-Reality-Lab/MI-TAGS"
 _GIT_CLONE_URL = "https://github.com/Advanced-Reality-Lab/MI-TAGS.git"
 _UTTERANCES_FILE = "sample_utterances.csv"
@@ -130,7 +133,7 @@ class MITAGSAdapter(BaseDatasetAdapter):
                 if code:
                     miti_codes.append(code)
 
-            if len(messages) < 2:
+            if len(messages) < MIN_TURNS:
                 continue
 
             # If only one speaker role present, add a minimal counterpart

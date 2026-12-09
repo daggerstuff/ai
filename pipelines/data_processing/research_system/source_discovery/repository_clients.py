@@ -16,6 +16,9 @@ from ai.pipelines.data_processing.research_system.models import DatasetSource
 
 from .base_client import APIError, BaseAPIClient
 
+MIN_PATH_PARTS_FOR_DAY = 3
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -451,7 +454,7 @@ class ClinicalTrialsClient(BaseAPIClient):
                 parts = start_date_str.split("-")
                 year = int(parts[0]) if len(parts) > 0 else datetime.now(UTC).year
                 month = int(parts[1]) if len(parts) > 1 else 1
-                day = int(parts[2]) if len(parts) > 2 else 1
+                day = int(parts[2]) if len(parts) >= MIN_PATH_PARTS_FOR_DAY else 1
                 pub_date = datetime(year, month, day, tzinfo=UTC)
             except ValueError, IndexError:
                 pub_date = datetime.now(UTC)

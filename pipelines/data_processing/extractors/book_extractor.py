@@ -8,6 +8,8 @@ from ebooklib import epub
 
 from .s3_streamer import S3Streamer
 
+MIN_CHUNK_CHARS = 50
+
 
 class BookExtractor:
     """Downloads EPUB/PDF books from S3, extracts text, and chunks into knowledge blocks."""
@@ -73,7 +75,7 @@ class BookExtractor:
 
                 # Chunk and yield
                 for i, chunk in enumerate(self.chunk_text(text)):
-                    if len(chunk.strip()) < 50:
+                    if len(chunk.strip()) < MIN_CHUNK_CHARS:
                         continue  # Skip very small/empty chunks
 
                     yield {

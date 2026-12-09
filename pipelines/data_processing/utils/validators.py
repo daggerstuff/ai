@@ -6,6 +6,8 @@ from typing import Any
 
 from ai.pipelines.data_processing.utils.converters import TASK_TYPES, VALID_LINGUISTIC_STYLES
 
+MIN_MESSAGES = 2
+
 
 def validate_record(record: dict[str, Any]) -> bool:
     """Check if a record meets minimum validity criteria.
@@ -13,7 +15,7 @@ def validate_record(record: dict[str, Any]) -> bool:
     Returns True if valid, False otherwise.
     """
     messages = record.get("messages")
-    if not isinstance(messages, list) or len(messages) < 2:
+    if not isinstance(messages, list) or len(messages) < MIN_MESSAGES:
         return False
 
     for msg in messages:

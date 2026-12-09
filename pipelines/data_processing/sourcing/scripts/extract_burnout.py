@@ -32,6 +32,10 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     handlers=[logging.StreamHandler(sys.stdout)],
 )
+MAX_RAW_TEXT_CHARS = 50000
+MIN_TEXT_CHARS = 100
+
+
 logger = logging.getLogger("extract_burnout")
 
 
@@ -130,7 +134,7 @@ def create_burnout_narrative(
         "outcome": None,
         "outcome_severity": None,
         "extractable_patterns": [],
-        "raw_text": raw_text if len(raw_text) <= 50000 else raw_text[:50000],
+        "raw_text": raw_text if len(raw_text) <= MAX_RAW_TEXT_CHARS else raw_text[:MAX_RAW_TEXT_CHARS],
     }
 
 
@@ -204,7 +208,7 @@ def main() -> int:
         logger.info(f"Processing {dataset_name}...")
 
         text = extract_text_from_html(html_path)
-        if len(text) < 100:
+        if len(text) < MIN_TEXT_CHARS:
             logger.warning(f"Very short text from {dataset_name}: {len(text)} chars")
             stats["empty_text"] += 1
             continue

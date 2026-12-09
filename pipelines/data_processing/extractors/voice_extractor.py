@@ -1,5 +1,7 @@
 from .s3_streamer import S3Streamer
 
+MIN_PATH_PARTS = 3
+
 
 class VoiceExtractor:
     """Extracts voice transcripts from S3 and yields raw conversational items."""
@@ -19,7 +21,7 @@ class VoiceExtractor:
             # e.g. archive/local_voice_import/big_think_voice/exports/bigthink_conversations.jsonl
             parts = file_key.split("/")
             # The directory name is like 'big_think_voice'
-            category_dir = parts[-3] if len(parts) >= 3 else "unknown_voice"
+            category_dir = parts[-3] if len(parts) >= MIN_PATH_PARTS else "unknown_voice"
 
             for record in self.streamer.stream_jsonl(file_key):
                 yield {

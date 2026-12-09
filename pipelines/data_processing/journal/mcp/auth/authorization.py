@@ -10,6 +10,10 @@ from typing import Any
 
 from ai.pipelines.data_processing.journal.mcp.protocol import MCPError, MCPErrorCode
 
+PERMISSION_PARTS = 2
+MIN_PATH_PARTS = 2
+
+
 logger = logging.getLogger(__name__)
 
 # Role definitions (matching API RBAC)
@@ -207,7 +211,7 @@ class RBAC(AuthorizationHandler):
 
         # Check for wildcard match (e.g., "sessions:*" matches "sessions:read")
         permission_parts = permission.split(":")
-        if len(permission_parts) == 2:
+        if len(permission_parts) == PERMISSION_PARTS:
             resource, _action = permission_parts
             wildcard_permission = f"{resource}:*"
             if wildcard_permission in role_permissions:
@@ -240,9 +244,9 @@ class RBAC(AuthorizationHandler):
         # Extract resource type from URI (e.g., "research://progress/metrics/123" -> "progress/metrics")
         if "://" in resource_uri:
             parts = resource_uri.split("://", 1)
-            if len(parts) == 2:
+            if len(parts) == PERMISSION_PARTS:
                 path = parts[1].split("/")
-                if len(path) >= 2:
+                if len(path) >= MIN_PATH_PARTS:
                     resource_type = f"{path[0]}/{path[1]}"
                     return self.resource_permissions.get(resource_type)
 

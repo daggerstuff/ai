@@ -12,6 +12,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+TITLE_LINE_MAX_CHARS = 300
+AUTHOR_LINE_MAX_CHARS = 200
+
+
 logger = logging.getLogger(__name__)
 
 # Common patterns for metadata extraction
@@ -95,14 +99,18 @@ class MetadataExtractor:
         # Title — first non-empty line that looks like a title
         for line in text.splitlines():
             stripped = line.strip()
-            if stripped and len(stripped) < 300 and not stripped.startswith(("http", "DOI", "ISBN", "©")):
+            if (
+                stripped
+                and len(stripped) < TITLE_LINE_MAX_CHARS
+                and not stripped.startswith(("http", "DOI", "ISBN", "©"))
+            ):
                 metadata.title = stripped
                 break
 
         # Authors — lines containing email addresses or "by" prefix
         for line in text.splitlines()[:50]:
             stripped = line.strip()
-            if stripped.lower().startswith("by ") and len(stripped) < 200:
+            if stripped.lower().startswith("by ") and len(stripped) < AUTHOR_LINE_MAX_CHARS:
                 author_part = stripped[3:]
                 metadata.authors = [a.strip() for a in re.split(r"[,;]| and ", author_part) if a.strip()]
                 break

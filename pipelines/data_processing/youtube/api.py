@@ -26,6 +26,11 @@ try:
 except Exception:
     _YouTubeAPIImpl = None
 
+DESCRIPTION_LONG_MIN_CHARS = 25
+DESCRIPTION_SCORE_HIGH = 0.8
+DESCRIPTION_SCORE_LOW = 0.55
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -586,7 +591,9 @@ class ChannelAnalyzer:
                 if any(keyword in (text + " " + tags_text) for keyword in ("therapy", "trauma", "cptsd", "cbt", "dbt"))
                 else 0.55
             )
-            content_scores.append(0.8 if len(description) > 25 else 0.55)
+            content_scores.append(
+                DESCRIPTION_SCORE_HIGH if len(description) > DESCRIPTION_LONG_MIN_CHARS else DESCRIPTION_SCORE_LOW
+            )
 
             metrics_block = video.get("statistics", {})
             views = float(metrics_block.get("viewCount", 0) or 0)

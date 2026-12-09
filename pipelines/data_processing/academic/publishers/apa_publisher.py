@@ -13,6 +13,12 @@ from .base_publisher import BasePublisher, BookContent, BookFormat, BookMetadata
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+RELEVANCE_HIGH_MIN = 0.7
+RELEVANCE_MEDIUM_MIN = 0.4
+ISBN_10_LENGTH = 10
+ISBN_13_LENGTH = 13
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -200,7 +206,7 @@ class APAPublisher(BasePublisher):
             # Determine identifier type
             if identifier.startswith("10."):  # DOI
                 endpoint = f"/books/doi/{identifier}"
-            elif len(identifier) == 10 or len(identifier) == 13:  # ISBN
+            elif len(identifier) == ISBN_10_LENGTH or len(identifier) == ISBN_13_LENGTH:  # ISBN
                 endpoint = f"/books/isbn/{identifier}"
             else:  # Assume APA ID
                 endpoint = f"/books/{identifier}"
@@ -249,7 +255,7 @@ class APAPublisher(BasePublisher):
             # Determine endpoint based on identifier type
             if identifier.startswith("10."):  # DOI
                 endpoint = f"/books/doi/{identifier}/content"
-            elif len(identifier) == 10 or len(identifier) == 13:  # ISBN
+            elif len(identifier) == ISBN_10_LENGTH or len(identifier) == ISBN_13_LENGTH:  # ISBN
                 endpoint = f"/books/isbn/{identifier}/content"
             else:  # Assume APA ID
                 endpoint = f"/books/{identifier}/content"
@@ -310,7 +316,7 @@ class APAPublisher(BasePublisher):
             # Determine endpoint based on identifier type
             if identifier.startswith("10."):  # DOI
                 endpoint = f"/books/doi/{identifier}/chapters/{chapter_id}"
-            elif len(identifier) == 10 or len(identifier) == 13:  # ISBN
+            elif len(identifier) == ISBN_10_LENGTH or len(identifier) == ISBN_13_LENGTH:  # ISBN
                 endpoint = f"/books/isbn/{identifier}/chapters/{chapter_id}"
             else:  # Assume APA ID
                 endpoint = f"/books/{identifier}/chapters/{chapter_id}"

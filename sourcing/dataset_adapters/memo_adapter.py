@@ -21,6 +21,9 @@ from typing import Any
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 
+MIN_TURNS = 2
+
+
 _SOURCE_URL = "https://github.com/LCS2-IIITD/MEMO"
 
 _PSYCHOTHERAPY_ELEMENTS = {
@@ -87,7 +90,7 @@ class MEMOAdapter(BaseDatasetAdapter):
 
         for session in raw_data:
             utterances = session["utterances"]
-            if len(utterances) < 2:
+            if len(utterances) < MIN_TURNS:
                 continue
 
             messages: list[dict[str, str]] = []

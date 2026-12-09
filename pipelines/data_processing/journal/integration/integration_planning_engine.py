@@ -23,6 +23,13 @@ from ai.pipelines.data_processing.journal.models.dataset_models import (
     TransformationSpec,
 )
 
+MISSING_DATA_HIGH_PCT = 0.5
+MAX_SAMPLE_ROWS = 1000
+COMPLEXITY_LOW_MAX = 3
+COMPLEXITY_MEDIUM_MAX = 7
+HIGH_EFFORT_HOURS_MIN = 40
+
+
 logger = logging.getLogger(__name__)
 
 # Training pipeline schema definition
@@ -168,7 +175,7 @@ class IntegrationPlanningEngine:
 
                 # Check for missing values
                 missing_pct = df_sample[col].isna().sum() / len(df_sample)
-                if missing_pct > 0.5:
+                if missing_pct > MISSING_DATA_HIGH_PCT:
                     quality_issues.append(f"Column '{col}' has {missing_pct:.1%} missing values")
 
                 # Store distribution info for numeric columns
@@ -215,7 +222,7 @@ class IntegrationPlanningEngine:
                 # Read first 1000 lines
                 with open(file_path, encoding="utf-8") as f:
                     for i, line in enumerate(f):
-                        if i >= 1000:
+                        if i >= MAX_SAMPLE_ROWS:
                             break
                         try:
                             record = json.loads(line)
@@ -300,7 +307,7 @@ class IntegrationPlanningEngine:
 
             # Read sample data
             df_sample = parquet_file.read_row_group(0).to_pandas()
-            if len(df_sample) > 1000:
+            if len(df_sample) > MAX_SAMPLE_ROWS:
                 df_sample = df_sample.head(1000)
 
             for field in schema:
@@ -310,7 +317,7 @@ class IntegrationPlanningEngine:
                 if field_name in df_sample.columns:
                     col = df_sample[field_name]
                     missing_pct = col.isna().sum() / len(df_sample)
-                    if missing_pct > 0.5:
+                    if missing_pct > MISSING_DATA_HIGH_PCT:
                         quality_issues.append(f"Column '{field_name}' has {missing_pct:.1%} missing values")
 
                     if pd.api.types.is_numeric_dtype(col):
@@ -683,10 +690,10 @@ class IntegrationPlanningEngine:
         complexity_score += len(structure.quality_issues)
 
         # Determine complexity level
-        if complexity_score <= 3:
+        if complexity_score <= COMPLEXITY_LOW_MAX:
             complexity_level = "low"
             estimated_hours = 2 + (complexity_score * 0.5)
-        elif complexity_score <= 7:
+        elif complexity_score <= COMPLEXITY_MEDIUM_MAX:
             complexity_level = "medium"
             estimated_hours = 4 + (complexity_score * 1.0)
         else:
@@ -936,7 +943,7 @@ if __name__ == "__main__":
             return False
 
         # Check complexity is reasonable
-        if plan.complexity == "high" and plan.estimated_effort_hours > 40:
+        if plan.complexity == "high" and plan.estimated_effort_hours > HIGH_EFFORT_HOURS_MIN:
             logger.warning(f"Very high complexity ({plan.estimated_effort_hours}h) - may not be feasible")
             return False
 

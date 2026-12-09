@@ -32,6 +32,12 @@ from typing import Any
 
 import requests
 
+HTTP_OK = 200
+
+
+MIN_OUTPUT_CHARS = 50
+
+
 logger = logging.getLogger(__name__)
 
 # ============================================================================
@@ -398,7 +404,7 @@ def _call_nemo(prompt: str, config: GenerationConfig) -> str | None:
                 headers=headers,
                 timeout=config.timeout_seconds,
             )
-            if resp.status_code == 200:
+            if resp.status_code == HTTP_OK:
                 return resp.json()["choices"][0]["message"]["content"].strip()
             if resp.status_code in (429, 500, 502, 503, 504):
                 wait = config.min_call_interval_seconds * (2**attempt)
@@ -508,7 +514,7 @@ def _generate_sample(scenario_key: str, config: GenerationConfig) -> dict | None
         return None
 
     # Basic quality check
-    if len(output.strip()) < 50:
+    if len(output.strip()) < MIN_OUTPUT_CHARS:
         logger.warning(f"Output too short, rejecting: {scenario_key}")
         return None
 

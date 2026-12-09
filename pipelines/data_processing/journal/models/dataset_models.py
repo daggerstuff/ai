@@ -8,6 +8,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import ClassVar
 
+SCORE_SCALE_MIN = 1
+SCORE_SCALE_MAX = 10
+
 
 @dataclass
 class ResearchProgress:
@@ -129,7 +132,7 @@ class DatasetEvaluation:
             ("training_integration", self.training_integration),
             ("ethical_accessibility", self.ethical_accessibility),
         ]:
-            if not 1 <= score <= 10:
+            if not SCORE_SCALE_MIN <= score <= SCORE_SCALE_MAX:
                 errors.append(f"{score_name} must be between 1 and 10")
 
         if self.priority_tier not in self.VALID_TIERS:

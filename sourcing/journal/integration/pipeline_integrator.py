@@ -42,6 +42,10 @@ except ImportError:
     SpeakerTurn = None
     ValidationError = Exception
 
+MIN_TURNS = 2
+MIN_CONTENT_CHARS = 10
+
+
 logger = logging.getLogger(__name__)
 
 # Training pipeline schema definition
@@ -665,7 +669,7 @@ class PipelineSchemaValidator:
 
         # Validate turns structure
         turns = record.get("turns", [])
-        if not isinstance(turns, list) or len(turns) < 2:
+        if not isinstance(turns, list) or len(turns) < MIN_TURNS:
             raise ValueError("Turns must be a list with at least 2 items")
 
         for turn in turns:
@@ -1172,7 +1176,7 @@ class QualityChecker:
 
                 # Check turns structure
                 turns = record.get("turns", [])
-                if not isinstance(turns, list) or len(turns) < 2:
+                if not isinstance(turns, list) or len(turns) < MIN_TURNS:
                     return False
 
                 for turn in turns:
@@ -1243,13 +1247,13 @@ class QualityChecker:
             elif target_format == "conversation_record":
                 turns = record.get("turns", [])
                 # Check that we have at least 2 turns
-                if len(turns) < 2:
+                if len(turns) < MIN_TURNS:
                     return False
 
                 # Check that turns have meaningful content
                 for turn in turns:
                     content = turn.get("content", "")
-                    if len(content.strip()) < 10:  # Minimum content length
+                    if len(content.strip()) < MIN_CONTENT_CHARS:  # Minimum content length
                         return False
 
             return True

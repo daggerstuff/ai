@@ -18,6 +18,8 @@ from typing import Any
 
 from datasets import load_dataset
 
+MIN_MESSAGES = 2
+
 
 def normalize_schema(record: dict[str, Any]) -> dict[str, str] | None:
     """
@@ -47,7 +49,7 @@ def normalize_schema(record: dict[str, Any]) -> dict[str, str] | None:
     # Handle nested structures
     if not prompt and "messages" in record:
         messages = record["messages"]
-        if isinstance(messages, list) and len(messages) >= 2:
+        if isinstance(messages, list) and len(messages) >= MIN_MESSAGES:
             for msg in messages:
                 if msg.get("role") == "user":
                     prompt = msg.get("content", "")

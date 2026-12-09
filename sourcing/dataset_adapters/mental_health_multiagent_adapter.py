@@ -18,6 +18,9 @@ from typing import Any
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 
+MIN_MESSAGES = 3
+
+
 _S3_PREFIX = "whitebat:training/pixelated-empathy/output/mental_health_multiagent/raw/"
 _SOURCE_URL = "https://github.com/mental-health-multiagent/mental_health_multiagent"
 
@@ -93,7 +96,7 @@ class MentalHealthMultiagentAdapter(BaseDatasetAdapter):
                     # Unknown role — treat as user if system is already present
                     messages.append({"role": "user", "content": content})
 
-            if len(messages) < 3:
+            if len(messages) < MIN_MESSAGES:
                 continue
 
             has_user = any(m["role"] == "user" for m in messages)
