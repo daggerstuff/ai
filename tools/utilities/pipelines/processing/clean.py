@@ -31,7 +31,7 @@ _PII_NAME_PATTERNS = (
 
 # Basic regexes for regex-backed redaction
 _SSN_PATTERN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
-_PHONE_PATTERN = re.compile(r"\b(?:\+\d{1,3}[-. ]?)?(?:\(?\d{3}\)?[-. ]?)?\d{3}[-. ]?\d{4}\b")
+_PHONE_PATTERN = re.compile(r"\b(?:\+\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}\b")
 _EMAIL_PATTERN = re.compile(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+")
 
 logger = logging.getLogger(__name__)
@@ -84,12 +84,19 @@ def redact_pii_in_text_fields(
         if not _is_text_series(output[column]):
             continue
 
-        series = output[column].astype(str).copy()
-        masked = series.str.replace(_SSN_PATTERN, "[REDACTED-SSN]", regex=True)
+        series = output[column]
+        # Only string values are scrubbed: an object column can also carry dicts,
+        # lists and missing values, and astype(str) would rewrite those into
+        # Python reprs (and None into "None") even when no PII is present.
+        is_text = series.map(lambda value: isinstance(value, str))
+        if not is_text.any():
+            continue
+        text = series[is_text]
+        masked = text.str.replace(_SSN_PATTERN, "[REDACTED-SSN]", regex=True)
         masked = masked.str.replace(_PHONE_PATTERN, "[REDACTED-PHONE]", regex=True)
         masked = masked.str.replace(_EMAIL_PATTERN, "[REDACTED-EMAIL]", regex=True)
 
-        replaced_count = int((series != masked).sum())
+        replaced_count = int((text != masked).sum())
         if replaced_count:
             # INFO, not DEBUG: on a HIPAA pipeline this line is the audit trail
             # proving PHI was scrubbed from a given column. DEBUG is filtered
@@ -98,7 +105,9 @@ def redact_pii_in_text_fields(
             # the privacy-audit category so a log search for the audit trail
             # does not have to reconstruct it from the call site.
             log.info("Privacy audit: redacted PII-like tokens in %s (%s fields)", replaced_count, column)
-        output[column] = masked
+            redacted = series.copy()
+            redacted[is_text] = masked
+            output[column] = redacted
 
     return output
 
