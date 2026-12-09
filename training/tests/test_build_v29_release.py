@@ -15,14 +15,10 @@ the manifest must record the selection defect and the anchor-first fix.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
-from typing import Any
 
 import training.build_agent_tool_sft_v29 as v29
 import training.build_v14_release as v14
-import training.build_v15_release as v15
-import training.build_v16_release as v16
 import training.build_v29_release as release
 
 V9_ROWS = 624
