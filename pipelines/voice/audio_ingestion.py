@@ -43,18 +43,12 @@ class PipelineRegistry:
                 )
             """)
 
-    def update_status(
-        self,
-        video_id,
-        status,
-        qc_passed=None,
-        snr=None,
-        loudness=None,
-        clipping_ratio=None,
-        language=None,
-        chunks_created=0,
-        error_message=None,
-    ):
+    def update_status(self, video_id, status, qc_results=None, *, chunks_created=0, error_message=None):
+        qc_passed = qc_results.get("passed") if qc_results else None
+        snr = qc_results.get("snr") if qc_results else None
+        loudness = qc_results.get("loudness") if qc_results else None
+        clipping_ratio = qc_results.get("clipping_ratio") if qc_results else None
+        language = qc_results.get("language") if qc_results else None
         with self._lock, self.conn:
             self.conn.execute(
                 """
@@ -244,30 +238,13 @@ class AudioIngestionPipeline:
 
             if not qc_results["passed"]:
                 logger.warning(f"QC Failed for {video_id}: {_safe_qc(qc_results)}")
-                self.registry.update_status(
-                    video_id,
-                    "QC_FAILED",
-                    qc_passed=False,
-                    snr=qc_results["snr"],
-                    loudness=qc_results["loudness"],
-                    clipping_ratio=qc_results["clipping_ratio"],
-                    language=qc_results["language"],
-                )
+                self.registry.update_status(video_id, "QC_FAILED", qc_results)
                 return False
 
             logger.info(f"Segmenting {video_id}")
             chunks_created = self.segmenter.process_and_segment(qc_results["y"], qc_results["sr"], video_id)
 
-            self.registry.update_status(
-                video_id,
-                "COMPLETED",
-                qc_passed=True,
-                snr=qc_results["snr"],
-                loudness=qc_results["loudness"],
-                clipping_ratio=qc_results["clipping_ratio"],
-                language=qc_results["language"],
-                chunks_created=chunks_created,
-            )
+            self.registry.update_status(video_id, "COMPLETED", qc_results, chunks_created=chunks_created)
             logger.info(f"Successfully processed {video_id}. Created {chunks_created} chunks.")
 
             # Clean up raw file to save space
