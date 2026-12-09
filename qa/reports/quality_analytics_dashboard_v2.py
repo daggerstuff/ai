@@ -38,6 +38,25 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Date-range and sample-size requirements
+DATE_RANGE_EXPECTED_LENGTH = 2
+MIN_DATA_POINTS_FOR_ANOMALY_DETECTION = 3
+ANOMALY_Z_SCORE_THRESHOLD = 2
+MIN_DAYS_FOR_TREND_ANALYSIS = 7
+MIN_TIER_SAMPLE_COUNT = 100
+LOW_VOLUME_MAX_CONVERSATIONS = 1000
+# Quality score tiers (0-1 scale)
+QUALITY_POOR_THRESHOLD = 0.5
+QUALITY_FAIR_THRESHOLD = 0.6
+QUALITY_GOOD_THRESHOLD = 0.7
+TIER_QUALITY_POOR_THRESHOLD = 0.5
+TIER_QUALITY_FAIR_THRESHOLD = 0.6
+COMPONENT_SCORE_POOR_THRESHOLD = 0.5
+MIN_COVERAGE_PERCENT = 50
+# Significant period-over-period quality change
+QUALITY_SIGNIFICANT_CHANGE_THRESHOLD = 0.05
+MIN_DISPLAYABLE_QUALITY_DELTA = 0.001
+
 @dataclass
 class QualityAnalytics:
     """Quality analytics data structure with enterprise-grade validation."""
@@ -195,7 +214,7 @@ class QualityAnalyticsDashboard:
                 params.extend(tier_filter)
 
             # Add date range filter
-            if date_range and len(date_range) == 2:
+            if date_range and len(date_range) == DATE_RANGE_EXPECTED_LENGTH:
                 base_query += " AND DATE(c.created_at) >= DATE(?) AND DATE(c.created_at) <= DATE(?)"
                 params.extend([date_range[0].date().isoformat(), date_range[1].date().isoformat()])
 
@@ -410,7 +429,7 @@ class QualityAnalyticsDashboard:
         anomalies = []
 
         try:
-            if len(df) < 3:  # Need at least 3 data points for meaningful anomaly detection
+            if len(df) < MIN_DATA_POINTS_FOR_ANOMALY_DETECTION:  # Need at least 3 data points for meaningful anomaly detection
                 return anomalies
 
             if method == "iqr":
@@ -442,7 +461,7 @@ class QualityAnalyticsDashboard:
                     return anomalies  # No variation in data
 
                 z_scores = np.abs((df["overall_quality"] - mean_quality) / std_quality)
-                anomaly_df = df[z_scores > 2]
+                anomaly_df = df[z_scores > ANOMALY_Z_SCORE_THRESHOLD]
 
             # Convert to list of dictionaries (limit to top 20)
             # OPTIMIZATION: Avoid iterrows() for performance by using zip on column arrays
@@ -496,16 +515,16 @@ class QualityAnalyticsDashboard:
 
         try:
             # Overall quality assessment
-            if avg_quality < 0.5:
+            if avg_quality < QUALITY_POOR_THRESHOLD:
                 recommendations.append(
                     "🚨 CRITICAL: Overall quality is critically low (< 0.5). Immediate intervention required."
                 )
-            elif avg_quality < 0.6:
+            elif avg_quality < QUALITY_FAIR_THRESHOLD:
                 recommendations.append(
                     "⚠️ WARNING: Overall quality is below acceptable threshold (< 0.6). Review data sources and "
                     "processing."
                 )
-            elif avg_quality < 0.7:
+            elif avg_quality < QUALITY_GOOD_THRESHOLD:
                 recommendations.append(
                     "📈 IMPROVEMENT: Overall quality is fair but could be enhanced. Consider quality optimization "
                     "measures."
@@ -518,17 +537,17 @@ class QualityAnalyticsDashboard:
                 avg_tier_quality = metrics["average_quality"]
                 count = metrics["conversation_count"]
 
-                if avg_tier_quality < 0.5:
+                if avg_tier_quality < TIER_QUALITY_POOR_THRESHOLD:
                     recommendations.append(
                         f"🔴 CRITICAL: Tier '{tier}' quality ({avg_tier_quality:.3f}) is critically low "
                         f"with {count:,} conversations. Urgent review needed."
                     )
-                elif avg_tier_quality < 0.6:
+                elif avg_tier_quality < TIER_QUALITY_FAIR_THRESHOLD:
                     recommendations.append(
                         f"🟡 WARNING: Tier '{tier}' quality ({avg_tier_quality:.3f}) needs improvement ({count:,} "
                         f"conversations)."
                     )
-                elif count < 100:
+                elif count < MIN_TIER_SAMPLE_COUNT:
                     recommendations.append(
                         f"📊 INFO: Tier '{tier}' has limited data ({count} conversations). Consider expanding dataset."
                     )
@@ -537,9 +556,9 @@ class QualityAnalyticsDashboard:
             component_issues = []
             for component, metrics in component_performance.items():
                 if metrics["sample_count"] > 0:
-                    if metrics["average_score"] < 0.5:
+                    if metrics["average_score"] < COMPONENT_SCORE_POOR_THRESHOLD:
                         component_issues.append(f"{component} ({metrics['average_score']:.3f})")
-                    elif metrics["coverage_percent"] < 50:
+                    elif metrics["coverage_percent"] < MIN_COVERAGE_PERCENT:
                         recommendations.append(
                             f"📋 DATA: {component} has low coverage ({
                                 metrics[('coverage_percent')]:.1f}%). Consider expanding validation."
@@ -550,14 +569,14 @@ class QualityAnalyticsDashboard:
 
             # Data quality recommendations
             total_conversations = len(df)
-            if total_conversations < 1000:
+            if total_conversations < LOW_VOLUME_MAX_CONVERSATIONS:
                 recommendations.append(
                     f"📈 SCALE: Dataset is relatively small ({total_conversations:,} conversations). Consider "
                     f"expanding for better insights."
                 )
 
             # Trend-based recommendations
-            if len(df) > 7:  # Need at least a week of data
+            if len(df) > MIN_DAYS_FOR_TREND_ANALYSIS:  # Need at least a week of data
                 recent_week = df[df["created_at"] >= (datetime.now(UTC) - timedelta(days=7))]
                 older_week = df[
                     (df["created_at"] >= (datetime.now(UTC) - timedelta(days=14)))
@@ -569,11 +588,11 @@ class QualityAnalyticsDashboard:
                     older_avg = older_week["overall_quality"].mean()
                     change = recent_avg - older_avg
 
-                    if change < -0.05:
+                    if change < -QUALITY_SIGNIFICANT_CHANGE_THRESHOLD:
                         recommendations.append(
                             f"📉 TREND: Quality declining over past week ({change:.3f}). Investigate recent changes."
                         )
-                    elif change > 0.05:
+                    elif change > QUALITY_SIGNIFICANT_CHANGE_THRESHOLD:
                         recommendations.append(
                             f"📈 TREND: Quality improving over past week (+{change:.3f}). Continue current practices."
                         )
@@ -939,7 +958,7 @@ class QualityAnalyticsDashboard:
             try:
                 # Convert date range
                 date_filter = None
-                if len(date_range) == 2:
+                if len(date_range) == DATE_RANGE_EXPECTED_LENGTH:
                     start_date = datetime.combine(date_range[0], datetime.min.time())
                     end_date = datetime.combine(date_range[1], datetime.max.time())
                     date_filter = (start_date, end_date)
@@ -982,7 +1001,7 @@ class QualityAnalyticsDashboard:
             st.metric(
                 "Average Quality",
                 f"{analytics.average_quality:.3f}",
-                delta=f"{quality_delta:+.3f}" if abs(quality_delta) > 0.001 else None,
+                delta=f"{quality_delta:+.3f}" if abs(quality_delta) > MIN_DISPLAYABLE_QUALITY_DELTA else None,
                 help="Overall average quality score (benchmark: 0.6)",
             )
 

@@ -25,6 +25,20 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _LINEAGE_WARNING_COVERAGE = 0.90
 
 
+# Compliance-score tiers (0-1 fraction scale)
+COMPLIANCE_SCORE_HIGH_THRESHOLD = 0.9
+COMPLIANCE_SCORE_MODERATE_THRESHOLD = 0.8
+# Compliance-score tiers (0-100 percent scale)
+COMPLIANCE_PERCENT_HIGH_THRESHOLD = 90
+COMPLIANCE_PERCENT_MODERATE_THRESHOLD = 80
+# Risk-percentage tiers
+RISK_HIGH_THRESHOLD = 70
+RISK_MODERATE_THRESHOLD = 50
+RISK_LOW_THRESHOLD = 30
+# Count of high-risk items that triggers elevated reporting
+MANY_HIGH_RISK_ITEMS_THRESHOLD = 3
+
+
 @dataclass
 class LineageRecord:
     """Lineage record for a data artifact.
@@ -725,12 +739,12 @@ class QualityAuditSystem:
             # Simulate compliance check
             compliance_score = np.random.uniform(0.75, 0.95)
 
-            if compliance_score >= 0.90:
+            if compliance_score >= COMPLIANCE_SCORE_HIGH_THRESHOLD:
                 status = "pass"
                 risk_level = "low"
                 finding = f"{requirement} fully compliant"
                 recommendation = f"Maintain {requirement.lower()} standards"
-            elif compliance_score >= 0.80:
+            elif compliance_score >= COMPLIANCE_SCORE_MODERATE_THRESHOLD:
                 status = "warning"
                 risk_level = "medium"
                 finding = f"{requirement} mostly compliant with minor gaps"
@@ -829,11 +843,11 @@ class QualityAuditSystem:
             risk_percentage = (total_risk_score / max_possible_score) * 100 if max_possible_score > 0 else 0
 
             # Risk level determination
-            if risk_percentage >= 70:
+            if risk_percentage >= RISK_HIGH_THRESHOLD:
                 overall_risk = "critical"
-            elif risk_percentage >= 50:
+            elif risk_percentage >= RISK_MODERATE_THRESHOLD:
                 overall_risk = "high"
-            elif risk_percentage >= 30:
+            elif risk_percentage >= RISK_LOW_THRESHOLD:
                 overall_risk = "medium"
             else:
                 overall_risk = "low"
@@ -878,7 +892,7 @@ class QualityAuditSystem:
             remediation_items.append(f"[{record.risk_level.upper()}] {record.recommendation}")
 
         # Add general remediation items
-        if len(high_risk_items) > 3:
+        if len(high_risk_items) > MANY_HIGH_RISK_ITEMS_THRESHOLD:
             remediation_items.append("Establish quality improvement task force")
             remediation_items.append("Implement weekly compliance monitoring")
 
@@ -890,9 +904,9 @@ class QualityAuditSystem:
 
         if critical_failures > 0:
             return "failed"
-        if compliance_score >= 90:
+        if compliance_score >= COMPLIANCE_PERCENT_HIGH_THRESHOLD:
             return "certified"
-        if compliance_score >= 80:
+        if compliance_score >= COMPLIANCE_PERCENT_MODERATE_THRESHOLD:
             return "conditional"
         return "non_compliant"
 

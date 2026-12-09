@@ -21,6 +21,31 @@ import seaborn as sns
 warnings.simplefilter("default")
 
 
+# Conversation characteristic thresholds
+LONG_FORM_MIN_TURNS = 10
+SHORT_FORM_MAX_TURNS = 3
+HIGH_WORD_DENSITY_MIN_WORDS = 1000
+CONCISE_MAX_WORDS = 100
+DOMINANT_TIER_MIN_SHARE = 0.8
+LOW_VOLUME_MAX_CONVERSATIONS = 1000
+HIGH_QUALITY_THRESHOLD = 0.8
+ACCEPTABLE_QUALITY_THRESHOLD = 0.6
+MIN_AVG_CONVERSATION_LENGTH = 2
+GOOD_TIER_DIVERSITY_MIN = 3
+# Processing-rate thresholds
+EXCELLENT_PROCESSING_RATE = 0.95
+MIN_PROCESSING_RATE = 0.8
+# Overall health tiers (quality score, processing rate %)
+HEALTH_EXCELLENT_QUALITY = 0.8
+HEALTH_EXCELLENT_PROCESSING = 95
+HEALTH_GOOD_QUALITY = 0.7
+HEALTH_GOOD_PROCESSING = 90
+HEALTH_FAIR_QUALITY = 0.6
+HEALTH_FAIR_PROCESSING = 80
+# Axis label truncation lengths for dataset names
+LABEL_TRUNCATE_12 = 12
+LABEL_TRUNCATE_15 = 15
+
 @dataclass
 class DatasetStatistics:
     """Dataset statistics data structure"""
@@ -228,23 +253,23 @@ class DatasetStatisticsDashboard:
         try:
             # Analyze conversation length patterns
             avg_length = df["turn_count"].fillna(0).mean()
-            if avg_length > 10:
+            if avg_length > LONG_FORM_MIN_TURNS:
                 characteristics.append("Long-form conversations (>10 turns average)")
-            elif avg_length < 3:
+            elif avg_length < SHORT_FORM_MAX_TURNS:
                 characteristics.append("Short-form conversations (<3 turns average)")
 
             # Analyze word count patterns
             avg_words = df["word_count"].fillna(0).mean()
-            if avg_words > 1000:
+            if avg_words > HIGH_WORD_DENSITY_MIN_WORDS:
                 characteristics.append("High word density (>1000 words average)")
-            elif avg_words < 100:
+            elif avg_words < CONCISE_MAX_WORDS:
                 characteristics.append("Concise conversations (<100 words average)")
 
             # Analyze tier distribution
             tier_counts = df["tier"].value_counts()
             if len(tier_counts) > 0:
                 dominant_tier = tier_counts.index[0]
-                if tier_counts.iloc[0] / len(df) > 0.8:
+                if tier_counts.iloc[0] / len(df) > DOMINANT_TIER_MIN_SHARE:
                     characteristics.append(f"Predominantly {dominant_tier} tier content")
 
             # Analyze language diversity
@@ -322,15 +347,15 @@ class DatasetStatisticsDashboard:
             ):
                 strengths.append("High conversation volume")
                 key_insights.append(f"Contains {stats.total_conversations:,} conversations - above average volume")
-            elif stats.total_conversations < 1000:
+            elif stats.total_conversations < LOW_VOLUME_MAX_CONVERSATIONS:
                 weaknesses.append("Low conversation volume")
                 recommendations.append("Consider expanding dataset with additional conversations")
 
             # Quality analysis
             avg_quality = np.mean(list(stats.quality_metrics.values()))
-            if avg_quality > 0.8:
+            if avg_quality > HIGH_QUALITY_THRESHOLD:
                 strengths.append("High overall quality metrics")
-            elif avg_quality < 0.6:
+            elif avg_quality < ACCEPTABLE_QUALITY_THRESHOLD:
                 weaknesses.append("Quality metrics below threshold")
                 recommendations.append("Implement quality improvement measures")
 
@@ -338,15 +363,15 @@ class DatasetStatisticsDashboard:
             if stats.avg_conversation_length > overall_stats.get("avg_conversation_length", 0) * 1.5:
                 strengths.append("Rich, detailed conversations")
                 key_insights.append(f"Average {stats.avg_conversation_length:.1f} turns per conversation")
-            elif stats.avg_conversation_length < 2:
+            elif stats.avg_conversation_length < MIN_AVG_CONVERSATION_LENGTH:
                 weaknesses.append("Very short conversations")
                 optimization_opportunities.append("Enhance conversation depth and engagement")
 
             # Processing status analysis
             processed_rate = stats.processing_status.get("processed", 0) / stats.total_conversations
-            if processed_rate > 0.95:
+            if processed_rate > EXCELLENT_PROCESSING_RATE:
                 strengths.append("Excellent processing completion rate")
-            elif processed_rate < 0.8:
+            elif processed_rate < MIN_PROCESSING_RATE:
                 weaknesses.append("Processing completion issues")
                 recommendations.append("Review and fix processing pipeline issues")
 
@@ -357,7 +382,7 @@ class DatasetStatisticsDashboard:
 
             # Tier distribution analysis
             tier_diversity = len(stats.tier_distribution)
-            if tier_diversity > 3:
+            if tier_diversity > GOOD_TIER_DIVERSITY_MIN:
                 strengths.append("Good tier diversity")
             elif tier_diversity == 1:
                 optimization_opportunities.append("Consider diversifying content tiers")
@@ -423,7 +448,7 @@ class DatasetStatisticsDashboard:
             ax.set_ylabel("Conversation Count")
             ax.set_xticks(range(len(dataset_names)))
             ax.set_xticklabels(
-                [name[:15] + "..." if len(name) > 15 else name for name in dataset_names],
+                [name[:LABEL_TRUNCATE_15] + "..." if len(name) > LABEL_TRUNCATE_15 else name for name in dataset_names],
                 rotation=45,
                 ha="right",
             )
@@ -451,7 +476,7 @@ class DatasetStatisticsDashboard:
             ax.set_ylabel("Average Turns")
             ax.set_xticks(range(len(dataset_names)))
             ax.set_xticklabels(
-                [name[:15] + "..." if len(name) > 15 else name for name in dataset_names],
+                [name[:LABEL_TRUNCATE_15] + "..." if len(name) > LABEL_TRUNCATE_15 else name for name in dataset_names],
                 rotation=45,
                 ha="right",
             )
@@ -466,7 +491,7 @@ class DatasetStatisticsDashboard:
                 stats = dataset_stats[name]
                 quality_values = list(stats.quality_metrics.values())
                 quality_data.append(quality_values)
-                quality_labels.append(name[:12] + "..." if len(name) > 12 else name)
+                quality_labels.append(name[:LABEL_TRUNCATE_12] + "..." if len(name) > LABEL_TRUNCATE_12 else name)
 
             if quality_data:
                 quality_matrix = np.array(quality_data)
@@ -661,11 +686,11 @@ class DatasetStatisticsDashboard:
                 "common_strengths": common_strengths,
                 "common_weaknesses": common_weaknesses,
                 "overall_health": "excellent"
-                if avg_quality > 0.8 and processing_rate > 95
+                if avg_quality > HEALTH_EXCELLENT_QUALITY and processing_rate > HEALTH_EXCELLENT_PROCESSING
                 else "good"
-                if avg_quality > 0.7 and processing_rate > 90
+                if avg_quality > HEALTH_GOOD_QUALITY and processing_rate > HEALTH_GOOD_PROCESSING
                 else "fair"
-                if avg_quality > 0.6 and processing_rate > 80
+                if avg_quality > HEALTH_FAIR_QUALITY and processing_rate > HEALTH_FAIR_PROCESSING
                 else "poor",
             }
 

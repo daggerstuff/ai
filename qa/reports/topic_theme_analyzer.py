@@ -18,6 +18,12 @@ import numpy as np
 warnings.simplefilter("default")
 
 
+# Topic/theme frequency and complexity thresholds
+VERY_HIGH_TOPIC_FREQUENCY_THRESHOLD = 50
+HIGH_TOPIC_FREQUENCY_THRESHOLD = 20
+HIGH_THEME_COMPLEXITY_THRESHOLD = 0.6
+
+
 @dataclass
 class TopicAnalysis:
     """Topic analysis results"""
@@ -344,9 +350,9 @@ class TopicThemeAnalyzer:
             patterns = ["Self-worth exploration", "Confidence building", "Identity development"]
 
         # Add frequency-based patterns
-        if count > 50:
+        if count > VERY_HIGH_TOPIC_FREQUENCY_THRESHOLD:
             patterns.append("High frequency theme - core therapeutic focus")
-        elif count > 20:
+        elif count > HIGH_TOPIC_FREQUENCY_THRESHOLD:
             patterns.append("Moderate frequency theme - regular therapeutic element")
         else:
             patterns.append("Emerging theme - specialized therapeutic area")
@@ -373,7 +379,9 @@ class TopicThemeAnalyzer:
                 insights.append(f"Topic diversity: {topic_count} distinct topics identified")
 
                 # High-frequency topics
-                high_freq_topics = [name for name, analysis in topics.items() if analysis.frequency > 20]
+                high_freq_topics = [
+                    name for name, analysis in topics.items() if analysis.frequency > HIGH_TOPIC_FREQUENCY_THRESHOLD
+                ]
                 if high_freq_topics:
                     insights.append(f"High-frequency topics: {', '.join(high_freq_topics)}")
 
@@ -386,7 +394,11 @@ class TopicThemeAnalyzer:
                 )
 
                 # Theme complexity
-                complex_themes = [name for name, analysis in themes.items() if analysis.complexity_score > 0.6]
+                complex_themes = [
+                    name
+                    for name, analysis in themes.items()
+                    if analysis.complexity_score > HIGH_THEME_COMPLEXITY_THRESHOLD
+                ]
                 if complex_themes:
                     insights.append(f"Complex themes with multiple topic clusters: {', '.join(complex_themes)}")
 

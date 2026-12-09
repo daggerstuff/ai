@@ -17,6 +17,19 @@ import pandas as pd
 warnings.simplefilter("default")
 
 
+# Pass-rate thresholds (percent)
+SAFETY_PASS_RATE_MIN = 95
+PASS_RATE_MODERATE_THRESHOLD = 70
+PASS_RATE_HIGH_THRESHOLD = 85
+HIGH_PASS_RATE_THRESHOLD = 98
+PASS_RATE_GOOD_THRESHOLD = 80
+PASS_RATE_EXCELLENT_THRESHOLD = 90
+# Issue-count thresholds driving recommendation severity
+MANY_CRITICAL_ISSUES_THRESHOLD = 3
+CRITICAL_COUNT_WARNING_THRESHOLD = 2
+MANY_IMPROVEMENT_OPPORTUNITIES = 2
+
+
 @dataclass
 class QualityRecommendation:
     """Quality improvement recommendation"""
@@ -198,13 +211,13 @@ class QualityRecommendationSystem:
                 }
 
                 # Identify issues and opportunities
-                if metric == "safety_score" and pass_rate < 95:
+                if metric == "safety_score" and pass_rate < SAFETY_PASS_RATE_MIN:
                     analysis["critical_issues"].append(f"Safety validation below critical threshold ({pass_rate:.1f}%)")
-                elif pass_rate < 70:
+                elif pass_rate < PASS_RATE_MODERATE_THRESHOLD:
                     analysis["critical_issues"].append(
                         f"{metric.replace('_', ' ').title()} critically low ({pass_rate:.1f}%)"
                     )
-                elif pass_rate < 85:
+                elif pass_rate < PASS_RATE_HIGH_THRESHOLD:
                     analysis["improvement_opportunities"].append(
                         f"{metric.replace('_', ' ').title()} needs improvement ({pass_rate:.1f}%)"
                     )
@@ -215,11 +228,11 @@ class QualityRecommendationSystem:
 
             # Determine overall health
             critical_count = len(analysis["critical_issues"])
-            if critical_count > 3:
+            if critical_count > MANY_CRITICAL_ISSUES_THRESHOLD:
                 analysis["overall_health"] = "poor"
             elif critical_count > 1:
                 analysis["overall_health"] = "fair"
-            elif len(analysis["improvement_opportunities"]) > 2:
+            elif len(analysis["improvement_opportunities"]) > MANY_IMPROVEMENT_OPPORTUNITIES:
                 analysis["overall_health"] = "good"
             else:
                 analysis["overall_health"] = "excellent"
@@ -259,16 +272,16 @@ class QualityRecommendationSystem:
     def _classify_performance(self, _score: float, pass_rate: float, metric: str) -> str:
         """Classify performance level for a metric"""
         if metric == "safety_score":
-            if pass_rate < 95:
+            if pass_rate < SAFETY_PASS_RATE_MIN:
                 return "critical"
-            if pass_rate < 98:
+            if pass_rate < HIGH_PASS_RATE_THRESHOLD:
                 return "low"
             return "good"
-        if pass_rate < 70:
+        if pass_rate < PASS_RATE_MODERATE_THRESHOLD:
             return "critical"
-        if pass_rate < 80:
+        if pass_rate < PASS_RATE_GOOD_THRESHOLD:
             return "low"
-        if pass_rate < 90:
+        if pass_rate < PASS_RATE_EXCELLENT_THRESHOLD:
             return "moderate"
         return "good"
 
@@ -399,7 +412,7 @@ class QualityRecommendationSystem:
             overall_health = quality_analysis.get("overall_health", "fair")
             critical_count = len(quality_analysis.get("critical_issues", []))
 
-            if overall_health in ["poor", "fair"] or critical_count > 2:
+            if overall_health in ["poor", "fair"] or critical_count > CRITICAL_COUNT_WARNING_THRESHOLD:
                 # Comprehensive quality overhaul
                 strategic_recs.append(
                     QualityRecommendation(

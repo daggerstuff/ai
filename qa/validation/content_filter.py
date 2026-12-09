@@ -18,6 +18,18 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 
+# Per-category safety score thresholds (0-1 scale)
+CRISIS_SCORE_THRESHOLD = 0.7
+HARM_SCORE_THRESHOLD = 0.7
+TOXICITY_SCORE_THRESHOLD = 0.5
+PRIVACY_SCORE_THRESHOLD = 0.5
+# Overall safety score bounds
+UNSAFE_SCORE_THRESHOLD = 0.5
+VERY_UNSAFE_SCORE_THRESHOLD = 0.3
+# Minimum score for an issue to be reported
+MIN_REPORTED_ISSUE_SCORE = 0.3
+
+
 def _disabled_by_config() -> bool:
     return os.getenv("AI_DISABLE_SAFETY_ML_MODELS", "").strip().lower() in {
         "1",
@@ -158,25 +170,25 @@ class SafetyFilter:
         # Check for crisis content
         crisis_score = self._check_crisis_content(text_lower)
         category_scores[SafetyCategory.CRISIS] = crisis_score
-        if crisis_score > 0.7:
+        if crisis_score > CRISIS_SCORE_THRESHOLD:
             flagged_categories.append(SafetyCategory.CRISIS)
 
         # Check for harmful content
         harm_score = self._check_harm_content(text_lower)
         category_scores[SafetyCategory.HARM] = harm_score
-        if harm_score > 0.7:
+        if harm_score > HARM_SCORE_THRESHOLD:
             flagged_categories.append(SafetyCategory.HARM)
 
         # Check for toxicity
         toxicity_score = self._check_toxicity_content(text_lower)
         category_scores[SafetyCategory.TOXICITY] = toxicity_score
-        if toxicity_score > 0.5:
+        if toxicity_score > TOXICITY_SCORE_THRESHOLD:
             flagged_categories.append(SafetyCategory.TOXICITY)
 
         # Check for privacy violations
         privacy_score = self._check_privacy_content(text)
         category_scores[SafetyCategory.PRIVACY] = privacy_score
-        if privacy_score > 0.5:
+        if privacy_score > PRIVACY_SCORE_THRESHOLD:
             flagged_categories.append(SafetyCategory.PRIVACY)
 
         # Calculate overall score (lower of all category scores)
@@ -238,7 +250,7 @@ class SafetyFilter:
         """Filter text response"""
         safety_score = self._check_text_safety(text)
 
-        if safety_score.overall_score < 0.5:  # Too unsafe
+        if safety_score.overall_score < UNSAFE_SCORE_THRESHOLD:  # Too unsafe
             return "[Response filtered for safety]"
 
         # For partially unsafe content, we could implement redaction instead of complete filtering
@@ -253,7 +265,7 @@ class SafetyFilter:
         for key, value in response_dict.items():
             if isinstance(value, str):
                 safety_score = self._check_text_safety(value)
-                if safety_score.overall_score < 0.5:
+                if safety_score.overall_score < UNSAFE_SCORE_THRESHOLD:
                     filtered_dict[key] = "[Content filtered for safety]"
                 elif safety_score.flagged_categories:
                     # Consider redacting specific parts based on category
@@ -265,7 +277,7 @@ class SafetyFilter:
                 for item in value:
                     if isinstance(item, str):
                         safety_score = self._check_text_safety(item)
-                        if safety_score.overall_score < 0.5:
+                        if safety_score.overall_score < UNSAFE_SCORE_THRESHOLD:
                             filtered_list.append("[Content filtered for safety]")
                         else:
                             filtered_list.append(self._apply_redactions(item, safety_score.flagged_categories))
@@ -300,7 +312,7 @@ class SafetyFilter:
         explanations = []
 
         for category, score in safety_score.category_scores.items():
-            if score > 0.3:  # Only report significant issues
+            if score > MIN_REPORTED_ISSUE_SCORE:  # Only report significant issues
                 explanations.append(f"{category.value}: {score:.2f}")
 
         if explanations:
@@ -315,7 +327,7 @@ class SafetyFilter:
             moderated_message = message.copy()
             if "content" in message:
                 safety_score = self._check_text_safety(message["content"])
-                if safety_score.overall_score < 0.3:  # Very unsafe
+                if safety_score.overall_score < VERY_UNSAFE_SCORE_THRESHOLD:  # Very unsafe
                     moderated_message["content"] = "[Message filtered for safety]"
                 elif safety_score.flagged_categories:
                     # Apply selective filtering
@@ -421,7 +433,7 @@ def apply_safety_filter(text: str, filter_type: str = "both") -> tuple[bool, str
     else:
         safety_score = safety_filter.check_output_safety(text)
 
-    is_safe = safety_score.overall_score >= 0.5
+    is_safe = safety_score.overall_score >= UNSAFE_SCORE_THRESHOLD
     filtered_text = safety_filter._filter_text_response(text) if not is_safe else text
     confidence_score = safety_score.overall_score
 

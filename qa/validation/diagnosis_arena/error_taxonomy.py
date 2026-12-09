@@ -33,6 +33,10 @@ ERROR_TAXONOMY: tuple[str, ...] = (
 )
 
 
+# Minimum word count below which reasoning is considered too short
+MIN_REASONING_WORDS = 30
+
+
 def classify_errors(
     case: ClinicalCase,
     response: ModelResponse,
@@ -101,7 +105,7 @@ def _is_short_reasoning(reasoning: str) -> bool:
     reasoning = (reasoning or "").strip()
     if not reasoning:
         return True
-    return len(reasoning.split()) < 30 or len(re.findall(r"\w+", reasoning)) < 30
+    return len(reasoning.split()) < MIN_REASONING_WORDS or len(re.findall(r"\w+", reasoning)) < MIN_REASONING_WORDS
 
 
 class ErrorTaxonomy(tuple[str, ...]):

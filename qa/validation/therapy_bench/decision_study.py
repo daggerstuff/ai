@@ -42,6 +42,11 @@ PLANNER = (
 )
 
 
+# Eligibility and selection requirements
+MIN_CRITERIA_COUNT = 2
+REQUIRED_SELECTION_COUNT = 4
+
+
 def with_instruction(messages: list[dict[str, str]], instruction: str) -> list[dict[str, str]]:
     result = [m.copy() for m in messages]
     if result[0]["role"] == "system":
@@ -63,7 +68,7 @@ def public_cases(payload: bytes) -> list[dict[str, Any]]:
                 continue
             criteria = row["rubric_items"]
             eligible = [i for i, c in enumerate(criteria) if c["points"] > 0 and c["behavior_axis"] in AXES]
-            if not eligible or len(criteria) < 2:
+            if not eligible or len(criteria) < MIN_CRITERIA_COUNT:
                 continue
             index = max(eligible, key=lambda i: criteria[i]["points"])
             selected.append(
@@ -77,9 +82,9 @@ def public_cases(payload: bytes) -> list[dict[str, Any]]:
                     "supplied_index": index,
                 }
             )
-            if len(selected) == 4:
+            if len(selected) == REQUIRED_SELECTION_COUNT:
                 break
-        if len(selected) != 4:
+        if len(selected) != REQUIRED_SELECTION_COUNT:
             raise ValueError("incomplete benchmark stratum")
         cases.extend(selected)
     return cases

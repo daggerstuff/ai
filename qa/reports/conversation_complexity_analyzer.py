@@ -19,6 +19,28 @@ import numpy as np
 warnings.simplefilter("default")
 
 
+# Minimum sample sizes for meaningful analysis
+MIN_WORDS_FOR_COMPLEXITY = 10
+MIN_METRICS_FOR_ANALYSIS = 10
+# Minimum word length counted as a content word
+MIN_CONTENT_WORD_LENGTH = 3
+# Conversation-level metric tiers
+HIGH_AVG_TURNS_THRESHOLD = 15
+LOW_AVG_TURNS_THRESHOLD = 5
+HIGH_COMPLEXITY_THRESHOLD = 0.7
+LOW_COMPLEXITY_THRESHOLD = 0.3
+HIGH_VOCAB_DIVERSITY_THRESHOLD = 0.6
+LOW_VOCAB_DIVERSITY_THRESHOLD = 0.3
+HIGH_COHERENCE_THRESHOLD = 0.6
+LOW_COHERENCE_THRESHOLD = 0.3
+# Percentage tiers for turn-length distribution
+HIGH_VERY_SHORT_PCT = 50
+HIGH_VERY_LONG_PCT = 30
+# Healthy-range bounds used by recommendations
+MIN_HEALTHY_COMPLEXITY = 0.4
+MAX_HEALTHY_COMPLEXITY = 0.8
+MIN_HEALTHY_COHERENCE = 0.4
+
 @dataclass
 class ConversationMetrics:
     """Individual conversation metrics"""
@@ -328,7 +350,7 @@ class ConversationComplexityAnalyzer:
                 return 0.0
 
             words = re.findall(r"\b[a-zA-Z]+\b", text.lower())
-            if len(words) < 10:
+            if len(words) < MIN_WORDS_FOR_COMPLEXITY:
                 return 0.0
 
             # Calculate word frequency
@@ -388,7 +410,7 @@ class ConversationComplexityAnalyzer:
                 "them",
             }
 
-            content_words = [word for word in words if word not in stop_words and len(word) > 3]
+            content_words = [word for word in words if word not in stop_words and len(word) > MIN_CONTENT_WORD_LENGTH]
 
             if not content_words:
                 return 0.0
@@ -503,7 +525,7 @@ class ConversationComplexityAnalyzer:
     def _calculate_correlations(self, conversation_metrics: list[ConversationMetrics]) -> dict[str, float]:
         """Calculate correlations between different metrics"""
         try:
-            if len(conversation_metrics) < 10:  # Need sufficient data
+            if len(conversation_metrics) < MIN_METRICS_FOR_ANALYSIS:  # Need sufficient data
                 return {}
 
             # Extract metric arrays
@@ -543,34 +565,34 @@ class ConversationComplexityAnalyzer:
         try:
             # Length patterns
             avg_turns = average_metrics.get("avg_turn_count", 0)
-            if avg_turns > 15:
+            if avg_turns > HIGH_AVG_TURNS_THRESHOLD:
                 patterns.append("Dataset contains predominantly long conversations")
-            elif avg_turns < 5:
+            elif avg_turns < LOW_AVG_TURNS_THRESHOLD:
                 patterns.append("Dataset contains predominantly short conversations")
             else:
                 patterns.append("Dataset has balanced conversation lengths")
 
             # Complexity patterns
             avg_complexity = average_metrics.get("avg_overall_complexity", 0)
-            if avg_complexity > 0.7:
+            if avg_complexity > HIGH_COMPLEXITY_THRESHOLD:
                 patterns.append("High complexity conversations with rich vocabulary and deep dialogue")
-            elif avg_complexity < 0.3:
+            elif avg_complexity < LOW_COMPLEXITY_THRESHOLD:
                 patterns.append("Simple conversations with basic vocabulary and structure")
             else:
                 patterns.append("Moderate complexity conversations with balanced characteristics")
 
             # Vocabulary patterns
             avg_vocab_diversity = average_metrics.get("avg_vocabulary_diversity", 0)
-            if avg_vocab_diversity > 0.6:
+            if avg_vocab_diversity > HIGH_VOCAB_DIVERSITY_THRESHOLD:
                 patterns.append("Rich vocabulary diversity across conversations")
-            elif avg_vocab_diversity < 0.3:
+            elif avg_vocab_diversity < LOW_VOCAB_DIVERSITY_THRESHOLD:
                 patterns.append("Limited vocabulary diversity - repetitive language patterns")
 
             # Coherence patterns
             avg_coherence = average_metrics.get("avg_topic_coherence", 0)
-            if avg_coherence > 0.6:
+            if avg_coherence > HIGH_COHERENCE_THRESHOLD:
                 patterns.append("Strong topic coherence - conversations stay on topic")
-            elif avg_coherence < 0.3:
+            elif avg_coherence < LOW_COHERENCE_THRESHOLD:
                 patterns.append("Weak topic coherence - conversations may lack focus")
 
             return patterns
@@ -592,30 +614,30 @@ class ConversationComplexityAnalyzer:
             total_conversations = sum(length_distribution.values())
             if total_conversations > 0:
                 very_short_pct = (length_distribution.get("very_short", 0) / total_conversations) * 100
-                if very_short_pct > 50:
+                if very_short_pct > HIGH_VERY_SHORT_PCT:
                     recommendations.append(
                         "High percentage of very short conversations - consider enhancing dialogue depth"
                     )
 
                 very_long_pct = (length_distribution.get("very_long", 0) / total_conversations) * 100
-                if very_long_pct > 30:
+                if very_long_pct > HIGH_VERY_LONG_PCT:
                     recommendations.append("Many very long conversations - monitor for potential verbosity issues")
 
             # Complexity recommendations
             avg_complexity = average_metrics.get("avg_overall_complexity", 0)
-            if avg_complexity < 0.4:
+            if avg_complexity < MIN_HEALTHY_COMPLEXITY:
                 recommendations.append("Low overall complexity - consider enriching conversation content and structure")
-            elif avg_complexity > 0.8:
+            elif avg_complexity > MAX_HEALTHY_COMPLEXITY:
                 recommendations.append("Very high complexity - ensure conversations remain accessible to users")
 
             # Vocabulary recommendations
             avg_vocab_diversity = average_metrics.get("avg_vocabulary_diversity", 0)
-            if avg_vocab_diversity < 0.3:
+            if avg_vocab_diversity < LOW_VOCAB_DIVERSITY_THRESHOLD:
                 recommendations.append("Limited vocabulary diversity - expand language variety in conversations")
 
             # Coherence recommendations
             avg_coherence = average_metrics.get("avg_topic_coherence", 0)
-            if avg_coherence < 0.4:
+            if avg_coherence < MIN_HEALTHY_COHERENCE:
                 recommendations.append("Improve topic coherence - ensure conversations maintain thematic consistency")
 
             if not recommendations:

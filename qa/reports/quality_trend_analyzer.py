@@ -21,6 +21,13 @@ from scipy import stats
 warnings.simplefilter("default")
 
 
+# Trend-analysis thresholds
+NEGLIGIBLE_SLOPE_THRESHOLD = 0.001
+HIGH_VARIANCE_THRESHOLD = 0.1
+MIN_TREND_POINTS = 3
+P_VALUE_THRESHOLD = 0.05
+
+
 @dataclass
 class QualityTrend:
     """Quality trend data structure"""
@@ -218,7 +225,7 @@ class QualityTrendAnalyzer:
             slope, _intercept, r_value, p_value, _std_err = stats.linregress(x, y)
 
             # Determine trend direction
-            if abs(slope) < 0.001:  # Very small slope
+            if abs(slope) < NEGLIGIBLE_SLOPE_THRESHOLD:  # Very small slope
                 direction = "stable"
             elif slope > 0:
                 direction = "improving"
@@ -330,7 +337,7 @@ class QualityTrendAnalyzer:
         volatile_metrics = [
             name
             for name, trend in trends.items()
-            if np.std(trend.values) > 0.1  # High standard deviation
+            if np.std(trend.values) > HIGH_VARIANCE_THRESHOLD  # High standard deviation
         ]
 
         if volatile_metrics:
@@ -401,7 +408,7 @@ class QualityTrendAnalyzer:
         tests = {}
 
         for name, trend in trends.items():
-            if len(trend.values) < 3:
+            if len(trend.values) < MIN_TREND_POINTS:
                 continue
 
             # Normality test
@@ -411,7 +418,7 @@ class QualityTrendAnalyzer:
                     "test": "Shapiro-Wilk",
                     "statistic": shapiro_stat,
                     "p_value": shapiro_p,
-                    "is_normal": shapiro_p > 0.05,
+                    "is_normal": shapiro_p > P_VALUE_THRESHOLD,
                 }
             except Exception:
                 pass
@@ -423,7 +430,7 @@ class QualityTrendAnalyzer:
                     "test": "Mann-Kendall",
                     "tau": tau,
                     "p_value": p_value,
-                    "has_trend": p_value < 0.05,
+                    "has_trend": p_value < P_VALUE_THRESHOLD,
                 }
             except Exception:
                 pass
@@ -544,7 +551,7 @@ class QualityTrendAnalyzer:
                 # Statistical significance
                 ax = axes[1, 1]
                 p_values = [t.statistical_significance for t in trends.values()]
-                colors = ["green" if p < 0.05 else "red" for p in p_values]
+                colors = ["green" if p < P_VALUE_THRESHOLD else "red" for p in p_values]
                 ax.bar(names, p_values, color=colors)
                 ax.axhline(y=0.05, color="black", linestyle="--", alpha=0.7)
                 ax.set_title("Statistical Significance (p-values)")

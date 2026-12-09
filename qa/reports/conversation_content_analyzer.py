@@ -19,6 +19,37 @@ import numpy as np
 warnings.simplefilter("default")
 
 
+# Minimum text length (chars) required before content analysis runs
+MIN_TEXT_LENGTH_FOR_ANALYSIS = 10
+# Conversation-flow length tiers by turn count
+CONVERSATION_FLOW_SHORT_MAX = 2
+CONVERSATION_FLOW_MEDIUM_MAX = 5
+CONVERSATION_FLOW_EXTENDED_MAX = 10
+# Word-count tiers for conversation length classification
+WORD_COUNT_SHORT_MAX = 50
+WORD_COUNT_MEDIUM_MIN = 50
+WORD_COUNT_MEDIUM_MAX = 200
+WORD_COUNT_LONG_MIN = 200
+# Vocabulary richness tiers (0-1 scale)
+VOCABULARY_RICHNESS_LOW_MAX = 0.3
+VOCABULARY_RICHNESS_MEDIUM_MIN = 0.3
+VOCABULARY_RICHNESS_MEDIUM_MAX = 0.6
+VOCABULARY_RICHNESS_HIGH_MIN = 0.6
+# Content quality score tiers (0-1 scale)
+QUALITY_SCORE_LOW_MAX = 0.4
+QUALITY_SCORE_MEDIUM_MIN = 0.4
+QUALITY_SCORE_MEDIUM_MAX = 0.7
+QUALITY_SCORE_HIGH_MIN = 0.7
+# Recommendation thresholds for aggregate content patterns
+AVG_WORDS_LOW_THRESHOLD = 50
+AVG_WORDS_HIGH_THRESHOLD = 500
+AVG_VOCABULARY_RICHNESS_LOW = 0.3
+AVG_VOCABULARY_RICHNESS_HIGH = 0.8
+LOW_QUALITY_PCT_ALERT = 30
+HIGH_QUALITY_PCT_THRESHOLD = 60
+# Minimum analyzed conversations before recommendations are meaningful
+MIN_SAMPLE_SIZE_FOR_ANALYSIS = 100
+
 @dataclass
 class ContentAnalysis:
     """Conversation content analysis results"""
@@ -216,7 +247,7 @@ class ConversationContentAnalyzer:
 
             all_text = all_text.strip()
 
-            if not all_text or len(all_text) < 10:
+            if not all_text or len(all_text) < MIN_TEXT_LENGTH_FOR_ANALYSIS:
                 return None
 
             # Analyze content
@@ -313,11 +344,11 @@ class ConversationContentAnalyzer:
 
     def _analyze_conversation_flow(self, conversations: list) -> str:
         """Analyze conversation flow pattern"""
-        if len(conversations) <= 2:
+        if len(conversations) <= CONVERSATION_FLOW_SHORT_MAX:
             return "short"
-        if len(conversations) <= 5:
+        if len(conversations) <= CONVERSATION_FLOW_MEDIUM_MAX:
             return "medium"
-        if len(conversations) <= 10:
+        if len(conversations) <= CONVERSATION_FLOW_EXTENDED_MAX:
             return "extended"
         return "long"
 
@@ -365,9 +396,9 @@ class ConversationContentAnalyzer:
                 "average_vocabulary_richness": float(avg_vocabulary_richness),
                 "average_quality_score": float(avg_quality_score),
                 "word_count_distribution": {
-                    "short": len([a for a in content_analyses if a.word_count < 50]),
-                    "medium": len([a for a in content_analyses if 50 <= a.word_count < 200]),
-                    "long": len([a for a in content_analyses if a.word_count >= 200]),
+                    "short": len([a for a in content_analyses if a.word_count < WORD_COUNT_SHORT_MAX]),
+                    "medium": len([a for a in content_analyses if WORD_COUNT_MEDIUM_MIN <= a.word_count < WORD_COUNT_MEDIUM_MAX]),
+                    "long": len([a for a in content_analyses if a.word_count >= WORD_COUNT_LONG_MIN]),
                 },
             }
 
@@ -382,9 +413,9 @@ class ConversationContentAnalyzer:
             # Vocabulary analysis
             vocabulary_analysis = {
                 "richness_distribution": {
-                    "low": len([a for a in content_analyses if a.vocabulary_richness < 0.3]),
-                    "medium": len([a for a in content_analyses if 0.3 <= a.vocabulary_richness < 0.6]),
-                    "high": len([a for a in content_analyses if a.vocabulary_richness >= 0.6]),
+                    "low": len([a for a in content_analyses if a.vocabulary_richness < VOCABULARY_RICHNESS_LOW_MAX]),
+                    "medium": len([a for a in content_analyses if VOCABULARY_RICHNESS_MEDIUM_MIN <= a.vocabulary_richness < VOCABULARY_RICHNESS_MEDIUM_MAX]),
+                    "high": len([a for a in content_analyses if a.vocabulary_richness >= VOCABULARY_RICHNESS_HIGH_MIN]),
                 },
                 "average_richness": float(avg_vocabulary_richness),
             }
@@ -395,9 +426,9 @@ class ConversationContentAnalyzer:
 
             # Quality distribution
             quality_distribution = {
-                "low": len([a for a in content_analyses if a.content_quality_score < 0.4]),
-                "medium": len([a for a in content_analyses if 0.4 <= a.content_quality_score < 0.7]),
-                "high": len([a for a in content_analyses if a.content_quality_score >= 0.7]),
+                "low": len([a for a in content_analyses if a.content_quality_score < QUALITY_SCORE_LOW_MAX]),
+                "medium": len([a for a in content_analyses if QUALITY_SCORE_MEDIUM_MIN <= a.content_quality_score < QUALITY_SCORE_MEDIUM_MAX]),
+                "high": len([a for a in content_analyses if a.content_quality_score >= QUALITY_SCORE_HIGH_MIN]),
             }
 
             # Generate recommendations
@@ -441,29 +472,29 @@ class ConversationContentAnalyzer:
         try:
             # Word count recommendations
             avg_words = content_patterns.get("average_word_count", 0)
-            if avg_words < 50:
+            if avg_words < AVG_WORDS_LOW_THRESHOLD:
                 recommendations.append("Consider enhancing conversation depth - average word count is low")
-            elif avg_words > 500:
+            elif avg_words > AVG_WORDS_HIGH_THRESHOLD:
                 recommendations.append("Monitor for overly verbose conversations that may reduce engagement")
 
             # Vocabulary richness recommendations
             avg_richness = vocabulary_analysis.get("average_richness", 0)
-            if avg_richness < 0.3:
+            if avg_richness < AVG_VOCABULARY_RICHNESS_LOW:
                 recommendations.append("Improve vocabulary diversity to enhance conversation quality")
-            elif avg_richness > 0.8:
+            elif avg_richness > AVG_VOCABULARY_RICHNESS_HIGH:
                 recommendations.append("Excellent vocabulary diversity - maintain current standards")
 
             # Quality distribution recommendations
             low_quality_pct = (quality_distribution.get("low", 0) / total_analyzed) * 100
-            if low_quality_pct > 30:
+            if low_quality_pct > LOW_QUALITY_PCT_ALERT:
                 recommendations.append("High percentage of low-quality conversations - review content standards")
 
             high_quality_pct = (quality_distribution.get("high", 0) / total_analyzed) * 100
-            if high_quality_pct > 60:
+            if high_quality_pct > HIGH_QUALITY_PCT_THRESHOLD:
                 recommendations.append("Strong content quality - consider using as training examples")
 
             # General recommendations
-            if total_analyzed < 100:
+            if total_analyzed < MIN_SAMPLE_SIZE_FOR_ANALYSIS:
                 recommendations.append("Increase sample size for more comprehensive content analysis")
 
             recommendations.append("Regular content quality monitoring recommended")

@@ -21,6 +21,21 @@ from scipy.stats import gaussian_kde
 warnings.simplefilter("default")
 
 
+# Sample-size requirements
+MIN_GROUP_SIZE_FOR_ANALYSIS = 10
+MIN_CATEGORY_COUNT = 2
+# Significance thresholds
+P_VALUE_VERY_SIGNIFICANT_THRESHOLD = 0.001
+P_VALUE_SIGNIFICANT_THRESHOLD = 0.01
+P_VALUE_THRESHOLD = 0.05
+# Distribution-shape thresholds
+SYMMETRIC_SKEWNESS_THRESHOLD = 0.5
+# Effect-size tiers (Cohen's d conventions)
+EFFECT_SIZE_NEGLIGIBLE_MAX = 0.2
+EFFECT_SIZE_SMALL_MAX = 0.5
+EFFECT_SIZE_MEDIUM_MAX = 0.8
+
+
 @dataclass
 class DistributionAnalysis:
     """Quality distribution analysis results"""
@@ -182,7 +197,7 @@ class QualityDistributionAnalyzer:
             grouped = df.groupby(category_col)
 
             for category_value, group in grouped:
-                if len(group) < 10:  # Skip small groups
+                if len(group) < MIN_GROUP_SIZE_FOR_ANALYSIS:  # Skip small groups
                     continue
 
                 values = group[metric_col].dropna().tolist()
@@ -250,13 +265,13 @@ class QualityDistributionAnalyzer:
             # Test for normality
             _shapiro_stat, shapiro_p = stats.shapiro(values_array[:5000])  # Limit for shapiro test
 
-            if shapiro_p > 0.05:
+            if shapiro_p > P_VALUE_THRESHOLD:
                 return "normal"
 
             # Test for exponential
             try:
                 _ks_stat, ks_p = stats.kstest(values_array, "expon")
-                if ks_p > 0.05:
+                if ks_p > P_VALUE_THRESHOLD:
                     return "exponential"
             except Exception:
                 pass
@@ -264,14 +279,14 @@ class QualityDistributionAnalyzer:
             # Test for uniform
             try:
                 _ks_stat, ks_p = stats.kstest(values_array, "uniform")
-                if ks_p > 0.05:
+                if ks_p > P_VALUE_THRESHOLD:
                     return "uniform"
             except Exception:
                 pass
 
             # Check skewness for distribution type
             skewness = stats.skew(values_array)
-            if abs(skewness) < 0.5:
+            if abs(skewness) < SYMMETRIC_SKEWNESS_THRESHOLD:
                 return "approximately_normal"
             if skewness > 1:
                 return "right_skewed"
@@ -342,7 +357,7 @@ class QualityDistributionAnalyzer:
                 # Get all category values for this metric
                 categories = list(metric_distributions.keys())
 
-                if len(categories) < 2:
+                if len(categories) < MIN_CATEGORY_COUNT:
                     continue
 
                 # Compare each pair of categories
@@ -385,20 +400,20 @@ class QualityDistributionAnalyzer:
             effect_size = abs(mean1 - mean2) / pooled_std if pooled_std > 0 else 0
 
             # Interpret results
-            if p_value < 0.001:
+            if p_value < P_VALUE_VERY_SIGNIFICANT_THRESHOLD:
                 significance = "highly significant"
-            elif p_value < 0.01:
+            elif p_value < P_VALUE_SIGNIFICANT_THRESHOLD:
                 significance = "very significant"
-            elif p_value < 0.05:
+            elif p_value < P_VALUE_THRESHOLD:
                 significance = "significant"
             else:
                 significance = "not significant"
 
-            if effect_size < 0.2:
+            if effect_size < EFFECT_SIZE_NEGLIGIBLE_MAX:
                 effect_interpretation = "negligible"
-            elif effect_size < 0.5:
+            elif effect_size < EFFECT_SIZE_SMALL_MAX:
                 effect_interpretation = "small"
-            elif effect_size < 0.8:
+            elif effect_size < EFFECT_SIZE_MEDIUM_MAX:
                 effect_interpretation = "medium"
             else:
                 effect_interpretation = "large"

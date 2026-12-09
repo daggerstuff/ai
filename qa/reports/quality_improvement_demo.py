@@ -20,6 +20,12 @@ import seaborn as sns
 warnings.simplefilter("default")
 
 
+# Improvement-percentage tiers (percent)
+IMPROVEMENT_MINOR_THRESHOLD = 2
+IMPROVEMENT_MODERATE_THRESHOLD = 5
+IMPROVEMENT_MAJOR_THRESHOLD = 10
+
+
 @dataclass
 class QualityImprovement:
     """Quality improvement tracking data"""
@@ -142,9 +148,9 @@ class QualityImprovementDemo:
             improvement_percentage = ((current_value - baseline_value) / baseline_value) * 100
 
             # Determine final direction based on actual change
-            if improvement_percentage > 2:
+            if improvement_percentage > IMPROVEMENT_MINOR_THRESHOLD:
                 final_direction = "improving"
-            elif improvement_percentage < -2:
+            elif improvement_percentage < -IMPROVEMENT_MINOR_THRESHOLD:
                 final_direction = "declining"
             else:
                 final_direction = "stable"
@@ -205,19 +211,19 @@ class QualityImprovementDemo:
         """Generate improvement recommendation"""
         try:
             if direction == "improving":
-                if improvement_percentage > 10:
+                if improvement_percentage > IMPROVEMENT_MAJOR_THRESHOLD:
                     return (
                         f"Excellent progress in {metric.replace('_', ' ')}! Continue current practices and consider "
                         f"scaling"
                     )
-                if improvement_percentage > 5:
+                if improvement_percentage > IMPROVEMENT_MODERATE_THRESHOLD:
                     return f"Good improvement in {metric.replace('_', ' ')}. Monitor trends and maintain focus"
                 return f"Slight improvement in {metric.replace('_', ' ')}. Continue current approach"
 
             if direction == "declining":
-                if abs(improvement_percentage) > 10:
+                if abs(improvement_percentage) > IMPROVEMENT_MAJOR_THRESHOLD:
                     return f"URGENT: Significant decline in {metric.replace('_', ' ')}. Immediate intervention required"
-                if abs(improvement_percentage) > 5:
+                if abs(improvement_percentage) > IMPROVEMENT_MODERATE_THRESHOLD:
                     return f"Concerning decline in {metric.replace('_', ' ')}. Review and adjust processes"
                 return f"Minor decline in {metric.replace('_', ' ')}. Monitor closely and investigate causes"
 
@@ -249,7 +255,10 @@ class QualityImprovementDemo:
             ax = axes[0, 0]
             metrics = list(improvements.keys())
             percentages = [imp.improvement_percentage for imp in improvements.values()]
-            colors = ["green" if p > 2 else "red" if p < -2 else "orange" for p in percentages]
+            colors = [
+                "green" if p > IMPROVEMENT_MINOR_THRESHOLD else "red" if p < -IMPROVEMENT_MINOR_THRESHOLD else "orange"
+                for p in percentages
+            ]
 
             bars = ax.bar(range(len(metrics)), percentages, color=colors, alpha=0.7)
             ax.set_title("Improvement Percentages by Metric")
@@ -372,9 +381,9 @@ class QualityImprovementDemo:
                 },
                 "executive_summary": {
                     "overall_trend": "improving"
-                    if avg_improvement > 2
+                    if avg_improvement > IMPROVEMENT_MINOR_THRESHOLD
                     else "declining"
-                    if avg_improvement < -2
+                    if avg_improvement < -IMPROVEMENT_MINOR_THRESHOLD
                     else "stable",
                     "average_improvement_percentage": float(avg_improvement),
                     "average_confidence_level": float(avg_confidence),

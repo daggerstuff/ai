@@ -21,6 +21,19 @@ from scipy import stats
 warnings.simplefilter("default")
 
 
+# Sample-size requirements for comparisons
+MIN_GROUP_COUNT = 2
+MIN_SAMPLES_FOR_COMPARISON = 10
+# P-value significance tiers
+P_VALUE_VERY_SIGNIFICANT_THRESHOLD = 0.001
+P_VALUE_SIGNIFICANT_THRESHOLD = 0.01
+P_VALUE_THRESHOLD = 0.05
+# Effect-size tiers (Cohen's d conventions)
+EFFECT_SIZE_NEGLIGIBLE_MAX = 0.2
+EFFECT_SIZE_SMALL_MAX = 0.5
+EFFECT_SIZE_MEDIUM_MAX = 0.8
+
+
 @dataclass
 class QualityComparison:
     """Quality comparison results"""
@@ -123,7 +136,7 @@ class QualityComparisonSystem:
             # Get unique category values
             category_values = df[category].dropna().unique()
 
-            if len(category_values) < 2:
+            if len(category_values) < MIN_GROUP_COUNT:
                 return comparisons
 
             # Compare each pair of categories for each metric
@@ -151,7 +164,9 @@ class QualityComparisonSystem:
             data_a = df[df[category_type] == cat_a]
             data_b = df[df[category_type] == cat_b]
 
-            if len(data_a) < 10 or len(data_b) < 10:  # Need sufficient data
+            if (
+                len(data_a) < MIN_SAMPLES_FOR_COMPARISON or len(data_b) < MIN_SAMPLES_FOR_COMPARISON
+            ):  # Need sufficient data
                 return None
 
             # Calculate metric values
@@ -234,21 +249,21 @@ class QualityComparisonSystem:
         """Interpret comparison results"""
         try:
             # Statistical significance
-            if p_value < 0.001:
+            if p_value < P_VALUE_VERY_SIGNIFICANT_THRESHOLD:
                 significance = "highly significant"
-            elif p_value < 0.01:
+            elif p_value < P_VALUE_SIGNIFICANT_THRESHOLD:
                 significance = "very significant"
-            elif p_value < 0.05:
+            elif p_value < P_VALUE_THRESHOLD:
                 significance = "significant"
             else:
                 significance = "not significant"
 
             # Effect size interpretation
-            if effect_size < 0.2:
+            if effect_size < EFFECT_SIZE_NEGLIGIBLE_MAX:
                 effect_desc = "negligible"
-            elif effect_size < 0.5:
+            elif effect_size < EFFECT_SIZE_SMALL_MAX:
                 effect_desc = "small"
-            elif effect_size < 0.8:
+            elif effect_size < EFFECT_SIZE_MEDIUM_MAX:
                 effect_desc = "medium"
             else:
                 effect_desc = "large"
@@ -456,7 +471,7 @@ class QualityComparisonSystem:
                 effect_sizes = [comp.effect_size for comp in category_comparisons]
 
                 significant_comparisons = [
-                    comp for comp in category_comparisons if comp.statistical_significance < 0.05
+                    comp for comp in category_comparisons if comp.statistical_significance < P_VALUE_THRESHOLD
                 ]
 
                 summary[category] = {
@@ -466,7 +481,7 @@ class QualityComparisonSystem:
                     "average_percentage_difference": float(np.mean(percentage_diffs)),
                     "max_percentage_difference": float(np.max(np.abs(percentage_diffs))),
                     "average_effect_size": float(np.mean(effect_sizes)),
-                    "large_effect_count": len([es for es in effect_sizes if es > 0.8]),
+                    "large_effect_count": len([es for es in effect_sizes if es > EFFECT_SIZE_MEDIUM_MAX]),
                 }
 
             return summary
@@ -498,7 +513,7 @@ def main():
 
     # Show key findings
     for category_comparisons in comparisons.values():
-        len([c for c in category_comparisons if c.statistical_significance < 0.05])
+        len([c for c in category_comparisons if c.statistical_significance < P_VALUE_THRESHOLD])
         np.mean([c.percentage_difference for c in category_comparisons])
 
 

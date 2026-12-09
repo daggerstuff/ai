@@ -49,6 +49,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+# HTTP and performance alert thresholds
+HTTP_CLIENT_ERROR_THRESHOLD = 400
+ERROR_RATE_HIGH_PCT = 5
+SLOW_RESPONSE_TIME_MS = 1000
+RESPONSE_TIME_DEGRADED_MS = 500
+
+
 class MetricType(Enum):
     """Types of metrics"""
 
@@ -296,7 +303,7 @@ class PerformanceAnalyzer:
         for metric in self.collector.performance_metrics:
             if metric.timestamp >= cutoff_time and (endpoint is None or metric.endpoint == endpoint):
                 total_requests += 1
-                if metric.status_code >= 400:
+                if metric.status_code >= HTTP_CLIENT_ERROR_THRESHOLD:
                     error_requests += 1
 
         if total_requests == 0:
@@ -488,9 +495,9 @@ class DashboardGenerator:
         avg_response_time = self.analyzer.get_response_time_percentiles(time_window_minutes=60).get("mean", 0)
 
         # Determine overall health
-        if error_rate > 5 or avg_response_time > 1000:
+        if error_rate > ERROR_RATE_HIGH_PCT or avg_response_time > SLOW_RESPONSE_TIME_MS:
             system_health = ServiceHealth.UNHEALTHY
-        elif error_rate > 1 or avg_response_time > 500:
+        elif error_rate > 1 or avg_response_time > RESPONSE_TIME_DEGRADED_MS:
             system_health = ServiceHealth.DEGRADED
         else:
             system_health = ServiceHealth.HEALTHY

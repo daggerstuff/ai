@@ -24,6 +24,18 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Metrics-history retention and analysis windows
+MAX_METRICS_HISTORY = 1000
+TREND_WINDOW_SIZE = 10
+MIN_METRICS_FOR_ANALYSIS = 2
+ALERT_SPIKE_THRESHOLD = 10
+# SLA targets
+UPTIME_TARGET_PERCENT = 99.9
+MAX_RESPONSE_TIME_MS = 200
+# Alert-severity count thresholds
+MANY_HIGH_ALERTS_THRESHOLD = 3
+
+
 class AlertSeverity(Enum):
     CRITICAL = "critical"
     HIGH = "high"
@@ -434,7 +446,7 @@ class PostLaunchMonitor:
             self.metrics_history[metric.metric_name].append(metric)
 
             # Keep only last 1000 entries per metric
-            if len(self.metrics_history[metric.metric_name]) > 1000:
+            if len(self.metrics_history[metric.metric_name]) > MAX_METRICS_HISTORY:
                 self.metrics_history[metric.metric_name] = self.metrics_history[metric.metric_name][-1000:]
 
         except Exception as e:
@@ -580,7 +592,9 @@ class PostLaunchMonitor:
                         "current_value": metrics_list[-1].value,
                         "unit": metrics_list[-1].unit,
                         "timestamp": metrics_list[-1].timestamp.isoformat(),
-                        "trend": self._calculate_trend(metrics_list[-10:]) if len(metrics_list) >= 10 else "stable",
+                        "trend": self._calculate_trend(metrics_list[-TREND_WINDOW_SIZE:])
+                        if len(metrics_list) >= TREND_WINDOW_SIZE
+                        else "stable",
                     }
 
             # Get recent business metrics
@@ -624,7 +638,7 @@ class PostLaunchMonitor:
 
     def _calculate_trend(self, metrics: list[MetricData]) -> str:
         """Calculate trend for metrics."""
-        if len(metrics) < 2:
+        if len(metrics) < MIN_METRICS_FOR_ANALYSIS:
             return "stable"
 
         first_half = metrics[: len(metrics) // 2]
@@ -647,7 +661,7 @@ class PostLaunchMonitor:
 
             if critical_alerts > 0:
                 return "critical"
-            if high_alerts > 3:
+            if high_alerts > MANY_HIGH_ALERTS_THRESHOLD:
                 return "warning"
             return "healthy"
 
@@ -682,10 +696,10 @@ class PostLaunchMonitor:
                 "sla_compliance": {
                     "uptime_sla": "99.9%",
                     "uptime_actual": f"{current_uptime:.2f}%",
-                    "uptime_met": current_uptime >= 99.9,
+                    "uptime_met": current_uptime >= UPTIME_TARGET_PERCENT,
                     "response_time_sla": "200ms",
                     "response_time_actual": f"{current_response_time:.1f}ms",
-                    "response_time_met": current_response_time <= 200,
+                    "response_time_met": current_response_time <= MAX_RESPONSE_TIME_MS,
                 },
                 "alert_summary": {
                     "total_alerts": len(self.alerts),
@@ -735,16 +749,16 @@ class PostLaunchMonitor:
 
             # Check SLA compliance
             uptime_metrics = self.metrics_history.get("system_uptime", [])
-            if uptime_metrics and uptime_metrics[-1].value < 99.9:
+            if uptime_metrics and uptime_metrics[-1].value < UPTIME_TARGET_PERCENT:
                 recommendations.append("Uptime below SLA - investigate causes and implement improvements")
 
             response_time_metrics = self.metrics_history.get("api_response_time_p95", [])
-            if response_time_metrics and response_time_metrics[-1].value > 200:
+            if response_time_metrics and response_time_metrics[-1].value > MAX_RESPONSE_TIME_MS:
                 recommendations.append("Response time above SLA - optimize performance")
 
             # Check alert trends
             recent_alerts = [a for a in self.alerts if a.timestamp > datetime.now(UTC) - timedelta(hours=24)]
-            if len(recent_alerts) > 10:
+            if len(recent_alerts) > ALERT_SPIKE_THRESHOLD:
                 recommendations.append("High alert volume - review and optimize monitoring thresholds")
 
             return recommendations

@@ -22,6 +22,10 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
+# Minimum conversations for meaningful distribution analysis
+MIN_CONVERSATIONS_FOR_ANALYSIS = 30
+
+
 class QualityDistributionAnalysisLauncher:
     """
     Enterprise-grade launcher for quality distribution analysis system.
@@ -125,7 +129,7 @@ class QualityDistributionAnalysisLauncher:
                 latest_date,
             ) = result
 
-            if total_conversations < 30:  # Minimum for meaningful distribution analysis
+            if total_conversations < MIN_CONVERSATIONS_FOR_ANALYSIS:  # Minimum for meaningful distribution analysis
                 logger.error(
                     f"❌ Insufficient data for distribution analysis: only {total_conversations} conversations"
                 )

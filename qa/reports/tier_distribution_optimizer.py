@@ -20,6 +20,26 @@ import seaborn as sns
 warnings.simplefilter("default")
 
 
+# Dataset-size tiers by conversation count
+LARGE_TIER_DATASET_THRESHOLD = 50000
+SMALL_TIER_DATASET_THRESHOLD = 5000
+# Average-words-per-conversation tiers
+LONG_CONVERSATION_AVG_WORDS = 300
+SHORT_CONVERSATION_AVG_WORDS = 100
+# Dataset diversity, processing, and difference thresholds
+MIN_UNIQUE_DATASETS_FOR_DIVERSITY = 5
+EXCELLENT_PROCESSING_RATE = 0.95
+MIN_PROCESSING_RATE = 0.8
+SIGNIFICANT_DISTRIBUTION_DIFFERENCE_PCT = 5
+MANY_RECOMMENDATIONS_THRESHOLD = 3
+MIN_PROCESSING_EFFICIENCY = 90
+MIN_AVG_WORD_COUNT = 50
+# Effort tiers for optimization prioritization
+EFFORT_HIGH_THRESHOLD = 50
+EFFORT_MEDIUM_THRESHOLD = 20
+MANY_REBALANCING_RECOMMENDATIONS = 3
+
+
 @dataclass
 class TierAnalysis:
     """Tier analysis results"""
@@ -199,30 +219,30 @@ class TierDistributionOptimizer:
 
         try:
             # Volume characteristics
-            if len(tier_data) > 50000:
+            if len(tier_data) > LARGE_TIER_DATASET_THRESHOLD:
                 characteristics.append("High volume tier")
-            elif len(tier_data) < 5000:
+            elif len(tier_data) < SMALL_TIER_DATASET_THRESHOLD:
                 characteristics.append("Low volume tier")
 
             # Content characteristics
             avg_words = tier_data["word_count"].fillna(0).mean()
-            if avg_words > 300:
+            if avg_words > LONG_CONVERSATION_AVG_WORDS:
                 characteristics.append("Rich content conversations")
-            elif avg_words < 100:
+            elif avg_words < SHORT_CONVERSATION_AVG_WORDS:
                 characteristics.append("Concise conversations")
 
             # Dataset diversity
             unique_datasets = tier_data["dataset_source"].nunique()
-            if unique_datasets > 5:
+            if unique_datasets > MIN_UNIQUE_DATASETS_FOR_DIVERSITY:
                 characteristics.append("Multi-dataset tier")
             elif unique_datasets == 1:
                 characteristics.append("Single-dataset tier")
 
             # Processing characteristics
             processing_rate = len(tier_data[tier_data["processing_status"] == "processed"]) / len(tier_data)
-            if processing_rate > 0.95:
+            if processing_rate > EXCELLENT_PROCESSING_RATE:
                 characteristics.append("High processing success rate")
-            elif processing_rate < 0.8:
+            elif processing_rate < MIN_PROCESSING_RATE:
                 characteristics.append("Processing challenges")
 
             # Tier-specific characteristics
@@ -331,7 +351,7 @@ class TierDistributionOptimizer:
 
                 difference = optimal_pct - current_pct
 
-                if abs(difference) > 5:  # 5% threshold
+                if abs(difference) > SIGNIFICANT_DISTRIBUTION_DIFFERENCE_PCT:  # 5% threshold
                     if difference > 0:
                         recommendations.append(
                             f"Increase {tier} representation by {difference:.1f}% to reach optimal distribution"
@@ -342,7 +362,7 @@ class TierDistributionOptimizer:
                         )
 
             # General recommendations
-            if len(recommendations) > 3:
+            if len(recommendations) > MANY_RECOMMENDATIONS_THRESHOLD:
                 recommendations.append("Consider gradual rebalancing over multiple phases to minimize disruption")
 
             if not recommendations:
@@ -374,13 +394,13 @@ class TierDistributionOptimizer:
                     improvements.append(f"Improve {tier} quality by {gap:.2f} points to meet threshold")
 
                 # Processing efficiency improvements
-                if analysis.processing_efficiency < 90:
+                if analysis.processing_efficiency < MIN_PROCESSING_EFFICIENCY:
                     improvements.append(
                         f"Address processing issues in {tier} (current: {analysis.processing_efficiency:.1f}%)"
                     )
 
                 # Content improvements
-                if analysis.avg_word_count < 50:
+                if analysis.avg_word_count < MIN_AVG_WORD_COUNT:
                     improvements.append(f"Enhance content depth in {tier} - average word count is low")
 
             # General improvements
@@ -416,7 +436,11 @@ class TierDistributionOptimizer:
                     "rebalancing_effort": float(rebalancing_effort),
                     "quality_effort": float(quality_effort),
                     "total_effort": float(total_effort),
-                    "priority": "high" if total_effort > 50 else "medium" if total_effort > 20 else "low",
+                    "priority": "high"
+                    if total_effort > EFFORT_HIGH_THRESHOLD
+                    else "medium"
+                    if total_effort > EFFORT_MEDIUM_THRESHOLD
+                    else "low",
                 }
 
             return {
@@ -655,7 +679,9 @@ class TierDistributionOptimizer:
                 "most_represented_tier": most_represented[0],
                 "least_represented_tier": least_represented[0],
                 "distribution_balance_score": float(1.0 - np.std(distribution_values) / 100),
-                "optimization_priority": "high" if len(optimization.rebalancing_recommendations) > 3 else "medium",
+                "optimization_priority": "high"
+                if len(optimization.rebalancing_recommendations) > MANY_REBALANCING_RECOMMENDATIONS
+                else "medium",
                 "expected_quality_improvement": optimization.expected_impact.get("quality_improvement", 0),
                 "timeline_weeks": optimization.resource_allocation.get("optimization_timeline_weeks", 8),
             }

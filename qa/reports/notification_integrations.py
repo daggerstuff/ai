@@ -23,6 +23,11 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# HTTP status codes checked for notification delivery
+HTTP_OK = 200
+HTTP_ACCEPTED = 202
+
+
 class NotificationPriority(Enum):
     """Notification priority levels"""
 
@@ -191,7 +196,7 @@ class SlackNotifier:
                     headers={"Content-Type": "application/json"},
                 ) as response,
             ):
-                if response.status == 200:
+                if response.status == HTTP_OK:
                     logger.info(f"Slack notification sent: {message.title}")
                     return True
                 logger.error(f"Slack notification failed: {response.status}")
@@ -279,7 +284,7 @@ class PagerDutyNotifier:
                     headers={"Content-Type": "application/json"},
                 ) as response,
             ):
-                if response.status == 202:
+                if response.status == HTTP_ACCEPTED:
                     logger.info(f"PagerDuty notification sent: {message.title}")
                     return True
                 logger.error(f"PagerDuty notification failed: {response.status}")

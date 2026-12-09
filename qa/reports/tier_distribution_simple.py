@@ -19,6 +19,15 @@ import seaborn as sns
 warnings.simplefilter("default")
 
 
+# Tier-distribution imbalance thresholds
+HIGH_STD_DEV_THRESHOLD = 20
+DOMINANT_TIER_MAX_SHARE_PCT = 60
+MIN_TIER_SHARE_PCT = 5
+# Per-tier average-word-count tiers
+AVG_WORDS_LOW_THRESHOLD = 50
+AVG_WORDS_HIGH_THRESHOLD = 500
+
+
 class SimpleTierDistributionOptimizer:
     """Simple tier distribution analysis and optimization system"""
 
@@ -105,12 +114,12 @@ class SimpleTierDistributionOptimizer:
             percentages = tier_summary["percentage"].values
             if len(percentages) > 1:
                 std_dev = np.std(percentages)
-                if std_dev > 20:  # High variation
+                if std_dev > HIGH_STD_DEV_THRESHOLD:  # High variation
                     recommendations.append("High tier distribution imbalance detected - consider rebalancing")
 
                 # Check for dominant tiers
                 max_pct = percentages.max()
-                if max_pct > 60:
+                if max_pct > DOMINANT_TIER_MAX_SHARE_PCT:
                     dominant_tier = tier_summary.loc[tier_summary["percentage"].idxmax(), "tier"]
                     recommendations.append(
                         f"Tier '{dominant_tier}' dominates with {max_pct:.1f}% - consider diversification"
@@ -118,7 +127,7 @@ class SimpleTierDistributionOptimizer:
 
                 # Check for underrepresented tiers
                 min_pct = percentages.min()
-                if min_pct < 5:
+                if min_pct < MIN_TIER_SHARE_PCT:
                     underrep_tier = tier_summary.loc[tier_summary["percentage"].idxmin(), "tier"]
                     recommendations.append(
                         f"Tier '{underrep_tier}' is underrepresented with {min_pct:.1f}% - consider expansion"
@@ -129,11 +138,11 @@ class SimpleTierDistributionOptimizer:
                 tier_name = row["tier"]
                 avg_words = row["avg_word_count"]
 
-                if avg_words < 50:
+                if avg_words < AVG_WORDS_LOW_THRESHOLD:
                     recommendations.append(
                         f"Tier '{tier_name}' has low word count ({avg_words:.1f}) - enhance content depth"
                     )
-                elif avg_words > 500:
+                elif avg_words > AVG_WORDS_HIGH_THRESHOLD:
                     recommendations.append(
                         f"Tier '{tier_name}' has high word count ({avg_words:.1f}) - monitor for verbosity"
                     )

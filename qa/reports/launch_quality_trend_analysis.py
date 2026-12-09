@@ -21,6 +21,11 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
+# Minimum data requirements for trend analysis
+MIN_DAYS_WITH_DATA = 7
+MIN_CONVERSATIONS_FOR_ANALYSIS = 50
+
+
 class QualityTrendAnalysisLauncher:
     """
     Enterprise-grade launcher for quality trend analysis system.
@@ -116,13 +121,13 @@ class QualityTrendAnalysisLauncher:
             result = cursor.fetchone()
             days_with_data, total_conversations, earliest_date, latest_date = result
 
-            if days_with_data < 7:
+            if days_with_data < MIN_DAYS_WITH_DATA:
                 logger.error(f"❌ Insufficient data for trend analysis: only {days_with_data} days with quality data")
                 logger.info("💡 Need at least 7 days of quality data for meaningful trend analysis")
                 conn.close()
                 return False
 
-            if total_conversations < 50:
+            if total_conversations < MIN_CONVERSATIONS_FOR_ANALYSIS:
                 logger.error(
                     f"❌ Insufficient conversations for trend analysis: only {total_conversations} conversations"
                 )

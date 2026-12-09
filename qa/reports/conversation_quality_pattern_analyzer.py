@@ -32,6 +32,42 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 warnings.simplefilter("default")
 
 
+# Minimum conversation text length (chars) for analysis
+MIN_CONVERSATION_TEXT_LENGTH = 10
+# Quality score tiers on the 0-100 scale
+QUALITY_SCORE_HIGH_THRESHOLD = 75
+QUALITY_SCORE_LOW_THRESHOLD = 25
+# Engagement score tiers
+ENGAGEMENT_SCORE_HIGH_THRESHOLD = 70
+ENGAGEMENT_SCORE_LOW_THRESHOLD = 30
+# Flow score tiers
+FLOW_SCORE_HIGH_THRESHOLD = 60
+FLOW_SCORE_LOW_THRESHOLD = 30
+# Content score tiers
+CONTENT_SCORE_HIGH_THRESHOLD = 70
+CONTENT_SCORE_LOW_THRESHOLD = 30
+# Coherence score tiers
+COHERENCE_SCORE_HIGH_THRESHOLD = 70
+COHERENCE_SCORE_LOW_THRESHOLD = 30
+# Correlation magnitude considered strong / very strong
+CORRELATION_STRONG_THRESHOLD = 0.7
+CORRELATION_VERY_STRONG_THRESHOLD = 0.8
+# Minimum acceptable mean scores per quality dimension
+MIN_MEAN_QUALITY_SCORE = 50
+MIN_MEAN_ENGAGEMENT_SCORE = 40
+MIN_MEAN_FLOW_SCORE = 45
+MIN_MEAN_CONTENT_SCORE = 35
+# Alert thresholds for counts of poorly-scoring conversations
+LOW_ENGAGEMENT_COUNT_ALERT_THRESHOLD = 100
+POOR_FLOW_COUNT_ALERT_THRESHOLD = 50
+LOW_CONTENT_COUNT_ALERT_THRESHOLD = 75
+# Minimum lines needed to compute response overlap
+MIN_RESPONSE_LINES = 2
+# Minimum word-overlap ratio before a topic shift is flagged
+MIN_TOPIC_OVERLAP_RATIO = 0.1
+# Axis label truncation length for dataset names
+LABEL_TRUNCATE_10 = 10
+
 class ConversationQualityPatternAnalyzer:
     def __init__(self, db_path: str = str(_PROJECT_ROOT / "ai" / "database" / "conversations.db")):
         self.db_path = db_path
@@ -107,7 +143,7 @@ class ConversationQualityPatternAnalyzer:
         df["chars_per_word"] = df["text_length"] / df["word_count"].replace(0, 1)  # Avoid division by zero
 
         # Filter out empty conversations
-        return df[df["conversation_text"].str.len() > 10]
+        return df[df["conversation_text"].str.len() > MIN_CONVERSATION_TEXT_LENGTH]
 
     def _extract_text_from_json(self, json_str: str) -> str:
         """Extract readable text from conversations JSON"""
@@ -206,8 +242,8 @@ class ConversationQualityPatternAnalyzer:
                 "mean_quality_score": quality_df["overall_quality"].mean(),
                 "median_quality_score": quality_df["overall_quality"].median(),
                 "quality_std": quality_df["overall_quality"].std(),
-                "high_quality_conversations": len(quality_df[quality_df["overall_quality"] > 75]),
-                "low_quality_conversations": len(quality_df[quality_df["overall_quality"] < 25]),
+                "high_quality_conversations": len(quality_df[quality_df["overall_quality"] > QUALITY_SCORE_HIGH_THRESHOLD]),
+                "low_quality_conversations": len(quality_df[quality_df["overall_quality"] < QUALITY_SCORE_LOW_THRESHOLD]),
             },
             "by_dataset": {
                 dataset: {
@@ -280,8 +316,8 @@ class ConversationQualityPatternAnalyzer:
             "overall_engagement": {
                 "mean_engagement_score": engagement_df["engagement_score"].mean(),
                 "median_engagement_score": engagement_df["engagement_score"].median(),
-                "high_engagement_conversations": len(engagement_df[engagement_df["engagement_score"] > 70]),
-                "low_engagement_conversations": len(engagement_df[engagement_df["engagement_score"] < 30]),
+                "high_engagement_conversations": len(engagement_df[engagement_df["engagement_score"] > ENGAGEMENT_SCORE_HIGH_THRESHOLD]),
+                "low_engagement_conversations": len(engagement_df[engagement_df["engagement_score"] < ENGAGEMENT_SCORE_LOW_THRESHOLD]),
             },
             "engagement_by_dataset": engagement_df.groupby("dataset")["engagement_score"]
             .agg(["mean", "median", "std", "count"])
@@ -351,8 +387,8 @@ class ConversationQualityPatternAnalyzer:
             "overall_flow": {
                 "mean_flow_score": flow_df["flow_score"].mean(),
                 "median_flow_score": flow_df["flow_score"].median(),
-                "good_flow_conversations": len(flow_df[flow_df["flow_score"] > 60]),
-                "poor_flow_conversations": len(flow_df[flow_df["flow_score"] < 30]),
+                "good_flow_conversations": len(flow_df[flow_df["flow_score"] > FLOW_SCORE_HIGH_THRESHOLD]),
+                "poor_flow_conversations": len(flow_df[flow_df["flow_score"] < FLOW_SCORE_LOW_THRESHOLD]),
             },
             "flow_by_dataset": flow_df.groupby("dataset")["flow_score"]
             .agg(["mean", "median", "std", "count"])
@@ -425,8 +461,8 @@ class ConversationQualityPatternAnalyzer:
             "overall_content": {
                 "mean_content_score": content_df["content_score"].mean(),
                 "median_content_score": content_df["content_score"].median(),
-                "high_content_quality": len(content_df[content_df["content_score"] > 70]),
-                "low_content_quality": len(content_df[content_df["content_score"] < 30]),
+                "high_content_quality": len(content_df[content_df["content_score"] > CONTENT_SCORE_HIGH_THRESHOLD]),
+                "low_content_quality": len(content_df[content_df["content_score"] < CONTENT_SCORE_LOW_THRESHOLD]),
             },
             "content_by_dataset": content_df.groupby("dataset")["content_score"]
             .agg(["mean", "median", "std", "count"])
@@ -493,8 +529,8 @@ class ConversationQualityPatternAnalyzer:
             "overall_coherence": {
                 "mean_coherence_score": coherence_df["coherence_score"].mean(),
                 "median_coherence_score": coherence_df["coherence_score"].median(),
-                "high_coherence_conversations": len(coherence_df[coherence_df["coherence_score"] > 70]),
-                "low_coherence_conversations": len(coherence_df[coherence_df["coherence_score"] < 30]),
+                "high_coherence_conversations": len(coherence_df[coherence_df["coherence_score"] > COHERENCE_SCORE_HIGH_THRESHOLD]),
+                "low_coherence_conversations": len(coherence_df[coherence_df["coherence_score"] < COHERENCE_SCORE_LOW_THRESHOLD]),
             },
             "coherence_by_dataset": coherence_df.groupby("dataset")["coherence_score"]
             .agg(["mean", "median", "std", "count"])
@@ -591,7 +627,7 @@ class ConversationQualityPatternAnalyzer:
         for i in range(len(correlation_matrix.columns)):
             for j in range(i + 1, len(correlation_matrix.columns)):
                 corr_value = correlation_matrix.iloc[i, j]
-                if abs(corr_value) > 0.7:  # Strong correlation threshold
+                if abs(corr_value) > CORRELATION_STRONG_THRESHOLD:  # Strong correlation threshold
                     strong_correlations.append(
                         {
                             "metric1": correlation_matrix.columns[i],
@@ -612,24 +648,24 @@ class ConversationQualityPatternAnalyzer:
 
         # Response quality insights
         response_quality = quality_results["response_quality"]
-        if response_quality["overall_stats"]["mean_quality_score"] < 50:
+        if response_quality["overall_stats"]["mean_quality_score"] < MIN_MEAN_QUALITY_SCORE:
             insights.append("⚠️ Overall response quality is below average - focus on improving readability and empathy")
 
         # Engagement insights
         engagement_quality = quality_results["engagement_quality"]
-        if engagement_quality["overall_engagement"]["mean_engagement_score"] < 40:
+        if engagement_quality["overall_engagement"]["mean_engagement_score"] < MIN_MEAN_ENGAGEMENT_SCORE:
             insights.append("📉 Low engagement detected - increase interactive elements and personal pronouns")
 
         # Flow insights
         flow_quality = quality_results["flow_quality"]
-        if flow_quality["overall_flow"]["mean_flow_score"] < 45:
+        if flow_quality["overall_flow"]["mean_flow_score"] < MIN_MEAN_FLOW_SCORE:
             insights.append(
                 "🌊 Conversation flow needs improvement - add more transition words and reduce topic shifts"
             )
 
         # Content insights
         content_quality = quality_results["content_quality"]
-        if content_quality["overall_content"]["mean_content_score"] < 35:
+        if content_quality["overall_content"]["mean_content_score"] < MIN_MEAN_CONTENT_SCORE:
             insights.append("📚 Content quality is low - increase vocabulary richness and explanatory phrases")
 
         # Dataset-specific insights
@@ -655,19 +691,19 @@ class ConversationQualityPatternAnalyzer:
 
         # Engagement recommendations
         engagement_stats = quality_results["engagement_quality"]["overall_engagement"]
-        if engagement_stats["low_engagement_conversations"] > 100:
+        if engagement_stats["low_engagement_conversations"] > LOW_ENGAGEMENT_COUNT_ALERT_THRESHOLD:
             recommendations.append("💬 Increase dialogue turns and interactive elements in conversations")
             recommendations.append("❓ Train models to ask more engaging questions")
 
         # Flow recommendations
         flow_stats = quality_results["flow_quality"]["overall_flow"]
-        if flow_stats["poor_flow_conversations"] > 50:
+        if flow_stats["poor_flow_conversations"] > POOR_FLOW_COUNT_ALERT_THRESHOLD:
             recommendations.append("🔗 Improve conversation coherence with better transition phrases")
             recommendations.append("🎭 Reduce repetitive patterns and topic inconsistencies")
 
         # Content recommendations
         content_stats = quality_results["content_quality"]["overall_content"]
-        if content_stats["low_content_quality"] > 75:
+        if content_stats["low_content_quality"] > LOW_CONTENT_COUNT_ALERT_THRESHOLD:
             recommendations.append("📝 Enhance vocabulary diversity and technical depth")
             recommendations.append("🔍 Include more specific examples and explanatory content")
 
@@ -706,7 +742,7 @@ class ConversationQualityPatternAnalyzer:
         axes[0, 1].set_xlabel("Dataset")
         axes[0, 1].set_ylabel("Average Quality Score")
         axes[0, 1].set_xticks(range(len(datasets)))
-        axes[0, 1].set_xticklabels([d[:10] + "..." if len(d) > 10 else d for d in datasets], rotation=45)
+        axes[0, 1].set_xticklabels([d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets], rotation=45)
 
         # 3. Engagement vs Quality Scatter
         engagement_data = quality_results["engagement_quality"]
@@ -859,7 +895,7 @@ class ConversationQualityPatternAnalyzer:
 
     def _detect_topic_shifts(self, lines: list[str]) -> int:
         """Detect abrupt topic shifts in conversation"""
-        if len(lines) < 2:
+        if len(lines) < MIN_RESPONSE_LINES:
             return 0
 
         # Simple topic shift detection based on vocabulary overlap
@@ -874,14 +910,14 @@ class ConversationQualityPatternAnalyzer:
 
             if total_words > 0:
                 overlap_ratio = overlap / total_words
-                if overlap_ratio < 0.1:  # Very low overlap indicates topic shift
+                if overlap_ratio < MIN_TOPIC_OVERLAP_RATIO:  # Very low overlap indicates topic shift
                     topic_shifts += 1
 
         return topic_shifts
 
     def _calculate_response_relevance(self, lines: list[str]) -> float:
         """Calculate response relevance score"""
-        if len(lines) < 2:
+        if len(lines) < MIN_RESPONSE_LINES:
             return 50  # Default score for single-line conversations
 
         relevance_scores = []
@@ -982,9 +1018,9 @@ class ConversationQualityPatternAnalyzer:
         interpretations = []
 
         for corr in correlations:
-            if corr["correlation"] > 0.8:
+            if corr["correlation"] > CORRELATION_VERY_STRONG_THRESHOLD:
                 interpretations.append(f"Strong positive correlation between {corr['metric1']} and {corr['metric2']}")
-            elif corr["correlation"] < -0.8:
+            elif corr["correlation"] < -CORRELATION_VERY_STRONG_THRESHOLD:
                 interpretations.append(f"Strong negative correlation between {corr['metric1']} and {corr['metric2']}")
 
         return interpretations

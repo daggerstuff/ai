@@ -33,6 +33,29 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 warnings.simplefilter("default")
 
 
+# Minimum conversation text length (chars) for analysis
+MIN_CONVERSATION_TEXT_LENGTH = 10
+# Content-quality metric thresholds
+MIN_VOCABULARY_RICHNESS = 0.1
+MIN_STRUCTURE_PERCENTAGE = 30
+MIN_PERSONAL_ENGAGEMENT_SCORE = 2.0
+MIN_ACCEPTABLE_AVG_QUALITY = 70
+MIN_STANDARD_TIER_AVG_QUALITY = 50
+# Formality ratio balanced band
+MIN_FORMALITY_RATIO = 0.2
+MAX_FORMALITY_RATIO = 0.8
+# Readability gap (points) that triggers immediate simplification actions
+READABILITY_GAP_THRESHOLD = -10
+# Improvement-needed percentage tiers driving strategy selection
+STRATEGY_URGENT_IMPROVEMENT_PCT = 70
+STRATEGY_MODERATE_IMPROVEMENT_PCT = 40
+# Improvement-needed percentage tiers driving insights
+INSIGHT_HIGH_IMPROVEMENT_PCT = 60
+INSIGHT_MODERATE_IMPROVEMENT_PCT = 30
+# Content recommendation count that marks content optimization as a major focus
+CONTENT_RECS_MAJOR_FOCUS_THRESHOLD = 5
+
+
 class ConversationRecommendationOptimizer:
     def __init__(self, db_path: str = str(_PROJECT_ROOT / "ai" / "database" / "conversations.db")):
         self.db_path = db_path
@@ -107,7 +130,7 @@ class ConversationRecommendationOptimizer:
         df["conversation_text"] = df["conversations_json"].apply(self._extract_text_from_json)
 
         # Filter out empty conversations
-        return df[df["conversation_text"].str.len() > 10]
+        return df[df["conversation_text"].str.len() > MIN_CONVERSATION_TEXT_LENGTH]
 
     def _extract_text_from_json(self, json_str: str) -> str:
         """Extract readable text from conversations JSON"""
@@ -377,7 +400,7 @@ class ConversationRecommendationOptimizer:
         total_words = sum(word_freq.values())
         vocabulary_richness = unique_words / total_words
 
-        if vocabulary_richness < 0.1:
+        if vocabulary_richness < MIN_VOCABULARY_RICHNESS:
             recommendations["vocabulary_enhancements"].extend(
                 [
                     "Increase vocabulary diversity - avoid repetitive word usage",
@@ -442,7 +465,7 @@ class ConversationRecommendationOptimizer:
 
         formality_ratio = formal_indicators / (formal_indicators + informal_indicators + 1)
 
-        if formality_ratio > 0.8:
+        if formality_ratio > MAX_FORMALITY_RATIO:
             recommendations["formality_balance"].extend(
                 [
                     "Incorporate more conversational language to improve relatability",
@@ -451,7 +474,7 @@ class ConversationRecommendationOptimizer:
                     "Balance professional tone with warmth",
                 ]
             )
-        elif formality_ratio < 0.2:
+        elif formality_ratio < MIN_FORMALITY_RATIO:
             recommendations["formality_balance"].extend(
                 [
                     "Increase professional language for credibility",
@@ -511,7 +534,7 @@ class ConversationRecommendationOptimizer:
 
         structure_percentage = structured_conversations / len(conversations) * 100
 
-        if structure_percentage < 30:
+        if structure_percentage < MIN_STRUCTURE_PERCENTAGE:
             recommendations["organization_improvements"].extend(
                 [
                     "Use bullet points or numbered lists for complex information",
@@ -570,7 +593,7 @@ class ConversationRecommendationOptimizer:
 
         avg_personal_engagement = personal_engagement / conversations["word_count"].sum() * 100
 
-        if avg_personal_engagement < 2.0:  # Threshold for good personal engagement
+        if avg_personal_engagement < MIN_PERSONAL_ENGAGEMENT_SCORE:  # Threshold for good personal engagement
             recommendations["personalization_enhancements"].extend(
                 [
                     "Use more personal pronouns to create connection",
@@ -616,7 +639,7 @@ class ConversationRecommendationOptimizer:
             )
 
         # Immediate actions (can be implemented right away)
-        if gaps["readability_gap"] < -10:
+        if gaps["readability_gap"] < READABILITY_GAP_THRESHOLD:
             improvement_plans["immediate_actions"].extend(
                 [
                     "Review and simplify complex sentences in existing content",
@@ -684,7 +707,7 @@ class ConversationRecommendationOptimizer:
                     [
                         flesch_reading_ease(conv["conversation_text"])
                         for _, conv in dataset_convs.iterrows()
-                        if len(conv["conversation_text"]) > 10
+                        if len(conv["conversation_text"]) > MIN_CONVERSATION_TEXT_LENGTH
                     ]
                 )
 
@@ -719,10 +742,10 @@ class ConversationRecommendationOptimizer:
 
             # Tier-specific optimization based on expected standards
             if "priority" in tier.lower():
-                if avg_quality < 70:
+                if avg_quality < MIN_ACCEPTABLE_AVG_QUALITY:
                     tier_recs.append("Priority tier requires higher quality - focus on comprehensive responses")
                     tier_recs.append("Ensure expert-level content and professional tone")
-            elif "standard" in tier.lower() and avg_quality < 50:
+            elif "standard" in tier.lower() and avg_quality < MIN_STANDARD_TIER_AVG_QUALITY:
                 tier_recs.append("Improve basic conversation quality - focus on clarity and helpfulness")
 
             personalized_recs["by_tier"][tier] = {
@@ -798,7 +821,7 @@ class ConversationRecommendationOptimizer:
         # Add performance-based strategy adjustments
         improvement_needed_pct = performance_analysis["improvement_needed_percentage"]
 
-        if improvement_needed_pct > 70:
+        if improvement_needed_pct > STRATEGY_URGENT_IMPROVEMENT_PCT:
             strategies["urgent_improvement"] = {
                 "focus_areas": [
                     "immediate_quality_boost",
@@ -808,7 +831,7 @@ class ConversationRecommendationOptimizer:
                 "timeline": "immediate",
                 "resources_needed": "high",
             }
-        elif improvement_needed_pct > 40:
+        elif improvement_needed_pct > STRATEGY_MODERATE_IMPROVEMENT_PCT:
             strategies["moderate_improvement"] = {
                 "focus_areas": [
                     "systematic_enhancement",
@@ -893,9 +916,9 @@ class ConversationRecommendationOptimizer:
 
         # Performance insights
         improvement_needed = performance_analysis["improvement_needed_percentage"]
-        if improvement_needed > 60:
+        if improvement_needed > INSIGHT_HIGH_IMPROVEMENT_PCT:
             insights.append(f"🚨 {improvement_needed:.1f}% of conversations need significant improvement")
-        elif improvement_needed > 30:
+        elif improvement_needed > INSIGHT_MODERATE_IMPROVEMENT_PCT:
             insights.append(f"⚠️ {improvement_needed:.1f}% of conversations have room for improvement")
         else:
             insights.append(
@@ -925,7 +948,7 @@ class ConversationRecommendationOptimizer:
                 if isinstance(rec_list, list)
             ]
         )
-        if content_recs > 5:
+        if content_recs > CONTENT_RECS_MAJOR_FOCUS_THRESHOLD:
             insights.append("📝 Content optimization is a major focus area - significant improvements needed")
 
         return insights

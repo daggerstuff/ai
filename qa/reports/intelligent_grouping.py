@@ -22,6 +22,20 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# Temporal feature boundaries
+WEEKEND_START_WEEKDAY = 5
+BUSINESS_HOURS_START = 9
+BUSINESS_HOURS_END = 17
+# Grouping size thresholds
+MIN_ALERTS_FOR_GROUPING = 2
+MIN_GROUP_SIZE = 2
+SKIP_PATTERN_REFINEMENT_MAX_GROUP = 2
+SKIP_TEMPORAL_REFINEMENT_MAX_GROUP = 3
+# Similarity thresholds for grouping decisions
+CATEGORY_MATCH_MIN_SCORE = 0.7
+PATTERN_SIMILARITY_MIN = 0.5
+
+
 @dataclass
 class AlertFeatures:
     """Extracted features from an alert for grouping"""
@@ -172,8 +186,8 @@ class AlertFeatureExtractor:
         temporal_features = {
             "hour_of_day": timestamp.hour,
             "day_of_week": timestamp.weekday(),
-            "is_weekend": timestamp.weekday() >= 5,
-            "is_business_hours": 9 <= timestamp.hour <= 17,
+            "is_weekend": timestamp.weekday() >= WEEKEND_START_WEEKDAY,
+            "is_business_hours": BUSINESS_HOURS_START <= timestamp.hour <= BUSINESS_HOURS_END,
         }
 
         # Pattern features
@@ -263,7 +277,7 @@ class IntelligentGroupingEngine:
     ) -> list[list[int]]:
         """Group alerts using similarity-based clustering"""
 
-        if len(alerts) < 2:
+        if len(alerts) < MIN_ALERTS_FOR_GROUPING:
             return [[i] for i in range(len(alerts))]
 
         # Create similarity matrix using text features
@@ -343,7 +357,7 @@ class IntelligentGroupingEngine:
         pattern_groups = list(groups.values())
 
         for group in pattern_groups:
-            if len(group) >= 2:  # Only keep groups with multiple alerts
+            if len(group) >= MIN_GROUP_SIZE:  # Only keep groups with multiple alerts
                 filtered_groups.append(group)
             else:
                 # Try to merge with existing groups
@@ -416,7 +430,7 @@ class IntelligentGroupingEngine:
         )
 
         # Merge if similarity is high enough
-        return categorical_score >= 0.7 and pattern_similarity >= 0.5
+        return categorical_score >= CATEGORY_MATCH_MIN_SCORE and pattern_similarity >= PATTERN_SIMILARITY_MIN
 
     async def _temporal_clustering(
         self, alerts: list[dict[str, Any]], _features: list[AlertFeatures]
@@ -451,12 +465,12 @@ class IntelligentGroupingEngine:
                     current_group.append(alert_idx)
                 else:
                     # Start new group
-                    if len(current_group) >= 2:
+                    if len(current_group) >= MIN_GROUP_SIZE:
                         groups.append(current_group)
                     current_group = [alert_idx]
 
         # Add the last group
-        if len(current_group) >= 2:
+        if len(current_group) >= MIN_GROUP_SIZE:
             groups.append(current_group)
 
         # Add single alerts as individual groups
@@ -479,7 +493,7 @@ class IntelligentGroupingEngine:
         # Refine with pattern matching
         refined_groups = []
         for group in similarity_groups:
-            if len(group) <= 2:
+            if len(group) <= SKIP_PATTERN_REFINEMENT_MAX_GROUP:
                 refined_groups.append(group)
                 continue
 
@@ -497,7 +511,7 @@ class IntelligentGroupingEngine:
         # Apply temporal refinement
         final_groups = []
         for group in refined_groups:
-            if len(group) <= 3:
+            if len(group) <= SKIP_TEMPORAL_REFINEMENT_MAX_GROUP:
                 final_groups.append(group)
                 continue
 
@@ -528,7 +542,7 @@ class IntelligentGroupingEngine:
         # Calculate intra-group cohesion
         cohesion_scores = []
         for group in groups:
-            if len(group) < 2:
+            if len(group) < MIN_GROUP_SIZE:
                 continue
 
             group_features = [features[i].text_features for i in group]
