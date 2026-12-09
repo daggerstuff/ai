@@ -50,6 +50,7 @@ MEMORY_HEALTH_MIN_THRESHOLD = 0.7
 DISK_HEALTH_MIN_THRESHOLD = 0.6
 OVERALL_HEALTH_MIN_THRESHOLD = 0.7
 
+
 class ComponentStatus(Enum):
     """Status of individual components"""
 
@@ -626,11 +627,20 @@ class HealthCheckManager:
 
                 # Add recommendations based on component health
                 if component_health.component_type:
-                    if component_health.component_type == "gpu" and component_health.health_score < GPU_HEALTH_MIN_THRESHOLD:
+                    if (
+                        component_health.component_type == "gpu"
+                        and component_health.health_score < GPU_HEALTH_MIN_THRESHOLD
+                    ):
                         recommendations.append("Consider GPU maintenance or replacement")
-                    elif component_health.component_type == "memory" and component_health.health_score < MEMORY_HEALTH_MIN_THRESHOLD:
+                    elif (
+                        component_health.component_type == "memory"
+                        and component_health.health_score < MEMORY_HEALTH_MIN_THRESHOLD
+                    ):
                         recommendations.append("Check memory usage and consider optimization")
-                    elif component_health.component_type == "disk" and component_health.health_score < DISK_HEALTH_MIN_THRESHOLD:
+                    elif (
+                        component_health.component_type == "disk"
+                        and component_health.health_score < DISK_HEALTH_MIN_THRESHOLD
+                    ):
                         recommendations.append("Check disk space and consider cleanup")
 
             except Exception as e:

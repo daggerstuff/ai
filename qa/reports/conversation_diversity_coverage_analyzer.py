@@ -65,6 +65,7 @@ FORMAL_RATIO_MAX = 0.8
 LABEL_TRUNCATE_10 = 10
 LABEL_TRUNCATE_15 = 15
 
+
 class ConversationDiversityCoverageAnalyzer:
     def __init__(self, db_path: str = str(_PROJECT_ROOT / "ai" / "database" / "conversations.db")):
         self.db_path = db_path
@@ -671,7 +672,12 @@ class ConversationDiversityCoverageAnalyzer:
         # Size distribution assessment
         size_categories = {
             "small": len(conversations[conversations["text_length"] < TEXT_SIZE_SMALL_MAX]),
-            "medium": len(conversations[(conversations["text_length"] >= TEXT_SIZE_MEDIUM_MIN) & (conversations["text_length"] < TEXT_SIZE_MEDIUM_MAX)]),
+            "medium": len(
+                conversations[
+                    (conversations["text_length"] >= TEXT_SIZE_MEDIUM_MIN)
+                    & (conversations["text_length"] < TEXT_SIZE_MEDIUM_MAX)
+                ]
+            ),
             "large": len(conversations[conversations["text_length"] >= TEXT_SIZE_LARGE_MIN]),
         }
 
@@ -719,7 +725,9 @@ class ConversationDiversityCoverageAnalyzer:
         # Content gaps insights
         gaps = diversity_results["content_gaps"]
         low_coverage_domains = [
-            domain for domain, data in gaps["vocabulary_gaps"].items() if data["coverage_percentage"] < MIN_DOMAIN_COVERAGE_PCT
+            domain
+            for domain, data in gaps["vocabulary_gaps"].items()
+            if data["coverage_percentage"] < MIN_DOMAIN_COVERAGE_PCT
         ]
         if low_coverage_domains:
             insights.append(f"🔍 Low coverage in domains: {', '.join(low_coverage_domains)}")
@@ -796,7 +804,9 @@ class ConversationDiversityCoverageAnalyzer:
             axes[0, 0].set_xlabel("Dataset")
             axes[0, 0].set_ylabel("Conversation Count")
             axes[0, 0].set_xticks(range(len(datasets)))
-            axes[0, 0].set_xticklabels([d[:LABEL_TRUNCATE_15] + "..." if len(d) > LABEL_TRUNCATE_15 else d for d in datasets], rotation=45)
+            axes[0, 0].set_xticklabels(
+                [d[:LABEL_TRUNCATE_15] + "..." if len(d) > LABEL_TRUNCATE_15 else d for d in datasets], rotation=45
+            )
 
         # 2. Vocabulary Diversity by Dataset
         vocab_diversity = diversity_results["vocabulary_diversity"]
@@ -811,7 +821,9 @@ class ConversationDiversityCoverageAnalyzer:
             axes[0, 1].set_xlabel("Dataset")
             axes[0, 1].set_ylabel("Unique Words")
             axes[0, 1].set_xticks(range(len(datasets)))
-            axes[0, 1].set_xticklabels([d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets], rotation=45)
+            axes[0, 1].set_xticklabels(
+                [d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets], rotation=45
+            )
 
         # 3. Topic Diversity
         topic_diversity = diversity_results["topic_diversity"]

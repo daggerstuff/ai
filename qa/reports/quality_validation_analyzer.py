@@ -56,6 +56,7 @@ OVERALL_PASS_RATE_EXCELLENT = 90
 OVERALL_PASS_RATE_GOOD = 80
 OVERALL_PASS_RATE_FAIR = 70
 
+
 @dataclass
 class ValidationResult:
     """Quality validation result"""
@@ -568,11 +569,15 @@ class QualityValidationAnalyzer:
 
             # Metrics performance
             high_performing = [m for m, a in analyses.items() if a.pass_rate >= PASS_RATE_HIGH_THRESHOLD]
-            moderate_performing = [m for m, a in analyses.items() if PASS_RATE_MODERATE_THRESHOLD <= a.pass_rate < PASS_RATE_HIGH_THRESHOLD]
+            moderate_performing = [
+                m for m, a in analyses.items() if PASS_RATE_MODERATE_THRESHOLD <= a.pass_rate < PASS_RATE_HIGH_THRESHOLD
+            ]
             low_performing = [m for m, a in analyses.items() if a.pass_rate < PASS_RATE_MODERATE_THRESHOLD]
 
             # Critical issues
-            critical_metrics = [m for m, a in analyses.items() if m == "safety_score" and a.pass_rate < SAFETY_PASS_RATE_MIN]
+            critical_metrics = [
+                m for m, a in analyses.items() if m == "safety_score" and a.pass_rate < SAFETY_PASS_RATE_MIN
+            ]
 
             return {
                 "status": "analysis_complete",

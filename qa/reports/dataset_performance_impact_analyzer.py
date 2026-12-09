@@ -61,6 +61,7 @@ LABEL_TRUNCATE_12 = 12
 LABEL_TRUNCATE_15 = 15
 LABEL_TRUNCATE_20 = 20
 
+
 class DatasetPerformanceImpactAnalyzer:
     def __init__(self, db_path: str = str(_PROJECT_ROOT / "ai" / "database" / "conversations.db")):
         self.db_path = db_path
@@ -291,13 +292,18 @@ class DatasetPerformanceImpactAnalyzer:
 
         # Quality distribution analysis
         quality_analysis["quality_distribution"] = {
-            "high_quality_datasets": len(dataset_quality[dataset_quality["quality_score_mean"] >= QUALITY_SCORE_HIGH_THRESHOLD]),
+            "high_quality_datasets": len(
+                dataset_quality[dataset_quality["quality_score_mean"] >= QUALITY_SCORE_HIGH_THRESHOLD]
+            ),
             "medium_quality_datasets": len(
                 dataset_quality[
-                    (dataset_quality["quality_score_mean"] >= QUALITY_SCORE_MEDIUM_THRESHOLD) & (dataset_quality["quality_score_mean"] < QUALITY_SCORE_HIGH_THRESHOLD)
+                    (dataset_quality["quality_score_mean"] >= QUALITY_SCORE_MEDIUM_THRESHOLD)
+                    & (dataset_quality["quality_score_mean"] < QUALITY_SCORE_HIGH_THRESHOLD)
                 ]
             ),
-            "low_quality_datasets": len(dataset_quality[dataset_quality["quality_score_mean"] < QUALITY_SCORE_MEDIUM_THRESHOLD]),
+            "low_quality_datasets": len(
+                dataset_quality[dataset_quality["quality_score_mean"] < QUALITY_SCORE_MEDIUM_THRESHOLD]
+            ),
             "total_datasets": len(dataset_quality),
         }
 
@@ -511,8 +517,12 @@ class DatasetPerformanceImpactAnalyzer:
             trends_analysis["trend_slopes"] = trend_slopes
 
             # Identify improving and declining datasets
-            improving_datasets = [d for d, trends in trend_slopes.items() if trends["overall_trend"] > TREND_IMPROVEMENT_SLOPE_THRESHOLD]
-            declining_datasets = [d for d, trends in trend_slopes.items() if trends["overall_trend"] < -TREND_IMPROVEMENT_SLOPE_THRESHOLD]
+            improving_datasets = [
+                d for d, trends in trend_slopes.items() if trends["overall_trend"] > TREND_IMPROVEMENT_SLOPE_THRESHOLD
+            ]
+            declining_datasets = [
+                d for d, trends in trend_slopes.items() if trends["overall_trend"] < -TREND_IMPROVEMENT_SLOPE_THRESHOLD
+            ]
 
             trends_analysis["performance_trajectory"] = {
                 "improving_datasets": improving_datasets,
@@ -565,7 +575,9 @@ class DatasetPerformanceImpactAnalyzer:
         top_3_value = dataset_value.nlargest(3, "overall_value")["value_percentage"].sum()
         value_analysis["value_concentration"] = {
             "top_3_datasets_value_share": top_3_value,
-            "value_distribution_balance": "concentrated" if top_3_value > TOP_VALUE_SHARE_CONCENTRATED_THRESHOLD else "balanced",
+            "value_distribution_balance": "concentrated"
+            if top_3_value > TOP_VALUE_SHARE_CONCENTRATED_THRESHOLD
+            else "balanced",
         }
 
         return value_analysis
@@ -618,7 +630,8 @@ class DatasetPerformanceImpactAnalyzer:
         # ROI categories
         high_roi_datasets = dataset_costs[dataset_costs["roi_percentage"] > ROI_HIGH_THRESHOLD].index.tolist()
         medium_roi_datasets = dataset_costs[
-            (dataset_costs["roi_percentage"] >= ROI_MEDIUM_THRESHOLD) & (dataset_costs["roi_percentage"] <= ROI_HIGH_THRESHOLD)
+            (dataset_costs["roi_percentage"] >= ROI_MEDIUM_THRESHOLD)
+            & (dataset_costs["roi_percentage"] <= ROI_HIGH_THRESHOLD)
         ].index.tolist()
         low_roi_datasets = dataset_costs[dataset_costs["roi_percentage"] < ROI_MEDIUM_THRESHOLD].index.tolist()
 
@@ -779,9 +792,17 @@ class DatasetPerformanceImpactAnalyzer:
         scalability_analysis["scalability_scores"] = dataset_scalability
 
         # Scalability recommendations
-        high_scalability = [d for d, scores in dataset_scalability.items() if scores["scalability_score"] > SCALABILITY_HIGH_THRESHOLD]
-        medium_scalability = [d for d, scores in dataset_scalability.items() if SCALABILITY_MEDIUM_THRESHOLD <= scores["scalability_score"] <= SCALABILITY_HIGH_THRESHOLD]
-        low_scalability = [d for d, scores in dataset_scalability.items() if scores["scalability_score"] < SCALABILITY_MEDIUM_THRESHOLD]
+        high_scalability = [
+            d for d, scores in dataset_scalability.items() if scores["scalability_score"] > SCALABILITY_HIGH_THRESHOLD
+        ]
+        medium_scalability = [
+            d
+            for d, scores in dataset_scalability.items()
+            if SCALABILITY_MEDIUM_THRESHOLD <= scores["scalability_score"] <= SCALABILITY_HIGH_THRESHOLD
+        ]
+        low_scalability = [
+            d for d, scores in dataset_scalability.items() if scores["scalability_score"] < SCALABILITY_MEDIUM_THRESHOLD
+        ]
 
         scalability_analysis["scalability_categories"] = {
             "high_scalability": high_scalability,
@@ -830,7 +851,11 @@ class DatasetPerformanceImpactAnalyzer:
 
         # Optimization opportunities
         quality_rankings = performance_analysis["quality_performance"]["dataset_rankings"]
-        low_quality_datasets = [d for d, metrics in quality_rankings.items() if metrics["quality_score_mean"] < QUALITY_SCORE_MEDIUM_THRESHOLD]
+        low_quality_datasets = [
+            d
+            for d, metrics in quality_rankings.items()
+            if metrics["quality_score_mean"] < QUALITY_SCORE_MEDIUM_THRESHOLD
+        ]
 
         if low_quality_datasets:
             recommendations["optimization_opportunities"].extend(
@@ -965,7 +990,9 @@ class DatasetPerformanceImpactAnalyzer:
         axes[0, 0].set_title("Dataset Quality Performance Rankings")
         axes[0, 0].set_ylabel("Average Quality Score")
         axes[0, 0].set_xticks(range(len(datasets)))
-        axes[0, 0].set_xticklabels([d[:LABEL_TRUNCATE_15] + "..." if len(d) > LABEL_TRUNCATE_15 else d for d in datasets], rotation=45)
+        axes[0, 0].set_xticklabels(
+            [d[:LABEL_TRUNCATE_15] + "..." if len(d) > LABEL_TRUNCATE_15 else d for d in datasets], rotation=45
+        )
 
         # Add value labels
         for bar, score in zip(bars, quality_scores, strict=False):
@@ -988,7 +1015,9 @@ class DatasetPerformanceImpactAnalyzer:
         axes[0, 1].set_title("Dataset ROI Analysis")
         axes[0, 1].set_ylabel("ROI Percentage")
         axes[0, 1].set_xticks(range(len(datasets_roi)))
-        axes[0, 1].set_xticklabels([d[:LABEL_TRUNCATE_12] + "..." if len(d) > LABEL_TRUNCATE_12 else d for d in datasets_roi], rotation=45)
+        axes[0, 1].set_xticklabels(
+            [d[:LABEL_TRUNCATE_12] + "..." if len(d) > LABEL_TRUNCATE_12 else d for d in datasets_roi], rotation=45
+        )
         axes[0, 1].axhline(y=0, color="black", linestyle="-", alpha=0.3)
 
         # 3. Strategic Impact Scatter
@@ -1010,7 +1039,10 @@ class DatasetPerformanceImpactAnalyzer:
 
         axes[1, 0].pie(
             volume_data.values,
-            labels=[name[:LABEL_TRUNCATE_15] + "..." if len(name) > LABEL_TRUNCATE_15 else name for name in volume_data.index],
+            labels=[
+                name[:LABEL_TRUNCATE_15] + "..." if len(name) > LABEL_TRUNCATE_15 else name
+                for name in volume_data.index
+            ],
             autopct="%1.1f%%",
             startangle=90,
         )
@@ -1025,7 +1057,9 @@ class DatasetPerformanceImpactAnalyzer:
         axes[1, 1].set_title("Dataset Efficiency Rankings")
         axes[1, 1].set_xlabel("Efficiency Score")
         axes[1, 1].set_yticks(range(len(top_efficient)))
-        axes[1, 1].set_yticklabels([d[:LABEL_TRUNCATE_20] + "..." if len(d) > LABEL_TRUNCATE_20 else d for d in top_efficient])
+        axes[1, 1].set_yticklabels(
+            [d[:LABEL_TRUNCATE_20] + "..." if len(d) > LABEL_TRUNCATE_20 else d for d in top_efficient]
+        )
 
         # 6. Scalability Analysis
         scalability_data = impact_analysis["scalability_analysis"]["scalability_scores"]
@@ -1082,7 +1116,9 @@ class DatasetPerformanceImpactAnalyzer:
         axes[2, 1].set_title("Top Value Contributing Datasets")
         axes[2, 1].set_ylabel("Value Contribution (%)")
         axes[2, 1].set_xticks(range(len(datasets_value)))
-        axes[2, 1].set_xticklabels([d[:LABEL_TRUNCATE_12] + "..." if len(d) > LABEL_TRUNCATE_12 else d for d in datasets_value], rotation=45)
+        axes[2, 1].set_xticklabels(
+            [d[:LABEL_TRUNCATE_12] + "..." if len(d) > LABEL_TRUNCATE_12 else d for d in datasets_value], rotation=45
+        )
 
         # 9. Performance Trends (if available)
         if "trend_slopes" in performance_analysis.get("trend_analysis", {}):

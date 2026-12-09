@@ -46,6 +46,7 @@ HEALTH_FAIR_PROCESSING = 80
 LABEL_TRUNCATE_12 = 12
 LABEL_TRUNCATE_15 = 15
 
+
 @dataclass
 class DatasetStatistics:
     """Dataset statistics data structure"""

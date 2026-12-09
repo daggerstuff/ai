@@ -57,6 +57,7 @@ MIN_COVERAGE_PERCENT = 50
 QUALITY_SIGNIFICANT_CHANGE_THRESHOLD = 0.05
 MIN_DISPLAYABLE_QUALITY_DELTA = 0.001
 
+
 @dataclass
 class QualityAnalytics:
     """Quality analytics data structure with enterprise-grade validation."""
@@ -429,7 +430,9 @@ class QualityAnalyticsDashboard:
         anomalies = []
 
         try:
-            if len(df) < MIN_DATA_POINTS_FOR_ANOMALY_DETECTION:  # Need at least 3 data points for meaningful anomaly detection
+            if (
+                len(df) < MIN_DATA_POINTS_FOR_ANOMALY_DETECTION
+            ):  # Need at least 3 data points for meaningful anomaly detection
                 return anomalies
 
             if method == "iqr":
