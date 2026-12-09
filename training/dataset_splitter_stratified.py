@@ -54,6 +54,8 @@ SPLIT_NAMES = ("train", "val", "test")
 DEFAULT_RATIO = (70, 15, 15)
 RATIO_TOLERANCE_PP = 2  # ±2 percentage points
 BALANCE_TOLERANCE_PP = 2
+RATIO_TOTAL_PERCENT = 100
+MIN_STRATUM_SAMPLES = 10
 
 # PIX-4584: 8+ split axes (language and tags retained from PIX-4345)
 AXIS_NAMES = (
@@ -189,8 +191,8 @@ def stratified_split(
     hash of the family key. Evaluation/restricted material is blocked from
     the train split and redirected to val.
     """
-    assert len(ratio) == 3, f"ratio must sum to 100, got {ratio}"
-    assert sum(ratio) == 100, f"ratio must sum to 100, got {ratio}"
+    assert len(ratio) == len(SPLIT_NAMES), f"ratio must have one value per split, got {ratio}"
+    assert sum(ratio) == RATIO_TOTAL_PERCENT, f"ratio must sum to {RATIO_TOTAL_PERCENT}, got {ratio}"
     thresholds = (ratio[0], ratio[0] + ratio[1])
 
     # Group by source family for leakage prevention
@@ -287,7 +289,7 @@ def integrity_gates(
     global_ratios = {name: 100 * len(splits[name]) / total for name in SPLIT_NAMES}
     for stratum, counts in by_stratum_split.items():
         stratum_total = sum(counts.values())
-        if stratum_total < 10:
+        if stratum_total < MIN_STRATUM_SAMPLES:
             continue  # too few samples in this stratum to demand balance
         for name in SPLIT_NAMES:
             p_null = global_ratios[name] / 100
@@ -315,8 +317,8 @@ def main() -> int:
     parser.add_argument("--no-gates", action="store_true", help="skip integrity gates")
     args = parser.parse_args()
 
-    if sum(args.ratio) != 100:
-        print(f"ERROR: ratio must sum to 100, got {args.ratio} (sum={sum(args.ratio)})")
+    if sum(args.ratio) != RATIO_TOTAL_PERCENT:
+        print(f"ERROR: ratio must sum to {RATIO_TOTAL_PERCENT}, got {args.ratio} (sum={sum(args.ratio)})")
         return 2
 
     input_dir = Path(args.input_dir)

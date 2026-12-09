@@ -13,6 +13,7 @@ OLLAMA_URL = "https://ollama.pixelated.love/v1/chat/completions"
 MODEL = "ornith:9b"
 # Local-model chat completions are slow; give them a generous but bounded window.
 OLLAMA_TIMEOUT = 120
+MIN_PASS_SCORE = 4
 
 
 def generate_patient_profile(topic):
@@ -113,7 +114,7 @@ def main():
     llm_serving = APILLMServing_request(api_url=OLLAMA_URL, model_name=MODEL, api_key="ollama", max_workers=5)
     scorer = PromptedGenerator(llm_serving=llm_serving, system_prompt=get_judge_prompt())
     gate = GeneralFilter(
-        [lambda d: pd.to_numeric(d["score"].astype(str).str.extract(r"(\d)")[0], errors="coerce") >= 4]
+        [lambda d: pd.to_numeric(d["score"].astype(str).str.extract(r"(\d)")[0], errors="coerce") >= MIN_PASS_SCORE]
     )
 
     scorer.run(storage=storage.step(), input_key="raw_content", output_key="score")

@@ -27,6 +27,15 @@ SNAPSHOT = OUTPUT / "arc_records.snapshot.jsonl"
 SIDECAR = OUTPUT / "v4-arc-rowrefs.jsonl"
 REPORT = OUTPUT / "report.json"
 
+# Expected v4 dataset shape (verified at audit time)
+EXPECTED_ROWREF_COUNT = 190244
+EXPECTED_ARC_COUNT = 1085
+
+# Private-artifact permission modes
+PRIVATE_DIR_MODE = 0o700
+PRIVATE_FILE_MODE = 0o600
+PERMISSION_MASK = 0o777
+
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -58,10 +67,10 @@ def main() -> None:
     if existed:
         if not SNAPSHOT.is_file() or not SIDECAR.is_file() or not REPORT.is_file():
             raise RuntimeError("existing audit output is incomplete; refusing to overwrite it")
-        if (OUTPUT.stat().st_mode & 0o777) != 0o700:
+        if (OUTPUT.stat().st_mode & PERMISSION_MASK) != PRIVATE_DIR_MODE:
             raise RuntimeError("existing private audit directory permissions changed")
     else:
-        OUTPUT.mkdir(mode=0o700, parents=True)
+        OUTPUT.mkdir(mode=PRIVATE_DIR_MODE, parents=True)
     archive_before = sha256(ARCHIVE.read_bytes())
     if not existed:
         shutil.copyfile(ARCHIVE, SNAPSHOT)
@@ -77,7 +86,7 @@ def main() -> None:
             archive_rows[(str(arc.get("arc_id")), str(session.get("n")))].append((arc, session))
 
     release_rows = read_jsonl(ROWREFS)
-    if len(release_rows) != 190244:
+    if len(release_rows) != EXPECTED_ROWREF_COUNT:
         raise RuntimeError(f"unexpected v4 rowref count: {len(release_rows)}")
 
     output_rows: list[dict[str, Any]] = []
@@ -151,9 +160,9 @@ def main() -> None:
     archive_after = sha256(ARCHIVE.read_bytes())
     if archive_after != archive_before:
         raise RuntimeError("ARC source archive changed while the audit was running")
-    if candidate_count != 1085 or exact_count != 1085 or missing or ambiguous or mismatched:
+    if candidate_count != EXPECTED_ARC_COUNT or exact_count != EXPECTED_ARC_COUNT or missing or ambiguous or mismatched:
         raise RuntimeError("unexpected ARC binding totals")
-    if verdicts != Counter({"accept": 1085}):
+    if verdicts != Counter({"accept": EXPECTED_ARC_COUNT}):
         raise RuntimeError(f"unexpected machine audit verdict counts: {verdicts}")
     if any(not row["writer_model"] or not row["auditor_model"] or not row["plan_path"] for row in output_rows):
         raise RuntimeError("source archive metadata missing for one or more ARC rows")
@@ -202,7 +211,7 @@ def main() -> None:
             raise RuntimeError("existing private rowrefs differ from current reproducible binding")
         if REPORT.read_bytes() != expected_report:
             raise RuntimeError("existing private report differs from current reproducible binding")
-        if any(path.stat().st_mode & 0o777 != 0o600 for path in (SNAPSHOT, SIDECAR, REPORT)):
+        if any(path.stat().st_mode & PERMISSION_MASK != PRIVATE_FILE_MODE for path in (SNAPSHOT, SIDECAR, REPORT)):
             raise RuntimeError("private audit file permissions changed")
         print("Existing protected audit artifacts reverified without modification.")
     else:

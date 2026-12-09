@@ -31,6 +31,20 @@ FLEISS_KAPPA_GOLD: float = 0.85
 FLEISS_KAPPA_MINIMUM: float = 0.75
 """Minimum acceptable kappa for release-quality annotations."""
 
+KAPPA_MODERATE_THRESHOLD: float = 0.40
+"""Kappa boundary for moderate agreement (Landis-Koch lower bound)."""
+
+KAPPA_NEAR_PERFECT: float = 0.99
+"""Kappa value treated as effectively perfect agreement."""
+
+DEGENERATE_PE_EPSILON: float = 1e-12
+"""Guard for degenerate expected-agreement denominators."""
+
+QUALITY_EXCELLENT_MIN: float = 0.8
+QUALITY_GOOD_MIN: float = 0.6
+QUALITY_ACCEPTABLE_MIN: float = 0.4
+QUALITY_MARGINAL_MIN: float = 0.2
+
 LANDIS_KOCH_THRESHOLDS: dict[str, tuple[float, float]] = {
     "poor": (-1.0, 0.0),
     "slight": (0.0, 0.20),
@@ -151,7 +165,7 @@ def fleiss_kappa(n: int, N: int, k: int, n_i: list[int]) -> float:
     # Expected agreement Pe
     Pe = sum(pj**2 for pj in p_j)
 
-    if abs(1.0 - Pe) < 1e-12:
+    if abs(1.0 - Pe) < DEGENERATE_PE_EPSILON:
         # All annotators agree perfectly → kappa = 1
         return 1.0
 
@@ -193,7 +207,7 @@ def cohen_kappa_simple(a: list[Any], b: list[Any]) -> float:
     b_counts = Counter(b)
     P_e = sum((a_counts.get(c, 0) / n) * (b_counts.get(c, 0) / n) for c in categories)
 
-    if abs(1.0 - P_e) < 1e-12:
+    if abs(1.0 - P_e) < DEGENERATE_PE_EPSILON:
         return 1.0 if P_o == 1.0 else 0.0
 
     return (P_o - P_e) / (1.0 - P_e)
@@ -273,13 +287,13 @@ def bucket_quality(score: float) -> str:
 
     Boundaries are lower-bound inclusive.
     """
-    if score >= 0.8:
+    if score >= QUALITY_EXCELLENT_MIN:
         return "excellent"
-    if score >= 0.6:
+    if score >= QUALITY_GOOD_MIN:
         return "good"
-    if score >= 0.4:
+    if score >= QUALITY_ACCEPTABLE_MIN:
         return "acceptable"
-    if score >= 0.2:
+    if score >= QUALITY_MARGINAL_MIN:
         return "marginal"
     return "poor"
 
@@ -383,7 +397,7 @@ def _classify_landis_koch(kappa: float) -> str:
     for label, (low, high) in LANDIS_KOCH_THRESHOLDS.items():
         if low <= kappa < high:
             return label
-    return "perfect" if kappa >= 0.99 else "poor"
+    return "perfect" if kappa >= KAPPA_NEAR_PERFECT else "poor"
 
 
 def evaluate_agreement(
@@ -414,7 +428,7 @@ def evaluate_agreement(
     elif fleiss_kappa >= FLEISS_KAPPA_MINIMUM:
         result["fleiss_classification"] = "fair quality release"
         result["fleiss_recommendation"] = "Agreement is above minimum threshold; acceptable for release with review."
-    elif fleiss_kappa >= 0.40:
+    elif fleiss_kappa >= KAPPA_MODERATE_THRESHOLD:
         result["fleiss_classification"] = "moderate quality release"
         result["fleiss_recommendation"] = (
             "Agreement is moderate; consider retraining annotators and reviewing ambiguous samples."
@@ -427,7 +441,7 @@ def evaluate_agreement(
     if cohen_kappa is not None:
         if cohen_kappa >= FLEISS_KAPPA_GOLD:
             result["cohen_classification"] = "T1_GOLD gold standard"
-        elif cohen_kappa >= 0.40:
+        elif cohen_kappa >= KAPPA_MODERATE_THRESHOLD:
             result["cohen_classification"] = "retraining zone"
         else:
             result["cohen_classification"] = "poor"
@@ -529,7 +543,7 @@ def compute_iaa_from_labels(
         quality_scores[sid] = sum(scores) / len(scores) if scores else 0.0
 
         # Bucket by kappa
-        if kappa < 0.40:
+        if kappa < KAPPA_MODERATE_THRESHOLD:
             quarantine.append(sid)
         elif kappa >= FLEISS_KAPPA_GOLD:
             gold.append(sid)

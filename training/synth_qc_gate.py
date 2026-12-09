@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from typing import Any
 
+ARTIFACT_SCORE_MAX = 0.60  # heuristic pass bound
+
 SYNTH_QC_THRESH = {
     "min_quality_score": 0.80,
     "min_self_consistency": 0.85,
@@ -67,7 +69,7 @@ def gate_synthetic_record(
     # Combined artifact score
     artifact_score = 0.5 * over_formal_score + 0.5 * repetition_score
     # If artifact score high, flag (but don't drop — human review per spec)
-    artifact_passed = artifact_score < 0.60  # heuristic
+    artifact_passed = artifact_score < ARTIFACT_SCORE_MAX
 
     if not artifact_passed:
         # Per §B.5.5: synthetic artifacts need second judge / human review

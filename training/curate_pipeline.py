@@ -160,6 +160,9 @@ SPLIT_RATIOS = {
 # they can only fire on a splitter bug, which a production-scale run would
 # catch.)
 GATE_ENFORCEMENT_MIN_RECORDS = 5000
+T1_GOLD_KAPPA_MIN = 0.85
+MIN_MULTI_TURN_MESSAGES = 5
+EXPECTED_QA_MESSAGES = 2
 
 # Downsampling: source -> keep fraction (deterministic hash-based)
 DOWNSAMPLE_RATES: dict[str, float] = {
@@ -268,12 +271,12 @@ def classify_tier(record: dict[str, Any]) -> str:
         if (
             annotation_stage == AnnotationStage.ADJUDICATED.value
             and record_fleiss_kappa is not None
-            and record_fleiss_kappa >= 0.85
+            and record_fleiss_kappa >= T1_GOLD_KAPPA_MIN
         ):
             return "T1_GOLD"
 
     # T2_SILVER: multi-turn therapy dialogues (5+ messages, non-adversarial)
-    if len(messages) >= 5 and source in MULTI_TURN_SOURCES:
+    if len(messages) >= MIN_MULTI_TURN_MESSAGES and source in MULTI_TURN_SOURCES:
         return "T2_SILVER"
 
     # T3_BRONZE: everything else (mostly 3-msg classification)
@@ -429,7 +432,7 @@ def to_alpaca(record: dict[str, Any], tier: str) -> dict[str, Any] | None:
     messages = filter_empty_messages(record.get("messages", []))
     messages = merge_consecutive_roles(messages)
     non_system = [m for m in messages if m.get("role") != "system"]
-    if len(non_system) != 2:
+    if len(non_system) != EXPECTED_QA_MESSAGES:
         return None
     if non_system[0].get("role") != "user" or non_system[1].get("role") != "assistant":
         return None

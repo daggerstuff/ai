@@ -19,6 +19,8 @@ TARGET_COUNT = 10_000
 PARAPHRASE_TEMPERATURE = 1.2
 ROUGE_L_TOO_SIMILAR = 0.85
 ROUGE_L_MEANING_DRIFT = 0.30
+MIN_VARIANT_CHARS = 30
+MIN_MESSAGES_FOR_STAGE1 = 2
 
 
 def load_seeds(path: Path = SEEDS_PATH) -> list[dict[str, Any]]:
@@ -86,7 +88,7 @@ def expand_seeds(
         # Per §B.5.3: paraphrase the user INPUT utterance, not the gold reply.
         original_utterance = _extract_user_utterance(seed["prompt"])
         variant = paraphrase_text(original_utterance, seed.get("id", "") + str(iteration))
-        if len(variant) < 30:
+        if len(variant) < MIN_VARIANT_CHARS:
             continue
         rouge_l = _rouge_l_similarity(variant, original_utterance)
         if rouge_l > ROUGE_L_TOO_SIMILAR:
@@ -128,7 +130,11 @@ def expand_seeds(
             stage1_result = run_stage1_on_record(record, dedup_index=stage1_index)
             if stage1_result.verdict == FilterVerdict.DROP:
                 continue
-            if stage1_result.transformed_text is not None and record["messages"] and len(record["messages"]) >= 2:
+            if (
+                stage1_result.transformed_text is not None
+                and record["messages"]
+                and len(record["messages"]) >= MIN_MESSAGES_FOR_STAGE1
+            ):
                 record["messages"][1]["content"] = stage1_result.transformed_text
         except Exception:
             continue

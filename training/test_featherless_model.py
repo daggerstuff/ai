@@ -36,6 +36,8 @@ os.environ["NF_BACKEND"] = "featherless"
 os.environ["NF_MODEL"] = "SubMaroon/Boulesis-26B-A4B"
 os.environ.setdefault("NF_MAX_TOKENS", "4096")
 
+MIN_TAIL_CHARS = 30
+
 HEADER = "You are generating a realistic therapy session dialogue. Each turn must be a single utterance by one speaker."
 
 # Boulesis recommended inference settings (Thinking mode)
@@ -102,16 +104,16 @@ def _extract_response(raw: str) -> str:
     last_q = max(text.rfind(q) for q in _QUOTE_CHARS)
     tail = text[last_q + 1 :].strip() if last_q != -1 else ""
 
-    if len(tail) >= 30:
+    if len(tail) >= MIN_TAIL_CHARS:
         candidate = tail
     else:
         spans = re.findall(r'["“](.+?)["”]', text, flags=re.DOTALL)
-        candidate = spans[-1].strip() if spans and len(spans[-1].strip()) >= 30 else ""
+        candidate = spans[-1].strip() if spans and len(spans[-1].strip()) >= MIN_TAIL_CHARS else ""
         if not candidate:
             for line in reversed(text.splitlines()):
                 s = line.strip().lstrip("*-• ").strip()
                 s = re.sub(r"^(Therapist|Dr\.\s*\w+?|Counselor)\s*:\s*", "", s)
-                if len(s) >= 30 and not s.lower().startswith(
+                if len(s) >= MIN_TAIL_CHARS and not s.lower().startswith(
                     ("option", "draft", "constraint", "wait", "note", "final", "check", "let's", "i will")
                 ):
                     candidate = s

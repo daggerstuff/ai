@@ -32,6 +32,7 @@ DEFAULT_STATE_DIR = ROOT / "ai/training/output/wandb_agent_tool_sft_state"
 # model in the g04 launcher. (g04 itself grew a per-execution override in the
 # v7 execute script; this launcher has no override path.)
 ALLOWED_MODEL_IDS = frozenset({g04.MODEL_ID})
+MIN_TRAJECTORY_MESSAGES = 3
 CONFIG = {"assistant_turns": "all", "batch_size": "auto", "learning_rate": 0.00001}
 UNCERTAIN_PHASES = {
     "artifact_upload_submitted_unknown",
@@ -59,7 +60,7 @@ def canonical_hash(value: Any) -> str:
 def validate_tool_trajectory(row: dict[str, Any]) -> int:
     messages = row.get("messages")
     tools = row.get("tools")
-    if not isinstance(messages, list) or len(messages) < 3:
+    if not isinstance(messages, list) or len(messages) < MIN_TRAJECTORY_MESSAGES:
         raise ToolSFTError("trajectory must contain a system, user, and assistant message")
     if not isinstance(tools, list) or not tools:
         raise ToolSFTError("trajectory must declare its tools")

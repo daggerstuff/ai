@@ -71,6 +71,8 @@ DEFAULT_CHECKPOINT_DIR = os.environ.get("NF_CHECKPOINT_DIR", "ai/training/output
 DEFAULT_CHECKPOINT_INTERVAL = int(os.environ.get("NF_CHECKPOINT_INTERVAL", "10"))
 DEFAULT_CHECKPOINT_INTERVAL_SECONDS = float(os.environ.get("NF_CHECKPOINT_INTERVAL_SECONDS", "30"))
 RECORDS_FILENAME = "records.jsonl"
+MIN_SESSION_MESSAGES = 2
+MIN_SURVIVOR_SCORE = 4
 STATE_FILENAME = "state.json"
 
 logger = logging.getLogger(__name__)
@@ -617,7 +619,7 @@ async def _generate_case(
             unwinnable=unwinnable,
             token_counter=token_counter,
         )
-        if len(session_data["messages"]) < 2:
+        if len(session_data["messages"]) < MIN_SESSION_MESSAGES:
             return None
 
         flat = "\n".join([f"{m['role']}: {m['content']}" for m in session_data["messages"]])
@@ -834,7 +836,7 @@ async def _run_clinical_gate_async(sessions: list[dict]) -> pd.DataFrame:
             if match is None:
                 raise JudgeEvidenceError("final judge returned an invalid score; no rejection decision was recorded")
             score_num = int(match.group(1))
-            if score_num >= 4:
+            if score_num >= MIN_SURVIVOR_SCORE:
                 survivors.append({**sess, "score": score_str})
             else:
                 rejected_rows.append(

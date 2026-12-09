@@ -81,8 +81,8 @@ def sanitize_filename(text: str) -> str:
     # Remove leading/trailing spaces and dots
     text = text.strip(" .")
     # Limit length
-    if len(text) > 200:
-        text = text[:200]
+    if len(text) > MAX_TITLE_CHARS:
+        text = text[:MAX_TITLE_CHARS]
     return text or "unknown"
 
 
@@ -371,6 +371,8 @@ def _fetch_subtitles(video_id: str, lang: str) -> Path | None:
 
 
 MIN_CONTENT_LENGTH = 30
+MAX_TITLE_CHARS = 200
+YOUTUBE_VIDEO_ID_LENGTH = 11
 
 
 def run_fetch(args: argparse.Namespace) -> None:
@@ -515,7 +517,7 @@ def main():
 
         try:
             video_id = extract_video_id(url)
-            if not video_id or len(video_id) != 11:  # Standard YouTube video ID length
+            if not video_id or len(video_id) != YOUTUBE_VIDEO_ID_LENGTH:  # Standard YouTube video ID length
                 logger.warning(f"Could not extract valid video ID from URL: {url}")
                 failed += 1
                 continue

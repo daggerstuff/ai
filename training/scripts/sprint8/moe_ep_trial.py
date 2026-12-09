@@ -35,6 +35,9 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+EDGE_EXPERT_HEAD_COUNT = 4
+EDGE_EXPERT_TAIL_COUNT = 2
+
 
 @dataclass
 class MoEEPTrialConfig:
@@ -356,7 +359,7 @@ def run_moe_ep_trial(cfg: MoEEPTrialConfig) -> int:
     experts_per_rank = cfg.num_experts // cfg.ep_size
     for e in range(cfg.num_experts):
         r = expert_ep_rank(e, cfg.num_experts, cfg.ep_size)
-        if e < 4 or e >= cfg.num_experts - 2:
+        if e < EDGE_EXPERT_HEAD_COUNT or e >= cfg.num_experts - EDGE_EXPERT_TAIL_COUNT:
             print(f"  expert {e} -> ep_rank {r} ({experts_per_rank} experts/rank)")
     assert all(
         0 <= r < cfg.ep_size for r in [expert_ep_rank(e, cfg.num_experts, cfg.ep_size) for e in range(cfg.num_experts)]

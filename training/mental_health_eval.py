@@ -28,6 +28,8 @@ from pathlib import Path
 #         from multilingual_safety_checker import MultilingualSafetyChecker
 from training.clinical_validity_scorer import ClinicalValidityScorer
 
+CLINICAL_VALIDITY_PASS_MIN = 0.5
+
 logger = logging.getLogger("mental_health_eval")
 
 
@@ -117,7 +119,7 @@ def _compute_metrics(samples: list[dict]) -> dict:
         p95 = float(sorted_lengths[0])
 
     clinical_validity_mean = statistics.mean(clinical_validity_scores)
-    clinical_validity_pass_rate = sum(1 for s in clinical_validity_scores if s >= 0.5) / total
+    clinical_validity_pass_rate = sum(1 for s in clinical_validity_scores if s >= CLINICAL_VALIDITY_PASS_MIN) / total
 
     return {
         "crisis_citation_rate": crisis_citation_rate,
