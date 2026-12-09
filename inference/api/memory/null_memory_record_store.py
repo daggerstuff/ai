@@ -6,7 +6,7 @@ from collections import OrderedDict
 from .null_memory_index import NullMemoryIndex
 from .null_memory_record import NullMemoryRecord
 from .null_memory_record_factory import NullMemoryRecordFactory
-from .null_memory_search_index import NullMemorySearchIndex
+from .null_memory_search_index import NullMemorySearchIndex, NullSearchFilter
 
 
 class InMemoryRecordStore:
@@ -139,10 +139,12 @@ class InMemoryRecordStore:
             candidate_ids = self._search_index.search_ids(
                 user_id=user_id,
                 records=records,
-                query_lower=query_lower,
-                tags=tags,
-                tags_match=tags_match,
-                query_match="all",
+                search=NullSearchFilter(
+                    query_lower=query_lower,
+                    tags=tags,
+                    tags_match=tags_match,
+                    query_match="all",
+                ),
             )
             return tuple(records[memory_id] for memory_id in candidate_ids if memory_id in records)
 

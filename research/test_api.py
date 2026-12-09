@@ -299,8 +299,15 @@ def test_score_with_context(client: TestClient) -> None:
 
     assert no_ctx.status_code == HTTP_OK
     assert with_ctx.status_code == HTTP_OK
-    # With matching context, relevance component should be higher
-    assert with_ctx.json()["components"]["relevance"] >= no_ctx.json()["components"]["relevance"]
+    # Context replaces the neutral 0.5 default with cosine similarity to the content
+    from ai.research.importance_scorer import cosine_similarity
+
+    expected_relevance = cosine_similarity(
+        "Discussion about anxiety management techniques",
+        "anxiety management therapy coping",
+    )
+    assert with_ctx.json()["components"]["relevance"] == pytest.approx(expected_relevance)
+    assert no_ctx.json()["components"]["relevance"] == pytest.approx(0.5)
 
 
 # ─── Trajectory endpoint ──────────────────────────────────────────────────────

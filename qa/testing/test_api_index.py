@@ -45,11 +45,13 @@ def _signed_reflect_request(
         memory_auth._canonical_request(
             actor_id=actor_id,
             user_id=scoped_user,
-            method="POST",
-            target="/reflect",
-            body=encoded_body,
-            timestamp=timestamp,
-            nonce=nonce,
+            envelope=memory_auth.SignedRequestEnvelope(
+                method="POST",
+                target="/reflect",
+                body=encoded_body,
+                timestamp=timestamp,
+                nonce=nonce,
+            ),
         ).encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()

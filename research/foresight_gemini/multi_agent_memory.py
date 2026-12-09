@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from ai.research.base import RecallOptions
 from ai.research.foresight_local_adapter import normalize_tags
 from ai.research.local_foresight_manager import LocalForesightMemoryManager
 from ai.research.local_memory_settings import resolve_local_memory_settings
@@ -294,10 +295,12 @@ class MultiAgentMemory:
                 result = self.memory.recall_for_user(
                     self.memory.default_bank_id,
                     user_id=context.user_id,
-                    query=query,
-                    limit=limit,
-                    tags=normalize_tags(required_tags),
-                    tags_match="all",
+                    options=RecallOptions(
+                        query=query,
+                        limit=limit,
+                        tags=normalize_tags(required_tags),
+                        tags_match="all",
+                    ),
                 )
                 memories = result.get("results", []) if isinstance(result, dict) else []
                 return memories[:limit]

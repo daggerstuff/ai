@@ -67,7 +67,6 @@ async def memory_store(req: MemoryStoreRequest) -> str:
             "category": req.category,
             "metadata": metadata_dict,
         },
-        visibility_default="private",
     )
     authorized_user_id = context.scope.user_id
     scope_config = scope_config_from_parsed(parse_scope_context(req.scope_context))

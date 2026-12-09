@@ -18,11 +18,12 @@ OpenAPI spec auto-generated. TypeScript client mirrors 1:1.
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ai.research.emotion_classifier import EmotionClassifier
 from ai.research.importance_scorer import ImportanceScorer
@@ -177,7 +178,15 @@ def _build_memory_block(
             categories=result.categories,
         )
     if gating is None:
-        crisis_keywords = ["suicide", "self-harm", "panic"]
+        crisis_keywords = [
+            "suicide",
+            "self-harm",
+            "self harm",
+            "hurt myself",
+            "kill myself",
+            "end my life",
+            "panic",
+        ]
         crisis = any(kw in input_data.content.lower() for kw in crisis_keywords)
         gating = MemoryGating(
             pii_status=PIIStatus.ABSENT,
@@ -223,6 +232,56 @@ class HealthResponse(BaseModel):
     classifier_latency_ms: float
 
 
+class TenantScopeQuery(BaseModel):
+    """Tenant scoping shared by memory endpoints."""
+
+    tenant_id: str
+
+
+class MemorySearchQuery(BaseModel):
+    """Query-string filters for memory search."""
+
+    tenant_id: str
+    session_id: str | None = None
+    min_importance: float | None = Field(default=None, ge=0.0, le=1.0)
+    max_importance: float | None = Field(default=None, ge=0.0, le=1.0)
+    emotions: str | None = None
+    crisis_only: bool = False
+    date_from: int | None = None
+    date_to: int | None = None
+    consolidation_phases: str | None = None
+    limit: int = Field(default=50, ge=1, le=1000)
+    offset: int = Field(default=0, ge=0)
+
+
+class MemoryUpdateBody(BaseModel):
+    """Patch fields for memory update."""
+
+    content: str | None = None
+    importance: float | None = None
+    consolidation_phase: ConsolidationPhase | None = None
+
+
+class MemoryScoreQuery(BaseModel):
+    """Query-string fields for on-demand memory scoring."""
+
+    tenant_id: str
+    context: str = ""
+
+
+class MemoryScoreBody(BaseModel):
+    """Body fields for on-demand memory scoring."""
+
+    memory_id: str
+
+
+class TrajectoryQuery(BaseModel):
+    """Query-string fields for session trajectory lookup."""
+
+    tenant_id: str
+    limit: int = Field(default=50, ge=1, le=500)
+
+
 # ─── Type aliases for injected dependencies ───────────────────────────────────
 
 StoreDep = Annotated[MemoryStore, Depends(get_store)]
@@ -230,17 +289,35 @@ ScorerDep = Annotated[ImportanceScorer, Depends(get_scorer)]
 ClassifierDep = Annotated[EmotionClassifier, Depends(get_classifier)]
 
 
+@dataclass(frozen=True)
+class MemoryProcessors:
+    """Scoring/classification pair injected together."""
+
+    scorer: ImportanceScorer
+    classifier: EmotionClassifier
+
+
+def get_processors(
+    scorer: ScorerDep,
+    classifier: ClassifierDep,
+) -> MemoryProcessors:
+    return MemoryProcessors(scorer=scorer, classifier=classifier)
+
+
+ProcessorsDep = Annotated[MemoryProcessors, Depends(get_processors)]
+
+
 # ─── Endpoints ────────────────────────────────────────────────────────────────
 
 
 @app.get("/health", response_model=HealthResponse, tags=["health"])
-async def health(store: StoreDep, scorer: ScorerDep, classifier: ClassifierDep):
+async def health(store: StoreDep, processors: ProcessorsDep):
     now = time.perf_counter()
-    scorer.benchmark(100)
+    processors.scorer.benchmark(100)
     scorer_ms = (time.perf_counter() - now) * 1000
 
     now = time.perf_counter()
-    classifier.benchmark_latency("I feel anxious", n=100)
+    processors.classifier.benchmark_latency("I feel anxious", n=100)
     classifier_ms = (time.perf_counter() - now) * 1000
 
     return HealthResponse(
@@ -255,47 +332,38 @@ async def health(store: StoreDep, scorer: ScorerDep, classifier: ClassifierDep):
 async def create_memory(
     input_data: MemoryWriteInput,
     store: StoreDep,
-    scorer: ScorerDep,
-    classifier: ClassifierDep,
-    emotions: MemoryEmotions | None = None,
-    gating: MemoryGating | None = None,
+    processors: ProcessorsDep,
 ):
     """Create a new memory block. Auto-computes importance and emotion classification."""
-    block = _build_memory_block(input_data, emotions, gating, scorer, classifier)
+    block = _build_memory_block(
+        input_data,
+        input_data.emotions,
+        input_data.gating,
+        processors.scorer,
+        processors.classifier,
+    )
     return store.put(block)
 
 
 @app.get("/memories", response_model=list[MemoryBlock], tags=["memories"])
 async def search_memories(
-    tenant_id: Annotated[str, Query(description="Tenant ID (required)")],
+    query: Annotated[MemorySearchQuery, Query()],
     store: StoreDep,
-    session_id: Annotated[str | None, Query(description="Filter by session")] = None,
-    min_importance: Annotated[float | None, Query(ge=0.0, le=1.0)] = None,
-    max_importance: Annotated[float | None, Query(ge=0.0, le=1.0)] = None,
-    emotions: Annotated[str | None, Query(description="Comma-separated emotion categories")] = None,
-    crisis_only: Annotated[bool, Query()] = False,
-    date_from: Annotated[int | None, Query(description="Unix ms")] = None,
-    date_to: Annotated[int | None, Query(description="Unix ms")] = None,
-    consolidation_phases: Annotated[
-        str | None, Query(description="Comma-separated: raw,consolidated,archived,forgotten")
-    ] = None,
-    limit: Annotated[int, Query(ge=1, le=1000)] = 50,
-    offset: Annotated[int, Query(ge=0)] = 0,
 ):
     filters = MemorySearchFilters(
-        tenant_id=tenant_id,
-        session_id=session_id,
-        min_importance=min_importance,
-        max_importance=max_importance,
-        emotions=[e.strip() for e in emotions.split(",")] if emotions else None,
-        crisis_only=crisis_only,
-        date_from=date_from,
-        date_to=date_to,
-        consolidation_phases=[ConsolidationPhase(p.strip()) for p in consolidation_phases.split(",")]
-        if consolidation_phases
+        tenant_id=query.tenant_id,
+        session_id=query.session_id,
+        min_importance=query.min_importance,
+        max_importance=query.max_importance,
+        emotions=[e.strip() for e in query.emotions.split(",")] if query.emotions else None,
+        crisis_only=query.crisis_only,
+        date_from=query.date_from,
+        date_to=query.date_to,
+        consolidation_phases=[ConsolidationPhase(p.strip()) for p in query.consolidation_phases.split(",")]
+        if query.consolidation_phases
         else None,
-        limit=limit,
-        offset=offset,
+        limit=query.limit,
+        offset=query.offset,
     )
     return store.search(filters)
 
@@ -303,10 +371,10 @@ async def search_memories(
 @app.get("/memories/{memory_id}", response_model=MemoryBlock, tags=["memories"])
 async def get_memory(
     memory_id: str,
-    tenant_id: Annotated[str, Query(description="Tenant ID for access control")],
+    query: Annotated[TenantScopeQuery, Query()],
     store: StoreDep,
 ):
-    block = store.get(memory_id, tenant_id)
+    block = store.get(memory_id, query.tenant_id)
     if block is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Memory not found")
     return block
@@ -315,33 +383,30 @@ async def get_memory(
 @app.patch("/memories/{memory_id}", response_model=MemoryBlock, tags=["memories"])
 async def update_memory(
     memory_id: str,
-    tenant_id: Annotated[str, Query(description="Tenant ID for access control")],
+    tenant: Annotated[TenantScopeQuery, Query()],
     store: StoreDep,
-    scorer: ScorerDep,
-    classifier: ClassifierDep,
-    content: str | None = None,
-    importance: float | None = None,
-    consolidation_phase: ConsolidationPhase | None = None,
+    processors: ProcessorsDep,
+    patch: MemoryUpdateBody,
 ):
-    block = store.get(memory_id, tenant_id)
+    block = store.get(memory_id, tenant.tenant_id)
     if block is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Memory not found")
 
-    if content is not None:
-        block.content = content
-        result = classifier.classify(content)
+    if patch.content is not None:
+        block.content = patch.content
+        result = processors.classifier.classify(patch.content)
         block.emotions = MemoryEmotions(
             valence=result.valence,
             arousal=result.arousal,
             categories=result.categories,
         )
-        block.importance.raw = scorer.score(block)
+        block.importance.raw = processors.scorer.score(block)
 
-    if importance is not None:
-        block.importance.raw = min(max(importance, 0.0), 1.0)
+    if patch.importance is not None:
+        block.importance.raw = min(max(patch.importance, 0.0), 1.0)
 
-    if consolidation_phase is not None:
-        block.consolidation.phase = consolidation_phase
+    if patch.consolidation_phase is not None:
+        block.consolidation.phase = patch.consolidation_phase
 
     block.consolidation.last_processed = _now()
     return store.put(block)
@@ -350,28 +415,27 @@ async def update_memory(
 @app.delete("/memories/{memory_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["memories"])
 async def delete_memory(
     memory_id: str,
-    tenant_id: Annotated[str, Query(description="Tenant ID for access control")],
+    query: Annotated[TenantScopeQuery, Query()],
     store: StoreDep,
 ):
-    deleted = store.delete(memory_id, tenant_id)
+    deleted = store.delete(memory_id, query.tenant_id)
     if not deleted:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Memory not found")
 
 
 @app.post("/memories/score", response_model=ScoreResponse, tags=["scoring"])
 async def score_memory(
-    memory_id: str,
-    tenant_id: Annotated[str, Query(description="Tenant ID for access control")],
+    query: Annotated[MemoryScoreQuery, Query()],
     store: StoreDep,
     scorer: ScorerDep,
-    context: Annotated[str, Query(description="Optional context for relevance scoring")] = "",
+    body: MemoryScoreBody,
 ):
-    block = store.get(memory_id, tenant_id)
+    block = store.get(body.memory_id, query.tenant_id)
     if block is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Memory not found")
 
-    block.importance.raw = scorer.score(block, context)
-    components = scorer.score_components(block, context)
+    block.importance.raw = scorer.score(block, query.context)
+    components = scorer.score_components(block, query.context)
 
     return ScoreResponse(
         id=block.id,
@@ -394,16 +458,15 @@ async def score_memory(
 @app.get("/memories/trajectory/{session_id}", response_model=dict, tags=["trajectory"])
 async def get_trajectory(
     session_id: str,
-    tenant_id: Annotated[str, Query(description="Tenant ID for access control")],
+    query: Annotated[TrajectoryQuery, Query()],
     store: StoreDep,
     classifier: ClassifierDep,
-    limit: Annotated[int, Query(ge=1, le=500)] = 50,
 ):
     results = store.search(
         MemorySearchFilters(
-            tenant_id=tenant_id,
+            tenant_id=query.tenant_id,
             session_id=session_id,
-            limit=limit,
+            limit=query.limit,
             offset=0,
         )
     )
@@ -411,8 +474,10 @@ async def get_trajectory(
     if not results:
         return {
             "sessionId": session_id,
+            "memoryCount": 0,
             "trend": "stable",
             "crisisIndicators": [],
+            "maxIntensity": 0.0,
             "trajectory": [],
         }
 

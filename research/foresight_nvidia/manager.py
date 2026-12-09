@@ -15,6 +15,7 @@ from typing import Any
 from openai import AsyncOpenAI, OpenAI
 from pydantic import BaseModel, Field
 
+from ai.research.base import ScopedMemoryQuery, ScopedSearchQuery
 from ai.research.local_foresight_manager import LocalForesightMemoryManager
 from ai.research.therapeutic_processor import TherapeuticProcessor
 
@@ -160,9 +161,7 @@ Maintain professional boundaries and safety protocols at all times."""
         offset = max(page - 1, 0) * limit
         if hasattr(self.memory, "get_all_memories_scoped"):
             return self.memory.get_all_memories_scoped(
-                user_id=user_id,
-                limit=limit,
-                offset=offset,
+                query=ScopedMemoryQuery(user_id=user_id, limit=limit, offset=offset),
             )
         memories = self.memory.get_all_memories(user_id=user_id, limit=limit * max(page, 1))
         return self._paginate(memories, limit, page)
@@ -171,10 +170,12 @@ Maintain professional boundaries and safety protocols at all times."""
         offset = max(page - 1, 0) * limit
         if hasattr(self.memory, "search_memories_scoped"):
             return self.memory.search_memories_scoped(
-                query=query,
-                user_id=user_id,
-                limit=limit,
-                offset=offset,
+                search=ScopedSearchQuery(
+                    user_id=user_id,
+                    text=query,
+                    limit=limit,
+                    offset=offset,
+                ),
             )
         memories = self.memory.search_memories(query=query, user_id=user_id, limit=limit * max(page, 1))
         return self._paginate(memories, limit, page)

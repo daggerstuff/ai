@@ -18,7 +18,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
 from ai.inference.api.emotions_service import app as emotions_app
-from ai.inference.api.mcp_server.memory_auth import authorize_memory_access
+from ai.inference.api.mcp_server.memory_auth import SignedRequestEnvelope, authorize_memory_access
 from ai.research.reflection_bootstrap import create_and_start
 from ai.tools.utilities.platform.patient_psi.api import create_app
 
@@ -60,12 +60,14 @@ def _authorize_reflection_request(request, raw_body: bytes, user_id: str) -> str
     auth_context = authorize_memory_access(
         actor_id=request.headers.get("X-Memory-Actor-Id"),
         user_id=normalized_header_user_id,
-        request_method=request.method,
-        request_target=_request_target_for(request),
-        request_body=raw_body,
-        timestamp=request.headers.get("X-Memory-Timestamp"),
-        nonce=request.headers.get("X-Memory-Nonce"),
-        signature=request.headers.get("X-Memory-Signature"),
+        envelope=SignedRequestEnvelope(
+            method=request.method,
+            target=_request_target_for(request),
+            body=raw_body,
+            timestamp=request.headers.get("X-Memory-Timestamp"),
+            nonce=request.headers.get("X-Memory-Nonce"),
+            signature=request.headers.get("X-Memory-Signature"),
+        ),
     )
     return auth_context.assert_user_scope(normalized_header_user_id)
 

@@ -1,5 +1,46 @@
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
+
+
+@dataclass(frozen=True)
+class MemoryScopeParams:
+    """Scope identity shared by scoped memory queries."""
+
+    user_id: str
+    org_id: str | None = None
+    project_id: str | None = None
+    session_id: str | None = None
+    agent_id: str | None = None
+    run_id: str | None = None
+    include_shared: bool = True
+
+
+@dataclass(frozen=True)
+class ScopedMemoryQuery(MemoryScopeParams):
+    """Scoped memory listing query with pagination and filters."""
+
+    limit: int = 100
+    offset: int = 0
+    category: str | None = None
+    tags: list[str] | None = None
+
+
+@dataclass(frozen=True)
+class ScopedSearchQuery(ScopedMemoryQuery):
+    """Scoped full-text search query."""
+
+    text: str = ""
+
+
+@dataclass(frozen=True)
+class RecallOptions:
+    """Recall query options shared by recall entry points."""
+
+    query: str
+    limit: int = 10
+    tags: list[str] | None = None
+    tags_match: str = "any"
 
 
 class BaseMemoryManager(ABC):
@@ -79,38 +120,14 @@ class BaseMemoryManager(ABC):
 
 @runtime_checkable
 class ScopedMemoryManager(Protocol):
-    def get_all_memories_scoped(
-        self,
-        *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        limit: int = 100,
-        offset: int = 0,
-        category: str | None = None,
-        tags: list[str] | None = None,
-    ) -> list[dict[str, Any]]:
+    def get_all_memories_scoped(self, *, query: ScopedMemoryQuery) -> list[dict[str, Any]]:
         """Return memories visible to the supplied user and scope."""
         ...
 
 
 @runtime_checkable
 class CategoryScopedMemoryManager(ScopedMemoryManager, Protocol):
-    def count_memories_by_category_scoped(
-        self,
-        *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-    ) -> dict[str, int]:
+    def count_memories_by_category_scoped(self, *, scope: MemoryScopeParams) -> dict[str, int]:
         """Return scoped memory counts grouped by category."""
         ...
 
@@ -121,15 +138,7 @@ class ForesightCompatibleMemoryManager(Protocol):
         """Store Foresight-compatible memory items."""
         ...
 
-    def recall(
-        self,
-        bank_id: str,
-        *,
-        query: str,
-        limit: int = 10,
-        tags: list[str] | None = None,
-        tags_match: str = "any",
-    ) -> dict[str, Any]:
+    def recall(self, bank_id: str, *, options: RecallOptions) -> dict[str, Any]:
         """Recall Foresight-compatible memory items."""
         ...
 
@@ -138,10 +147,7 @@ class ForesightCompatibleMemoryManager(Protocol):
         bank_id: str,
         *,
         user_id: str,
-        query: str,
-        limit: int = 10,
-        tags: list[str] | None = None,
-        tags_match: str = "any",
+        options: RecallOptions,
     ) -> dict[str, Any]:
         """Recall Foresight-compatible memory items constrained to one user."""
         ...

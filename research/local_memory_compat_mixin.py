@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .base import RecallOptions
+
 
 class LocalMemoryCompatibilityMixin:
     """Typed Foresight/document facade shared by the local memory manager."""
@@ -29,41 +31,17 @@ class LocalMemoryCompatibilityMixin:
     def retain_items(self, bank_id: str, items: list[dict[str, Any]]) -> dict[str, Any]:
         return self.protocol.retain_items(bank_id, items)
 
-    def recall(
-        self,
-        bank_id: str,
-        *,
-        query: str,
-        limit: int = 10,
-        tags: list[str] | None = None,
-        tags_match: str = "any",
-    ) -> dict[str, Any]:
-        return self.protocol.recall(
-            bank_id,
-            query=query,
-            limit=limit,
-            tags=tags,
-            tags_match=tags_match,
-        )
+    def recall(self, bank_id: str, *, options: RecallOptions) -> dict[str, Any]:
+        return self.protocol.recall(bank_id, options=options)
 
     def recall_for_user(
         self,
         bank_id: str,
         *,
         user_id: str,
-        query: str,
-        limit: int = 10,
-        tags: list[str] | None = None,
-        tags_match: str = "any",
+        options: RecallOptions,
     ) -> dict[str, Any]:
-        return self.protocol.recall_for_user(
-            bank_id,
-            user_id=user_id,
-            query=query,
-            limit=limit,
-            tags=tags,
-            tags_match=tags_match,
-        )
+        return self.protocol.recall_for_user(bank_id, user_id=user_id, options=options)
 
     def get_document(
         self,
@@ -119,10 +97,12 @@ class LocalMemoryCompatibilityMixin:
         response = self.recall_for_user(
             self.default_bank_id,
             user_id=user_id,
-            query=query,
-            limit=limit,
-            tags=[f"user:{user_id}"],
-            tags_match="any",
+            options=RecallOptions(
+                query=query,
+                limit=limit,
+                tags=[f"user:{user_id}"],
+                tags_match="any",
+            ),
         )
         results = response.get("results", [])
         return results if isinstance(results, list) else []

@@ -6,14 +6,16 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
 from ai.inference.api.mcp_server.memory_auth import (
     MemoryAccessContext,
+    SignedRequestEnvelope,
     authorize_memory_access,
     readiness_details,
     resolve_authorized_user_id,
@@ -41,7 +43,10 @@ from ai.research.base import (
     CategoryScopedMemoryManager,
     ForesightCompatibleMemoryManager,
     HealthReportingMemoryManager,
+    MemoryScopeParams,
+    RecallOptions,
     ScopedMemoryManager,
+    ScopedMemoryQuery,
 )
 from ai.research.foresight_local_retention import RetainScopeConflictError, scope_metadata
 from ai.research.local_foresight_document_service import DocumentAccessError
@@ -58,6 +63,153 @@ _ALLOWED_USER_PROFILE_METADATA_KEYS = {
     "project_id",
     "notes",
 }
+
+_TRUE_VALUES = {"1", "true", "yes", "y", "t", "on"}
+_FALSE_VALUES = {"0", "false", "no", "n", "f", "off"}
+
+
+@dataclass(frozen=True)
+class MemoryAuthHeaders:
+    """X-Memory-* headers shared by all memory routes."""
+
+    actor_id: str | None = None
+    user_id: str | None = None
+    timestamp: str | None = None
+    nonce: str | None = None
+    signature: str | None = None
+    org_id: str | None = None
+    project_id: str | None = None
+    session_id: str | None = None
+    agent_id: str | None = None
+    run_id: str | None = None
+    visibility: str | None = None
+
+
+def memory_auth_headers(request: Request) -> MemoryAuthHeaders:
+    headers = request.headers
+    return MemoryAuthHeaders(
+        actor_id=headers.get("x-memory-actor-id"),
+        user_id=headers.get("x-memory-user-id"),
+        timestamp=headers.get("x-memory-timestamp"),
+        nonce=headers.get("x-memory-nonce"),
+        signature=headers.get("x-memory-signature"),
+        org_id=headers.get("x-memory-org-id"),
+        project_id=headers.get("x-memory-project-id"),
+        session_id=headers.get("x-memory-session-id"),
+        agent_id=headers.get("x-memory-agent-id"),
+        run_id=headers.get("x-memory-run-id"),
+        visibility=headers.get("x-memory-visibility"),
+    )
+
+
+@dataclass(frozen=True)
+class MemoryScopeFilters:
+    """Scope query parameters shared by memory list/get endpoints."""
+
+    org_id: str | None = None
+    project_id: str | None = None
+    session_id: str | None = None
+    agent_id: str | None = None
+    run_id: str | None = None
+    include_shared: bool = True
+    limit: int | None = None
+    offset: int = 0
+    category: str | None = None
+    tags: list[str] | None = None
+
+    def scope_params(self, *, user_id: str) -> MemoryScopeParams:
+        return MemoryScopeParams(
+            user_id=user_id,
+            org_id=self.org_id,
+            project_id=self.project_id,
+            session_id=self.session_id,
+            agent_id=self.agent_id,
+            run_id=self.run_id,
+            include_shared=self.include_shared,
+        )
+
+    def memory_scope(self, *, user_id: str):
+        return scope_from_kwargs(
+            user_id=user_id,
+            org_id=self.org_id,
+            project_id=self.project_id,
+            session_id=self.session_id,
+            agent_id=self.agent_id,
+            run_id=self.run_id,
+            include_shared=self.include_shared,
+        )
+
+    def scoped_query(self, *, user_id: str) -> ScopedMemoryQuery:
+        return ScopedMemoryQuery(
+            user_id=user_id,
+            org_id=self.org_id,
+            project_id=self.project_id,
+            session_id=self.session_id,
+            agent_id=self.agent_id,
+            run_id=self.run_id,
+            include_shared=self.include_shared,
+            limit=self.limit or 100,
+            offset=self.offset,
+            category=self.category,
+            tags=self.tags,
+        )
+
+
+def _query_bool(params: Any, key: str, default: bool) -> bool:
+    raw = params.get(key)
+    if raw is None:
+        return default
+    value = raw.strip().lower()
+    if value in _TRUE_VALUES:
+        return True
+    if value in _FALSE_VALUES:
+        return False
+    raise HTTPException(status_code=422, detail=f"Invalid boolean value for '{key}'")
+
+
+def _query_int(params: Any, key: str, default: int | None) -> int | None:
+    raw = params.get(key)
+    if raw is None or raw == "":
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        raise HTTPException(status_code=422, detail=f"Invalid integer value for '{key}'") from None
+
+
+def memory_scope_filters(request: Request) -> MemoryScopeFilters:
+    params = request.query_params
+    return MemoryScopeFilters(
+        org_id=params.get("org_id"),
+        project_id=params.get("project_id"),
+        session_id=params.get("session_id"),
+        agent_id=params.get("agent_id"),
+        run_id=params.get("run_id"),
+        include_shared=_query_bool(params, "include_shared", True),
+        limit=_query_int(params, "limit", None),
+        offset=_query_int(params, "offset", 0) or 0,
+        category=params.get("category"),
+        tags=params.getlist("tags") or None,
+    )
+
+
+@dataclass(frozen=True)
+class UserRegistration:
+    """Legacy user-registration payload."""
+
+    email: str
+    name: str
+    role: str = "patient"
+    metadata: dict[str, Any] | None = None
+
+
+async def create_user_params(
+    email: str,
+    name: str,
+    role: str = "patient",
+    metadata: dict[str, Any] | None = None,
+) -> UserRegistration:
+    return UserRegistration(email=email, name=name, role=role, metadata=metadata)
 
 
 def _route_call(action: str, handler: Callable[[], Any]) -> Any:
@@ -77,11 +229,7 @@ async def _run_authorized(
     *,
     action: str,
     request: Request,
-    actor_id: str | None,
-    user_id: str | None,
-    timestamp: str | None,
-    nonce: str | None,
-    signature: str | None,
+    auth: MemoryAuthHeaders,
     handler: Callable[[MemoryAccessContext], Any],
 ) -> Any:
     request_body = await request.body()
@@ -91,14 +239,16 @@ async def _run_authorized(
 
     def _handler() -> Any:
         access = authorize_memory_access(
-            actor_id=actor_id,
-            user_id=user_id,
-            request_method=request.method,
-            request_target=request_target,
-            request_body=request_body,
-            timestamp=timestamp,
-            nonce=nonce,
-            signature=signature,
+            actor_id=auth.actor_id,
+            user_id=auth.user_id,
+            envelope=SignedRequestEnvelope(
+                method=request.method,
+                target=request_target,
+                body=request_body,
+                timestamp=auth.timestamp,
+                nonce=auth.nonce,
+                signature=auth.signature,
+            ),
             authorization=request.headers.get("Authorization"),
         )
         return handler(access)
@@ -110,26 +260,18 @@ async def _run_authorized_for_expected_user(
     *,
     action: str,
     request: Request,
-    actor_id: str | None,
-    scoped_user_id: str | None,
-    timestamp: str | None,
-    nonce: str | None,
-    signature: str | None,
+    auth: MemoryAuthHeaders,
     expected_user_id: str,
     callback: Callable[[MemoryAccessContext], Any],
 ) -> Any:
     return await _run_authorized(
         action=action,
         request=request,
-        actor_id=actor_id,
-        user_id=scoped_user_id,
-        timestamp=timestamp,
-        nonce=nonce,
-        signature=signature,
+        auth=auth,
         handler=lambda access: _guard_user_scope(
             access=access,
             expected_user_id=expected_user_id,
-            scoped_user_id=scoped_user_id,
+            scoped_user_id=auth.user_id,
             callback=lambda: callback(access),
         ),
     )
@@ -162,48 +304,13 @@ def _require_category_scoped_manager(manager: Any) -> CategoryScopedMemoryManage
     return manager
 
 
-def _scope_for_memory(
-    *,
-    user_id: str,
-    org_id: str | None,
-    project_id: str | None,
-    session_id: str | None,
-    agent_id: str | None,
-    run_id: str | None,
-    include_shared: bool,
-):
-    return scope_from_kwargs(
-        user_id=user_id,
-        org_id=org_id,
-        project_id=project_id,
-        session_id=session_id,
-        agent_id=agent_id,
-        run_id=run_id,
-        include_shared=include_shared,
-    )
-
-
 def _get_authorized_memory_record(
     manager: Any,
     *,
     memory_id: str,
     user_id: str,
-    org_id: str | None,
-    project_id: str | None,
-    session_id: str | None,
-    agent_id: str | None,
-    run_id: str | None,
-    include_shared: bool,
+    scope,
 ) -> dict[str, Any]:
-    scope = _scope_for_memory(
-        user_id=user_id,
-        org_id=org_id,
-        project_id=project_id,
-        session_id=session_id,
-        agent_id=agent_id,
-        run_id=run_id,
-        include_shared=include_shared,
-    )
     if not memory_in_scope(manager=manager, scope=scope, memory_id=memory_id):
         raise HTTPException(status_code=404, detail="Memory not found in provided scope")
     record = manager.get_memory(memory_id, user_id=user_id)
@@ -266,29 +373,23 @@ def _prepare_foresight_retain_items(
     *,
     bank_id: str,
     items: list[dict[str, Any]],
-    user_id: str,
     actor_metadata: dict[str, Any],
-    org_id: str | None,
-    project_id: str | None,
-    session_id: str | None,
-    agent_id: str | None,
-    run_id: str | None,
-    visibility: str | None,
+    scope,
 ) -> list[dict[str, Any]]:
     foresight_manager = _require_foresight_manager(manager)
     base_metadata = scope_metadata(
-        org_id=org_id,
-        project_id=project_id,
-        session_id=session_id,
-        agent_id=agent_id,
-        run_id=run_id,
-        visibility=visibility,
+        org_id=scope.org_id,
+        project_id=scope.project_id,
+        session_id=scope.session_id,
+        agent_id=scope.agent_id,
+        run_id=scope.run_id,
+        visibility=scope.visibility,
     )
     base_metadata.update(actor_metadata)
     try:
         return foresight_manager.prepare_retained_items(
             bank_id=bank_id,
-            user_id=user_id,
+            user_id=scope.user_id,
             items=items,
             base_metadata=base_metadata,
         )
@@ -365,35 +466,32 @@ def _guard_user_scope(
 def _create_user_response(
     *,
     manager: Any,
-    email: str,
-    name: str,
-    role: str,
-    metadata: dict[str, Any] | None,
+    registration: UserRegistration,
     scoped_user_id: str | None,
     access: MemoryAccessContext,
 ) -> dict[str, Any]:
     user_id = _enforce_user_scope(
         access=access,
-        expected_user_id=email,
+        expected_user_id=registration.email,
         scoped_user_id=scoped_user_id,
     )
-    profile_metadata = _sanitize_user_profile_metadata(metadata)
+    profile_metadata = _sanitize_user_profile_metadata(registration.metadata)
     profile_metadata.update(access.audit_metadata())
-    profile_metadata["name"] = name
-    profile_metadata["role"] = role
+    profile_metadata["name"] = registration.name
+    profile_metadata["role"] = registration.role
     profile_metadata["record_type"] = "user_registration"
     manager.add_memory(
-        f"Registered memory user profile for {name} ({email})",
+        f"Registered memory user profile for {registration.name} ({registration.email})",
         user_id=user_id,
         metadata=profile_metadata,
         category="user_profile",
     )
     return {
         "success": True,
-        "user_id": email,
-        "email": email,
-        "name": name,
-        "role": role,
+        "user_id": registration.email,
+        "email": registration.email,
+        "name": registration.name,
+        "role": registration.role,
         "message": "User registered for Foresight context",
     }
 
@@ -471,12 +569,15 @@ def _update_memory_response(
         manager,
         memory_id=memory_id,
         user_id=request.user_id,
-        org_id=request.org_id,
-        project_id=request.project_id,
-        session_id=request.session_id,
-        agent_id=request.agent_id,
-        run_id=request.run_id,
-        include_shared=request.include_shared is not False,
+        scope=scope_from_kwargs(
+            user_id=request.user_id,
+            org_id=request.org_id,
+            project_id=request.project_id,
+            session_id=request.session_id,
+            agent_id=request.agent_id,
+            run_id=request.run_id,
+            include_shared=request.include_shared is not False,
+        ),
     )
     new_content = request.content
     if not new_content:
@@ -497,23 +598,13 @@ def _delete_memory_response(
     *,
     memory_id: str,
     user_id: str,
-    org_id: str | None,
-    project_id: str | None,
-    session_id: str | None,
-    agent_id: str | None,
-    run_id: str | None,
-    include_shared: bool,
+    scope,
 ) -> dict[str, Any]:
     _get_authorized_memory_record(
         manager,
         memory_id=memory_id,
         user_id=user_id,
-        org_id=org_id,
-        project_id=project_id,
-        session_id=session_id,
-        agent_id=agent_id,
-        run_id=run_id,
-        include_shared=include_shared,
+        scope=scope,
     )
     deleted = manager.delete_memory(memory_id=memory_id, user_id=user_id)
     if not deleted:
@@ -526,55 +617,24 @@ def _get_memory_response(
     *,
     memory_id: str,
     user_id: str,
-    org_id: str | None,
-    project_id: str | None,
-    session_id: str | None,
-    agent_id: str | None,
-    run_id: str | None,
-    include_shared: bool,
+    scope,
 ) -> dict[str, Any]:
     return _get_authorized_memory_record(
         manager,
         memory_id=memory_id,
         user_id=user_id,
-        org_id=org_id,
-        project_id=project_id,
-        session_id=session_id,
-        agent_id=agent_id,
-        run_id=run_id,
-        include_shared=include_shared,
+        scope=scope,
     )
 
 
 def _get_all_memories_response(
     manager: Any,
     *,
-    user_id: str,
-    org_id: str | None,
-    project_id: str | None,
-    session_id: str | None,
-    agent_id: str | None,
-    run_id: str | None,
-    include_shared: bool,
-    limit: int | None,
-    offset: int,
-    category: str | None,
-    tags: list[str] | None,
+    query: ScopedMemoryQuery,
 ) -> dict[str, Any]:
-    requested_limit = limit or 100
     memories = get_scoped_memories(
         _require_scoped_manager(manager),
-        user_id=user_id,
-        org_id=org_id,
-        project_id=project_id,
-        session_id=session_id,
-        agent_id=agent_id,
-        run_id=run_id,
-        include_shared=include_shared,
-        limit=requested_limit,
-        offset=offset,
-        category=category,
-        tags=tags,
+        query=query,
     )
     if isinstance(memories, dict) and "results" in memories:
         memories = memories["results"]
@@ -584,23 +644,11 @@ def _get_all_memories_response(
 def _get_memory_stats_response(
     manager: Any,
     *,
-    user_id: str,
-    org_id: str | None,
-    project_id: str | None,
-    session_id: str | None,
-    agent_id: str | None,
-    run_id: str | None,
-    include_shared: bool,
+    scope: MemoryScopeParams,
 ) -> dict[str, Any]:
     category_counts = get_scoped_memory_stats(
         _require_category_scoped_manager(manager),
-        user_id=user_id,
-        org_id=org_id,
-        project_id=project_id,
-        session_id=session_id,
-        agent_id=agent_id,
-        run_id=run_id,
-        include_shared=include_shared,
+        scope=scope,
     )
     return {
         "success": True,
@@ -668,20 +716,12 @@ def _register_add_memory(router: APIRouter, get_manager: ManagerGetter) -> None:
     async def add_memory(
         request_context: Request,
         request: AddMemoryRequest,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
     ):
         return await _run_authorized_for_expected_user(
             action="adding memory",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            scoped_user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             expected_user_id=request.user_id,
             callback=lambda access: _add_memory_response(
                 get_manager(),
@@ -696,20 +736,12 @@ def _register_memory_search(router: APIRouter, get_manager: ManagerGetter) -> No
     async def search_memory(
         request_context: Request,
         request: SearchMemoryRequest,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
     ):
         return await _run_authorized_for_expected_user(
             action="searching memory",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            scoped_user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             expected_user_id=request.user_id,
             callback=lambda _access: _search_memory_response(get_manager(), request),
         )
@@ -724,20 +756,12 @@ def _register_memory_update(
         request_context: Request,
         memory_id: str,
         request: UpdateMemoryRequest,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
     ):
         return await _run_authorized_for_expected_user(
             action="updating memory",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            scoped_user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             expected_user_id=request.user_id,
             callback=lambda access: _update_memory_response(
                 get_manager(),
@@ -753,37 +777,23 @@ def _register_memory_get(router: APIRouter, get_manager: ManagerGetter) -> None:
     async def get_memory_endpoint(
         request_context: Request,
         memory_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
+        filters: Annotated[MemoryScopeFilters, Depends(memory_scope_filters)],
     ):
+        def _handler(access: MemoryAccessContext) -> dict[str, Any]:
+            user_id = _enforce_user_scope(access=access, scoped_user_id=auth.user_id)
+            return _get_memory_response(
+                get_manager(),
+                memory_id=memory_id,
+                user_id=user_id,
+                scope=filters.memory_scope(user_id=user_id),
+            )
+
         return await _run_authorized(
             action="fetching memory",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
-            handler=lambda access: _get_memory_response(
-                get_manager(),
-                memory_id=memory_id,
-                user_id=_enforce_user_scope(access=access, scoped_user_id=x_memory_user_id),
-                org_id=org_id,
-                project_id=project_id,
-                session_id=session_id,
-                agent_id=agent_id,
-                run_id=run_id,
-                include_shared=include_shared,
-            ),
+            auth=auth,
+            handler=_handler,
         )
 
 
@@ -792,37 +802,23 @@ def _register_memory_delete(router: APIRouter, get_manager: ManagerGetter) -> No
     async def delete_memory_endpoint(
         request_context: Request,
         memory_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
+        filters: Annotated[MemoryScopeFilters, Depends(memory_scope_filters)],
     ):
+        def _handler(access: MemoryAccessContext) -> dict[str, Any]:
+            user_id = _enforce_user_scope(access=access, scoped_user_id=auth.user_id)
+            return _delete_memory_response(
+                get_manager(),
+                memory_id=memory_id,
+                user_id=user_id,
+                scope=filters.memory_scope(user_id=user_id),
+            )
+
         return await _run_authorized(
             action="deleting memory",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
-            handler=lambda access: _delete_memory_response(
-                get_manager(),
-                memory_id=memory_id,
-                user_id=_enforce_user_scope(access=access, scoped_user_id=x_memory_user_id),
-                org_id=org_id,
-                project_id=project_id,
-                session_id=session_id,
-                agent_id=agent_id,
-                run_id=run_id,
-                include_shared=include_shared,
-            ),
+            auth=auth,
+            handler=_handler,
         )
 
 
@@ -831,44 +827,17 @@ def _register_memory_list(router: APIRouter, get_manager: ManagerGetter) -> None
     async def get_all_memories_endpoint(
         request_context: Request,
         user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        limit: int | None = None,
-        offset: int = 0,
-        category: str | None = None,
-        tags: Annotated[list[str] | None, Query()] = None,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
+        filters: Annotated[MemoryScopeFilters, Depends(memory_scope_filters)],
     ):
         return await _run_authorized_for_expected_user(
             action="fetching all memories",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            scoped_user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             expected_user_id=user_id,
             callback=lambda _access: _get_all_memories_response(
                 get_manager(),
-                user_id=user_id,
-                org_id=org_id,
-                project_id=project_id,
-                session_id=session_id,
-                agent_id=agent_id,
-                run_id=run_id,
-                include_shared=include_shared,
-                limit=limit,
-                offset=offset,
-                category=category,
-                tags=tags,
+                query=filters.scoped_query(user_id=user_id),
             ),
         )
 
@@ -878,36 +847,17 @@ def _register_memory_stats(router: APIRouter, get_manager: ManagerGetter) -> Non
     async def get_memory_stats_endpoint(
         request_context: Request,
         user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
+        filters: Annotated[MemoryScopeFilters, Depends(memory_scope_filters)],
     ):
         return await _run_authorized_for_expected_user(
             action="fetching memory stats",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            scoped_user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             expected_user_id=user_id,
             callback=lambda _access: _get_memory_stats_response(
                 get_manager(),
-                user_id=user_id,
-                org_id=org_id,
-                project_id=project_id,
-                session_id=session_id,
-                agent_id=agent_id,
-                run_id=run_id,
-                include_shared=include_shared,
+                scope=filters.scope_params(user_id=user_id),
             ),
         )
 
@@ -932,43 +882,35 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
         request_context: Request,
         bank_id: str,
         request: ForesightRetainRequest,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
-        x_memory_org_id: Annotated[str | None, Header()] = None,
-        x_memory_project_id: Annotated[str | None, Header()] = None,
-        x_memory_session_id: Annotated[str | None, Header()] = None,
-        x_memory_agent_id: Annotated[str | None, Header()] = None,
-        x_memory_run_id: Annotated[str | None, Header()] = None,
-        x_memory_visibility: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
     ):
-        return await _run_authorized(
-            action="retaining foresight memory",
-            request=request_context,
-            actor_id=x_memory_actor_id,
-            user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
-            handler=lambda access: _foresight_retain_response(
+        def _handler(access: MemoryAccessContext) -> dict[str, Any]:
+            scope = scope_from_kwargs(
+                user_id=_enforce_user_scope(access=access, scoped_user_id=auth.user_id),
+                org_id=auth.org_id,
+                project_id=auth.project_id,
+                session_id=auth.session_id,
+                agent_id=auth.agent_id,
+                run_id=auth.run_id,
+                visibility=auth.visibility,
+            )
+            return _foresight_retain_response(
                 manager=_require_foresight_manager(get_manager()),
                 bank_id=bank_id,
                 items=_prepare_foresight_retain_items(
                     get_manager(),
                     bank_id=bank_id,
                     items=[item.model_dump() for item in request.items],
-                    user_id=_enforce_user_scope(access=access, scoped_user_id=x_memory_user_id),
                     actor_metadata=access.audit_metadata(),
-                    org_id=x_memory_org_id,
-                    project_id=x_memory_project_id,
-                    session_id=x_memory_session_id,
-                    agent_id=x_memory_agent_id,
-                    run_id=x_memory_run_id,
-                    visibility=x_memory_visibility,
+                    scope=scope,
                 ),
-            ),
+            )
+
+        return await _run_authorized(
+            action="retaining foresight memory",
+            request=request_context,
+            auth=auth,
+            handler=_handler,
         )
 
     @router.post("/v1/default/banks/{bank_id}/memories/recall")
@@ -976,28 +918,22 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
         request_context: Request,
         bank_id: str,
         request: ForesightRecallRequest,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
     ):
         return await _run_authorized(
             action="recalling foresight memory",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             handler=lambda access: recall_memories_for_user(
                 _require_foresight_manager(get_manager()),
                 bank_id=bank_id,
-                user_id=_enforce_user_scope(access=access, scoped_user_id=x_memory_user_id),
-                query=request.query,
-                limit=request.limit or 10,
-                tags=request.tags,
-                tags_match=request.tags_match,
+                user_id=_enforce_user_scope(access=access, scoped_user_id=auth.user_id),
+                options=RecallOptions(
+                    query=request.query,
+                    limit=request.limit or 10,
+                    tags=request.tags,
+                    tags_match=request.tags_match or "any",
+                ),
             ),
         )
 
@@ -1005,25 +941,17 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
     async def foresight_list_documents(
         request_context: Request,
         bank_id: str,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
         limit: int = 100,
         offset: int = 0,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
     ):
         return await _run_authorized(
             action="listing foresight documents",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             handler=lambda access: _require_foresight_manager(get_manager()).list_documents(
                 bank_id,
-                user_id=_enforce_user_scope(access=access, scoped_user_id=x_memory_user_id),
+                user_id=_enforce_user_scope(access=access, scoped_user_id=auth.user_id),
                 limit=limit,
                 offset=offset,
             ),
@@ -1034,25 +962,17 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
         request_context: Request,
         bank_id: str,
         document_id: str,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
     ):
         return await _run_authorized(
             action="fetching foresight document",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             handler=lambda access: _foresight_document_response(
                 manager=_require_foresight_manager(get_manager()),
                 bank_id=bank_id,
                 document_id=document_id,
-                user_id=_enforce_user_scope(access=access, scoped_user_id=x_memory_user_id),
+                user_id=_enforce_user_scope(access=access, scoped_user_id=auth.user_id),
             ),
         )
 
@@ -1061,25 +981,17 @@ def create_foresight_router(get_manager: ManagerGetter) -> APIRouter:
         request_context: Request,
         bank_id: str,
         document_id: str,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
     ):
         return await _run_authorized(
             action="deleting foresight document",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             handler=lambda access: _foresight_delete_document_response(
                 manager=_require_foresight_manager(get_manager()),
                 bank_id=bank_id,
                 document_id=document_id,
-                user_id=_enforce_user_scope(access=access, scoped_user_id=x_memory_user_id),
+                user_id=_enforce_user_scope(access=access, scoped_user_id=auth.user_id),
             ),
         )
 
@@ -1092,31 +1004,17 @@ def create_legacy_router(get_manager: ManagerGetter) -> APIRouter:
     @router.post("/api/memory/users")
     async def create_user(
         request_context: Request,
-        email: str,
-        name: str,
-        role: str = "patient",
-        metadata: dict[str, Any] | None = None,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        params: Annotated[UserRegistration, Depends(create_user_params)],
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
     ):
         return await _run_authorized(
             action="registering memory user",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             handler=lambda access: _create_user_response(
                 manager=get_manager(),
-                email=email,
-                name=name,
-                role=role,
-                metadata=metadata,
-                scoped_user_id=x_memory_user_id,
+                registration=params,
+                scoped_user_id=auth.user_id,
                 access=access,
             ),
         )
@@ -1125,24 +1023,16 @@ def create_legacy_router(get_manager: ManagerGetter) -> APIRouter:
     async def get_user(
         request_context: Request,
         user_id: str,
-        x_memory_actor_id: Annotated[str | None, Header()] = None,
-        x_memory_user_id: Annotated[str | None, Header()] = None,
-        x_memory_timestamp: Annotated[str | None, Header()] = None,
-        x_memory_nonce: Annotated[str | None, Header()] = None,
-        x_memory_signature: Annotated[str | None, Header()] = None,
+        auth: Annotated[MemoryAuthHeaders, Depends(memory_auth_headers)],
     ):
         return await _run_authorized(
             action="checking user",
             request=request_context,
-            actor_id=x_memory_actor_id,
-            user_id=x_memory_user_id,
-            timestamp=x_memory_timestamp,
-            nonce=x_memory_nonce,
-            signature=x_memory_signature,
+            auth=auth,
             handler=lambda access: _get_user_response(
                 manager=get_manager(),
                 requested_user_id=user_id,
-                scoped_user_id=x_memory_user_id,
+                scoped_user_id=auth.user_id,
                 access=access,
             ),
         )
