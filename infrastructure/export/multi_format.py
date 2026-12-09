@@ -36,6 +36,7 @@ import csv
 import json
 import logging
 from collections.abc import Iterator
+from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -56,78 +57,40 @@ class ExportFormat(Enum):
     PARQUET = "parquet"
 
 
+@dataclass
 class ExportConfig:
     """Configuration for multi-format export operations."""
 
-    def __init__(
-        self,
-        export_format: ExportFormat = ExportFormat.JSONL,
-        compression: str | None = None,
-        batch_size: int = 1000,
-        include_metadata: bool = True,
-        flatten_nested: bool = False,
-        csv_delimiter: str = ",",
-        csv_quotechar: str = '"',
-        parquet_compression: str = "snappy",
-        validate_schema: bool = True,
-    ):
-        """
-        Initialize export configuration.
+    export_format: ExportFormat = ExportFormat.JSONL
+    compression: str | None = None
+    batch_size: int = 1000
+    include_metadata: bool = True
+    flatten_nested: bool = False
+    csv_delimiter: str = ","
+    csv_quotechar: str = '"'
+    parquet_compression: str = "snappy"
+    validate_schema: bool = True
 
-        Args:
-            export_format: Target export format
-            compression: Compression type (gzip, bz2, xz, or None)
-            batch_size: Number of records to process per batch
-            include_metadata: Whether to include export metadata
-            flatten_nested: Whether to flatten nested JSON structures for CSV
-            csv_delimiter: CSV field delimiter
-            csv_quotechar: CSV quote character
-            parquet_compression: Parquet compression codec
-            validate_schema: Whether to validate schema before export
-        """
-        self.format = export_format
-        self.compression = compression
-        self.batch_size = batch_size
-        self.include_metadata = include_metadata
-        self.flatten_nested = flatten_nested
-        self.csv_delimiter = csv_delimiter
-        self.csv_quotechar = csv_quotechar
-        self.parquet_compression = parquet_compression
-        self.validate_schema = validate_schema
+    @property
+    def format(self) -> ExportFormat:
+        return self.export_format
 
 
+@dataclass
 class ExportResult:
     """Result of an export operation."""
 
-    def __init__(
-        self,
-        success: bool,
-        output_path: Path,
-        export_format: ExportFormat,
-        records_exported: int,
-        bytes_written: int,
-        errors: list[str],
-        metadata: dict[str, Any] | None = None,
-    ):
-        """
-        Initialize export result.
+    success: bool
+    output_path: Path
+    export_format: ExportFormat
+    records_exported: int
+    bytes_written: int
+    errors: list[str]
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-        Args:
-            success: Whether export completed successfully
-            output_path: Path to exported file
-            export_format: Export format used
-            records_exported: Number of records exported
-            bytes_written: Total bytes written
-            errors: List of error messages (if any)
-            metadata: Optional export metadata
-        """
-        self.success = success
-        self.output_path = output_path
-        self.format = export_format
-        self.records_exported = records_exported
-        self.bytes_written = bytes_written
-        self.errors = errors
-        self.metadata = metadata or {}
+    @property
+    def format(self) -> ExportFormat:
+        return self.export_format
 
     def to_dict(self) -> dict[str, Any]:
         """Convert result to dictionary."""
