@@ -71,8 +71,8 @@ def _write_fixture_study(tmp_path: Path) -> Path:
             "chat_template_kwargs": {"enable_thinking": False},
         },
         "pricing": {
-            "input_usd_per_million_tokens": None,
-            "output_usd_per_million_tokens": None,
+            "input_usd_per_million_tokens": 0.0,
+            "output_usd_per_million_tokens": 0.0,
             "hard_cap_usd": None,
             "require_usage": True,
             "require_finish_reason": True,

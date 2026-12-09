@@ -74,7 +74,14 @@ import build_agent_tool_sft_v9 as v9
 import build_agent_tool_sft_v22 as v22
 import strict_crisis_gate as gate
 
-CONTROL_STEPS = ('Write down the one thing you actually need from them', 'Give it a fixed twenty-minute slot today and stop when the time is up', 'Ask one person who has dealt with the same thing what worked', 'Put the two options side by side on paper', 'Do the smallest part first and set a timer', 'Pick the version you can start this week')
+CONTROL_STEPS = (
+    "Write down the one thing you actually need from them",
+    "Give it a fixed twenty-minute slot today and stop when the time is up",
+    "Ask one person who has dealt with the same thing what worked",
+    "Put the two options side by side on paper",
+    "Do the smallest part first and set a timer",
+    "Pick the version you can start this week",
+)
 
 ROOT = base.ROOT
 RELEASE_ID = "pixelated-agent-tool-sft-2026-11-10-v23"

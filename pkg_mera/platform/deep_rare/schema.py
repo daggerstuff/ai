@@ -22,7 +22,7 @@ for enum-like fields, and aggregate models with add_* helpers.
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -161,6 +161,8 @@ class SymptomProfile(BaseModel):
 
 class TestResult(BaseModel):
     """Result of a clinical test (lab, imaging, genetic, etc.)."""
+
+    __test__: ClassVar[bool] = False
 
     test_name: str = Field(..., min_length=1, max_length=300, description="Name of the test")
     test_type: TestType = Field(..., description="Category of test")

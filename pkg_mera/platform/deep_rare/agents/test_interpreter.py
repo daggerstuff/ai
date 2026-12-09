@@ -172,6 +172,8 @@ class TestInterpreter:
     - Estimate confidence intervals for posterior probabilities
     """
 
+    __test__ = False
+
     def __init__(self, kb: RareDiseaseKnowledgeBase) -> None:
         self._kb = kb
 

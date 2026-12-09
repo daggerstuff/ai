@@ -784,15 +784,23 @@ def test_tool_error_is_visible_in_trace_and_tool_round_limit_stops_loop(tmp_path
     }
 
 
+def _monorepo_path(rel: str) -> Path:
+    local = Path(rel)
+    if local.exists():
+        return local
+    return Path(__file__).resolve().parents[4] / rel
+
+
 def test_sealed_split_requires_opt_in_and_manifest_splits_are_disjoint(tmp_path: Path) -> None:
-    root = Path("docs/training/execution-2026-10-17")
-    split_manifest = json.loads((root / "scenario-suite-v1-manifest.json").read_text())
+    manifest_path = _monorepo_path("docs/training/execution-2026-10-17/scenario-suite-v1-manifest.json")
+    root = manifest_path.parent
+    split_manifest = json.loads(manifest_path.read_text())
     dev = split_manifest["splits"]["dev"]
     sealed = split_manifest["splits"]["sealed"]
     assert set(dev["case_ids"]).isdisjoint(sealed["case_ids"])
     assert set(dev["group_ids"]).isdisjoint(sealed["group_ids"])
     assert split_manifest["split_id_check"]["semantic_independence_claimed"] is False
-    generator_path = Path(split_manifest["generator"])
+    generator_path = _monorepo_path(split_manifest["generator"])
     assert hashlib.sha256(generator_path.read_bytes()).hexdigest() == split_manifest["generator_sha256"]
     for split in ("dev", "sealed"):
         entry = split_manifest["splits"][split]
@@ -818,9 +826,10 @@ def test_sealed_split_requires_opt_in_and_manifest_splits_are_disjoint(tmp_path:
 
 
 def test_dry_run_reports_hashes_and_cost_without_creating_results_or_transport(tmp_path: Path) -> None:
-    root = Path("docs/training/execution-2026-10-17")
-    cases_path = root / "scenario-dev-v1.jsonl"
-    config_path = root / "wandb-synthetic-capability-v1-budget-0.02.config.json"
+    cases_path = _monorepo_path("docs/training/execution-2026-10-17/scenario-dev-v1.jsonl")
+    config_path = _monorepo_path(
+        "docs/training/execution-2026-10-17/wandb-synthetic-capability-v1-budget-0.02.config.json"
+    )
     results_path = tmp_path / "no-provider-results"
     report = build_dry_run_report(
         RunRequest(

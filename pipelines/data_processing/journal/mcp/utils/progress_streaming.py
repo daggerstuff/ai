@@ -6,6 +6,7 @@ and progress subscription mechanism for async operations.
 """
 
 import asyncio
+import inspect
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -153,7 +154,7 @@ class ProgressStreamer:
             callbacks = self._subscriptions[update.operation_id].copy()
             for callback in callbacks:
                 try:
-                    if asyncio.iscoroutinefunction(callback):
+                    if inspect.iscoroutinefunction(callback):
                         await callback(update)
                     else:
                         callback(update)
@@ -165,7 +166,7 @@ class ProgressStreamer:
             callbacks = self._session_subscriptions[update.session_id].copy()
             for callback in callbacks:
                 try:
-                    if asyncio.iscoroutinefunction(callback):
+                    if inspect.iscoroutinefunction(callback):
                         await callback(update)
                     else:
                         callback(update)
