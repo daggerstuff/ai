@@ -548,14 +548,12 @@ ignore = []
 "training/ingest_router.py" = [
     "PLC0415",
     "SIM115",
-    "PLR0913",
 ]
 "training/tests/test_ingest_router.py" = [
     "PLR2004",
     "PLC0415",
 ]
 "training/llm_quality_judge.py" = [
-    "PLR0913",
     "PLC0415",
 ]
 "training/tests/test_llm_quality_judge.py" = [
@@ -765,7 +763,7 @@ ignore = []
 "training/batch_yt_transcripts.py" = ["PLR0911", "PLR0912", "PLR0915"]
 "training/book_pdf_converter.py" = ["PLR0912"]
 "training/build_agent_tool_sft_v6.py" = ["PLR0912"]
-"training/build_pilot_arc_plans.py" = ["PLR0912", "PLR0913", "PLR0917"]
+"training/build_pilot_arc_plans.py" = ["PLR0912"]
 "training/build_vera_mh_golden.py" = ["PLR0912", "PLR0915"]
 "training/clinical_validity_judge_async.py" = ["PLR0915"]
 "training/dedup_normalize.py" = ["PLR0912", "PLR0915"]
@@ -775,7 +773,7 @@ ignore = []
 "training/nightmare_fuel_generator.py" = ["PLR0912", "PLR0913", "PLR0915"]
 "training/probe_arc_bakeoff.py" = ["PLR0915"]
 "training/probe_arc_writer.py" = ["PLR0912", "PLR0915"]
-"training/prune_adapter.py" = ["PLR0913", "PLR0915", "PLR0917"]
+"training/prune_adapter.py" = ["PLR0915"]
 "training/reconstruct_missing_plans.py" = ["PLR0912", "PLR0913", "PLR0915", "PLR0917"]
 "training/scripts/sprint8/hsdp_cp_trial.py" = ["PLR0912", "PLR0915"]
 "training/scripts/sprint8/megatron_trial.py" = ["PLR0912", "PLR0915"]
@@ -960,7 +958,7 @@ ignore = []
 "tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py" = [ "RUF002", "PLR0912" ]
 "training/annotation/iaa.py" = [ "RUF002", "RUF003", "PLR0912" ]
 "training/auto_categorize_youtube.py" = ["RUF001"]
-"training/distill_model.py" = [ "RUF002", "PLR0913", "PLR0917" ]
+"training/distill_model.py" = [ "RUF002" ]
 "training/eval_boulesis_vs_ornith.py" = [ "RUF001", "PLR0913" ]
 "training/parse_transcripts.py" = [ "RUF001", "PLR0912", "PLR0915" ]
 "training/stage1_filters.py" = [ "RUF001", "PLR0911", "PLR0913", "PLR0917" ]
@@ -973,7 +971,7 @@ ignore = []
 "tools/utilities/torch_proxy.py" = ["PLW0603"]
 "training/configs/stage_configs/storage_config.py" = ["PLW0603"]
 "training/pal_dataloader.py" = [ "PLW0603", "PLR0911" ]
-"training/train_moe_h100.py" = [ "PLW0603", "PLR0912", "PLR0913", "PLR0915", "PLR0917" ]
+"training/train_moe_h100.py" = [ "PLW0603", "PLR0912", "PLR0915" ]
 "training/train_optimized.py" = [ "PLW0603", "PLR0915" ]
 "inference/api/ift_inference.py" = ["PLR0911", "T201", "PLC0415"]
 "models/moe_architecture.py" = ["T201", "PLC0415"]

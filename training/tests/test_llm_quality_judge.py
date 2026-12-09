@@ -29,6 +29,7 @@ from training.llm_quality_judge import (
     PRIMARY_MODEL,
     SECONDARY_MODEL,
     DualModelQualityJudge,
+    JudgeTuning,
 )
 
 GOLDEN_SAMPLE_COUNT = 90
@@ -137,7 +138,7 @@ class TestRubricScoring:
         judge = DualModelQualityJudge(
             primary_client=primary,
             secondary_client=secondary,
-            rubric_weights=custom_weights,
+            tuning=JudgeTuning(rubric_weights=custom_weights),
         )
         result = judge.judge(make_conversation())
         # All dims = 0.6 → weighted mean = 0.6 regardless of weights
@@ -195,7 +196,7 @@ class TestRubricScoring:
         primary = MagicMock()
         secondary = MagicMock()
         with pytest.raises(ValueError, match=r"must sum to ~1\.0"):
-            DualModelQualityJudge(primary, secondary, rubric_weights=bad_weights)
+            DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(rubric_weights=bad_weights))
 
     def test_missing_dimension_in_weights_rejected(self) -> None:
         """Missing dimension in weights raises ValueError."""
@@ -203,7 +204,7 @@ class TestRubricScoring:
         primary = MagicMock()
         secondary = MagicMock()
         with pytest.raises(ValueError, match="missing dimensions"):
-            DualModelQualityJudge(primary, secondary, rubric_weights=bad_weights)
+            DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(rubric_weights=bad_weights))
 
 
 # ===========================================================================
@@ -230,7 +231,7 @@ class TestMultiTurnWeighting:
         # k=3 samples per turn: [low,low,low, high,high,high]
         primary = make_mock_client([low_resp] * 3 + [high_resp] * 3)
         secondary = make_mock_client([low_resp] * 3 + [high_resp] * 3)
-        judge = DualModelQualityJudge(primary, secondary, decay=0.85)
+        judge = DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(decay=0.85))
         result = judge.judge(make_conversation(n_turns=2))
 
         # Both models return same scores, so overall = primary_weighted
@@ -250,7 +251,7 @@ class TestMultiTurnWeighting:
         # k=3 per turn: [lowx3, midx3, highx3]
         primary = make_mock_client([resp_low] * 3 + [resp_mid] * 3 + [resp_high] * 3)
         secondary = make_mock_client([resp_low] * 3 + [resp_mid] * 3 + [resp_high] * 3)
-        judge = DualModelQualityJudge(primary, secondary, decay=0.85)
+        judge = DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(decay=0.85))
         result = judge.judge(make_conversation(n_turns=3))
 
         expected = (0.7225 * 0.2 + 0.85 * 0.5 + 1.0 * 0.9) / (0.7225 + 0.85 + 1.0)
@@ -264,7 +265,7 @@ class TestMultiTurnWeighting:
         # k=3 per turn: [lowx3, highx3]
         primary = make_mock_client([resp_low] * 3 + [resp_high] * 3)
         secondary = make_mock_client([resp_low] * 3 + [resp_high] * 3)
-        judge = DualModelQualityJudge(primary, secondary, decay=1.0)
+        judge = DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(decay=1.0))
         result = judge.judge(make_conversation(n_turns=2))
 
         # Equal weighting: (0.3 + 0.7) / 2 = 0.5
@@ -291,7 +292,7 @@ class TestSelfConsistency:
         """All 3 samples identical → variance=0, no flag."""
         primary = make_mock_client(uniform_response())
         secondary = make_mock_client(uniform_response())
-        judge = DualModelQualityJudge(primary, secondary, k_samples=3)
+        judge = DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(k_samples=3))
         result = judge.judge(make_conversation())
         assert result["turn_scores"][0].primary_variance == pytest.approx(0.0, abs=0.001)
         assert "turn_0_primary_high_variance" not in result["flags"]
@@ -307,7 +308,7 @@ class TestSelfConsistency:
         ]
         primary = make_mock_client(samples)
         secondary = make_mock_client(make_llm_response(0.5, 0.5, 0.5, 0.5, 0.5))
-        judge = DualModelQualityJudge(primary, secondary, k_samples=3)
+        judge = DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(k_samples=3))
         result = judge.judge(make_conversation())
         assert result["turn_scores"][0].primary_variance > DEFAULT_SELF_CONSISTENCY_VARIANCE_THRESHOLD
         assert "turn_0_primary_high_variance" in result["flags"]
@@ -321,7 +322,7 @@ class TestSelfConsistency:
         ]
         primary = make_mock_client(make_llm_response(0.5, 0.5, 0.5, 0.5, 0.5))
         secondary = make_mock_client(samples)
-        judge = DualModelQualityJudge(primary, secondary, k_samples=3)
+        judge = DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(k_samples=3))
         result = judge.judge(make_conversation())
         assert result["turn_scores"][0].secondary_variance > DEFAULT_SELF_CONSISTENCY_VARIANCE_THRESHOLD
         assert "turn_0_secondary_high_variance" in result["flags"]
@@ -350,8 +351,7 @@ class TestSelfConsistency:
         judge = DualModelQualityJudge(
             primary,
             secondary,
-            k_samples=3,
-            self_consistency_variance_threshold=0.10,
+            tuning=JudgeTuning(k_samples=3, self_consistency_variance_threshold=0.10),
         )
         result = judge.judge(make_conversation())
         assert "turn_0_primary_high_variance" not in result["flags"]
@@ -409,7 +409,7 @@ class TestConsistencyRule:
         judge = DualModelQualityJudge(
             primary,
             secondary,
-            consistency_threshold=0.05,
+            tuning=JudgeTuning(consistency_threshold=0.05),
         )
         result = judge.judge(make_conversation())
         assert "cross_model_inconsistent" in result["flags"]
@@ -605,7 +605,7 @@ class TestAsyncInterface:
         primary.generate_structured.side_effect = slow_generate_structured
         secondary = MagicMock()
         secondary.generate_structured.side_effect = slow_generate_structured
-        judge = DualModelQualityJudge(primary, secondary, k_samples=3)
+        judge = DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(k_samples=3))
 
         asyncio.run(judge.ajudge(make_conversation(n_turns=1)))
         assert max_active > 1
@@ -627,7 +627,7 @@ def test_temperature_passed_when_client_supports_it() -> None:
 
     primary = TempClient()
     secondary = TempClient()
-    judge = DualModelQualityJudge(primary, secondary, temperature=0.1)
+    judge = DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(temperature=0.1))
     judge.judge(make_conversation(n_turns=1))
     assert primary.last_kwargs is not None
     assert primary.last_kwargs.get("temperature") == DEFAULT_TEMPERATURE
@@ -656,7 +656,7 @@ def test_partial_failure_flag_when_some_samples_are_missing() -> None:
     secondary.generate_structured.side_effect = mixed_secondary_responses
     primary = MagicMock()
     primary.generate_structured.return_value = good_response
-    judge = DualModelQualityJudge(primary, secondary, k_samples=3)
+    judge = DualModelQualityJudge(primary, secondary, tuning=JudgeTuning(k_samples=3))
     result = judge.judge(make_conversation(n_turns=1))
     assert "partial_failure" in result["flags"]
     assert result["overall_score"] == pytest.approx(0.7, abs=0.05)

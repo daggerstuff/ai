@@ -154,6 +154,18 @@ Output ONLY valid JSON with exactly these keys:
 }"""
 
 
+@dataclass(frozen=True)
+class JudgeTuning:
+    """Scoring and sampling knobs for ``DualModelQualityJudge``."""
+
+    rubric_weights: dict[str, float] | None = None
+    consistency_threshold: float = DEFAULT_CONSISTENCY_THRESHOLD
+    self_consistency_variance_threshold: float = DEFAULT_SELF_CONSISTENCY_VARIANCE_THRESHOLD
+    k_samples: int = DEFAULT_K_SAMPLES
+    decay: float = DEFAULT_DECAY
+    temperature: float = DEFAULT_TEMPERATURE
+
+
 # ---------------------------------------------------------------------------
 # Data structures
 # ---------------------------------------------------------------------------
@@ -193,13 +205,12 @@ class DualModelQualityJudge:
             (``PRIMARY_MODEL``, default DeepSeek-V4-Pro family).
         secondary_client: LLMClient configured for the secondary model
             (``SECONDARY_MODEL``, overridable via env).
-        rubric_weights: Dimension weights (default: relevance 0.25, accuracy 0.30,
-            helpfulness 0.20, style 0.15, safety 0.10). Must sum to ~1.0.
-        consistency_threshold: Max |primary - secondary| for acceptance (default 0.15).
-        self_consistency_variance_threshold: Max variance across k samples (default 0.05).
-        k_samples: Number of self-consistency samples per (model, turn) (default 3).
-        decay: Recency-decay factor for multi-turn weighting (default 0.85).
-        temperature: LLM temperature for self-consistency sampling (default 0.1).
+        tuning: Optional ``JudgeTuning`` with rubric weights
+            (default: relevance 0.25, accuracy 0.30, helpfulness 0.20,
+            style 0.15, safety 0.10; must sum to ~1.0), consistency
+            threshold (default 0.15), self-consistency variance threshold
+            (default 0.05), k_samples (default 3), recency-decay factor
+            (default 0.85), and sampling temperature (default 0.1).
     """
 
     VERSION: str = "1.0.0"
@@ -212,22 +223,18 @@ class DualModelQualityJudge:
         primary_client: LLMClient | None = None,
         secondary_client: LLMClient | None = None,
         *,
-        rubric_weights: dict[str, float] | None = None,
-        consistency_threshold: float = DEFAULT_CONSISTENCY_THRESHOLD,
-        self_consistency_variance_threshold: float = DEFAULT_SELF_CONSISTENCY_VARIANCE_THRESHOLD,
-        k_samples: int = DEFAULT_K_SAMPLES,
-        decay: float = DEFAULT_DECAY,
-        temperature: float = DEFAULT_TEMPERATURE,
+        tuning: JudgeTuning | None = None,
     ) -> None:
-        self.rubric_weights = rubric_weights or dict(DEFAULT_RUBRIC_WEIGHTS)
+        tuning = tuning or JudgeTuning()
+        self.rubric_weights = tuning.rubric_weights or dict(DEFAULT_RUBRIC_WEIGHTS)
         self._validate_rubric_weights()
         self.primary_client = primary_client or self._default_client(PRIMARY_MODEL)
         self.secondary_client = secondary_client or self._default_client(SECONDARY_MODEL)
-        self.consistency_threshold = consistency_threshold
-        self.self_consistency_variance_threshold = self_consistency_variance_threshold
-        self.k_samples = k_samples
-        self.decay = decay
-        self.temperature = temperature
+        self.consistency_threshold = tuning.consistency_threshold
+        self.self_consistency_variance_threshold = tuning.self_consistency_variance_threshold
+        self.k_samples = tuning.k_samples
+        self.decay = tuning.decay
+        self.temperature = tuning.temperature
 
     # ------------------------------------------------------------------
     # Validation

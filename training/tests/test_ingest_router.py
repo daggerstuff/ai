@@ -26,9 +26,11 @@ from training.ingest_router import (
     APIExtractor,
     APIExtractorConfig,
     DocumentExtractor,
+    ExtractorSet,
     IngestRouter,
     LicenseGate,
     ManifestEntry,
+    RecordProvenance,
     ShardWriter,
     WebExtractor,
     YouTubeExtractor,
@@ -118,9 +120,7 @@ class TestSourceManifest:
         assert lookup_license("https://arxiv.org/abs/2401.00001", manifest) == "NOASSERTION"
         assert lookup_license("https://api.openalex.org/works", manifest) == "CC0-1.0"
 
-    def test_lookup_license_falls_back_to_noassertion(
-        self, manifest: dict[str, ManifestEntry]
-    ) -> None:
+    def test_lookup_license_falls_back_to_noassertion(self, manifest: dict[str, ManifestEntry]) -> None:
         assert lookup_license("https://unknown.example.com/page", manifest) == "NOASSERTION"
 
     def test_manifest_entry_matches(self) -> None:
@@ -157,9 +157,7 @@ class TestLicenseGate:
         assert ok is False
         assert gate.dropped_count == 1
 
-    def test_unknown_domain_defaults_to_noassertion(
-        self, manifest: dict[str, ManifestEntry]
-    ) -> None:
+    def test_unknown_domain_defaults_to_noassertion(self, manifest: dict[str, ManifestEntry]) -> None:
         gate = LicenseGate(manifest)
         ok, license_id, _provenance = gate.check("https://random.example.com/page")
         assert ok is True
@@ -234,8 +232,7 @@ class TestBuildRecord:
             source_type="web",
             source_url="https://example.com/page",
             raw_text="Hello world content here",
-            metadata={"fetch_status": 200},
-            license_id="MIT",
+            prov=RecordProvenance(metadata={"fetch_status": 200}, license_id="MIT"),
         )
         assert record["source_type"] == "web"
         assert record["source_url"] == "https://example.com/page"
@@ -278,9 +275,7 @@ class TestBuildRecord:
 
 class TestRouterDispatch:
     @pytest.mark.asyncio
-    async def test_web_source_dispatched_to_web_extractor(
-        self, manifest_path: Path, output_dir: Path
-    ) -> None:
+    async def test_web_source_dispatched_to_web_extractor(self, manifest_path: Path, output_dir: Path) -> None:
         mock_web = MagicMock(spec=WebExtractor)
         mock_web.extract = AsyncMock(
             return_value={
@@ -294,20 +289,16 @@ class TestRouterDispatch:
         router = IngestRouter(
             manifest_path=manifest_path,
             raw_output_dir=output_dir,
-            web_extractor=mock_web,
+            extractors=ExtractorSet(web_extractor=mock_web),
         )
-        counts = await router.ingest(
-            [{"source_type": "web", "source_url": "https://en.wikipedia.org/wiki/Test"}]
-        )
+        counts = await router.ingest([{"source_type": "web", "source_url": "https://en.wikipedia.org/wiki/Test"}])
         await router.close()
 
         mock_web.extract.assert_called_once_with("https://en.wikipedia.org/wiki/Test")
         assert counts["web"] == 1
 
     @pytest.mark.asyncio
-    async def test_youtube_source_dispatched_to_youtube_extractor(
-        self, manifest_path: Path, output_dir: Path
-    ) -> None:
+    async def test_youtube_source_dispatched_to_youtube_extractor(self, manifest_path: Path, output_dir: Path) -> None:
         mock_yt = MagicMock(spec=YouTubeExtractor)
         mock_yt.extract = AsyncMock(
             return_value={
@@ -321,7 +312,7 @@ class TestRouterDispatch:
         router = IngestRouter(
             manifest_path=manifest_path,
             raw_output_dir=output_dir,
-            youtube_extractor=mock_yt,
+            extractors=ExtractorSet(youtube_extractor=mock_yt),
         )
         counts = await router.ingest(
             [{"source_type": "youtube", "source_url": "https://www.youtube.com/watch?v=abc123"}]
@@ -337,9 +328,7 @@ class TestRouterDispatch:
             manifest_path=manifest_path,
             raw_output_dir=output_dir,
         )
-        counts = await router.ingest(
-            [{"source_type": "unknown", "source_url": "https://example.com"}]
-        )
+        counts = await router.ingest([{"source_type": "unknown", "source_url": "https://example.com"}])
         await router.close()
 
         assert counts["dropped"] == 1
@@ -360,11 +349,9 @@ class TestRouterDispatch:
         router = IngestRouter(
             manifest_path=manifest_path,
             raw_output_dir=output_dir,
-            web_extractor=mock_web,
+            extractors=ExtractorSet(web_extractor=mock_web),
         )
-        counts = await router.ingest(
-            [{"source_type": "web", "source_url": "https://en.wikipedia.org/wiki/Empty"}]
-        )
+        counts = await router.ingest([{"source_type": "web", "source_url": "https://en.wikipedia.org/wiki/Empty"}])
         await router.close()
 
         assert counts["web"] == 0
@@ -385,11 +372,9 @@ class TestRouterDispatch:
         router = IngestRouter(
             manifest_path=manifest_path,
             raw_output_dir=output_dir,
-            web_extractor=mock_web,
+            extractors=ExtractorSet(web_extractor=mock_web),
         )
-        counts = await router.ingest(
-            [{"source_type": "web", "source_url": "https://unlicensed.example.com/page"}]
-        )
+        counts = await router.ingest([{"source_type": "web", "source_url": "https://unlicensed.example.com/page"}])
         await router.close()
 
         assert counts["web"] == 0
@@ -403,9 +388,7 @@ class TestRouterDispatch:
 
 class TestShardWritingIntegration:
     @pytest.mark.asyncio
-    async def test_shards_written_to_correct_directory(
-        self, manifest_path: Path, output_dir: Path
-    ) -> None:
+    async def test_shards_written_to_correct_directory(self, manifest_path: Path, output_dir: Path) -> None:
         mock_web = MagicMock(spec=WebExtractor)
         mock_web.extract = AsyncMock(
             return_value={
@@ -419,11 +402,9 @@ class TestShardWritingIntegration:
         router = IngestRouter(
             manifest_path=manifest_path,
             raw_output_dir=output_dir,
-            web_extractor=mock_web,
+            extractors=ExtractorSet(web_extractor=mock_web),
         )
-        await router.ingest(
-            [{"source_type": "web", "source_url": "https://en.wikipedia.org/wiki/Test"}]
-        )
+        await router.ingest([{"source_type": "web", "source_url": "https://en.wikipedia.org/wiki/Test"}])
         await router.close()
 
         web_dir = output_dir / "web"
@@ -740,9 +721,7 @@ class TestAPIExtractor:
             items.append(item)
 
         assert len(items) == 5
-        offsets_used = [
-            call.kwargs.get("params", {}).get("offset") for call in mock_client.get.call_args_list
-        ]
+        offsets_used = [call.kwargs.get("params", {}).get("offset") for call in mock_client.get.call_args_list]
         assert offsets_used == ["0", "2", "4"]
 
     @pytest.mark.asyncio
@@ -789,17 +768,13 @@ class TestAPIExtractor:
 
 class TestYouTubeExtractor:
     def test_extract_video_id_standard(self) -> None:
-        assert (
-            YouTubeExtractor._extract_video_id("https://www.youtube.com/watch?v=abc123") == "abc123"
-        )
+        assert YouTubeExtractor._extract_video_id("https://www.youtube.com/watch?v=abc123") == "abc123"
 
     def test_extract_video_id_short(self) -> None:
         assert YouTubeExtractor._extract_video_id("https://youtu.be/abc123") == "abc123"
 
     def test_extract_video_id_embed(self) -> None:
-        assert (
-            YouTubeExtractor._extract_video_id("https://www.youtube.com/embed/abc123") == "abc123"
-        )
+        assert YouTubeExtractor._extract_video_id("https://www.youtube.com/embed/abc123") == "abc123"
 
     def test_fetch_delegates_to_transcript_fetcher(self) -> None:
         def _write_output(_video_id: str, output_path: Path, **_kwargs: Any) -> bool:
@@ -811,13 +786,9 @@ class TestYouTubeExtractor:
             mock_tf.fetch_transcript.side_effect = _write_output
             mock_tf._clean_subtitle.return_value = "cleaned transcript"
             mock_tf._fetch_video_metadata.return_value = {"duration": 123}
-            with patch(
-                "training.ingest_router.tempfile.mkdtemp", return_value="/tmp/yt-transcript-abc123"
-            ):
+            with patch("training.ingest_router.tempfile.mkdtemp", return_value="/tmp/yt-transcript-abc123"):
                 extractor = YouTubeExtractor()
-                result = extractor._fetch_transcript_sync(
-                    "dQw4w9WgXcQ", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-                )
+                result = extractor._fetch_transcript_sync("dQw4w9WgXcQ", "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
 
         assert result["raw_text"] == "cleaned transcript"
         assert result["metadata"]["video_id"] == "dQw4w9WgXcQ"
@@ -829,9 +800,7 @@ class TestYouTubeExtractor:
 
     def test_invalid_video_id_returns_error(self) -> None:
         extractor = YouTubeExtractor()
-        result = extractor._fetch_transcript_sync(
-            "bad<id", "https://www.youtube.com/watch?v=bad<id"
-        )
+        result = extractor._fetch_transcript_sync("bad<id", "https://www.youtube.com/watch?v=bad<id")
         assert result["metadata"]["error"] == "invalid video id"
 
     def test_clean_subtitle_strips_formatting(self) -> None:

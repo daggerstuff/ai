@@ -87,6 +87,25 @@ DEFAULT_MANIFEST_PATH = "data/licenses/source_manifest.yaml"
 DEFAULT_RAW_OUTPUT_DIR = Path("data/raw")
 
 
+@dataclass(frozen=True)
+class RecordProvenance:
+    """Optional provenance fields for a record built by ``build_record``."""
+
+    metadata: Mapping[str, Any] | None = None
+    license_id: str = "NOASSERTION"
+    source_provenance: Mapping[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class ExtractorSet:
+    """Optional extractor overrides for ``IngestRouter``."""
+
+    web_extractor: WebExtractor | None = None
+    document_extractor: DocumentExtractor | None = None
+    api_extractor: APIExtractor | None = None
+    youtube_extractor: YouTubeExtractor | None = None
+
+
 # ---------------------------------------------------------------------------
 # Source manifest
 # ---------------------------------------------------------------------------
@@ -308,11 +327,14 @@ def build_record(
     source_type: str,
     source_url: str,
     raw_text: str,
-    metadata: Mapping[str, Any] | None = None,
-    license_id: str = "NOASSERTION",
-    source_provenance: Mapping[str, Any] | None = None,
+    prov: RecordProvenance | None = None,
 ) -> dict[str, Any]:
     """Build a fully-formed record with provenance for shard emission."""
+
+    prov = prov or RecordProvenance()
+    metadata = prov.metadata
+    license_id = prov.license_id
+    source_provenance = prov.source_provenance
 
     record_id = _record_id(source_url, raw_text)
     meta: dict[str, Any] = {
@@ -970,11 +992,14 @@ class IngestRouter:
         manifest_path: Path | str = DEFAULT_MANIFEST_PATH,
         raw_output_dir: Path = DEFAULT_RAW_OUTPUT_DIR,
         shard_size: int = SHARD_SIZE,
-        web_extractor: WebExtractor | None = None,
-        document_extractor: DocumentExtractor | None = None,
-        api_extractor: APIExtractor | None = None,
-        youtube_extractor: YouTubeExtractor | None = None,
+        extractors: ExtractorSet | None = None,
     ) -> None:
+        extractors = extractors or ExtractorSet()
+        web_extractor = extractors.web_extractor
+        document_extractor = extractors.document_extractor
+        api_extractor = extractors.api_extractor
+        youtube_extractor = extractors.youtube_extractor
+
         self._manifest = load_source_manifest(manifest_path)
         self._license_gate = LicenseGate(self._manifest)
         self._raw_output_dir = raw_output_dir
@@ -1010,9 +1035,11 @@ class IngestRouter:
             source_type=source_type,
             source_url=source_url,
             raw_text=raw_text,
-            metadata=metadata,
-            license_id=license_id,
-            source_provenance=source_provenance,
+            prov=RecordProvenance(
+                metadata=metadata,
+                license_id=license_id,
+                source_provenance=source_provenance,
+            ),
         )
         if record_id_override is not None:
             record["id"] = record_id_override

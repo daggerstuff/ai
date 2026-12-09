@@ -32,19 +32,19 @@ BEAT_TYPES = {
 }
 
 
-def plan(arc_id, title, seed, client, sessions, timeline, surface, real, beats, ending, jitter_seed):
+def plan(**fields):
     return {
-        "arc_id": arc_id,
-        "title": title,
-        "seed": seed,
-        "client": client,
-        "sessions": sessions,
-        "timeline": timeline,
-        "surface_subject": surface,
-        "real_subject": real,
-        "beats": beats,
-        "ending": ending,
-        "era_jitter": {"seed": jitter_seed},
+        "arc_id": fields["arc_id"],
+        "title": fields["title"],
+        "seed": fields["seed"],
+        "client": fields["client"],
+        "sessions": fields["sessions"],
+        "timeline": fields["timeline"],
+        "surface_subject": fields["surface"],
+        "real_subject": fields["real"],
+        "beats": fields["beats"],
+        "ending": fields["ending"],
+        "era_jitter": {"seed": fields["jitter_seed"]},
     }
 
 
