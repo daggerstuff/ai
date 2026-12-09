@@ -156,7 +156,7 @@ def _conversations_to_chatml(
 ) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     for conv in conversations:
-        turns = next(
+        turns: list[dict[str, Any]] = next(
             (conv[key] for key in spec.turns_keys if conv.get(key)),
             [],
         )
