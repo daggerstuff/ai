@@ -141,6 +141,17 @@ class EventHandler:
         raise NotImplementedError("Subclasses must implement _process_event")
 
 
+@dataclass(frozen=True)
+class StageEventSpec:
+    """Fields for a standardized six-stage pipeline event."""
+
+    stage: str
+    status: str
+    progress_percent: float = 0.0
+    message: str = ""
+    payload: dict[str, Any] | None = None
+
+
 class EventBus:
     """Redis-based event bus with connection pooling and HIPAA++ compliance."""
 
@@ -425,22 +436,14 @@ class EventBus:
     async def create_stage_event(
         self,
         execution_id: str,
-        stage: str,
-        status: str,
-        progress_percent: float = 0.0,
-        message: str = "",
-        payload: dict[str, Any] | None = None,
+        spec: StageEventSpec,
     ) -> EventMessage:
         """
         Create a standardized stage event for six-stage pipeline.
 
         Args:
             execution_id: Unique execution identifier
-            stage: Current pipeline stage
-            status: Stage status (started, completed, failed)
-            progress_percent: Progress percentage (0-100)
-            message: Status message
-            payload: Optional additional data
+            spec: Stage event fields (stage, status, progress, message, payload)
 
         Returns:
             Formatted event message
@@ -451,18 +454,18 @@ class EventBus:
             "failed": EventType.ERROR_OCCURRED.value,
         }
 
-        event_type = event_type_map.get(status, EventType.PROGRESS_UPDATE.value)
+        event_type = event_type_map.get(spec.status, EventType.PROGRESS_UPDATE.value)
 
         return EventMessage(
             event_type=event_type,
             execution_id=execution_id,
-            stage=stage,
+            stage=spec.stage,
             payload={
-                "stage": stage,
-                "status": status,
-                "progress_percent": progress_percent,
-                "message": message,
-                **(payload or {}),
+                "stage": spec.stage,
+                "status": spec.status,
+                "progress_percent": spec.progress_percent,
+                "message": spec.message,
+                **(spec.payload or {}),
             },
             source="pipeline_coordinator",
             target="progress_tracker",
@@ -547,10 +550,12 @@ async def publish_stage_progress(
     """Publish stage progress update event."""
     event = await event_bus.create_stage_event(
         execution_id=execution_id,
-        stage=stage,
-        status="in_progress",
-        progress_percent=progress_percent,
-        message=message,
+        spec=StageEventSpec(
+            stage=stage,
+            status="in_progress",
+            progress_percent=progress_percent,
+            message=message,
+        ),
     )
     return await event_bus.publish_event(event)
 
@@ -564,11 +569,13 @@ async def publish_stage_completion(
     """Publish stage completion event."""
     event = await event_bus.create_stage_event(
         execution_id=execution_id,
-        stage=stage,
-        status="completed",
-        progress_percent=100.0,
-        message=f"{stage} completed successfully",
-        payload=result_data,
+        spec=StageEventSpec(
+            stage=stage,
+            status="completed",
+            progress_percent=100.0,
+            message=f"{stage} completed successfully",
+            payload=result_data,
+        ),
     )
     return await event_bus.publish_event(event)
 

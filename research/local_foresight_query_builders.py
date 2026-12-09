@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .foresight_local_adapter import encode_tags_json, normalize_tags
-from .local_foresight_queries import query_tokens
+from .local_foresight_queries import Page, ScopeFilters, query_tokens
 
 
 @dataclass(frozen=True)
@@ -188,26 +188,16 @@ def non_shared_visibility_clause(tag_count: int) -> str:
 def build_scoped_search_query(
     *,
     fts: bool,
-    source: str,
     user_id: str,
-    required_scope_tags: list[str],
-    include_shared: bool,
-    non_private_visibility_tags: list[str] | None,
-    fetch_limit: int,
-    offset: int,
+    filters: ScopeFilters,
+    page: Page,
     leading_params: list[Any],
 ) -> BuiltQuery:
     layout = query_layout(fts=fts)
+    source = documents_source(fts=fts)
     conditions = ["d.user_id = ?"]
     params: list[Any] = [*leading_params, user_id]
-    _apply_scope_filters(
-        conditions=conditions,
-        params=params,
-        required_scope_tags=required_scope_tags,
-        required_filter_tags=[],
-        include_shared=include_shared,
-        non_private_visibility_tags=non_private_visibility_tags,
-    )
+    _apply_scope_filters(conditions=conditions, params=params, filters=filters)
 
     where_suffix = ""
     if conditions:
@@ -219,7 +209,7 @@ def build_scoped_search_query(
         ORDER BY {layout.order_column}
         LIMIT ? OFFSET ?
     """
-    params.extend([fetch_limit, offset])
+    params.extend([page.limit, page.offset])
     return BuiltQuery(sql=sql, params=tuple(params))
 
 
@@ -227,23 +217,12 @@ def build_scope_listing_query(
     *,
     bank_id: str,
     user_id: str,
-    required_scope_tags: list[str],
-    required_filter_tags: list[str] | None,
-    include_shared: bool,
-    non_private_visibility_tags: list[str] | None,
-    limit: int,
-    offset: int,
+    filters: ScopeFilters,
+    page: Page,
 ) -> BuiltQuery:
     conditions = ["d.bank_id = ?", "d.user_id = ?"]
     params: list[Any] = [bank_id, user_id]
-    _apply_scope_filters(
-        conditions=conditions,
-        params=params,
-        required_scope_tags=required_scope_tags,
-        required_filter_tags=required_filter_tags or [],
-        include_shared=include_shared,
-        non_private_visibility_tags=non_private_visibility_tags,
-    )
+    _apply_scope_filters(conditions=conditions, params=params, filters=filters)
     where_clause = " AND ".join(f"({condition.strip()})" for condition in conditions)
     sql = f"""
         SELECT d.*
@@ -252,7 +231,7 @@ def build_scope_listing_query(
         ORDER BY d.updated_at DESC
         LIMIT ? OFFSET ?
     """
-    params.extend([limit, offset])
+    params.extend([page.limit, page.offset])
     return BuiltQuery(sql=sql, params=tuple(params))
 
 
@@ -260,20 +239,11 @@ def build_scope_category_count_query(
     *,
     bank_id: str,
     user_id: str,
-    required_scope_tags: list[str],
-    include_shared: bool,
-    non_private_visibility_tags: list[str] | None,
+    filters: ScopeFilters,
 ) -> BuiltQuery:
     conditions = ["d.bank_id = ?", "d.user_id = ?"]
     params: list[Any] = [bank_id, user_id]
-    _apply_scope_filters(
-        conditions=conditions,
-        params=params,
-        required_scope_tags=required_scope_tags,
-        required_filter_tags=[],
-        include_shared=include_shared,
-        non_private_visibility_tags=non_private_visibility_tags,
-    )
+    _apply_scope_filters(conditions=conditions, params=params, filters=filters)
     where_clause = " AND ".join(f"({condition.strip()})" for condition in conditions)
     sql = f"""
         SELECT
@@ -300,20 +270,17 @@ def build_scope_category_count_query(
 
 def _scoped_conditions_and_params(
     *,
-    required_scope_tags: list[str],
-    required_filter_tags: list[str],
-    include_shared: bool,
-    non_private_visibility_tags: list[str] | None,
+    filters: ScopeFilters,
 ) -> tuple[list[str], list[Any]]:
-    all_required_tags = [*required_scope_tags, *required_filter_tags]
+    all_required_tags = normalize_tags([*filters.required_scope_tags, *filters.required_filter_tags])
     conditions: list[str] = []
     params: list[Any] = []
     if all_required_tags:
         conditions.append(required_tags_clause(len(all_required_tags)))
         params.append(encode_tags_json(all_required_tags))
-    if not include_shared and non_private_visibility_tags:
-        conditions.append(non_shared_visibility_clause(len(non_private_visibility_tags)))
-        params.extend(non_private_visibility_tags)
+    if not filters.include_shared and filters.non_private_visibility_tags:
+        conditions.append(non_shared_visibility_clause(len(filters.non_private_visibility_tags)))
+        params.extend(filters.non_private_visibility_tags)
     return conditions, params
 
 
@@ -321,16 +288,8 @@ def _apply_scope_filters(
     *,
     conditions: list[str],
     params: list[Any],
-    required_scope_tags: list[str],
-    required_filter_tags: list[str],
-    include_shared: bool,
-    non_private_visibility_tags: list[str] | None,
+    filters: ScopeFilters,
 ) -> None:
-    scoped_conditions, scoped_params = _scoped_conditions_and_params(
-        required_scope_tags=required_scope_tags,
-        required_filter_tags=required_filter_tags,
-        include_shared=include_shared,
-        non_private_visibility_tags=non_private_visibility_tags,
-    )
+    scoped_conditions, scoped_params = _scoped_conditions_and_params(filters=filters)
     conditions.extend(scoped_conditions)
     params.extend(scoped_params)

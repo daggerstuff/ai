@@ -48,6 +48,17 @@ logger = logging.getLogger(__name__)
 QUALITY_LOSS_THRESHOLD = 0.05  # < 5 %
 
 
+@dataclass(frozen=True)
+class RecoveryHP:
+    """Hyperparameters for the post-prune recovery fine-tune."""
+
+    fraction: float = 0.1
+    epochs: int = 1
+    learning_rate: float = 1e-5
+    batch_size: int = 2
+    grad_accum_steps: int = 8
+
+
 @dataclass
 class PruningStats:
     """Summary of a pruning run."""
@@ -213,11 +224,8 @@ def recovery_finetune(
     model: Any,
     tokenizer: Any,
     data_path: Path,
-    fraction: float = 0.1,
-    epochs: int = 1,
-    learning_rate: float = 1e-5,
-    batch_size: int = 2,
-    grad_accum_steps: int = 8,
+    *,
+    hp: RecoveryHP | None = None,
 ) -> dict[str, Any]:
     """Run a short recovery fine-tune on a fraction of the training data.
 
@@ -227,6 +235,12 @@ def recovery_finetune(
 
     Returns a dict with training metrics (loss history, steps).
     """
+    hp = hp or RecoveryHP()
+    fraction = hp.fraction
+    epochs = hp.epochs
+    learning_rate = hp.learning_rate
+    batch_size = hp.batch_size
+    grad_accum_steps = hp.grad_accum_steps
 
     from transformers import TrainingArguments
 
@@ -495,8 +509,7 @@ def main() -> int:
             model=model,
             tokenizer=tokenizer,
             data_path=Path(args.recovery_data),
-            fraction=args.recovery_frac,
-            epochs=args.recovery_epochs,
+            hp=RecoveryHP(fraction=args.recovery_frac, epochs=args.recovery_epochs),
         )
         stats.recovery_epochs = args.recovery_epochs
         stats.recovery_data_fraction = args.recovery_frac

@@ -9,7 +9,13 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
-from .base_publisher import BasePublisher, BookContent, BookFormat, BookMetadata
+from .base_publisher import (
+    BasePublisher,
+    BookContent,
+    BookFormat,
+    BookMetadata,
+    PublisherRequestOptions,
+)
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -103,11 +109,13 @@ class APAPublisher(BasePublisher):
             auth_response = self._make_request(
                 method="POST",
                 endpoint="/auth/token",
-                data={
-                    "grant_type": "api_key",
-                    "api_key": api_key,
-                    "client_id": kwargs.get("client_id", "pixelated-empathy"),
-                },
+                options=PublisherRequestOptions(
+                    data={
+                        "grant_type": "api_key",
+                        "api_key": api_key,
+                        "client_id": kwargs.get("client_id", "pixelated-empathy"),
+                    }
+                ),
             )
 
             if auth_response and "access_token" in auth_response:
@@ -167,7 +175,9 @@ class APAPublisher(BasePublisher):
 
         try:
             # Search for books
-            search_response = self._make_request(method="GET", endpoint="/books/search", params=params)
+            search_response = self._make_request(
+                method="GET", endpoint="/books/search", options=PublisherRequestOptions(params=params)
+            )
 
             if not search_response or "results" not in search_response:
                 logger.warning("No results or invalid response from APA search")
@@ -264,7 +274,7 @@ class APAPublisher(BasePublisher):
             content_response = self._make_request(
                 method="GET",
                 endpoint=endpoint,
-                params={"format": "pdf"},  # APA typically provides PDFs
+                options=PublisherRequestOptions(params={"format": "pdf"}),  # APA typically provides PDFs
             )
 
             if not content_response or "content_url" not in content_response:

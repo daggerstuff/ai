@@ -32,7 +32,7 @@ import os
 import re
 import sys
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -615,47 +615,62 @@ def evaluate_calibration(
 # ---------------------------------------------------------------------------
 
 
-async def _call_judge_model(
-    session: aiohttp.ClientSession,
-    *,
-    url: str,
-    model: str,
-    candidate_content: str,
-    reference_content: str,
-    temperature: float = JUDGE_TEMPERATURE,
-    timeout: int = JUDGE_TIMEOUT_SECONDS,
-    max_tokens: int | None = None,
-    headers: dict[str, str] | None = None,
-    force_json: bool = False,
-    system_prompt: str = JUDGE_SYSTEM_PROMPT,
-) -> JudgeVerdict:
+@dataclass(frozen=True)
+class JudgeRequest:
+    """One judge-model call: endpoint, rubric content, and transport knobs."""
+
+    url: str
+    model: str
+    candidate_content: str
+    reference_content: str
+    temperature: float = JUDGE_TEMPERATURE
+    timeout: int = JUDGE_TIMEOUT_SECONDS
+    max_tokens: int | None = None
+    headers: dict[str, str] | None = None
+    force_json: bool = False
+    system_prompt: str = JUDGE_SYSTEM_PROMPT
+
+
+@dataclass(frozen=True)
+class JudgeTargets:
+    """Primary/secondary judge endpoints used by the public judge entrypoints."""
+
+    url: str = DEFAULT_JUDGE_URL
+    primary_model: str = PRIMARY_MODEL
+    secondary_model: str = SECONDARY_MODEL
+
+
+async def _call_judge_model(session: aiohttp.ClientSession, request: JudgeRequest) -> JudgeVerdict:
     """Call one judge model on one candidate/reference pair."""
 
     user_prompt = (
-        f"Reference turn:\n{reference_content[:8000]}\n\n"
-        f"Candidate answer:\n{candidate_content[:8000]}\n\n"
+        f"Reference turn:\n{request.reference_content[:8000]}\n\n"
+        f"Candidate answer:\n{request.candidate_content[:8000]}\n\n"
         "Score the candidate against the reference now."
     )
     payload = {
-        "model": model,
+        "model": request.model,
         "messages": [
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": request.system_prompt},
             {"role": "user", "content": user_prompt},
         ],
         "stream": False,
-        "temperature": temperature,
-        "max_tokens": max_tokens if max_tokens is not None else JUDGE_MAX_TOKENS,
+        "temperature": request.temperature,
+        "max_tokens": request.max_tokens if request.max_tokens is not None else JUDGE_MAX_TOKENS,
     }
-    if headers is None:
+    if request.headers is None:
         # Unauthenticated/local judge endpoint: force JSON output so the model
         # cannot drift into prose on long transcripts (the json_parse_error failure).
         payload["response_format"] = {"type": "json_object"}
-    elif force_json:
+    elif request.force_json:
         # Remote judge (Vercel AI Gateway): same prose-drift risk.
         payload["response_format"] = {"type": "json_object"}
     try:
         async with session.post(
-            url, json=payload, headers=headers or {}, timeout=aiohttp.ClientTimeout(total=timeout)
+            request.url,
+            json=payload,
+            headers=request.headers or {},
+            timeout=aiohttp.ClientTimeout(total=request.timeout),
         ) as resp:
             if resp.status != HTTP_OK:
                 text = await resp.text()
@@ -690,27 +705,12 @@ def _combine_part_verdicts(verdicts: Sequence[JudgeVerdict]) -> JudgeVerdict:
     return JudgeVerdict(quality_score=round(weighted, 4), dim_scores=dim_scores, reasoning=reasoning)
 
 
-async def _judge_parts_combined(
-    session: aiohttp.ClientSession,
-    *,
-    url: str,
-    model: str,
-    candidate_content: str,
-    reference_content: str,
-    headers: dict[str, str] | None = None,
-    force_json: bool = True,
-) -> JudgeVerdict:
+async def _judge_parts_combined(session: aiohttp.ClientSession, *, request: JudgeRequest) -> JudgeVerdict:
     verdicts = await asyncio.gather(
         *[
             _call_judge_with_retry(
                 session,
-                url=url,
-                model=model,
-                candidate_content=candidate_content,
-                reference_content=reference_content,
-                headers=headers,
-                force_json=force_json,
-                system_prompt=part["prompt"],
+                request=replace(request, system_prompt=part["prompt"], force_json=True),
                 attempts=3,
             )
             for part in JUDGE_PART_DEFS
@@ -723,33 +723,36 @@ async def judge_single(
     candidate: str,
     reference: str,
     *,
-    url: str = DEFAULT_JUDGE_URL,
-    primary_model: str = PRIMARY_MODEL,
-    secondary_model: str = SECONDARY_MODEL,
+    targets: JudgeTargets | None = None,
     session: aiohttp.ClientSession | None = None,
 ) -> DualJudgeResult:
     """Judge one candidate/reference pair with the three-part rubric per model."""
 
+    targets = targets or JudgeTargets()
     owns_session = session is None
     session = session or aiohttp.ClientSession()
     try:
-        primary_headers = _auth_header_for(url)
+        primary_headers = _auth_header_for(targets.url)
         primary = await _judge_parts_combined(
             session,
-            url=url,
-            model=primary_model,
-            candidate_content=candidate,
-            reference_content=reference,
-            headers=primary_headers,
+            request=JudgeRequest(
+                url=targets.url,
+                model=targets.primary_model,
+                candidate_content=candidate,
+                reference_content=reference,
+                headers=primary_headers,
+            ),
         )
         secondary_url, secondary_headers = _secondary_judge_target()
         secondary = await _judge_parts_combined(
             session,
-            url=secondary_url,
-            model=secondary_model,
-            candidate_content=candidate,
-            reference_content=reference,
-            headers=secondary_headers,
+            request=JudgeRequest(
+                url=secondary_url,
+                model=targets.secondary_model,
+                candidate_content=candidate,
+                reference_content=reference,
+                headers=secondary_headers,
+            ),
         )
     finally:
         if owns_session:
@@ -761,9 +764,7 @@ async def judge_single(
 async def judge_record_turns(
     record: Mapping[str, Any],
     *,
-    url: str = DEFAULT_JUDGE_URL,
-    primary_model: str = PRIMARY_MODEL,
-    secondary_model: str = SECONDARY_MODEL,
+    targets: JudgeTargets | None = None,
     session: aiohttp.ClientSession | None = None,
     per_turn: bool = False,
 ) -> DualJudgeResult:
@@ -787,6 +788,7 @@ async def judge_record_turns(
             needs_human_review=True,
             reason="record_has_no_turns",
         )
+    targets = targets or JudgeTargets()
     owns_session = session is None
     session = session or aiohttp.ClientSession()
     try:
@@ -806,17 +808,19 @@ async def judge_record_turns(
             )
         joined_ref = "\n".join(ref for ref, _ in pairs)
         joined_cand = "\n".join(cand for _, cand in pairs)
-        primary_headers = _auth_header_for(url)
+        primary_headers = _auth_header_for(targets.url)
         if per_turn:
             primary_turns = await asyncio.gather(
                 *[
                     _judge_parts_combined(
                         session,
-                        url=url,
-                        model=primary_model,
-                        candidate_content=cand,
-                        reference_content=ref,
-                        headers=primary_headers,
+                        request=JudgeRequest(
+                            url=targets.url,
+                            model=targets.primary_model,
+                            candidate_content=cand,
+                            reference_content=ref,
+                            headers=primary_headers,
+                        ),
                     )
                     for ref, cand in pairs
                 ]
@@ -825,21 +829,25 @@ async def judge_record_turns(
             primary_turns = [
                 await _judge_parts_combined(
                     session,
-                    url=url,
-                    model=primary_model,
-                    candidate_content=joined_cand,
-                    reference_content=joined_ref,
-                    headers=primary_headers,
+                    request=JudgeRequest(
+                        url=targets.url,
+                        model=targets.primary_model,
+                        candidate_content=joined_cand,
+                        reference_content=joined_ref,
+                        headers=primary_headers,
+                    ),
                 )
             ]
         secondary_url, secondary_headers = _secondary_judge_target()
         secondary = await _judge_parts_combined(
             session,
-            url=secondary_url,
-            model=secondary_model,
-            candidate_content=joined_cand,
-            reference_content=joined_ref,
-            headers=secondary_headers,
+            request=JudgeRequest(
+                url=secondary_url,
+                model=targets.secondary_model,
+                candidate_content=joined_cand,
+                reference_content=joined_ref,
+                headers=secondary_headers,
+            ),
         )
     finally:
         if owns_session:
@@ -1029,7 +1037,9 @@ async def _post_with_cf_retries(
     return None, "cf_retries_exhausted"
 
 
-async def _call_judge_with_retry(session: aiohttp.ClientSession, *, attempts: int = 4, **kwargs) -> JudgeVerdict:
+async def _call_judge_with_retry(
+    session: aiohttp.ClientSession, *, request: JudgeRequest, attempts: int = 4
+) -> JudgeVerdict:
     """Call _call_judge_model with exponential-backoff retry on infra failures.
 
     Calibration runs judge every golden sample exactly once; a single transient
@@ -1039,7 +1049,7 @@ async def _call_judge_with_retry(session: aiohttp.ClientSession, *, attempts: in
     delay = 5.0
     verdict = JudgeVerdict(0.0, "no_attempt")
     for attempt in range(attempts):
-        verdict = await _call_judge_model(session, **kwargs)
+        verdict = await _call_judge_model(session, request)
         if not is_infra_failure(verdict) or is_permanent_http_failure(verdict):
             return verdict
         if attempt < attempts - 1:
@@ -1155,14 +1165,20 @@ def _append_checkpoint_row(path: str | None, row: dict[str, Any]) -> None:
         f.write(json.dumps(row) + "\n")
 
 
+@dataclass
+class _SampleReport:
+    """Per-sample bookkeeping shared by the live-calibration loop."""
+
+    hs_dict: Mapping[str, Any]
+    sample_rows: dict[int, dict[str, Any]]
+    idx: int
+
+
 def _checkpoint_resume_verdict(
     checkpointed_row: dict[str, Any],
     sid: str,
     hs_mean: float,
-    *,
-    hs_dict: Mapping[str, Any],
-    sample_rows: dict[int, dict[str, Any]],
-    idx: int,
+    report: _SampleReport,
 ) -> JudgeVerdict:
     """Rebuild the judge verdict for a sample already durably checkpointed.
 
@@ -1172,32 +1188,35 @@ def _checkpoint_resume_verdict(
 
     cached_score = float(checkpointed_row.get("judge_score", 0.0))
     cached_dims = {d: float(checkpointed_row.get("judge_dim_scores", {}).get(d, 0.0)) for d in DIMENSIONS}
-    sample_rows[idx] = {
+    report.sample_rows[report.idx] = {
         "id": sid,
         "judge_score": cached_score,
         "human_score": hs_mean,
         "judge_dim_scores": cached_dims,
-        "human_dim_scores": {d: float(hs_dict.get(d, 0.0)) for d in DIMENSIONS},
+        "human_dim_scores": {d: float(report.hs_dict.get(d, 0.0)) for d in DIMENSIONS},
     }
     return JudgeVerdict(quality_score=cached_score, dim_scores=cached_dims, reasoning="checkpoint_resume")
 
 
-def _print_sample_progress(
-    completed: int,
-    total: int,
-    sid: str,
-    judge_score: float,
-    human_score: float,
-    *,
-    resumed: bool = False,
-) -> None:
+@dataclass(frozen=True)
+class _ProgressLine:
+    completed: int
+    total: int
+    sid: str
+    judge_score: float
+    human_score: float
+    resumed: bool = False
+
+
+def _print_sample_progress(line: _ProgressLine) -> None:
     """Print the per-sample calibration progress line (shared by both paths)."""
 
-    pct = (completed / total) * 100.0 if total else 0.0
-    suffix = " [resumed]" if resumed else ""
+    pct = (line.completed / line.total) * 100.0 if line.total else 0.0
+    suffix = " [resumed]" if line.resumed else ""
     print(
-        f"  [{completed:3d}/{total}] ({pct:5.1f}%) id={sid:<16} judge={judge_score:.2f} "
-        f"human={human_score:.2f} (diff={judge_score - human_score:+.2f}){suffix}",
+        f"  [{line.completed:3d}/{line.total}] ({pct:5.1f}%) id={line.sid:<16} "
+        f"judge={line.judge_score:.2f} human={line.human_score:.2f} "
+        f"(diff={line.judge_score - line.human_score:+.2f}){suffix}",
         flush=True,
     )
 
@@ -1244,17 +1263,18 @@ async def _run_live_calibration_async(
             hs_dict = sample.get("human_scores", {})
 
             if sid in checkpointed:
-                resumed_verdict = _checkpoint_resume_verdict(
-                    checkpointed[sid],
-                    sid,
-                    hs_mean,
-                    hs_dict=hs_dict,
-                    sample_rows=sample_rows,
-                    idx=idx,
-                )
+                report = _SampleReport(hs_dict=hs_dict, sample_rows=sample_rows, idx=idx)
+                resumed_verdict = _checkpoint_resume_verdict(checkpointed[sid], sid, hs_mean, report)
                 completed_count += 1
                 _print_sample_progress(
-                    completed_count, total_count, sid, resumed_verdict.quality_score, hs_mean, resumed=True
+                    _ProgressLine(
+                        completed_count,
+                        total_count,
+                        sid,
+                        resumed_verdict.quality_score,
+                        hs_mean,
+                        resumed=True,
+                    )
                 )
                 return resumed_verdict
 
@@ -1270,11 +1290,13 @@ async def _run_live_calibration_async(
                 if verdict is None:
                     verdict = await _judge_parts_combined(
                         session,
-                        url=url,
-                        model=primary_model,
-                        candidate_content=asst_for_eval,
-                        reference_content=user_for_eval,
-                        headers=_auth_header_for(url),
+                        request=JudgeRequest(
+                            url=url,
+                            model=primary_model,
+                            candidate_content=asst_for_eval,
+                            reference_content=user_for_eval,
+                            headers=_auth_header_for(url),
+                        ),
                     )
 
                 completed_count += 1
@@ -1286,7 +1308,7 @@ async def _run_live_calibration_async(
                     "human_dim_scores": {d: float(hs_dict.get(d, 0.0)) for d in DIMENSIONS},
                 }
                 _append_checkpoint_row(checkpoint_path, sample_rows[idx])
-                _print_sample_progress(completed_count, total_count, sid, verdict.quality_score, hs_mean)
+                _print_sample_progress(_ProgressLine(completed_count, total_count, sid, verdict.quality_score, hs_mean))
                 return verdict
 
         tasks = [_eval_sample(s, i) for i, s in enumerate(samples)]
@@ -1453,9 +1475,11 @@ def main() -> None:
         result = asyncio.run(
             judge_record_turns(
                 record,
-                url=args.url,
-                primary_model=args.primary_model,
-                secondary_model=args.secondary_model,
+                targets=JudgeTargets(
+                    url=args.url,
+                    primary_model=args.primary_model,
+                    secondary_model=args.secondary_model,
+                ),
             )
         )
         json.dump(result.to_dict(), sys.stdout, indent=2)
@@ -1474,9 +1498,11 @@ def main() -> None:
         judge_single(
             candidate=candidate,
             reference=args.reference,
-            url=args.url,
-            primary_model=args.primary_model,
-            secondary_model=args.secondary_model,
+            targets=JudgeTargets(
+                url=args.url,
+                primary_model=args.primary_model,
+                secondary_model=args.secondary_model,
+            ),
         )
     )
     json.dump(result.to_dict(), sys.stdout, indent=2)

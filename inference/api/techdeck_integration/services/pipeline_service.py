@@ -20,7 +20,11 @@ from ai.inference.api.techdeck_integration.error_handling.custom_errors import (
 from ai.inference.api.techdeck_integration.integration.redis_client import RedisClient
 from ai.inference.api.techdeck_integration.utils.logger import get_request_logger
 from ai.inference.api.techdeck_integration.utils.validation import sanitize_input, validate_pipeline_config
-from ai.inference.api.techdeck_integration.websocket.progress_tracker import ProgressTracker, track_pipeline_execution
+from ai.inference.api.techdeck_integration.websocket.progress_tracker import (
+    ProgressPatch,
+    ProgressTracker,
+    track_pipeline_execution,
+)
 
 # Pagination and complexity-scoring bounds — preserve exact values.
 MIN_PAGE_LIMIT = 1
@@ -751,11 +755,13 @@ class PipelineService:
                 self.progress_tracker.update_progress(
                     operation_id=execution_id,
                     user_id=config_record["user_id"],
-                    status=PipelineStatus.PROCESSING.value,
-                    progress_percent=progress_percent,
-                    current_step=f"Stage {stage_number}: {stage.value.replace('_', ' ').title()}",
-                    message=f"Processing {stage.value.replace('_', ' ')} stage",
-                    details={"stage": stage.value, "stage_number": stage_number},
+                    patch=ProgressPatch(
+                        status=PipelineStatus.PROCESSING.value,
+                        progress_percent=progress_percent,
+                        current_step=f"Stage {stage_number}: {stage.value.replace('_', ' ').title()}",
+                        message=f"Processing {stage.value.replace('_', ' ')} stage",
+                        details={"stage": stage.value, "stage_number": stage_number},
+                    ),
                 )
 
                 # Simulate stage processing

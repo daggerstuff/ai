@@ -9,6 +9,7 @@ import json
 import os
 import signal
 import time
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, ClassVar
 
@@ -307,16 +308,21 @@ def load_training_data(
     return dataset, texts
 
 
-def create_h100_training_args(
-    output_dir: str = "./therapeutic_moe_model",
-    num_train_epochs: int = 3,
-    per_device_train_batch_size: int = 4,
-    gradient_accumulation_steps: int = 8,
-    learning_rate: float = 3e-4,
-    warmup_steps: int = 1000,
-    max_steps: int = -1,
-    deepspeed: str | None = None,
-) -> TrainingArguments:
+@dataclass(frozen=True)
+class H100TrainSettings:
+    """Overrides for the H100-optimized ``TrainingArguments``."""
+
+    output_dir: str = "./therapeutic_moe_model"
+    num_train_epochs: int = 3
+    per_device_train_batch_size: int = 4
+    gradient_accumulation_steps: int = 8
+    learning_rate: float = 3e-4
+    warmup_steps: int = 1000
+    max_steps: int = -1
+    deepspeed: str | None = None
+
+
+def create_h100_training_args(settings: H100TrainSettings | None = None) -> TrainingArguments:
     """
     Create H100-optimized training arguments
 
@@ -325,6 +331,15 @@ def create_h100_training_args(
     - H100 GPU memory (80GB)
     - LoRA fine-tuning efficiency
     """
+    s = settings or H100TrainSettings()
+    output_dir = s.output_dir
+    num_train_epochs = s.num_train_epochs
+    per_device_train_batch_size = s.per_device_train_batch_size
+    gradient_accumulation_steps = s.gradient_accumulation_steps
+    learning_rate = s.learning_rate
+    warmup_steps = s.warmup_steps
+    max_steps = s.max_steps
+    deepspeed = s.deepspeed
 
     return TrainingArguments(
         output_dir=output_dir,
@@ -481,12 +496,14 @@ def main():
 
         # Create H100-optimized training arguments
         training_args = create_h100_training_args(
-            output_dir="./therapeutic_moe_model",
-            num_train_epochs=training_config.get("num_train_epochs", 3),
-            per_device_train_batch_size=training_config.get("per_device_train_batch_size", 4),
-            gradient_accumulation_steps=training_config.get("gradient_accumulation_steps", 8),
-            learning_rate=training_config.get("learning_rate", 3e-4),
-            warmup_steps=training_config.get("warmup_steps", 1000),
+            H100TrainSettings(
+                output_dir="./therapeutic_moe_model",
+                num_train_epochs=training_config.get("num_train_epochs", 3),
+                per_device_train_batch_size=training_config.get("per_device_train_batch_size", 4),
+                gradient_accumulation_steps=training_config.get("gradient_accumulation_steps", 8),
+                learning_rate=training_config.get("learning_rate", 3e-4),
+                warmup_steps=training_config.get("warmup_steps", 1000),
+            )
         )
 
         # Create trainer with callbacks

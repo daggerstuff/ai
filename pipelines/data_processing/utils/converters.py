@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -24,18 +25,102 @@ VALID_ROLES = {"system", "user", "assistant"}
 VALID_LINGUISTIC_STYLES = {"formal", "informal", "mixed"}
 
 
+@dataclass(frozen=True)
+class ChatMLMeta:
+    """Shared metadata attached to every emitted ChatML record."""
+
+    source: str
+    system_prompt: str | None = None
+    task_type: str = "therapy_response_generation"
+    diagnostic_tag: str | None = None
+    demographic_tags: list[str] | None = None
+    linguistic_style: str = "mixed"
+    extra_fields: dict[str, Any] | None = None
+
+    def build_record(self, messages: list[dict[str, str]]) -> dict[str, Any]:
+        record: dict[str, Any] = {
+            "messages": messages,
+            "source": self.source,
+            "task_type": self.task_type,
+            "diagnostic_tag": self.diagnostic_tag,
+            "demographic_tags": self.demographic_tags or [],
+            "linguistic_style": self.linguistic_style,
+            "clinical_reviewed": False,
+        }
+        if self.extra_fields:
+            record.update(self.extra_fields)
+        return record
+
+    def with_system(self, messages: list[dict[str, str]]) -> list[dict[str, str]]:
+        if self.system_prompt:
+            return [{"role": "system", "content": self.system_prompt}, *messages]
+        return messages
+
+
+@dataclass(frozen=True)
+class ConversationSpec:
+    """How to locate turns and map speakers inside a conversation dict."""
+
+    turns_keys: tuple[str, ...]
+    speaker_key: str
+    utterance_key: str
+    user_role: str
+    assistant_role: str
+    utterance_fallback_key: str | None = None
+    role_map: dict[str, str] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        normalized_user = self.user_role.strip().casefold()
+        normalized_assistant = self.assistant_role.strip().casefold()
+        if not normalized_user or not normalized_assistant or normalized_user == normalized_assistant:
+            raise ValueError("user_role and assistant_role must be distinct non-empty speaker values")
+        object.__setattr__(self, "role_map", {normalized_user: "user", normalized_assistant: "assistant"})
+
+
+JSON_CONVERSATION_SPEC = ConversationSpec(
+    turns_keys=("dialog", "turns", "conversation"),
+    speaker_key="speaker",
+    utterance_key="utterance",
+    user_role="seeker",
+    assistant_role="supporter",
+    utterance_fallback_key="text",
+)
+
+SHAREGPT_SPEC = ConversationSpec(
+    turns_keys=("conversations",),
+    speaker_key="from",
+    utterance_key="value",
+    user_role="human",
+    assistant_role="gpt",
+)
+
+
+def _scan_turns(turns: list[dict[str, Any]], spec: ConversationSpec, meta: ChatMLMeta) -> list[dict[str, str]] | None:
+    """Map raw turns to ChatML messages; None when the conversation is unusable."""
+    messages = meta.with_system([])
+    for turn in turns:
+        speaker = str(turn.get(spec.speaker_key, "")).strip().casefold()
+        raw_utterance = turn.get(spec.utterance_key)
+        if spec.utterance_fallback_key and not raw_utterance:
+            raw_utterance = turn.get(spec.utterance_fallback_key)
+        utterance = (raw_utterance or "").strip()
+        if not utterance:
+            continue
+        role = spec.role_map.get(speaker)
+        if role is None:
+            return None
+        messages.append({"role": role, "content": utterance})
+    if not {"user", "assistant"}.issubset(m["role"] for m in messages):
+        return None
+    return messages
+
+
 def csv_to_chatml(
     csv_path: Path,
     user_column: str,
     assistant_column: str,
     *,
-    system_prompt: str | None = None,
-    source: str,
-    task_type: str = "therapy_response_generation",
-    diagnostic_tag: str | None = None,
-    demographic_tags: list[str] | None = None,
-    linguistic_style: str = "mixed",
-    extra_fields: dict[str, Any] | None = None,
+    meta: ChatMLMeta,
 ) -> list[dict[str, Any]]:
     """Convert a CSV file to ChatML-formatted records.
 
@@ -43,13 +128,7 @@ def csv_to_chatml(
         csv_path: Path to the CSV file.
         user_column: Column name for user/seeker utterance.
         assistant_column: Column name for assistant/therapist utterance.
-        system_prompt: Optional system message content.
-        source: Source dataset name.
-        task_type: Task type from TASK_TYPES.
-        diagnostic_tag: Optional diagnostic label.
-        demographic_tags: Optional demographic tags.
-        linguistic_style: formal, informal, or mixed.
-        extra_fields: Additional metadata fields to include.
+        meta: Record metadata (source, task type, tags, system prompt).
 
     Returns:
         List of ChatML-formatted dictionaries.
@@ -62,184 +141,69 @@ def csv_to_chatml(
             assistant_content = (row.get(assistant_column) or "").strip()
             if not user_content or not assistant_content:
                 continue
+            messages = meta.with_system(
+                [
+                    {"role": "user", "content": user_content},
+                    {"role": "assistant", "content": assistant_content},
+                ]
+            )
+            records.append(meta.build_record(messages))
+    return records
 
-            messages: list[dict[str, str]] = []
-            if system_prompt:
-                messages.append({"role": "system", "content": system_prompt})
-            messages.append({"role": "user", "content": user_content})
-            messages.append({"role": "assistant", "content": assistant_content})
 
-            record: dict[str, Any] = {
-                "messages": messages,
-                "source": source,
-                "task_type": task_type,
-                "diagnostic_tag": diagnostic_tag,
-                "demographic_tags": demographic_tags or [],
-                "linguistic_style": linguistic_style,
-                "clinical_reviewed": False,
-            }
-            if extra_fields:
-                record.update(extra_fields)
-            records.append(record)
+def _conversations_to_chatml(
+    conversations: list[dict[str, Any]], spec: ConversationSpec, meta: ChatMLMeta
+) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for conv in conversations:
+        turns = next(
+            (conv[key] for key in spec.turns_keys if conv.get(key)),
+            [],
+        )
+        if not turns:
+            continue
+        messages = _scan_turns(turns, spec, meta)
+        if messages is not None:
+            records.append(meta.build_record(messages))
     return records
 
 
 def json_conversation_to_chatml(
     conversations: list[dict[str, Any]],
     *,
-    speaker_key: str = "speaker",
-    utterance_key: str = "utterance",
-    user_role: str = "seeker",
-    assistant_role: str = "supporter",
-    system_prompt: str | None = None,
-    source: str,
-    task_type: str = "therapy_response_generation",
-    diagnostic_tag: str | None = None,
-    demographic_tags: list[str] | None = None,
-    linguistic_style: str = "mixed",
-    extra_fields: dict[str, Any] | None = None,
+    spec: ConversationSpec,
+    meta: ChatMLMeta,
 ) -> list[dict[str, Any]]:
     """Convert JSON conversation turns to ChatML records.
 
     Args:
         conversations: List of conversation dicts, each containing a list of turns.
-        speaker_key: Key for speaker identification in turns.
-        utterance_key: Key for utterance text in turns.
-        user_role: Speaker value that maps to "user" role.
-        assistant_role: Speaker value that maps to "assistant" role.
-        system_prompt: Optional system message.
-        source: Source dataset name.
-        task_type: Task type from TASK_TYPES.
-        diagnostic_tag: Optional diagnostic label.
-        demographic_tags: Optional demographic tags.
-        linguistic_style: formal, informal, or mixed.
-        extra_fields: Additional metadata to merge.
+        spec: Turn location and speaker-mapping rules.
+        meta: Record metadata (source, task type, tags, system prompt).
 
     Returns:
         List of ChatML records.
     """
-    normalized_user = user_role.strip().casefold()
-    normalized_assistant = assistant_role.strip().casefold()
-    if not normalized_user or not normalized_assistant or normalized_user == normalized_assistant:
-        raise ValueError("user_role and assistant_role must be distinct non-empty speaker values")
-    roles = {normalized_user: "user", normalized_assistant: "assistant"}
-    records: list[dict[str, Any]] = []
-    for conv in conversations:
-        turns = conv.get("dialog") or conv.get("turns") or conv.get("conversation") or []
-        if not turns:
-            continue
-
-        messages: list[dict[str, str]] = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-
-        for turn in turns:
-            speaker = str(turn.get(speaker_key, "")).strip().casefold()
-            utterance = (turn.get(utterance_key) or turn.get("text") or "").strip()
-            if not utterance:
-                continue
-            role = roles.get(speaker)
-            if role is None:
-                messages.clear()
-                break
-            messages.append({"role": role, "content": utterance})
-
-        if not {"user", "assistant"}.issubset(message["role"] for message in messages):
-            continue
-
-        record: dict[str, Any] = {
-            "messages": messages,
-            "source": source,
-            "task_type": task_type,
-            "diagnostic_tag": diagnostic_tag,
-            "demographic_tags": demographic_tags or [],
-            "linguistic_style": linguistic_style,
-            "clinical_reviewed": False,
-        }
-        if extra_fields:
-            record.update(extra_fields)
-        records.append(record)
-    return records
+    return _conversations_to_chatml(conversations, spec, meta)
 
 
 def sharegpt_to_chatml(
     conversations: list[dict[str, Any]],
     *,
-    turns_key: str = "conversations",
-    from_key: str = "from",
-    value_key: str = "value",
-    user_role: str = "human",
-    assistant_role: str = "gpt",
-    system_prompt: str | None = None,
-    source: str,
-    task_type: str = "therapy_response_generation",
-    diagnostic_tag: str | None = None,
-    demographic_tags: list[str] | None = None,
-    linguistic_style: str = "mixed",
-    extra_fields: dict[str, Any] | None = None,
+    spec: ConversationSpec,
+    meta: ChatMLMeta,
 ) -> list[dict[str, Any]]:
     """Convert ShareGPT-format conversations to ChatML records.
 
     Args:
         conversations: List of ShareGPT-format conversation dicts.
-        turns_key: Key containing the list of turns.
-        from_key: Key for speaker identification ("from").
-        value_key: Key for utterance text ("value").
-        user_role: Value that maps to "user" (default "human").
-        assistant_role: Value that maps to "assistant" (default "gpt").
-        system_prompt: Optional system message.
-        source: Source dataset name.
-        task_type: Task type from TASK_TYPES.
-        diagnostic_tag: Optional diagnostic label.
-        demographic_tags: Optional demographic tags.
-        linguistic_style: formal, informal, or mixed.
-        extra_fields: Additional metadata to merge.
+        spec: Turn location and speaker-mapping rules.
+        meta: Record metadata (source, task type, tags, system prompt).
 
     Returns:
         List of ChatML records.
     """
-    normalized_user = user_role.strip().casefold()
-    normalized_assistant = assistant_role.strip().casefold()
-    if not normalized_user or not normalized_assistant or normalized_user == normalized_assistant:
-        raise ValueError("user_role and assistant_role must be distinct non-empty speaker values")
-    roles = {normalized_user: "user", normalized_assistant: "assistant"}
-    records: list[dict[str, Any]] = []
-    for conv in conversations:
-        turns = conv.get(turns_key, [])
-        if not turns:
-            continue
-
-        messages: list[dict[str, str]] = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-
-        for turn in turns:
-            speaker = str(turn.get(from_key, "")).strip().casefold()
-            utterance = (turn.get(value_key) or "").strip()
-            if not utterance:
-                continue
-            role = roles.get(speaker)
-            if role is None:
-                messages.clear()
-                break
-            messages.append({"role": role, "content": utterance})
-
-        if not {"user", "assistant"}.issubset(message["role"] for message in messages):
-            continue
-
-        record: dict[str, Any] = {
-            "messages": messages,
-            "source": source,
-            "task_type": task_type,
-            "diagnostic_tag": diagnostic_tag,
-            "demographic_tags": demographic_tags or [],
-            "linguistic_style": linguistic_style,
-            "clinical_reviewed": False,
-        }
-        if extra_fields:
-            record.update(extra_fields)
-        records.append(record)
-    return records
+    return _conversations_to_chatml(conversations, spec, meta)
 
 
 def save_jsonl(records: list[dict[str, Any]], output_path: Path) -> int:

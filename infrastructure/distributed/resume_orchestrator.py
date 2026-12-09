@@ -65,6 +65,18 @@ class ProcessDependency:
 
 
 @dataclass
+class ResumableProcessSpec:
+    """Registration parameters for an orchestrated resumable process."""
+
+    process_id: str
+    task_id: str
+    resume_handler: Callable
+    priority: ProcessPriority = ProcessPriority.MEDIUM
+    resource_requirements: dict[str, int] | None = None
+    metadata: dict[str, Any] | None = None
+
+
+@dataclass
 class ProcessMetrics:
     """Metrics for a resumable process"""
 
@@ -161,35 +173,27 @@ class ResumeOrchestrator:
         self.resume_engine.stop()
         logger.info("Resume orchestrator stopped")
 
-    def register_resumable_process(
-        self,
-        process_id: str,
-        task_id: str,
-        resume_handler: Callable,
-        priority: ProcessPriority = ProcessPriority.MEDIUM,
-        resource_requirements: dict[str, int] | None = None,
-        metadata: dict[str, Any] | None = None,
-    ):
+    def register_resumable_process(self, spec: ResumableProcessSpec):
         """Register a process for orchestrated resumption"""
 
         # Register with resume engine
-        self.resume_engine.register_process(process_id, task_id, resume_handler, metadata)
+        self.resume_engine.register_process(spec.process_id, spec.task_id, spec.resume_handler, spec.metadata)
 
         # Store orchestrator-specific information
-        self.registered_processes[process_id] = {
-            "task_id": task_id,
-            "resume_handler": resume_handler,
-            "priority": priority,
-            "resource_requirements": resource_requirements or {},
-            "metadata": metadata or {},
+        self.registered_processes[spec.process_id] = {
+            "task_id": spec.task_id,
+            "resume_handler": spec.resume_handler,
+            "priority": spec.priority,
+            "resource_requirements": spec.resource_requirements or {},
+            "metadata": spec.metadata or {},
             "registered_at": datetime.now(UTC),
         }
 
-        self.process_priorities[process_id] = priority
-        self.process_metrics[process_id] = ProcessMetrics(process_id=process_id)
-        self.resume_locks[process_id] = asyncio.Lock()
+        self.process_priorities[spec.process_id] = spec.priority
+        self.process_metrics[spec.process_id] = ProcessMetrics(process_id=spec.process_id)
+        self.resume_locks[spec.process_id] = asyncio.Lock()
 
-        logger.info(f"Registered resumable process {process_id} with priority {priority.value}")
+        logger.info(f"Registered resumable process {spec.process_id} with priority {spec.priority.value}")
 
     def add_process_dependency(
         self,
@@ -571,19 +575,23 @@ async def example_orchestrated_resume():
 
         # Register processes with different priorities and resource requirements
         orchestrator.register_resumable_process(
-            process_id="data_processor_001",
-            task_id="data_processing",
-            resume_handler=data_processor_handler,
-            priority=ProcessPriority.HIGH,
-            resource_requirements={"cpu_intensive": 1, "io_intensive": 1},
+            ResumableProcessSpec(
+                process_id="data_processor_001",
+                task_id="data_processing",
+                resume_handler=data_processor_handler,
+                priority=ProcessPriority.HIGH,
+                resource_requirements={"cpu_intensive": 1, "io_intensive": 1},
+            )
         )
 
         orchestrator.register_resumable_process(
-            process_id="model_trainer_001",
-            task_id="model_training",
-            resume_handler=model_trainer_handler,
-            priority=ProcessPriority.CRITICAL,
-            resource_requirements={"cpu_intensive": 2, "memory_intensive": 1},
+            ResumableProcessSpec(
+                process_id="model_trainer_001",
+                task_id="model_training",
+                resume_handler=model_trainer_handler,
+                priority=ProcessPriority.CRITICAL,
+                resource_requirements={"cpu_intensive": 2, "memory_intensive": 1},
+            )
         )
 
         # Add dependency (model trainer depends on data processor)

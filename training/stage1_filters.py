@@ -982,6 +982,15 @@ class ChainStats:
         return "\n".join(lines)
 
 
+@dataclass(frozen=True)
+class FilterChainConfig:
+    """Optional configuration for ``Stage1FilterChain`` defaults."""
+
+    llm_borderline: bool = False
+    dedup_store_path: str | None = None
+    use_simhash: bool = False
+
+
 class Stage1FilterChain:
     """Streaming filter chain for Stage 1 QA.
 
@@ -1015,10 +1024,13 @@ class Stage1FilterChain:
         pii_filter: RecordFilter | None = None,
         toxicity_filter: RecordFilter | None = None,
         dedup_filter: RecordFilter | None = None,
-        llm_borderline: bool = False,
-        dedup_store_path: str | None = None,
-        use_simhash: bool = False,
+        *,
+        config: FilterChainConfig | None = None,
     ) -> None:
+        config = config or FilterChainConfig()
+        llm_borderline = config.llm_borderline
+        dedup_store_path = config.dedup_store_path
+        use_simhash = config.use_simhash
         self.language_filter = language_filter or LanguageFilter()
         self.pii_filter = pii_filter or PIIFilter(llm_borderline=llm_borderline)
         self.toxicity_filter = toxicity_filter or ToxicityFilter()

@@ -48,7 +48,7 @@ import argparse
 import json
 import logging
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +58,28 @@ logger = logging.getLogger(__name__)
 DEFAULT_KD_ALPHA = 0.5  # weight for KD (logit MSE) loss
 DEFAULT_KD_BETA = 0.5  # weight for CE (token) loss
 DEFAULT_TEMPERATURE = 2.0  # softmax temperature for teacher logits
+
+
+@dataclass(frozen=True)
+class KDWeights:
+    """Alpha/beta/temperature weighting for the distillation loss."""
+
+    alpha: float = DEFAULT_KD_ALPHA
+    beta: float = DEFAULT_KD_BETA
+    temperature: float = DEFAULT_TEMPERATURE
+
+
+@dataclass(frozen=True)
+class StudentTrainConfig:
+    """Hyperparameters for the student distillation run."""
+
+    epochs: int = 3
+    batch_size: int = 2
+    grad_accum_steps: int = 8
+    learning_rate: float = 2e-5
+    weights: KDWeights = field(default_factory=KDWeights)
+    deepspeed_config: str | None = None
+    max_length: int = 2048
 
 
 @dataclass
@@ -95,7 +117,6 @@ def generate_teacher_outputs(
     out_path: Path,
     max_new_tokens: int = 512,
     temperature: float = 0.7,
-    batch_size: int = 4,
 ) -> int:
     """Generate teacher model responses for each prompt in the training data.
 
@@ -105,7 +126,6 @@ def generate_teacher_outputs(
 
     Returns the number of samples processed.
     """
-    del batch_size
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -192,9 +212,7 @@ def kd_loss(
     student_logits: Any,
     teacher_logits: Any,
     labels: Any,
-    alpha: float = DEFAULT_KD_ALPHA,
-    beta: float = DEFAULT_KD_BETA,
-    temperature: float = DEFAULT_TEMPERATURE,
+    weights: KDWeights | None = None,
 ) -> tuple[Any, Any, Any]:
     """Combined KD loss: alpha * MSE(soft logits) + beta * CE(hard labels).
 
@@ -219,9 +237,11 @@ def kd_loss(
     """
     from torch.nn import functional
 
+    w = weights or KDWeights()
+
     # KD loss: MSE between softened distributions.
-    soft_student = functional.log_softmax(student_logits / temperature, dim=-1)
-    soft_teacher = functional.softmax(teacher_logits / temperature, dim=-1)
+    soft_student = functional.log_softmax(student_logits / w.temperature, dim=-1)
+    soft_teacher = functional.softmax(teacher_logits / w.temperature, dim=-1)
     kd = functional.mse_loss(soft_student, soft_teacher)
 
     # CE loss: standard language modeling loss on ground-truth tokens.
@@ -234,7 +254,7 @@ def kd_loss(
         ignore_index=-100,
     )
 
-    total = alpha * kd + beta * ce
+    total = w.alpha * kd + w.beta * ce
     return total, kd, ce
 
 
@@ -247,15 +267,8 @@ def train_student(
     teacher_outputs_path: Path,
     student_model: str,
     out_dir: Path,
-    epochs: int = 3,
-    batch_size: int = 2,
-    grad_accum_steps: int = 8,
-    learning_rate: float = 2e-5,
-    alpha: float = DEFAULT_KD_ALPHA,
-    beta: float = DEFAULT_KD_BETA,
-    temperature: float = DEFAULT_TEMPERATURE,
-    deepspeed_config: str | None = None,
-    max_length: int = 2048,
+    *,
+    config: StudentTrainConfig | None = None,
 ) -> DistillationStats:
     """Train a student model with knowledge distillation.
 
@@ -265,6 +278,17 @@ def train_student(
     If ``deepspeed_config`` is provided, launches with DeepSpeed ZeRO-3 for
     multi-GPU training.
     """
+    config = config or StudentTrainConfig()
+    epochs = config.epochs
+    batch_size = config.batch_size
+    grad_accum_steps = config.grad_accum_steps
+    learning_rate = config.learning_rate
+    alpha = config.weights.alpha
+    beta = config.weights.beta
+    temperature = config.weights.temperature
+    deepspeed_config = config.deepspeed_config
+    max_length = config.max_length
+
     import torch
     from torch.utils.data import Dataset
     from transformers import (
@@ -387,9 +411,7 @@ def train_student(
                     student_logits,
                     teacher_logits,
                     labels,
-                    self.kd_alpha,
-                    self.kd_beta,
-                    self.kd_temp,
+                    KDWeights(alpha=self.kd_alpha, beta=self.kd_beta, temperature=self.kd_temp),
                 )
             else:
                 # Sequence-level KD: CE on teacher-generated tokens is the
@@ -508,7 +530,6 @@ def main() -> int:
             out_path=Path(args.out_path),
             max_new_tokens=args.max_new_tokens,
             temperature=args.temperature,
-            batch_size=args.batch_size,
         )
         print(f"[distill] Generated teacher outputs for {n} samples → {args.out_path}")
         return 0
@@ -539,15 +560,19 @@ def main() -> int:
             teacher_outputs_path=Path(args.teacher_outputs),
             student_model=args.student_model,
             out_dir=Path(args.out_dir),
-            epochs=args.epochs,
-            batch_size=args.batch_size,
-            grad_accum_steps=args.grad_accum,
-            learning_rate=args.lr,
-            alpha=args.alpha,
-            beta=args.beta,
-            temperature=args.temperature,
-            deepspeed_config=args.deepspeed_config,
-            max_length=args.max_length,
+            config=StudentTrainConfig(
+                epochs=args.epochs,
+                batch_size=args.batch_size,
+                grad_accum_steps=args.grad_accum,
+                learning_rate=args.lr,
+                weights=KDWeights(
+                    alpha=args.alpha,
+                    beta=args.beta,
+                    temperature=args.temperature,
+                ),
+                deepspeed_config=args.deepspeed_config,
+                max_length=args.max_length,
+            ),
         )
 
         report_path = Path(args.out_dir) / "distill_report.json"

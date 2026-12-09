@@ -87,6 +87,16 @@ class BackendConfig:
     auth_header: str | None = None
 
 
+@dataclass(frozen=True)
+class CompletionTuning:
+    """Sampling and retry knobs for one chat completion call."""
+
+    temperature: float
+    token_counter: dict | None = None
+    max_retries: int = 3
+    max_tokens: int | None = None
+
+
 def _cloudflare_api_token(env: dict[str, str]) -> str:
     # Prefer the dedicated Workers AI key first. The generic CLOUDFLARE_API_TOKEN
     # can be repurposed (e.g. an R2 API token), which would 401 on Workers AI.
@@ -298,10 +308,7 @@ async def chat_completion(
     session: aiohttp.ClientSession,
     messages: list[dict[str, str]],
     *,
-    temperature: float,
-    token_counter: dict | None = None,
-    max_retries: int = 3,
-    max_tokens: int | None = None,
+    tuning: CompletionTuning,
 ) -> str:
     """OpenAI-compatible chat completion with 429 + transient-error handling.
 
@@ -323,12 +330,13 @@ async def chat_completion(
     backend = resolve_backend()
     init_weave()
     started = time.monotonic()
+    max_tokens = tuning.max_tokens
     if max_tokens is None:
         max_tokens = int(os.environ.get("NF_MAX_TOKENS", "4096"))
     payload: dict[str, Any] = {
         "model": backend.model,
         "messages": messages,
-        "temperature": temperature,
+        "temperature": tuning.temperature,
         "max_tokens": max_tokens,
     }
     # Qwen3.6 otherwise spends short-turn budgets on extended reasoning.
@@ -346,7 +354,7 @@ async def chat_completion(
     if backend.auth_header:
         headers["Authorization"] = backend.auth_header
     last_error: BaseException | None = None
-    for attempt in range(max_retries):
+    for attempt in range(tuning.max_retries):
         try:
             async with session.post(
                 backend.url,
@@ -358,14 +366,16 @@ async def chat_completion(
                     raise RateLimitError("HTTP 429: rate limit exceeded")
                 response.raise_for_status()
                 data = await response.json()
-            if token_counter is not None and "usage" in data:
+            if tuning.token_counter is not None and "usage" in data:
                 usage = data["usage"]
-                token_counter["prompt_tokens"] = token_counter.get("prompt_tokens", 0) + usage.get("prompt_tokens", 0)
-                token_counter["completion_tokens"] = token_counter.get("completion_tokens", 0) + usage.get(
-                    "completion_tokens", 0
+                tuning.token_counter["prompt_tokens"] = tuning.token_counter.get("prompt_tokens", 0) + usage.get(
+                    "prompt_tokens", 0
                 )
-                token_counter["total_tokens"] = (
-                    token_counter.get("total_tokens", 0)
+                tuning.token_counter["completion_tokens"] = tuning.token_counter.get(
+                    "completion_tokens", 0
+                ) + usage.get("completion_tokens", 0)
+                tuning.token_counter["total_tokens"] = (
+                    tuning.token_counter.get("total_tokens", 0)
                     + usage.get("prompt_tokens", 0)
                     + usage.get("completion_tokens", 0)
                 )
@@ -402,7 +412,7 @@ async def chat_completion(
             logger.warning(
                 "generation_backend request failed (attempt %d/%d): %s — retrying in %ds",
                 attempt + 1,
-                max_retries,
+                tuning.max_retries,
                 type(e).__name__,
                 wait,
             )

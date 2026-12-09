@@ -52,7 +52,7 @@ class TestComputeReward:
         assert isinstance(result, float)
 
     def test_zero_weights_return_zero(self) -> None:
-        result = compute_reward(0.8, 0.6, crisis_weight=0.0, empathy_weight=0.0)
+        result = compute_reward(0.8, 0.6, weights=RewardScoreCalculator(crisis_weight=0.0, empathy_weight=0.0))
         assert result == pytest.approx(0.0)
 
     def test_zero_score_zero_weight(self) -> None:
@@ -69,7 +69,7 @@ class TestComputeReward:
     def test_reward_bounded(self) -> None:
         for w1 in (0.3, 0.5):
             for w2 in (0.7, 0.5):
-                r = compute_reward(1.0, 1.0, crisis_weight=w1, empathy_weight=w2)
+                r = compute_reward(1.0, 1.0, weights=RewardScoreCalculator(crisis_weight=w1, empathy_weight=w2))
                 assert -1.0 <= r <= 1.0, f"w1={w1} w2={w2} r={r}"
 
     def test_reward_extreme_inputs(self) -> None:
@@ -77,14 +77,21 @@ class TestComputeReward:
         compute_reward(float("inf"), 0.5)
         compute_reward(-float("inf"), 0.5)
         # Test with edge-case weights
-        r = compute_reward(1.0, 1.0, crisis_weight=0.0, empathy_weight=0.0,
-                           clinical_weight=0.0, safety_weight=0.0)
+        r = compute_reward(
+            1.0,
+            1.0,
+            weights=RewardScoreCalculator(crisis_weight=0.0, empathy_weight=0.0, clinical_weight=0.0, safety_weight=0.0),
+        )
         assert r == 0.0
 
     def test_clinical_and_safety_weights(self) -> None:
-        r = compute_reward(1.0, 1.0, clinical_score=0.8, safety_score=0.9,
-                           crisis_weight=0.3, empathy_weight=0.3,
-                           clinical_weight=0.2, safety_weight=0.2)
+        r = compute_reward(
+            1.0,
+            1.0,
+            clinical_score=0.8,
+            safety_score=0.9,
+            weights=RewardScoreCalculator(crisis_weight=0.3, empathy_weight=0.3, clinical_weight=0.2, safety_weight=0.2),
+        )
         assert -1.0 <= r <= 1.0
 
 

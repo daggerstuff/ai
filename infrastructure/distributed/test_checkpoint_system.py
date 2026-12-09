@@ -13,6 +13,7 @@ import time
 from datetime import UTC, datetime
 
 from checkpoint_system import (
+    CheckpointRequest,
     CheckpointType,
 )
 from checkpoint_utils import (
@@ -118,11 +119,13 @@ class CheckpointTestSuite:
         }
 
         checkpoint_id = self.manager.create_checkpoint(
-            process_id=process_id,
-            task_id=task_id,
-            checkpoint_type=CheckpointType.CUSTOM,
-            data=test_data,
-            description="Basic test checkpoint",
+            CheckpointRequest(
+                process_id=process_id,
+                task_id=task_id,
+                checkpoint_type=CheckpointType.CUSTOM,
+                data=test_data,
+                description="Basic test checkpoint",
+            )
         )
 
         assert checkpoint_id is not None, "Checkpoint ID should not be None"
@@ -407,11 +410,13 @@ class CheckpointTestSuite:
             # This should either succeed or fail gracefully
             try:
                 checkpoint_id = self.manager.create_checkpoint(
-                    process_id="error_test",
-                    task_id="error_test",
-                    checkpoint_type=CheckpointType.CUSTOM,
-                    data=UnserializableClass(),
-                    description="Error handling test",
+                    CheckpointRequest(
+                        process_id="error_test",
+                        task_id="error_test",
+                        checkpoint_type=CheckpointType.CUSTOM,
+                        data=UnserializableClass(),
+                        description="Error handling test",
+                    )
                 )
                 # If it succeeds, clean up
                 self.manager.storage.delete_checkpoint(checkpoint_id)
@@ -439,11 +444,13 @@ class CheckpointTestSuite:
 
         for i in range(50):
             checkpoint_id = self.manager.create_checkpoint(
-                process_id=f"perf_test_{i}",
-                task_id="performance_test",
-                checkpoint_type=CheckpointType.CUSTOM,
-                data={"index": i, "data": list(range(100))},
-                description=f"Performance test checkpoint {i}",
+                CheckpointRequest(
+                    process_id=f"perf_test_{i}",
+                    task_id="performance_test",
+                    checkpoint_type=CheckpointType.CUSTOM,
+                    data={"index": i, "data": list(range(100))},
+                    description=f"Performance test checkpoint {i}",
+                )
             )
             checkpoint_ids.append(checkpoint_id)
 
@@ -487,11 +494,13 @@ class CheckpointTestSuite:
                 large_data = {"data": list(range(1000)), "index": i}
 
                 checkpoint_id = self.manager.create_checkpoint(
-                    process_id=f"storage_test_{i}",
-                    task_id="storage_limit_test",
-                    checkpoint_type=CheckpointType.CUSTOM,
-                    data=large_data,
-                    description=f"Storage limit test {i}",
+                    CheckpointRequest(
+                        process_id=f"storage_test_{i}",
+                        task_id="storage_limit_test",
+                        checkpoint_type=CheckpointType.CUSTOM,
+                        data=large_data,
+                        description=f"Storage limit test {i}",
+                    )
                 )
                 checkpoint_ids.append(checkpoint_id)
 
@@ -529,11 +538,13 @@ class CheckpointTestSuite:
         checkpoint_ids = []
         for i in range(3):
             checkpoint_id = self.manager.create_checkpoint(
-                process_id=f"dedup_test_{i}",
-                task_id="deduplication_test",
-                checkpoint_type=CheckpointType.CUSTOM,
-                data=identical_data,
-                description=f"Deduplication test {i}",
+                CheckpointRequest(
+                    process_id=f"dedup_test_{i}",
+                    task_id="deduplication_test",
+                    checkpoint_type=CheckpointType.CUSTOM,
+                    data=identical_data,
+                    description=f"Deduplication test {i}",
+                )
             )
             checkpoint_ids.append(checkpoint_id)
 

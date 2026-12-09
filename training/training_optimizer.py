@@ -67,28 +67,36 @@ def _estimate_hours(
     return total_tokens / tokens_per_sec / _SECONDS_PER_HOUR
 
 
+@dataclass(frozen=True)
+class OptimizationRequest:
+    """Dataset shape and constraints for profile selection."""
+
+    num_samples: int
+    avg_tokens_per_sample: int
+    num_epochs: int
+    priority: str = "balanced"
+    max_hours: float = 12.0
+    deepspeed: str | None = None
+
+
 def optimize_for_dataset(
-    num_samples: int,
-    avg_tokens_per_sample: int,
-    num_epochs: int,
-    priority: str = "balanced",
-    max_hours: float = 12.0,
-    deepspeed: str | None = None,
+    request: OptimizationRequest,
 ) -> tuple[TrainingProfile, TrainingEstimate, TrainingArguments]:
     """Pick a training profile that fits ``max_hours`` and build training args.
 
     Args:
-        num_samples: Number of training samples.
-        avg_tokens_per_sample: Mean token count per sample.
-        num_epochs: Desired epochs (may be reduced by the estimator).
-        priority: One of ``"fast"``, ``"balanced"``, ``"quality"``.
-        max_hours: Hard wall-clock budget for the run.
-        deepspeed: Optional path to a DeepSpeed config (e.g. ``ds_config_zero3.json``);
-            passed through to ``TrainingArguments`` to enable ZeRO-3 multi-GPU training.
+        request: Dataset shape (samples, tokens, epochs) plus scheduling
+            constraints (priority, max_hours, optional deepspeed config path).
 
     Returns:
         Tuple of (profile, estimate, training_args).
     """
+    num_samples = request.num_samples
+    avg_tokens_per_sample = request.avg_tokens_per_sample
+    num_epochs = request.num_epochs
+    priority = request.priority
+    max_hours = request.max_hours
+    deepspeed = request.deepspeed
     if num_samples <= 0:
         raise ValueError("num_samples must be positive")
     if avg_tokens_per_sample <= 0:

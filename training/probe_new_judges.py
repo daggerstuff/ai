@@ -17,7 +17,7 @@ import aiohttp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from training._parent_env_force import AI_ROOT
-from training.dual_judge import JudgeVerdict, _call_judge_model
+from training.dual_judge import JudgeRequest, JudgeVerdict, _call_judge_model
 from training.probe_secondary_judge import join_pairs, load_records
 
 KEYS = ["nf:nf_025", "nf:nf_074", "nf:nf_090", "nf:nf_091", "nf:nf_048"]
@@ -51,14 +51,16 @@ async def main() -> None:
                     *(
                         _call_judge_model(
                             session,
-                            url=url,
-                            model=model,
-                            candidate_content=candidate,
-                            reference_content=reference,
-                            headers=headers,
-                            timeout=TIMEOUT_S,
-                            max_tokens=MAX_TOKENS,
-                            force_json=True,
+                            JudgeRequest(
+                                url=url,
+                                model=model,
+                                candidate_content=candidate,
+                                reference_content=reference,
+                                headers=headers,
+                                timeout=TIMEOUT_S,
+                                max_tokens=MAX_TOKENS,
+                                force_json=True,
+                            ),
                         )
                         for _ in range(K)
                     )

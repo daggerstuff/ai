@@ -43,6 +43,7 @@ from training.cliche_gate import (
     reject_reason_for_record,
 )
 from training.generation_backend import (
+    CompletionTuning,
     GenerationLimitExceededError,
     ModerateGuard,
     RateLimitError,
@@ -183,7 +184,11 @@ async def _call_llm(session: aiohttp.ClientSession, system_prompt: str, user_pro
     ]
     try:
         temperature = float(os.environ.get("NF_TEMPERATURE", "0.8"))
-        return await chat_completion(session, messages, temperature=temperature, max_retries=3)
+        return await chat_completion(
+            session,
+            messages,
+            tuning=CompletionTuning(temperature=temperature, max_retries=3),
+        )
     except RateLimitError as exc:
         logger.warning("LLM call rate-limited: %s", exc)
         return ""

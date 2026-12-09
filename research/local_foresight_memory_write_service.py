@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -11,6 +12,16 @@ from .gates.trauma_filter import TraumaFilter
 from .local_foresight_protocol_adapter import LocalForesightProtocolAdapter
 
 
+@dataclass
+class WriteGuards:
+    """Optional content-safety gates applied before memory retention."""
+
+    pii_redactor: PiiRedactor | None = None
+    crisis_detector: CrisisDetector | None = None
+    trauma_filter: TraumaFilter | None = None
+    consent_gate: ConsentGateChecker | None = None
+
+
 class LocalForesightMemoryWriteService:
     """Create normalized memory payloads before they are retained."""
 
@@ -19,17 +30,15 @@ class LocalForesightMemoryWriteService:
         *,
         protocol: LocalForesightProtocolAdapter,
         default_bank_id: str,
-        pii_redactor: PiiRedactor | None = None,
-        crisis_detector: CrisisDetector | None = None,
-        trauma_filter: TraumaFilter | None = None,
-        consent_gate: ConsentGateChecker | None = None,
+        guards: WriteGuards | None = None,
     ) -> None:
         self.protocol = protocol
         self.default_bank_id = default_bank_id
-        self.pii_redactor = pii_redactor or PiiRedactor()
-        self.crisis_detector = crisis_detector or CrisisDetector()
-        self.trauma_filter = trauma_filter or TraumaFilter()
-        self.consent_gate = consent_gate or ConsentGateChecker()
+        guards = guards or WriteGuards()
+        self.pii_redactor = guards.pii_redactor or PiiRedactor()
+        self.crisis_detector = guards.crisis_detector or CrisisDetector()
+        self.trauma_filter = guards.trauma_filter or TraumaFilter()
+        self.consent_gate = guards.consent_gate or ConsentGateChecker()
 
     @staticmethod
     def _metadata_dict(metadata: Any | None) -> dict[str, Any]:

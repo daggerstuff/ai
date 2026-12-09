@@ -18,7 +18,7 @@ import pytest
 import torch
 from torch import nn
 
-from training.distill_model import DistillationStats, kd_loss, main as distill_main
+from training.distill_model import DistillationStats, KDWeights, kd_loss, main as distill_main
 from training.prune_adapter import (
     PruningStats,
     _extract_domain_score,
@@ -442,11 +442,11 @@ class TestKDLoss:
         labels = torch.randint(0, vocab, (batch, seq_len))
 
         # With alpha=1, beta=0: total should equal kd loss.
-        total_kd_only, kd, _ce = kd_loss(student_logits, teacher_logits, labels, alpha=1.0, beta=0.0)
+        total_kd_only, kd, _ce = kd_loss(student_logits, teacher_logits, labels, weights=KDWeights(alpha=1.0, beta=0.0))
         assert torch.allclose(total_kd_only, kd, atol=ATOL_LOSS)
 
         # With alpha=0, beta=1: total should equal ce loss.
-        total_ce_only, _kd, ce = kd_loss(student_logits, teacher_logits, labels, alpha=0.0, beta=1.0)
+        total_ce_only, _kd, ce = kd_loss(student_logits, teacher_logits, labels, weights=KDWeights(alpha=0.0, beta=1.0))
         assert torch.allclose(total_ce_only, ce, atol=ATOL_LOSS)
 
 

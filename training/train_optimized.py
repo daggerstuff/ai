@@ -23,7 +23,7 @@ try:
         _TrainState,
         setup_wandb,
     )
-    from ai.training.training_optimizer import optimize_for_dataset
+    from ai.training.training_optimizer import OptimizationRequest, optimize_for_dataset
 except ImportError:  # pragma: no cover - run as a plain script
     from train_moe_h100 import (
         MoETrainingCallback,
@@ -31,7 +31,7 @@ except ImportError:  # pragma: no cover - run as a plain script
         _TrainState,
         setup_wandb,
     )
-    from training_optimizer import optimize_for_dataset
+    from training_optimizer import OptimizationRequest, optimize_for_dataset
 
     from models.moe_architecture import MoEConfig, create_therapeutic_moe_model
 
@@ -121,11 +121,13 @@ def main():
         max_hours = training_config.get("max_training_hours", 12.0)
 
         profile, estimate, training_args = optimize_for_dataset(
-            num_samples=dataset_info["num_samples"],
-            avg_tokens_per_sample=int(dataset_info["avg_tokens"]),
-            num_epochs=desired_epochs,
-            priority=priority,
-            max_hours=max_hours,
+            OptimizationRequest(
+                num_samples=dataset_info["num_samples"],
+                avg_tokens_per_sample=int(dataset_info["avg_tokens"]),
+                num_epochs=desired_epochs,
+                priority=priority,
+                max_hours=max_hours,
+            )
         )
 
         if not estimate.fits_in_window and estimate.recommended_adjustments:
@@ -135,11 +137,13 @@ def main():
 
                 # Re-optimize with adjusted epochs
                 profile, estimate, training_args = optimize_for_dataset(
-                    num_samples=dataset_info["num_samples"],
-                    avg_tokens_per_sample=int(dataset_info["avg_tokens"]),
-                    num_epochs=desired_epochs,
-                    priority="fast",
-                    max_hours=max_hours,
+                    OptimizationRequest(
+                        num_samples=dataset_info["num_samples"],
+                        avg_tokens_per_sample=int(dataset_info["avg_tokens"]),
+                        num_epochs=desired_epochs,
+                        priority="fast",
+                        max_hours=max_hours,
+                    )
                 )
 
         # Setup WandB

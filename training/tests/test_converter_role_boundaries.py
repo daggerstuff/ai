@@ -1,4 +1,5 @@
 import importlib
+from dataclasses import replace
 from typing import Any, cast
 
 import pytest
@@ -9,9 +10,20 @@ def convert(namespace: str, format_name: str, turns: list[dict[str, Any]], **opt
     converter = getattr(module, f"{format_name}_to_chatml")
     if format_name == "json_conversation":
         rows = [{"dialog": turns}]
+        base_spec = module.JSON_CONVERSATION_SPEC
     else:
         rows = [{"conversations": [{"from": t.get("speaker"), "value": t["utterance"]} for t in turns]}]
-    return cast("list[dict[str, Any]]", converter(rows, source="synthetic_role_boundary", **options))
+        base_spec = module.SHAREGPT_SPEC
+    spec = replace(
+        base_spec,
+        user_role=options.get("user_role", base_spec.user_role),
+        assistant_role=options.get("assistant_role", base_spec.assistant_role),
+    )
+    meta = module.ChatMLMeta(
+        source="synthetic_role_boundary",
+        system_prompt=options.get("system_prompt"),
+    )
+    return cast("list[dict[str, Any]]", converter(rows, spec=spec, meta=meta))
 
 
 @pytest.fixture(params=["ai.pipelines.data_processing"])

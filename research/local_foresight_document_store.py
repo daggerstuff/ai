@@ -7,7 +7,8 @@ from typing import Any
 from .foresight_local_adapter import encode_tags_json, normalize_tags
 from .foresight_local_domain import NON_PRIVATE_VISIBILITY_TAGS, resolve_user_id_from_context
 from .local_foresight_db import LocalForesightDatabase
-from .local_foresight_query_builders import build_scope_category_count_query, scope_tags
+from .local_foresight_queries import DocumentPayload, MemoryScope, Page
+from .local_foresight_query_builders import build_scope_category_count_query
 from .local_foresight_query_executor import LocalForesightQueryExecutor
 
 
@@ -115,14 +116,11 @@ class LocalForesightDocumentStore:
         conn: sqlite3.Connection,
         *,
         bank_id: str,
-        document_id: str,
-        content: str,
-        context: str | None,
-        tags: Iterable[str] | None,
+        document: DocumentPayload,
     ) -> None:
         now = self._now()
-        user_id = resolve_user_id_from_context(context)
-        normalized = normalize_tags(tags)
+        user_id = resolve_user_id_from_context(document.context)
+        normalized = normalize_tags(document.tags)
         conn.execute(
             """
             INSERT INTO documents(bank_id, id, user_id, content, context, tags_json, created_at, updated_at)
@@ -136,16 +134,16 @@ class LocalForesightDocumentStore:
             """,
             (
                 bank_id,
-                document_id,
+                document.document_id,
                 user_id,
-                content,
-                context or "",
+                document.content,
+                document.context or "",
                 encode_tags_json(normalized),
                 now,
                 now,
             ),
         )
-        self._replace_tags_tx(conn, bank_id, document_id, normalized)
+        self._replace_tags_tx(conn, bank_id, document.document_id, normalized)
 
     def upsert_document(
         self,
@@ -161,10 +159,12 @@ class LocalForesightDocumentStore:
             self._upsert_document_tx(
                 conn,
                 bank_id=bank_id,
-                document_id=document_id,
-                content=content,
-                context=context,
-                tags=normalized,
+                document=DocumentPayload(
+                    document_id=document_id,
+                    content=content,
+                    context=context,
+                    tags=normalized,
+                ),
             )
         return {
             "bank_id": bank_id,
@@ -181,10 +181,12 @@ class LocalForesightDocumentStore:
                 self._upsert_document_tx(
                     conn,
                     bank_id=bank_id,
-                    document_id=item["document_id"],
-                    content=item["content"],
-                    context=item.get("context"),
-                    tags=item.get("tags"),
+                    document=DocumentPayload(
+                        document_id=item["document_id"],
+                        content=item["content"],
+                        context=item.get("context"),
+                        tags=item.get("tags"),
+                    ),
                 )
 
     def get_document(
@@ -254,36 +256,23 @@ class LocalForesightDocumentStore:
         self,
         bank_id: str,
         *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        category: str | None = None,
-        tags: list[str] | None = None,
-        limit: int = 100,
-        offset: int = 0,
+        scope: MemoryScope,
+        page: Page,
     ) -> list[dict[str, Any]]:
-        required_tags = [*normalize_tags(tags)]
-        if category:
-            required_tags.append(f"category:{category}")
+        required_tags = [*normalize_tags(scope.tags)]
+        if scope.category:
+            required_tags.append(f"category:{scope.category}")
+        filters = scope.filters(
+            required_filter_tags=required_tags,
+            non_private_visibility_tags=NON_PRIVATE_VISIBILITY_TAGS,
+        )
         with self.db.lease() as conn:
             rows = LocalForesightQueryExecutor.execute_scope_query(
                 conn,
                 bank_id=bank_id,
-                user_id=user_id,
-                org_id=org_id,
-                project_id=project_id,
-                session_id=session_id,
-                agent_id=agent_id,
-                run_id=run_id,
-                include_shared=include_shared,
-                non_private_visibility_tags=list(NON_PRIVATE_VISIBILITY_TAGS),
-                required_tags=required_tags,
-                limit=limit,
-                offset=offset,
+                scope=scope,
+                filters=filters,
+                page=page,
             )
         return [self.parse_row(row) for row in rows]
 
@@ -318,27 +307,13 @@ class LocalForesightDocumentStore:
         self,
         bank_id: str,
         *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
+        scope: MemoryScope,
     ) -> dict[str, int]:
-        required_scope_tags = scope_tags(
-            org_id=org_id,
-            project_id=project_id,
-            session_id=session_id,
-            agent_id=agent_id,
-            run_id=run_id,
-        )
+        filters = scope.filters(non_private_visibility_tags=NON_PRIVATE_VISIBILITY_TAGS)
         built_query = build_scope_category_count_query(
             bank_id=bank_id,
-            user_id=user_id,
-            required_scope_tags=required_scope_tags,
-            include_shared=include_shared,
-            non_private_visibility_tags=list(NON_PRIVATE_VISIBILITY_TAGS),
+            user_id=scope.user_id,
+            filters=filters,
         )
         with self.db.lease() as conn:
             rows = conn.execute(built_query.sql, built_query.params).fetchall()

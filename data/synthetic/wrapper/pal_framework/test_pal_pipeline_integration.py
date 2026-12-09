@@ -672,8 +672,7 @@ class TestPhase23UnifiedSft:
             sel_path,
             dia_path,
             out_path,
-            target_records=20,
-            seed=7,
+            config=unified_builder.UnifiedBuildConfig(target_records=20, seed=7),
         )
         assert stats.total > 0
         return out_path
@@ -725,8 +724,12 @@ class TestPhase23UnifiedSft:
         dia_path = tmp_output_dir / "phase_2_2_dialogue_sft.jsonl"
         out1 = tmp_output_dir / "unified_run1.jsonl"
         out2 = tmp_output_dir / "unified_run2.jsonl"
-        unified_builder.build_unified_dataset(sel_path, dia_path, out1, target_records=10, seed=42)
-        unified_builder.build_unified_dataset(sel_path, dia_path, out2, target_records=10, seed=42)
+        unified_builder.build_unified_dataset(
+            sel_path, dia_path, out1, config=unified_builder.UnifiedBuildConfig(target_records=10, seed=42)
+        )
+        unified_builder.build_unified_dataset(
+            sel_path, dia_path, out2, config=unified_builder.UnifiedBuildConfig(target_records=10, seed=42)
+        )
         assert out1.read_bytes() == out2.read_bytes()
 
 

@@ -285,9 +285,6 @@ ignore = []
     "DTZ007",
     "E501",
     "PLC0415",
-    "PLR0912",
-    "PLR0913",
-    "PLR0917",
     "PT011",
     "SIM117",
     "UP035",
@@ -438,13 +435,7 @@ ignore = []
     "PLW1510",
     "UP028",
 ]
-"training/dataset_splitter_stratified.py" = [
-    "T201",
-    "N806",
-    "PLR2004",
-    "PLR0912",
-    "PT018",
-]
+"training/dataset_splitter_stratified.py" = [ "T201", "N806", "PLR2004", "PLR0912", "PT018", "PLR0915" ]
 "training/sample_corpus_slice.py" = [
     "T201",
 ]
@@ -529,6 +520,17 @@ ignore = []
     "PLR0917",
     "PLR2004",
 ]
+# PIX-5314: script/orchestration entrypoints, test factories, and private
+# helper plumbing keep documented PLR09xx exceptions; public converter and
+# registry signatures were refactored to param objects.
+"pipelines/data_processing/orchestration/compile_dataset.py" = ["PLR0912"]
+"pipelines/orchestration/s3_stage_organizer.py" = ["PLR0912", "PLR0913", "PLR0917"]
+"pipelines/data_processing/processors/chatml_converter.py" = ["PLR0912", "PLR0915"]
+"pipelines/data_processing/research_system/source_discovery/base_client.py" = ["PLR0913", "PLR0917"]
+"pipelines/data_processing/research_system/source_discovery/pubmed_client.py" = ["PLR0912"]
+"pipelines/data_processing/sourcing/scripts/crossref_hetzner.py" = ["PLR0912", "PLR0915"]
+"pipelines/data_processing/sourcing/scripts/dedup_datasets.py" = ["PLR0912", "PLR0915"]
+"pipelines/data_processing/utils/validators.py" = ["PLR0911"]
 "pipelines/data_processing/processors/test_integrity.py" = [
     "PLR2004",
     "E402",
@@ -546,14 +548,12 @@ ignore = []
 "training/ingest_router.py" = [
     "PLC0415",
     "SIM115",
-    "PLR0913",
 ]
 "training/tests/test_ingest_router.py" = [
     "PLR2004",
     "PLC0415",
 ]
 "training/llm_quality_judge.py" = [
-    "PLR0913",
     "PLC0415",
 ]
 "training/tests/test_llm_quality_judge.py" = [
@@ -566,7 +566,6 @@ ignore = []
 ]
 "training/dual_judge.py" = [
     "T201",
-    "PLR0913",
     "PLR2004",
     "E501",
 ]
@@ -680,34 +679,120 @@ ignore = []
 # tree, exactly matching the rule set each tree actually violates. Correctness
 # rules (F*, E9*, S*, B*, DTZ*, RUF006/100, PLW0127/0602, RUF034) stay enabled
 # everywhere and are fixed, not ignored.
-"annotation/**/*.py" = ["E402", "PLR0912", "PLW2901", "SIM102"]
+"annotation/**/*.py" = ["E402", "PLW2901", "SIM102"]
 "benchmarks/**/*.py" = ["PLC0415"]
-"configs/**/*.py" = ["PLC0415", "PLR0915"]
-"data/**/*.py" = ["ARG001", "ARG002", "E501", "N801", "N806", "PLC0415", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW2901", "PT006", "PT011", "PT017", "PT018", "RET504", "RUF043", "T201", "TID252", "UP042"]
+"configs/**/*.py" = ["PLC0415"]
+"data/**/*.py" = ["ARG001", "ARG002", "E501", "N801", "N806", "PLC0415", "PLW2901", "PT006", "PT011", "PT017", "PT018", "RET504", "RUF043", "T201", "TID252", "UP042"]
 "ehr/**/*.py" = ["E501"]
-"evals/**/*.py" = ["ARG001", "ARG004", "E402", "E501", "PLR0911", "RUF012", "UP042"]
-"inference/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "E402", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW1508", "PLW1510", "PLW2901", "PT011", "PT019", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "TID252", "UP042"]
-"infrastructure/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "N818", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW1510", "PLW2901", "PT019", "RUF012", "SIM102", "SIM108", "SIM115"]
+"evals/**/*.py" = ["ARG001", "ARG004", "E402", "E501", "RUF012", "UP042"]
+"inference/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "E402", "E501", "PLC0206", "PLC0415", "PLW1508", "PLW1510", "PLW2901", "PT011", "PT019", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "TID252", "UP042"]
+"infrastructure/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "N818", "PLC0206", "PLC0415", "PLW1510", "PLW2901", "PT019", "RUF012", "SIM102", "SIM108", "SIM115"]
 "memory/**/*.py" = ["E402", "N815", "PLC0415", "TID252"]
 "models/**/*.py" = ["ARG002", "ARG003", "N812", "PLC0415", "RET504", "RUF059", "SIM108", "T201"]
 "monitoring/**/*.py" = ["E501"]
 "multimodal/**/*.py" = ["TID252"]
-"pipelines/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "C416", "E402", "E501", "E741", "N801", "N806", "N812", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW1510", "PLW2901", "PT028", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115", "T201"]
-"pkg_mera/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "E402", "E501", "N802", "N806", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW2901", "RET504", "RUF012", "RUF022", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "TID252", "UP042"]
-"qa/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "C416", "E402", "E501", "E741", "N806", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW2901", "PT011", "PT018", "PT019", "RET504", "RUF012", "RUF059", "SIM102", "SIM105", "SIM115", "SIM117", "T201", "TID252", "UP042"]
+"pipelines/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "C416", "E402", "E501", "E741", "N801", "N806", "N812", "PLC0206", "PLC0415", "PLW1510", "PLW2901", "PT028", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115", "T201"]
+"pkg_mera/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "E402", "E501", "N802", "N806", "PLC0206", "PLC0415", "PLW2901", "RET504", "RUF012", "RUF022", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "TID252", "UP042"]
+"qa/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "C416", "E402", "E501", "E741", "N806", "PLC0206", "PLC0415", "PLW2901", "PT011", "PT018", "PT019", "RET504", "RUF012", "RUF059", "SIM102", "SIM105", "SIM115", "SIM117", "T201", "TID252", "UP042"]
 "rag/**/*.py" = ["E402", "E501", "PLC0415", "T201"]
 "receipts/**/*.py" = ["PLC0415"]
-"research/**/*.py" = ["ARG002", "B007", "C401", "E402", "E501", "E741", "N806", "N815", "N818", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0917", "RET503", "RUF005", "RUF012", "SIM102", "TID252", "UP042"]
+"research/**/*.py" = ["ARG002", "B007", "C401", "E402", "E501", "E741", "N806", "N815", "N818", "PLC0415", "RET503", "RUF005", "RUF012", "SIM102", "TID252", "UP042"]
 "scripts/**/*.py" = ["ARG001", "PLC0415"]
-"sourcing/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "E402", "E501", "E741", "N801", "N812", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW2901", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM105", "SIM115", "T201"]
+"sourcing/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "E402", "E501", "E741", "N801", "N812", "PLC0415", "PLW2901", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM105", "SIM115", "T201"]
 "tests/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "PLC0415", "PT011", "PT018", "PT019", "PT027", "RUF059", "SIM115"]
-"tools/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "C416", "E402", "E501", "E731", "E741", "N801", "N802", "N803", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW1510", "PLW2901", "PT011", "PT027", "RET504", "RUF005", "RUF012", "SIM102", "SIM103", "SIM105", "SIM115", "T201", "TID252", "UP028", "UP042"]
-"training/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "C401", "C416", "C417", "E402", "E501", "E741", "N803", "N806", "N812", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR1714", "PLW1510", "PLW2901", "RET504", "RUF005", "RUF012", "RUF046", "RUF059", "SIM102", "SIM105", "SIM113", "SIM115", "T201", "UP042"]
+# PIX-5314 closeout: Click command callbacks, dataset-generation
+# scripts, eval test factories, and pkg_mera dispatch internals keep
+# documented exceptions; prompts/agents + safety filter stay excepted
+# per M1 policy.
+"annotation/scripts/create_real_batch.py" = ["PLR0912"]
+"cli/commands/auth.py" = ["PLR0912"]
+"cli/commands/cli_interface.py" = ["PLR0913", "PLR0917"]
+"cli/commands/config.py" = ["PLR0912"]
+"cli/commands/mcp_connect.py" = ["PLR0912"]
+"cli/commands/pipeline.py" = ["PLR0913", "PLR0917"]
+"cli/progress.py" = ["PLR0913", "PLR0917"]
+"data/synthetic/assets/empathy_nightmare_fuel/generate.py" = ["PLR0913", "PLR0917"]
+"data/synthetic/normalize.py" = ["PLR0912"]
+"data/synthetic/wrapper/pal_framework/lint_dpo_dataset.py" = ["PLR0912"]
+"evals/diagnosis_arena/judge.py" = ["PLR0911"]
+"pkg_mera/platform/deep_rare/agents/symptom_analyzer.py" = ["PLR0913", "PLR0917"]
+"pkg_mera/platform/deep_rare/agents/test_interpreter.py" = ["PLR0911", "PLR0912"]
+"pkg_mera/platform/deep_rare/evaluator.py" = ["PLR0912", "PLR0915"]
+"pkg_mera/platform/deep_rare/orchestrator.py" = ["PLR0912", "PLR0913", "PLR0915", "PLR0917"]
+"pkg_mera/platform/patient_psi/engine.py" = ["PLR0911"]
+"pkg_mera/platform/pixelated_empathy_platform.py" = ["PLR0913", "PLR0917"]
+# PIX-5314: tools/ is a script/utility tree (dataset ops scripts and
+# pipeline internals); per-file documented exceptions. DataDesigner is
+# already excluded from ruff as a vendored project.
+"tools/scripts/ai_content_router.py" = ["PLR0911", "PLR0912", "PLR0915"]
+"tools/scripts/clean_final_dataset.py" = ["PLR0911"]
+"tools/scripts/dataset_deduplication_rclone.py" = ["PLR0912"]
+"tools/scripts/dataset_quality_scorer.py" = ["PLR0912"]
+"tools/scripts/dataset_quality_scorer_rclone.py" = ["PLR0912"]
+"tools/scripts/dataset_sync_verification.py" = ["PLR0912"]
+"tools/scripts/dataset_usage_tracker.py" = ["PLR0912", "PLR0913", "PLR0917"]
+"tools/scripts/dataset_validation_rclone.py" = ["PLR0912"]
+"tools/scripts/emergency_backup.py" = ["PLR0915"]
+"tools/scripts/enhance_dataset_registry.py" = ["PLR0912"]
+"tools/scripts/enhanced_safety_validation.py" = ["PLR0911"]
+"tools/scripts/extraction_io.py" = ["PLR0912"]
+"tools/scripts/intelligent_qa_extractor.py" = ["PLR0911", "PLR0912"]
+"tools/scripts/migrate_to_docker_postgres.py" = ["PLR0912", "PLR0915"]
+"tools/scripts/multi_dataset_intelligent_pipeline.py" = ["PLR0912"]
+"tools/scripts/process_all_datasets.py" = ["PLR0912", "PLR0915"]
+"tools/scripts/safety_monitoring_system.py" = ["PLR0911"]
+"tools/scripts/validate_deployment_readiness.py" = ["PLR0912"]
+"tools/utilities/patient_psi/engine.py" = ["PLR0911"]
+"tools/utilities/pipelines/human_review_queue.py" = ["PLR0911", "PLR0912", "PLR0915"]
+"tools/utilities/pipelines/inference/candidate_retrieval.py" = ["PLR0913", "PLR0917"]
+"tools/utilities/pipelines/processing/convert_chatml.py" = ["PLR0912"]
+"tools/utilities/pipelines/processing/dataset_freezer.py" = ["PLR0912", "PLR0915"]
+"tools/utilities/pipelines/promotion.py" = ["PLR0911"]
+"tools/utilities/pipelines/quality/quality_validator.py" = ["PLR0912"]
+"tools/utilities/pixelated_empathy_platform.py" = ["PLR0913", "PLR0917"]
+"tools/utilities/platform/patient_psi/engine.py" = ["PLR0911"]
+"tools/utilities/platform/therapeutic_simulation_engine.py" = ["PLR0912"]
+"tools/utilities/sourcing/academic.py" = ["PLR0911"]
+"tools/utilities/therapeutic_simulation_engine.py" = ["PLR0912"]
+"tools/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "C416", "E402", "E501", "E731", "E741", "N801", "N802", "N803", "PLC0206", "PLC0415", "PLW1510", "PLW2901", "PT011", "PT027", "RET504", "RUF005", "RUF012", "SIM102", "SIM103", "SIM105", "SIM115", "T201", "TID252", "UP028", "UP042"]
+# PIX-5314: training/ is a script tree — CLI entrypoints, judge pipelines,
+# and eval harnesses keep documented PLR09xx exceptions (same policy as
+# T201/PLC0415 for this tree).
+"training/audit_v4_arc_lineage.py" = ["PLR0912", "PLR0915"]
+"training/batch_yt_transcripts.py" = ["PLR0911", "PLR0912", "PLR0915"]
+"training/book_pdf_converter.py" = ["PLR0912"]
+"training/build_agent_tool_sft_v6.py" = ["PLR0912"]
+"training/build_pilot_arc_plans.py" = ["PLR0912"]
+"training/build_vera_mh_golden.py" = ["PLR0912", "PLR0915"]
+"training/clinical_validity_judge_async.py" = ["PLR0915"]
+"training/dedup_normalize.py" = ["PLR0912", "PLR0915"]
+"training/grpo_trainer.py" = ["PLR0913", "PLR0917"]
+"training/launch/wandb_agent_tool_sft.py" = ["PLR0912", "PLR0913", "PLR0915", "PLR0917"]
+"training/launch/wandb_sft_g04.py" = ["PLR0912", "PLR0915"]
+"training/nightmare_fuel_generator.py" = ["PLR0912", "PLR0913", "PLR0915"]
+"training/probe_arc_bakeoff.py" = ["PLR0915"]
+"training/probe_arc_writer.py" = ["PLR0912", "PLR0915"]
+"training/prune_adapter.py" = ["PLR0915"]
+"training/reconstruct_missing_plans.py" = ["PLR0912", "PLR0913", "PLR0915", "PLR0917"]
+"training/scripts/sprint8/hsdp_cp_trial.py" = ["PLR0912", "PLR0915"]
+"training/scripts/sprint8/megatron_trial.py" = ["PLR0912", "PLR0915"]
+"training/scripts/sprint8/moe_ep_trial.py" = ["PLR0913", "PLR0915"]
+"training/sdg_back_translation.py" = ["PLR0912"]
+"training/sdg_self_instruct.py" = ["PLR0912"]
+"training/test_backslide_ornith.py" = ["PLR0912"]
+"training/tiebreak_hr.py" = ["PLR0913", "PLR0917"]
+"training/transcript_fetcher.py" = ["PLR0915"]
+"training/v7_integrity.py" = ["PLR0912"]
+"training/youtube_ingestion.py" = ["PLR0912", "PLR0915"]
+"training/youtube_selenium_fetcher.py" = ["PLR0915"]
+"training/youtube_stealth_fetcher.py" = ["PLR0915"]
+"training/youtube_transcript_fetcher.py" = ["PLR0911", "PLR0915"]
+"training/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "C401", "C416", "C417", "E402", "E501", "E741", "N803", "N806", "N812", "PLC0415", "PLR1714", "PLW1510", "PLW2901", "RET504", "RUF005", "RUF012", "RUF046", "RUF059", "SIM102", "SIM105", "SIM113", "SIM115", "T201", "UP042"]
 
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 
 # Smoke script bootstraps sys.path before importing the packages it exercises.
-"data/synthetic/wrapper/pal_framework/run_phase6_smoke.py" = ["E402"]
+"data/synthetic/wrapper/pal_framework/run_phase6_smoke.py" = [ "E402", "PLR0915" ]
 
 # Mock OpenAI client shape: lowercase class names mirror client.chat.completions.
 "qa/testing/test_emotions_service.py" = ["N801"]
@@ -720,8 +805,82 @@ ignore = []
 "tools/scripts/test_security_test_framework.py" = ["F403"]
 
 # Deliberate no-op teardown hook for ABC subclasses; kept non-abstract on purpose.
-"research/base.py" = ["B027"]
+# Protocol/FastAPI boundary signatures: the parameter list IS the contract
+# (ScopedMemoryManager/CategoryScopedMemoryManager/ForesightCompatibleMemoryManager
+# protocols mirrored by inference-side implementations, and FastAPI route
+# handlers). Wide signatures are documented exceptions per M1 policy.
+# Unreferenced Postgres DAL module (superseded by MongoBaseRepository path);
+# pending removal rather than signature refactor.
+"infrastructure/database/dal/postgres_repository.py" = ["PLR0913", "PLR0917"]
+# QA validators and crisis detectors are rule-dispatch tables; splitting them
+# is a redesign, not a lint fix (same policy as safety/inference_safety_filter).
+"infrastructure/qa/enhanced_crisis_detector_v2.py" = ["PLR0912", "PLR0913", "PLR0917"]
+"infrastructure/qa/enhanced_crisis_detector_v2_fixed.py" = ["PLR0912"]
+"infrastructure/qa/improved_crisis_detector.py" = ["PLR0913", "PLR0917"]
+"infrastructure/qa/production_certification.py" = ["PLR0912"]
+"infrastructure/qa/safety_accuracy_validator.py" = ["PLR0915"]
+"infrastructure/qa/safety_accuracy_validator_simple.py" = ["PLR0913", "PLR0915", "PLR0917"]
+"infrastructure/qa/validation_quality_assurance/manual_review_system.py" = ["PLR0912", "PLR0913", "PLR0917"]
+# Modal entrypoint: @app.local_entrypoint signature is the framework contract.
+"infrastructure/deployment/modal_app.py" = ["PLR0912", "PLR0915"]
+# Script entrypoints and dispatch-heavy internals documented per M1 policy.
+"infrastructure/config/config_tracker.py" = ["PLR0912", "PLR0915"]
+"infrastructure/production/export_to_ready_packages.py" = ["PLR0913", "PLR0917"]
+"infrastructure/deployment/deployment_manager.py" = ["PLR0911", "PLR0912"]
+"infrastructure/database/conversation_search.py" = ["PLR0912"]
+"infrastructure/distributed/partial_result_recovery.py" = ["PLR0911", "PLR0913", "PLR0917"]
+"infrastructure/distributed/quality_validation_cache.py" = ["PLR0912"]
+# Launch-report aggregator: section params mirror the readiness checklist
+# structure; param-object refactor deferred.
+"infrastructure/deployment/production_launch_coordination.py" = ["PLR0913", "PLR0917"]
+# Checkpoint/resume registration APIs: param-object refactor deferred pending
+# migration of ~20 kwargs call sites in distributed tests.
+"research/api.py" = ["PLR0913", "PLR0917"]
+# GitHub-repo adapter auto-detects heterogeneous JSON/CSV shapes; the
+# structure-dispatch function is a redesign, not a lint fix. Script entrypoint.
+"sourcing/dataset_adapters/github_repo_adapter.py" = ["PLR0912", "PLR0915"]
+"pipelines/data_processing/sourcing/scripts/extract_github_repos.py" = ["PLR0912", "PLR0915"]
+# Test fixture factories with defaulted field kwargs; matches the
+# evals/test_diagnosis_arena.py precedent.
+"sourcing/tests/test_dsm_vector_space_adapter.py" = ["PLR0913", "PLR0917"]
+"sourcing/tests/test_empath_adapter.py" = ["PLR0913", "PLR0917"]
+"research/base.py" = ["B027", "PLR0913"]
+"research/local_foresight_document_service.py" = ["PLR0913"]
+"research/local_foresight_memory_query_service.py" = ["PLR0913"]
+"research/local_foresight_protocol_adapter.py" = ["PLR0913"]
+"research/local_memory_compat_mixin.py" = ["PLR0913"]
 
+# qa/reports and qa/validation are reporting/analytics and rule-dispatch
+# validation tooling: wide signatures mirror report sections and metric
+# groups, and branch complexity is detector/judge dispatch. Same treatment
+# as the legacy journal trees; dedicated refactor tracked separately.
+"qa/reports/**/*.py" = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917"]
+"qa/validation/**/*.py" = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917"]
+# FastAPI route handlers: endpoint signatures mirror query/path params —
+# the parameter list IS the framework contract (same policy as research/api).
+"inference/api/mcp_server/routes.py" = ["PLR0913", "PLR0917"]
+"inference/api/techdeck_integration/routes/analytics.py" = ["PLR0912", "PLR0913", "PLR0917"]
+"inference/api/techdeck_integration/routes/standardization.py" = ["PLR0912"]
+"inference/api/techdeck_integration/routes/validation.py" = ["PLR0912"]
+# Memory-protocol implementations mirroring ScopedMemoryManager /
+# ForesightCompatibleMemoryManager signatures from research/base.py, which
+# are documented boundary exceptions there.
+"inference/api/mcp_server/memory_query_service.py" = ["PLR0913"]
+"inference/api/mcp_server/fastmcp_protocols.py" = ["PLR0913"]
+"inference/api/mcp_server/memory_auth.py" = ["PLR0913"]
+"inference/api/mcp_server/memory_scope.py" = ["PLR0913"]
+"inference/api/memory/null_memory_query_service.py" = ["PLR0913"]
+"inference/api/memory/null_memory_record.py" = ["PLR0913"]
+"inference/api/memory/null_memory_search_index.py" = ["PLR0913"]
+"inference/api/memory/memory_category_counter.py" = ["PLR0913"]
+"inference/api/memory/scoped_memory_records.py" = ["PLR0913"]
+# Event/dispatch internals and pipeline services: branch complexity is
+# dispatch; signature param-object refactors deferred (call-site migration).
+"inference/api/techdeck_integration/communication/progress_tracker.py" = ["PLR0912"]
+"inference/api/techdeck_integration/communication/bias_integration.py" = ["PLR0912"]
+"inference/api/techdeck_integration/websocket/progress_tracker.py" = ["PLR0913", "PLR0915", "PLR0917"]
+"inference/services/memory_adapter.py" = ["PLR0913", "PLR0917"]
+"inference/api/embedding_agent/service.py" = ["PLR0912"]
 # M1 policy triage (PIX-5302): permanent exceptions, file-scoped.
 # Builtin-shadowing names that are deliberate API/UX identifiers, lazy
 # globals, and intentional unicode typography/test glyphs.
@@ -734,25 +893,25 @@ ignore = []
 "inference/api/embedding_agent/app.py" = ["PLW0603"]
 "inference/api/index.py" = ["PLW0603"]
 "inference/api/inference_server.py" = ["PLW0603"]
-"inference/api/mcp_server/fastmcp_shared.py" = ["PLW0603"]
-"inference/api/mcp_server/mcp_stdio_server.py" = ["PLW0603"]
-"inference/api/memory/memory_manager.py" = ["PLW0603"]
+"inference/api/mcp_server/fastmcp_shared.py" = ["PLR0913", "PLW0603"]
+"inference/api/mcp_server/mcp_stdio_server.py" = ["PLR0911", "PLW0603"]
+"inference/api/memory/memory_manager.py" = ["PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLW0603"]
 "inference/api/pal_inference_service.py" = ['PLW0603', 'PLC0415']
 "inference/api/pixel_inference_service.py" = ['PLW0603', 'PLC0415']
 "inference/api/sentry_logging.py" = ["PLW0603"]
 "inference/api/techdeck_integration/communication/tests/test_pipeline_communication.py" = ["A004", "PLR2004"]
-"inference/api/techdeck_integration/error_handling/custom_errors.py" = ["A001"]
-"inference/api/techdeck_integration/integration/redis_client.py" = ["A004"]
+"inference/api/techdeck_integration/error_handling/custom_errors.py" = ["A001", "PLR0913", "PLR0917"]
+"inference/api/techdeck_integration/integration/redis_client.py" = ["A004", "PLR0913", "PLR0917"]
 "inference/api/techdeck_integration/routes/system.py" = ["A004"]
 "inference/api/techdeck_integration/services/pipeline_service.py" = ["A001"]
 "infrastructure/database/cms_connection_manager.py" = ['PLW0603', 'PLC0415']
-"infrastructure/export/multi_format.py" = ["A001", "A002"]
+"infrastructure/export/multi_format.py" = ["A001", "A002", "PLR0911"]
 "models/therapeutic_progress_tracker.py" = ['A002', 'T201']
 "pipelines/data_processing/academic/publishers/base_publisher.py" = ["A002"]
-"pipelines/data_processing/academic/publishers/cambridge_publisher.py" = ["A002"]
+"pipelines/data_processing/academic/publishers/cambridge_publisher.py" = ["A002", "PLR0912"]
 "pipelines/data_processing/academic/publishers/elsevier_publisher.py" = ["A002"]
 "pipelines/data_processing/academic/publishers/oxford_publisher.py" = ["A002"]
-"pipelines/data_processing/academic/publishers/springer_publisher.py" = ["A002"]
+"pipelines/data_processing/academic/publishers/springer_publisher.py" = ["A002", "PLR0912"]
 "pipelines/data_processing/academic/publishers/wiley_publisher.py" = ["A002"]
 "pipelines/data_processing/journal/api/services/command_handler_service.py" = ["A002"]
 "pipelines/data_processing/journal/cli/commands.py" = ["A002"]
@@ -790,36 +949,36 @@ ignore = []
 "sourcing/journal/api/services/command_handler_service.py" = ["A002"]
 "sourcing/journal/integration/pipeline_integrator.py" = ["A002"]
 "sourcing/tests/test_mentalchat16k_adapter.py" = ["A002"]
-"tools/scripts/prepare_finetuning_dataset.py" = ["A002"]
+"tools/scripts/prepare_finetuning_dataset.py" = [ "A002", "PLR0913", "PLR0917" ]
 "tools/utilities/pipelines/privacy_content_gates.py" = ["RUF002"]
-"tools/utilities/pipelines/processing/stage_slicer_enhanced.py" = ["RUF001"]
-"tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py" = ["RUF002"]
-"training/annotation/iaa.py" = ["RUF002", "RUF003"]
+"tools/utilities/pipelines/processing/stage_slicer_enhanced.py" = [ "RUF001", "PLR0912", "PLR0915" ]
+"tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py" = [ "RUF002", "PLR0912" ]
+"training/annotation/iaa.py" = [ "RUF002", "RUF003", "PLR0912" ]
 "training/auto_categorize_youtube.py" = ["RUF001"]
-"training/distill_model.py" = ["RUF002"]
-"training/eval_boulesis_vs_ornith.py" = ["RUF001"]
-"training/parse_transcripts.py" = ["RUF001"]
-"training/stage1_filters.py" = ["RUF001"]
+"training/distill_model.py" = [ "RUF002" ]
+"training/eval_boulesis_vs_ornith.py" = [ "RUF001" ]
+"training/parse_transcripts.py" = [ "RUF001", "PLR0912", "PLR0915" ]
+"training/stage1_filters.py" = [ "RUF001", "PLR0911", "PLR0913", "PLR0917" ]
 "training/test_featherless_model.py" = ["RUF001"]
 "training/mental_health_instruction_dataset.py" = ["A002"]
 "sourcing/research_system/config.py" = ["PLW0603"]
 "tools/scripts/simple_database_setup.py" = ["PLW0603"]
 "tools/utilities/common/rate_limiter.py" = ["PLW0603"]
-"tools/utilities/pipelines/pipeline_observability.py" = ["PLW0603"]
+"tools/utilities/pipelines/pipeline_observability.py" = [ "PLW0603", "PLR0911", "PLR0913", "PLR0917" ]
 "tools/utilities/torch_proxy.py" = ["PLW0603"]
 "training/configs/stage_configs/storage_config.py" = ["PLW0603"]
-"training/pal_dataloader.py" = ["PLW0603"]
-"training/train_moe_h100.py" = ["PLW0603"]
-"training/train_optimized.py" = ["PLW0603"]
-"inference/api/ift_inference.py" = ["T201", "PLC0415"]
+"training/pal_dataloader.py" = [ "PLW0603", "PLR0911" ]
+"training/train_moe_h100.py" = [ "PLW0603", "PLR0912", "PLR0915" ]
+"training/train_optimized.py" = [ "PLW0603", "PLR0915" ]
+"inference/api/ift_inference.py" = ["PLR0911", "T201", "PLC0415"]
 "models/moe_architecture.py" = ["T201", "PLC0415"]
 "pkg_mera/platform/mental_ift_orchestrator.py" = ["T201", "PLC0415"]
 "rag/nemotron_benchmark.py" = ["T201"]
 "pipelines/**/scripts/*.py" = ["T201"]
-"pipelines/dpo_ingestion.py" = ["T201"]
+"pipelines/dpo_ingestion.py" = ["PLR0912", "T201"]
 "pipelines/ingestion_deduplication.py" = ["T201"]
 "pipelines/orchestration/stage_organizer.py" = ["T201"]
-"pipelines/data_processing/orchestration/extract_everything.py" = ["T201", "PLC0415"]
+"pipelines/data_processing/orchestration/extract_everything.py" = ["PLR0911", "PLR0912", "PLR0915", "T201", "PLC0415"]
 "pipelines/voice/convert_dialogue_datasets.py" = ["T201"]
 "pipelines/voice/persona_blender.py" = ["T201"]
 "pipelines/voice/pipeline.py" = ["T201"]
@@ -830,7 +989,7 @@ ignore = []
 "qa/validation/therapy_bench/review_kit.py" = ["T201"]
 "tools/utilities/platform/mental_ift_orchestrator.py" = ["T201"]
 "configs/jit_scenario_injector.py" = ["PLC0415"]
-"configs/validate_phase2.py" = ["PLC0415"]
+"configs/validate_phase2.py" = [ "PLC0415", "PLR0915" ]
 "inference/api/emotions_service.py" = ["PLC0415"]
 "inference/api/mcp_server/auth/middleware.py" = ["PLC0415"]
 "inference/api/memory/tests/test_memory_manager.py" = ["PLC0415"]
@@ -844,22 +1003,22 @@ ignore = []
 "inference/api/embedding_agent/tests/test_service.py" = ["PLR2004"]
 "inference/api/techdeck_integration/communication/tests/conftest.py" = ["PLR2004"]
 "inference/api/techdeck_integration/communication/tests/run_tests.py" = ["PLR2004"]
-"inference/services/dream/consolidation.py" = ["PLC0415"]
-"infrastructure/qa/validate_phase3.py" = ["PLC0415"]
+"inference/services/dream/consolidation.py" = ["PLC0415", "PLR0911", "PLR0912", "PLR0915"]
+"infrastructure/qa/validate_phase3.py" = ["PLC0415", "PLR0912", "PLR0915"]
 "models/artifacts/multimodal_fusion.py" = ["PLC0415"]
 "pipelines/data_processing/academic/metadata_extraction/metadata_extractor.py" = ["PLC0415"]
 "pipelines/data_processing/dataset_adapters/addiction_stories_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/dataset_adapters/counseling_conversations_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/dataset_adapters/crisis_benchmark_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/dataset_adapters/empath_adapter.py" = ["PLC0415"]
-"pipelines/data_processing/dataset_adapters/github_repo_adapter.py" = ["PLC0415"]
+"pipelines/data_processing/dataset_adapters/github_repo_adapter.py" = ["PLC0415", "PLR0912", "PLR0915"]
 "pipelines/data_processing/dataset_adapters/psydial_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/dataset_adapters/reddit_mental_health_posts_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/run_public_web_pilot.py" = ["PLC0415"]
-"pipelines/data_processing/scripts/run_safety_pass.py" = ["PLC0415"]
+"pipelines/data_processing/scripts/run_safety_pass.py" = ["PLR0912", "PLR0915", "PLC0415"]
 "pipelines/data_processing/tests/test_counseling_conversations_adapter.py" = ["PLC0415"]
-"pipelines/data_processing/tests/test_dsm_vector_space_adapter.py" = ["PLC0415"]
-"pipelines/data_processing/tests/test_empath_adapter.py" = ["PLC0415"]
+"pipelines/data_processing/tests/test_dsm_vector_space_adapter.py" = ["PLR0913", "PLR0917", "PLC0415"]
+"pipelines/data_processing/tests/test_empath_adapter.py" = ["PLR0913", "PLR0917", "PLC0415"]
 "pipelines/data_processing/tests/test_kokorochat_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/tests/test_mental_health_multiagent_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/tests/test_mitch_hamidi_bpd_nlp_adapter.py" = ["PLC0415"]
@@ -884,7 +1043,7 @@ ignore = []
 # Test files carry assertion literals (expected counts, HTTP codes, thresholds).
 "pipelines/**/tests/**/*.py" = ["PLR2004"]
 "sourcing/**/tests/**/*.py" = ["PLR2004"]
-"qa/**/test_*.py" = ["PLR2004"]
+"qa/**/test_*.py" = ["PLR0913", "PLR0917", "PLR2004"]
 "qa/testing/**" = ["PLR2004"]
 "tools/**/test_*.py" = ["PLR2004"]
 "cli/tests/**" = ["PLR2004"]

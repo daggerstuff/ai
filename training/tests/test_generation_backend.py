@@ -147,8 +147,7 @@ class TestChatCompletion:
         result = await gb.chat_completion(
             session,
             [{"role": "user", "content": "ping"}],
-            temperature=0.5,
-            token_counter=counter,
+            tuning=gb.CompletionTuning(temperature=0.5, token_counter=counter),
         )
         assert result == "ok"
         assert counter["prompt_tokens"] == 10
@@ -170,7 +169,7 @@ class TestChatCompletion:
             await gb.chat_completion(
                 session,
                 [{"role": "user", "content": "ping"}],
-                temperature=0.5,
+                tuning=gb.CompletionTuning(temperature=0.5),
             )
 
 

@@ -22,8 +22,10 @@ from unittest.mock import patch
 
 import pytest
 
+from ai.sourcing.dataset_adapters.adapter_factory import get_adapter
 from ai.sourcing.dataset_adapters.github_repo_adapter import (
     GitHubRepoAdapter,
+    RepoSpec,
     _classify_csv,
     _find_column,
     _is_data_file,
@@ -125,8 +127,7 @@ def adapter(tmp_path: Path) -> GitHubRepoAdapter:
     return GitHubRepoAdapter(
         "test_repo",
         tmp_path,
-        repo_full_name="test-owner/test-repo",
-        branch="main",
+        repo=RepoSpec(full_name="test-owner/test-repo", branch="main"),
     )
 
 
@@ -353,3 +354,10 @@ class TestRunIntegration:
         if output_path.exists():
             content = output_path.read_text(encoding="utf-8").strip()
             assert content == ""
+
+
+def test_github_repo_is_registered_with_the_adapter_factory(tmp_path: Path) -> None:
+    adapter = get_adapter("github_repo", tmp_path)
+
+    assert isinstance(adapter, GitHubRepoAdapter)
+    assert adapter.repo_full_name == ""

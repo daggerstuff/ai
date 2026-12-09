@@ -16,7 +16,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from checkpoint_system import CheckpointManager
+from checkpoint_system import CheckpointManager, CheckpointRequest
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -652,11 +652,13 @@ async def example_cleanup_optimization():
             process_id = f"test_process_{i % 3}"  # Create some duplicates
 
             checkpoint_manager.create_checkpoint(
-                process_id=process_id,
-                task_id="cleanup_test",
-                checkpoint_type=checkpoint_manager.storage.CheckpointType.CUSTOM,
-                data={"test_data": f"data_{i}", "index": i},
-                description=f"Test checkpoint {i}",
+                CheckpointRequest(
+                    process_id=process_id,
+                    task_id="cleanup_test",
+                    checkpoint_type=checkpoint_manager.storage.CheckpointType.CUSTOM,
+                    data={"test_data": f"data_{i}", "index": i},
+                    description=f"Test checkpoint {i}",
+                )
             )
 
         # Wait a bit

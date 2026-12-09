@@ -48,6 +48,15 @@ class CandidateDiagnosis:
     hierarchy_path: list[str] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class RetrievalWeights:
+    """Signal weights for the hybrid candidate retrieval score."""
+
+    semantic: float = 0.5
+    hierarchy: float = 0.3
+    keyword: float = 0.2
+
+
 class CandidateRetrievalEngine:
     """
     Hybrid retrieval engine for the Memorize stage.
@@ -64,16 +73,15 @@ class CandidateRetrievalEngine:
         knowledge_base: dict[str, str] | None = None,
         memory_cases: list[dict[str, Any]] | None = None,
         embedding_model: str = "all-MiniLM-L6-v2",
-        semantic_weight: float = 0.5,
-        hierarchy_weight: float = 0.3,
-        keyword_weight: float = 0.2,
+        weights: RetrievalWeights | None = None,
     ):
+        weights = weights or RetrievalWeights()
         self.hierarchy = hierarchy
         self.knowledge_base = knowledge_base or {}
         self.memory_cases = memory_cases or []
-        self.semantic_weight = semantic_weight
-        self.hierarchy_weight = hierarchy_weight
-        self.keyword_weight = keyword_weight
+        self.semantic_weight = weights.semantic
+        self.hierarchy_weight = weights.hierarchy
+        self.keyword_weight = weights.keyword
 
         # Lazy-load embedding model
         self._embedding_model: SentenceTransformer | None = None

@@ -11,6 +11,7 @@ from .foresight_local_adapter import (
     serialize_context,
 )
 from .foresight_local_retention import build_scoped_retain_items
+from .local_foresight_queries import TagFilter
 from .local_foresight_repository import LocalForesightRepository
 from .local_foresight_search import build_recall_results
 
@@ -76,8 +77,10 @@ class LocalForesightDocumentService:
             bank_id,
             query=query,
             fetch_limit=limit,
-            tags=normalize_tags(tags),
-            tags_match=tags_match,
+            tag_filter=TagFilter(
+                tags=tuple(normalize_tags(tags)),
+                tags_match=tags_match,
+            ),
         )
         return {"results": build_recall_results(documents, limit=limit)}
 
@@ -95,9 +98,11 @@ class LocalForesightDocumentService:
             bank_id,
             query=query,
             fetch_limit=limit,
-            tags=normalize_tags(tags),
-            required_tags=[f"user:{user_id}"],
-            tags_match=tags_match,
+            tag_filter=TagFilter(
+                tags=tuple(normalize_tags(tags)),
+                required_tags=(f"user:{user_id}",),
+                tags_match=tags_match,
+            ),
         )
         return {"results": build_recall_results(documents, limit=limit)}
 

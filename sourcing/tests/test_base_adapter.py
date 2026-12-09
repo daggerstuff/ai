@@ -22,6 +22,10 @@ import pytest
 
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 from ai.pipelines.data_processing.utils.converters import (
+    JSON_CONVERSATION_SPEC,
+    SHAREGPT_SPEC,
+    ChatMLMeta,
+    ConversationSpec,
     csv_to_chatml,
     json_conversation_to_chatml,
     save_jsonl,
@@ -192,7 +196,7 @@ class TestCsvToChatml:
             csv_path,
             user_column="user_input",
             assistant_column="therapist_response",
-            source="test_csv",
+            meta=ChatMLMeta(source="test_csv"),
         )
         assert len(records) == 2
         assert records[0]["messages"][0]["role"] == "user"
@@ -211,8 +215,7 @@ class TestCsvToChatml:
             csv_path,
             user_column="u",
             assistant_column="a",
-            system_prompt="You are a therapist.",
-            source="test",
+            meta=ChatMLMeta(source="test", system_prompt="You are a therapist."),
         )
         assert len(records) == 1
         assert records[0]["messages"][0]["role"] == "system"
@@ -229,7 +232,7 @@ class TestCsvToChatml:
             writer.writerow({"u": "", "a": "no user"})
             writer.writerow({"u": "no assistant", "a": ""})
 
-        records = csv_to_chatml(csv_path, user_column="u", assistant_column="a", source="test")
+        records = csv_to_chatml(csv_path, user_column="u", assistant_column="a", meta=ChatMLMeta(source="test"))
         assert len(records) == 1
 
 
@@ -246,7 +249,9 @@ class TestJsonConversationToChatml:
                 ]
             }
         ]
-        records = json_conversation_to_chatml(conversations, source="test_json")
+        records = json_conversation_to_chatml(
+            conversations, spec=JSON_CONVERSATION_SPEC, meta=ChatMLMeta(source="test_json")
+        )
         assert len(records) == 1
         assert records[0]["messages"][0]["role"] == "user"
         assert records[0]["messages"][1]["role"] == "assistant"
@@ -254,7 +259,9 @@ class TestJsonConversationToChatml:
     def test_skips_empty_conversations(self):
         """Conversations with no turns are skipped."""
         conversations = [{"dialog": []}, {}]
-        records = json_conversation_to_chatml(conversations, source="test")
+        records = json_conversation_to_chatml(
+            conversations, spec=JSON_CONVERSATION_SPEC, meta=ChatMLMeta(source="test")
+        )
         assert len(records) == 0
 
     def test_custom_speaker_keys(self):
@@ -269,11 +276,15 @@ class TestJsonConversationToChatml:
         ]
         records = json_conversation_to_chatml(
             conversations,
-            speaker_key="role",
-            utterance_key="text",
-            user_role="client",
-            assistant_role="counselor",
-            source="test",
+            spec=ConversationSpec(
+                turns_keys=("turns",),
+                speaker_key="role",
+                utterance_key="text",
+                user_role="client",
+                assistant_role="counselor",
+                utterance_fallback_key="text",
+            ),
+            meta=ChatMLMeta(source="test"),
         )
         assert len(records) == 1
         assert records[0]["messages"][0]["content"] == "I'm anxious"
@@ -292,7 +303,7 @@ class TestSharegptToChatml:
                 ]
             }
         ]
-        records = sharegpt_to_chatml(conversations, source="test_sgpt")
+        records = sharegpt_to_chatml(conversations, spec=SHAREGPT_SPEC, meta=ChatMLMeta(source="test_sgpt"))
         assert len(records) == 1
         assert records[0]["messages"][0]["role"] == "user"
         assert records[0]["messages"][1]["role"] == "assistant"
@@ -300,7 +311,7 @@ class TestSharegptToChatml:
     def test_skips_empty_turns(self):
         """Conversations with no turns are skipped."""
         conversations = [{"conversations": []}]
-        records = sharegpt_to_chatml(conversations, source="test")
+        records = sharegpt_to_chatml(conversations, spec=SHAREGPT_SPEC, meta=ChatMLMeta(source="test"))
         assert len(records) == 0
 
 

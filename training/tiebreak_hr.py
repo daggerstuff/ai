@@ -40,6 +40,7 @@ import os
 import sys
 import time
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +62,7 @@ sys.path.insert(0, str(AI_ROOT))
 from training.dual_judge import (
     ACCEPT_THRESHOLD,
     DUAL_CONSISTENCY_DIFF_MAX,
+    JudgeRequest,
     _call_judge_model,
     _judge_auth_header,
 )
@@ -181,27 +183,25 @@ def _load_generated_by_key(path: Path) -> dict[str, dict[str, Any]]:
     return by_key
 
 
-async def _call_third_with_retry(
-    session: aiohttp.ClientSession, *, url: str, model: str, candidate: str, reference: str, headers: dict[str, str]
-) -> tuple[Any, int]:
+@dataclass(frozen=True)
+class JudgeEndpoint:
+    """Transport endpoint shared by tiebreak judge calls."""
+
+    url: str
+    headers: dict[str, str] | None = None
+
+
+async def _call_third_with_retry(session: aiohttp.ClientSession, *, request: JudgeRequest) -> tuple[Any, int]:
     verdict = None
     attempts = 0
     for attempt in range(1, TIEBREAK_ATTEMPTS + 1):
         attempts = attempt
-        verdict = await _call_judge_model(
-            session,
-            url=url,
-            model=model,
-            candidate_content=candidate,
-            reference_content=reference,
-            headers=headers,
-            force_json=True,
-        )
+        verdict = await _call_judge_model(session, request)
         if not _is_infra_failure(verdict.reject_reason):
             return verdict, attempts
         logger.warning(
             "third judge %s failed (attempt %d/%d): %s — retrying",
-            model,
+            request.model,
             attempt,
             TIEBREAK_ATTEMPTS,
             verdict.reject_reason[:120],
@@ -215,8 +215,7 @@ async def _tiebreak_one(
     sem: asyncio.Semaphore,
     row: dict[str, Any],
     record: dict[str, Any],
-    headers: dict[str, str],
-    url: str,
+    endpoint: JudgeEndpoint,
 ) -> dict[str, Any]:
     _key = row["key"]
     pair = join_pairs(record)
@@ -233,7 +232,15 @@ async def _tiebreak_one(
     reference, candidate = pair
     async with sem:
         verdict, attempts = await _call_third_with_retry(
-            session, url=url, model=THIRD_MODEL_ID, candidate=candidate, reference=reference, headers=headers
+            session,
+            request=JudgeRequest(
+                url=endpoint.url,
+                model=THIRD_MODEL_ID,
+                candidate_content=candidate,
+                reference_content=reference,
+                headers=endpoint.headers,
+                force_json=True,
+            ),
         )
     if _is_infra_failure(verdict.reject_reason):
         row.update(
@@ -320,7 +327,9 @@ async def main_async(limit: int | None, probe: bool) -> None:
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None)) as session:
 
             async def work(row: dict[str, Any]) -> dict[str, Any]:
-                return await _tiebreak_one(session, sem, row, generated[row["key"]], headers, JUDGE_URL)
+                return await _tiebreak_one(
+                    session, sem, row, generated[row["key"]], JudgeEndpoint(url=JUDGE_URL, headers=headers)
+                )
 
             for coro in asyncio.as_completed([work(r) for r in pending]):
                 row = await coro

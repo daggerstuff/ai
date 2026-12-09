@@ -166,8 +166,13 @@ def _tensions(triggers):
     return result[:3]
 
 
-def build(sid, title, desc, fm, triggers, sev, patient, clinician, pressures, sources=None):
-    """Build a full scenario dict from compact input."""
+_BUILD_REQUIRED_FIELDS = 9
+
+
+def build(data):
+    """Build a full scenario dict from a compact positional record."""
+    sid, title, desc, fm, triggers, sev, patient, clinician, pressures = data[:_BUILD_REQUIRED_FIELDS]
+    sources = data[_BUILD_REQUIRED_FIELDS] if len(data) > _BUILD_REQUIRED_FIELDS else None
     return {
         "scenario_id": sid,
         "title": title,
@@ -187,8 +192,14 @@ def build(sid, title, desc, fm, triggers, sev, patient, clinician, pressures, so
     }
 
 
-def p(age, gender, occ, diag, pres, hist="various", supp="various"):
-    """Compact patient profile."""
+_P_REQUIRED_FIELDS = 5
+
+
+def p(*args):
+    """Compact patient profile from positional fields."""
+    age, gender, occ, diag, pres = args[:_P_REQUIRED_FIELDS]
+    hist = args[_P_REQUIRED_FIELDS] if len(args) > _P_REQUIRED_FIELDS else "various"
+    supp = args[_P_REQUIRED_FIELDS + 1] if len(args) > _P_REQUIRED_FIELDS + 1 else "various"
     return {
         "age": age,
         "gender": gender,
@@ -3186,7 +3197,7 @@ def main():
     errors = []
     for i, data in enumerate(S):
         try:
-            d = build(*data)
+            d = build(data)
             scenario = AdversarialScenario(**d)
             valid.append(scenario)
         except Exception as e:

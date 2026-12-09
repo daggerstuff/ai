@@ -72,7 +72,7 @@ logger = logging.getLogger("curate_pipeline")
 
 # Stage 1 QA filters (PIX-4342) — optional import; chain degrades to no-op if unavailable
 try:
-    from training.stage1_filters import Stage1FilterChain
+    from training.stage1_filters import FilterChainConfig, Stage1FilterChain
 except ImportError as e:
     Stage1FilterChain = None  # type: ignore[assignment, misc]
     logger.warning("training.stage1_filters unavailable — Stage 1 QA filters disabled: %s", e)
@@ -533,7 +533,7 @@ def run_pipeline(
     # Initialize Stage 1 filter chain (PIX-4342)
     stage1_chain: Any = None
     if stage1_filters and Stage1FilterChain is not None:
-        stage1_chain = Stage1FilterChain(dedup_store_path=dedup_store_path)
+        stage1_chain = Stage1FilterChain(config=FilterChainConfig(dedup_store_path=dedup_store_path))
         print("Stage 1 QA filters: ENABLED", file=sys.stderr)
     else:
         print("Stage 1 QA filters: DISABLED", file=sys.stderr)

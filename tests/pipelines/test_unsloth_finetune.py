@@ -200,9 +200,7 @@ class TestUnslothFinetunePipeline:
         mock_unsloth.load_gguf_model.return_value = MagicMock()
         config = {"batch_size": 1, "epochs": 1, "learning_rate": 1e-4}
         with patch.object(unsloth_mod, "unsloth", mock_unsloth), caplog.at_level(logging.WARNING):
-            unsloth_mod.finetune_with_unsloth(
-                tokenized_data=[1], config=config, safety_monitor=_LegacyMonitor()
-            )
+            unsloth_mod.finetune_with_unsloth(tokenized_data=[1], config=config, safety_monitor=_LegacyMonitor())
         assert any("record_training_start" in message for message in caplog.messages)
         assert any("record_training_complete" in message for message in caplog.messages)
 
