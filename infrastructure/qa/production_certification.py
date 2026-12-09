@@ -509,57 +509,37 @@ class ProductionCertifier:
 
         logger.info(f"Stakeholder sign-offs: {signed_off}/{total_stakeholders} completed")
 
-    async def _generate_certification_report(self) -> ProductionCertificationReport:
-        """Generate final production certification report"""
-        logger.info("Generating production certification report...")
-
-        # Calculate overall metrics
-        total_checks = len(self.certification_checks)
-        passed_checks = len([c for c in self.certification_checks if c.status == CertificationStatus.PASSED])
-        failed_checks = len([c for c in self.certification_checks if c.status == CertificationStatus.FAILED])
-        pending_checks = len([c for c in self.certification_checks if c.status == CertificationStatus.PENDING])
-
-        certification_score = (passed_checks / total_checks * 100) if total_checks > 0 else 0
-
-        # Categorize checks
-        categories = {}
+    def _summarize_check_categories(self) -> dict[str, dict[str, Any]]:
+        """Aggregate certification check counts and scores by category."""
+        status_field_map = {
+            CertificationStatus.PASSED: "passed",
+            CertificationStatus.FAILED: "failed",
+            CertificationStatus.PENDING: "pending",
+        }
+        categories: dict[str, dict[str, Any]] = {}
         for check in self.certification_checks:
-            if check.category not in categories:
-                categories[check.category] = {
-                    "total": 0,
-                    "passed": 0,
-                    "failed": 0,
-                    "pending": 0,
-                }
+            cat_data = categories.setdefault(
+                check.category,
+                {"total": 0, "passed": 0, "failed": 0, "pending": 0},
+            )
+            cat_data["total"] += 1
+            field_name = status_field_map.get(check.status)
+            if field_name:
+                cat_data[field_name] += 1
 
-            categories[check.category]["total"] += 1
-            if check.status == CertificationStatus.PASSED:
-                categories[check.category]["passed"] += 1
-            elif check.status == CertificationStatus.FAILED:
-                categories[check.category]["failed"] += 1
-            elif check.status == CertificationStatus.PENDING:
-                categories[check.category]["pending"] += 1
-
-        # Calculate category scores
         for cat_data in categories.values():
             cat_data["score"] = (cat_data["passed"] / cat_data["total"] * 100) if cat_data["total"] > 0 else 0
 
-        # Determine overall certification status
-        all_stakeholders_signed = all(
-            s.sign_off_status == CertificationStatus.PASSED for s in self.stakeholder_signoffs
-        )
-        all_checks_passed = failed_checks == 0 and pending_checks == 0
+        return categories
 
-        if all_checks_passed and all_stakeholders_signed and certification_score >= CERTIFICATION_PASS_SCORE:
-            overall_status = CertificationStatus.PASSED
-            go_live_ready = True
-            launch_date = datetime.now(UTC) + timedelta(days=7)  # Launch in 1 week
-        else:
-            overall_status = CertificationStatus.REQUIRES_ATTENTION
-            go_live_ready = False
-            launch_date = None
-
-        # Generate recommendations
+    @staticmethod
+    def _build_recommendations(
+        certification_score: float,
+        all_stakeholders_signed: bool,
+        failed_checks: int,
+        pending_checks: int,
+    ) -> list[str]:
+        """Build certification recommendations from check and sign-off state."""
         recommendations = []
         if certification_score < CERTIFICATION_PASS_SCORE:
             recommendations.append("Address remaining certification checks to achieve 95% score")
@@ -569,29 +549,56 @@ class ProductionCertifier:
             recommendations.append(f"Resolve {failed_checks} failed certification checks")
         if pending_checks > 0:
             recommendations.append(f"Complete {pending_checks} pending certification checks")
+        return recommendations or ["All certification requirements met - ready for production launch"]
 
-        if not recommendations:
-            recommendations.append("All certification requirements met - ready for production launch")
-
-        # Risk assessment
-        risk_assessment = {
+    @staticmethod
+    def _build_risk_assessment(certification_score: float, categories: dict[str, dict[str, Any]]) -> dict[str, str]:
+        """Compute domain risk levels from category certification scores."""
+        risk_specs = (
+            ("technical_risk", "Technical Readiness", "MEDIUM"),
+            ("security_risk", "Security Certification", "HIGH"),
+            ("compliance_risk", "Compliance Certification", "HIGH"),
+            ("operational_risk", "Operational Readiness", "MEDIUM"),
+            ("business_continuity_risk", "Business Continuity", "MEDIUM"),
+        )
+        assessment = {
             "overall_risk_level": "LOW" if certification_score >= CERTIFICATION_PASS_SCORE else "MEDIUM",
-            "technical_risk": "LOW"
-            if categories.get("Technical Readiness", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
-            else "MEDIUM",
-            "security_risk": "LOW"
-            if categories.get("Security Certification", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
-            else "HIGH",
-            "compliance_risk": "LOW"
-            if categories.get("Compliance Certification", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
-            else "HIGH",
-            "operational_risk": "LOW"
-            if categories.get("Operational Readiness", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
-            else "MEDIUM",
-            "business_continuity_risk": "LOW"
-            if categories.get("Business Continuity", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
-            else "MEDIUM",
         }
+        for key, category_name, fallback_risk in risk_specs:
+            score = categories.get(category_name, {}).get("score", 0)
+            assessment[key] = "LOW" if score >= CERTIFICATION_PASS_SCORE else fallback_risk
+        return assessment
+
+    async def _generate_certification_report(self) -> ProductionCertificationReport:
+        """Generate final production certification report"""
+        logger.info("Generating production certification report...")
+
+        total_checks = len(self.certification_checks)
+        passed_checks = len([c for c in self.certification_checks if c.status == CertificationStatus.PASSED])
+        failed_checks = len([c for c in self.certification_checks if c.status == CertificationStatus.FAILED])
+        pending_checks = len([c for c in self.certification_checks if c.status == CertificationStatus.PENDING])
+
+        certification_score = (passed_checks / total_checks * 100) if total_checks > 0 else 0
+        categories = self._summarize_check_categories()
+
+        all_stakeholders_signed = all(
+            s.sign_off_status == CertificationStatus.PASSED for s in self.stakeholder_signoffs
+        )
+        all_checks_passed = failed_checks == 0 and pending_checks == 0
+
+        if all_checks_passed and all_stakeholders_signed and certification_score >= CERTIFICATION_PASS_SCORE:
+            overall_status = CertificationStatus.PASSED
+            go_live_ready = True
+            launch_date = datetime.now(UTC) + timedelta(days=7)
+        else:
+            overall_status = CertificationStatus.REQUIRES_ATTENTION
+            go_live_ready = False
+            launch_date = None
+
+        recommendations = self._build_recommendations(
+            certification_score, all_stakeholders_signed, failed_checks, pending_checks
+        )
+        risk_assessment = self._build_risk_assessment(certification_score, categories)
 
         # Post-launch monitoring plan
         monitoring_plan = {

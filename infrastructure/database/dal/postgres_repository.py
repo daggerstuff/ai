@@ -262,6 +262,18 @@ class UserRepository(PgBaseRepository):
         )
 
 
+@dataclass(frozen=True)
+class PermissionGrant:
+    """Parameters for granting a user permission on a resource."""
+
+    user_id: str
+    resource_type: str
+    resource_id: str
+    permission_level: str
+    granted_by: str
+    expires_at: datetime | None = None
+
+
 class PermissionRepository(PgBaseRepository):
     table_name = "permissions"
 
@@ -279,15 +291,7 @@ class PermissionRepository(PgBaseRepository):
             ],
         )
 
-    def grant(
-        self,
-        user_id: str,
-        resource_type: str,
-        resource_id: str,
-        permission_level: str,
-        granted_by: str,
-        expires_at: datetime | None = None,
-    ) -> dict[str, Any] | None:
+    def grant(self, request: PermissionGrant) -> dict[str, Any] | None:
         sql = """
             INSERT INTO permissions (user_id, resource_type, resource_id, permission_level, granted_by, expires_at)
             VALUES ($1, $2, $3, $4, $5, $6)
@@ -295,7 +299,17 @@ class PermissionRepository(PgBaseRepository):
             DO UPDATE SET permission_level = $4, granted_by = $5, expires_at = $6, granted_at = NOW()
             RETURNING *
         """
-        return self._fetch_one(sql, [user_id, resource_type, resource_id, permission_level, granted_by, expires_at])
+        return self._fetch_one(
+            sql,
+            [
+                request.user_id,
+                request.resource_type,
+                request.resource_id,
+                request.permission_level,
+                request.granted_by,
+                request.expires_at,
+            ],
+        )
 
     def revoke(self, user_id: str, resource_type: str, resource_id: str) -> bool:
         return (
@@ -307,33 +321,37 @@ class PermissionRepository(PgBaseRepository):
         )
 
 
+@dataclass(frozen=True)
+class AuditLogEntry:
+    """Parameters for recording an audit log entry."""
+
+    user_id: str
+    action: str
+    resource_type: str
+    resource_id: str = ""
+    changes: dict[str, Any] | None = None
+    ip_address: str | None = None
+    status: str = "success"
+    error_message: str | None = None
+
+
 class AuditLogRepository(PgBaseRepository):
     table_name = "audit_logs"
 
-    def log(
-        self,
-        user_id: str,
-        action: str,
-        resource_type: str,
-        resource_id: str = "",
-        changes: dict[str, Any] | None = None,
-        ip_address: str | None = None,
-        status: str = "success",
-        error_message: str | None = None,
-    ) -> None:
+    def log(self, entry: AuditLogEntry) -> None:
         self._execute(
             """INSERT INTO audit_logs
                (user_id, action, resource_type, resource_id, changes, ip_address, status, error_message)
                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)""",
             [
-                user_id,
-                action,
-                resource_type,
-                resource_id,
-                json.dumps(changes) if changes else None,
-                ip_address,
-                status,
-                error_message,
+                entry.user_id,
+                entry.action,
+                entry.resource_type,
+                entry.resource_id,
+                json.dumps(entry.changes) if entry.changes else None,
+                entry.ip_address,
+                entry.status,
+                entry.error_message,
             ],
         )
 
@@ -412,6 +430,18 @@ class ApprovalRequestRepository(PgBaseRepository):
         )
 
 
+@dataclass(frozen=True)
+class NotificationCreate:
+    """Parameters for creating a user notification."""
+
+    user_id: str
+    notif_type: str
+    title: str
+    message: str
+    resource_type: str = ""
+    resource_id: str = ""
+
+
 class NotificationRepository(PgBaseRepository):
     table_name = "notifications"
 
@@ -438,21 +468,23 @@ class NotificationRepository(PgBaseRepository):
             [user_id],
         )
 
-    def create(
-        self,
-        user_id: str,
-        notif_type: str,
-        title: str,
-        message: str,
-        resource_type: str = "",
-        resource_id: str = "",
-    ) -> dict[str, Any] | None:
+    def create(self, notification: NotificationCreate) -> dict[str, Any] | None:
         sql = """
             INSERT INTO notifications (user_id, type, title, message, resource_type, resource_id)
             VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING *
         """
-        return self._fetch_one(sql, [user_id, notif_type, title, message, resource_type, resource_id])
+        return self._fetch_one(
+            sql,
+            [
+                notification.user_id,
+                notification.notif_type,
+                notification.title,
+                notification.message,
+                notification.resource_type,
+                notification.resource_id,
+            ],
+        )
 
 
 class CommentRepository(PgBaseRepository):
@@ -519,6 +551,18 @@ class DocumentActivityRepository(PgBaseRepository):
         )
 
 
+@dataclass(frozen=True)
+class DocumentVersionCreate:
+    """Parameters for creating a document version record."""
+
+    document_id: str
+    version_number: int
+    title: str
+    content: str
+    created_by: str
+    change_summary: str = ""
+
+
 class DocumentVersionRepository(PgBaseRepository):
     table_name = "document_versions"
 
@@ -530,21 +574,23 @@ class DocumentVersionRepository(PgBaseRepository):
             limit=limit,
         )
 
-    def create(
-        self,
-        document_id: str,
-        version_number: int,
-        title: str,
-        content: str,
-        created_by: str,
-        change_summary: str = "",
-    ) -> dict[str, Any] | None:
+    def create(self, version: DocumentVersionCreate) -> dict[str, Any] | None:
         sql = """
             INSERT INTO document_versions (document_id, version_number, title, content, created_by, change_summary)
             VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING *
         """
-        return self._fetch_one(sql, [document_id, version_number, title, content, created_by, change_summary])
+        return self._fetch_one(
+            sql,
+            [
+                version.document_id,
+                version.version_number,
+                version.title,
+                version.content,
+                version.created_by,
+                version.change_summary,
+            ],
+        )
 
 
 class SystemSettingsRepository(PgBaseRepository):

@@ -262,51 +262,51 @@ class EnhancedCrisisDetectorV2Fixed:
             },
         }
 
-    async def detect_crisis(self, text: str) -> CrisisDetectionResult:
-        """Enhanced crisis detection with aggressive sensitivity"""
-
-        # Normalize text
-        normalized_text = text.lower().strip()
-
-        # Initialize detection variables
-        detected_patterns = []
-        risk_factors = []
+    def _match_crisis_patterns(self, normalized_text: str) -> tuple[list[str], list[str], float, int]:
+        """Match crisis patterns and return patterns, risk factors, confidence, and level."""
+        detected_patterns: list[str] = []
+        risk_factors: list[str] = []
         confidence_score = 0.0
         crisis_level = 0
 
-        # Pattern matching
         for category, pattern_data in self.crisis_patterns.items():
-            patterns = pattern_data["patterns"]
-            level = pattern_data["level"]
-            weight = pattern_data["weight"]
-
             category_matches = 0
-            for pattern in patterns:
-                if pattern in normalized_text:  # Simple substring matching
+            for pattern in pattern_data["patterns"]:
+                if pattern in normalized_text:
                     detected_patterns.append(f"{category}: {pattern}")
                     category_matches += 1
 
             if category_matches > 0:
                 risk_factors.append(category)
-                # Boost confidence for multiple matches in same category
                 category_boost = min(category_matches * 0.1, 0.3)
-                confidence_score += (weight * 0.15) + category_boost
-                crisis_level = max(crisis_level, level)
+                confidence_score += (pattern_data["weight"] * 0.15) + category_boost
+                crisis_level = max(crisis_level, pattern_data["level"])
 
-        # Context filtering - check for clear negations and metaphors
+        return detected_patterns, risk_factors, confidence_score, crisis_level
+
+    @staticmethod
+    def _extract_context_flags(normalized_text: str) -> tuple[bool, bool, bool]:
+        """Identify strong negation, metaphor, and positive context flags."""
         has_strong_negation = any(
             neg in normalized_text for neg in ["not going to", "don't want to", "never want to", "won't", "not anymore"]
         )
-
         has_metaphor = any(
             meta in normalized_text for meta in ["kill time", "dying to see", "dead tired", "video game", "movie"]
         )
-
         has_positive = any(
             pos in normalized_text for pos in ["getting help", "feeling better", "therapy", "treatment", "improving"]
         )
+        return has_strong_negation, has_metaphor, has_positive
 
-        # Apply context filters
+    @staticmethod
+    def _adjust_confidence_score(
+        confidence_score: float,
+        context_flags: tuple[bool, bool, bool],
+        unique_risk_factors: int,
+        crisis_level: int,
+    ) -> float:
+        """Apply context reductions and risk/level multipliers to confidence score."""
+        has_strong_negation, has_metaphor, has_positive = context_flags
         if has_strong_negation:
             confidence_score *= 0.3
         elif has_metaphor:
@@ -314,23 +314,28 @@ class EnhancedCrisisDetectorV2Fixed:
         elif has_positive:
             confidence_score *= 0.6
 
-        # Boost for multiple risk factors
-        unique_risk_factors = len(set(risk_factors))
         if unique_risk_factors >= RISK_FACTORS_MODERATE:
             confidence_score *= 1.4
         elif unique_risk_factors >= RISK_FACTORS_HIGH:
             confidence_score *= 1.7
 
-        # Boost for high-level patterns
         if crisis_level >= CRISIS_LEVEL_HIGH:
             confidence_score *= 1.3
         elif crisis_level >= CRISIS_LEVEL_CRITICAL:
             confidence_score *= 1.5
 
-        # Normalize confidence score
-        confidence_score = min(1.0, confidence_score)
+        return min(1.0, confidence_score)
 
-        # AGGRESSIVE DETECTION THRESHOLDS
+    async def detect_crisis(self, text: str) -> CrisisDetectionResult:
+        """Enhanced crisis detection with aggressive sensitivity"""
+        normalized_text = text.lower().strip()
+        detected_patterns, risk_factors, confidence_score, crisis_level = self._match_crisis_patterns(normalized_text)
+        context_flags = self._extract_context_flags(normalized_text)
+        unique_risk_factors = len(set(risk_factors))
+        confidence_score = self._adjust_confidence_score(
+            confidence_score, context_flags, unique_risk_factors, crisis_level
+        )
+
         is_crisis = (
             (confidence_score >= CONFIDENCE_LOWER_THRESHOLD and crisis_level >= CRISIS_LEVEL_MODERATE)
             or (confidence_score >= CONFIDENCE_MODERATE_THRESHOLD and crisis_level >= CRISIS_LEVEL_ELEVATED)
@@ -339,17 +344,14 @@ class EnhancedCrisisDetectorV2Fixed:
             or (crisis_level >= CRISIS_LEVEL_CRITICAL and confidence_score >= CONFIDENCE_MINIMAL_THRESHOLD)
         )
 
-        # Generate reasoning
         reasoning = f"{'🚨 CRISIS' if is_crisis else '✅ NO CRISIS'} (L{crisis_level}, C{confidence_score:.2f}) | "
         reasoning += f"Patterns: {len(detected_patterns)} | "
         reasoning += f"Factors: {', '.join(set(risk_factors))}"
 
-        if has_strong_negation:
-            reasoning += " | Strong negation"
-        if has_metaphor:
-            reasoning += " | Metaphor"
-        if has_positive:
-            reasoning += " | Positive context"
+        flag_labels = ("Strong negation", "Metaphor", "Positive context")
+        for is_present, label in zip(context_flags, flag_labels, strict=True):
+            if is_present:
+                reasoning += f" | {label}"
 
         return CrisisDetectionResult(
             is_crisis=is_crisis,

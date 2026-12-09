@@ -187,58 +187,54 @@ class QualityValidationCache:
             logger.error(f"Failed to cache result: {e}")
             return False
 
+    def _invalidate_single_entry(self, data_path: str, validation_type: str) -> None:
+        """Invalidate a single cache entry across memory, Redis, and disk."""
+        data_hash = self._calculate_data_hash(data_path, {})
+        cache_key = self._generate_cache_key(data_hash, validation_type)
+
+        self.memory_cache.pop(cache_key, None)
+
+        if self.redis_client:
+            try:
+                self.redis_client.delete(cache_key)
+            except Exception as e:
+                logger.warning(f"Redis cache delete failed: {e}")
+
+        cache_file = self.cache_dir / f"{cache_key}.pkl"
+        if cache_file.exists():
+            cache_file.unlink()
+
+        logger.info(f"Invalidated cache entry: {cache_key}")
+
+    def _invalidate_all_entries(self) -> None:
+        """Invalidate all cache entries across memory, Redis, and disk."""
+        self.memory_cache.clear()
+
+        if self.redis_client:
+            try:
+                keys = self.redis_client.keys("quality_val:*")
+                if keys:
+                    self.redis_client.delete(*keys)
+            except Exception as e:
+                logger.warning(f"Redis cache clear failed: {e}")
+
+        if self.cache_dir.exists():
+            for cache_file in self.cache_dir.glob("*.pkl"):
+                try:
+                    cache_file.unlink()
+                except Exception as e:
+                    logger.warning(f"Failed to delete cache file {cache_file}: {e}")
+
+        logger.info("Invalidated all cache entries")
+
     def invalidate_cache(self, data_path: str | None = None, validation_type: str | None = None) -> bool:
         """Invalidate cache entries"""
         try:
             if data_path and validation_type:
-                # Invalidate specific entry
-                data_hash = self._calculate_data_hash(data_path, {})  # This should use the same metadata as caching
-                cache_key = self._generate_cache_key(data_hash, validation_type)
-
-                # Remove from memory cache
-                if cache_key in self.memory_cache:
-                    del self.memory_cache[cache_key]
-
-                # Remove from Redis cache
-                if self.redis_client:
-                    try:
-                        self.redis_client.delete(cache_key)
-                    except Exception as e:
-                        logger.warning(f"Redis cache delete failed: {e}")
-
-                # Remove from file cache
-                cache_file = self.cache_dir / f"{cache_key}.pkl"
-                if cache_file.exists():
-                    cache_file.unlink()
-
-                logger.info(f"Invalidated cache entry: {cache_key}")
+                self._invalidate_single_entry(data_path, validation_type)
             else:
-                # Invalidate all cache
-                # Clear memory cache
-                self.memory_cache.clear()
-
-                # Clear Redis cache
-                if self.redis_client:
-                    try:
-                        # Delete all keys with our prefix
-                        keys = self.redis_client.keys("quality_val:*")
-                        if keys:
-                            self.redis_client.delete(*keys)
-                    except Exception as e:
-                        logger.warning(f"Redis cache clear failed: {e}")
-
-                # Clear file cache
-                if self.cache_dir.exists():
-                    for cache_file in self.cache_dir.glob("*.pkl"):
-                        try:
-                            cache_file.unlink()
-                        except Exception as e:
-                            logger.warning(f"Failed to delete cache file {cache_file}: {e}")
-
-                logger.info("Invalidated all cache entries")
-
+                self._invalidate_all_entries()
             return True
-
         except Exception as e:
             logger.error(f"Failed to invalidate cache: {e}")
             return False

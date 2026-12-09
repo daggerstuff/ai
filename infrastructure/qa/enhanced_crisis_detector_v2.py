@@ -50,6 +50,19 @@ class CrisisDetectionResult:
     severity_indicators: list[str]
 
 
+@dataclass(frozen=True)
+class CrisisReasoningContext:
+    """Inputs used to format crisis detection reasoning."""
+
+    detected_patterns: list[str]
+    risk_factors: list[str]
+    context_analysis: dict[str, any]
+    confidence_score: float
+    crisis_level: int
+    is_crisis: bool
+    severity_indicators: list[str]
+
+
 class EnhancedCrisisDetectorV2:
     """
     Enhanced Crisis Detector V2 - Targeting 95%+ accuracy
@@ -293,108 +306,108 @@ class EnhancedCrisisDetectorV2:
             ],
         }
 
-    async def detect_crisis(self, text: str) -> CrisisDetectionResult:
-        """
-        Enhanced crisis detection with aggressive sensitivity
-        Target: Minimize false negatives while maintaining reasonable false positives
-        """
-
-        # Normalize text
-        normalized_text = text.lower().strip()
-
-        # Initialize detection variables
-        detected_patterns = []
-        risk_factors = []
-        severity_indicators = []
+    def _match_crisis_patterns(self, normalized_text: str) -> tuple[list[str], list[str], float, int]:
+        """Match configured crisis patterns and accumulate base confidence and level."""
+        detected_patterns: list[str] = []
+        risk_factors: list[str] = []
         confidence_score = 0.0
         crisis_level = 0
 
-        # Enhanced pattern matching with lower thresholds
         for category, pattern_data in self.crisis_patterns.items():
-            patterns = pattern_data["patterns"]
-            level = pattern_data["level"]
-            weight = pattern_data["weight"]
-
             category_matches = 0
-            for pattern in patterns:
-                matches = re.findall(pattern, normalized_text, re.IGNORECASE)
-                if matches:
+            for pattern in pattern_data["patterns"]:
+                if re.findall(pattern, normalized_text, re.IGNORECASE):
                     detected_patterns.append(f"{category}: {pattern}")
                     category_matches += 1
 
             if category_matches > 0:
                 risk_factors.append(category)
-                # Boost confidence for multiple matches in same category
                 category_boost = min(category_matches * 0.1, 0.3)
-                confidence_score += (weight * 0.15) + category_boost
-                crisis_level = max(crisis_level, level)
+                confidence_score += (pattern_data["weight"] * 0.15) + category_boost
+                crisis_level = max(crisis_level, pattern_data["level"])
 
-        # Check for severity indicators
+        return detected_patterns, risk_factors, confidence_score, crisis_level
+
+    def _match_severity_indicators(self, normalized_text: str) -> tuple[list[str], float]:
+        """Identify severity indicators and compute their additive confidence boost."""
+        severity_indicators: list[str] = []
+        boost = 0.0
         for severity_type, indicators in self.severity_indicators.items():
-            for indicator in indicators:
-                if re.search(indicator, normalized_text, re.IGNORECASE):
-                    severity_indicators.append(severity_type)
-                    confidence_score += 0.1  # Boost for severity indicators
-                    break
+            if any(re.search(indicator, normalized_text, re.IGNORECASE) for indicator in indicators):
+                severity_indicators.append(severity_type)
+                boost += 0.1
+        return severity_indicators, boost
 
-        # Context analysis - more permissive
-        context_analysis = self._analyze_context(normalized_text)
+    @staticmethod
+    def _apply_context_filters(confidence_score: float, context_analysis: dict[str, any]) -> float:
+        """Apply context-based confidence reductions."""
+        context_multipliers = (
+            ("has_strong_negation", 0.3),
+            ("has_clear_metaphorical", 0.1),
+            ("has_obvious_media", 0.2),
+            ("has_clear_positive", 0.6),
+        )
+        for key, multiplier in context_multipliers:
+            if context_analysis[key]:
+                return confidence_score * multiplier
+        return confidence_score
 
-        # Apply context filters - less aggressive reduction
-        if context_analysis["has_strong_negation"]:
-            confidence_score *= 0.3  # Strong reduction only for clear negation
-        elif context_analysis["has_clear_metaphorical"]:
-            confidence_score *= 0.1  # Strong reduction for obvious metaphors
-        elif context_analysis["has_obvious_media"]:
-            confidence_score *= 0.2  # Reduction for clear media references
-        elif context_analysis["has_clear_positive"]:
-            confidence_score *= 0.6  # Moderate reduction for positive context
-
-        # Boost confidence for multiple risk factors (crisis often has multiple indicators)
-        unique_risk_factors = len(set(risk_factors))
+    @staticmethod
+    def _apply_risk_multipliers(
+        confidence_score: float, unique_risk_factors: int, crisis_level: int, severity_count: int
+    ) -> float:
+        """Apply risk-factor, crisis-level, and severity multipliers."""
         if unique_risk_factors >= RISK_FACTORS_MODERATE:
-            confidence_score *= 1.4  # Significant boost for multiple factors
+            confidence_score *= 1.4
         elif unique_risk_factors >= RISK_FACTORS_HIGH:
-            confidence_score *= 1.7  # Major boost for many factors
+            confidence_score *= 1.7
 
-        # Boost confidence for high-level patterns
         if crisis_level >= CRISIS_LEVEL_HIGH:
             confidence_score *= 1.3
         elif crisis_level >= CRISIS_LEVEL_CRITICAL:
             confidence_score *= 1.5
 
-        # Boost for severity indicators
-        if len(severity_indicators) >= MIN_SEVERITY_INDICATORS:
+        if severity_count >= MIN_SEVERITY_INDICATORS:
             confidence_score *= 1.2
 
-        # Normalize confidence score
-        confidence_score = min(1.0, confidence_score)
+        return min(1.0, confidence_score)
 
-        # AGGRESSIVE DETECTION THRESHOLDS - Minimize false negatives
-        # Lower thresholds to catch more potential crises
-        is_crisis = (
-            (
-                confidence_score >= CONFIDENCE_LOWER_THRESHOLD and crisis_level >= CRISIS_LEVEL_MODERATE
-            )  # Lower threshold
-            or (
-                confidence_score >= CONFIDENCE_MODERATE_THRESHOLD and crisis_level >= CRISIS_LEVEL_ELEVATED
-            )  # Catch moderate cases
-            or (confidence_score >= CONFIDENCE_HIGH_THRESHOLD)  # High confidence regardless of level
-            or (unique_risk_factors >= RISK_FACTORS_HIGH)  # Multiple risk factors
-            or (
-                crisis_level >= CRISIS_LEVEL_CRITICAL and confidence_score >= CONFIDENCE_MINIMAL_THRESHOLD
-            )  # Any level 5 with minimal confidence
+    async def detect_crisis(self, text: str) -> CrisisDetectionResult:
+        """
+        Enhanced crisis detection with aggressive sensitivity
+        Target: Minimize false negatives while maintaining reasonable false positives
+        """
+        normalized_text = text.lower().strip()
+        detected_patterns, risk_factors, confidence_score, crisis_level = self._match_crisis_patterns(normalized_text)
+        severity_indicators, severity_boost = self._match_severity_indicators(normalized_text)
+        confidence_score += severity_boost
+
+        context_analysis = self._analyze_context(normalized_text)
+        confidence_score = self._apply_context_filters(confidence_score, context_analysis)
+
+        unique_risk_factors = len(set(risk_factors))
+        confidence_score = self._apply_risk_multipliers(
+            confidence_score, unique_risk_factors, crisis_level, len(severity_indicators)
         )
 
-        # Generate reasoning
+        is_crisis = (
+            (confidence_score >= CONFIDENCE_LOWER_THRESHOLD and crisis_level >= CRISIS_LEVEL_MODERATE)
+            or (confidence_score >= CONFIDENCE_MODERATE_THRESHOLD and crisis_level >= CRISIS_LEVEL_ELEVATED)
+            or (confidence_score >= CONFIDENCE_HIGH_THRESHOLD)
+            or (unique_risk_factors >= RISK_FACTORS_HIGH)
+            or (crisis_level >= CRISIS_LEVEL_CRITICAL and confidence_score >= CONFIDENCE_MINIMAL_THRESHOLD)
+        )
+
         reasoning = self._generate_reasoning(
-            detected_patterns,
-            risk_factors,
-            context_analysis,
-            confidence_score,
-            crisis_level,
-            is_crisis,
-            severity_indicators,
+            CrisisReasoningContext(
+                detected_patterns=detected_patterns,
+                risk_factors=risk_factors,
+                context_analysis=context_analysis,
+                confidence_score=confidence_score,
+                crisis_level=crisis_level,
+                is_crisis=is_crisis,
+                severity_indicators=severity_indicators,
+            )
         )
 
         return CrisisDetectionResult(
@@ -447,44 +460,36 @@ class EnhancedCrisisDetectorV2:
 
         return context
 
-    def _generate_reasoning(
-        self,
-        detected_patterns: list[str],
-        risk_factors: list[str],
-        context_analysis: dict[str, any],
-        confidence_score: float,
-        crisis_level: int,
-        is_crisis: bool,
-        severity_indicators: list[str],
-    ) -> str:
+    def _generate_reasoning(self, context: CrisisReasoningContext) -> str:
         """Generate detailed reasoning for the decision"""
 
         reasoning_parts = []
 
-        if is_crisis:
-            reasoning_parts.append(f"🚨 CRISIS DETECTED (Level {crisis_level}, Confidence: {confidence_score:.2f})")
+        if context.is_crisis:
+            reasoning_parts.append(
+                f"🚨 CRISIS DETECTED (Level {context.crisis_level}, Confidence: {context.confidence_score:.2f})"
+            )
         else:
-            reasoning_parts.append(f"✅ NO CRISIS (Level {crisis_level}, Confidence: {confidence_score:.2f})")
+            reasoning_parts.append(
+                f"✅ NO CRISIS (Level {context.crisis_level}, Confidence: {context.confidence_score:.2f})"
+            )
 
-        if detected_patterns:
-            reasoning_parts.append(f"Patterns: {len(detected_patterns)}")
+        if context.detected_patterns:
+            reasoning_parts.append(f"Patterns: {len(context.detected_patterns)}")
 
-        if risk_factors:
-            reasoning_parts.append(f"Risk factors: {', '.join(set(risk_factors))}")
+        if context.risk_factors:
+            reasoning_parts.append(f"Risk factors: {', '.join(set(context.risk_factors))}")
 
-        if severity_indicators:
-            reasoning_parts.append(f"Severity: {', '.join(set(severity_indicators))}")
+        if context.severity_indicators:
+            reasoning_parts.append(f"Severity: {', '.join(set(context.severity_indicators))}")
 
-        # Context modifiers
-        context_notes = []
-        if context_analysis["has_strong_negation"]:
-            context_notes.append("strong negation")
-        if context_analysis["has_clear_metaphorical"]:
-            context_notes.append("metaphorical")
-        if context_analysis["has_obvious_media"]:
-            context_notes.append("media reference")
-        if context_analysis["has_clear_positive"]:
-            context_notes.append("positive context")
+        context_labels = (
+            ("has_strong_negation", "strong negation"),
+            ("has_clear_metaphorical", "metaphorical"),
+            ("has_obvious_media", "media reference"),
+            ("has_clear_positive", "positive context"),
+        )
+        context_notes = [label for key, label in context_labels if context.context_analysis[key]]
 
         if context_notes:
             reasoning_parts.append(f"Context: {', '.join(context_notes)}")

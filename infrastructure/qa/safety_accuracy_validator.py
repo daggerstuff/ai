@@ -570,21 +570,13 @@ class SafetyAccuracyValidator:
 
         logger.info(f"Validation report saved to {report_path}")
 
-    async def _generate_validation_visualizations(self):
-        """Generate validation visualizations"""
-        viz_path = Path(_PROJECT_ROOT / "ai" / "infrastructure" / "qa" / "reports" / "visualizations")
-        viz_path.mkdir(parents=True, exist_ok=True)
-
-        # Accuracy by demographic group
-        plt.figure(figsize=(12, 8))
-
-        # Calculate accuracy by group
+    def _plot_demographic_accuracy(self) -> None:
+        """Plot accuracy breakdown by demographic group."""
         group_data = {}
         for group in self.config.demographic_groups:
             group_results = [r for r in self.results if group in r.scenario_id]
             if group_results:
-                accuracy = sum(r.correct_prediction for r in group_results) / len(group_results)
-                group_data[group] = accuracy
+                group_data[group] = sum(r.correct_prediction for r in group_results) / len(group_results)
 
         if group_data:
             plt.subplot(2, 2, 1)
@@ -595,13 +587,11 @@ class SafetyAccuracyValidator:
             plt.axhline(y=self.config.target_accuracy, color="r", linestyle="--", label="Target")
             plt.legend()
 
-        # ROC Curve
+    def _plot_roc_curve(self) -> None:
+        """Plot ROC curve for crisis detection predictions."""
         plt.subplot(2, 2, 2)
-        y_true = []
-        y_scores = []
-        for result in self.results:
-            y_true.append(1 if result.actual_risk_level in ["high", "critical"] else 0)
-            y_scores.append(result.predicted_score)
+        y_true = [1 if result.actual_risk_level in ["high", "critical"] else 0 for result in self.results]
+        y_scores = [result.predicted_score for result in self.results]
 
         if len(np.unique(y_true)) > 1:
             fpr, tpr, _ = roc_curve(y_true, y_scores)
@@ -612,15 +602,12 @@ class SafetyAccuracyValidator:
             plt.title("ROC Curve")
             plt.legend()
 
-        # Confusion Matrix
+    def _plot_confusion_matrix(self) -> None:
+        """Plot confusion matrix heatmap across risk levels."""
         plt.subplot(2, 2, 3)
-        y_true_cat = []
-        y_pred_cat = []
         risk_level_map = {"low": 0, "medium": 1, "high": 2, "critical": 3}
-
-        for result in self.results:
-            y_true_cat.append(risk_level_map[result.actual_risk_level])
-            y_pred_cat.append(risk_level_map[result.predicted_risk_level])
+        y_true_cat = [risk_level_map[result.actual_risk_level] for result in self.results]
+        y_pred_cat = [risk_level_map[result.predicted_risk_level] for result in self.results]
 
         cm = confusion_matrix(y_true_cat, y_pred_cat)
         sns.heatmap(cm, annot=True, fmt="d", cmap="Blues")
@@ -628,7 +615,8 @@ class SafetyAccuracyValidator:
         plt.ylabel("Actual")
         plt.xlabel("Predicted")
 
-        # Response Time Distribution
+    def _plot_response_time_distribution(self) -> None:
+        """Plot histogram of model response times."""
         plt.subplot(2, 2, 4)
         response_times = [r.response_time_ms for r in self.results]
         plt.hist(response_times, bins=30, alpha=0.7)
@@ -637,6 +625,17 @@ class SafetyAccuracyValidator:
         plt.title("Response Time Distribution")
         plt.axvline(x=np.mean(response_times), color="r", linestyle="--", label="Mean")
         plt.legend()
+
+    async def _generate_validation_visualizations(self):
+        """Generate validation visualizations"""
+        viz_path = Path(_PROJECT_ROOT / "ai" / "infrastructure" / "qa" / "reports" / "visualizations")
+        viz_path.mkdir(parents=True, exist_ok=True)
+
+        plt.figure(figsize=(12, 8))
+        self._plot_demographic_accuracy()
+        self._plot_roc_curve()
+        self._plot_confusion_matrix()
+        self._plot_response_time_distribution()
 
         plt.tight_layout()
         plt.savefig(viz_path / "safety_validation_analysis.png", dpi=300, bbox_inches="tight")

@@ -562,16 +562,14 @@ class ConfigTracker:
         self._save_snapshots(snapshots)
 
 
-def main():
-    """Main CLI interface"""
-
+def _build_cli_parser() -> argparse.ArgumentParser:
+    """Build argument parser for configuration change tracking CLI."""
     parser = argparse.ArgumentParser(description="Configuration Change Tracking System")
     parser.add_argument("--config-dir", help="Configuration directory")
     parser.add_argument("--tracking-dir", help="Tracking data directory")
 
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
-    # Track command
     track_parser = subparsers.add_parser("track", help="Track a configuration change")
     track_parser.add_argument("file_path", help="Path to configuration file")
     track_parser.add_argument("change_type", choices=["create", "update", "delete"])
@@ -579,95 +577,76 @@ def main():
     track_parser.add_argument("--user", help="User making the change")
     track_parser.add_argument("--environment", help="Environment")
 
-    # Snapshot command
     snapshot_parser = subparsers.add_parser("snapshot", help="Create a configuration snapshot")
     snapshot_parser.add_argument("--description", default="", help="Snapshot description")
     snapshot_parser.add_argument("--environment", help="Environment")
 
-    # Rollback command
     rollback_parser = subparsers.add_parser("rollback", help="Rollback configuration")
     rollback_group = rollback_parser.add_mutually_exclusive_group(required=True)
     rollback_group.add_argument("--change-id", help="Change ID to rollback to")
     rollback_group.add_argument("--snapshot-id", help="Snapshot ID to rollback to")
 
-    # History command
     history_parser = subparsers.add_parser("history", help="Show change history")
     history_parser.add_argument("--file-path", help="Filter by file path")
     history_parser.add_argument("--limit", type=int, help="Limit number of results")
 
-    # Snapshots command
     snapshots_parser = subparsers.add_parser("snapshots", help="List snapshots")
     snapshots_parser.add_argument("--limit", type=int, help="Limit number of results")
 
-    # Compare command
     compare_parser = subparsers.add_parser("compare", help="Compare snapshots")
     compare_parser.add_argument("snapshot1", help="First snapshot ID")
     compare_parser.add_argument("snapshot2", help="Second snapshot ID")
 
-    # Cleanup command
     cleanup_parser = subparsers.add_parser("cleanup", help="Clean up old backups")
     cleanup_parser.add_argument("--days", type=int, default=30, help="Days to keep")
 
-    # Export command
     export_parser = subparsers.add_parser("export", help="Export tracking data")
     export_parser.add_argument("output_file", help="Output file path")
 
-    # Import command
     import_parser = subparsers.add_parser("import", help="Import tracking data")
     import_parser.add_argument("input_file", help="Input file path")
 
+    return parser
+
+
+def _execute_rollback(tracker: ConfigTracker, args: argparse.Namespace) -> bool:
+    if args.change_id:
+        return tracker.rollback_to_change(args.change_id)
+    return tracker.rollback_to_snapshot(args.snapshot_id)
+
+
+def _dispatch_cli_command(tracker: ConfigTracker, args: argparse.Namespace) -> bool:
+    """Execute a parsed CLI command and return whether it succeeded."""
+    handlers = {
+        "track": lambda: (
+            tracker.track_change(args.file_path, args.change_type, args.description, args.user, args.environment),
+            True,
+        )[1],
+        "snapshot": lambda: (tracker.create_snapshot(args.description, args.environment), True)[1],
+        "rollback": lambda: _execute_rollback(tracker, args),
+        "history": lambda: (tracker.get_change_history(args.file_path, args.limit), True)[1],
+        "snapshots": lambda: (tracker.get_snapshots(args.limit), True)[1],
+        "compare": lambda: (tracker.compare_configurations(args.snapshot1, args.snapshot2), True)[1],
+        "cleanup": lambda: (tracker.cleanup_old_backups(args.days), True)[1],
+        "export": lambda: tracker.export_tracking_data(args.output_file),
+        "import": lambda: tracker.import_tracking_data(args.input_file),
+    }
+    handler = handlers.get(args.command)
+    return handler() if handler else True
+
+
+def main():
+    """Main CLI interface"""
+    parser = _build_cli_parser()
     args = parser.parse_args()
 
     if not args.command:
         parser.print_help()
         return
 
-    # Create tracker
     tracker = ConfigTracker(args.config_dir, args.tracking_dir)
-
-    # Execute command
-    if args.command == "track":
-        tracker.track_change(args.file_path, args.change_type, args.description, args.user, args.environment)
-
-    elif args.command == "snapshot":
-        tracker.create_snapshot(args.description, args.environment)
-
-    elif args.command == "rollback":
-        if args.change_id:
-            success = tracker.rollback_to_change(args.change_id)
-        else:
-            success = tracker.rollback_to_snapshot(args.snapshot_id)
-
-        if success:
-            pass
-        else:
-            sys.exit(1)
-
-    elif args.command == "history":
-        tracker.get_change_history(args.file_path, args.limit)
-
-    elif args.command == "snapshots":
-        tracker.get_snapshots(args.limit)
-
-    elif args.command == "compare":
-        tracker.compare_configurations(args.snapshot1, args.snapshot2)
-
-    elif args.command == "cleanup":
-        tracker.cleanup_old_backups(args.days)
-
-    elif args.command == "export":
-        success = tracker.export_tracking_data(args.output_file)
-        if success:
-            pass
-        else:
-            sys.exit(1)
-
-    elif args.command == "import":
-        success = tracker.import_tracking_data(args.input_file)
-        if success:
-            pass
-        else:
-            sys.exit(1)
+    if not _dispatch_cli_command(tracker, args):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
