@@ -877,9 +877,7 @@ ignore = []
 "inference/api/memory/scoped_memory_records.py" = ["PLR0913"]
 # Event/dispatch internals and pipeline services: branch complexity is
 # dispatch; signature param-object refactors deferred (call-site migration).
-"inference/api/techdeck_integration/communication/event_bus.py" = ["PLR0913", "PLR0917"]
-"inference/api/techdeck_integration/communication/performance_monitor.py" = ["PLR0913", "PLR0917"]
-"inference/api/techdeck_integration/communication/progress_tracker.py" = ["PLR0912", "PLR0913", "PLR0917"]
+"inference/api/techdeck_integration/communication/progress_tracker.py" = ["PLR0912"]
 "inference/api/techdeck_integration/communication/bias_integration.py" = ["PLR0912"]
 "inference/api/techdeck_integration/websocket/progress_tracker.py" = ["PLR0913", "PLR0915", "PLR0917"]
 "inference/services/memory_adapter.py" = ["PLR0913", "PLR0917"]

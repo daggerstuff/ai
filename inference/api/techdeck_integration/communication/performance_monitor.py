@@ -28,6 +28,17 @@ MIN_KEY_PARTS_FOR_STAGE = 3
 MIN_TREND_SAMPLES = 5
 
 
+@dataclass(frozen=True)
+class MetricReading:
+    """One metric observation passed to ``PerformanceMonitor.record_metric``."""
+
+    metric_name: str
+    value: float
+    unit: str = "ms"
+    stage_name: str | None = None
+    metadata: dict[str, Any] | None = None
+
+
 @dataclass
 class PerformanceMetric:
     """Individual performance metric with comprehensive tracking."""
@@ -163,23 +174,15 @@ class PerformanceMonitor:
 
     async def record_metric(
         self,
-        metric_name: str,
         execution_id: str,
-        value: float,
-        unit: str = "ms",
-        stage_name: str | None = None,
-        metadata: dict[str, Any] | None = None,
+        reading: MetricReading,
     ) -> PerformanceMetric:
         """
         Record a performance metric with comprehensive tracking.
 
         Args:
-            metric_name: Name of the metric
             execution_id: Execution ID
-            value: Metric value
-            unit: Unit of measurement
-            stage_name: Optional stage name
-            metadata: Optional metadata
+            reading: Metric observation (name, value, unit, stage, metadata)
 
         Returns:
             Recorded performance metric
@@ -187,6 +190,11 @@ class PerformanceMonitor:
         Raises:
             PerformanceMonitoringError: If metric recording fails
         """
+        metric_name = reading.metric_name
+        value = reading.value
+        unit = reading.unit
+        stage_name = reading.stage_name
+        metadata = reading.metadata
         try:
             # Validate inputs
             if not metric_name or not isinstance(metric_name, str):

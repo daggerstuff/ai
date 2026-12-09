@@ -27,6 +27,20 @@ PROGRESS_PERCENT_MIN = 0.0
 PROGRESS_PERCENT_MAX = 100.0
 
 
+@dataclass(frozen=True)
+class StageProgressUpdate:
+    """One stage-progress update passed to ``ProgressTracker``."""
+
+    stage_name: str
+    status: str
+    progress_percent: float
+    message: str
+    current_operation: str | None = None
+    operations_completed: int | None = None
+    total_operations: int | None = None
+    overall_progress: float | None = None
+
+
 @dataclass
 class ProgressUpdate:
     """Progress update with comprehensive tracking."""
@@ -186,10 +200,12 @@ class ProgressTracker:
             if self.enable_real_time_updates:
                 await self._publish_progress_event(
                     execution_id,
-                    "initialization",
-                    "initialized",
-                    0.0,
-                    "Pipeline execution initialized",
+                    StageProgressUpdate(
+                        stage_name="initialization",
+                        status="initialized",
+                        progress_percent=0.0,
+                        message="Pipeline execution initialized",
+                    ),
                 )
 
             self.logger.info(f"Progress tracking initialized for execution {execution_id}")
@@ -205,26 +221,14 @@ class ProgressTracker:
     async def update_stage_progress(
         self,
         execution_id: str,
-        stage_name: str,
-        status: str,
-        progress_percent: float,
-        message: str,
-        current_operation: str | None = None,
-        operations_completed: int | None = None,
-        total_operations: int | None = None,
+        update: StageProgressUpdate,
     ) -> dict[str, Any]:
         """
         Update progress for a specific stage.
 
         Args:
             execution_id: Execution ID
-            stage_name: Stage name
-            status: Stage status
-            progress_percent: Progress percentage (0.0-100.0)
-            message: Progress message
-            current_operation: Current operation description
-            operations_completed: Number of completed operations
-            total_operations: Total number of operations
+            update: Stage progress fields (stage, status, percent, message, ops)
 
         Returns:
             Updated progress configuration
@@ -233,6 +237,10 @@ class ProgressTracker:
             ProgressTrackingError: If update fails
             ValidationError: If parameters are invalid
         """
+        stage_name = update.stage_name
+        status = update.status
+        progress_percent = update.progress_percent
+        message = update.message
         try:
             # Validate parameters
             if not execution_id or not stage_name:
@@ -263,12 +271,12 @@ class ProgressTracker:
 
             stage_progress["status"] = status
             stage_progress["progress_percent"] = progress_percent
-            stage_progress["current_operation"] = current_operation
+            stage_progress["current_operation"] = update.current_operation
 
-            if operations_completed is not None:
-                stage_progress["operations_completed"] = operations_completed
-            if total_operations is not None:
-                stage_progress["total_operations"] = total_operations
+            if update.operations_completed is not None:
+                stage_progress["operations_completed"] = update.operations_completed
+            if update.total_operations is not None:
+                stage_progress["total_operations"] = update.total_operations
 
             # Calculate overall progress
             progress_config["overall_progress"] = self._calculate_overall_progress(progress_config["stage_progress"])
@@ -296,11 +304,13 @@ class ProgressTracker:
             if self.enable_real_time_updates:
                 await self._publish_progress_event(
                     execution_id,
-                    stage_name,
-                    status,
-                    progress_percent,
-                    message,
-                    progress_config["overall_progress"],
+                    StageProgressUpdate(
+                        stage_name=stage_name,
+                        status=status,
+                        progress_percent=progress_percent,
+                        message=message,
+                        overall_progress=progress_config["overall_progress"],
+                    ),
                 )
 
             # Notify WebSocket subscribers
@@ -787,23 +797,19 @@ class ProgressTracker:
     async def _publish_progress_event(
         self,
         execution_id: str,
-        stage_name: str,
-        status: str,
-        progress_percent: float,
-        message: str,
-        overall_progress: float | None = None,
+        update: StageProgressUpdate,
     ) -> None:
         """Publish progress update event."""
         try:
             event = EventMessage(
                 event_type=EventType.PROGRESS_UPDATE.value,
                 execution_id=execution_id,
-                stage=stage_name,
+                stage=update.stage_name,
                 payload={
-                    "status": status,
-                    "progress_percent": progress_percent,
-                    "message": message,
-                    "overall_progress": overall_progress,
+                    "status": update.status,
+                    "progress_percent": update.progress_percent,
+                    "message": update.message,
+                    "overall_progress": update.overall_progress,
                     "timestamp": datetime.now(UTC).isoformat(),
                 },
                 source="progress_tracker",

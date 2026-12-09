@@ -28,7 +28,10 @@ from ai.inference.api.techdeck_integration.communication.event_bus import (
     EventType,
 )
 from ai.inference.api.techdeck_integration.communication.graceful_degradation import GracefulDegradationManager
-from ai.inference.api.techdeck_integration.communication.performance_monitor import PerformanceMonitor
+from ai.inference.api.techdeck_integration.communication.performance_monitor import (
+    MetricReading,
+    PerformanceMonitor,
+)
 from ai.inference.api.techdeck_integration.communication.pipeline_coordinator import (
     PipelineContext,
     PipelineCoordinator,
@@ -519,7 +522,8 @@ class TestPerformanceMonitoring:
         """Test sub-50ms threshold monitoring."""
         # Record metric above threshold
         metric = await performance_monitor.record_metric(
-            "stage_execution_time", "test_execution_123", 75.0, "milliseconds"
+            "test_execution_123",
+            MetricReading(metric_name="stage_execution_time", value=75.0, unit="milliseconds"),
         )
 
         assert metric.threshold_exceeded is True
@@ -538,7 +542,10 @@ class TestPerformanceMonitoring:
         """Test performance summary generation."""
         # Record multiple metrics
         for i in range(10):
-            await performance_monitor.record_metric("test_metric", "test_execution_123", float(i * 10), "milliseconds")
+            await performance_monitor.record_metric(
+                "test_execution_123",
+                MetricReading(metric_name="test_metric", value=float(i * 10), unit="milliseconds"),
+            )
 
         summary = await performance_monitor.get_execution_performance_summary("test_execution_123")
 
@@ -552,7 +559,10 @@ class TestPerformanceMonitoring:
     async def test_real_time_performance_dashboard(self, performance_monitor):
         """Test real-time performance dashboard generation."""
         # Record metrics
-        await performance_monitor.record_metric("stage_execution_time", "test_execution_123", 25.0, "milliseconds")
+        await performance_monitor.record_metric(
+            "test_execution_123",
+            MetricReading(metric_name="stage_execution_time", value=25.0, unit="milliseconds"),
+        )
 
         dashboard = await performance_monitor.get_real_time_performance_dashboard()
 

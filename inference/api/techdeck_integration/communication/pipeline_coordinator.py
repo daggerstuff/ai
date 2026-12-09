@@ -23,7 +23,7 @@ from ai.inference.api.techdeck_integration.utils.validation import sanitize_inpu
 
 from .bias_integration import BiasDetectionIntegration
 from .error_recovery import ErrorRecoveryManager
-from .event_bus import EventBus, EventHandler, EventMessage, EventType
+from .event_bus import EventBus, EventHandler, EventMessage, EventType, StageEventSpec
 from .performance_monitor import PerformanceMonitor
 from .progress_tracker import ProgressTracker
 from .state_manager import StateManager
@@ -255,10 +255,12 @@ class StageCoordinator(EventHandler):
         """Publish stage start event."""
         event = await self.event_bus.create_stage_event(
             execution_id=context.execution_id,
-            stage=self.stage_name,
-            status="started",
-            progress_percent=0.0,
-            message=f"{self.stage_name} stage started",
+            spec=StageEventSpec(
+                stage=self.stage_name,
+                status="started",
+                progress_percent=0.0,
+                message=f"{self.stage_name} stage started",
+            ),
         )
         await self.event_bus.publish_event(event)
 
@@ -266,11 +268,13 @@ class StageCoordinator(EventHandler):
         """Publish stage completion event."""
         event = await self.event_bus.create_stage_event(
             execution_id=context.execution_id,
-            stage=self.stage_name,
-            status="completed",
-            progress_percent=100.0,
-            message=f"{self.stage_name} stage completed successfully",
-            payload={"stage_result": result},
+            spec=StageEventSpec(
+                stage=self.stage_name,
+                status="completed",
+                progress_percent=100.0,
+                message=f"{self.stage_name} stage completed successfully",
+                payload={"stage_result": result},
+            ),
         )
         await self.event_bus.publish_event(event)
 
