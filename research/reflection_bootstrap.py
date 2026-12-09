@@ -13,6 +13,7 @@ import os
 from collections.abc import Callable
 
 from .reflection_factory import create_reflection_subagent
+from .reflection_types import ReflectionConfig
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +47,7 @@ class ReflectionBootstrap:
         logger.info("Starting reflection bootstrap...")
         self._subagent = await create_reflection_subagent(
             model=self.model,
-            step_threshold=self.step_threshold,
+            config=ReflectionConfig(step_threshold=self.step_threshold),
         )
         self._running = True
         logger.info("Reflection bootstrap started")

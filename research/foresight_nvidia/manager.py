@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from ai.research.local_foresight_manager import LocalForesightMemoryManager
 from ai.research.therapeutic_processor import TherapeuticProcessor
 
-from .interaction_service import NvidiaTherapeuticInteractionService
+from .interaction_service import InteractionRecord, NvidiaTherapeuticInteractionService
 from .memory_ingestion_config import TherapeuticMemoryConfig
 from .rate_limiter import NvidiaRateLimiter
 
@@ -115,12 +115,14 @@ Maintain professional boundaries and safety protocols at all times."""
         response_text = await self.generate_content(message, system_prompt)
         crisis_severity = self.processor.detect_crisis(message)
         self.interactions.store_interaction(
-            user_id=user_id,
-            query=message,
-            response=response_text,
-            session_id=session_id,
-            provider_metadata=self._memory_metadata(),
-            crisis_severity=crisis_severity,
+            InteractionRecord(
+                user_id=user_id,
+                query=message,
+                response=response_text,
+                session_id=session_id,
+                provider_metadata=self._memory_metadata(),
+                crisis_severity=crisis_severity,
+            )
         )
         return response_text
 
