@@ -59,15 +59,17 @@ from typing import TYPE_CHECKING, Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import build_agent_tool_sft_v9 as v9
+import agent_tool_sft_chain as _chain
+
+v9 = _chain.v9
 
 # The script runs as a file, so it imports its siblings by bare name; mypy can
 # only type them through the package path. Same module, one import per audience.
+v26 = _chain.v26
+
 if TYPE_CHECKING:
-    import training.build_agent_tool_sft_v26 as v26
     import training.build_agent_tool_sft_v29 as v29
 else:
-    import build_agent_tool_sft_v26 as v26
     import build_agent_tool_sft_v29 as v29
 
 ROOT = v26.ROOT
