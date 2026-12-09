@@ -21,6 +21,10 @@ from ai.sourcing.journal.compliance.privacy_verifier import (
     PrivacyVerifier,
 )
 
+COMPLIANCE_HIGH_MIN = 0.8
+COMPLIANCE_MEDIUM_MIN = 0.5
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -269,9 +273,9 @@ class ComplianceChecker:
 
     def _determine_compliance_status(self, result: ComplianceResult) -> str:
         """Determine overall compliance status."""
-        if result.overall_compliance_score >= 0.8:
+        if result.overall_compliance_score >= COMPLIANCE_HIGH_MIN:
             return "compliant"
-        if result.overall_compliance_score >= 0.5:
+        if result.overall_compliance_score >= COMPLIANCE_MEDIUM_MIN:
             return "partially_compliant"
         return "non_compliant"
 
@@ -333,4 +337,4 @@ class ComplianceChecker:
             return True
 
         # 4. Overall low compliance score
-        return result.overall_compliance_score < 0.5
+        return result.overall_compliance_score < COMPLIANCE_MEDIUM_MIN

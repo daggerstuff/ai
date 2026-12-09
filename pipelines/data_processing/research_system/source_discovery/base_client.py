@@ -14,6 +14,11 @@ import requests
 
 from ai.pipelines.data_processing.research_system.config import get_config
 
+HTTP_TOO_MANY_REQUESTS = 429
+HTTP_SERVER_ERROR_MIN = 500
+HTTP_SERVER_ERROR_MAX = 600
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -255,14 +260,14 @@ class BaseAPIClient:
 
         except requests.exceptions.HTTPError as e:
             # Handle rate limiting
-            if e.response and e.response.status_code == 429:
+            if e.response and e.response.status_code == HTTP_TOO_MANY_REQUESTS:
                 self._stats["errors"] += 1
                 raise RateLimitError(
                     f"Rate limit exceeded for {self.service_name}", status_code=429, response=e.response
                 ) from e
 
             # Retry on server errors
-            if e.response and 500 <= e.response.status_code < 600:
+            if e.response and HTTP_SERVER_ERROR_MIN <= e.response.status_code < HTTP_SERVER_ERROR_MAX:
                 return self._retry_request(endpoint, params, method, use_cache, cache_ttl, attempt, e)
 
             # Client errors - don't retry

@@ -17,6 +17,14 @@ from urllib3.util.retry import Retry
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+HTTP_OK = 200
+RELEVANCE_HIGH_MIN = 0.7
+RELEVANCE_MEDIUM_MIN = 0.4
+QUALITY_HIGH_MIN = 0.8
+QUALITY_MEDIUM_MIN = 0.5
+HTTP_NO_CONTENT = 204
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -291,9 +299,9 @@ class BasePublisher(abc.ABC):
         score = min(score, 1.0)
 
         # Assign stage based on relevance score
-        if score >= 0.8:
+        if score >= QUALITY_HIGH_MIN:
             metadata.stage_assignment = "stage2_therapeutic_expertise"
-        elif score >= 0.5:
+        elif score >= QUALITY_MEDIUM_MIN:
             metadata.stage_assignment = "stage1_foundation"
         else:
             metadata.stage_assignment = "stage1_foundation"  # Default to foundation
@@ -339,7 +347,7 @@ class BasePublisher(abc.ABC):
 
             response.raise_for_status()
 
-            if response.status_code == 204:  # No content
+            if response.status_code == HTTP_NO_CONTENT:  # No content
                 return {}
 
             return response.json()

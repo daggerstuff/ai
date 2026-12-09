@@ -33,6 +33,10 @@ from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatas
 from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 
 # File extensions we consider as potential data files
+MIN_TURNS = 2
+INFORMAL_TEXT_MAX_CHARS = 280
+
+
 _DATA_EXTENSIONS = {".csv", ".json", ".jsonl", ".tsv"}
 
 # Directories to skip when scanning repo trees
@@ -283,7 +287,7 @@ def _csv_to_chatml_records(
                 "task_type": "symptom_classification" if label else "therapy_response_generation",
                 "diagnostic_tag": label or None,
                 "demographic_tags": [],
-                "linguistic_style": "informal" if len(text) < 280 else "mixed",
+                "linguistic_style": "informal" if len(text) < INFORMAL_TEXT_MAX_CHARS else "mixed",
                 "clinical_reviewed": False,
                 "provenance": provenance_fn(),
             }
@@ -321,7 +325,7 @@ def _json_to_chatml_records(
 
         # Pattern 1: Pre-formatted messages array (already ChatML-like)
         messages = item.get("messages")
-        if isinstance(messages, list) and len(messages) >= 2:
+        if isinstance(messages, list) and len(messages) >= MIN_TURNS:
             valid = True
             for msg in messages:
                 if not isinstance(msg, dict):
@@ -353,7 +357,7 @@ def _json_to_chatml_records(
 
         # Pattern 2: Conversation with dialog/turns/conversation key
         turns = item.get("dialog") or item.get("turns") or item.get("conversation") or []
-        if isinstance(turns, list) and len(turns) >= 2:
+        if isinstance(turns, list) and len(turns) >= MIN_TURNS:
             chatml_messages: list[dict[str, str]] = []
 
             # Add system message if situation/context exists
@@ -395,7 +399,7 @@ def _json_to_chatml_records(
                     else:
                         has_assistant = True
 
-            if has_user and has_assistant and len(chatml_messages) >= 2:
+            if has_user and has_assistant and len(chatml_messages) >= MIN_TURNS:
                 record = {
                     "messages": chatml_messages,
                     "source": source_name,
@@ -411,7 +415,7 @@ def _json_to_chatml_records(
 
         # Pattern 3: ShareGPT format (conversations key)
         conversations = item.get("conversations") or []
-        if isinstance(conversations, list) and len(conversations) >= 2:
+        if isinstance(conversations, list) and len(conversations) >= MIN_TURNS:
             chatml_messages = []
             has_user = False
             has_assistant = False
@@ -429,7 +433,7 @@ def _json_to_chatml_records(
                     chatml_messages.append({"role": "assistant", "content": value})
                     has_assistant = True
 
-            if has_user and has_assistant and len(chatml_messages) >= 2:
+            if has_user and has_assistant and len(chatml_messages) >= MIN_TURNS:
                 record = {
                     "messages": chatml_messages,
                     "source": source_name,
@@ -458,7 +462,7 @@ def _json_to_chatml_records(
                 "task_type": "symptom_classification",
                 "diagnostic_tag": label,
                 "demographic_tags": [],
-                "linguistic_style": "informal" if len(text) < 280 else "mixed",
+                "linguistic_style": "informal" if len(text) < INFORMAL_TEXT_MAX_CHARS else "mixed",
                 "clinical_reviewed": False,
                 "provenance": provenance_fn(),
             }

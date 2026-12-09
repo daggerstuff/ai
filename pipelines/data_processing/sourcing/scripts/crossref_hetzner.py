@@ -22,6 +22,9 @@ import os
 import sys
 from pathlib import Path
 
+MIN_VALUE_CHARS = 20
+
+
 HETZNER_DIR = Path("ai/data/raw/hetzner")
 OUR_DEDUPED = Path("ai/data/raw/deduped/all_deduped.jsonl")
 OUTPUT_DIR = Path("ai/data/raw/deduped")
@@ -91,7 +94,7 @@ def _extract_hetzner_text(record: dict) -> str:
     # Format 3: any other format — hash all string values
     parts = []
     for key, val in record.items():
-        if isinstance(val, str) and len(val) > 20:
+        if isinstance(val, str) and len(val) > MIN_VALUE_CHARS:
             parts.append(f"{key}:{_normalize(val)}")
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 

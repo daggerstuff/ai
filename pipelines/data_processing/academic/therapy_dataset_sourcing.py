@@ -18,6 +18,22 @@ from typing import Any
 
 import requests
 
+HTTP_OK = 200
+HTTP_TOO_MANY_REQUESTS = 429
+QUALITY_HIGH_MIN = 0.7
+QUALITY_MEDIUM_MIN = 0.4
+AVG_TURNS_HIGH_MIN = 20
+AVG_TURNS_MEDIUM_MIN = 10
+AVG_TURNS_LOW_MIN = 5
+MIN_THERAPY_KEYWORD_MATCHES = 2
+DOWNLOADS_HIGH_MIN = 10000
+DOWNLOADS_MEDIUM_MIN = 1000
+DOWNLOADS_LOW_MIN = 100
+LIKES_HIGH_MIN = 100
+LIKES_MEDIUM_MIN = 50
+LIKES_LOW_MIN = 10
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -173,7 +189,7 @@ class TherapyDatasetSourcing:
         try:
             response = requests.get(search_url, params=params, headers=headers, timeout=15)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"HuggingFace Error: {response.status_code}")
                 return []
 
@@ -213,7 +229,7 @@ class TherapyDatasetSourcing:
             info_url = f"{self.hf_api_base}/datasets/{dataset_id}"
             response = requests.get(info_url, headers=headers, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 return None
 
             data = response.json()
@@ -276,7 +292,7 @@ class TherapyDatasetSourcing:
             params = {"dataset": dataset_id, "config": "default", "split": "train"}
             response = requests.get(rows_url, params=params, headers=headers, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 return None, None, None
 
             data = response.json()
@@ -323,11 +339,11 @@ class TherapyDatasetSourcing:
         if avg_turns is None:
             return None
 
-        if avg_turns >= 20:
+        if avg_turns >= AVG_TURNS_HIGH_MIN:
             return ConversationFormat.MULTI_TURN.value
-        if avg_turns >= 10:
+        if avg_turns >= AVG_TURNS_MEDIUM_MIN:
             return ConversationFormat.MEDIUM_TURN.value
-        if avg_turns >= 5:
+        if avg_turns >= AVG_TURNS_LOW_MIN:
             return ConversationFormat.SHORT_TURN.value
         return ConversationFormat.SINGLE_TURN.value
 
@@ -343,7 +359,7 @@ class TherapyDatasetSourcing:
 
         # Check for therapy keywords
         matches = sum(1 for kw in self.therapy_keywords if kw in text_to_check)
-        return matches >= 2  # At least 2 therapy keywords
+        return matches >= MIN_THERAPY_KEYWORD_MATCHES  # At least 2 therapy keywords
 
     def _calculate_quality_score(self, dataset: dict[str, Any]) -> float:
         """Calculate quality score (0.0-1.0)"""
@@ -351,20 +367,20 @@ class TherapyDatasetSourcing:
 
         # Downloads (max 0.3)
         downloads = dataset.get("downloads", 0)
-        if downloads > 10000:
+        if downloads > DOWNLOADS_HIGH_MIN:
             score += 0.3
-        elif downloads > 1000:
+        elif downloads > DOWNLOADS_MEDIUM_MIN:
             score += 0.2
-        elif downloads > 100:
+        elif downloads > DOWNLOADS_LOW_MIN:
             score += 0.1
 
         # Likes (max 0.2)
         likes = dataset.get("likes", 0)
-        if likes > 100:
+        if likes > LIKES_HIGH_MIN:
             score += 0.2
-        elif likes > 50:
+        elif likes > LIKES_MEDIUM_MIN:
             score += 0.15
-        elif likes > 10:
+        elif likes > LIKES_LOW_MIN:
             score += 0.1
 
         # Quality indicators in description/tags (max 0.3)
@@ -523,9 +539,9 @@ class TherapyDatasetSourcing:
             report.append(f"Max Turns Dataset: {max_turns_dataset.name} ({max_turns_dataset.avg_turns:.0f} turns)\n")
 
         # Quality distribution
-        high_quality = len([d for d in datasets if d.quality_score >= 0.7])
-        medium_quality = len([d for d in datasets if 0.4 <= d.quality_score < 0.7])
-        low_quality = len([d for d in datasets if d.quality_score < 0.4])
+        high_quality = len([d for d in datasets if d.quality_score >= QUALITY_HIGH_MIN])
+        medium_quality = len([d for d in datasets if QUALITY_MEDIUM_MIN <= d.quality_score < QUALITY_HIGH_MIN])
+        low_quality = len([d for d in datasets if d.quality_score < QUALITY_MEDIUM_MIN])
 
         report.append("Quality Distribution:")
         report.append(f"  High (≥0.7):   {high_quality}")

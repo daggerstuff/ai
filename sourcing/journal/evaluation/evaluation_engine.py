@@ -22,6 +22,14 @@ try:
 except ImportError:
     COMPLIANCE_AVAILABLE = False
 
+WEIGHT_SUM_TOLERANCE = 0.01
+METADATA_SCORE_HIGH_MIN = 3
+METADATA_SCORE_MEDIUM_MIN = 2
+FINAL_SCORE_PASS_MIN = 5
+THERAPEUTIC_RELEVANCE_HIGH_MIN = 8
+DATA_STRUCTURE_QUALITY_HIGH_MIN = 8
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -128,7 +136,7 @@ class EvaluationConfig:
             + self.training_integration_weight
             + self.ethical_accessibility_weight
         )
-        if abs(total_weight - 1.0) > 0.01:
+        if abs(total_weight - 1.0) > WEIGHT_SUM_TOLERANCE:
             errors.append(f"Evaluation weights must sum to 1.0, got {total_weight}")
         if self.high_priority_threshold <= self.medium_priority_threshold:
             errors.append("high_priority_threshold must be greater than medium_priority_threshold")
@@ -391,10 +399,10 @@ class DatasetEvaluationEngine:
         if source.publication_date:
             metadata_score += 1
 
-        if metadata_score >= 3:
+        if metadata_score >= METADATA_SCORE_HIGH_MIN:
             score += 2
             notes_parts.append("Comprehensive metadata available")
-        elif metadata_score >= 2:
+        elif metadata_score >= METADATA_SCORE_MEDIUM_MIN:
             score += 1
             notes_parts.append("Partial metadata available")
         else:
@@ -546,7 +554,7 @@ class DatasetEvaluationEngine:
         final_score = max(1, min(10, round(score)))
 
         # Flag for manual review if score is low
-        if final_score < 5:
+        if final_score < FINAL_SCORE_PASS_MIN:
             notes_parts.append("⚠️ Manual ethical review recommended")
 
         notes = "; ".join(notes_parts) if notes_parts else "Standard ethical considerations"
@@ -614,11 +622,11 @@ class DatasetEvaluationEngine:
         advantages = []
 
         # High therapeutic relevance
-        if therapeutic_relevance >= 8:
+        if therapeutic_relevance >= THERAPEUTIC_RELEVANCE_HIGH_MIN:
             advantages.append("High therapeutic relevance for counseling contexts")
 
         # High data structure quality
-        if data_structure_quality >= 8:
+        if data_structure_quality >= DATA_STRUCTURE_QUALITY_HIGH_MIN:
             advantages.append("High-quality structured data with comprehensive metadata")
 
         # Contains transcripts

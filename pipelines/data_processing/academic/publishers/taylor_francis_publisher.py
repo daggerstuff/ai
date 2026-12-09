@@ -9,6 +9,11 @@ from typing import Any
 
 from .base_publisher import BasePublisher, BookContent, BookFormat, BookMetadata
 
+HTTP_OK = 200
+RELEVANCE_HIGH_MIN = 0.7
+RELEVANCE_MEDIUM_MIN = 0.4
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -50,7 +55,7 @@ class TaylorFrancisPublisher(BasePublisher):
                 timeout=10,
             )
 
-            if response.status_code == 200:
+            if response.status_code == HTTP_OK:
                 logger.info("✅ Taylor & Francis authentication successful")
                 return True
             logger.error(f"Taylor & Francis auth failed: {response.status_code}")
@@ -101,7 +106,7 @@ class TaylorFrancisPublisher(BasePublisher):
                 timeout=15,
             )
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"Taylor & Francis API error: {response.status_code}")
                 return []
 
@@ -153,9 +158,9 @@ class TaylorFrancisPublisher(BasePublisher):
             )
             metadata.therapeutic_relevance_score = relevance
 
-            if relevance >= 0.7:
+            if relevance >= RELEVANCE_HIGH_MIN:
                 metadata.stage_assignment = "stage2_therapeutic_expertise"
-            elif relevance >= 0.4:
+            elif relevance >= RELEVANCE_MEDIUM_MIN:
                 metadata.stage_assignment = "stage1_foundation"
 
             return metadata
@@ -170,7 +175,7 @@ class TaylorFrancisPublisher(BasePublisher):
         try:
             headers = {"Authorization": f"Bearer {self._auth_token}"}
             response = self.session.get(f"{self.api_base_url}/books/{book_id}", headers=headers, timeout=10)
-            if response.status_code == 200:
+            if response.status_code == HTTP_OK:
                 return self._parse_record(response.json(), "")
             return None
         except Exception as e:

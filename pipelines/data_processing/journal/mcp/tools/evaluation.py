@@ -14,6 +14,10 @@ from ai.pipelines.data_processing.journal.mcp.protocol import MCPError, MCPError
 from ai.pipelines.data_processing.journal.mcp.tools.base import MCPTool
 from ai.pipelines.data_processing.journal.models.dataset_models import DatasetEvaluation
 
+SCORE_SCALE_MIN = 1
+SCORE_SCALE_MAX = 10
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -451,13 +455,15 @@ class UpdateEvaluationTool(MCPTool):
                 raise ValueError("evaluation_id is required")
 
             # Validate score ranges if provided
-            if therapeutic_relevance is not None and not (1 <= therapeutic_relevance <= 10):
+            if therapeutic_relevance is not None and not (SCORE_SCALE_MIN <= therapeutic_relevance <= SCORE_SCALE_MAX):
                 raise ValueError("therapeutic_relevance must be between 1 and 10")
-            if data_structure_quality is not None and not (1 <= data_structure_quality <= 10):
+            if data_structure_quality is not None and not (
+                SCORE_SCALE_MIN <= data_structure_quality <= SCORE_SCALE_MAX
+            ):
                 raise ValueError("data_structure_quality must be between 1 and 10")
-            if training_integration is not None and not (1 <= training_integration <= 10):
+            if training_integration is not None and not (SCORE_SCALE_MIN <= training_integration <= SCORE_SCALE_MAX):
                 raise ValueError("training_integration must be between 1 and 10")
-            if ethical_accessibility is not None and not (1 <= ethical_accessibility <= 10):
+            if ethical_accessibility is not None and not (SCORE_SCALE_MIN <= ethical_accessibility <= SCORE_SCALE_MAX):
                 raise ValueError("ethical_accessibility must be between 1 and 10")
 
             # Update evaluation

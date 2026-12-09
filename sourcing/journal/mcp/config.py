@@ -12,6 +12,9 @@ from typing import Any
 
 from ai.sourcing.journal.cli.config import load_config
 
+MIN_PORT = 1
+MAX_PORT = 65535
+
 
 @dataclass
 class AuthConfig:
@@ -96,7 +99,7 @@ class MCPConfig:
 
     def _validate(self) -> None:
         """Validate configuration values."""
-        if self.port < 1 or self.port > 65535:
+        if self.port < MIN_PORT or self.port > MAX_PORT:
             raise ValueError(f"Invalid port number: {self.port}")
 
         if self.environment not in ("development", "staging", "production"):

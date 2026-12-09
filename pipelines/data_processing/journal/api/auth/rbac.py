@@ -9,6 +9,9 @@ from typing import Any
 
 from fastapi import HTTPException, status
 
+PERMISSION_PARTS = 2
+
+
 logger = logging.getLogger(__name__)
 
 # Role definitions
@@ -92,7 +95,7 @@ def check_permission(user: dict[str, Any] | None, permission: str) -> bool:
 
     # Check for wildcard match (e.g., "sessions:*" matches "sessions:read")
     permission_parts = permission.split(":")
-    if len(permission_parts) == 2:
+    if len(permission_parts) == PERMISSION_PARTS:
         resource, _action = permission_parts
         wildcard_permission = f"{resource}:*"
         if wildcard_permission in permissions:

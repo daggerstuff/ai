@@ -22,6 +22,9 @@ from typing import Any
 from ai.pipelines.data_processing.dataset_adapters.adapter_factory import register_adapter
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 
+MIN_MESSAGES = 3
+
+
 _SOURCE_URL = "https://huggingface.co/qiuhuachuan/PsyDial-D101"
 
 _HF_REPOS: list[tuple[str, str]] = [
@@ -123,7 +126,7 @@ class PsyDialAdapter(BaseDatasetAdapter):
 
             messages.append({"role": golden_role, "content": golden_content})
 
-            if len(messages) < 3:
+            if len(messages) < MIN_MESSAGES:
                 continue
 
             record: dict[str, Any] = {

@@ -1,6 +1,8 @@
 from enum import Enum
 from typing import Any
 
+MAX_NEGLECT_COUNT = 3
+
 
 class State(Enum):
     PRESENTATION = "presentation"
@@ -37,7 +39,7 @@ class PersonaStateMachine:
                     self.variables["disclosed_symptoms"].append("medical_history")
             elif action == "neglect":
                 self.neglect_count += 1
-                if self.neglect_count >= 3:
+                if self.neglect_count >= MAX_NEGLECT_COUNT:
                     self.current_state = State.ESCALATION
                     self.variables["pain_level"] = min(10, self.variables["pain_level"] + 2)
                     self.variables["anxiety_level"] = min(10, self.variables["anxiety_level"] + 2)

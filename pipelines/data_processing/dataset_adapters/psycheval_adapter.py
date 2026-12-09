@@ -26,6 +26,9 @@ from typing import Any
 from ai.pipelines.data_processing.dataset_adapters.adapter_factory import register_adapter
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 
+MIN_MESSAGES = 3
+
+
 _S3_PREFIX = "whitebat:training/pixelated-empathy/output/psycheval/raw/PsychEval/"
 _SOURCE_URL = "https://github.com/PsychEval/PsychEval"
 
@@ -153,7 +156,7 @@ class PsychEvalAdapter(BaseDatasetAdapter):
                         if text:
                             messages.append({"role": "user", "content": text})
 
-                if len(messages) < 3:
+                if len(messages) < MIN_MESSAGES:
                     continue
 
                 has_user = any(m["role"] == "user" for m in messages)

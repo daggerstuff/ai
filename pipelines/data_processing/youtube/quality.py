@@ -12,6 +12,26 @@ import logging
 from dataclasses import dataclass
 from enum import StrEnum
 
+# Quality-scoring thresholds — preserve exact values.
+DESCRIPTION_LENGTH_SHORT_MIN = 50
+DESCRIPTION_LENGTH_SHORT_MAX = 500
+DESCRIPTION_LENGTH_IDEAL_MIN = 501
+DESCRIPTION_LENGTH_IDEAL_MAX = 2000
+DESCRIPTION_LENGTH_LONG_MIN = 2001
+COMMENT_TO_VIEW_RATIO_HIGH = 0.005
+COMMENT_TO_VIEW_RATIO_VERY_HIGH = 0.01
+SUBSCRIBER_GROWTH_RATE_HIGH = 0.05
+UPLOAD_FREQUENCY_WEEKLY_MAX_DAYS = 7
+SOCIAL_MEDIA_PRESENCE_MIN = 3
+SCENE_DESCRIPTION_MIN_COLONS = 10
+SAMPLE_RATE_CD_MIN = 48000
+SAMPLE_RATE_HIGH_MIN = 44100
+SAMPLE_RATE_GOOD_MIN = 16000
+SAMPLE_RATE_ACCEPTABLE_MIN = 8000
+STANDARD_SAMPLE_RATE_MIN = 44100
+STANDARD_SAMPLE_RATE_MAX = 48000
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -49,13 +69,13 @@ class AudioQualityMetrics:
 
         # Sample rate scoring
         if self.sample_rate:
-            if self.sample_rate >= 48000:
+            if self.sample_rate >= SAMPLE_RATE_CD_MIN:
                 score += 0.3
-            elif self.sample_rate >= 44100:
+            elif self.sample_rate >= SAMPLE_RATE_HIGH_MIN:
                 score += 0.25
-            elif self.sample_rate >= 16000:
+            elif self.sample_rate >= SAMPLE_RATE_GOOD_MIN:
                 score += 0.2
-            elif self.sample_rate >= 8000:
+            elif self.sample_rate >= SAMPLE_RATE_ACCEPTABLE_MIN:
                 score += 0.15
 
         # Quality scoring
@@ -96,9 +116,9 @@ class VideoContentMetrics:
 
         # Reasonable length descriptions are valuable
         if self.description_length:
-            if 50 <= self.description_length <= 500:
+            if DESCRIPTION_LENGTH_SHORT_MIN <= self.description_length <= DESCRIPTION_LENGTH_SHORT_MAX:
                 score += 0.2
-            elif 501 <= self.description_length <= 2000:
+            elif DESCRIPTION_LENGTH_IDEAL_MIN <= self.description_length <= DESCRIPTION_LENGTH_IDEAL_MAX:
                 score += 0.4
 
         return min(score, 1.0)
@@ -123,22 +143,22 @@ class ChannelEngagementMetrics:
         score += min(self.average_view_count / 1000, 0.3)
 
         # Comment engagement
-        if self.comment_to_view_ratio > 0.005:  # 0.5% ratio
+        if self.comment_to_view_ratio > COMMENT_TO_VIEW_RATIO_HIGH:  # 0.5% ratio
             score += 0.2
-        if self.comment_to_view_ratio > 0.01:  # 1% ratio
+        if self.comment_to_view_ratio > COMMENT_TO_VIEW_RATIO_VERY_HIGH:  # 1% ratio
             score += 0.3
 
         # Consistency (engagement that doesn't fluctuates)
         score += 0.2
 
         # Recent growth
-        if self.subscriber_growth_rate > 0.05:  # +5% growth monthly
+        if self.subscriber_growth_rate > SUBSCRIBER_GROWTH_RATE_HIGH:  # +5% growth monthly
             score += 0.1
         elif self.subscriber_growth_rate > 0:  # Any positive growth
             score += 0.05
 
         # Regular uploads
-        if 0 < self.video_upload_frequency_days <= 7:  # At least weekly
+        if 0 < self.video_upload_frequency_days <= UPLOAD_FREQUENCY_WEEKLY_MAX_DAYS:  # At least weekly
             score += 0.1
 
         return min(score, 1.0)
@@ -182,7 +202,7 @@ class ProfessionalIndicators:
             score += 0.15
 
         # Social media presence (multiple platforms suggests reach)
-        if self.social_media_presence >= 3:
+        if self.social_media_presence >= SOCIAL_MEDIA_PRESENCE_MIN:
             score += 0.1
 
         # Certifications
@@ -211,11 +231,11 @@ def analyze_audio_from_metadata(
         estimated_sample_rate = int(bitrate * 8 / duration_seconds)
         quality = AudioQualityMetrics()
 
-        if 44100 <= estimated_sample_rate <= 48000:
+        if STANDARD_SAMPLE_RATE_MIN <= estimated_sample_rate <= STANDARD_SAMPLE_RATE_MAX:
             quality.sample_rate = 48000
-        elif 16000 <= estimated_sample_rate <= 44100:
+        elif SAMPLE_RATE_GOOD_MIN <= estimated_sample_rate <= STANDARD_SAMPLE_RATE_MIN:
             quality.sample_rate = 44100
-        elif 8000 <= estimated_sample_rate <= 16000:
+        elif SAMPLE_RATE_ACCEPTABLE_MIN <= estimated_sample_rate <= SAMPLE_RATE_GOOD_MIN:
             quality.sample_rate = 8000
         else:
             quality.sample_rate = 8000
@@ -329,7 +349,7 @@ def detect_transcript_features(description: str) -> dict:
     features["has_emotion_markers"] = any(kw in text for kw in emotion_keywords)
 
     # Scene descriptions
-    features["has_scene_descriptions"] = len(text.split(":")) > 10
+    features["has_scene_descriptions"] = len(text.split(":")) > SCENE_DESCRIPTION_MIN_COLONS
 
     # Language detection (simplified)
     language_indicators = {

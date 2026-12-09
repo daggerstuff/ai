@@ -13,6 +13,9 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
+MAX_PROGRESS_HISTORY = 100
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -142,7 +145,7 @@ class ProgressStreamer:
             self._progress_history[update.operation_id].append(update)
 
             # Keep only last 100 updates per operation
-            if len(self._progress_history[update.operation_id]) > 100:
+            if len(self._progress_history[update.operation_id]) > MAX_PROGRESS_HISTORY:
                 self._progress_history[update.operation_id] = self._progress_history[update.operation_id][-100:]
 
         # Broadcast to operation-specific subscribers

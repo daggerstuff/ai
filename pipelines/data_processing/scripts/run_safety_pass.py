@@ -40,6 +40,9 @@ from pipelines.data_processing.processors.safety_processors import (
 )
 
 # Shard size matches extract_everything.py's SHARD_SIZE for consistency
+MIN_SAMPLE_FINDINGS = 50
+
+
 SHARD_SIZE = 50000
 
 logger = logging.getLogger(__name__)
@@ -231,7 +234,7 @@ def run_pass(input_path: Path, out_dir: Path, shard_size: int = SHARD_SIZE) -> d
             tox_by_category[cat] = tox_by_category.get(cat, 0) + 1
         clinical_match_count += len(report.clinical_matches_summary)
 
-        if len(sample_toxic_findings) < 50 and report.toxicity_findings_summary:
+        if len(sample_toxic_findings) < MIN_SAMPLE_FINDINGS and report.toxicity_findings_summary:
             remaining = 50 - len(sample_toxic_findings)
             sample_toxic_findings.extend(report.toxicity_findings_summary[: min(3, remaining)])
 

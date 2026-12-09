@@ -21,6 +21,9 @@ from typing import Any
 from ai.pipelines.data_processing.dataset_adapters.base_adapter import BaseDatasetAdapter
 from ai.sourcing.dataset_adapters.adapter_factory import register_adapter
 
+MIN_TURNS = 2
+
+
 _SOURCE_URL = "https://arxiv.org/abs/2606.03132"
 _ACCESS_METHOD = "request"
 _ORIGINAL_FORMAT = "json"
@@ -151,7 +154,7 @@ class DMTCorpusAdapter(BaseDatasetAdapter):
                 role = self._map_role(speaker)
                 messages.append({"role": role, "content": utterance})
 
-            if len(messages) < 2:
+            if len(messages) < MIN_TURNS:
                 continue
             roles = {m["role"] for m in messages}
             if "user" not in roles or "assistant" not in roles:

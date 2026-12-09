@@ -8,6 +8,9 @@ including dataset sources, evaluations, access requests, and integration plans.
 from dataclasses import dataclass, field
 from datetime import datetime
 
+SCORE_SCALE_MIN = 1
+SCORE_SCALE_MAX = 10
+
 
 @dataclass
 class DatasetSource:
@@ -103,10 +106,10 @@ class DatasetEvaluation:
         ]
 
         for field_name, score in score_fields:
-            if not 1 <= score <= 10:
+            if not SCORE_SCALE_MIN <= score <= SCORE_SCALE_MAX:
                 errors.append(f"{field_name} must be between 1 and 10")
 
-        if not 0 <= self.overall_score <= 10:
+        if not 0 <= self.overall_score <= SCORE_SCALE_MAX:
             errors.append("overall_score must be between 0 and 10")
 
         valid_tiers = ["high", "medium", "low"]

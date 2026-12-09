@@ -28,6 +28,8 @@ from ai.pipelines.data_processing.youtube.models import (
     QualityMetrics,
 )
 
+MAX_DISPLAYED_CATEGORIES = 3
+
 
 def setup_logging(level: str = "INFO"):
     """Configure logging with color support."""
@@ -124,7 +126,7 @@ def command_list_registry(args) -> int:
             }.get(channel.status, "⚪")
 
             categories = ", ".join([c.value for c in channel.categories[:3]])
-            if len(channel.categories) > 3:
+            if len(channel.categories) > MAX_DISPLAYED_CATEGORIES:
                 categories = f"{categories}, ..."
 
         return 0

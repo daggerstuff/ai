@@ -10,6 +10,11 @@ from typing import Any
 
 from .base_publisher import BasePublisher, BookContent, BookFormat, BookMetadata
 
+HTTP_OK = 200
+RELEVANCE_HIGH_MIN = 0.7
+RELEVANCE_MEDIUM_MIN = 0.4
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -61,7 +66,7 @@ class SpringerPublisher(BasePublisher):
 
             response = self.session.get(test_url, params=params, timeout=10)
 
-            if response.status_code == 200:
+            if response.status_code == HTTP_OK:
                 logger.info("✅ Springer authentication successful")
                 return True
             logger.error(f"Springer authentication failed: {response.status_code}")
@@ -125,7 +130,7 @@ class SpringerPublisher(BasePublisher):
             url = f"{self.api_base_url}/metadata/json"
             response = self.session.get(url, params=params, timeout=15)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"Springer API error: {response.status_code}")
                 return []
 
@@ -230,9 +235,9 @@ class SpringerPublisher(BasePublisher):
             metadata.therapeutic_relevance_score = relevance_score
 
             # Assign to stage based on relevance
-            if relevance_score >= 0.7:
+            if relevance_score >= RELEVANCE_HIGH_MIN:
                 metadata.stage_assignment = "stage2_therapeutic_expertise"
-            elif relevance_score >= 0.4:
+            elif relevance_score >= RELEVANCE_MEDIUM_MIN:
                 metadata.stage_assignment = "stage1_foundation"
 
             return metadata
@@ -266,7 +271,7 @@ class SpringerPublisher(BasePublisher):
 
             response = self.session.get(url, params=params, timeout=10)
 
-            if response.status_code != 200:
+            if response.status_code != HTTP_OK:
                 logger.error(f"Springer metadata error: {response.status_code}")
                 return None
 
