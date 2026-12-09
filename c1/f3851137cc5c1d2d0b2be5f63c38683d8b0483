@@ -1,0 +1,26 @@
+qa/testing/test_receipts.py
+  s_b622ace3473158::t_fc10b92d012b9b 10
+README.md
+  s_b622ace3473158::t_8f122b4997b7dc 139
+qa/testing/test_vertical_fidelity_stack.py
+  s_b622ace3473158::t_3e3d3242042e2c 139,200
+  s_b622ace3473158::t_c2acd5642d1d73 17
+qa/testing/test_receipt_persistence.py
+  s_b622ace3473158::t_1dc2525f2e923b 8,15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c1f3851137cc5c1d2d0b2be5f63c38683d8b0483",
+  "prompts": {},
+  "sessions": {
+    "s_b622ace3473158": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9871941b-365a-43b0-a544-e1487ca57475",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

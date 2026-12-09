@@ -1,0 +1,19 @@
+qa/validation/inference_safety_filter.py
+  s_677b59ffd01611::t_25f1223127a3cd 28-34,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e404f6395bf47b10c0533809b0092768727e4b05",
+  "prompts": {},
+  "sessions": {
+    "s_677b59ffd01611": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9f7a0df7-941e-494a-bd02-9e961914ce03",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
