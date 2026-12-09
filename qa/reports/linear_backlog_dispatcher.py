@@ -8,6 +8,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,28 @@ def _format_payload(payload: Any) -> str:
     return json.dumps(payload, ensure_ascii=False)
 
 
+@dataclass(frozen=True)
+class LinearDispatcherConfig:
+    """Configuration for Linear GraphQL dispatch and retries."""
+
+    linear_api_url: str = "https://api.linear.app/graphql"
+    linear_api_key_env: str = "LINEAR_API_KEY"
+    linear_team_key: str | None = None
+    linear_team_id_env: str = "LINEAR_TEAM_ID"
+    linear_project_id_env: str = "LINEAR_PROJECT_ID"
+    linear_parent_issue_id_env: str = "LINEAR_PARENT_ISSUE_ID"
+    request_timeout: int = 12
+    max_retries: int = 3
+
+
+@dataclass(frozen=True)
+class _ActionDispatchState:
+    action: dict[str, Any]
+    issue_state: dict[str, str]
+    record: dict[str, Any]
+    result: dict[str, Any]
+
+
 class LinearBacklogDispatcher:
     """Write actionable Linear artifacts and optionally submit them via GraphQL."""
 
@@ -24,26 +47,20 @@ class LinearBacklogDispatcher:
         self,
         *,
         queue_path: str = "monitoring/linear_backlog_artifacts/pending_actions.jsonl",
-        linear_api_url: str = "https://api.linear.app/graphql",
-        linear_api_key_env: str = "LINEAR_API_KEY",
-        linear_team_key: str | None = None,
-        linear_team_id_env: str = "LINEAR_TEAM_ID",
-        linear_project_id_env: str = "LINEAR_PROJECT_ID",
-        linear_parent_issue_id_env: str = "LINEAR_PARENT_ISSUE_ID",
-        request_timeout: int = 12,
-        max_retries: int = 3,
         issue_state_path: str | None = None,
+        config: LinearDispatcherConfig | None = None,
     ):
+        cfg = config or LinearDispatcherConfig()
         self.queue_path = Path(queue_path)
         self.queue_path.parent.mkdir(parents=True, exist_ok=True)
-        self.linear_api_url = linear_api_url
-        self.linear_api_key = os.getenv(linear_api_key_env, "").strip()
-        self.linear_team_key = linear_team_key or os.getenv("LINEAR_TEAM_KEY", "").strip()
-        self.linear_team_id = os.getenv(linear_team_id_env, "").strip()
-        self.linear_project_id = os.getenv(linear_project_id_env, "").strip()
-        self.linear_parent_issue_id = os.getenv(linear_parent_issue_id_env, "").strip()
-        self.request_timeout = request_timeout
-        self.max_retries = max(1, max_retries)
+        self.linear_api_url = cfg.linear_api_url
+        self.linear_api_key = os.getenv(cfg.linear_api_key_env, "").strip()
+        self.linear_team_key = cfg.linear_team_key or os.getenv("LINEAR_TEAM_KEY", "").strip()
+        self.linear_team_id = os.getenv(cfg.linear_team_id_env, "").strip()
+        self.linear_project_id = os.getenv(cfg.linear_project_id_env, "").strip()
+        self.linear_parent_issue_id = os.getenv(cfg.linear_parent_issue_id_env, "").strip()
+        self.request_timeout = cfg.request_timeout
+        self.max_retries = max(1, cfg.max_retries)
         self.state_path = (
             Path(issue_state_path) if issue_state_path else self.queue_path.parent / "linear_backlog_issue_state.json"
         )
@@ -259,6 +276,94 @@ class LinearBacklogDispatcher:
             return status, issue, error
         return self._dispatch_create(action)
 
+    def _is_circuit_open(self) -> bool:
+        if self.state != "open":
+            return False
+        if (
+            self.last_failure_time
+            and (datetime.now(UTC) - self.last_failure_time).total_seconds() > self.recovery_timeout
+        ):
+            self.state = "half-open"
+            return False
+        return True
+
+    @staticmethod
+    def _new_action_record(
+        index: int, action: dict[str, Any], status: str = "queued", error: str | None = None
+    ) -> dict[str, Any]:
+        record: dict[str, Any] = {
+            "action_index": index,
+            "change_id": action.get("change_id"),
+            "title": action.get("title"),
+            "status": status,
+            "queued_at": datetime.now(UTC).isoformat(),
+        }
+        if status == "queued" or error is not None:
+            record["error"] = error
+        return record
+
+    def _record_success_status(
+        self,
+        status: str,
+        issue: dict[str, Any] | None,
+        ctx: _ActionDispatchState,
+    ) -> None:
+        ctx.record["status"] = status
+        ctx.record["linear_issue"] = issue or {}
+        ctx.result[status] += 1
+        if issue is None:
+            self._handle_api_failure({"error": f"Issue is None despite {status} status"}, ctx.record)
+            self._append_queue_record({**ctx.record, "payload": ctx.action})
+            ctx.result["failed"] += 1
+            return
+        if ctx.action.get("change_id"):
+            fallback_id = ctx.issue_state.get(ctx.action["change_id"]) if status == "updated" else ""
+            ctx.issue_state[ctx.action["change_id"]] = issue.get("id", fallback_id)
+        self.failure_count = 0
+        self.state = "closed"
+
+    def _process_action(
+        self,
+        index: int,
+        action: dict[str, Any],
+        issue_state: dict[str, str],
+        result: dict[str, Any],
+    ) -> dict[str, Any]:
+        if self._is_circuit_open():
+            record = self._new_action_record(index, action, status="failed", error="Circuit breaker is open")
+            self._append_queue_record({**record, "payload": action})
+            result["failed"] += 1
+            return record
+
+        record = self._new_action_record(index, action)
+        if not self.has_linear_credentials:
+            self._append_queue_record({**record, "payload": action})
+            result["queued"] += 1
+            return record
+
+        try:
+            status, issue, error = self._resolve_dispatch_status(action, issue_state)
+            if status in {"updated", "created"}:
+                self._record_success_status(
+                    status,
+                    issue,
+                    _ActionDispatchState(action=action, issue_state=issue_state, record=record, result=result),
+                )
+            else:
+                self._handle_api_failure({"error": error, "errors": error}, record)
+                self._append_queue_record({**record, "payload": action})
+                result["failed"] += 1
+        except (urllib.error.URLError, OSError, ValueError, TypeError, KeyError) as exc:
+            record["status"] = "failed"
+            record["error"] = str(exc)
+            self._append_queue_record({**record, "payload": action})
+            result["failed"] += 1
+            self.failure_count += 1
+            self.last_failure_time = datetime.now(UTC)
+            if self.failure_count >= self.failure_threshold:
+                self.state = "open"
+        return record
+
     def dispatch_backlog_actions(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Persist Linear-ready actions to queue and create issues when credentials exist."""
         actions = payload.get("actions", []) if isinstance(payload, dict) else []
@@ -279,108 +384,11 @@ class LinearBacklogDispatcher:
         }
 
         issue_state = self._load_issue_state()
-
         for index, action in enumerate(actions):
-            # Check circuit breaker state
-            if self.state == "open":
-                # Check if recovery timeout has passed
-                if (
-                    self.last_failure_time
-                    and (datetime.now(UTC) - self.last_failure_time).total_seconds() > self.recovery_timeout
-                ):
-                    self.state = "half-open"
-                else:
-                    # Circuit is open, fail fast
-                    record = {
-                        "action_index": index,
-                        "change_id": action.get("change_id"),
-                        "title": action.get("title"),
-                        "status": "failed",
-                        "queued_at": datetime.now(UTC).isoformat(),
-                        "error": "Circuit breaker is open",
-                    }
-                    self._append_queue_record({**record, "payload": action})
-                    result["failed"] += 1
-                    result["items"].append(record)
-                    continue
-
-            record = {
-                "action_index": index,
-                "change_id": action.get("change_id"),
-                "title": action.get("title"),
-                "status": "queued",
-                "queued_at": datetime.now(UTC).isoformat(),
-                "error": None,
-            }
-
-            if not self.has_linear_credentials:
-                record["status"] = "queued"
-                self._append_queue_record({**record, "payload": action})
-                result["queued"] += 1
-                result["items"].append(record)
-                continue
-
-            try:
-                status, issue, error = self._resolve_dispatch_status(action, issue_state)
-
-                if status == "updated":
-                    record["status"] = "updated"
-                    record["linear_issue"] = issue or {}
-                    result["updated"] += 1
-                    if issue is None:
-                        self._handle_api_failure(
-                            {"error": "Issue is None despite updated status"},
-                            record,
-                        )
-                        self._append_queue_record({**record, "payload": action})
-                        result["failed"] += 1
-                        result["items"].append(record)
-                        continue
-                    if action.get("change_id"):
-                        existing_issue_id = issue_state.get(action["change_id"])
-                        issue_state[action["change_id"]] = issue.get("id", existing_issue_id)
-                    self.failure_count = 0
-                    self.state = "closed"
-                elif status == "created":
-                    record["status"] = "created"
-                    record["linear_issue"] = issue or {}
-                    result["created"] += 1
-                    if issue is None:
-                        self._handle_api_failure(
-                            {"error": "Issue is None despite created status"},
-                            record,
-                        )
-                        self._append_queue_record({**record, "payload": action})
-                        result["failed"] += 1
-                        result["items"].append(record)
-                        continue
-                    if action.get("change_id"):
-                        issue_state[action["change_id"]] = issue.get("id", "")
-                    self.failure_count = 0
-                    self.state = "closed"
-                else:
-                    self._handle_api_failure(
-                        {"error": error, "errors": error},
-                        record,
-                    )
-                    self._append_queue_record({**record, "payload": action})
-                    result["failed"] += 1
-            except (urllib.error.URLError, OSError, ValueError, TypeError, KeyError) as exc:
-                record["status"] = "failed"
-                record["error"] = str(exc)
-                self._append_queue_record({**record, "payload": action})
-                result["failed"] += 1
-
-                self.failure_count += 1
-                self.last_failure_time = datetime.now(UTC)
-                if self.failure_count >= self.failure_threshold:
-                    self.state = "open"
-
-            result["items"].append(record)
-
+            result["items"].append(self._process_action(index, action, issue_state, result))
         self._save_issue_state(issue_state)
 
         return result
 
 
-__all__ = ["LinearBacklogDispatcher"]
+__all__ = ["LinearBacklogDispatcher", "LinearDispatcherConfig"]

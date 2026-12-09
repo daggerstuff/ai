@@ -224,36 +224,38 @@ class QualityDistributionAnalyzer:
         except Exception:
             return {}
 
+    @staticmethod
+    def _is_normal_distribution(values_array: np.ndarray) -> bool:
+        test_values = values_array[: min(5000, len(values_array))]
+        try:
+            _shapiro_stat, shapiro_p = stats.shapiro(test_values)
+            return bool(shapiro_p > P_VALUE_THRESHOLD)
+        except Exception:
+            return False
+
+    @staticmethod
+    def _classify_skewness(values_array: np.ndarray) -> str:
+        try:
+            skewness = stats.skew(values_array)
+            if abs(skewness) < SYMMETRIC_SKEWNESS_THRESHOLD:
+                return "approximately_normal"
+            if skewness > 1:
+                return "right_skewed"
+            if skewness < -1:
+                return "left_skewed"
+            return "moderately_skewed"
+        except Exception:
+            return "unknown"
+
     def _detect_distribution_type(self, values: list[float]) -> str:
         """Detect the type of distribution"""
         try:
             values_array = np.array(values, dtype=float)
-
             if len(values_array) < MIN_DATA_POINTS:
                 return "insufficient_data"
-
-            # Test for normality (limit sample size for shapiro test)
-            test_values = values_array[: min(5000, len(values_array))]
-            try:
-                _shapiro_stat, shapiro_p = stats.shapiro(test_values)
-                if shapiro_p > P_VALUE_THRESHOLD:
-                    return "normal"
-            except Exception:
-                pass
-
-            # Check skewness for distribution type
-            try:
-                skewness = stats.skew(values_array)
-                if abs(skewness) < SYMMETRIC_SKEWNESS_THRESHOLD:
-                    return "approximately_normal"
-                if skewness > 1:
-                    return "right_skewed"
-                if skewness < -1:
-                    return "left_skewed"
-                return "moderately_skewed"
-            except Exception:
-                return "unknown"
-
+            if self._is_normal_distribution(values_array):
+                return "normal"
+            return self._classify_skewness(values_array)
         except Exception:
             return "unknown"
 

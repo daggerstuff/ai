@@ -12,6 +12,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 # Add the monitoring directory to the path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -166,85 +167,76 @@ def interactive_mode():
     }
 
 
+def _resolve_comparison_output_dir(output: str | None) -> Path:
+    if output:
+        output_dir = Path(output)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        return output_dir
+    return Path(tempfile.mkdtemp(prefix="quality_comparison_"))
+
+
+def _save_comparison_reports(reporter: QualityComparisonReporter, report: Any, report_format: str) -> list[str]:
+    saved_files = []
+    if report_format in ["json", "both"]:
+        json_path = reporter.save_report(report, report_format="json")
+        saved_files.append(json_path)
+        logger.info(f"💾 JSON report saved: {json_path}")
+    if report_format in ["html", "both"]:
+        html_path = reporter.save_report(report, report_format="html")
+        saved_files.append(html_path)
+        logger.info(f"💾 HTML report saved: {html_path}")
+    return saved_files
+
+
+def _load_filtered_comparison_data(comparator: QualityComparator, args: dict):
+    logger.info(f"📊 Loading comparison data ({args['days']} days)")
+    df = comparator.load_comparison_data(days_back=args["days"])
+    if df.empty:
+        logger.error("❌ No data available for analysis")
+        return None
+    logger.info(f"✅ Loaded {len(df)} quality records")
+
+    if args.get("tier"):
+        df = df[df["tier"] == args["tier"]]
+        logger.info(f"🎯 Filtered to tier: {args['tier']} ({len(df)} records)")
+    if args.get("dataset"):
+        df = df[df["dataset_name"] == args["dataset"]]
+        logger.info(f"📊 Filtered to dataset: {args['dataset']} ({len(df)} records)")
+    if df.empty:
+        logger.error("❌ No data remaining after filtering")
+        return None
+    return df
+
+
 def run_comparison_analysis(args):
     """Run the quality comparison analysis."""
     logger.info("🚀 Starting Quality Comparison System")
 
     try:
-        # Initialize comparator
         logger.info(f"🔧 Initializing comparator with database: {args['db_path']}")
         comparator = QualityComparator(db_path=args["db_path"])
-
-        # Setup output directory
-        if args["output"]:
-            output_dir = Path(args["output"])
-            output_dir.mkdir(parents=True, exist_ok=True)
-        else:
-            output_dir = Path(tempfile.mkdtemp(prefix="quality_comparison_"))
-
+        output_dir = _resolve_comparison_output_dir(args["output"])
         logger.info(f"📁 Output directory: {output_dir}")
 
-        # Initialize reporter
         reporter = QualityComparisonReporter(output_dir=str(output_dir))
         reporter.comparator = comparator
 
-        # Load data
-        logger.info(f"📊 Loading comparison data ({args['days']} days)")
-        df = comparator.load_comparison_data(days_back=args["days"])
-
-        if df.empty:
-            logger.error("❌ No data available for analysis")
+        df = _load_filtered_comparison_data(comparator, args)
+        if df is None:
             return False
 
-        logger.info(f"✅ Loaded {len(df)} quality records")
-
-        # Apply filters if specified
-        if args.get("tier"):
-            df = df[df["tier"] == args["tier"]]
-            logger.info(f"🎯 Filtered to tier: {args['tier']} ({len(df)} records)")
-
-        if args.get("dataset"):
-            df = df[df["dataset_name"] == args["dataset"]]
-            logger.info(f"📊 Filtered to dataset: {args['dataset']} ({len(df)} records)")
-
-        if df.empty:
-            logger.error("❌ No data remaining after filtering")
-            return False
-
-        # Generate comprehensive report
         logger.info("📈 Generating comprehensive comparison report")
         report = reporter.generate_comprehensive_report(days_back=args["days"])
-
         if not report:
             logger.error("❌ Failed to generate report")
             return False
 
-        # Save reports
-        saved_files = []
+        _save_comparison_reports(reporter, report, args["format"])
 
-        if args["format"] in ["json", "both"]:
-            json_path = reporter.save_report(report, report_format="json")
-            saved_files.append(json_path)
-            logger.info(f"💾 JSON report saved: {json_path}")
-
-        if args["format"] in ["html", "both"]:
-            html_path = reporter.save_report(report, report_format="html")
-            saved_files.append(html_path)
-            logger.info(f"💾 HTML report saved: {html_path}")
-
-        # Generate visualizations
         if args.get("visualizations", True):
             logger.info("📊 Creating comparison visualizations")
             visualizations = reporter.create_comparison_visualizations(report)
             logger.info(f"✅ Generated {len(visualizations)} visualizations")
-
-        # Display summary
-
-        for _file_path in saved_files:
-            pass
-
-        if args.get("visualizations", True):
-            pass
 
         return True
 

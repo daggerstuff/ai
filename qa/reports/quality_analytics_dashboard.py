@@ -428,117 +428,84 @@ class QualityAnalyticsDashboard:
 
         return fig
 
-    def run_dashboard(self):
-        """Run the Streamlit dashboard."""
-        st.set_page_config(
-            page_title="Quality Analytics Dashboard",
-            page_icon="📊",
-            layout="wide",
-            initial_sidebar_state="expanded",
-        )
-
-        st.title("📊 Quality Analytics Dashboard")
-        st.markdown("**Enterprise-grade quality analytics and visualization**")
-
-        # Sidebar controls
+    def _render_sidebar_controls(self) -> tuple[Any, list[str], float]:
+        """Render sidebar filter controls and return selected filter values."""
         st.sidebar.header("Dashboard Controls")
-
-        # Refresh button
         if st.sidebar.button("🔄 Refresh Data"):
             st.cache_data.clear()
             st.rerun()
 
-        # Date range filter
         date_range = st.sidebar.date_input(
             "Date Range",
             value=(datetime.now(UTC) - timedelta(days=30), datetime.now(UTC)),
             max_value=datetime.now(UTC),
         )
-
-        # Tier filter
-        available_tiers = [
-            "All",
-            "priority_1",
-            "priority_2",
-            "priority_3",
-            "professional",
-            "research",
-        ]
+        available_tiers = ["All", "priority_1", "priority_2", "priority_3", "professional", "research"]
         selected_tiers = st.sidebar.multiselect("Select Tiers", available_tiers, default=["All"])
-
-        # Quality threshold
         quality_threshold = st.sidebar.slider("Quality Threshold", min_value=0.0, max_value=1.0, value=0.6, step=0.1)
+        return date_range, selected_tiers, quality_threshold
 
-        # Load and process data
+    def _load_filtered_dashboard_data(
+        self,
+        date_range: Any,
+        selected_tiers: list[str],
+        quality_threshold: float,
+    ) -> pd.DataFrame:
+        """Load quality data and apply sidebar filters."""
         with st.spinner("Loading quality data..."):
             df = self.load_quality_data()
-
             if df.empty:
-                st.error("❌ No quality data available. Please ensure quality validation has been run.")
-                return
-
-            # Apply filters
+                return df
             if "All" not in selected_tiers:
                 df = df[df["tier"].isin(selected_tiers)]
-
             if len(date_range) == DATE_RANGE_EXPECTED_LENGTH:
                 start_date, end_date = date_range
                 df = df[(df["created_at"].dt.date >= start_date) & (df["created_at"].dt.date <= end_date)]
+            return df[df["overall_quality"] >= quality_threshold]
 
-            df = df[df["overall_quality"] >= quality_threshold]
-
-        # Calculate analytics
-        analytics = self.calculate_quality_analytics(df)
-
-        # Display key metrics
+    def _render_dashboard_metrics(self, analytics: QualityAnalytics) -> None:
+        """Render top-level KPI metrics row."""
         col1, col2, col3, col4 = st.columns(4)
-
         with col1:
             st.metric("Total Conversations", f"{analytics.total_conversations:,}", delta=None)
-
         with col2:
-            st.metric(
-                "Average Quality",
-                f"{analytics.average_quality:.3f}",
-                delta=f"{analytics.average_quality - QUALITY_FAIR_THRESHOLD:.3f}"
+            delta = (
+                f"{analytics.average_quality - QUALITY_FAIR_THRESHOLD:.3f}"
                 if analytics.average_quality > QUALITY_FAIR_THRESHOLD
-                else None,
+                else None
             )
-
+            st.metric("Average Quality", f"{analytics.average_quality:.3f}", delta=delta)
         with col3:
             excellent_count = analytics.quality_distribution.get("Excellent", 0)
             total = sum(analytics.quality_distribution.values()) if analytics.quality_distribution else 1
-            excellent_pct = (excellent_count / total) * 100
-            st.metric("Excellent Quality %", f"{excellent_pct:.1f}%", delta=None)
-
+            st.metric("Excellent Quality %", f"{(excellent_count / total) * 100:.1f}%", delta=None)
         with col4:
-            anomaly_count = len(analytics.anomalies)
-            st.metric("Quality Anomalies", anomaly_count, delta=None)
+            st.metric("Quality Anomalies", len(analytics.anomalies), delta=None)
 
-        # Main visualizations
+    def _render_dashboard_charts_and_exports(
+        self,
+        df: pd.DataFrame,
+        analytics: QualityAnalytics,
+        date_range: Any,
+        selected_tiers: list[str],
+        quality_threshold: float,
+    ) -> None:
+        """Render dashboard charts, recommendations, data table, and export controls."""
         st.header("📈 Quality Overview")
-        overview_chart = self.create_quality_overview_chart(analytics)
-        st.plotly_chart(overview_chart, use_container_width=True)
+        st.plotly_chart(self.create_quality_overview_chart(analytics), use_container_width=True)
 
-        # Detailed analysis
         col1, col2 = st.columns(2)
-
         with col1:
             st.header("🔥 Quality Heatmap")
-            heatmap_chart = self.create_detailed_quality_heatmap(df)
-            st.plotly_chart(heatmap_chart, use_container_width=True)
-
+            st.plotly_chart(self.create_detailed_quality_heatmap(df), use_container_width=True)
         with col2:
             st.header("⚠️ Anomaly Detection")
-            anomaly_chart = self.create_anomaly_detection_chart(analytics)
-            st.plotly_chart(anomaly_chart, use_container_width=True)
+            st.plotly_chart(self.create_anomaly_detection_chart(analytics), use_container_width=True)
 
-        # Recommendations
         st.header("💡 Quality Recommendations")
         for i, recommendation in enumerate(analytics.recommendations, 1):
             st.write(f"{i}. {recommendation}")
 
-        # Data table
         if st.checkbox("Show Raw Data"):
             st.header("📋 Quality Data Table")
             st.dataframe(
@@ -546,10 +513,8 @@ class QualityAnalyticsDashboard:
                 use_container_width=True,
             )
 
-        # Export functionality
         st.header("📤 Export Data")
         col1, col2 = st.columns(2)
-
         with col1:
             if st.button("Export Analytics Report"):
                 report_data = {
@@ -563,23 +528,41 @@ class QualityAnalyticsDashboard:
                         "quality_threshold": quality_threshold,
                     },
                 }
-
                 st.download_button(
                     label="Download JSON Report",
                     data=json.dumps(report_data, indent=2),
                     file_name=f"quality_analytics_report_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.json",
                     mime="application/json",
                 )
-
         with col2:
             if st.button("Export Quality Data"):
-                csv_data = df.to_csv(index=False)
                 st.download_button(
                     label="Download CSV Data",
-                    data=csv_data,
+                    data=df.to_csv(index=False),
                     file_name=f"quality_data_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.csv",
                     mime="text/csv",
                 )
+
+    def run_dashboard(self):
+        """Run the Streamlit dashboard."""
+        st.set_page_config(
+            page_title="Quality Analytics Dashboard",
+            page_icon="📊",
+            layout="wide",
+            initial_sidebar_state="expanded",
+        )
+        st.title("📊 Quality Analytics Dashboard")
+        st.markdown("**Enterprise-grade quality analytics and visualization**")
+
+        date_range, selected_tiers, quality_threshold = self._render_sidebar_controls()
+        df = self._load_filtered_dashboard_data(date_range, selected_tiers, quality_threshold)
+        if df.empty:
+            st.error("❌ No quality data available. Please ensure quality validation has been run.")
+            return
+
+        analytics = self.calculate_quality_analytics(df)
+        self._render_dashboard_metrics(analytics)
+        self._render_dashboard_charts_and_exports(df, analytics, date_range, selected_tiers, quality_threshold)
 
 
 def main():

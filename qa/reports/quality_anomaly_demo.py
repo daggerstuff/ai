@@ -156,26 +156,23 @@ class QualityAnomalyDemo:
     def _calculate_baseline_value(self, data: list[dict], metric: str) -> float | None:
         """Calculate baseline value for a metric"""
         try:
-            if metric == "conversation_length":
-                values = [r["turn_count"] for r in data if r["turn_count"]]
-                return np.mean(values) if values else None
-            if metric == "content_richness":
-                values = [r["word_count"] for r in data if r["word_count"]]
-                return np.mean(values) if values else None
-            if metric == "processing_efficiency":
-                total = len(data)
-                successful = len([r for r in data if r["processing_status"] == "processed"])
-                return (successful / total) * 100 if total > 0 else None
-            if metric == "tier_quality":
-                total = len(data)
-                priority = len([r for r in data if r["tier"] and "priority" in str(r["tier"])])
-                return (priority / total) * 100 if total > 0 else None
-            if metric == "dataset_diversity":
-                unique_datasets = len({r["dataset_source"] for r in data if r["dataset_source"]})
-                return float(unique_datasets)
-
-            return None
-
+            calculators = {
+                "conversation_length": lambda d: (
+                    np.mean(vals) if (vals := [r["turn_count"] for r in d if r["turn_count"]]) else None
+                ),
+                "content_richness": lambda d: (
+                    np.mean(vals) if (vals := [r["word_count"] for r in d if r["word_count"]]) else None
+                ),
+                "processing_efficiency": lambda d: (
+                    (len([r for r in d if r["processing_status"] == "processed"]) / len(d)) * 100 if d else None
+                ),
+                "tier_quality": lambda d: (
+                    (len([r for r in d if r["tier"] and "priority" in str(r["tier"])]) / len(d)) * 100 if d else None
+                ),
+                "dataset_diversity": lambda d: float(len({r["dataset_source"] for r in d if r["dataset_source"]})),
+            }
+            calculator = calculators.get(metric)
+            return calculator(data) if calculator else None
         except Exception:
             return None
 
@@ -360,133 +357,85 @@ DEMO ALERT: Quality anomaly detected in {metric.replace("_", " ")}.
 
         return actions
 
+    @staticmethod
+    def _plot_anomalies_by_severity(ax, anomalies: list[QualityAnomaly]) -> None:
+        severity_counts = pd.Series([a.severity for a in anomalies]).value_counts()
+        colors = {"critical": "red", "high": "orange", "medium": "yellow", "low": "lightblue"}
+        pie_colors = [colors.get(s, "gray") for s in severity_counts.index]
+        ax.pie(severity_counts.values, labels=severity_counts.index, autopct="%1.1f%%", colors=pie_colors)
+        ax.set_title("Anomalies by Severity")
+
+    @staticmethod
+    def _plot_anomalies_by_metric(ax, anomalies: list[QualityAnomaly]) -> None:
+        metric_counts = pd.Series([a.metric for a in anomalies]).value_counts()
+        bars = ax.bar(range(len(metric_counts)), metric_counts.values, alpha=0.7)
+        ax.set_title("Anomalies by Metric")
+        ax.set_xlabel("Metrics")
+        ax.set_ylabel("Count")
+        ax.set_xticks(range(len(metric_counts)))
+        ax.set_xticklabels([m.replace("_", " ").title() for m in metric_counts.index], rotation=45, ha="right")
+        ax.grid(True, alpha=0.3)
+        for bar, count in zip(bars, metric_counts.values, strict=False):
+            ax.text(bar.get_x() + bar.get_width() / 2.0, bar.get_height() + 0.05, str(count), ha="center", va="bottom")
+
+    @staticmethod
+    def _plot_anomaly_timeline(ax, anomalies: list[QualityAnomaly]) -> None:
+        timestamps = [a.timestamp for a in anomalies]
+        severities = [a.severity for a in anomalies]
+        severity_colors = {"critical": "red", "high": "orange", "medium": "yellow", "low": "blue"}
+        for severity in set(severities):
+            severity_times = [t for t, s in zip(timestamps, severities, strict=False) if s == severity]
+            ax.scatter(
+                severity_times,
+                [1] * len(severity_times),
+                c=severity_colors[severity],
+                label=severity,
+                alpha=0.7,
+                s=100,
+            )
+        ax.set_title("Anomaly Timeline")
+        ax.set_xlabel("Time")
+        ax.set_ylabel("Anomalies")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
+    @staticmethod
+    def _plot_confidence_vs_deviation(ax, anomalies: list[QualityAnomaly]) -> None:
+        confidences = [a.confidence for a in anomalies]
+        deviations = [abs(a.deviation) for a in anomalies]
+        ax.scatter(confidences, deviations, alpha=0.7, s=100)
+        ax.set_title("Confidence vs Deviation")
+        ax.set_xlabel("Confidence Level")
+        ax.set_ylabel("Absolute Deviation")
+        ax.grid(True, alpha=0.3)
+        if len(confidences) > 1:
+            z = np.polyfit(confidences, deviations, 1)
+            ax.plot(confidences, np.poly1d(z)(confidences), "r--", alpha=0.8)
+
     def create_demo_visualizations(self, anomalies: list[QualityAnomaly]) -> dict[str, str]:
         """Create demo anomaly visualizations"""
-
-        viz_files = {}
-
+        viz_files: dict[str, str] = {}
         try:
             if not anomalies:
                 return viz_files
 
-            # Set style
             plt.style.use("default")
             sns.set_palette("husl")
+            _fig, axes = plt.subplots(2, 2, figsize=(16, 12))
+            plt.gcf().suptitle("Quality Anomaly Detection Dashboard - Demo", fontsize=16, fontweight="bold")
 
-            # Create anomaly dashboard
-            fig, axes = plt.subplots(2, 2, figsize=(16, 12))
-            fig.suptitle(
-                "Quality Anomaly Detection Dashboard - Demo",
-                fontsize=16,
-                fontweight="bold",
-            )
-
-            # Anomalies by severity
-            ax = axes[0, 0]
-            severities = [a.severity for a in anomalies]
-            severity_counts = pd.Series(severities).value_counts()
-            colors = {
-                "critical": "red",
-                "high": "orange",
-                "medium": "yellow",
-                "low": "lightblue",
-            }
-            pie_colors = [colors.get(s, "gray") for s in severity_counts.index]
-
-            ax.pie(
-                severity_counts.values,
-                labels=severity_counts.index,
-                autopct="%1.1f%%",
-                colors=pie_colors,
-            )
-            ax.set_title("Anomalies by Severity")
-
-            # Anomalies by metric
-            ax = axes[0, 1]
-            metrics = [a.metric for a in anomalies]
-            metric_counts = pd.Series(metrics).value_counts()
-
-            bars = ax.bar(range(len(metric_counts)), metric_counts.values, alpha=0.7)
-            ax.set_title("Anomalies by Metric")
-            ax.set_xlabel("Metrics")
-            ax.set_ylabel("Count")
-            ax.set_xticks(range(len(metric_counts)))
-            ax.set_xticklabels(
-                [m.replace("_", " ").title() for m in metric_counts.index],
-                rotation=45,
-                ha="right",
-            )
-            ax.grid(True, alpha=0.3)
-
-            # Add count labels
-            for bar, count in zip(bars, metric_counts.values, strict=False):
-                height = bar.get_height()
-                ax.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    height + 0.05,
-                    str(count),
-                    ha="center",
-                    va="bottom",
-                )
-
-            # Anomaly timeline
-            ax = axes[1, 0]
-            timestamps = [a.timestamp for a in anomalies]
-            severities = [a.severity for a in anomalies]
-
-            # Create scatter plot with severity colors
-            severity_colors = {
-                "critical": "red",
-                "high": "orange",
-                "medium": "yellow",
-                "low": "blue",
-            }
-            for severity in set(severities):
-                severity_times = [t for t, s in zip(timestamps, severities, strict=False) if s == severity]
-                severity_values = [1] * len(severity_times)  # Just for plotting
-                ax.scatter(
-                    severity_times,
-                    severity_values,
-                    c=severity_colors[severity],
-                    label=severity,
-                    alpha=0.7,
-                    s=100,
-                )
-
-            ax.set_title("Anomaly Timeline")
-            ax.set_xlabel("Time")
-            ax.set_ylabel("Anomalies")
-            ax.legend()
-            ax.grid(True, alpha=0.3)
-
-            # Confidence vs Deviation
-            ax = axes[1, 1]
-            confidences = [a.confidence for a in anomalies]
-            deviations = [abs(a.deviation) for a in anomalies]
-
-            ax.scatter(confidences, deviations, alpha=0.7, s=100)
-            ax.set_title("Confidence vs Deviation")
-            ax.set_xlabel("Confidence Level")
-            ax.set_ylabel("Absolute Deviation")
-            ax.grid(True, alpha=0.3)
-
-            # Add trend line
-            if len(confidences) > 1:
-                z = np.polyfit(confidences, deviations, 1)
-                p = np.poly1d(z)
-                ax.plot(confidences, p(confidences), "r--", alpha=0.8)
+            self._plot_anomalies_by_severity(axes[0, 0], anomalies)
+            self._plot_anomalies_by_metric(axes[0, 1], anomalies)
+            self._plot_anomaly_timeline(axes[1, 0], anomalies)
+            self._plot_confidence_vs_deviation(axes[1, 1], anomalies)
 
             plt.tight_layout()
-
-            # Save dashboard
             dashboard_file = self.output_dir / "anomaly_detection_demo.png"
             plt.savefig(dashboard_file, dpi=300, bbox_inches="tight")
             plt.close()
 
             viz_files["dashboard"] = str(dashboard_file)
-
             return viz_files
-
         except Exception:
             return {}
 

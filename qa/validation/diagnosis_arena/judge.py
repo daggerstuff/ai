@@ -117,15 +117,19 @@ class HeuristicJudge(Judge):
     def _tokens(values) -> set[str]:
         return {v.strip().lower() for v in values if v and v.strip()}
 
+    @staticmethod
+    def _tier_mcq(case: ClinicalCase, response: ModelResponse) -> TierScore:
+        if response.mcq_selected and case.mcq_options:
+            try:
+                if case.mcq_options.index(response.mcq_selected) == 0:
+                    return TierScore.IDENTICAL
+            except ValueError:
+                pass
+        return TierScore.IRRELEVANT
+
     def _tier(self, case: ClinicalCase, response: ModelResponse) -> TierScore:
         if response.format is ResponseFormat.MCQ:
-            if response.mcq_selected and case.mcq_options:
-                try:
-                    if case.mcq_options.index(response.mcq_selected) == 0:
-                        return TierScore.IDENTICAL
-                except ValueError:
-                    pass
-            return TierScore.IRRELEVANT
+            return self._tier_mcq(case, response)
 
         gt = self._normalize(case.final_diagnosis)
         pred = self._normalize(response.final_diagnosis)
@@ -135,9 +139,7 @@ class HeuristicJudge(Judge):
             return TierScore.IRRELEVANT
         if gt == pred:
             return TierScore.IDENTICAL
-        if self._token_overlap(gt, pred):
-            return TierScore.RELEVANT
-        return TierScore.IRRELEVANT
+        return TierScore.RELEVANT if self._token_overlap(gt, pred) else TierScore.IRRELEVANT
 
     @staticmethod
     def _token_overlap(a: str, b: str) -> bool:

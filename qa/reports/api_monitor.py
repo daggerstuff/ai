@@ -153,6 +153,34 @@ class Alert:
     acknowledged: bool = False
 
 
+@dataclass(frozen=True)
+class PerformanceRecord:
+    """Parameters for recording an API performance sample."""
+
+    endpoint: str
+    method: str
+    status_code: int
+    response_time_ms: float
+    request_size: int = 0
+    response_size: int = 0
+    user_id: str | None = None
+    session_id: str | None = None
+    trace_id: str | None = None
+
+
+@dataclass(frozen=True)
+class ErrorRecord:
+    """Parameters for recording an API error event."""
+
+    error_type: str
+    error_message: str
+    stack_trace: str
+    endpoint: str
+    method: str
+    user_id: str | None = None
+    context: dict[str, Any] | None = None
+
+
 class MetricsCollector:
     """Collects and aggregates metrics"""
 
@@ -179,75 +207,48 @@ class MetricsCollector:
         key = f"{name}:{':'.join(f'{k}={v}' for k, v in (tags or {}).items())}"
         self.time_series_data[key].append((metric.timestamp, value))
 
-    def record_performance(
-        self,
-        endpoint: str,
-        method: str,
-        status_code: int,
-        response_time_ms: float,
-        request_size: int = 0,
-        response_size: int = 0,
-        user_id: str | None = None,
-        session_id: str | None = None,
-        trace_id: str | None = None,
-    ):
+    def record_performance(self, record: PerformanceRecord):
         """Record API performance metrics"""
         perf_metric = PerformanceMetrics(
-            endpoint=endpoint,
-            method=method,
-            status_code=status_code,
-            response_time_ms=response_time_ms,
-            request_size_bytes=request_size,
-            response_size_bytes=response_size,
+            endpoint=record.endpoint,
+            method=record.method,
+            status_code=record.status_code,
+            response_time_ms=record.response_time_ms,
+            request_size_bytes=record.request_size,
+            response_size_bytes=record.response_size,
             timestamp=datetime.now(UTC),
-            user_id=user_id,
-            session_id=session_id,
-            trace_id=trace_id,
+            user_id=record.user_id,
+            session_id=record.session_id,
+            trace_id=record.trace_id,
         )
 
         self.performance_metrics.append(perf_metric)
 
-        # Record derived metrics
-        self.record_metric(
-            "api.response_time",
-            response_time_ms,
-            MetricType.HISTOGRAM,
-            {"endpoint": endpoint, "method": method, "status": str(status_code)},
-            "ms",
-        )
+        tags = {"endpoint": record.endpoint, "method": record.method, "status": str(record.status_code)}
+        self.record_metric("api.response_time", record.response_time_ms, MetricType.HISTOGRAM, tags, "ms")
+        self.record_metric("api.requests", 1, MetricType.COUNTER, tags)
 
-        self.record_metric(
-            "api.requests", 1, MetricType.COUNTER, {"endpoint": endpoint, "method": method, "status": str(status_code)}
-        )
-
-    def record_error(
-        self,
-        error_type: str,
-        error_message: str,
-        stack_trace: str,
-        endpoint: str,
-        method: str,
-        user_id: str | None = None,
-        context: dict[str, Any] | None = None,
-    ):
+    def record_error(self, record: ErrorRecord):
         """Record error event"""
         error_event = ErrorEvent(
             error_id=f"error_{int(time.time() * 1000)}",
-            error_type=error_type,
-            error_message=error_message,
-            stack_trace=stack_trace,
-            endpoint=endpoint,
-            method=method,
-            user_id=user_id,
+            error_type=record.error_type,
+            error_message=record.error_message,
+            stack_trace=record.stack_trace,
+            endpoint=record.endpoint,
+            method=record.method,
+            user_id=record.user_id,
             timestamp=datetime.now(UTC),
-            context=context or {},
+            context=record.context or {},
         )
 
         self.error_events.append(error_event)
 
-        # Record error metrics
         self.record_metric(
-            "api.errors", 1, MetricType.COUNTER, {"endpoint": endpoint, "method": method, "error_type": error_type}
+            "api.errors",
+            1,
+            MetricType.COUNTER,
+            {"endpoint": record.endpoint, "method": record.method, "error_type": record.error_type},
         )
 
     def record_business_metric(self, metric_name: str, value: float, dimensions: dict[str, str] | None = None):
@@ -705,25 +706,29 @@ async def main():
     # Simulate normal API calls
     for i in range(50):
         monitor.metrics_collector.record_performance(
-            endpoint="/api/v1/chat",
-            method="POST",
-            status_code=200,
-            response_time_ms=np.random.normal(150, 30),
-            request_size=1024,
-            response_size=2048,
-            user_id=f"user_{i % 10}",
-            session_id=f"session_{i % 20}",
+            PerformanceRecord(
+                endpoint="/api/v1/chat",
+                method="POST",
+                status_code=200,
+                response_time_ms=np.random.normal(150, 30),
+                request_size=1024,
+                response_size=2048,
+                user_id=f"user_{i % 10}",
+                session_id=f"session_{i % 20}",
+            )
         )
 
     # Simulate some errors
     for i in range(5):
         monitor.metrics_collector.record_error(
-            error_type="ValidationError",
-            error_message="Invalid input parameters",
-            stack_trace="Traceback...",
-            endpoint="/api/v1/chat",
-            method="POST",
-            user_id=f"user_{i}",
+            ErrorRecord(
+                error_type="ValidationError",
+                error_message="Invalid input parameters",
+                stack_trace="Traceback...",
+                endpoint="/api/v1/chat",
+                method="POST",
+                user_id=f"user_{i}",
+            )
         )
 
     # Simulate business metrics

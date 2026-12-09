@@ -424,148 +424,122 @@ class DatasetStatisticsDashboard:
         except Exception:
             return 50.0
 
+    @staticmethod
+    def _truncate_name(name: str, limit: int) -> str:
+        return name[:limit] + "..." if len(name) > limit else name
+
+    def _plot_conversation_volume(
+        self, ax, dataset_names: list[str], dataset_stats: dict[str, DatasetStatistics]
+    ) -> None:
+        conversation_counts = [dataset_stats[name].total_conversations for name in dataset_names]
+        bars = ax.bar(range(len(dataset_names)), conversation_counts, alpha=0.7)
+        ax.set_title("Conversation Volume by Dataset")
+        ax.set_xlabel("Datasets")
+        ax.set_ylabel("Conversation Count")
+        ax.set_xticks(range(len(dataset_names)))
+        ax.set_xticklabels(
+            [self._truncate_name(name, LABEL_TRUNCATE_15) for name in dataset_names], rotation=45, ha="right"
+        )
+        ax.grid(True, alpha=0.3)
+        for bar, count in zip(bars, conversation_counts, strict=False):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                bar.get_height() + max(conversation_counts) * 0.01,
+                f"{count:,}",
+                ha="center",
+                va="bottom",
+                fontsize=8,
+            )
+
+    def _plot_avg_conversation_length(
+        self, ax, dataset_names: list[str], dataset_stats: dict[str, DatasetStatistics]
+    ) -> None:
+        avg_lengths = [dataset_stats[name].avg_conversation_length for name in dataset_names]
+        ax.bar(range(len(dataset_names)), avg_lengths, alpha=0.7, color="orange")
+        ax.set_title("Average Conversation Length")
+        ax.set_xlabel("Datasets")
+        ax.set_ylabel("Average Turns")
+        ax.set_xticks(range(len(dataset_names)))
+        ax.set_xticklabels(
+            [self._truncate_name(name, LABEL_TRUNCATE_15) for name in dataset_names], rotation=45, ha="right"
+        )
+        ax.grid(True, alpha=0.3)
+
+    def _plot_quality_heatmap(self, ax, dataset_names: list[str], dataset_stats: dict[str, DatasetStatistics]) -> None:
+        quality_data = []
+        quality_labels = []
+        for name in dataset_names[:8]:
+            quality_data.append(list(dataset_stats[name].quality_metrics.values()))
+            quality_labels.append(self._truncate_name(name, LABEL_TRUNCATE_12))
+        if not quality_data:
+            return
+        im = ax.imshow(np.array(quality_data), cmap="RdYlGn", aspect="auto", vmin=0, vmax=1)
+        ax.set_title("Quality Metrics Heatmap")
+        ax.set_yticks(range(len(quality_labels)))
+        ax.set_yticklabels(quality_labels)
+        first_metrics = next(iter(dataset_stats.values())).quality_metrics
+        ax.set_xticks(range(len(first_metrics)))
+        ax.set_xticklabels([k.replace("_", " ").title() for k in first_metrics], rotation=45, ha="right")
+        cbar = plt.colorbar(im, ax=ax)
+        cbar.set_label("Quality Score")
+
+    @staticmethod
+    def _plot_processing_status(ax, dataset_stats: dict[str, DatasetStatistics]) -> None:
+        all_statuses: dict[str, int] = {}
+        for stats in dataset_stats.values():
+            for status, count in stats.processing_status.items():
+                all_statuses[status] = all_statuses.get(status, 0) + count
+        if all_statuses:
+            ax.pie(all_statuses.values(), labels=all_statuses.keys(), autopct="%1.1f%%")
+            ax.set_title("Overall Processing Status Distribution")
+
+    @staticmethod
+    def _plot_language_distribution(ax, dataset_stats: dict[str, DatasetStatistics]) -> None:
+        all_languages: dict[str, int] = {}
+        for stats in dataset_stats.values():
+            for lang, count in stats.language_distribution.items():
+                all_languages[lang] = all_languages.get(lang, 0) + count
+        if not all_languages:
+            return
+        top_languages = dict(sorted(all_languages.items(), key=lambda x: x[1], reverse=True)[:10])
+        ax.bar(range(len(top_languages)), list(top_languages.values()), alpha=0.7, color="green")
+        ax.set_title("Top 10 Languages Distribution")
+        ax.set_xlabel("Languages")
+        ax.set_ylabel("Conversation Count")
+        ax.set_xticks(range(len(top_languages)))
+        ax.set_xticklabels(list(top_languages.keys()), rotation=45, ha="right")
+        ax.grid(True, alpha=0.3)
+
     def create_dashboard_visualizations(self, dataset_stats: dict[str, DatasetStatistics]) -> dict[str, str]:
         """Create comprehensive dashboard visualizations"""
-
-        viz_files = {}
-
+        viz_files: dict[str, str] = {}
         try:
-            # Set style
             plt.style.use("default")
             sns.set_palette("husl")
+            _fig, axes = plt.subplots(2, 3, figsize=(20, 12))
+            plt.gcf().suptitle("Dataset Statistics Dashboard", fontsize=16, fontweight="bold")
 
-            # Create main dashboard
-            fig, axes = plt.subplots(2, 3, figsize=(20, 12))
-            fig.suptitle("Dataset Statistics Dashboard", fontsize=16, fontweight="bold")
+            dataset_names = list(dataset_stats.keys())[:10]
+            self._plot_conversation_volume(axes[0, 0], dataset_names, dataset_stats)
+            self._plot_avg_conversation_length(axes[0, 1], dataset_names, dataset_stats)
+            self._plot_quality_heatmap(axes[0, 2], dataset_names, dataset_stats)
+            self._plot_processing_status(axes[1, 0], dataset_stats)
+            self._plot_language_distribution(axes[1, 1], dataset_stats)
 
-            # Dataset volume comparison
-            ax = axes[0, 0]
-            dataset_names = list(dataset_stats.keys())[:10]  # Top 10
-            conversation_counts = [dataset_stats[name].total_conversations for name in dataset_names]
-
-            bars = ax.bar(range(len(dataset_names)), conversation_counts, alpha=0.7)
-            ax.set_title("Conversation Volume by Dataset")
-            ax.set_xlabel("Datasets")
-            ax.set_ylabel("Conversation Count")
-            ax.set_xticks(range(len(dataset_names)))
-            ax.set_xticklabels(
-                [name[:LABEL_TRUNCATE_15] + "..." if len(name) > LABEL_TRUNCATE_15 else name for name in dataset_names],
-                rotation=45,
-                ha="right",
-            )
-            ax.grid(True, alpha=0.3)
-
-            # Add value labels
-            for bar, count in zip(bars, conversation_counts, strict=False):
-                height = bar.get_height()
-                ax.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    height + max(conversation_counts) * 0.01,
-                    f"{count:,}",
-                    ha="center",
-                    va="bottom",
-                    fontsize=8,
-                )
-
-            # Average conversation length comparison
-            ax = axes[0, 1]
-            avg_lengths = [dataset_stats[name].avg_conversation_length for name in dataset_names]
-
-            ax.bar(range(len(dataset_names)), avg_lengths, alpha=0.7, color="orange")
-            ax.set_title("Average Conversation Length")
-            ax.set_xlabel("Datasets")
-            ax.set_ylabel("Average Turns")
-            ax.set_xticks(range(len(dataset_names)))
-            ax.set_xticklabels(
-                [name[:LABEL_TRUNCATE_15] + "..." if len(name) > LABEL_TRUNCATE_15 else name for name in dataset_names],
-                rotation=45,
-                ha="right",
-            )
-            ax.grid(True, alpha=0.3)
-
-            # Quality metrics heatmap
-            ax = axes[0, 2]
-            quality_data = []
-            quality_labels = []
-
-            for name in dataset_names[:8]:  # Top 8 for readability
-                stats = dataset_stats[name]
-                quality_values = list(stats.quality_metrics.values())
-                quality_data.append(quality_values)
-                quality_labels.append(name[:LABEL_TRUNCATE_12] + "..." if len(name) > LABEL_TRUNCATE_12 else name)
-
-            if quality_data:
-                quality_matrix = np.array(quality_data)
-                im = ax.imshow(quality_matrix, cmap="RdYlGn", aspect="auto", vmin=0, vmax=1)
-                ax.set_title("Quality Metrics Heatmap")
-                ax.set_yticks(range(len(quality_labels)))
-                ax.set_yticklabels(quality_labels)
-                ax.set_xticks(range(len(next(iter(dataset_stats.values())).quality_metrics)))
-                ax.set_xticklabels(
-                    [k.replace("_", " ").title() for k in next(iter(dataset_stats.values())).quality_metrics],
-                    rotation=45,
-                    ha="right",
-                )
-
-                # Add colorbar
-                cbar = plt.colorbar(im, ax=ax)
-                cbar.set_label("Quality Score")
-
-            # Processing status distribution
-            ax = axes[1, 0]
-            all_statuses = {}
-            for stats in dataset_stats.values():
-                for status, count in stats.processing_status.items():
-                    all_statuses[status] = all_statuses.get(status, 0) + count
-
-            if all_statuses:
-                ax.pie(all_statuses.values(), labels=all_statuses.keys(), autopct="%1.1f%%")
-                ax.set_title("Overall Processing Status Distribution")
-
-            # Language distribution
-            ax = axes[1, 1]
-            all_languages = {}
-            for stats in dataset_stats.values():
-                for lang, count in stats.language_distribution.items():
-                    all_languages[lang] = all_languages.get(lang, 0) + count
-
-            if all_languages:
-                # Show top 10 languages
-                top_languages = dict(sorted(all_languages.items(), key=lambda x: x[1], reverse=True)[:10])
-                ax.bar(
-                    range(len(top_languages)),
-                    list(top_languages.values()),
-                    alpha=0.7,
-                    color="green",
-                )
-                ax.set_title("Top 10 Languages Distribution")
-                ax.set_xlabel("Languages")
-                ax.set_ylabel("Conversation Count")
-                ax.set_xticks(range(len(top_languages)))
-                ax.set_xticklabels(list(top_languages.keys()), rotation=45, ha="right")
-                ax.grid(True, alpha=0.3)
-
-            # Word count distribution
-            ax = axes[1, 2]
             word_counts = [stats.total_words for stats in dataset_stats.values()]
-
-            ax.hist(word_counts, bins=20, alpha=0.7, edgecolor="black")
-            ax.set_title("Word Count Distribution Across Datasets")
-            ax.set_xlabel("Total Words")
-            ax.set_ylabel("Number of Datasets")
-            ax.grid(True, alpha=0.3)
+            axes[1, 2].hist(word_counts, bins=20, alpha=0.7, edgecolor="black")
+            axes[1, 2].set_title("Word Count Distribution Across Datasets")
+            axes[1, 2].set_xlabel("Total Words")
+            axes[1, 2].set_ylabel("Number of Datasets")
+            axes[1, 2].grid(True, alpha=0.3)
 
             plt.tight_layout()
-
-            # Save dashboard
             dashboard_file = self.output_dir / "dataset_statistics_dashboard.png"
             plt.savefig(dashboard_file, dpi=300, bbox_inches="tight")
             plt.close()
 
             viz_files["main_dashboard"] = str(dashboard_file)
-
             return viz_files
-
         except Exception:
             return {}
 

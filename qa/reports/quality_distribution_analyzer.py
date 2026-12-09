@@ -257,43 +257,37 @@ class QualityDistributionAnalyzer:
         except Exception:
             return {}
 
+    @staticmethod
+    def _matches_ks_distribution(values_array: np.ndarray, dist_name: str) -> bool:
+        try:
+            _ks_stat, ks_p = stats.kstest(values_array, dist_name)
+            return bool(ks_p > P_VALUE_THRESHOLD)
+        except Exception:
+            return False
+
+    @staticmethod
+    def _classify_skewness(values_array: np.ndarray) -> str:
+        skewness = stats.skew(values_array)
+        if abs(skewness) < SYMMETRIC_SKEWNESS_THRESHOLD:
+            return "approximately_normal"
+        if skewness > 1:
+            return "right_skewed"
+        if skewness < -1:
+            return "left_skewed"
+        return "moderately_skewed"
+
     def _detect_distribution_type(self, values: list[float]) -> str:
         """Detect the type of distribution"""
         try:
             values_array = np.array(values)
-
-            # Test for normality
-            _shapiro_stat, shapiro_p = stats.shapiro(values_array[:5000])  # Limit for shapiro test
-
+            _shapiro_stat, shapiro_p = stats.shapiro(values_array[:5000])
             if shapiro_p > P_VALUE_THRESHOLD:
                 return "normal"
-
-            # Test for exponential
-            try:
-                _ks_stat, ks_p = stats.kstest(values_array, "expon")
-                if ks_p > P_VALUE_THRESHOLD:
-                    return "exponential"
-            except Exception:
-                pass
-
-            # Test for uniform
-            try:
-                _ks_stat, ks_p = stats.kstest(values_array, "uniform")
-                if ks_p > P_VALUE_THRESHOLD:
-                    return "uniform"
-            except Exception:
-                pass
-
-            # Check skewness for distribution type
-            skewness = stats.skew(values_array)
-            if abs(skewness) < SYMMETRIC_SKEWNESS_THRESHOLD:
-                return "approximately_normal"
-            if skewness > 1:
-                return "right_skewed"
-            if skewness < -1:
-                return "left_skewed"
-            return "moderately_skewed"
-
+            for dist_name in ("exponential", "uniform"):
+                ks_name = "expon" if dist_name == "exponential" else dist_name
+                if self._matches_ks_distribution(values_array, ks_name):
+                    return dist_name
+            return self._classify_skewness(values_array)
         except Exception:
             return "unknown"
 

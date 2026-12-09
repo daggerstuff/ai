@@ -3,6 +3,7 @@ import hmac
 import json
 import time
 import uuid
+from dataclasses import dataclass
 from typing import ClassVar
 
 import pytest
@@ -26,24 +27,30 @@ def _configure_memory_auth(monkeypatch) -> None:
     )
 
 
+@dataclass(frozen=True)
+class _SignedReflectOptions:
+    header_user_id: str | None = None
+    actor_id: str = "api-server"
+    secret: str = "actor-token"
+
+
 def _signed_reflect_request(
     client: TestClient,
     *,
     user_id: str,
     conversation_text: str,
-    header_user_id: str | None = None,
-    actor_id: str = "api-server",
-    secret: str = "actor-token",
+    options: _SignedReflectOptions | None = None,
 ):
+    opts = options or _SignedReflectOptions()
     payload = {"conversation_text": conversation_text, "user_id": user_id}
     encoded_body = json.dumps(payload).encode("utf-8")
     timestamp = str(int(time.time()))
     nonce = uuid.uuid4().hex
-    scoped_user = header_user_id or user_id
+    scoped_user = opts.header_user_id or user_id
     signature = hmac.new(
-        secret.encode("utf-8"),
+        opts.secret.encode("utf-8"),
         memory_auth._canonical_request(
-            actor_id=actor_id,
+            actor_id=opts.actor_id,
             user_id=scoped_user,
             envelope=memory_auth.SignedRequestEnvelope(
                 method="POST",
@@ -60,7 +67,7 @@ def _signed_reflect_request(
         content=encoded_body,
         headers={
             "Content-Type": "application/json",
-            "X-Memory-Actor-Id": actor_id,
+            "X-Memory-Actor-Id": opts.actor_id,
             "X-Memory-User-Id": scoped_user,
             "X-Memory-Timestamp": timestamp,
             "X-Memory-Nonce": nonce,
@@ -118,8 +125,8 @@ def test_reflect_requires_header_user_scope_to_match_body(monkeypatch) -> None:
     response = _signed_reflect_request(
         client,
         user_id="vivi",
-        header_user_id="mallory",
         conversation_text="reflect this",
+        options=_SignedReflectOptions(header_user_id="mallory"),
     )
 
     assert response.status_code == 400

@@ -969,6 +969,109 @@ class DatasetPerformanceImpactAnalyzer:
             },
         }
 
+    @staticmethod
+    def _truncate_label(name: str, limit: int) -> str:
+        return name[:limit] + "..." if len(name) > limit else name
+
+    def _plot_quality_rankings(self, ax, quality_rankings: dict[str, Any]) -> None:
+        datasets = list(quality_rankings.keys())[:10]
+        quality_scores = [quality_rankings[d]["quality_score_mean"] for d in datasets]
+        bars = ax.bar(range(len(datasets)), quality_scores, color="skyblue", alpha=0.8)
+        ax.set_title("Dataset Quality Performance Rankings")
+        ax.set_ylabel("Average Quality Score")
+        ax.set_xticks(range(len(datasets)))
+        ax.set_xticklabels([self._truncate_label(d, LABEL_TRUNCATE_15) for d in datasets], rotation=45)
+        for bar, score in zip(bars, quality_scores, strict=False):
+            ax.text(bar.get_x() + bar.get_width() / 2.0, bar.get_height() + 1, f"{score:.1f}", ha="center", va="bottom")
+
+    def _plot_roi_analysis(self, ax, roi_data: dict[str, Any]) -> None:
+        datasets_roi = list(roi_data.keys())[:8]
+        roi_values = [roi_data[d]["roi_percentage"] for d in datasets_roi]
+        colors = ["green" if roi > 0 else "red" for roi in roi_values]
+        ax.bar(range(len(datasets_roi)), roi_values, color=colors, alpha=0.7)
+        ax.set_title("Dataset ROI Analysis")
+        ax.set_ylabel("ROI Percentage")
+        ax.set_xticks(range(len(datasets_roi)))
+        ax.set_xticklabels([self._truncate_label(d, LABEL_TRUNCATE_12) for d in datasets_roi], rotation=45)
+        ax.axhline(y=0, color="black", linestyle="-", alpha=0.3)
+
+    @staticmethod
+    def _plot_strategic_vs_quality(ax, strategic_data: dict[str, Any], quality_rankings: dict[str, Any]) -> None:
+        datasets_strategic = list(strategic_data.keys())
+        strategic_scores = [strategic_data[d]["overall_strategic_score"] for d in datasets_strategic]
+        quality_scores = [quality_rankings.get(d, {}).get("quality_score_mean", 0) for d in datasets_strategic]
+        ax.scatter(strategic_scores, quality_scores, alpha=0.7, s=60, c="purple")
+        ax.set_title("Strategic Impact vs Quality")
+        ax.set_xlabel("Strategic Impact Score")
+        ax.set_ylabel("Quality Score")
+
+    def _plot_volume_distribution(self, ax, datasets_info: pd.DataFrame) -> None:
+        volume_data = datasets_info["dataset"].value_counts().head(8)
+        ax.pie(
+            volume_data.values,
+            labels=[self._truncate_label(name, LABEL_TRUNCATE_15) for name in volume_data.index],
+            autopct="%1.1f%%",
+            startangle=90,
+        )
+        ax.set_title("Dataset Volume Distribution")
+
+    def _plot_efficiency_rankings(self, ax, efficiency_data: dict[str, Any]) -> None:
+        top_efficient = list(efficiency_data.keys())[:6]
+        efficiency_scores = list(efficiency_data.values())[:6]
+        ax.barh(range(len(top_efficient)), efficiency_scores, color="lightgreen", alpha=0.8)
+        ax.set_title("Dataset Efficiency Rankings")
+        ax.set_xlabel("Efficiency Score")
+        ax.set_yticks(range(len(top_efficient)))
+        ax.set_yticklabels([self._truncate_label(d, LABEL_TRUNCATE_20) for d in top_efficient])
+
+    def _plot_scalability_analysis(self, ax, scalability_data: dict[str, Any]) -> None:
+        datasets_scalability = list(scalability_data.keys())[:8]
+        scalability_scores = [scalability_data[d]["scalability_score"] for d in datasets_scalability]
+        ax.bar(range(len(datasets_scalability)), scalability_scores, color="orange", alpha=0.8)
+        ax.set_title("Dataset Scalability Potential")
+        ax.set_ylabel("Scalability Score")
+        ax.set_xticks(range(len(datasets_scalability)))
+        ax.set_xticklabels([self._truncate_label(d, LABEL_TRUNCATE_12) for d in datasets_scalability], rotation=45)
+
+    @staticmethod
+    def _plot_performance_distribution(ax, quality_dist: dict[str, Any]) -> None:
+        categories = ["High Quality", "Medium Quality", "Low Quality"]
+        values = [
+            quality_dist["high_quality_datasets"],
+            quality_dist["medium_quality_datasets"],
+            quality_dist["low_quality_datasets"],
+        ]
+        bars = ax.bar(categories, values, color=["#4CAF50", "#FFC107", "#F44336"], alpha=0.8)
+        ax.set_title("Quality Distribution Across Datasets")
+        ax.set_ylabel("Number of Datasets")
+        for bar, value in zip(bars, values, strict=False):
+            ax.text(bar.get_x() + bar.get_width() / 2.0, bar.get_height() + 0.1, str(value), ha="center", va="bottom")
+
+    def _plot_value_contribution(self, ax, value_data: dict[str, Any]) -> None:
+        top_value = sorted(value_data.items(), key=lambda x: x[1]["overall_value"], reverse=True)[:6]
+        datasets_value = [item[0] for item in top_value]
+        value_percentages = [item[1]["value_percentage"] for item in top_value]
+        ax.bar(range(len(datasets_value)), value_percentages, color="gold", alpha=0.8)
+        ax.set_title("Top Value Contributing Datasets")
+        ax.set_ylabel("Value Contribution (%)")
+        ax.set_xticks(range(len(datasets_value)))
+        ax.set_xticklabels([self._truncate_label(d, LABEL_TRUNCATE_12) for d in datasets_value], rotation=45)
+
+    def _plot_performance_trends(self, ax, performance_analysis: dict[str, Any]) -> None:
+        if "trend_slopes" in performance_analysis.get("trend_analysis", {}):
+            trend_data = performance_analysis["trend_analysis"]["trend_slopes"]
+            datasets_trend = list(trend_data.keys())[:8]
+            trend_values = [trend_data[d]["overall_trend"] for d in datasets_trend]
+            colors = ["green" if trend > 0 else "red" for trend in trend_values]
+            ax.bar(range(len(datasets_trend)), trend_values, color=colors, alpha=0.7)
+            ax.set_ylabel("Trend Slope")
+            ax.set_xticks(range(len(datasets_trend)))
+            ax.set_xticklabels([self._truncate_label(d, LABEL_TRUNCATE_10) for d in datasets_trend], rotation=45)
+            ax.axhline(y=0, color="black", linestyle="-", alpha=0.3)
+        else:
+            ax.text(0.5, 0.5, "Trend analysis\nnot available", ha="center", va="center", transform=ax.transAxes)
+        ax.set_title("Performance Trend Analysis")
+
     def _create_performance_impact_visualizations(
         self,
         performance_analysis: dict[str, Any],
@@ -976,180 +1079,26 @@ class DatasetPerformanceImpactAnalyzer:
         datasets_info: pd.DataFrame,
     ):
         """Create comprehensive visualizations"""
-
         plt.style.use("default")
         fig, axes = plt.subplots(3, 3, figsize=(20, 15))
         fig.suptitle("Dataset Performance and Impact Analysis", fontsize=18, fontweight="bold")
 
-        # 1. Quality Performance Rankings
         quality_rankings = performance_analysis["quality_performance"]["dataset_rankings"]
-        datasets = list(quality_rankings.keys())[:10]  # Top 10
-        quality_scores = [quality_rankings[d]["quality_score_mean"] for d in datasets]
-
-        bars = axes[0, 0].bar(range(len(datasets)), quality_scores, color="skyblue", alpha=0.8)
-        axes[0, 0].set_title("Dataset Quality Performance Rankings")
-        axes[0, 0].set_ylabel("Average Quality Score")
-        axes[0, 0].set_xticks(range(len(datasets)))
-        axes[0, 0].set_xticklabels(
-            [d[:LABEL_TRUNCATE_15] + "..." if len(d) > LABEL_TRUNCATE_15 else d for d in datasets], rotation=45
+        self._plot_quality_rankings(axes[0, 0], quality_rankings)
+        self._plot_roi_analysis(axes[0, 1], impact_analysis["roi_assessment"]["dataset_roi"])
+        self._plot_strategic_vs_quality(
+            axes[0, 2], impact_analysis["strategic_impact"]["strategic_scores"], quality_rankings
         )
-
-        # Add value labels
-        for bar, score in zip(bars, quality_scores, strict=False):
-            height = bar.get_height()
-            axes[0, 0].text(
-                bar.get_x() + bar.get_width() / 2.0,
-                height + 1,
-                f"{score:.1f}",
-                ha="center",
-                va="bottom",
-            )
-
-        # 2. ROI Analysis
-        roi_data = impact_analysis["roi_assessment"]["dataset_roi"]
-        datasets_roi = list(roi_data.keys())[:8]  # Top 8
-        roi_values = [roi_data[d]["roi_percentage"] for d in datasets_roi]
-
-        colors = ["green" if roi > 0 else "red" for roi in roi_values]
-        bars = axes[0, 1].bar(range(len(datasets_roi)), roi_values, color=colors, alpha=0.7)
-        axes[0, 1].set_title("Dataset ROI Analysis")
-        axes[0, 1].set_ylabel("ROI Percentage")
-        axes[0, 1].set_xticks(range(len(datasets_roi)))
-        axes[0, 1].set_xticklabels(
-            [d[:LABEL_TRUNCATE_12] + "..." if len(d) > LABEL_TRUNCATE_12 else d for d in datasets_roi], rotation=45
+        self._plot_volume_distribution(axes[1, 0], datasets_info)
+        self._plot_efficiency_rankings(axes[1, 1], performance_analysis["efficiency_metrics"]["efficiency_rankings"])
+        self._plot_scalability_analysis(axes[1, 2], impact_analysis["scalability_analysis"]["scalability_scores"])
+        self._plot_performance_distribution(
+            axes[2, 0], performance_analysis["quality_performance"]["quality_distribution"]
         )
-        axes[0, 1].axhline(y=0, color="black", linestyle="-", alpha=0.3)
-
-        # 3. Strategic Impact Scatter
-        strategic_data = impact_analysis["strategic_impact"]["strategic_scores"]
-        datasets_strategic = list(strategic_data.keys())
-
-        strategic_scores = [strategic_data[d]["overall_strategic_score"] for d in datasets_strategic]
-        quality_scores_strategic = [
-            quality_rankings.get(d, {}).get("quality_score_mean", 0) for d in datasets_strategic
-        ]
-
-        axes[0, 2].scatter(strategic_scores, quality_scores_strategic, alpha=0.7, s=60, c="purple")
-        axes[0, 2].set_title("Strategic Impact vs Quality")
-        axes[0, 2].set_xlabel("Strategic Impact Score")
-        axes[0, 2].set_ylabel("Quality Score")
-
-        # 4. Volume Distribution
-        volume_data = datasets_info["dataset"].value_counts().head(8)
-
-        axes[1, 0].pie(
-            volume_data.values,
-            labels=[
-                name[:LABEL_TRUNCATE_15] + "..." if len(name) > LABEL_TRUNCATE_15 else name
-                for name in volume_data.index
-            ],
-            autopct="%1.1f%%",
-            startangle=90,
-        )
-        axes[1, 0].set_title("Dataset Volume Distribution")
-
-        # 5. Efficiency Metrics
-        efficiency_data = performance_analysis["efficiency_metrics"]["efficiency_rankings"]
-        top_efficient = list(efficiency_data.keys())[:6]
-        efficiency_scores = list(efficiency_data.values())[:6]
-
-        bars = axes[1, 1].barh(range(len(top_efficient)), efficiency_scores, color="lightgreen", alpha=0.8)
-        axes[1, 1].set_title("Dataset Efficiency Rankings")
-        axes[1, 1].set_xlabel("Efficiency Score")
-        axes[1, 1].set_yticks(range(len(top_efficient)))
-        axes[1, 1].set_yticklabels(
-            [d[:LABEL_TRUNCATE_20] + "..." if len(d) > LABEL_TRUNCATE_20 else d for d in top_efficient]
-        )
-
-        # 6. Scalability Analysis
-        scalability_data = impact_analysis["scalability_analysis"]["scalability_scores"]
-        datasets_scalability = list(scalability_data.keys())[:8]
-        scalability_scores = [scalability_data[d]["scalability_score"] for d in datasets_scalability]
-
-        bars = axes[1, 2].bar(
-            range(len(datasets_scalability)),
-            scalability_scores,
-            color="orange",
-            alpha=0.8,
-        )
-        axes[1, 2].set_title("Dataset Scalability Potential")
-        axes[1, 2].set_ylabel("Scalability Score")
-        axes[1, 2].set_xticks(range(len(datasets_scalability)))
-        axes[1, 2].set_xticklabels(
-            [d[:LABEL_TRUNCATE_12] + "..." if len(d) > LABEL_TRUNCATE_12 else d for d in datasets_scalability],
-            rotation=45,
-        )
-
-        # 7. Performance Distribution
-        quality_dist = performance_analysis["quality_performance"]["quality_distribution"]
-        categories = ["High Quality", "Medium Quality", "Low Quality"]
-        values = [
-            quality_dist["high_quality_datasets"],
-            quality_dist["medium_quality_datasets"],
-            quality_dist["low_quality_datasets"],
-        ]
-        colors = ["#4CAF50", "#FFC107", "#F44336"]
-
-        bars = axes[2, 0].bar(categories, values, color=colors, alpha=0.8)
-        axes[2, 0].set_title("Quality Distribution Across Datasets")
-        axes[2, 0].set_ylabel("Number of Datasets")
-
-        # Add value labels
-        for bar, value in zip(bars, values, strict=False):
-            height = bar.get_height()
-            axes[2, 0].text(
-                bar.get_x() + bar.get_width() / 2.0,
-                height + 0.1,
-                str(value),
-                ha="center",
-                va="bottom",
-            )
-
-        # 8. Value Contribution
-        value_data = impact_analysis["value_contribution"]["dataset_value_scores"]
-        top_value_datasets = sorted(value_data.items(), key=lambda x: x[1]["overall_value"], reverse=True)[:6]
-
-        datasets_value = [item[0] for item in top_value_datasets]
-        value_percentages = [item[1]["value_percentage"] for item in top_value_datasets]
-
-        bars = axes[2, 1].bar(range(len(datasets_value)), value_percentages, color="gold", alpha=0.8)
-        axes[2, 1].set_title("Top Value Contributing Datasets")
-        axes[2, 1].set_ylabel("Value Contribution (%)")
-        axes[2, 1].set_xticks(range(len(datasets_value)))
-        axes[2, 1].set_xticklabels(
-            [d[:LABEL_TRUNCATE_12] + "..." if len(d) > LABEL_TRUNCATE_12 else d for d in datasets_value], rotation=45
-        )
-
-        # 9. Performance Trends (if available)
-        if "trend_slopes" in performance_analysis.get("trend_analysis", {}):
-            trend_data = performance_analysis["trend_analysis"]["trend_slopes"]
-            datasets_trend = list(trend_data.keys())[:8]
-            trend_values = [trend_data[d]["overall_trend"] for d in datasets_trend]
-
-            colors = ["green" if trend > 0 else "red" for trend in trend_values]
-            bars = axes[2, 2].bar(range(len(datasets_trend)), trend_values, color=colors, alpha=0.7)
-            axes[2, 2].set_title("Performance Trend Analysis")
-            axes[2, 2].set_ylabel("Trend Slope")
-            axes[2, 2].set_xticks(range(len(datasets_trend)))
-            axes[2, 2].set_xticklabels(
-                [d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets_trend],
-                rotation=45,
-            )
-            axes[2, 2].axhline(y=0, color="black", linestyle="-", alpha=0.3)
-        else:
-            axes[2, 2].text(
-                0.5,
-                0.5,
-                "Trend analysis\nnot available",
-                ha="center",
-                va="center",
-                transform=axes[2, 2].transAxes,
-            )
-            axes[2, 2].set_title("Performance Trend Analysis")
+        self._plot_value_contribution(axes[2, 1], impact_analysis["value_contribution"]["dataset_value_scores"])
+        self._plot_performance_trends(axes[2, 2], performance_analysis)
 
         plt.tight_layout()
-
-        # Save the plot
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         plt.savefig(
             str(_PROJECT_ROOT / "ai" / "monitoring" / f"dataset_performance_impact_{timestamp}.png"),

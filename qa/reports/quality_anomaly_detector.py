@@ -254,48 +254,36 @@ class QualityAnomalyDetector:
         except Exception:
             return []
 
+    @staticmethod
+    def _batch_metric_values(data: list[dict], scorer) -> list[float]:
+        batch_size = max(1, len(data) // 10)
+        return [scorer(data[i : i + batch_size]) for i in range(0, len(data), batch_size)]
+
     def _calculate_metric_values(self, data: list[dict], metric: str) -> list[float]:
         """Calculate metric values for a dataset"""
         try:
             if not data:
                 return []
-
-            if metric == "conversation_length":
-                return [float(r["turn_count"]) for r in data if r["turn_count"]]
-            if metric == "content_richness":
-                return [float(r["word_count"]) for r in data if r["word_count"]]
-            if metric == "processing_efficiency":
-                # Calculate efficiency in batches
-                batch_size = max(1, len(data) // 10)  # 10 batches
-                efficiencies = []
-                for i in range(0, len(data), batch_size):
-                    batch = data[i : i + batch_size]
-                    total = len(batch)
-                    successful = len([r for r in batch if r["processing_status"] == "processed"])
-                    efficiencies.append(100.0 * successful / total if total > 0 else 0)
-                return efficiencies
-            if metric == "tier_quality":
-                # Calculate tier quality in batches
-                batch_size = max(1, len(data) // 10)
-                qualities = []
-                for i in range(0, len(data), batch_size):
-                    batch = data[i : i + batch_size]
-                    total = len(batch)
-                    priority = len([r for r in batch if r["tier"] and "priority" in str(r["tier"])])
-                    qualities.append(100.0 * priority / total if total > 0 else 0)
-                return qualities
-            if metric == "dataset_diversity":
-                # Calculate diversity in time windows
-                window_size = max(1, len(data) // 10)
-                diversities = []
-                for i in range(0, len(data), window_size):
-                    window = data[i : i + window_size]
-                    unique_datasets = len({r["dataset_source"] for r in window if r["dataset_source"]})
-                    diversities.append(float(unique_datasets))
-                return diversities
-
-            return []
-
+            handlers = {
+                "conversation_length": lambda d: [float(r["turn_count"]) for r in d if r["turn_count"]],
+                "content_richness": lambda d: [float(r["word_count"]) for r in d if r["word_count"]],
+                "processing_efficiency": lambda d: self._batch_metric_values(
+                    d,
+                    lambda b: 100.0 * len([r for r in b if r["processing_status"] == "processed"]) / len(b) if b else 0,
+                ),
+                "tier_quality": lambda d: self._batch_metric_values(
+                    d,
+                    lambda b: (
+                        100.0 * len([r for r in b if r["tier"] and "priority" in str(r["tier"])]) / len(b) if b else 0
+                    ),
+                ),
+                "dataset_diversity": lambda d: self._batch_metric_values(
+                    d,
+                    lambda b: float(len({r["dataset_source"] for r in b if r["dataset_source"]})),
+                ),
+            }
+            handler = handlers.get(metric)
+            return handler(data) if handler else []
         except Exception:
             return []
 

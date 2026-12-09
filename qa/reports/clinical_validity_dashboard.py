@@ -408,23 +408,13 @@ class ClinicalValidityDashboard:
 
         return fig
 
-    def run_dashboard(self):
-        """Run the Streamlit dashboard."""
-        st.set_page_config(
-            page_title="Clinical Validity Dashboard",
-            page_icon="🩺",
-            layout="wide",
-            initial_sidebar_state="expanded",
-        )
-
-        # Sidebar
+    @staticmethod
+    def _configure_sidebar() -> tuple[int, bool]:
         st.sidebar.title("🩺 Clinical Validity Dashboard")
         st.sidebar.markdown("---")
-
-        # Time range selector
         time_range = st.sidebar.selectbox(
             "Time Range",
-            options=[1, 6, 12, 24, 48, 168],  # 1h, 6h, 12h, 24h, 48h, 1week
+            options=[1, 6, 12, 24, 48, 168],
             format_func=lambda x: (
                 f"{x} Hour{'s' if x > 1 else ''}"
                 if x < HOURS_PER_DAY
@@ -432,22 +422,15 @@ class ClinicalValidityDashboard:
                 if x < HOURS_PER_WEEK
                 else "1 Week"
             ),
-            index=3,  # Default to 24 hours
+            index=3,
         )
-
-        # Auto-refresh toggle
         auto_refresh = st.sidebar.checkbox("Auto Refresh (30s)", value=True)
-
         if auto_refresh:
             st.sidebar.write("🔄 Auto-refreshing every 30 seconds")
-            # Streamlit's automatic rerun
             st.empty()
-
-        # Manual refresh button
         if st.sidebar.button("🔄 Refresh Now"):
             st.cache_data.clear()
             st.experimental_rerun()
-
         st.sidebar.markdown("---")
         st.sidebar.markdown(
             """
@@ -459,25 +442,10 @@ class ClinicalValidityDashboard:
         **Current Goal**: Increase from 13.3% to ≥50%
         """
         )
+        return time_range, auto_refresh
 
-        # Main content
-        st.title("🩺 Clinical Validity Monitoring Dashboard")
-        st.markdown("*Real-time monitoring of clinical quality metrics for therapeutic AI training data*")
-
-        # Load data
-        df = self.load_clinical_validity_data(hours_back=time_range)
-
-        if df.empty:
-            st.warning("⚠️ No clinical validity data available. Please check data collection pipeline.")
-            st.info("💡 The dashboard will show data once the clinical validity monitoring pipeline is active.")
-            return
-
-        # Calculate metrics
-        metrics = self.calculate_current_metrics(df)
-
-        # Display key metrics
+    def _render_kpi_metrics(self, metrics: dict[str, Any]) -> None:
         col1, col2, col3, col4 = st.columns(4)
-
         with col1:
             delta_color = "normal" if metrics["trend_1h"] >= 0 else "inverse"
             st.metric(
@@ -486,21 +454,18 @@ class ClinicalValidityDashboard:
                 delta=f"{metrics['trend_1h']:+.3f} (1h)",
                 delta_color=delta_color,
             )
-
         with col2:
             st.metric(
                 label="Sample Size",
                 value=f"{metrics['sample_size']:,}",
                 help="Number of samples in most recent measurement",
             )
-
         with col3:
             st.metric(
                 label="Validity Rate",
                 value=f"{metrics['clinical_validity_rate']:.1f}%",
                 help=f"Percentage of samples ≥ {self.quality_thresholds['good']:.1f}",
             )
-
         with col4:
             status_color = {
                 "excellent": "🟢",
@@ -515,55 +480,60 @@ class ClinicalValidityDashboard:
                 help="Clinical validity status based on current score",
             )
 
-        st.markdown("---")
-
-        # Charts
-        chart_col1, chart_col2 = st.columns([2, 1])
-
-        with chart_col1:
-            # Trend chart
-            trend_fig = self.create_trend_chart(df)
-            st.plotly_chart(trend_fig, use_container_width=True)
-
-        with chart_col2:
-            # Gauge chart
-            gauge_fig = self.create_clinical_validity_gauge(metrics["current_score"])
-            st.plotly_chart(gauge_fig, use_container_width=True)
-
-        # Distribution chart
-        dist_fig = self.create_distribution_chart(df)
-        st.plotly_chart(dist_fig, use_container_width=True)
-
-        # Data table
+    @staticmethod
+    def _render_recent_data_table(df: pd.DataFrame) -> None:
         st.markdown("---")
         st.subheader("📋 Recent Clinical Validity Data")
-
-        if not df.empty:
-            # Format dataframe for display
-            display_df = df.copy()
-            display_df["timestamp"] = display_df["timestamp"].dt.strftime("%Y-%m-%d %H:%M:%S")
-            display_df["clinical_validity_score"] = display_df["clinical_validity_score"].round(3)
-            display_df = display_df.rename(
-                columns={
-                    "timestamp": "Timestamp",
-                    "clinical_validity_score": "Score",
-                    "sample_size": "Sample Size",
-                    "pipeline_stage": "Pipeline Stage",
-                    "data_source": "Data Source",
-                    "notes": "Notes",
-                }
-            )
-
-            # Show last 20 records
-            st.dataframe(
-                display_df.head(20),
-                use_container_width=True,
-                height=400,
-            )
-        else:
+        if df.empty:
             st.info("No data to display")
+            return
+        display_df = df.copy()
+        display_df["timestamp"] = display_df["timestamp"].dt.strftime("%Y-%m-%d %H:%M:%S")
+        display_df["clinical_validity_score"] = display_df["clinical_validity_score"].round(3)
+        display_df = display_df.rename(
+            columns={
+                "timestamp": "Timestamp",
+                "clinical_validity_score": "Score",
+                "sample_size": "Sample Size",
+                "pipeline_stage": "Pipeline Stage",
+                "data_source": "Data Source",
+                "notes": "Notes",
+            }
+        )
+        st.dataframe(display_df.head(20), use_container_width=True, height=400)
 
-        # Footer
+    def run_dashboard(self):
+        """Run the Streamlit dashboard."""
+        st.set_page_config(
+            page_title="Clinical Validity Dashboard",
+            page_icon="🩺",
+            layout="wide",
+            initial_sidebar_state="expanded",
+        )
+        time_range, auto_refresh = self._configure_sidebar()
+
+        st.title("🩺 Clinical Validity Monitoring Dashboard")
+        st.markdown("*Real-time monitoring of clinical quality metrics for therapeutic AI training data*")
+
+        df = self.load_clinical_validity_data(hours_back=time_range)
+        if df.empty:
+            st.warning("⚠️ No clinical validity data available. Please check data collection pipeline.")
+            st.info("💡 The dashboard will show data once the clinical validity monitoring pipeline is active.")
+            return
+
+        metrics = self.calculate_current_metrics(df)
+        self._render_kpi_metrics(metrics)
+
+        st.markdown("---")
+        chart_col1, chart_col2 = st.columns([2, 1])
+        with chart_col1:
+            st.plotly_chart(self.create_trend_chart(df), use_container_width=True)
+        with chart_col2:
+            st.plotly_chart(self.create_clinical_validity_gauge(metrics["current_score"]), use_container_width=True)
+        st.plotly_chart(self.create_distribution_chart(df), use_container_width=True)
+
+        self._render_recent_data_table(df)
+
         st.markdown("---")
         st.markdown(
             f"""
@@ -576,7 +546,6 @@ class ClinicalValidityDashboard:
             unsafe_allow_html=True,
         )
 
-        # Auto-refresh every 30 seconds if enabled
         if auto_refresh:
             time.sleep(30)
             st.experimental_rerun()

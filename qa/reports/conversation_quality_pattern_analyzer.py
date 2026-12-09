@@ -17,6 +17,7 @@ import sqlite3
 import traceback
 import warnings
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -67,6 +68,19 @@ MIN_RESPONSE_LINES = 2
 MIN_TOPIC_OVERLAP_RATIO = 0.1
 # Axis label truncation length for dataset names
 LABEL_TRUNCATE_10 = 10
+
+
+@dataclass(frozen=True)
+class QualityScoreInputs:
+    """Metric inputs for computing overall conversation quality score."""
+
+    flesch_score: float
+    avg_sentence_length: float
+    question_ratio: float
+    positive_words: int
+    negative_words: int
+    empathy_words: int
+    word_count: int
 
 
 class ConversationQualityPatternAnalyzer:
@@ -223,13 +237,15 @@ class ConversationQualityPatternAnalyzer:
                 "negative_sentiment": negative_words / conv["word_count"] * 100,
                 "empathy_score": empathy_words / conv["word_count"] * 100,
                 "overall_quality": self._calculate_overall_quality_score(
-                    flesch_score,
-                    avg_sentence_length,
-                    question_ratio,
-                    positive_words,
-                    negative_words,
-                    empathy_words,
-                    conv["word_count"],
+                    QualityScoreInputs(
+                        flesch_score=flesch_score,
+                        avg_sentence_length=avg_sentence_length,
+                        question_ratio=question_ratio,
+                        positive_words=positive_words,
+                        negative_words=negative_words,
+                        empathy_words=empathy_words,
+                        word_count=conv["word_count"],
+                    )
                 ),
             }
 
@@ -722,133 +738,106 @@ class ConversationQualityPatternAnalyzer:
 
         return recommendations
 
-    def _create_quality_visualizations(self, quality_results: dict[str, Any]):
-        """Create visualizations for quality analysis"""
-
-        plt.style.use("default")
-        fig, axes = plt.subplots(2, 3, figsize=(18, 12))
-        fig.suptitle("Conversation Quality Pattern Analysis", fontsize=16, fontweight="bold")
-
-        # 1. Overall Quality Distribution
-        response_quality = quality_results["response_quality"]
+    @staticmethod
+    def _plot_overall_distribution(ax, response_quality: dict[str, Any]) -> None:
         quality_scores = [item["overall_quality"] for item in response_quality["detailed_scores"]]
+        ax.hist(quality_scores, bins=20, alpha=0.7, color="skyblue", edgecolor="black")
+        ax.set_title("Overall Quality Score Distribution")
+        ax.set_xlabel("Quality Score")
+        ax.set_ylabel("Frequency")
+        mean_score = np.mean(quality_scores)
+        ax.axvline(mean_score, color="red", linestyle="--", label=f"Mean: {mean_score:.1f}")
+        ax.legend()
 
-        axes[0, 0].hist(quality_scores, bins=20, alpha=0.7, color="skyblue", edgecolor="black")
-        axes[0, 0].set_title("Overall Quality Score Distribution")
-        axes[0, 0].set_xlabel("Quality Score")
-        axes[0, 0].set_ylabel("Frequency")
-        axes[0, 0].axvline(
-            np.mean(quality_scores),
-            color="red",
-            linestyle="--",
-            label=f"Mean: {np.mean(quality_scores):.1f}",
-        )
-        axes[0, 0].legend()
-
-        # 2. Quality by Dataset
-        dataset_quality = response_quality["by_dataset"]
+    @staticmethod
+    def _plot_dataset_quality(ax, dataset_quality: dict[str, Any]) -> None:
         datasets = list(dataset_quality.keys())
         quality_means = [dataset_quality[d]["mean_quality"] for d in datasets]
-
-        axes[0, 1].bar(range(len(datasets)), quality_means, color="lightcoral", alpha=0.7)
-        axes[0, 1].set_title("Average Quality by Dataset")
-        axes[0, 1].set_xlabel("Dataset")
-        axes[0, 1].set_ylabel("Average Quality Score")
-        axes[0, 1].set_xticks(range(len(datasets)))
-        axes[0, 1].set_xticklabels(
+        ax.bar(range(len(datasets)), quality_means, color="lightcoral", alpha=0.7)
+        ax.set_title("Average Quality by Dataset")
+        ax.set_xlabel("Dataset")
+        ax.set_ylabel("Average Quality Score")
+        ax.set_xticks(range(len(datasets)))
+        ax.set_xticklabels(
             [d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets], rotation=45
         )
 
-        # 3. Engagement vs Quality Scatter
-        engagement_data = quality_results["engagement_quality"]
-        if "engagement_by_dataset" in engagement_data:
-            eng_datasets = list(engagement_data["engagement_by_dataset"].keys())
-            eng_scores = [engagement_data["engagement_by_dataset"][d]["mean"] for d in eng_datasets]
-            qual_scores = [dataset_quality.get(d, {}).get("mean_quality", 0) for d in eng_datasets]
+    @staticmethod
+    def _plot_engagement_vs_quality(ax, engagement_data: dict[str, Any], dataset_quality: dict[str, Any]) -> None:
+        if "engagement_by_dataset" not in engagement_data:
+            return
+        eng_datasets = list(engagement_data["engagement_by_dataset"].keys())
+        eng_scores = [engagement_data["engagement_by_dataset"][d]["mean"] for d in eng_datasets]
+        qual_scores = [dataset_quality.get(d, {}).get("mean_quality", 0) for d in eng_datasets]
+        ax.scatter(eng_scores, qual_scores, alpha=0.7, s=100, color="green")
+        ax.set_title("Engagement vs Quality Correlation")
+        ax.set_xlabel("Engagement Score")
+        ax.set_ylabel("Quality Score")
+        if len(eng_scores) > 1:
+            z = np.polyfit(eng_scores, qual_scores, 1)
+            ax.plot(eng_scores, np.poly1d(z)(eng_scores), "r--", alpha=0.8)
 
-            axes[0, 2].scatter(eng_scores, qual_scores, alpha=0.7, s=100, color="green")
-            axes[0, 2].set_title("Engagement vs Quality Correlation")
-            axes[0, 2].set_xlabel("Engagement Score")
-            axes[0, 2].set_ylabel("Quality Score")
-
-            # Add trend line
-            if len(eng_scores) > 1:
-                z = np.polyfit(eng_scores, qual_scores, 1)
-                p = np.poly1d(z)
-                axes[0, 2].plot(eng_scores, p(eng_scores), "r--", alpha=0.8)
-
-        # 4. Quality Metrics Comparison
+    @staticmethod
+    def _plot_metrics_comparison(ax, quality_results: dict[str, Any]) -> None:
         metrics = ["Response", "Engagement", "Flow", "Content", "Coherence"]
         metric_scores = [
-            response_quality["overall_stats"]["mean_quality_score"],
+            quality_results["response_quality"]["overall_stats"]["mean_quality_score"],
             quality_results["engagement_quality"]["overall_engagement"]["mean_engagement_score"],
             quality_results["flow_quality"]["overall_flow"]["mean_flow_score"],
             quality_results["content_quality"]["overall_content"]["mean_content_score"],
             quality_results["coherence_quality"]["overall_coherence"]["mean_coherence_score"],
         ]
-
         colors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4", "#FFEAA7"]
-        bars = axes[1, 0].bar(metrics, metric_scores, color=colors, alpha=0.8)
-        axes[1, 0].set_title("Quality Metrics Comparison")
-        axes[1, 0].set_ylabel("Average Score")
-        axes[1, 0].set_ylim(0, 100)
-
-        # Add value labels on bars
+        bars = ax.bar(metrics, metric_scores, color=colors, alpha=0.8)
+        ax.set_title("Quality Metrics Comparison")
+        ax.set_ylabel("Average Score")
+        ax.set_ylim(0, 100)
         for bar, score in zip(bars, metric_scores, strict=False):
-            height = bar.get_height()
-            axes[1, 0].text(
-                bar.get_x() + bar.get_width() / 2.0,
-                height + 1,
-                f"{score:.1f}",
-                ha="center",
-                va="bottom",
-            )
+            ax.text(bar.get_x() + bar.get_width() / 2.0, bar.get_height() + 1, f"{score:.1f}", ha="center", va="bottom")
 
-        # 5. Quality Trends (if available)
-        trends = quality_results["quality_trends"]
+    @staticmethod
+    def _plot_quality_trends(ax, trends: dict[str, Any]) -> None:
         if trends["monthly_trends"]:
             months = list(trends["monthly_trends"].keys())
             avg_lengths = [trends["monthly_trends"][m]["text_length"] for m in months]
-
-            axes[1, 1].plot(range(len(months)), avg_lengths, marker="o", linewidth=2, markersize=6)
-            axes[1, 1].set_title("Quality Trends Over Time")
-            axes[1, 1].set_xlabel("Time Period")
-            axes[1, 1].set_ylabel("Average Text Length")
-            axes[1, 1].set_xticks(range(len(months)))
-            axes[1, 1].set_xticklabels([m[:7] for m in months], rotation=45)
+            ax.plot(range(len(months)), avg_lengths, marker="o", linewidth=2, markersize=6)
+            ax.set_xlabel("Time Period")
+            ax.set_ylabel("Average Text Length")
+            ax.set_xticks(range(len(months)))
+            ax.set_xticklabels([m[:7] for m in months], rotation=45)
         else:
-            axes[1, 1].text(
-                0.5,
-                0.5,
-                "No temporal data available",
-                ha="center",
-                va="center",
-                transform=axes[1, 1].transAxes,
-            )
-            axes[1, 1].set_title("Quality Trends Over Time")
+            ax.text(0.5, 0.5, "No temporal data available", ha="center", va="center", transform=ax.transAxes)
+        ax.set_title("Quality Trends Over Time")
 
-        # 6. Quality Distribution by Tier
-        if "engagement_by_tier" in quality_results["engagement_quality"]:
-            tier_data = quality_results["engagement_quality"]["engagement_by_tier"]
+    @staticmethod
+    def _plot_tier_distribution(ax, engagement_data: dict[str, Any]) -> None:
+        if "engagement_by_tier" in engagement_data:
+            tier_data = engagement_data["engagement_by_tier"]
             tiers = list(tier_data.keys())
             tier_scores = [tier_data[t]["mean"] for t in tiers]
-
-            axes[1, 2].pie(tier_scores, labels=tiers, autopct="%1.1f%%", startangle=90)
-            axes[1, 2].set_title("Quality Distribution by Tier")
+            ax.pie(tier_scores, labels=tiers, autopct="%1.1f%%", startangle=90)
         else:
-            axes[1, 2].text(
-                0.5,
-                0.5,
-                "No tier data available",
-                ha="center",
-                va="center",
-                transform=axes[1, 2].transAxes,
-            )
-            axes[1, 2].set_title("Quality Distribution by Tier")
+            ax.text(0.5, 0.5, "No tier data available", ha="center", va="center", transform=ax.transAxes)
+        ax.set_title("Quality Distribution by Tier")
+
+    def _create_quality_visualizations(self, quality_results: dict[str, Any]):
+        """Create visualizations for quality analysis"""
+        plt.style.use("default")
+        fig, axes = plt.subplots(2, 3, figsize=(18, 12))
+        fig.suptitle("Conversation Quality Pattern Analysis", fontsize=16, fontweight="bold")
+
+        response_quality = quality_results["response_quality"]
+        dataset_quality = response_quality["by_dataset"]
+        engagement_data = quality_results["engagement_quality"]
+
+        self._plot_overall_distribution(axes[0, 0], response_quality)
+        self._plot_dataset_quality(axes[0, 1], dataset_quality)
+        self._plot_engagement_vs_quality(axes[0, 2], engagement_data, dataset_quality)
+        self._plot_metrics_comparison(axes[1, 0], quality_results)
+        self._plot_quality_trends(axes[1, 1], quality_results["quality_trends"])
+        self._plot_tier_distribution(axes[1, 2], engagement_data)
 
         plt.tight_layout()
-
-        # Save the plot
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         plt.savefig(
             str(_PROJECT_ROOT / "ai" / "monitoring" / f"quality_pattern_analysis_{timestamp}.png"),
@@ -858,33 +847,14 @@ class ConversationQualityPatternAnalyzer:
         plt.show()
 
     # Helper methods
-    def _calculate_overall_quality_score(
-        self,
-        flesch_score,
-        avg_sentence_length,
-        question_ratio,
-        positive_words,
-        negative_words,
-        empathy_words,
-        word_count,
-    ):
+    def _calculate_overall_quality_score(self, metrics: QualityScoreInputs):
         """Calculate overall quality score from individual metrics"""
-        # Normalize flesch score (0-100 scale)
-        readability_component = max(0, min(100, flesch_score))
+        readability_component = max(0, min(100, metrics.flesch_score))
+        sentence_length_component = max(0, 100 - abs(metrics.avg_sentence_length - 17.5) * 3)
+        question_component = min(100, metrics.question_ratio * 200)
+        sentiment_balance = max(0, 50 + (metrics.positive_words - metrics.negative_words) * 2)
+        empathy_component = min(100, metrics.empathy_words / metrics.word_count * 1000)
 
-        # Sentence length component (optimal around 15-20 words)
-        sentence_length_component = max(0, 100 - abs(avg_sentence_length - 17.5) * 3)
-
-        # Question engagement component
-        question_component = min(100, question_ratio * 200)
-
-        # Sentiment balance component
-        sentiment_balance = max(0, 50 + (positive_words - negative_words) * 2)
-
-        # Empathy component
-        empathy_component = min(100, empathy_words / word_count * 1000)
-
-        # Weighted average
         overall_score = (
             readability_component * 0.25
             + sentence_length_component * 0.20

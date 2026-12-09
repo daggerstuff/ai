@@ -204,43 +204,24 @@ class QualityTrendAnalyzer:
         try:
             if not records:
                 return None
-
-            if metric == "conversation_length":
-                # Average turn count
-                turn_counts = [r["turn_count"] for r in records if r["turn_count"]]
-                return np.mean(turn_counts) if turn_counts else None
-
-            if metric == "content_richness":
-                # Average word count
-                word_counts = [r["word_count"] for r in records if r["word_count"]]
-                return np.mean(word_counts) if word_counts else None
-
-            if metric == "processing_success":
-                # Percentage of successful processing
-                total = len(records)
-                successful = len([r for r in records if r["processing_status"] == "processed"])
-                return (successful / total) * 100 if total > 0 else None
-
-            if metric == "tier_distribution":
-                # Priority tier percentage (higher is better)
-                total = len(records)
-                priority = len([r for r in records if r["tier"] and "priority" in r["tier"]])
-                return (priority / total) * 100 if total > 0 else None
-
-            if metric == "language_consistency":
-                # Percentage of English conversations
-                total = len(records)
-                english = len([r for r in records if r["language"] == "en"])
-                return (english / total) * 100 if total > 0 else None
-
-            if metric == "batch_quality":
-                # Percentage with batch processing
-                total = len(records)
-                batched = len([r for r in records if r["batch_id"]])
-                return (batched / total) * 100 if total > 0 else None
-
-            return None
-
+            calculators = {
+                "conversation_length": lambda rs: (
+                    np.mean(v) if (v := [r["turn_count"] for r in rs if r["turn_count"]]) else None
+                ),
+                "content_richness": lambda rs: (
+                    np.mean(v) if (v := [r["word_count"] for r in rs if r["word_count"]]) else None
+                ),
+                "processing_success": lambda rs: (
+                    (len([r for r in rs if r["processing_status"] == "processed"]) / len(rs)) * 100
+                ),
+                "tier_distribution": lambda rs: (
+                    (len([r for r in rs if r["tier"] and "priority" in r["tier"]]) / len(rs)) * 100
+                ),
+                "language_consistency": lambda rs: (len([r for r in rs if r["language"] == "en"]) / len(rs)) * 100,
+                "batch_quality": lambda rs: (len([r for r in rs if r["batch_id"]]) / len(rs)) * 100,
+            }
+            calculator = calculators.get(metric)
+            return calculator(records) if calculator else None
         except Exception:
             return None
 

@@ -279,127 +279,103 @@ class QualityComparisonSystem:
         except Exception:
             return "Unable to interpret"
 
+    @staticmethod
+    def _plot_tier_comparisons(ax: Any, tier_comps: list[QualityComparison]) -> None:
+        """Plot average tier percentage differences by metric."""
+        metrics: dict[str, list[float]] = {}
+        for comp in tier_comps:
+            metrics.setdefault(comp.metric, []).append(comp.percentage_difference)
+        if not metrics:
+            return
+
+        metric_names = list(metrics.keys())
+        avg_diffs = [np.mean(diffs) for diffs in metrics.values()]
+        bars = ax.bar(range(len(metric_names)), avg_diffs, alpha=0.7)
+        ax.set_title("Average Tier Differences by Metric")
+        ax.set_xlabel("Metrics")
+        ax.set_ylabel("Average % Difference")
+        ax.set_xticks(range(len(metric_names)))
+        ax.set_xticklabels([m.replace("_", " ").title() for m in metric_names], rotation=45, ha="right")
+        ax.grid(True, alpha=0.3)
+
+        for bar, diff in zip(bars, avg_diffs, strict=False):
+            height = bar.get_height()
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                height + (0.5 if height >= 0 else -1),
+                f"{diff:.1f}%",
+                ha="center",
+                va="bottom" if height >= 0 else "top",
+            )
+
+    @staticmethod
+    def _plot_dataset_comparisons(ax: Any, dataset_comps: list[QualityComparison]) -> None:
+        """Plot histogram of dataset percentage differences."""
+        percentage_diffs = [comp.percentage_difference for comp in dataset_comps]
+        ax.hist(percentage_diffs, bins=20, alpha=0.7, edgecolor="black")
+        ax.set_title("Distribution of Dataset Differences")
+        ax.set_xlabel("Percentage Difference")
+        ax.set_ylabel("Frequency")
+        ax.grid(True, alpha=0.3)
+
+        mean_diff = np.mean(percentage_diffs)
+        ax.axvline(mean_diff, color="red", linestyle="--", label=f"Mean: {mean_diff:.1f}%")
+        ax.legend()
+
+    @staticmethod
+    def _plot_p_value_distribution(ax: Any, comparisons: dict[str, list[QualityComparison]]) -> None:
+        """Plot distribution of statistical significance p-values."""
+        all_p_values = [comp.statistical_significance for comps in comparisons.values() for comp in comps]
+        if not all_p_values:
+            return
+        ax.hist(all_p_values, bins=20, alpha=0.7, edgecolor="black")
+        ax.set_title("Statistical Significance Distribution")
+        ax.set_xlabel("P-value")
+        ax.set_ylabel("Frequency")
+        ax.axvline(0.05, color="red", linestyle="--", label="\u03b1 = 0.05")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
+    @staticmethod
+    def _plot_effect_size_distribution(ax: Any, comparisons: dict[str, list[QualityComparison]]) -> None:
+        """Plot distribution of Cohen's d effect sizes."""
+        all_effect_sizes = [comp.effect_size for comps in comparisons.values() for comp in comps]
+        if not all_effect_sizes:
+            return
+        ax.hist(all_effect_sizes, bins=20, alpha=0.7, edgecolor="black")
+        ax.set_title("Effect Size Distribution")
+        ax.set_xlabel("Effect Size (Cohen's d)")
+        ax.set_ylabel("Frequency")
+        ax.grid(True, alpha=0.3)
+        ax.axvline(0.2, color="orange", linestyle="--", alpha=0.7, label="Small")
+        ax.axvline(0.5, color="red", linestyle="--", alpha=0.7, label="Medium")
+        ax.axvline(0.8, color="darkred", linestyle="--", alpha=0.7, label="Large")
+        ax.legend()
+
     def create_comparison_visualizations(self, comparisons: dict[str, list[QualityComparison]]) -> dict[str, str]:
         """Create comparison visualizations"""
-
         viz_files = {}
-
         try:
-            # Set style
             plt.style.use("default")
             sns.set_palette("husl")
 
-            # Create comparison dashboard
             fig, axes = plt.subplots(2, 2, figsize=(16, 12))
             fig.suptitle("Quality Comparison Analysis Dashboard", fontsize=16, fontweight="bold")
 
-            # Tier comparisons (if available)
             if "tier" in comparisons:
-                ax = axes[0, 0]
-                tier_comps = comparisons["tier"]
-
-                # Group by metric
-                metrics = {}
-                for comp in tier_comps:
-                    if comp.metric not in metrics:
-                        metrics[comp.metric] = []
-                    metrics[comp.metric].append(comp.percentage_difference)
-
-                if metrics:
-                    metric_names = list(metrics.keys())
-                    avg_diffs = [np.mean(diffs) for diffs in metrics.values()]
-
-                    bars = ax.bar(range(len(metric_names)), avg_diffs, alpha=0.7)
-                    ax.set_title("Average Tier Differences by Metric")
-                    ax.set_xlabel("Metrics")
-                    ax.set_ylabel("Average % Difference")
-                    ax.set_xticks(range(len(metric_names)))
-                    ax.set_xticklabels(
-                        [m.replace("_", " ").title() for m in metric_names],
-                        rotation=45,
-                        ha="right",
-                    )
-                    ax.grid(True, alpha=0.3)
-
-                    # Add value labels
-                    for bar, diff in zip(bars, avg_diffs, strict=False):
-                        height = bar.get_height()
-                        ax.text(
-                            bar.get_x() + bar.get_width() / 2.0,
-                            height + (0.5 if height >= 0 else -1),
-                            f"{diff:.1f}%",
-                            ha="center",
-                            va="bottom" if height >= 0 else "top",
-                        )
-
-            # Dataset comparisons (if available)
+                self._plot_tier_comparisons(axes[0, 0], comparisons["tier"])
             if "dataset_source" in comparisons:
-                ax = axes[0, 1]
-                dataset_comps = comparisons["dataset_source"]
-
-                # Show distribution of percentage differences
-                percentage_diffs = [comp.percentage_difference for comp in dataset_comps]
-                ax.hist(percentage_diffs, bins=20, alpha=0.7, edgecolor="black")
-                ax.set_title("Distribution of Dataset Differences")
-                ax.set_xlabel("Percentage Difference")
-                ax.set_ylabel("Frequency")
-                ax.grid(True, alpha=0.3)
-
-                # Add mean line
-                mean_diff = np.mean(percentage_diffs)
-                ax.axvline(
-                    mean_diff,
-                    color="red",
-                    linestyle="--",
-                    label=f"Mean: {mean_diff:.1f}%",
-                )
-                ax.legend()
-
-            # Statistical significance distribution
-            ax = axes[1, 0]
-            all_p_values = []
-            for category_comps in comparisons.values():
-                all_p_values.extend([comp.statistical_significance for comp in category_comps])
-
-            if all_p_values:
-                ax.hist(all_p_values, bins=20, alpha=0.7, edgecolor="black")
-                ax.set_title("Statistical Significance Distribution")
-                ax.set_xlabel("P-value")
-                ax.set_ylabel("Frequency")
-                ax.axvline(0.05, color="red", linestyle="--", label="\u03b1 = 0.05")
-                ax.legend()
-                ax.grid(True, alpha=0.3)
-
-            # Effect sizes
-            ax = axes[1, 1]
-            all_effect_sizes = []
-            for category_comps in comparisons.values():
-                all_effect_sizes.extend([comp.effect_size for comp in category_comps])
-
-            if all_effect_sizes:
-                ax.hist(all_effect_sizes, bins=20, alpha=0.7, edgecolor="black")
-                ax.set_title("Effect Size Distribution")
-                ax.set_xlabel("Effect Size (Cohen's d)")
-                ax.set_ylabel("Frequency")
-                ax.grid(True, alpha=0.3)
-
-                # Add interpretation lines
-                ax.axvline(0.2, color="orange", linestyle="--", alpha=0.7, label="Small")
-                ax.axvline(0.5, color="red", linestyle="--", alpha=0.7, label="Medium")
-                ax.axvline(0.8, color="darkred", linestyle="--", alpha=0.7, label="Large")
-                ax.legend()
+                self._plot_dataset_comparisons(axes[0, 1], comparisons["dataset_source"])
+            self._plot_p_value_distribution(axes[1, 0], comparisons)
+            self._plot_effect_size_distribution(axes[1, 1], comparisons)
 
             plt.tight_layout()
-
-            # Save dashboard
             dashboard_file = self.output_dir / "quality_comparison_dashboard.png"
             plt.savefig(dashboard_file, dpi=300, bbox_inches="tight")
             plt.close()
 
             viz_files["dashboard"] = str(dashboard_file)
-
             return viz_files
-
         except Exception:
             return {}
 

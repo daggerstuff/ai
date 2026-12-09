@@ -780,164 +780,116 @@ class ConversationDiversityCoverageAnalyzer:
 
         return recommendations
 
-    def _create_diversity_visualizations(self, diversity_results: dict[str, Any]):
-        """Create visualizations for diversity analysis"""
-
-        plt.style.use("default")
-        fig, axes = plt.subplots(2, 3, figsize=(18, 12))
-        fig.suptitle(
-            "Conversation Diversity and Coverage Analysis",
-            fontsize=16,
-            fontweight="bold",
+    @staticmethod
+    def _plot_dataset_distribution(ax, coverage: dict[str, Any]) -> None:
+        dataset_counts = coverage["dataset_distribution"]["counts"]
+        if not dataset_counts:
+            return
+        datasets = list(dataset_counts.keys())[:10]
+        counts = [dataset_counts[d] for d in datasets]
+        ax.bar(range(len(datasets)), counts, color="skyblue", alpha=0.7)
+        ax.set_title("Dataset Distribution (Top 10)")
+        ax.set_xlabel("Dataset")
+        ax.set_ylabel("Conversation Count")
+        ax.set_xticks(range(len(datasets)))
+        ax.set_xticklabels(
+            [d[:LABEL_TRUNCATE_15] + "..." if len(d) > LABEL_TRUNCATE_15 else d for d in datasets], rotation=45
         )
 
-        # 1. Dataset Distribution
-        coverage = diversity_results["dataset_coverage"]
-        dataset_counts = coverage["dataset_distribution"]["counts"]
-
-        if dataset_counts:
-            datasets = list(dataset_counts.keys())[:10]  # Top 10 datasets
-            counts = [dataset_counts[d] for d in datasets]
-
-            axes[0, 0].bar(range(len(datasets)), counts, color="skyblue", alpha=0.7)
-            axes[0, 0].set_title("Dataset Distribution (Top 10)")
-            axes[0, 0].set_xlabel("Dataset")
-            axes[0, 0].set_ylabel("Conversation Count")
-            axes[0, 0].set_xticks(range(len(datasets)))
-            axes[0, 0].set_xticklabels(
-                [d[:LABEL_TRUNCATE_15] + "..." if len(d) > LABEL_TRUNCATE_15 else d for d in datasets], rotation=45
-            )
-
-        # 2. Vocabulary Diversity by Dataset
-        vocab_diversity = diversity_results["vocabulary_diversity"]
+    @staticmethod
+    def _plot_vocabulary_diversity(ax, vocab_diversity: dict[str, Any]) -> None:
         dataset_vocab = vocab_diversity["dataset_vocabulary"]
+        if not dataset_vocab:
+            return
+        datasets = list(dataset_vocab.keys())[:8]
+        unique_words = [dataset_vocab[d]["unique_words"] for d in datasets]
+        ax.bar(range(len(datasets)), unique_words, color="lightcoral", alpha=0.7)
+        ax.set_title("Vocabulary Diversity by Dataset")
+        ax.set_xlabel("Dataset")
+        ax.set_ylabel("Unique Words")
+        ax.set_xticks(range(len(datasets)))
+        ax.set_xticklabels(
+            [d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets], rotation=45
+        )
 
-        if dataset_vocab:
-            datasets = list(dataset_vocab.keys())[:8]  # Top 8 for readability
-            unique_words = [dataset_vocab[d]["unique_words"] for d in datasets]
-
-            axes[0, 1].bar(range(len(datasets)), unique_words, color="lightcoral", alpha=0.7)
-            axes[0, 1].set_title("Vocabulary Diversity by Dataset")
-            axes[0, 1].set_xlabel("Dataset")
-            axes[0, 1].set_ylabel("Unique Words")
-            axes[0, 1].set_xticks(range(len(datasets)))
-            axes[0, 1].set_xticklabels(
-                [d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets], rotation=45
-            )
-
-        # 3. Topic Diversity
-        topic_diversity = diversity_results["topic_diversity"]
+    @staticmethod
+    def _plot_topic_diversity(ax, topic_diversity: dict[str, Any]) -> None:
         if topic_diversity.get("cluster_analysis"):
             clusters = list(topic_diversity["cluster_analysis"].keys())
             percentages = [topic_diversity["cluster_analysis"][c]["percentage"] for c in clusters]
-
-            axes[0, 2].pie(
-                percentages,
-                labels=[f"Topic {i + 1}" for i in range(len(clusters))],
-                autopct="%1.1f%%",
-                startangle=90,
+            ax.pie(
+                percentages, labels=[f"Topic {i + 1}" for i in range(len(clusters))], autopct="%1.1f%%", startangle=90
             )
-            axes[0, 2].set_title("Topic Distribution")
         else:
-            axes[0, 2].text(
-                0.5,
-                0.5,
-                "Topic analysis unavailable",
-                ha="center",
-                va="center",
-                transform=axes[0, 2].transAxes,
-            )
-            axes[0, 2].set_title("Topic Distribution")
+            ax.text(0.5, 0.5, "Topic analysis unavailable", ha="center", va="center", transform=ax.transAxes)
+        ax.set_title("Topic Distribution")
 
-        # 4. Style Diversity
-        style_diversity = diversity_results["style_diversity"]
+    @staticmethod
+    def _plot_style_diversity(ax, style_diversity: dict[str, Any]) -> None:
         formality_dist = style_diversity["formality_distribution"]
-
         categories = ["Formal", "Informal", "Neutral"]
         values = [
             formality_dist["formal_conversations"],
             formality_dist["informal_conversations"],
             formality_dist["neutral_conversations"],
         ]
-        colors = ["#FF6B6B", "#4ECDC4", "#45B7D1"]
-
-        axes[1, 0].bar(categories, values, color=colors, alpha=0.8)
-        axes[1, 0].set_title("Style Distribution")
-        axes[1, 0].set_ylabel("Conversation Count")
-
-        # Add value labels
+        ax.bar(categories, values, color=["#FF6B6B", "#4ECDC4", "#45B7D1"], alpha=0.8)
+        ax.set_title("Style Distribution")
+        ax.set_ylabel("Conversation Count")
         for i, v in enumerate(values):
-            axes[1, 0].text(i, v + max(values) * 0.01, str(v), ha="center", va="bottom")
+            ax.text(i, v + max(values) * 0.01, str(v), ha="center", va="bottom")
 
-        # 5. Coverage Completeness
-        completeness = diversity_results["coverage_completeness"]
-
-        # Coverage metrics
+    @staticmethod
+    def _plot_coverage_completeness(ax, completeness: dict[str, Any]) -> None:
         metrics = ["Combination\nCoverage", "Size\nBalance", "Overall\nCompleteness"]
         scores = [
             completeness["combination_coverage"]["coverage_percentage"],
             np.mean([cat["percentage"] for cat in completeness["size_distribution"].values()]),
             completeness["overall_completeness_score"],
         ]
-
-        bars = axes[1, 1].bar(metrics, scores, color=["#96CEB4", "#FFEAA7", "#DDA0DD"], alpha=0.8)
-        axes[1, 1].set_title("Coverage Completeness Metrics")
-        axes[1, 1].set_ylabel("Score (%)")
-        axes[1, 1].set_ylim(0, 100)
-
-        # Add score labels
+        bars = ax.bar(metrics, scores, color=["#96CEB4", "#FFEAA7", "#DDA0DD"], alpha=0.8)
+        ax.set_title("Coverage Completeness Metrics")
+        ax.set_ylabel("Score (%)")
+        ax.set_ylim(0, 100)
         for bar, score in zip(bars, scores, strict=False):
-            height = bar.get_height()
-            axes[1, 1].text(
-                bar.get_x() + bar.get_width() / 2.0,
-                height + 1,
-                f"{score:.1f}%",
-                ha="center",
-                va="bottom",
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0, bar.get_height() + 1, f"{score:.1f}%", ha="center", va="bottom"
             )
 
-        # 6. Content Gaps Heatmap
-        gaps = diversity_results["content_gaps"]
+    @staticmethod
+    def _plot_content_gaps(ax, gaps: dict[str, Any]) -> None:
         vocab_gaps = gaps["vocabulary_gaps"]
-
         if vocab_gaps:
             domains = list(vocab_gaps.keys())
             coverage_scores = [vocab_gaps[d]["coverage_percentage"] for d in domains]
-
-            # Create a simple heatmap-style visualization
             y_pos = np.arange(len(domains))
-            bars = axes[1, 2].barh(y_pos, coverage_scores, color="orange", alpha=0.7)
-
-            axes[1, 2].set_yticks(y_pos)
-            axes[1, 2].set_yticklabels(domains)
-            axes[1, 2].set_xlabel("Coverage Percentage")
-            axes[1, 2].set_title("Domain Vocabulary Coverage")
-            axes[1, 2].set_xlim(0, 100)
-
-            # Add percentage labels
-            for _i, (bar, score) in enumerate(zip(bars, coverage_scores, strict=False)):
-                width = bar.get_width()
-                axes[1, 2].text(
-                    width + 2,
-                    bar.get_y() + bar.get_height() / 2,
-                    f"{score:.1f}%",
-                    ha="left",
-                    va="center",
+            bars = ax.barh(y_pos, coverage_scores, color="orange", alpha=0.7)
+            ax.set_yticks(y_pos)
+            ax.set_yticklabels(domains)
+            ax.set_xlabel("Coverage Percentage")
+            ax.set_xlim(0, 100)
+            for bar, score in zip(bars, coverage_scores, strict=False):
+                ax.text(
+                    bar.get_width() + 2, bar.get_y() + bar.get_height() / 2, f"{score:.1f}%", ha="left", va="center"
                 )
         else:
-            axes[1, 2].text(
-                0.5,
-                0.5,
-                "No vocabulary gap data",
-                ha="center",
-                va="center",
-                transform=axes[1, 2].transAxes,
-            )
-            axes[1, 2].set_title("Domain Vocabulary Coverage")
+            ax.text(0.5, 0.5, "No vocabulary gap data", ha="center", va="center", transform=ax.transAxes)
+        ax.set_title("Domain Vocabulary Coverage")
+
+    def _create_diversity_visualizations(self, diversity_results: dict[str, Any]):
+        """Create visualizations for diversity analysis"""
+        plt.style.use("default")
+        fig, axes = plt.subplots(2, 3, figsize=(18, 12))
+        fig.suptitle("Conversation Diversity and Coverage Analysis", fontsize=16, fontweight="bold")
+
+        self._plot_dataset_distribution(axes[0, 0], diversity_results["dataset_coverage"])
+        self._plot_vocabulary_diversity(axes[0, 1], diversity_results["vocabulary_diversity"])
+        self._plot_topic_diversity(axes[0, 2], diversity_results["topic_diversity"])
+        self._plot_style_diversity(axes[1, 0], diversity_results["style_diversity"])
+        self._plot_coverage_completeness(axes[1, 1], diversity_results["coverage_completeness"])
+        self._plot_content_gaps(axes[1, 2], diversity_results["content_gaps"])
 
         plt.tight_layout()
-
-        # Save the plot
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         plt.savefig(
             str(_PROJECT_ROOT / "ai" / "monitoring" / f"diversity_coverage_analysis_{timestamp}.png"),

@@ -8,9 +8,11 @@ Integrates the notification system with existing monitoring infrastructure
 import asyncio
 import json
 import logging
+import operator as op
 import os
 import sqlite3
 import time
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -25,6 +27,55 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class AlertRuleSpec:
+    """Definition of a monitoring alert rule."""
+
+    rule_name: str
+    metric_name: str
+    threshold: float
+    operator: str
+    priority: str
+    cooldown_minutes: int = 15
+
+
+@dataclass(frozen=True)
+class AlertTriggerContext:
+    """Metric context passed when triggering an alert."""
+
+    rule_name: str
+    metric_name: str
+    value: float
+    threshold: float
+    operator: str
+    priority: str
+    service_name: str
+    timestamp: str
+
+
+@dataclass(frozen=True)
+class AlertHistoryEntry:
+    """Persisted record of a triggered alert."""
+
+    alert_id: str
+    rule_name: str
+    title: str
+    message: str
+    priority: str
+    results: dict
+    metadata: dict
+
+
+_COMPARISON_OPS = {
+    ">": op.gt,
+    "<": op.lt,
+    ">=": op.ge,
+    "<=": op.le,
+    "==": op.eq,
+    "!=": op.ne,
+}
 
 
 class MonitoringBridge:
@@ -100,15 +151,7 @@ class MonitoringBridge:
                 )
             """)
 
-    def add_alert_rule(
-        self,
-        rule_name: str,
-        metric_name: str,
-        threshold: float,
-        operator: str,
-        priority: str,
-        cooldown_minutes: int = 15,
-    ):
+    def add_alert_rule(self, rule: AlertRuleSpec):
         """Add a new alert rule"""
         with sqlite3.connect(self.monitoring_db_path) as conn:
             conn.execute(
@@ -118,48 +161,48 @@ class MonitoringBridge:
                 VALUES (?, ?, ?, ?, ?, ?)
             """,
                 (
-                    rule_name,
-                    metric_name,
-                    threshold,
-                    operator,
-                    priority,
-                    cooldown_minutes,
+                    rule.rule_name,
+                    rule.metric_name,
+                    rule.threshold,
+                    rule.operator,
+                    rule.priority,
+                    rule.cooldown_minutes,
                 ),
             )
 
-        logger.info(f"Added alert rule: {rule_name}")
+        logger.info(f"Added alert rule: {rule.rule_name}")
 
     def setup_default_alert_rules(self):
         """Setup default monitoring alert rules"""
         default_rules = [
             # CPU Usage Rules
-            ("high_cpu_usage", "cpu_usage_percent", 85.0, ">", "medium", 10),
-            ("critical_cpu_usage", "cpu_usage_percent", 95.0, ">", "high", 5),
+            AlertRuleSpec("high_cpu_usage", "cpu_usage_percent", 85.0, ">", "medium", 10),
+            AlertRuleSpec("critical_cpu_usage", "cpu_usage_percent", 95.0, ">", "high", 5),
             # Memory Usage Rules
-            ("high_memory_usage", "memory_usage_percent", 80.0, ">", "medium", 10),
-            ("critical_memory_usage", "memory_usage_percent", 90.0, ">", "high", 5),
+            AlertRuleSpec("high_memory_usage", "memory_usage_percent", 80.0, ">", "medium", 10),
+            AlertRuleSpec("critical_memory_usage", "memory_usage_percent", 90.0, ">", "high", 5),
             # Disk Usage Rules
-            ("high_disk_usage", "disk_usage_percent", 85.0, ">", "medium", 30),
-            ("critical_disk_usage", "disk_usage_percent", 95.0, ">", "high", 15),
+            AlertRuleSpec("high_disk_usage", "disk_usage_percent", 85.0, ">", "medium", 30),
+            AlertRuleSpec("critical_disk_usage", "disk_usage_percent", 95.0, ">", "high", 15),
             # Processing Queue Rules
-            ("large_processing_queue", "queue_size", 1000, ">", "medium", 15),
-            ("critical_processing_queue", "queue_size", 5000, ">", "high", 10),
+            AlertRuleSpec("large_processing_queue", "queue_size", 1000, ">", "medium", 15),
+            AlertRuleSpec("critical_processing_queue", "queue_size", 5000, ">", "high", 10),
             # Error Rate Rules
-            ("high_error_rate", "error_rate_percent", 5.0, ">", "medium", 10),
-            ("critical_error_rate", "error_rate_percent", 15.0, ">", "high", 5),
+            AlertRuleSpec("high_error_rate", "error_rate_percent", 5.0, ">", "medium", 10),
+            AlertRuleSpec("critical_error_rate", "error_rate_percent", 15.0, ">", "high", 5),
             # Response Time Rules
-            ("slow_response_time", "avg_response_time_ms", 2000, ">", "medium", 15),
-            ("critical_response_time", "avg_response_time_ms", 5000, ">", "high", 10),
+            AlertRuleSpec("slow_response_time", "avg_response_time_ms", 2000, ">", "medium", 15),
+            AlertRuleSpec("critical_response_time", "avg_response_time_ms", 5000, ">", "high", 10),
             # Database Connection Rules
-            ("low_db_connections", "available_db_connections", 10, "<", "medium", 20),
-            ("critical_db_connections", "available_db_connections", 5, "<", "high", 10),
+            AlertRuleSpec("low_db_connections", "available_db_connections", 10, "<", "medium", 20),
+            AlertRuleSpec("critical_db_connections", "available_db_connections", 5, "<", "high", 10),
             # Worker Process Rules
-            ("few_active_workers", "active_worker_count", 2, "<", "medium", 15),
-            ("no_active_workers", "active_worker_count", 1, "<", "critical", 5),
+            AlertRuleSpec("few_active_workers", "active_worker_count", 2, "<", "medium", 15),
+            AlertRuleSpec("no_active_workers", "active_worker_count", 1, "<", "critical", 5),
         ]
 
         for rule in default_rules:
-            self.add_alert_rule(*rule)
+            self.add_alert_rule(rule)
 
         logger.info(f"Setup {len(default_rules)} default alert rules")
 
@@ -233,14 +276,16 @@ class MonitoringBridge:
                 # Check if alert condition is met
                 if self._evaluate_condition(value, threshold, operator):
                     await self._trigger_alert(
-                        rule_name,
-                        metric_name,
-                        value,
-                        threshold,
-                        operator,
-                        priority,
-                        service_name,
-                        timestamp,
+                        AlertTriggerContext(
+                            rule_name=rule_name,
+                            metric_name=metric_name,
+                            value=value,
+                            threshold=threshold,
+                            operator=operator,
+                            priority=priority,
+                            service_name=service_name,
+                            timestamp=timestamp,
+                        )
                     )
 
     def _is_in_cooldown(self, rule_name: str, cooldown_minutes: int) -> bool:
@@ -255,95 +300,71 @@ class MonitoringBridge:
 
     def _evaluate_condition(self, value: float, threshold: float, operator: str) -> bool:
         """Evaluate alert condition"""
-        if operator == ">":
-            return value > threshold
-        if operator == "<":
-            return value < threshold
-        if operator == ">=":
-            return value >= threshold
-        if operator == "<=":
-            return value <= threshold
-        if operator == "==":
-            return value == threshold
-        if operator == "!=":
-            return value != threshold
-        logger.error(f"Unknown operator: {operator}")
-        return False
+        comparator = _COMPARISON_OPS.get(operator)
+        if comparator is None:
+            logger.error(f"Unknown operator: {operator}")
+            return False
+        return comparator(value, threshold)
 
-    async def _trigger_alert(
-        self,
-        rule_name: str,
-        metric_name: str,
-        value: float,
-        threshold: float,
-        operator: str,
-        priority: str,
-        service_name: str,
-        timestamp: str,
-    ):
+    async def _trigger_alert(self, context: AlertTriggerContext):
         """Trigger an alert notification"""
+        alert_id = f"{context.rule_name}_{int(time.time())}"
+        title = f"Alert: {context.rule_name.replace('_', ' ').title()}"
 
-        # Generate alert ID
-        alert_id = f"{rule_name}_{int(time.time())}"
-
-        # Create alert message
-        title = f"Alert: {rule_name.replace('_', ' ').title()}"
-
-        if service_name:
-            message = f"Service '{service_name}' metric '{metric_name}' is {value} (threshold: {operator} {threshold})"
+        if context.service_name:
+            message = (
+                f"Service '{context.service_name}' metric '{context.metric_name}' "
+                f"is {context.value} (threshold: {context.operator} {context.threshold})"
+            )
         else:
-            message = f"System metric '{metric_name}' is {value} (threshold: {operator} {threshold})"
+            message = (
+                f"System metric '{context.metric_name}' is {context.value} "
+                f"(threshold: {context.operator} {context.threshold})"
+            )
 
-        # Convert priority string to enum
         try:
-            priority_enum = NotificationPriority(priority.lower())
+            priority_enum = NotificationPriority(context.priority.lower())
         except ValueError:
             priority_enum = NotificationPriority.MEDIUM
-            logger.warning(f"Unknown priority '{priority}', using MEDIUM")
+            logger.warning(f"Unknown priority '{context.priority}', using MEDIUM")
 
-        # Create metadata
         metadata = {
-            "rule_name": rule_name,
-            "metric_name": metric_name,
-            "current_value": value,
-            "threshold_value": threshold,
-            "operator": operator,
-            "service_name": service_name,
-            "metric_timestamp": timestamp,
+            "rule_name": context.rule_name,
+            "metric_name": context.metric_name,
+            "current_value": context.value,
+            "threshold_value": context.threshold,
+            "operator": context.operator,
+            "service_name": context.service_name,
+            "metric_timestamp": context.timestamp,
             "alert_id": alert_id,
         }
 
-        # Send notification
         results = await self.notification_manager.send_alert(
             title=title, message=message, priority=priority_enum, metadata=metadata
         )
 
-        # Record alert in history
-        self._record_alert_history(alert_id, rule_name, title, message, priority, results, metadata)
+        self._record_alert_history(
+            AlertHistoryEntry(
+                alert_id=alert_id,
+                rule_name=context.rule_name,
+                title=title,
+                message=message,
+                priority=context.priority,
+                results=results,
+                metadata=metadata,
+            )
+        )
 
-        # Update cooldown
-        self.alert_cooldowns[rule_name] = datetime.now(UTC)
+        self.alert_cooldowns[context.rule_name] = datetime.now(UTC)
+        logger.info(f"Alert triggered: {context.rule_name} (ID: {alert_id})")
 
-        logger.info(f"Alert triggered: {rule_name} (ID: {alert_id})")
-
-    def _record_alert_history(
-        self,
-        alert_id: str,
-        rule_name: str,
-        title: str,
-        message: str,
-        priority: str,
-        results: dict,
-        metadata: dict,
-    ):
+    def _record_alert_history(self, entry: AlertHistoryEntry):
         """Record alert in history database"""
-
-        channels_sent = list(results.keys())
+        channels_sent = list(entry.results.keys())
         channels_str = ",".join([ch.value for ch in channels_sent])
-        metadata_str = json.dumps(metadata)
+        metadata_str = json.dumps(entry.metadata)
 
         with sqlite3.connect(self.alert_history_db_path) as conn:
-            # Insert alert record
             conn.execute(
                 """
                 INSERT INTO alert_history
@@ -351,11 +372,11 @@ class MonitoringBridge:
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
                 (
-                    alert_id,
-                    rule_name,
-                    title,
-                    message,
-                    priority,
+                    entry.alert_id,
+                    entry.rule_name,
+                    entry.title,
+                    entry.message,
+                    entry.priority,
                     channels_str,
                     metadata_str,
                 ),
@@ -370,12 +391,12 @@ class MonitoringBridge:
             """,
                 (
                     (
-                        alert_id,
+                        entry.alert_id,
                         channel.value,
                         success,
                         None if success else "Failed to send",
                     )
-                    for channel, success in results.items()
+                    for channel, success in entry.results.items()
                 ),
             )
 

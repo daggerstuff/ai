@@ -229,68 +229,54 @@ class TopicThemeAnalyzer:
         except Exception:
             return {}
 
+    def _accumulate_theme_signals(
+        self,
+        text_lower: str,
+        theme_counts: dict[str, int],
+        theme_topics: dict[str, set[str]],
+        theme_emotions: dict[str, dict[str, int]],
+    ) -> None:
+        emotion_words = ("happy", "sad", "angry", "anxious", "excited", "worried", "calm", "stressed")
+        for theme_name, keywords in self.analysis_config["therapeutic_themes"].items():
+            if not any(keyword in text_lower for keyword in keywords):
+                continue
+            theme_counts[theme_name] += 1
+            for topic_name, topic_keywords in self.analysis_config["topic_keywords"].items():
+                if any(kw in text_lower for kw in topic_keywords):
+                    theme_topics[theme_name].add(topic_name)
+            for emotion in emotion_words:
+                if emotion in text_lower:
+                    theme_emotions[theme_name][emotion] += 1
+
     def _analyze_themes(self, conversations: list[dict]) -> dict[str, ThemeAnalysis]:
         """Analyze themes in conversations"""
         try:
-            theme_counts = defaultdict(int)
-            theme_topics = defaultdict(set)
-            theme_emotions = defaultdict(lambda: defaultdict(int))
+            theme_counts: dict[str, int] = defaultdict(int)
+            theme_topics: dict[str, set[str]] = defaultdict(set)
+            theme_emotions: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
 
-            # Analyze each conversation
             for conv_data in conversations:
                 conversation_text = self._extract_conversation_text(conv_data["conversations"])
-                if not conversation_text:
-                    continue
-
-                text_lower = conversation_text.lower()
-
-                # Check for therapeutic themes
-                for theme_name, keywords in self.analysis_config["therapeutic_themes"].items():
-                    found_keywords = []
-                    for keyword in keywords:
-                        if keyword in text_lower:
-                            found_keywords.append(keyword)
-
-                    if found_keywords:
-                        theme_counts[theme_name] += 1
-
-                        # Find related topics
-                        for topic_name, topic_keywords in self.analysis_config["topic_keywords"].items():
-                            if any(kw in text_lower for kw in topic_keywords):
-                                theme_topics[theme_name].add(topic_name)
-
-                        # Analyze emotional indicators
-                        emotion_words = ["happy", "sad", "angry", "anxious", "excited", "worried", "calm", "stressed"]
-                        for emotion in emotion_words:
-                            if emotion in text_lower:
-                                theme_emotions[theme_name][emotion] += 1
-
-            # Create theme analyses
-            theme_analyses = {}
-
-            for theme_name, count in theme_counts.items():
-                if count >= self.analysis_config["min_topic_frequency"]:
-                    # Calculate complexity score
-                    complexity_score = min(1.0, len(theme_topics[theme_name]) / 5)  # Normalize to max 5 topics
-
-                    # Calculate therapeutic relevance
-                    therapeutic_relevance = min(1.0, count / 50)  # Normalize to max 50 conversations
-
-                    # Generate common patterns
-                    common_patterns = self._identify_theme_patterns(theme_name, count)
-
-                    theme_analyses[theme_name] = ThemeAnalysis(
-                        theme_name=theme_name,
-                        topic_clusters=list(theme_topics[theme_name]),
-                        conversation_count=count,
-                        emotional_indicators=dict(theme_emotions[theme_name]),
-                        complexity_score=complexity_score,
-                        therapeutic_relevance=therapeutic_relevance,
-                        common_patterns=common_patterns,
+                if conversation_text:
+                    self._accumulate_theme_signals(
+                        conversation_text.lower(), theme_counts, theme_topics, theme_emotions
                     )
 
+            theme_analyses = {}
+            min_freq = self.analysis_config["min_topic_frequency"]
+            for theme_name, count in theme_counts.items():
+                if count < min_freq:
+                    continue
+                theme_analyses[theme_name] = ThemeAnalysis(
+                    theme_name=theme_name,
+                    topic_clusters=list(theme_topics[theme_name]),
+                    conversation_count=count,
+                    emotional_indicators=dict(theme_emotions[theme_name]),
+                    complexity_score=min(1.0, len(theme_topics[theme_name]) / 5),
+                    therapeutic_relevance=min(1.0, count / 50),
+                    common_patterns=self._identify_theme_patterns(theme_name, count),
+                )
             return theme_analyses
-
         except Exception:
             return {}
 

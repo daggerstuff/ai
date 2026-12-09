@@ -220,57 +220,62 @@ class QualityPerformanceOptimizer:
         except Exception:
             return []
 
+    @staticmethod
+    def _throughput_bottlenecks(performance_data: dict[str, Any]) -> list[str]:
+        bottlenecks = []
+        if performance_data.get("cpu_usage", 0.5) > CPU_HIGH_UTILIZATION_THRESHOLD:
+            bottlenecks.append("High CPU utilization limiting processing capacity")
+        if performance_data.get("memory_usage", 0.5) > MEMORY_CRITICAL_UTILIZATION_THRESHOLD:
+            bottlenecks.append("Memory constraints affecting processing speed")
+        if performance_data.get("system_load", 0.5) > SYSTEM_LOAD_HIGH_THRESHOLD:
+            bottlenecks.append("High system load reducing throughput")
+        return bottlenecks
+
+    @staticmethod
+    def _validation_speed_bottlenecks(current_value: float, performance_data: dict[str, Any]) -> list[str]:
+        bottlenecks = []
+        if performance_data.get("memory_usage", 0.5) > MEMORY_HIGH_UTILIZATION_THRESHOLD:
+            bottlenecks.append("Memory limitations affecting validation algorithms")
+        if current_value < LOW_VALIDATION_SPEED_THRESHOLD:
+            bottlenecks.append("Validation algorithm complexity needs optimization")
+        return bottlenecks
+
+    @staticmethod
+    def _resource_utilization_bottlenecks(current_value: float) -> list[str]:
+        if current_value < MIN_RESOURCE_UTILIZATION:
+            return ["Underutilized resources indicate inefficient allocation"]
+        if current_value > MAX_RESOURCE_UTILIZATION:
+            return ["Over-utilization may cause performance degradation"]
+        return []
+
     def _identify_bottleneck_factors(
         self, metric_name: str, current_value: float, performance_data: dict[str, Any]
     ) -> list[str]:
         """Identify bottleneck factors for specific metric"""
-        bottlenecks = []
-
         try:
-            system_load = performance_data.get("system_load", 0.5)
-            memory_usage = performance_data.get("memory_usage", 0.5)
-            cpu_usage = performance_data.get("cpu_usage", 0.5)
-
-            if metric_name == "processing_throughput":
-                if cpu_usage > CPU_HIGH_UTILIZATION_THRESHOLD:
-                    bottlenecks.append("High CPU utilization limiting processing capacity")
-                if memory_usage > MEMORY_CRITICAL_UTILIZATION_THRESHOLD:
-                    bottlenecks.append("Memory constraints affecting processing speed")
-                if system_load > SYSTEM_LOAD_HIGH_THRESHOLD:
-                    bottlenecks.append("High system load reducing throughput")
-
-            elif metric_name == "quality_validation_speed":
-                if memory_usage > MEMORY_HIGH_UTILIZATION_THRESHOLD:
-                    bottlenecks.append("Memory limitations affecting validation algorithms")
-                if current_value < LOW_VALIDATION_SPEED_THRESHOLD:
-                    bottlenecks.append("Validation algorithm complexity needs optimization")
-
-            elif metric_name == "error_detection_accuracy":
-                if current_value < MIN_ERROR_DETECTION_ACCURACY:
-                    bottlenecks.append("Detection algorithms need enhancement")
-                    bottlenecks.append("Training data quality may be insufficient")
-
-            elif metric_name == "resource_utilization":
-                if current_value < MIN_RESOURCE_UTILIZATION:
-                    bottlenecks.append("Underutilized resources indicate inefficient allocation")
-                elif current_value > MAX_RESOURCE_UTILIZATION:
-                    bottlenecks.append("Over-utilization may cause performance degradation")
-
-            elif metric_name == "response_time":
-                if current_value > MAX_RESPONSE_TIME_MS:
-                    bottlenecks.append("Network latency or processing delays")
-                    bottlenecks.append("Database query optimization needed")
-
-            elif metric_name == "system_availability" and current_value < MIN_SYSTEM_AVAILABILITY:
-                bottlenecks.append("System reliability issues need addressing")
-                bottlenecks.append("Failover mechanisms may need improvement")
-
-            # Add general bottlenecks if none specific found
-            if not bottlenecks:
-                bottlenecks.append("Performance within acceptable range - minor optimizations possible")
-
-            return bottlenecks
-
+            handlers = {
+                "processing_throughput": lambda: self._throughput_bottlenecks(performance_data),
+                "quality_validation_speed": lambda: self._validation_speed_bottlenecks(current_value, performance_data),
+                "error_detection_accuracy": lambda: (
+                    ["Detection algorithms need enhancement", "Training data quality may be insufficient"]
+                    if current_value < MIN_ERROR_DETECTION_ACCURACY
+                    else []
+                ),
+                "resource_utilization": lambda: self._resource_utilization_bottlenecks(current_value),
+                "response_time": lambda: (
+                    ["Network latency or processing delays", "Database query optimization needed"]
+                    if current_value > MAX_RESPONSE_TIME_MS
+                    else []
+                ),
+                "system_availability": lambda: (
+                    ["System reliability issues need addressing", "Failover mechanisms may need improvement"]
+                    if current_value < MIN_SYSTEM_AVAILABILITY
+                    else []
+                ),
+            }
+            handler = handlers.get(metric_name)
+            bottlenecks = handler() if handler else []
+            return bottlenecks or ["Performance within acceptable range - minor optimizations possible"]
         except Exception:
             return ["Error analyzing bottlenecks"]
 

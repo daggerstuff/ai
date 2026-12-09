@@ -495,6 +495,78 @@ class QualityAnalyticsDashboard:
 
         return anomalies
 
+    @staticmethod
+    def _overall_quality_recommendation(avg_quality: float) -> str:
+        if avg_quality < QUALITY_POOR_THRESHOLD:
+            return "🚨 CRITICAL: Overall quality is critically low (< 0.5). Immediate intervention required."
+        if avg_quality < QUALITY_FAIR_THRESHOLD:
+            return (
+                "⚠️ WARNING: Overall quality is below acceptable threshold (< 0.6). Review data sources and processing."
+            )
+        if avg_quality < QUALITY_GOOD_THRESHOLD:
+            return (
+                "📈 IMPROVEMENT: Overall quality is fair but could be enhanced. Consider quality optimization measures."
+            )
+        return "✅ GOOD: Overall quality is acceptable. Continue monitoring for consistency."
+
+    @staticmethod
+    def _tier_recommendations(tier_performance: dict) -> list[str]:
+        recs = []
+        for tier, metrics in tier_performance.items():
+            avg_tier_quality = metrics["average_quality"]
+            count = metrics["conversation_count"]
+            if avg_tier_quality < TIER_QUALITY_POOR_THRESHOLD:
+                recs.append(
+                    f"🔴 CRITICAL: Tier '{tier}' quality ({avg_tier_quality:.3f}) is critically low "
+                    f"with {count:,} conversations. Urgent review needed."
+                )
+            elif avg_tier_quality < TIER_QUALITY_FAIR_THRESHOLD:
+                recs.append(
+                    f"🟡 WARNING: Tier '{tier}' quality ({avg_tier_quality:.3f}) needs improvement ({count:,} "
+                    f"conversations)."
+                )
+            elif count < MIN_TIER_SAMPLE_COUNT:
+                recs.append(
+                    f"📊 INFO: Tier '{tier}' has limited data ({count} conversations). Consider expanding dataset."
+                )
+        return recs
+
+    @staticmethod
+    def _component_recommendations(component_performance: dict) -> list[str]:
+        recs = []
+        component_issues = []
+        for component, metrics in component_performance.items():
+            if metrics["sample_count"] <= 0:
+                continue
+            if metrics["average_score"] < COMPONENT_SCORE_POOR_THRESHOLD:
+                component_issues.append(f"{component} ({metrics['average_score']:.3f})")
+            elif metrics["coverage_percent"] < MIN_COVERAGE_PERCENT:
+                recs.append(
+                    f"📋 DATA: {component} has low coverage ({metrics['coverage_percent']:.1f}%). "
+                    "Consider expanding validation."
+                )
+        if component_issues:
+            recs.append(f"🔧 FOCUS: Improve these components: {', '.join(component_issues)}")
+        return recs
+
+    @staticmethod
+    def _trend_recommendations(df: pd.DataFrame) -> list[str]:
+        if len(df) <= MIN_DAYS_FOR_TREND_ANALYSIS:
+            return []
+        now = datetime.now(UTC)
+        recent_week = df[df["created_at"] >= (now - timedelta(days=7))]
+        older_week = df[
+            (df["created_at"] >= (now - timedelta(days=14))) & (df["created_at"] < (now - timedelta(days=7)))
+        ]
+        if len(recent_week) == 0 or len(older_week) == 0:
+            return []
+        change = recent_week["overall_quality"].mean() - older_week["overall_quality"].mean()
+        if change < -QUALITY_SIGNIFICANT_CHANGE_THRESHOLD:
+            return [f"📉 TREND: Quality declining over past week ({change:.3f}). Investigate recent changes."]
+        if change > QUALITY_SIGNIFICANT_CHANGE_THRESHOLD:
+            return [f"📈 TREND: Quality improving over past week (+{change:.3f}). Continue current practices."]
+        return []
+
     def _generate_recommendations(
         self,
         df: pd.DataFrame,
@@ -502,108 +574,22 @@ class QualityAnalyticsDashboard:
         tier_performance: dict,
         component_performance: dict,
     ) -> list[str]:
-        """
-        Generate actionable quality improvement recommendations.
-
-        Args:
-            df: Quality data DataFrame
-            avg_quality: Overall average quality
-            tier_performance: Tier-wise performance metrics
-            component_performance: Component-wise performance metrics
-
-        Returns:
-            List of recommendation strings
-        """
-        recommendations = []
-
+        """Generate actionable quality improvement recommendations."""
+        recommendations: list[str] = []
         try:
-            # Overall quality assessment
-            if avg_quality < QUALITY_POOR_THRESHOLD:
-                recommendations.append(
-                    "🚨 CRITICAL: Overall quality is critically low (< 0.5). Immediate intervention required."
-                )
-            elif avg_quality < QUALITY_FAIR_THRESHOLD:
-                recommendations.append(
-                    "⚠️ WARNING: Overall quality is below acceptable threshold (< 0.6). Review data sources and "
-                    "processing."
-                )
-            elif avg_quality < QUALITY_GOOD_THRESHOLD:
-                recommendations.append(
-                    "📈 IMPROVEMENT: Overall quality is fair but could be enhanced. Consider quality optimization "
-                    "measures."
-                )
-            else:
-                recommendations.append("✅ GOOD: Overall quality is acceptable. Continue monitoring for consistency.")
-
-            # Tier-specific recommendations
-            for tier, metrics in tier_performance.items():
-                avg_tier_quality = metrics["average_quality"]
-                count = metrics["conversation_count"]
-
-                if avg_tier_quality < TIER_QUALITY_POOR_THRESHOLD:
-                    recommendations.append(
-                        f"🔴 CRITICAL: Tier '{tier}' quality ({avg_tier_quality:.3f}) is critically low "
-                        f"with {count:,} conversations. Urgent review needed."
-                    )
-                elif avg_tier_quality < TIER_QUALITY_FAIR_THRESHOLD:
-                    recommendations.append(
-                        f"🟡 WARNING: Tier '{tier}' quality ({avg_tier_quality:.3f}) needs improvement ({count:,} "
-                        f"conversations)."
-                    )
-                elif count < MIN_TIER_SAMPLE_COUNT:
-                    recommendations.append(
-                        f"📊 INFO: Tier '{tier}' has limited data ({count} conversations). Consider expanding dataset."
-                    )
-
-            # Component-specific recommendations
-            component_issues = []
-            for component, metrics in component_performance.items():
-                if metrics["sample_count"] > 0:
-                    if metrics["average_score"] < COMPONENT_SCORE_POOR_THRESHOLD:
-                        component_issues.append(f"{component} ({metrics['average_score']:.3f})")
-                    elif metrics["coverage_percent"] < MIN_COVERAGE_PERCENT:
-                        recommendations.append(
-                            f"📋 DATA: {component} has low coverage ({
-                                metrics[('coverage_percent')]:.1f}%). Consider expanding validation."
-                        )
-
-            if component_issues:
-                recommendations.append(f"🔧 FOCUS: Improve these components: {', '.join(component_issues)}")
-
-            # Data quality recommendations
+            recommendations.append(self._overall_quality_recommendation(avg_quality))
+            recommendations.extend(self._tier_recommendations(tier_performance))
+            recommendations.extend(self._component_recommendations(component_performance))
             total_conversations = len(df)
             if total_conversations < LOW_VOLUME_MAX_CONVERSATIONS:
                 recommendations.append(
                     f"📈 SCALE: Dataset is relatively small ({total_conversations:,} conversations). Consider "
                     f"expanding for better insights."
                 )
-
-            # Trend-based recommendations
-            if len(df) > MIN_DAYS_FOR_TREND_ANALYSIS:  # Need at least a week of data
-                recent_week = df[df["created_at"] >= (datetime.now(UTC) - timedelta(days=7))]
-                older_week = df[
-                    (df["created_at"] >= (datetime.now(UTC) - timedelta(days=14)))
-                    & (df["created_at"] < (datetime.now(UTC) - timedelta(days=7)))
-                ]
-
-                if len(recent_week) > 0 and len(older_week) > 0:
-                    recent_avg = recent_week["overall_quality"].mean()
-                    older_avg = older_week["overall_quality"].mean()
-                    change = recent_avg - older_avg
-
-                    if change < -QUALITY_SIGNIFICANT_CHANGE_THRESHOLD:
-                        recommendations.append(
-                            f"📉 TREND: Quality declining over past week ({change:.3f}). Investigate recent changes."
-                        )
-                    elif change > QUALITY_SIGNIFICANT_CHANGE_THRESHOLD:
-                        recommendations.append(
-                            f"📈 TREND: Quality improving over past week (+{change:.3f}). Continue current practices."
-                        )
-
+            recommendations.extend(self._trend_recommendations(df))
         except Exception as e:
             logger.error(f"❌ Error generating recommendations: {e}")
             recommendations.append(f"⚠️ Error generating recommendations: {e!s}")
-
         return recommendations
 
     def create_quality_overview_chart(self, analytics: QualityAnalytics) -> go.Figure:
@@ -848,19 +834,14 @@ class QualityAnalyticsDashboard:
             )
             return error_fig, error_fig
 
-    def run_streamlit_dashboard(self):
-        """
-        Run the Streamlit dashboard interface with enterprise-grade features.
-        """
-        # Page configuration
+    @staticmethod
+    def _configure_streamlit_page() -> None:
         st.set_page_config(
             page_title="Quality Analytics Dashboard",
             page_icon="📊",
             layout="wide",
             initial_sidebar_state="expanded",
         )
-
-        # Custom CSS for enterprise styling
         st.markdown(
             """
         <style>
@@ -897,22 +878,15 @@ class QualityAnalyticsDashboard:
         """,
             unsafe_allow_html=True,
         )
+        st.markdown('<h1 class="main-header">📊 Quality Analytics Dashboard</h1>', unsafe_allow_html=True)
 
-        # Main header
-        st.markdown(
-            '<h1 class="main-header">📊 Quality Analytics Dashboard</h1>',
-            unsafe_allow_html=True,
-        )
-
-        # Sidebar controls
+    @staticmethod
+    def _render_sidebar_controls() -> dict[str, Any]:
         st.sidebar.header("🎛️ Dashboard Controls")
-
-        # Refresh button
         if st.sidebar.button("🔄 Refresh Data", type="primary"):
             st.cache_data.clear()
             st.rerun()
 
-        # Date range filter
         st.sidebar.subheader("📅 Date Range")
         date_range = st.sidebar.date_input(
             "Select date range",
@@ -920,8 +894,6 @@ class QualityAnalyticsDashboard:
             max_value=datetime.now(UTC),
             help="Filter conversations by creation date",
         )
-
-        # Tier filter
         st.sidebar.subheader("🏷️ Tier Filter")
         available_tiers = [
             "All",
@@ -938,8 +910,6 @@ class QualityAnalyticsDashboard:
             default=["All"],
             help="Filter by conversation tiers",
         )
-
-        # Quality threshold
         st.sidebar.subheader("⚡ Quality Threshold")
         quality_threshold = st.sidebar.slider(
             "Minimum quality score",
@@ -949,65 +919,68 @@ class QualityAnalyticsDashboard:
             step=0.1,
             help="Filter conversations below this quality threshold",
         )
-
-        # Advanced options
         with st.sidebar.expander("🔧 Advanced Options"):
             force_refresh = st.checkbox("Force data refresh", help="Bypass cache and reload from database")
             show_anomalies = st.checkbox("Show anomalies", value=True, help="Display quality anomalies")
             show_detailed_analysis = st.checkbox("Show detailed analysis", value=True, help="Display additional charts")
 
-        # Load and process data
+        return {
+            "date_range": date_range,
+            "selected_tiers": selected_tiers,
+            "quality_threshold": quality_threshold,
+            "force_refresh": force_refresh,
+            "show_anomalies": show_anomalies,
+            "show_detailed_analysis": show_detailed_analysis,
+        }
+
+    def _load_dashboard_analytics(self, controls: dict[str, Any]) -> tuple[pd.DataFrame, QualityAnalytics]:
         with st.spinner("🔄 Loading quality data..."):
             try:
-                # Convert date range
+                date_range = controls["date_range"]
                 date_filter = None
                 if len(date_range) == DATE_RANGE_EXPECTED_LENGTH:
-                    start_date = datetime.combine(date_range[0], datetime.min.time())
-                    end_date = datetime.combine(date_range[1], datetime.max.time())
-                    date_filter = (start_date, end_date)
-
-                # Load data
+                    date_filter = (
+                        datetime.combine(date_range[0], datetime.min.time()),
+                        datetime.combine(date_range[1], datetime.max.time()),
+                    )
+                selected_tiers = controls["selected_tiers"]
+                quality_threshold = controls["quality_threshold"]
                 df = self.load_quality_data(
                     tier_filter=selected_tiers if "All" not in selected_tiers else None,
                     date_range=date_filter,
                     min_quality=quality_threshold if quality_threshold > 0 else None,
-                    force_refresh=force_refresh,
+                    force_refresh=controls["force_refresh"],
                 )
-
                 if df.empty:
                     st.error(
                         "❌ No quality data available with current filters. Please adjust your filters or ensure "
                         "quality validation has been run."
                     )
                     st.stop()
-
-                # Calculate analytics
-                analytics = self.calculate_quality_analytics(df)
-
+                return df, self.calculate_quality_analytics(df)
             except Exception as e:
                 st.error(f"❌ Error loading data: {e!s}")
                 st.stop()
+        raise RuntimeError("unreachable")
 
-        # Display key metrics
+    @staticmethod
+    def _render_key_metrics(analytics: QualityAnalytics) -> None:
         st.subheader("📈 Key Metrics")
         col1, col2, col3, col4 = st.columns(4)
-
         with col1:
             st.metric(
                 "Total Conversations",
                 f"{analytics.total_conversations:,}",
                 help="Total number of conversations in filtered dataset",
             )
-
         with col2:
-            quality_delta = analytics.average_quality - 0.6  # Benchmark against 0.6
+            quality_delta = analytics.average_quality - 0.6
             st.metric(
                 "Average Quality",
                 f"{analytics.average_quality:.3f}",
                 delta=f"{quality_delta:+.3f}" if abs(quality_delta) > MIN_DISPLAYABLE_QUALITY_DELTA else None,
                 help="Overall average quality score (benchmark: 0.6)",
             )
-
         with col3:
             if analytics.quality_distribution:
                 excellent_count = analytics.quality_distribution.get("Excellent", 0)
@@ -1020,62 +993,27 @@ class QualityAnalyticsDashboard:
                 )
             else:
                 st.metric("Excellent Quality %", "0.0%")
-
         with col4:
-            anomaly_count = len(analytics.anomalies)
             st.metric(
                 "Quality Anomalies",
-                anomaly_count,
+                len(analytics.anomalies),
                 help="Number of statistical outliers in quality scores",
             )
-
-        # Data freshness indicator
         st.info(f"📅 Data freshness: {analytics.data_freshness} | Last analysis: {analytics.analysis_timestamp[:19]}")
 
-        # Main visualizations
-        st.subheader("📊 Quality Overview")
-        overview_chart = self.create_quality_overview_chart(analytics)
-        st.plotly_chart(overview_chart, use_container_width=True)
-
-        # Detailed analysis (if enabled)
-        if show_detailed_analysis:
-            st.subheader("🔍 Detailed Analysis")
-            col1, col2 = st.columns(2)
-
-            heatmap_fig, corr_fig = self.create_detailed_analysis_charts(df)
-
-            with col1:
-                st.plotly_chart(heatmap_fig, use_container_width=True)
-
-            with col2:
-                st.plotly_chart(corr_fig, use_container_width=True)
-
-        # Recommendations
-        st.subheader("💡 Recommendations")
-        for _i, recommendation in enumerate(analytics.recommendations):
-            st.markdown(
-                f'<div class="recommendation-box">{recommendation}</div>',
-                unsafe_allow_html=True,
-            )
-
-        # Anomalies (if enabled and available)
-        if show_anomalies and analytics.anomalies:
-            st.subheader("⚠️ Quality Anomalies")
-
-            pd.DataFrame(analytics.anomalies)
-
-            # Group by anomaly type
-            low_anomalies = [a for a in analytics.anomalies if a["anomaly_type"] == "low"]
-            high_anomalies = [a for a in analytics.anomalies if a["anomaly_type"] == "high"]
-
-            col1, col2 = st.columns(2)
-
-            with col1:
-                if low_anomalies:
-                    st.markdown("**🔴 Low Quality Anomalies**")
-                    for anomaly in low_anomalies[:5]:  # Show top 5
-                        st.markdown(
-                            f"""
+    @staticmethod
+    def _render_anomalies_section(anomalies: list[dict[str, Any]]) -> None:
+        st.subheader("⚠️ Quality Anomalies")
+        pd.DataFrame(anomalies)
+        low_anomalies = [a for a in anomalies if a["anomaly_type"] == "low"]
+        high_anomalies = [a for a in anomalies if a["anomaly_type"] == "high"]
+        col1, col2 = st.columns(2)
+        with col1:
+            if low_anomalies:
+                st.markdown("**🔴 Low Quality Anomalies**")
+                for anomaly in low_anomalies[:5]:
+                    st.markdown(
+                        f"""
                         <div class="anomaly-box">
                         <strong>Tier:</strong> {anomaly["tier"]}<br>
                         <strong>Quality:</strong> {anomaly["quality_score"]:.3f}<br>
@@ -1083,15 +1021,14 @@ class QualityAnalyticsDashboard:
                         <strong>Source:</strong> {anomaly["dataset_source"]}
                         </div>
                         """,
-                            unsafe_allow_html=True,
-                        )
-
-            with col2:
-                if high_anomalies:
-                    st.markdown("**🟢 High Quality Anomalies**")
-                    for anomaly in high_anomalies[:5]:  # Show top 5
-                        st.markdown(
-                            f"""
+                        unsafe_allow_html=True,
+                    )
+        with col2:
+            if high_anomalies:
+                st.markdown("**🟢 High Quality Anomalies**")
+                for anomaly in high_anomalies[:5]:
+                    st.markdown(
+                        f"""
                         <div class="recommendation-box">
                         <strong>Tier:</strong> {anomaly["tier"]}<br>
                         <strong>Quality:</strong> {anomaly["quality_score"]:.3f}<br>
@@ -1099,13 +1036,13 @@ class QualityAnalyticsDashboard:
                         <strong>Source:</strong> {anomaly["dataset_source"]}
                         </div>
                         """,
-                            unsafe_allow_html=True,
-                        )
+                        unsafe_allow_html=True,
+                    )
 
-        # Data export
+    @staticmethod
+    def _render_export_section(df: pd.DataFrame, analytics: QualityAnalytics) -> None:
         st.subheader("📥 Data Export")
         col1, col2, col3 = st.columns(3)
-
         with col1:
             if st.button("📊 Export Analytics JSON"):
                 analytics_dict = {
@@ -1124,17 +1061,14 @@ class QualityAnalyticsDashboard:
                     file_name=f"quality_analytics_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.json",
                     mime="application/json",
                 )
-
         with col2:
             if st.button("📋 Export Raw Data CSV"):
-                csv_data = df.to_csv(index=False)
                 st.download_button(
                     "💾 Download CSV",
-                    data=csv_data,
+                    data=df.to_csv(index=False),
                     file_name=f"quality_data_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.csv",
                     mime="text/csv",
                 )
-
         with col3:
             if st.button("📈 Export Summary Report"):
                 report = f"""
@@ -1158,6 +1092,35 @@ Generated: {analytics.analysis_timestamp}
                     file_name=f"quality_report_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.md",
                     mime="text/markdown",
                 )
+
+    def run_streamlit_dashboard(self):
+        """Run the Streamlit dashboard interface with enterprise-grade features."""
+        self._configure_streamlit_page()
+        controls = self._render_sidebar_controls()
+        df, analytics = self._load_dashboard_analytics(controls)
+
+        self._render_key_metrics(analytics)
+
+        st.subheader("📊 Quality Overview")
+        st.plotly_chart(self.create_quality_overview_chart(analytics), use_container_width=True)
+
+        if controls["show_detailed_analysis"]:
+            st.subheader("🔍 Detailed Analysis")
+            col1, col2 = st.columns(2)
+            heatmap_fig, corr_fig = self.create_detailed_analysis_charts(df)
+            with col1:
+                st.plotly_chart(heatmap_fig, use_container_width=True)
+            with col2:
+                st.plotly_chart(corr_fig, use_container_width=True)
+
+        st.subheader("💡 Recommendations")
+        for recommendation in analytics.recommendations:
+            st.markdown(f'<div class="recommendation-box">{recommendation}</div>', unsafe_allow_html=True)
+
+        if controls["show_anomalies"] and analytics.anomalies:
+            self._render_anomalies_section(analytics.anomalies)
+
+        self._render_export_section(df, analytics)
 
 
 def main():

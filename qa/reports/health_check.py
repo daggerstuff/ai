@@ -599,56 +599,40 @@ class HealthCheckManager:
                 error_timestamps=[datetime.now(UTC).isoformat()],
             )
 
-    def perform_health_check(self) -> HealthCheckResult:
-        """Perform a comprehensive health check"""
-        start_time = time.time()
-        check_start_time = datetime.now(UTC)
+    @staticmethod
+    def _recommendation_for_component(component_health: ComponentHealth) -> str | None:
+        rules = (
+            ("gpu", GPU_HEALTH_MIN_THRESHOLD, "Consider GPU maintenance or replacement"),
+            ("memory", MEMORY_HEALTH_MIN_THRESHOLD, "Check memory usage and consider optimization"),
+            ("disk", DISK_HEALTH_MIN_THRESHOLD, "Check disk space and consider cleanup"),
+        )
+        for comp_type, threshold, msg in rules:
+            if component_health.component_type == comp_type and component_health.health_score < threshold:
+                return msg
+        return None
 
-        self.logger.debug("Starting comprehensive health check...")
-
-        # Run all registered health checks
-        component_results = {}
-        critical_issues = []
-        warnings = []
-        recommendations = []
+    def _run_registered_checks(self) -> tuple[dict[str, ComponentHealth], list[str], list[str], list[str]]:
+        component_results: dict[str, ComponentHealth] = {}
+        critical_issues: list[str] = []
+        warnings: list[str] = []
+        recommendations: list[str] = []
 
         for check_name, check_function in self.health_checks.items():
             try:
                 component_health = check_function()
                 component_results[check_name] = component_health
-
-                # Log any issues
                 if component_health.status == ComponentStatus.FAILED:
                     critical_issues.append(f"{check_name}: {component_health.last_error or 'Component failed'}")
                     self.logger.error(f"Health check failed for {check_name}: {component_health.last_error}")
                 elif component_health.status == ComponentStatus.DEGRADED:
                     warnings.append(f"{check_name}: Component degraded")
                     self.logger.warning(f"Health check degraded for {check_name}")
-
-                # Add recommendations based on component health
-                if component_health.component_type:
-                    if (
-                        component_health.component_type == "gpu"
-                        and component_health.health_score < GPU_HEALTH_MIN_THRESHOLD
-                    ):
-                        recommendations.append("Consider GPU maintenance or replacement")
-                    elif (
-                        component_health.component_type == "memory"
-                        and component_health.health_score < MEMORY_HEALTH_MIN_THRESHOLD
-                    ):
-                        recommendations.append("Check memory usage and consider optimization")
-                    elif (
-                        component_health.component_type == "disk"
-                        and component_health.health_score < DISK_HEALTH_MIN_THRESHOLD
-                    ):
-                        recommendations.append("Check disk space and consider cleanup")
-
+                if rec := self._recommendation_for_component(component_health):
+                    recommendations.append(rec)
             except Exception as e:
                 error_msg = f"Health check {check_name} failed: {e!s}"
                 critical_issues.append(error_msg)
                 self.logger.error(error_msg, exc_info=True)
-
-                # Record the failure
                 component_results[check_name] = ComponentHealth(
                     name=check_name,
                     status=ComponentStatus.FAILED,
@@ -659,56 +643,51 @@ class HealthCheckManager:
                     error_timestamps=[datetime.now(UTC).isoformat()],
                     component_type="system",
                 )
+        return component_results, critical_issues, warnings, recommendations
 
-        # Calculate overall health score with weighted average
-        if component_results:
-            # Weight components by importance (critical components have higher weights)
-            weighted_scores = []
-            total_weight = 0
-
-            for comp_health in component_results.values():
-                # Assign weights based on component type
-                weight = 1.0
-                if comp_health.component_type:
-                    if comp_health.component_type in ["gpu", "model", "api"]:
-                        weight = 2.0  # Critical components
-                    elif comp_health.component_type in ["memory", "disk", "network"]:
-                        weight = 1.5  # Important components
-                    else:
-                        weight = 1.0  # Standard components
-
-                weighted_scores.append(comp_health.health_score * weight)
-                total_weight += weight
-
-            overall_score = sum(weighted_scores) / total_weight if total_weight > 0 else 1.0
-
-            # Determine overall status
-            if any(comp.status == ComponentStatus.FAILED for comp in component_results.values()):
-                overall_status = HealthStatus.UNHEALTHY
-            elif (
-                any(comp.status == ComponentStatus.DEGRADED for comp in component_results.values())
-                or overall_score < OVERALL_HEALTH_MIN_THRESHOLD
-            ):
-                overall_status = HealthStatus.DEGRADED
+    @staticmethod
+    def _compute_overall_health(component_results: dict[str, ComponentHealth]) -> tuple[HealthStatus, float]:
+        if not component_results:
+            return HealthStatus.HEALTHY, 1.0
+        weighted_scores = []
+        total_weight = 0.0
+        for comp_health in component_results.values():
+            if comp_health.component_type in {"gpu", "model", "api"}:
+                weight = 2.0
+            elif comp_health.component_type in {"memory", "disk", "network"}:
+                weight = 1.5
             else:
-                overall_status = HealthStatus.HEALTHY
+                weight = 1.0
+            weighted_scores.append(comp_health.health_score * weight)
+            total_weight += weight
+        overall_score = sum(weighted_scores) / total_weight if total_weight > 0 else 1.0
+
+        if any(comp.status == ComponentStatus.FAILED for comp in component_results.values()):
+            overall_status = HealthStatus.UNHEALTHY
+        elif (
+            any(comp.status == ComponentStatus.DEGRADED for comp in component_results.values())
+            or overall_score < OVERALL_HEALTH_MIN_THRESHOLD
+        ):
+            overall_status = HealthStatus.DEGRADED
         else:
             overall_status = HealthStatus.HEALTHY
-            overall_score = 1.0
+        return overall_status, overall_score
 
-        # Calculate component health summary
-        component_health_summary = {}
+    def perform_health_check(self) -> HealthCheckResult:
+        """Perform a comprehensive health check"""
+        start_time = time.time()
+        check_start_time = datetime.now(UTC)
+        self.logger.debug("Starting comprehensive health check...")
+
+        component_results, critical_issues, warnings, recommendations = self._run_registered_checks()
+        overall_status, overall_score = self._compute_overall_health(component_results)
+
+        component_health_summary: dict[str, int] = {}
         for comp_health in component_results.values():
             status_key = comp_health.status.value
             component_health_summary[status_key] = component_health_summary.get(status_key, 0) + 1
 
-        # Calculate service uptime
-        service_uptime = time.time() - self.service_start_time
-
-        # Calculate check duration
-        check_duration = (time.time() - start_time) * 1000  # Convert to milliseconds
-
-        # Create health check result
+        check_duration = (time.time() - start_time) * 1000
         health_result = HealthCheckResult(
             status=overall_status,
             timestamp=datetime.now(UTC).isoformat(),
@@ -726,14 +705,13 @@ class HealthCheckManager:
                 "check_start_time": check_start_time.isoformat(),
                 "check_end_time": datetime.now(UTC).isoformat(),
             },
-            service_uptime_seconds=service_uptime,
+            service_uptime_seconds=time.time() - self.service_start_time,
             last_check_duration_ms=check_duration,
             component_health_summary=component_health_summary,
         )
 
         self.last_health_check = health_result
         self.logger.debug(f"Health check completed with status: {overall_status.value}, score: {overall_score:.3f}")
-
         return health_result
 
     def get_health_status(self) -> HealthCheckResult:
@@ -790,6 +768,91 @@ class HealthCheckManager:
         self.shutdown_callbacks.append(callback)
         self.logger.info("Registered shutdown callback")
 
+    def _unload_models_during_shutdown(self, state: dict[str, Any]) -> None:
+        try:
+            self.logger.info("Unloading models...")
+            if not model_manager:
+                self.logger.warning("Model manager not found during shutdown")
+                state["warnings"].append("Model manager not available for shutdown")
+                return
+            unload_result = model_manager.unload_all_models()
+            if unload_result.success:
+                state["shutdown"].append("model_manager")
+                self.logger.info(f"Successfully unloaded {unload_result.models_unloaded} models")
+            else:
+                error_msg = f"Failed to unload models: {unload_result.error_message}"
+                self.logger.error(error_msg)
+                state["errors"].append(error_msg)
+                state["failed"].append("model_manager")
+        except Exception as e:
+            error_msg = f"Critical error unloading models: {e!s}"
+            self.logger.error(error_msg, exc_info=True)
+            state["errors"].append(error_msg)
+            state["failed"].append("model_manager")
+
+    def _close_resources_during_shutdown(self, state: dict[str, Any]) -> None:
+        try:
+            self.logger.info("Closing database connections...")
+            if self._close_database_connections():
+                state["shutdown"].append("database_connections")
+            else:
+                state["warnings"].append("Some database connections may not have closed properly")
+        except Exception as e:
+            error_msg = f"Failed to close database connections: {e!s}"
+            self.logger.error(error_msg, exc_info=True)
+            state["errors"].append(error_msg)
+            state["failed"].append("database_connections")
+            state["connections_closed"] = False
+
+        try:
+            self.logger.info("Flushing logs and exporting metrics...")
+            state["logs_flushed"] = self._flush_logs()
+            if state["logs_flushed"]:
+                state["shutdown"].append("log_flushing")
+            else:
+                state["warnings"].append("Some logs may not have flushed completely")
+
+            state["metrics_exported"] = self._export_metrics()
+            if state["metrics_exported"]:
+                state["shutdown"].append("metrics_exporting")
+            else:
+                state["warnings"].append("Some metrics may not have exported completely")
+        except Exception as e:
+            error_msg = f"Failed to flush logs or export metrics: {e!s}"
+            self.logger.error(error_msg, exc_info=True)
+            state["errors"].append(error_msg)
+            state["failed"].extend(["log_flushing", "metrics_exporting"])
+            state["logs_flushed"] = False
+            state["metrics_exported"] = False
+
+    def _finalize_shutdown_notifications_and_cleanup(self, reason: str, state: dict[str, Any]) -> None:
+        try:
+            self.logger.info("Sending shutdown notification to monitoring systems...")
+            notification_result = self._notify_monitoring_systems(reason)
+            if notification_result.success:
+                state["shutdown"].append("monitoring_notification")
+            else:
+                state["warnings"].append(f"Monitoring notification had issues: {notification_result.message}")
+        except Exception as e:
+            error_msg = f"Failed to send shutdown notification: {e!s}"
+            self.logger.error(error_msg, exc_info=True)
+            state["errors"].append(error_msg)
+            state["failed"].append("monitoring_notification")
+
+        try:
+            self.logger.info("Performing final cleanup...")
+            state["cleanup_performed"] = self._perform_final_cleanup()
+            if state["cleanup_performed"]:
+                state["shutdown"].append("final_cleanup")
+            else:
+                state["warnings"].append("Final cleanup may not have completed fully")
+        except Exception as e:
+            error_msg = f"Failed during final cleanup: {e!s}"
+            self.logger.error(error_msg, exc_info=True)
+            state["errors"].append(error_msg)
+            state["failed"].append("final_cleanup")
+            state["cleanup_performed"] = False
+
     def initiate_graceful_shutdown(self, reason: str = "manual_shutdown", force: bool = False) -> ShutdownResult:
         """Initiate a graceful shutdown of the system"""
         if self.is_shutting_down and not force:
@@ -802,189 +865,93 @@ class HealthCheckManager:
                 forced_shutdown=False,
             )
 
-        # Record shutdown initiation
         self.is_shutting_down = True
         self.shutdown_reason = reason
         self.shutdown_start_time = time.time()
         start_time = self.shutdown_start_time
-
         self.logger.info(f"Initiating graceful shutdown (reason: {reason})...")
 
-        # Initialize shutdown tracking
-        shutdown_components = []
-        failed_components = []
-        error_messages = []
-        warning_messages = []
-        cleanup_performed = True
-        logs_flushed = True
-        metrics_exported = True
-        connections_closed = True
+        state: dict[str, Any] = {
+            "shutdown": [],
+            "failed": [],
+            "errors": [],
+            "warnings": [],
+            "cleanup_performed": True,
+            "logs_flushed": True,
+            "metrics_exported": True,
+            "connections_closed": True,
+        }
 
         try:
-            # 1. Stop accepting new requests and notify services
             self.logger.info("Stopping acceptance of new requests...")
             self._notify_services_shutdown_initiated()
-            shutdown_components.append("request_acceptance_stopped")
+            state["shutdown"].append("request_acceptance_stopped")
 
-            # 2. Drain existing requests with timeout
             self.logger.info("Draining existing requests...")
-            drained_successfully = self._drain_existing_requests(timeout_seconds=30)
-            if not drained_successfully:
-                warning_messages.append("Some requests may not have completed before shutdown")
-            shutdown_components.append("request_draining")
+            if not self._drain_existing_requests(timeout_seconds=30):
+                state["warnings"].append("Some requests may not have completed before shutdown")
+            state["shutdown"].append("request_draining")
 
-            # 3. Call registered shutdown callbacks in order
             self.logger.info(f"Calling {len(self.shutdown_callbacks)} shutdown callbacks...")
             callback_results = self._execute_shutdown_callbacks()
-            shutdown_components.extend(callback_results.get("successful", []))
-            failed_components.extend(callback_results.get("failed", []))
-            error_messages.extend(callback_results.get("errors", []))
+            state["shutdown"].extend(callback_results.get("successful", []))
+            state["failed"].extend(callback_results.get("failed", []))
+            state["errors"].extend(callback_results.get("errors", []))
 
-            # 4. Shutdown model manager and unload models
-            try:
-                self.logger.info("Unloading models...")
-                if model_manager:
-                    unload_result = model_manager.unload_all_models()
-                    if unload_result.success:
-                        shutdown_components.append("model_manager")
-                        self.logger.info(f"Successfully unloaded {unload_result.models_unloaded} models")
-                    else:
-                        error_msg = f"Failed to unload models: {unload_result.error_message}"
-                        self.logger.error(error_msg)
-                        error_messages.append(error_msg)
-                        failed_components.append("model_manager")
-                else:
-                    self.logger.warning("Model manager not found during shutdown")
-                    warning_messages.append("Model manager not available for shutdown")
-            except Exception as e:
-                error_msg = f"Critical error unloading models: {e!s}"
-                self.logger.error(error_msg, exc_info=True)
-                error_messages.append(error_msg)
-                failed_components.append("model_manager")
+            self._unload_models_during_shutdown(state)
+            self._close_resources_during_shutdown(state)
+            self._finalize_shutdown_notifications_and_cleanup(reason, state)
 
-            # 5. Close database connections and other persistent resources
-            try:
-                self.logger.info("Closing database connections...")
-                closed_connections = self._close_database_connections()
-                if closed_connections:
-                    shutdown_components.append("database_connections")
-                else:
-                    warning_messages.append("Some database connections may not have closed properly")
-            except Exception as e:
-                error_msg = f"Failed to close database connections: {e!s}"
-                self.logger.error(error_msg, exc_info=True)
-                error_messages.append(error_msg)
-                failed_components.append("database_connections")
-                connections_closed = False
-
-            # 6. Flush logs and export metrics
-            try:
-                self.logger.info("Flushing logs and exporting metrics...")
-                logs_flushed = self._flush_logs()
-                if logs_flushed:
-                    shutdown_components.append("log_flushing")
-                else:
-                    warning_messages.append("Some logs may not have flushed completely")
-
-                metrics_exported = self._export_metrics()
-                if metrics_exported:
-                    shutdown_components.append("metrics_exporting")
-                else:
-                    warning_messages.append("Some metrics may not have exported completely")
-            except Exception as e:
-                error_msg = f"Failed to flush logs or export metrics: {e!s}"
-                self.logger.error(error_msg, exc_info=True)
-                error_messages.append(error_msg)
-                failed_components.extend(["log_flushing", "metrics_exporting"])
-                logs_flushed = False
-                metrics_exported = False
-
-            # 7. Notify monitoring systems and alerting services
-            try:
-                self.logger.info("Sending shutdown notification to monitoring systems...")
-                notification_result = self._notify_monitoring_systems(reason)
-                if notification_result.success:
-                    shutdown_components.append("monitoring_notification")
-                else:
-                    warning_messages.append(f"Monitoring notification had issues: {notification_result.message}")
-            except Exception as e:
-                error_msg = f"Failed to send shutdown notification: {e!s}"
-                self.logger.error(error_msg, exc_info=True)
-                error_messages.append(error_msg)
-                failed_components.append("monitoring_notification")
-
-            # 8. Perform final cleanup operations
-            try:
-                self.logger.info("Performing final cleanup...")
-                cleanup_performed = self._perform_final_cleanup()
-                if cleanup_performed:
-                    shutdown_components.append("final_cleanup")
-                else:
-                    warning_messages.append("Final cleanup may not have completed fully")
-            except Exception as e:
-                error_msg = f"Failed during final cleanup: {e!s}"
-                self.logger.error(error_msg, exc_info=True)
-                error_messages.append(error_msg)
-                failed_components.append("final_cleanup")
-                cleanup_performed = False
-
-            # Calculate total shutdown duration
             duration = time.time() - start_time
-
-            # Determine overall success
-            success = len(failed_components) == 0
-
+            success = len(state["failed"]) == 0
             if success:
                 self.logger.info(f"✅ Graceful shutdown completed successfully in {duration:.2f} seconds")
             else:
                 self.logger.warning(
-                    f"⚠️ Graceful shutdown completed with {len(failed_components)} failed components "
+                    f"⚠️ Graceful shutdown completed with {len(state['failed'])} failed components "
                     f"in {duration:.2f} seconds"
                 )
-                for failed_component in failed_components:
+                for failed_component in state["failed"]:
                     self.logger.warning(f"  Failed component: {failed_component}")
 
-            # Log any warnings
-            for warning in warning_messages:
+            for warning in state["warnings"]:
                 self.logger.warning(f"Shutdown warning: {warning}")
 
             return ShutdownResult(
                 success=success,
                 duration_seconds=duration,
-                components_shutdown=shutdown_components,
-                components_failed=failed_components,
-                error_messages=error_messages,
-                warning_messages=warning_messages,
+                components_shutdown=state["shutdown"],
+                components_failed=state["failed"],
+                error_messages=state["errors"],
+                warning_messages=state["warnings"],
                 timestamp=datetime.now(UTC).isoformat(),
                 shutdown_reason=reason,
                 forced_shutdown=force,
-                cleanup_performed=cleanup_performed,
-                logs_flushed=logs_flushed,
-                metrics_exported=metrics_exported,
-                connections_closed=connections_closed,
+                cleanup_performed=state["cleanup_performed"],
+                logs_flushed=state["logs_flushed"],
+                metrics_exported=state["metrics_exported"],
+                connections_closed=state["connections_closed"],
             )
 
         except Exception as e:
             duration = time.time() - start_time
             error_msg = f"Critical error during shutdown: {e!s}"
             self.logger.critical(error_msg, exc_info=True)
-            error_messages.append(error_msg)
-
-            # Attempt emergency cleanup
+            state["errors"].append(error_msg)
             try:
                 self._emergency_cleanup()
             except Exception as emergency_error:
                 emergency_error_msg = f"Emergency cleanup failed: {emergency_error!s}"
                 self.logger.critical(emergency_error_msg, exc_info=True)
-                error_messages.append(emergency_error_msg)
+                state["errors"].append(emergency_error_msg)
 
             return ShutdownResult(
                 success=False,
                 duration_seconds=duration,
-                components_shutdown=shutdown_components,
-                components_failed=[*failed_components, "critical_shutdown_error"],
-                error_messages=error_messages,
-                warning_messages=warning_messages,
+                components_shutdown=state["shutdown"],
+                components_failed=[*state["failed"], "critical_shutdown_error"],
+                error_messages=state["errors"],
+                warning_messages=state["warnings"],
                 timestamp=datetime.now(UTC).isoformat(),
                 shutdown_reason=reason,
                 forced_shutdown=force,

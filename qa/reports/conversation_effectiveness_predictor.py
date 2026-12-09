@@ -643,135 +643,93 @@ class ConversationEffectivenessPredictor:
 
         return recommendations
 
-    def _create_effectiveness_visualizations(
-        self,
-        modeling_data: pd.DataFrame,
-        predictions: dict[str, Any],
-        model_results: dict[str, Any],
-    ):
-        """Create visualizations for effectiveness analysis"""
-
-        plt.style.use("default")
-        fig, axes = plt.subplots(2, 3, figsize=(18, 12))
-        fig.suptitle(
-            "Conversation Effectiveness Prediction Analysis",
-            fontsize=16,
-            fontweight="bold",
-        )
-
-        # 1. Effectiveness Score Distribution
+    @staticmethod
+    def _plot_effectiveness_distribution(ax, modeling_data: pd.DataFrame) -> None:
         effectiveness_scores = modeling_data["effectiveness_score"]
-
-        axes[0, 0].hist(effectiveness_scores, bins=30, alpha=0.7, color="skyblue", edgecolor="black")
-        axes[0, 0].set_title("Effectiveness Score Distribution")
-        axes[0, 0].set_xlabel("Effectiveness Score")
-        axes[0, 0].set_ylabel("Frequency")
-        axes[0, 0].axvline(
+        ax.hist(effectiveness_scores, bins=30, alpha=0.7, color="skyblue", edgecolor="black")
+        ax.set_title("Effectiveness Score Distribution")
+        ax.set_xlabel("Effectiveness Score")
+        ax.set_ylabel("Frequency")
+        ax.axvline(
             effectiveness_scores.mean(),
             color="red",
             linestyle="--",
             label=f"Mean: {effectiveness_scores.mean():.1f}",
         )
-        axes[0, 0].legend()
+        ax.legend()
 
-        # 2. Model Performance Comparison
+    @staticmethod
+    def _plot_model_performance(ax, model_results: dict[str, Any]) -> None:
         models = list(model_results.keys())
         r2_scores = [model_results[model]["r2_score"] for model in models]
-
-        bars = axes[0, 1].bar(models, r2_scores, color=["#FF6B6B", "#4ECDC4", "#45B7D1"], alpha=0.8)
-        axes[0, 1].set_title("Model Performance (R² Score)")
-        axes[0, 1].set_ylabel("R² Score")
-        axes[0, 1].set_ylim(0, 1)
-
-        # Add value labels
+        bars = ax.bar(models, r2_scores, color=["#FF6B6B", "#4ECDC4", "#45B7D1"], alpha=0.8)
+        ax.set_title("Model Performance (R² Score)")
+        ax.set_ylabel("R² Score")
+        ax.set_ylim(0, 1)
         for bar, score in zip(bars, r2_scores, strict=False):
-            height = bar.get_height()
-            axes[0, 1].text(
-                bar.get_x() + bar.get_width() / 2.0,
-                height + 0.01,
-                f"{score:.3f}",
-                ha="center",
-                va="bottom",
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0, bar.get_height() + 0.01, f"{score:.3f}", ha="center", va="bottom"
             )
 
-        # 3. Predicted vs Actual Effectiveness
-        if "predicted_scores" in predictions and "actual_scores" in predictions:
-            predicted = predictions["predicted_scores"]
-            actual = predictions["actual_scores"]
+    @staticmethod
+    def _plot_predicted_vs_actual(ax, predictions: dict[str, Any], model_results: dict[str, Any]) -> None:
+        if "predicted_scores" not in predictions or "actual_scores" not in predictions:
+            return
+        predicted = predictions["predicted_scores"]
+        actual = predictions["actual_scores"]
+        ax.scatter(actual, predicted, alpha=0.6, s=20)
+        ax.plot([min(actual), max(actual)], [min(actual), max(actual)], "r--", lw=2)
+        ax.set_title("Predicted vs Actual Effectiveness")
+        ax.set_xlabel("Actual Effectiveness")
+        ax.set_ylabel("Predicted Effectiveness")
+        r2 = model_results.get("random_forest", {}).get("r2_score", 0)
+        ax.text(
+            0.05,
+            0.95,
+            f"R² = {r2:.3f}",
+            transform=ax.transAxes,
+            bbox={"boxstyle": "round", "facecolor": "white", "alpha": 0.8},
+        )
 
-            axes[0, 2].scatter(actual, predicted, alpha=0.6, s=20)
-            axes[0, 2].plot([min(actual), max(actual)], [min(actual), max(actual)], "r--", lw=2)
-            axes[0, 2].set_title("Predicted vs Actual Effectiveness")
-            axes[0, 2].set_xlabel("Actual Effectiveness")
-            axes[0, 2].set_ylabel("Predicted Effectiveness")
+    @staticmethod
+    def _plot_feature_importance(ax, model_results: dict[str, Any]) -> None:
+        if "random_forest" not in model_results or not model_results["random_forest"]["top_features"]:
+            return
+        top_features = model_results["random_forest"]["top_features"][:8]
+        feature_names = [f[0] for f in top_features]
+        importance_values = [f[1] for f in top_features]
+        y_pos = np.arange(len(feature_names))
+        bars = ax.barh(y_pos, importance_values, color="lightcoral", alpha=0.8)
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels([name.replace("_", " ").title() for name in feature_names])
+        ax.set_xlabel("Feature Importance")
+        ax.set_title("Top Features for Effectiveness Prediction")
+        for bar, value in zip(bars, importance_values, strict=False):
+            ax.text(bar.get_width() + 0.001, bar.get_y() + bar.get_height() / 2, f"{value:.3f}", ha="left", va="center")
 
-            # Add R² annotation
-            r2 = model_results.get("random_forest", {}).get("r2_score", 0)
-            axes[0, 2].text(
-                0.05,
-                0.95,
-                f"R² = {r2:.3f}",
-                transform=axes[0, 2].transAxes,
-                bbox={"boxstyle": "round", "facecolor": "white", "alpha": 0.8},
-            )
+    @staticmethod
+    def _plot_effectiveness_categories(ax, predictions: dict[str, Any]) -> None:
+        if "category_distribution" not in predictions:
+            return
+        categories = list(predictions["category_distribution"].keys())
+        counts = list(predictions["category_distribution"].values())
+        colors = ["#FF6B6B", "#FFA07A", "#98D8C8", "#87CEEB"]
+        _wedges, _texts, autotexts = ax.pie(counts, labels=categories, autopct="%1.1f%%", colors=colors, startangle=90)
+        ax.set_title("Effectiveness Category Distribution")
+        for autotext in autotexts:
+            autotext.set_color("white")
+            autotext.set_fontweight("bold")
 
-        # 4. Feature Importance (Random Forest)
-        if "random_forest" in model_results and model_results["random_forest"]["top_features"]:
-            top_features = model_results["random_forest"]["top_features"][:8]  # Top 8 features
-            feature_names = [f[0] for f in top_features]
-            importance_values = [f[1] for f in top_features]
-
-            y_pos = np.arange(len(feature_names))
-            bars = axes[1, 0].barh(y_pos, importance_values, color="lightcoral", alpha=0.8)
-            axes[1, 0].set_yticks(y_pos)
-            axes[1, 0].set_yticklabels([name.replace("_", " ").title() for name in feature_names])
-            axes[1, 0].set_xlabel("Feature Importance")
-            axes[1, 0].set_title("Top Features for Effectiveness Prediction")
-
-            # Add value labels
-            for _i, (bar, value) in enumerate(zip(bars, importance_values, strict=False)):
-                width = bar.get_width()
-                axes[1, 0].text(
-                    width + 0.001,
-                    bar.get_y() + bar.get_height() / 2,
-                    f"{value:.3f}",
-                    ha="left",
-                    va="center",
-                )
-
-        # 5. Effectiveness Category Distribution
-        if "category_distribution" in predictions:
-            categories = list(predictions["category_distribution"].keys())
-            counts = list(predictions["category_distribution"].values())
-            colors = ["#FF6B6B", "#FFA07A", "#98D8C8", "#87CEEB"]
-
-            _wedges, _texts, autotexts = axes[1, 1].pie(
-                counts,
-                labels=categories,
-                autopct="%1.1f%%",
-                colors=colors,
-                startangle=90,
-            )
-            axes[1, 1].set_title("Effectiveness Category Distribution")
-
-            # Improve label readability
-            for autotext in autotexts:
-                autotext.set_color("white")
-                autotext.set_fontweight("bold")
-
-        # 6. Effectiveness vs Key Features
+    @staticmethod
+    def _plot_effectiveness_vs_features(ax, modeling_data: pd.DataFrame) -> None:
         key_features = ["empathy_density", "question_density", "flesch_score"]
         colors = ["red", "blue", "green"]
-
-        for _i, (feature, color) in enumerate(zip(key_features, colors, strict=False)):
+        for feature, color in zip(key_features, colors, strict=False):
             if feature in modeling_data.columns:
                 x_vals = modeling_data[feature]
                 y_vals = modeling_data["effectiveness_score"]
-
-                # Calculate correlation
                 correlation = x_vals.corr(y_vals)
-
-                axes[1, 2].scatter(
+                ax.scatter(
                     x_vals,
                     y_vals,
                     alpha=0.5,
@@ -779,15 +737,30 @@ class ConversationEffectivenessPredictor:
                     color=color,
                     label=f"{feature.replace('_', ' ').title()} (r={correlation:.2f})",
                 )
+        ax.set_xlabel("Feature Value")
+        ax.set_ylabel("Effectiveness Score")
+        ax.set_title("Effectiveness vs Key Features")
+        ax.legend()
 
-        axes[1, 2].set_xlabel("Feature Value")
-        axes[1, 2].set_ylabel("Effectiveness Score")
-        axes[1, 2].set_title("Effectiveness vs Key Features")
-        axes[1, 2].legend()
+    def _create_effectiveness_visualizations(
+        self,
+        modeling_data: pd.DataFrame,
+        predictions: dict[str, Any],
+        model_results: dict[str, Any],
+    ):
+        """Create visualizations for effectiveness analysis"""
+        plt.style.use("default")
+        fig, axes = plt.subplots(2, 3, figsize=(18, 12))
+        fig.suptitle("Conversation Effectiveness Prediction Analysis", fontsize=16, fontweight="bold")
+
+        self._plot_effectiveness_distribution(axes[0, 0], modeling_data)
+        self._plot_model_performance(axes[0, 1], model_results)
+        self._plot_predicted_vs_actual(axes[0, 2], predictions, model_results)
+        self._plot_feature_importance(axes[1, 0], model_results)
+        self._plot_effectiveness_categories(axes[1, 1], predictions)
+        self._plot_effectiveness_vs_features(axes[1, 2], modeling_data)
 
         plt.tight_layout()
-
-        # Save the plot
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         plt.savefig(
             str(_PROJECT_ROOT / "ai" / "monitoring" / f"effectiveness_prediction_{timestamp}.png"),

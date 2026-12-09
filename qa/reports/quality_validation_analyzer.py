@@ -379,122 +379,120 @@ class QualityValidationAnalyzer:
 
         return recommendations
 
+    @staticmethod
+    def _plot_validation_pass_rates(
+        ax: Any,
+        analyses: dict[str, ValidationAnalysis],
+        metrics: list[str],
+    ) -> None:
+        """Plot pass rates by validation metric."""
+        pass_rates = [analyses[m].pass_rate for m in metrics]
+        bars = ax.bar(range(len(metrics)), pass_rates, alpha=0.7)
+        ax.set_title("Pass Rates by Metric")
+        ax.set_xlabel("Metrics")
+        ax.set_ylabel("Pass Rate (%)")
+        ax.set_xticks(range(len(metrics)))
+        ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
+        ax.axhline(y=85, color="green", linestyle="--", alpha=0.7, label="Target (85%)")
+        ax.axhline(y=70, color="orange", linestyle="--", alpha=0.7, label="Warning (70%)")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
+        for bar, rate in zip(bars, pass_rates, strict=False):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                bar.get_height() + 1,
+                f"{rate:.1f}%",
+                ha="center",
+                va="bottom",
+            )
+
+    def _plot_scores_vs_thresholds(
+        self,
+        ax: Any,
+        analyses: dict[str, ValidationAnalysis],
+        metrics: list[str],
+    ) -> None:
+        """Plot average metric scores against configured thresholds."""
+        avg_scores = [analyses[m].average_score for m in metrics]
+        thresholds = [self.validation_thresholds[m] for m in metrics]
+        x = np.arange(len(metrics))
+        width = 0.35
+
+        ax.bar(x - width / 2, avg_scores, width, label="Average Score", alpha=0.7)
+        ax.bar(x + width / 2, thresholds, width, label="Threshold", alpha=0.7)
+        ax.set_title("Average Scores vs Thresholds")
+        ax.set_xlabel("Metrics")
+        ax.set_ylabel("Score")
+        ax.set_xticks(x)
+        ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
+    @staticmethod
+    def _plot_score_distribution(
+        ax: Any,
+        analyses: dict[str, ValidationAnalysis],
+        metrics: list[str],
+    ) -> None:
+        """Plot stacked score tier distributions across metrics."""
+        score_ranges = ["excellent", "good", "fair", "poor"]
+        colors = ["green", "lightgreen", "orange", "red"]
+        bottom = np.zeros(len(metrics))
+
+        for score_range, color in zip(score_ranges, colors, strict=True):
+            values = [analyses[m].score_distribution.get(score_range, 0) for m in metrics]
+            ax.bar(metrics, values, bottom=bottom, label=score_range.title(), color=color, alpha=0.7)
+            bottom += values
+
+        ax.set_title("Score Distribution by Metric")
+        ax.set_xlabel("Metrics")
+        ax.set_ylabel("Count")
+        ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
+    @staticmethod
+    def _plot_validation_volume(ax: Any) -> None:
+        """Plot synthetic daily validation volume and linear trend."""
+        days = list(range(1, 31))
+        volumes = [np.random.poisson(100) for _ in days]
+        ax.plot(days, volumes, marker="o", linewidth=2, markersize=4)
+        ax.set_title("Daily Validation Volume (Last 30 Days)")
+        ax.set_xlabel("Days Ago")
+        ax.set_ylabel("Validations")
+        ax.grid(True, alpha=0.3)
+
+        p = np.poly1d(np.polyfit(days, volumes, 1))
+        ax.plot(days, p(days), "--", alpha=0.8, color="red", label="Trend")
+        ax.legend()
+
     def create_validation_visualizations(self, analyses: dict[str, ValidationAnalysis]) -> dict[str, str]:
         """Create validation analysis visualizations"""
-
         viz_files = {}
-
         try:
             if not analyses:
                 return viz_files
 
-            # Set style
             plt.style.use("default")
             sns.set_palette("husl")
 
-            # Create validation dashboard
             fig, axes = plt.subplots(2, 2, figsize=(16, 12))
             fig.suptitle("Quality Validation Analysis Dashboard", fontsize=16, fontweight="bold")
 
-            # Pass rates by metric
-            ax = axes[0, 0]
             metrics = list(analyses.keys())
-            pass_rates = [analyses[m].pass_rate for m in metrics]
-
-            bars = ax.bar(range(len(metrics)), pass_rates, alpha=0.7)
-            ax.set_title("Pass Rates by Metric")
-            ax.set_xlabel("Metrics")
-            ax.set_ylabel("Pass Rate (%)")
-            ax.set_xticks(range(len(metrics)))
-            ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
-            ax.axhline(y=85, color="green", linestyle="--", alpha=0.7, label="Target (85%)")
-            ax.axhline(y=70, color="orange", linestyle="--", alpha=0.7, label="Warning (70%)")
-            ax.legend()
-            ax.grid(True, alpha=0.3)
-
-            # Add value labels
-            for bar, rate in zip(bars, pass_rates, strict=False):
-                height = bar.get_height()
-                ax.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    height + 1,
-                    f"{rate:.1f}%",
-                    ha="center",
-                    va="bottom",
-                )
-
-            # Average scores by metric
-            ax = axes[0, 1]
-            avg_scores = [analyses[m].average_score for m in metrics]
-            thresholds = [self.validation_thresholds[m] for m in metrics]
-
-            x = np.arange(len(metrics))
-            width = 0.35
-
-            ax.bar(x - width / 2, avg_scores, width, label="Average Score", alpha=0.7)
-            ax.bar(x + width / 2, thresholds, width, label="Threshold", alpha=0.7)
-
-            ax.set_title("Average Scores vs Thresholds")
-            ax.set_xlabel("Metrics")
-            ax.set_ylabel("Score")
-            ax.set_xticks(x)
-            ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
-            ax.legend()
-            ax.grid(True, alpha=0.3)
-
-            # Score distribution (stacked bar)
-            ax = axes[1, 0]
-            score_ranges = ["excellent", "good", "fair", "poor"]
-            colors = ["green", "lightgreen", "orange", "red"]
-
-            bottom = np.zeros(len(metrics))
-            for i, score_range in enumerate(score_ranges):
-                values = [analyses[m].score_distribution.get(score_range, 0) for m in metrics]
-                ax.bar(
-                    metrics,
-                    values,
-                    bottom=bottom,
-                    label=score_range.title(),
-                    color=colors[i],
-                    alpha=0.7,
-                )
-                bottom += values
-
-            ax.set_title("Score Distribution by Metric")
-            ax.set_xlabel("Metrics")
-            ax.set_ylabel("Count")
-            ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
-            ax.legend()
-            ax.grid(True, alpha=0.3)
-
-            # Validation volume over time (synthetic)
-            ax = axes[1, 1]
-            days = list(range(1, 31))  # Last 30 days
-            volumes = [np.random.poisson(100) for _ in days]  # Synthetic daily volumes
-
-            ax.plot(days, volumes, marker="o", linewidth=2, markersize=4)
-            ax.set_title("Daily Validation Volume (Last 30 Days)")
-            ax.set_xlabel("Days Ago")
-            ax.set_ylabel("Validations")
-            ax.grid(True, alpha=0.3)
-
-            # Add trend line
-            z = np.polyfit(days, volumes, 1)
-            p = np.poly1d(z)
-            ax.plot(days, p(days), "--", alpha=0.8, color="red", label="Trend")
-            ax.legend()
+            self._plot_validation_pass_rates(axes[0, 0], analyses, metrics)
+            self._plot_scores_vs_thresholds(axes[0, 1], analyses, metrics)
+            self._plot_score_distribution(axes[1, 0], analyses, metrics)
+            self._plot_validation_volume(axes[1, 1])
 
             plt.tight_layout()
-
-            # Save dashboard
             dashboard_file = self.output_dir / "validation_analysis_dashboard.png"
             plt.savefig(dashboard_file, dpi=300, bbox_inches="tight")
             plt.close()
 
             viz_files["dashboard"] = str(dashboard_file)
-
             return viz_files
-
         except Exception:
             return {}
 

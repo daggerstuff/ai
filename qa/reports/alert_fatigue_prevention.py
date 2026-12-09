@@ -8,6 +8,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import operator as op
 import re
 import sqlite3
 import time
@@ -91,6 +92,16 @@ class FatigueRule:
     enabled: bool = True
     priority: int = 100
     created_at: datetime = field(default_factory=datetime.utcnow)
+
+
+_COMPARISON_OPS = {
+    ">=": op.ge,
+    ">": op.gt,
+    "<=": op.le,
+    "<": op.lt,
+    "==": op.eq,
+    "!=": op.ne,
+}
 
 
 class AlertFatiguePreventionSystem:
@@ -465,91 +476,56 @@ class AlertFatiguePreventionSystem:
         # Remove duplicates while preserving order
         return list(dict.fromkeys(actions))
 
+    def _evaluate_threshold_condition(self, cond: dict[str, Any], value: float) -> bool:
+        operator = next(iter(cond.keys()))
+        threshold = next(iter(cond.values()))
+        return self._compare_values(value, threshold, operator)
+
+    def _check_alerts_per_minute(self, conditions: dict[str, Any], group: AlertGroup) -> bool:
+        time_window = conditions.get("time_window_minutes", 10)
+        cutoff_time = datetime.now(UTC) - timedelta(minutes=time_window)
+        recent_alerts = sum(1 for alert in group.alerts if alert.get("timestamp", datetime.now(UTC)) > cutoff_time)
+        return self._evaluate_threshold_condition(conditions["alerts_per_minute"], recent_alerts / time_window)
+
+    def _check_similarity_condition(self, cond: dict[str, Any], group: AlertGroup) -> bool:
+        if len(group.alerts) <= 1:
+            return True
+        similarities = [
+            self._calculate_similarity(
+                self.create_alert_fingerprint(group.alerts[i]),
+                self.create_alert_fingerprint(group.alerts[i + 1]),
+            )
+            for i in range(len(group.alerts) - 1)
+        ]
+        return self._evaluate_threshold_condition(cond, sum(similarities) / len(similarities))
+
     async def _evaluate_rule_conditions(self, rule: FatigueRule, group: AlertGroup, alert_data: dict[str, Any]) -> bool:
         """Evaluate if rule conditions are met"""
-
         conditions = rule.conditions
-
-        # Check duplicate count condition
+        checks = []
         if "duplicate_count" in conditions:
-            threshold = next(iter(conditions["duplicate_count"].values()))
-            operator = next(iter(conditions["duplicate_count"].keys()))
-
-            if not self._compare_values(group.count, threshold, operator):
-                return False
-
-        # Check alerts per minute condition
+            checks.append(self._evaluate_threshold_condition(conditions["duplicate_count"], group.count))
         if "alerts_per_minute" in conditions:
-            threshold = next(iter(conditions["alerts_per_minute"].values()))
-            operator = next(iter(conditions["alerts_per_minute"].keys()))
-
-            time_window = conditions.get("time_window_minutes", 10)
-            cutoff_time = datetime.now(UTC) - timedelta(minutes=time_window)
-
-            recent_alerts = sum(1 for alert in group.alerts if alert.get("timestamp", datetime.now(UTC)) > cutoff_time)
-            alerts_per_minute = recent_alerts / time_window
-
-            if not self._compare_values(alerts_per_minute, threshold, operator):
-                return False
-
-        # Check similarity score condition
+            checks.append(self._check_alerts_per_minute(conditions, group))
         if "similarity_score" in conditions:
-            threshold = next(iter(conditions["similarity_score"].values()))
-            operator = next(iter(conditions["similarity_score"].keys()))
-
-            # Calculate average similarity within group
-            if len(group.alerts) > 1:
-                similarities = []
-                for i in range(len(group.alerts) - 1):
-                    fp1 = self.create_alert_fingerprint(group.alerts[i])
-                    fp2 = self.create_alert_fingerprint(group.alerts[i + 1])
-                    similarities.append(self._calculate_similarity(fp1, fp2))
-
-                avg_similarity = sum(similarities) / len(similarities)
-                if not self._compare_values(avg_similarity, threshold, operator):
-                    return False
-
-        # Check group count condition
+            checks.append(self._check_similarity_condition(conditions["similarity_score"], group))
         if "group_count" in conditions:
-            threshold = next(iter(conditions["group_count"].values()))
-            operator = next(iter(conditions["group_count"].keys()))
-
-            if not self._compare_values(group.count, threshold, operator):
-                return False
-
-        # Check maintenance mode condition
+            checks.append(self._evaluate_threshold_condition(conditions["group_count"], group.count))
         if "maintenance_mode" in conditions:
-            # This would be checked against a maintenance mode flag
-            # For now, assume maintenance mode is False
-            maintenance_mode = False  # This should come from configuration
-            if conditions["maintenance_mode"] != maintenance_mode:
-                return False
-
-        # Check alert types condition
+            maintenance_mode = False
+            checks.append(conditions["maintenance_mode"] == maintenance_mode)
         if "alert_types" in conditions:
-            allowed_types = conditions["alert_types"]
             alert_type = alert_data.get("alert_type", alert_data.get("title", ""))
-            if alert_type not in allowed_types:
-                return False
-
-        return True
+            checks.append(alert_type in conditions["alert_types"])
+        return all(checks)
 
     def _compare_values(self, value: float, threshold: float, operator: str) -> bool:
         """Compare values using the specified operator"""
-        if operator == ">=":
-            return value >= threshold
-        if operator == ">":
-            return value > threshold
-        if operator == "<=":
-            return value <= threshold
-        if operator == "<":
-            return value < threshold
-        if operator == "==":
-            return value == threshold
-        if operator == "!=":
-            return value != threshold
-        logger.warning(f"Unknown operator: {operator}")
-        return False
+        comparator = _COMPARISON_OPS.get(operator)
+        if comparator is None:
+            logger.warning(f"Unknown operator: {operator}")
+            return False
+        return comparator(value, threshold)
 
     async def _update_group_state(self, group: AlertGroup, actions: list[str]):
         """Update group state based on applied actions"""

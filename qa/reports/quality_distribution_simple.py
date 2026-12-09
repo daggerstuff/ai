@@ -157,86 +157,71 @@ class SimpleQualityDistributionAnalyzer:
         except Exception as e:
             return {"error": str(e)}
 
+    @staticmethod
+    def _plot_histogram_with_mean(ax: Any, section: dict[str, Any], title: str, xlabel: str) -> None:
+        """Plot a histogram with a mean marker line for a metric section."""
+        ax.hist(section["values"], bins=30, alpha=0.7, edgecolor="black")
+        ax.set_title(title)
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel("Frequency")
+        ax.grid(True, alpha=0.3)
+
+        mean_val = section["statistics"]["mean"]
+        ax.axvline(mean_val, color="red", linestyle="--", label=f"Mean: {mean_val:.1f}")
+        ax.legend()
+
+    @staticmethod
+    def _plot_categorical_distributions(axes: Any, results: dict[str, Any]) -> None:
+        """Plot tier pie chart and top dataset bar chart."""
+        if "tier_distribution" in results and "distribution" in results["tier_distribution"]:
+            dist = results["tier_distribution"]["distribution"]
+            axes[1, 0].pie(dist.values(), labels=dist.keys(), autopct="%1.1f%%")
+            axes[1, 0].set_title("Tier Distribution")
+
+        if "dataset_distribution" in results and "distribution" in results["dataset_distribution"]:
+            ax = axes[1, 1]
+            top_datasets = dict(list(results["dataset_distribution"]["distribution"].items())[:10])
+            ax.bar(range(len(top_datasets)), list(top_datasets.values()))
+            ax.set_title("Top 10 Dataset Sources")
+            ax.set_xlabel("Dataset")
+            ax.set_ylabel("Count")
+            ax.set_xticks(range(len(top_datasets)))
+            ax.set_xticklabels(list(top_datasets.keys()), rotation=45, ha="right")
+            ax.grid(True, alpha=0.3)
+
     def create_visualizations(self, results: dict[str, Any]) -> dict[str, str]:
         """Create distribution visualizations"""
-
         viz_files = {}
-
         try:
-            # Set style
             plt.style.use("default")
             sns.set_palette("husl")
 
-            # Create summary dashboard
             fig, axes = plt.subplots(2, 2, figsize=(16, 12))
-            fig.suptitle(
-                "Quality Distribution Analysis Dashboard",
-                fontsize=16,
-                fontweight="bold",
-            )
+            fig.suptitle("Quality Distribution Analysis Dashboard", fontsize=16, fontweight="bold")
 
-            # Conversation Length Distribution
             if "conversation_length" in results and "values" in results["conversation_length"]:
-                ax = axes[0, 0]
-                values = results["conversation_length"]["values"]
-                ax.hist(values, bins=30, alpha=0.7, edgecolor="black")
-                ax.set_title("Conversation Length Distribution")
-                ax.set_xlabel("Turn Count")
-                ax.set_ylabel("Frequency")
-                ax.grid(True, alpha=0.3)
-
-                # Add statistics
-                mean_val = results["conversation_length"]["statistics"]["mean"]
-                ax.axvline(mean_val, color="red", linestyle="--", label=f"Mean: {mean_val:.1f}")
-                ax.legend()
-
-            # Content Richness Distribution
+                self._plot_histogram_with_mean(
+                    axes[0, 0],
+                    results["conversation_length"],
+                    "Conversation Length Distribution",
+                    "Turn Count",
+                )
             if "content_richness" in results and "values" in results["content_richness"]:
-                ax = axes[0, 1]
-                values = results["content_richness"]["values"]
-                ax.hist(values, bins=30, alpha=0.7, edgecolor="black")
-                ax.set_title("Content Richness Distribution")
-                ax.set_xlabel("Word Count")
-                ax.set_ylabel("Frequency")
-                ax.grid(True, alpha=0.3)
-
-                # Add statistics
-                mean_val = results["content_richness"]["statistics"]["mean"]
-                ax.axvline(mean_val, color="red", linestyle="--", label=f"Mean: {mean_val:.1f}")
-                ax.legend()
-
-            # Tier Distribution
-            if "tier_distribution" in results and "distribution" in results["tier_distribution"]:
-                ax = axes[1, 0]
-                dist = results["tier_distribution"]["distribution"]
-                ax.pie(dist.values(), labels=dist.keys(), autopct="%1.1f%%")
-                ax.set_title("Tier Distribution")
-
-            # Dataset Distribution
-            if "dataset_distribution" in results and "distribution" in results["dataset_distribution"]:
-                ax = axes[1, 1]
-                dist = results["dataset_distribution"]["distribution"]
-                # Show top 10 datasets
-                top_datasets = dict(list(dist.items())[:10])
-                ax.bar(range(len(top_datasets)), list(top_datasets.values()))
-                ax.set_title("Top 10 Dataset Sources")
-                ax.set_xlabel("Dataset")
-                ax.set_ylabel("Count")
-                ax.set_xticks(range(len(top_datasets)))
-                ax.set_xticklabels(list(top_datasets.keys()), rotation=45, ha="right")
-                ax.grid(True, alpha=0.3)
+                self._plot_histogram_with_mean(
+                    axes[0, 1],
+                    results["content_richness"],
+                    "Content Richness Distribution",
+                    "Word Count",
+                )
+            self._plot_categorical_distributions(axes, results)
 
             plt.tight_layout()
-
-            # Save dashboard
             dashboard_file = self.output_dir / "distribution_dashboard.png"
             plt.savefig(dashboard_file, dpi=300, bbox_inches="tight")
             plt.close()
 
             viz_files["dashboard"] = str(dashboard_file)
-
             return viz_files
-
         except Exception:
             return {}
 

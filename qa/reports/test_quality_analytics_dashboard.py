@@ -431,198 +431,135 @@ class TestQualityAnalyticsDashboard:
         assert len(excellent_quality_df) == 1  # Should include only conversation 4
 
 
+def _setup_analytics_test_db(db_path: str) -> None:
+    """Create tables and insert 100 synthetic test conversations into db_path."""
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    cursor.execute("""
+    CREATE TABLE conversations (
+        id INTEGER PRIMARY KEY,
+        tier TEXT,
+        dataset_name TEXT,
+        created_at TEXT,
+        conversation_length INTEGER
+    )
+    """)
+    cursor.execute("""
+    CREATE TABLE quality_metrics (
+        id INTEGER PRIMARY KEY,
+        conversation_id INTEGER,
+        therapeutic_accuracy REAL,
+        conversation_coherence REAL,
+        emotional_authenticity REAL,
+        clinical_compliance REAL,
+        personality_consistency REAL,
+        language_quality REAL,
+        safety_score REAL,
+        overall_quality REAL,
+        validated_at TEXT,
+        FOREIGN KEY (conversation_id) REFERENCES conversations (id)
+    )
+    """)
+
+    tiers = ["priority_1", "priority_2", "priority_3", "professional", "research"]
+    conversations_data = []
+    quality_data = []
+    for i in range(1, 101):
+        tier = tiers[i % 5]
+        dataset = f"test_dataset_{i % 10}"
+        created_at = (datetime.now(UTC) - timedelta(days=i % 30)).strftime("%Y-%m-%d %H:%M:%S")
+        conversations_data.append((i, tier, dataset, created_at, 100 + (i * 10)))
+
+        base_quality = 0.5 + (i % 50) / 100
+        scores = [min(1.0, base_quality + (i % offset) / 100) for offset in (10, 8, 12, 6, 9, 7, 5)]
+        overall_quality = sum(scores) / 7
+        validated_at = (datetime.now(UTC) - timedelta(days=i % 30, hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+        quality_data.append((i, i, *scores, overall_quality, validated_at))
+
+    cursor.executemany(
+        "INSERT INTO conversations (id, tier, dataset_name, created_at, conversation_length) VALUES (?, ?, ?, ?, ?)",
+        conversations_data,
+    )
+    cursor.executemany(
+        """INSERT INTO quality_metrics
+        (id, conversation_id, therapeutic_accuracy, conversation_coherence,
+         emotional_authenticity, clinical_compliance, personality_consistency,
+         language_quality, safety_score, overall_quality, validated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        quality_data,
+    )
+    conn.commit()
+    conn.close()
+
+
+def _run_dashboard_step(test_results: dict, label: str, fn) -> None:
+    """Execute one test step and record pass/fail metrics."""
+    try:
+        fn()
+        test_results["passed_tests"] += 1
+        test_results["test_details"].append(f"✅ {label}: PASSED")
+    except Exception as e:
+        test_results["failed_tests"] += 1
+        test_results["test_details"].append(f"❌ {label}: FAILED - {e}")
+    test_results["total_tests"] += 1
+
+
+def _execute_dashboard_checks(dashboard: QualityAnalyticsDashboard) -> tuple[dict, QualityAnalytics]:
+    """Run all dashboard checks and return test results and computed analytics."""
+    test_results = {"total_tests": 0, "passed_tests": 0, "failed_tests": 0, "test_details": []}
+    state: dict = {}
+
+    def check_data_loading() -> None:
+        df = dashboard.load_quality_data()
+        assert not df.empty
+        assert len(df) == 100
+        state["df"] = df
+
+    def check_analytics_calculation() -> None:
+        analytics = dashboard.calculate_quality_analytics(state["df"])
+        assert analytics.total_conversations == 100
+        assert 0 <= analytics.average_quality <= 1
+        state["analytics"] = analytics
+
+    def check_visualizations() -> None:
+        assert dashboard.create_quality_overview_chart(state["analytics"]) is not None
+        assert dashboard.create_detailed_quality_heatmap(state["df"]) is not None
+        assert dashboard.create_anomaly_detection_chart(state["analytics"]) is not None
+
+    def check_quality_distribution() -> None:
+        analytics = state["analytics"]
+        assert sum(analytics.quality_distribution.values()) == analytics.total_conversations
+
+    def check_tier_performance() -> None:
+        analytics = state["analytics"]
+        assert len(analytics.tier_performance) > 0
+        for performance in analytics.tier_performance.values():
+            assert 0 <= performance <= 1
+
+    steps = [
+        ("Data Loading", check_data_loading),
+        ("Analytics Calculation", check_analytics_calculation),
+        ("Visualization Creation", check_visualizations),
+        ("Quality Distribution", check_quality_distribution),
+        ("Tier Performance", check_tier_performance),
+    ]
+    for label, fn in steps:
+        _run_dashboard_step(test_results, label, fn)
+
+    return test_results, state["analytics"]
+
+
 def run_comprehensive_test():
     """Run comprehensive test suite and generate report."""
-
-    # Create temporary database for testing
     db_fd, db_path = tempfile.mkstemp(suffix=".db")
     os.close(db_fd)
 
     try:
-        # Setup test database
-        conn = sqlite3.connect(db_path)
-        cursor = conn.cursor()
-
-        # Create tables and insert test data
-        cursor.execute("""
-        CREATE TABLE conversations (
-            id INTEGER PRIMARY KEY,
-            tier TEXT,
-            dataset_name TEXT,
-            created_at TEXT,
-            conversation_length INTEGER
-        )
-        """)
-
-        cursor.execute("""
-        CREATE TABLE quality_metrics (
-            id INTEGER PRIMARY KEY,
-            conversation_id INTEGER,
-            therapeutic_accuracy REAL,
-            conversation_coherence REAL,
-            emotional_authenticity REAL,
-            clinical_compliance REAL,
-            personality_consistency REAL,
-            language_quality REAL,
-            safety_score REAL,
-            overall_quality REAL,
-            validated_at TEXT,
-            FOREIGN KEY (conversation_id) REFERENCES conversations (id)
-        )
-        """)
-
-        # Insert comprehensive test data
-        conversations_data = []
-        quality_data = []
-
-        for i in range(1, 101):  # 100 test conversations
-            tier = [
-                "priority_1",
-                "priority_2",
-                "priority_3",
-                "professional",
-                "research",
-            ][i % 5]
-            dataset = f"test_dataset_{i % 10}"
-            created_at = (datetime.now(UTC) - timedelta(days=i % 30)).strftime("%Y-%m-%d %H:%M:%S")
-            length = 100 + (i * 10)
-
-            conversations_data.append((i, tier, dataset, created_at, length))
-
-            # Generate quality scores with some variation
-            base_quality = 0.5 + (i % 50) / 100  # Range from 0.5 to 1.0
-            therapeutic_accuracy = min(1.0, base_quality + (i % 10) / 100)
-            conversation_coherence = min(1.0, base_quality + (i % 8) / 100)
-            emotional_authenticity = min(1.0, base_quality + (i % 12) / 100)
-            clinical_compliance = min(1.0, base_quality + (i % 6) / 100)
-            personality_consistency = min(1.0, base_quality + (i % 9) / 100)
-            language_quality = min(1.0, base_quality + (i % 7) / 100)
-            safety_score = min(1.0, base_quality + (i % 5) / 100)
-            overall_quality = (
-                therapeutic_accuracy
-                + conversation_coherence
-                + emotional_authenticity
-                + clinical_compliance
-                + personality_consistency
-                + language_quality
-                + safety_score
-            ) / 7
-
-            validated_at = (datetime.now(UTC) - timedelta(days=i % 30, hours=1)).strftime("%Y-%m-%d %H:%M:%S")
-
-            quality_data.append(
-                (
-                    i,
-                    i,
-                    therapeutic_accuracy,
-                    conversation_coherence,
-                    emotional_authenticity,
-                    clinical_compliance,
-                    personality_consistency,
-                    language_quality,
-                    safety_score,
-                    overall_quality,
-                    validated_at,
-                )
-            )
-
-        cursor.executemany(
-            (
-                "INSERT INTO conversations (id, tier, dataset_name, created_at, conversation_length) VALUES (?, ?, ?, "
-                "?, ?)"
-            ),
-            conversations_data,
-        )
-
-        cursor.executemany(
-            """INSERT INTO quality_metrics
-            (id, conversation_id, therapeutic_accuracy, conversation_coherence,
-             emotional_authenticity, clinical_compliance, personality_consistency,
-             language_quality, safety_score, overall_quality, validated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            quality_data,
-        )
-
-        conn.commit()
-        conn.close()
-
-        # Run tests
+        _setup_analytics_test_db(db_path)
         dashboard = QualityAnalyticsDashboard(db_path=db_path)
+        test_results, analytics = _execute_dashboard_checks(dashboard)
 
-        test_results = {
-            "total_tests": 0,
-            "passed_tests": 0,
-            "failed_tests": 0,
-            "test_details": [],
-        }
-
-        # Test 1: Data Loading
-        try:
-            df = dashboard.load_quality_data()
-            assert not df.empty
-            assert len(df) == 100
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Data Loading: PASSED")
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Data Loading: FAILED - {e}")
-        test_results["total_tests"] += 1
-
-        # Test 2: Analytics Calculation
-        try:
-            analytics = dashboard.calculate_quality_analytics(df)
-            assert analytics.total_conversations == 100
-            assert 0 <= analytics.average_quality <= 1
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Analytics Calculation: PASSED")
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Analytics Calculation: FAILED - {e}")
-        test_results["total_tests"] += 1
-
-        # Test 3: Visualization Creation
-        try:
-            overview_chart = dashboard.create_quality_overview_chart(analytics)
-            heatmap_chart = dashboard.create_detailed_quality_heatmap(df)
-            anomaly_chart = dashboard.create_anomaly_detection_chart(analytics)
-
-            assert overview_chart is not None
-            assert heatmap_chart is not None
-            assert anomaly_chart is not None
-
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Visualization Creation: PASSED")
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Visualization Creation: FAILED - {e}")
-        test_results["total_tests"] += 1
-
-        # Test 4: Quality Distribution
-        try:
-            total_distributed = sum(analytics.quality_distribution.values())
-            assert total_distributed == analytics.total_conversations
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Quality Distribution: PASSED")
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Quality Distribution: FAILED - {e}")
-        test_results["total_tests"] += 1
-
-        # Test 5: Tier Performance
-        try:
-            assert len(analytics.tier_performance) > 0
-            for performance in analytics.tier_performance.values():
-                assert 0 <= performance <= 1
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Tier Performance: PASSED")
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Tier Performance: FAILED - {e}")
-        test_results["total_tests"] += 1
-
-        # Generate test report
         success_rate = (test_results["passed_tests"] / test_results["total_tests"]) * 100
-
         report = {
             "test_suite": "Quality Analytics Dashboard",
             "task": "5.6.2.1",
@@ -640,18 +577,12 @@ def run_comprehensive_test():
             },
         }
 
-        # Save test report
         report_path = Path(__file__).parent / "quality_analytics_dashboard_test_report.json"
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2)
 
-        for _detail in test_results["test_details"]:
-            pass
-
         return report
-
     finally:
-        # Cleanup
         if os.path.exists(db_path):
             os.unlink(db_path)
 

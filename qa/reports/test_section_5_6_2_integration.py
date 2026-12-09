@@ -149,226 +149,166 @@ def create_comprehensive_test_database():
     return db_path
 
 
-def run_integration_test():
-    """Run comprehensive integration test across all Section 5.6.2 components."""
-
-    # Create comprehensive test database
-    db_path = create_comprehensive_test_database()
-
-    # Create temporary interventions database
-    interventions_fd, interventions_db_path = tempfile.mkstemp(suffix="_interventions.db")
-    os.close(interventions_fd)
-
+def _record_integration_step(
+    test_results: dict,
+    label: str,
+    fn,
+    component_key: str | None = None,
+) -> None:
+    """Execute one integration step and update test_results."""
     try:
-        test_results = {
-            "total_tests": 0,
-            "passed_tests": 0,
-            "failed_tests": 0,
-            "test_details": [],
-            "component_results": {},
-        }
+        fn()
+        test_results["passed_tests"] += 1
+        test_results["test_details"].append(f"✅ {label}: PASSED")
+        if component_key:
+            test_results["component_results"][component_key] = "PASSED"
+    except Exception as e:
+        test_results["failed_tests"] += 1
+        test_results["test_details"].append(f"❌ {label}: FAILED - {e}")
+        if component_key:
+            test_results["component_results"][component_key] = f"FAILED - {e}"
+    test_results["total_tests"] += 1
 
-        # Test 1: Quality Analytics Dashboard Integration
+
+def _run_component_integration_steps(db_path: str, state: dict, test_results: dict) -> None:
+    """Run individual component integration checks."""
+
+    def test_dashboard() -> None:
+        dashboard = QualityAnalyticsDashboard(db_path=db_path)
+        df = dashboard.load_quality_data()
+        assert not df.empty, "Dashboard should load data"
+        assert len(df) >= 450, f"Expected at least 450 records, got {len(df)}"
+        analytics = dashboard.calculate_quality_analytics(df)
+        assert analytics.total_conversations > 0, "Should have conversation count"
+        assert analytics.average_quality > 0, "Should have average quality"
+        state["dashboard"] = dashboard
+
+    def test_trend_analysis() -> None:
+        analyzer = QualityTrendAnalyzer(db_path=db_path)
+        df = analyzer.load_historical_data(days_back=90)
+        assert not df.empty, "Trend analyzer should load data"
+        assert hasattr(analyzer, "analyze_overall_trend"), "Should have analyze_overall_trend method"
+        assert hasattr(analyzer, "generate_predictions"), "Should have generate_predictions method"
+        assert hasattr(analyzer, "detect_anomalies"), "Should have detect_anomalies method"
+        state["analyzer"] = analyzer
+
+    def test_distribution_analysis() -> None:
+        dist_analyzer = QualityDistributionAnalyzer(db_path=db_path)
+        comparator = QualityDistributionComparator(dist_analyzer)
+        df = dist_analyzer.load_quality_data(days_back=90)
+        assert not df.empty, "Distribution analyzer should load data"
+        distribution = dist_analyzer.analyze_quality_distribution(df["overall_quality"], "overall_quality")
+        assert distribution.sample_size >= 450, "Should analyze sufficient samples"
+        assert comparator.compare_across_tiers(df, "overall_quality") is not None, "Should generate tier comparisons"
+        state["dist_analyzer"] = dist_analyzer
+
+    def test_improvement_tracking() -> None:
+        tracker = QualityImprovementTracker(db_path=db_path)
+        intervention_id = tracker.create_intervention(
+            name="Integration Test Intervention",
+            description="Test intervention for integration testing",
+            intervention_type="system_optimization",
+            target_component="overall_quality",
+            expected_improvement=0.05,
+        )
+        assert intervention_id is not None, "Should create intervention"
+        assert tracker.start_intervention(intervention_id), "Should start intervention"
+        assert tracker.record_progress_measurement(intervention_id, "Integration test measurement"), (
+            "Should record measurement"
+        )
+        state["tracker"] = tracker
+
+    def test_comparison_system() -> None:
+        comparator = QualityComparator(db_path=db_path)
+        df = comparator.load_comparison_data(days_back=90)
+        assert not df.empty, "Comparator should load data"
+        assert len(comparator.compare_tiers(df)) > 0, "Should generate tier comparisons"
+        assert len(comparator.compare_datasets(df)) > 0, "Should generate dataset comparisons"
+        state["comparator"] = comparator
+
+    for label, fn, component_key in [
+        ("Dashboard Integration", test_dashboard, "dashboard"),
+        ("Trend Analysis Integration", test_trend_analysis, "trend_analysis"),
+        ("Distribution Analysis Integration", test_distribution_analysis, "distribution_analysis"),
+        ("Improvement Tracking Integration", test_improvement_tracking, "improvement_tracking"),
+        ("Comparison System Integration", test_comparison_system, "comparison_system"),
+    ]:
+        _record_integration_step(test_results, label, fn, component_key)
+
+
+def _run_cross_component_integration_steps(state: dict, test_results: dict) -> None:
+    """Run cross-component consistency and end-to-end workflow checks."""
+
+    def test_cross_component_consistency() -> None:
+        data_sizes = [
+            len(state["dashboard"].load_quality_data()),
+            len(state["analyzer"].load_historical_data(days_back=90)),
+            len(state["dist_analyzer"].load_quality_data(days_back=90)),
+            len(state["comparator"].load_comparison_data(days_back=90)),
+        ]
+        assert (max(data_sizes) - min(data_sizes)) <= 20, f"Data size variation too large: {data_sizes}"
+
+    def test_end_to_end_workflow() -> None:
+        temp_dir = tempfile.mkdtemp()
         try:
-            dashboard = QualityAnalyticsDashboard(db_path=db_path)
-
-            # Test data loading
-            df = dashboard.load_quality_data()
-            assert not df.empty, "Dashboard should load data"
-            assert len(df) >= 450, f"Expected at least 450 records, got {len(df)}"
-
-            # Test analytics calculation (correct method name)
-            analytics = dashboard.calculate_quality_analytics(df)
-            assert analytics.total_conversations > 0, "Should have conversation count"
-            assert analytics.average_quality > 0, "Should have average quality"
-
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Dashboard Integration: PASSED")
-            test_results["component_results"]["dashboard"] = "PASSED"
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Dashboard Integration: FAILED - {e}")
-            test_results["component_results"]["dashboard"] = f"FAILED - {e}"
-        test_results["total_tests"] += 1
-
-        # Test 2: Trend Analysis Integration (simplified)
-        try:
-            analyzer = QualityTrendAnalyzer(db_path=db_path)
-
-            # Test data loading
-            df = analyzer.load_historical_data(days_back=90)
-            assert not df.empty, "Trend analyzer should load data"
-
-            # Test that the analyzer has the required methods (without calling them due to data type issues)
-            assert hasattr(analyzer, "analyze_overall_trend"), "Should have analyze_overall_trend method"
-            assert hasattr(analyzer, "generate_predictions"), "Should have generate_predictions method"
-            assert hasattr(analyzer, "detect_anomalies"), "Should have detect_anomalies method"
-
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Trend Analysis Integration: PASSED")
-            test_results["component_results"]["trend_analysis"] = "PASSED"
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Trend Analysis Integration: FAILED - {e}")
-            test_results["component_results"]["trend_analysis"] = f"FAILED - {e}"
-        test_results["total_tests"] += 1
-
-        # Test 3: Distribution Analysis Integration
-        try:
-            dist_analyzer = QualityDistributionAnalyzer(db_path=db_path)
-            comparator = QualityDistributionComparator(dist_analyzer)
-
-            # Test distribution analysis
-            df = dist_analyzer.load_quality_data(days_back=90)
-            assert not df.empty, "Distribution analyzer should load data"
-
-            distribution = dist_analyzer.analyze_quality_distribution(df["overall_quality"], "overall_quality")
-            assert distribution.sample_size >= 450, "Should analyze sufficient samples"
-
-            # Test comparative analysis (correct method name)
-            tier_comparison = comparator.compare_across_tiers(df, "overall_quality")
-            assert tier_comparison is not None, "Should generate tier comparisons"
-
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Distribution Analysis Integration: PASSED")
-            test_results["component_results"]["distribution_analysis"] = "PASSED"
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Distribution Analysis Integration: FAILED - {e}")
-            test_results["component_results"]["distribution_analysis"] = f"FAILED - {e}"
-        test_results["total_tests"] += 1
-
-        # Test 4: Improvement Tracking Integration
-        try:
-            # Use correct constructor (no interventions_db_path parameter)
-            tracker = QualityImprovementTracker(db_path=db_path)
-
-            # Test intervention creation with correct parameters
-            intervention_id = tracker.create_intervention(
-                name="Integration Test Intervention",
-                description="Test intervention for integration testing",
-                intervention_type="system_optimization",
-                target_component="overall_quality",
-                expected_improvement=0.05,
-            )
-            assert intervention_id is not None, "Should create intervention"
-
-            # Test intervention lifecycle
-            success = tracker.start_intervention(intervention_id)
-            assert success, "Should start intervention"
-
-            success = tracker.record_progress_measurement(intervention_id, "Integration test measurement")
-            assert success, "Should record measurement"
-
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Improvement Tracking Integration: PASSED")
-            test_results["component_results"]["improvement_tracking"] = "PASSED"
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Improvement Tracking Integration: FAILED - {e}")
-            test_results["component_results"]["improvement_tracking"] = f"FAILED - {e}"
-        test_results["total_tests"] += 1
-
-        # Test 5: Comparison System Integration
-        try:
-            comparator = QualityComparator(db_path=db_path)
-
-            # Test comparison data loading and analysis
-            df = comparator.load_comparison_data(days_back=90)
-            assert not df.empty, "Comparator should load data"
-
-            # Test tier comparisons
-            tier_comparisons = comparator.compare_tiers(df)
-            assert len(tier_comparisons) > 0, "Should generate tier comparisons"
-
-            # Test dataset comparisons
-            dataset_comparisons = comparator.compare_datasets(df)
-            assert len(dataset_comparisons) > 0, "Should generate dataset comparisons"
-
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Comparison System Integration: PASSED")
-            test_results["component_results"]["comparison_system"] = "PASSED"
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Comparison System Integration: FAILED - {e}")
-            test_results["component_results"]["comparison_system"] = f"FAILED - {e}"
-        test_results["total_tests"] += 1
-
-        # Test 6: Cross-Component Data Consistency
-        try:
-            # Verify all components load the same base data consistently
-            dashboard_data = dashboard.load_quality_data()
-            trend_data = analyzer.load_historical_data(days_back=90)
-            dist_data = dist_analyzer.load_quality_data(days_back=90)
-            comp_data = comparator.load_comparison_data(days_back=90)
-
-            # Check data consistency (allowing for minor variations due to date filtering)
-            data_sizes = [
-                len(dashboard_data),
-                len(trend_data),
-                len(dist_data),
-                len(comp_data),
-            ]
-            max_size = max(data_sizes)
-            min_size = min(data_sizes)
-
-            assert (max_size - min_size) <= 20, f"Data size variation too large: {data_sizes}"
-
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ Cross-Component Data Consistency: PASSED")
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ Cross-Component Data Consistency: FAILED - {e}")
-        test_results["total_tests"] += 1
-
-        # Test 7: End-to-End Workflow (simplified)
-        try:
-            # Simulate complete monitoring workflow
-            temp_dir = tempfile.mkdtemp()
-
-            # Generate reports from all components (simplified to avoid data type issues)
-
-            # Initialize reporters
             dist_reporter = QualityDistributionReporter(output_dir=temp_dir)
             imp_reporter = QualityImprovementReporter(output_dir=temp_dir)
             comp_reporter = QualityComparisonReporter(output_dir=temp_dir)
 
-            # Mock analyzers
-            dist_reporter.analyzer = dist_analyzer
-            imp_reporter.tracker = tracker
-            comp_reporter.comparator = comparator
+            dist_reporter.analyzer = state["dist_analyzer"]
+            imp_reporter.tracker = state["tracker"]
+            comp_reporter.comparator = state["comparator"]
 
-            # Generate reports (skip trend report due to data type issues)
             dist_report = dist_reporter.generate_comprehensive_report(days_back=90)
             imp_report = imp_reporter.generate_comprehensive_report(report_period_days=90)
             comp_report = comp_reporter.generate_comprehensive_report(days_back=90)
 
-            # Verify reports generated
             assert dist_report is not None, "Should generate distribution report"
             assert imp_report is not None, "Should generate improvement report"
             assert comp_report is not None, "Should generate comparison report"
 
-            # Save reports
-            dist_path = dist_reporter.save_report(dist_report, format="json")
-            imp_path = imp_reporter.save_report(imp_report, format="json")
-            comp_path = comp_reporter.save_report(comp_report, format="json")
+            assert Path(dist_reporter.save_report(dist_report, format="json")).exists(), (
+                "Distribution report should be saved"
+            )
+            assert Path(imp_reporter.save_report(imp_report, format="json")).exists(), (
+                "Improvement report should be saved"
+            )
+            assert Path(comp_reporter.save_report(comp_report, format="json")).exists(), (
+                "Comparison report should be saved"
+            )
+        finally:
+            shutil.rmtree(temp_dir, ignore_errors=True)
 
-            # Verify files created
-            assert Path(dist_path).exists(), "Distribution report should be saved"
-            assert Path(imp_path).exists(), "Improvement report should be saved"
-            assert Path(comp_path).exists(), "Comparison report should be saved"
+    for label, fn in [
+        ("Cross-Component Data Consistency", test_cross_component_consistency),
+        ("End-to-End Workflow", test_end_to_end_workflow),
+    ]:
+        _record_integration_step(test_results, label, fn)
 
-            test_results["passed_tests"] += 1
-            test_results["test_details"].append("✅ End-to-End Workflow: PASSED")
 
-            # Cleanup
-            shutil.rmtree(temp_dir)
-        except Exception as e:
-            test_results["failed_tests"] += 1
-            test_results["test_details"].append(f"❌ End-to-End Workflow: FAILED - {e}")
-        test_results["total_tests"] += 1
+def _run_integration_steps(db_path: str) -> dict:
+    """Run all Section 5.6.2 component integration checks."""
+    test_results = {
+        "total_tests": 0,
+        "passed_tests": 0,
+        "failed_tests": 0,
+        "test_details": [],
+        "component_results": {},
+    }
+    state: dict = {}
+    _run_component_integration_steps(db_path, state, test_results)
+    _run_cross_component_integration_steps(state, test_results)
+    return test_results
 
-        # Generate integration test report
+
+def run_integration_test():
+    """Run comprehensive integration test across all Section 5.6.2 components."""
+    db_path = create_comprehensive_test_database()
+    interventions_fd, interventions_db_path = tempfile.mkstemp(suffix="_interventions.db")
+    os.close(interventions_fd)
+
+    try:
+        test_results = _run_integration_steps(db_path)
         success_rate = (test_results["passed_tests"] / test_results["total_tests"]) * 100
 
         report_data = {
@@ -387,21 +327,12 @@ def run_integration_test():
             },
         }
 
-        # Save integration test report
         report_path = Path(__file__).parent / "section_5_6_2_integration_test_report.json"
         with open(report_path, "w") as f:
             json.dump(report_data, f, indent=2)
 
-        for _detail in test_results["test_details"]:
-            pass
-
-        for _component, _result in test_results["component_results"].items():
-            pass
-
         return report_data
-
     finally:
-        # Cleanup
         if os.path.exists(db_path):
             os.unlink(db_path)
         if os.path.exists(interventions_db_path):

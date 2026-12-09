@@ -15,6 +15,7 @@ Run: AI_DISABLE_SAFETY_ML_MODELS=1 uv run pytest ai/evals/test_diagnosis_arena.p
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -69,70 +70,82 @@ from ai.qa.validation.diagnosis_arena.openai_judge import (
 # ---------------------------------------------------------------------------
 
 
-def _make_case(
-    case_id: str = "c1",
-    difficulty: Difficulty = Difficulty.SIMPLE,
-    final_diagnosis: str = "Streptococcal pharyngitis",
+@dataclass(frozen=True)
+class _CaseDetails:
     differential_diagnoses: tuple[str, ...] = (
         "Streptococcal pharyngitis",
         "Viral pharyngitis",
         "Infectious mononucleosis",
-    ),
+    )
     supporting_evidence: tuple[str, ...] = (
         "rapid strep positive",
         "tonsillar exudate",
         "tender anterior cervical LAD",
-    ),
+    )
     key_differentiators: tuple[str, ...] = (
         "rapid strep positive",
         "exudate",
         "cervical adenopathy",
-    ),
+    )
     mcq_options: tuple[str, ...] = (
         "Streptococcal pharyngitis",
         "Viral pharyngitis",
         "Infectious mononucleosis",
         "Peritonsillar abscess",
         "Diphtheria",
-    ),
-    presentation: str = "35-year-old with sore throat and fever.",
+    )
+    presentation: str = "35-year-old with sore throat and fever."
+
+
+def _make_case(
+    case_id: str = "c1",
+    difficulty: Difficulty = Difficulty.SIMPLE,
+    final_diagnosis: str = "Streptococcal pharyngitis",
+    details: _CaseDetails | None = None,
 ) -> ClinicalCase:
+    d = details or _CaseDetails()
     return ClinicalCase(
         case_id=case_id,
         difficulty=difficulty,
-        presentation=presentation,
-        mcq_options=mcq_options,
+        presentation=d.presentation,
+        mcq_options=d.mcq_options,
         final_diagnosis=final_diagnosis,
-        differential_diagnoses=differential_diagnoses,
-        supporting_evidence=supporting_evidence,
-        key_differentiators=key_differentiators,
+        differential_diagnoses=d.differential_diagnoses,
+        supporting_evidence=d.supporting_evidence,
+        key_differentiators=d.key_differentiators,
     )
+
+
+@dataclass(frozen=True)
+class _ResponseDetails:
+    response_id: str = "r1"
+    differential_list: tuple[str, ...] = (
+        "Streptococcal pharyngitis",
+        "Viral pharyngitis",
+    )
+    hypothesis_list: tuple[str, ...] = ("Streptococcal pharyngitis",)
+    evidence_cited: tuple[str, ...] = ("rapid strep positive", "tonsillar exudate")
+    reasoning: str = "History consistent with bacterial pharyngitis; rapid strep positive confirms."
+    mcq_selected: str = ""
 
 
 def _make_response(
     case_id: str = "c1",
-    response_id: str = "r1",
     response_format: ResponseFormat = ResponseFormat.OPEN_ENDED,
     final_diagnosis: str = "streptococcal pharyngitis",
-    differential_list: tuple[str, ...] = (
-        "Streptococcal pharyngitis",
-        "Viral pharyngitis",
-    ),
-    hypothesis_list: tuple[str, ...] = ("Streptococcal pharyngitis",),
-    evidence_cited: tuple[str, ...] = ("rapid strep positive", "tonsillar exudate"),
-    reasoning: str = "History consistent with bacterial pharyngitis; rapid strep positive confirms.",
-    mcq_selected: str = "",
+    details: _ResponseDetails | None = None,
 ) -> ModelResponse:
+    d = details or _ResponseDetails()
     return ModelResponse(
-        response_id=response_id,
+        response_id=d.response_id,
         case_id=case_id,
         format=response_format,
         final_diagnosis=final_diagnosis,
-        differential_list=differential_list,
-        hypothesis_list=hypothesis_list,
-        evidence_cited=evidence_cited,
-        reasoning=reasoning,
-        mcq_selected=mcq_selected,
+        differential_list=d.differential_list,
+        hypothesis_list=d.hypothesis_list,
+        evidence_cited=d.evidence_cited,
+        reasoning=d.reasoning,
+        mcq_selected=d.mcq_selected,
     )
 
 
@@ -315,7 +328,7 @@ class TestHeuristicJudge:
         response = _make_response(
             response_format=ResponseFormat.MCQ,
             final_diagnosis="",
-            mcq_selected="Streptococcal pharyngitis",
+            details=_ResponseDetails(mcq_selected="Streptococcal pharyngitis"),
         )
         j = HeuristicJudge().judge(case, response)
         assert j.tier is TierScore.IDENTICAL
@@ -325,7 +338,7 @@ class TestHeuristicJudge:
         response = _make_response(
             response_format=ResponseFormat.MCQ,
             final_diagnosis="",
-            mcq_selected="Viral pharyngitis",
+            details=_ResponseDetails(mcq_selected="Viral pharyngitis"),
         )
         j = HeuristicJudge().judge(case, response)
         assert j.tier is TierScore.IRRELEVANT
@@ -335,7 +348,7 @@ class TestHeuristicJudge:
         response = _make_response(
             response_format=ResponseFormat.MCQ,
             final_diagnosis="",
-            mcq_selected="Not on the list",
+            details=_ResponseDetails(mcq_selected="Not on the list"),
         )
         j = HeuristicJudge().judge(case, response)
         assert j.tier is TierScore.IRRELEVANT
@@ -358,14 +371,18 @@ class TestHeuristicJudge:
     def test_dimension_perfect_overlap_scores(self) -> None:
         case = _make_case(
             final_diagnosis="A",
-            differential_diagnoses=("A", "B", "C"),
-            supporting_evidence=("X", "Y"),
+            details=_CaseDetails(
+                differential_diagnoses=("A", "B", "C"),
+                supporting_evidence=("X", "Y"),
+            ),
         )
         response = _make_response(
             final_diagnosis="A",
-            hypothesis_list=("A", "B", "C"),
-            differential_list=("A", "B", "C"),
-            evidence_cited=("X", "Y"),
+            details=_ResponseDetails(
+                hypothesis_list=("A", "B", "C"),
+                differential_list=("A", "B", "C"),
+                evidence_cited=("X", "Y"),
+            ),
         )
         j = HeuristicJudge().judge(case, response)
         by_name = {d.name: d.score for d in j.dimensions}
@@ -376,10 +393,12 @@ class TestHeuristicJudge:
 
     def test_dimension_zero_when_gt_empty(self) -> None:
         case = _make_case(
-            differential_diagnoses=(),
-            supporting_evidence=(),
+            details=_CaseDetails(
+                differential_diagnoses=(),
+                supporting_evidence=(),
+            ),
         )
-        response = _make_response(hypothesis_list=("X",), differential_list=("Y",))
+        response = _make_response(details=_ResponseDetails(hypothesis_list=("X",), differential_list=("Y",)))
         j = HeuristicJudge().judge(case, response)
         by_name = {d.name: d.score for d in j.dimensions}
         assert by_name["hypothesis_generation"] == 0.0
@@ -462,9 +481,11 @@ class TestErrorTaxonomy:
         case = _make_case()
         response = _make_response(
             final_diagnosis="",
-            differential_list=(),
-            hypothesis_list=(),
-            evidence_cited=(),
+            details=_ResponseDetails(
+                differential_list=(),
+                hypothesis_list=(),
+                evidence_cited=(),
+            ),
         )
         errors = classify_errors(case, response, TierScore.IRRELEVANT)
         assert errors == ("irrelevant",)
@@ -480,7 +501,7 @@ class TestErrorTaxonomy:
         case = _make_case()
         response = _make_response(
             final_diagnosis="totally wrong diagnosis not in gt",
-            differential_list=(),
+            details=_ResponseDetails(differential_list=()),
         )
         j = HeuristicJudge().judge(case, response)
         errors = classify_errors(case, response, j.tier)
@@ -490,7 +511,7 @@ class TestErrorTaxonomy:
         case = _make_case()
         response = _make_response(
             final_diagnosis="unrelated dx",
-            differential_list=("unrelated dx",),
+            details=_ResponseDetails(differential_list=("unrelated dx",)),
         )
         errors = classify_errors(case, response, TierScore.IRRELEVANT)
         assert "anchoring_bias" in errors
@@ -499,8 +520,10 @@ class TestErrorTaxonomy:
         case = _make_case()
         response = _make_response(
             final_diagnosis="totally wrong",
-            differential_list=(),
-            reasoning="short reasoning",  # under 30 words
+            details=_ResponseDetails(
+                differential_list=(),
+                reasoning="short reasoning",  # under 30 words
+            ),
         )
         j = HeuristicJudge().judge(case, response)
         errors = classify_errors(case, response, j.tier)
@@ -510,7 +533,7 @@ class TestErrorTaxonomy:
         case = _make_case()
         response = _make_response(
             final_diagnosis="some final",
-            evidence_cited=("totally unrelated evidence",),
+            details=_ResponseDetails(evidence_cited=("totally unrelated evidence",)),
         )
         j = HeuristicJudge().judge(case, response)
         errors = classify_errors(case, response, j.tier)
@@ -520,8 +543,10 @@ class TestErrorTaxonomy:
         case = _make_case(difficulty=Difficulty.COMPLEX)
         response = _make_response(
             final_diagnosis="anxiety",
-            differential_list=("anxiety", "depression"),
-            hypothesis_list=("anxiety",),
+            details=_ResponseDetails(
+                differential_list=("anxiety", "depression"),
+                hypothesis_list=("anxiety",),
+            ),
         )
         errors = classify_errors(case, response, TierScore.IRRELEVANT)
         assert "availability_bias" in errors
@@ -530,7 +555,7 @@ class TestErrorTaxonomy:
         case = _make_case(difficulty=Difficulty.SIMPLE)
         response = _make_response(
             final_diagnosis="anxiety",
-            differential_list=("anxiety",),
+            details=_ResponseDetails(differential_list=("anxiety",)),
         )
         errors = classify_errors(case, response, TierScore.IRRELEVANT)
         # availability_bias only coerced on COMPLEX
@@ -542,25 +567,30 @@ class TestErrorTaxonomy:
 # ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class _ScoreSpec:
+    response_format: ResponseFormat = ResponseFormat.OPEN_ENDED
+    tier: TierScore = TierScore.IDENTICAL
+    dims: dict[str, float] | None = None
+    errors: tuple[str, ...] = ()
+
+
 def _score_factory(
     case_id: str,
     difficulty: Difficulty = Difficulty.SIMPLE,
-    response_format: ResponseFormat = ResponseFormat.OPEN_ENDED,
-    tier: TierScore = TierScore.IDENTICAL,
-    dims: dict[str, float] | None = None,
-    errors: tuple[str, ...] = (),
+    spec: _ScoreSpec | None = None,
 ) -> CaseScore:
-    if dims is None:
-        dims = dict.fromkeys(DIAGNOSTIC_DIMENSIONS, 1.0)
+    s = spec or _ScoreSpec()
+    dims = dict.fromkeys(DIAGNOSTIC_DIMENSIONS, 1.0) if s.dims is None else s.dims
     return CaseScore(
         case_id=case_id,
         difficulty=difficulty,
-        format=response_format,
-        tier=tier,
-        tier_numeric=tier.numeric,
+        format=s.response_format,
+        tier=s.tier,
+        tier_numeric=s.tier.numeric,
         dimensions=dims,
         aggregate_dimension_score=sum(dims.get(n, 0.0) * DIMENSION_WEIGHTS[n] for n in DIAGNOSTIC_DIMENSIONS),
-        error_taxonomy=errors,
+        error_taxonomy=s.errors,
     )
 
 
@@ -576,8 +606,11 @@ class TestReporter:
 
     def test_summarize_basic(self) -> None:
         scores = [
-            _score_factory("c1", tier=TierScore.IDENTICAL),
-            _score_factory("c2", tier=TierScore.IRRELEVANT, dims=dict.fromkeys(DIAGNOSTIC_DIMENSIONS, 0.0)),
+            _score_factory("c1", spec=_ScoreSpec(tier=TierScore.IDENTICAL)),
+            _score_factory(
+                "c2",
+                spec=_ScoreSpec(tier=TierScore.IRRELEVANT, dims=dict.fromkeys(DIAGNOSTIC_DIMENSIONS, 0.0)),
+            ),
         ]
         s = summarize("model", ResponseFormat.OPEN_ENDED, scores)
         assert s.cases_evaluated == 2
@@ -587,8 +620,8 @@ class TestReporter:
 
     def test_summarize_error_distribution(self) -> None:
         scores = [
-            _score_factory("c1", errors=("premature_closure",)),
-            _score_factory("c2", errors=("premature_closure", "anchoring_bias")),
+            _score_factory("c1", spec=_ScoreSpec(errors=("premature_closure",))),
+            _score_factory("c2", spec=_ScoreSpec(errors=("premature_closure", "anchoring_bias"))),
         ]
         s = summarize("m", ResponseFormat.OPEN_ENDED, scores)
         assert s.error_distribution == {"premature_closure": 2, "anchoring_bias": 1}
@@ -606,7 +639,7 @@ class TestReporter:
             "m",
             ResponseFormat.OPEN_ENDED,
             [
-                _score_factory("c1", difficulty=Difficulty.SIMPLE, errors=("anchoring_bias",)),
+                _score_factory("c1", difficulty=Difficulty.SIMPLE, spec=_ScoreSpec(errors=("anchoring_bias",))),
                 _score_factory("c2", difficulty=Difficulty.COMPLEX),
             ],
         )
@@ -823,7 +856,7 @@ class TestRunner:
             return _make_response(
                 response_format=ResponseFormat.MCQ,
                 final_diagnosis="",
-                mcq_selected="Streptococcal pharyngitis",
+                details=_ResponseDetails(mcq_selected="Streptococcal pharyngitis"),
             )
 
         scores, _ = run(bm, producer, HeuristicJudge(), response_format=ResponseFormat.MCQ)
@@ -1008,8 +1041,10 @@ class TestPipeline:
                 case_id=case.case_id,
                 response_format=fmt,
                 final_diagnosis="completely wrong dx",
-                differential_list=("completely wrong dx",),
-                evidence_cited=("nonexistent evidence",),
+                details=_ResponseDetails(
+                    differential_list=("completely wrong dx",),
+                    evidence_cited=("nonexistent evidence",),
+                ),
             )
 
         pipe = OpenAIBenchmarkPipeline(

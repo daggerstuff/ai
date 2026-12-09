@@ -224,19 +224,20 @@ def _recover_id(directory: Path, spec: dict) -> None:
     raise RuntimeError("OVH has no unique job matching the recorded submission; no second job was launched")
 
 
-def _collect(directory: Path, *, watch: bool = False) -> None:
-    client, bucket = _client()
-    spec = json.loads((directory / "submission.json").read_bytes())
-    job_id = (directory / "job-id").read_text().strip()
+def _fetch_job_state(job_id: str, *, watch: bool) -> dict:
+    for attempt in range(5):
+        try:
+            return json.loads(subprocess.check_output(["ovhai", "job", "get", job_id, "-o", "json"], timeout=45))
+        except subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError:
+            if not watch or attempt == FINAL_ATTEMPT_INDEX:
+                raise
+            time.sleep(2**attempt)
+    raise RuntimeError("unreachable")
+
+
+def _wait_for_job_done(spec: dict, job_id: str, *, watch: bool) -> None:
     while True:
-        for attempt in range(5):
-            try:
-                state = json.loads(subprocess.check_output(["ovhai", "job", "get", job_id, "-o", "json"], timeout=45))
-                break
-            except subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError:
-                if not watch or attempt == FINAL_ATTEMPT_INDEX:
-                    raise
-                time.sleep(2**attempt)
+        state = _fetch_job_state(job_id, watch=watch)
         if (
             state["spec"]["name"] != spec["name"]
             or state["spec"]["labels"].get("pixelated-study") != spec["submission_id"]
@@ -244,34 +245,45 @@ def _collect(directory: Path, *, watch: bool = False) -> None:
             raise ValueError("job ID and run name disagree")
         status = state["status"]["state"]
         if status == "DONE":
-            break
+            return
         if not watch or status in {"FAILED", "ERROR", "INTERRUPTED", "TIMEOUT", "DELETED", "SYNC_FAILED"}:
             sys.exit("job state: " + status)
         time.sleep(30)
+
+
+def _validate_staged_outputs(directory: Path, staging: Path, spec: dict) -> None:
+    receipt = json.loads((staging / "receipt.json").read_bytes())
+    if set(receipt["sha256"]) != set(RESULTS) - {"receipt.json"}:
+        raise ValueError("receipt object set mismatch")
+    for k, h in receipt["sha256"].items():
+        if hashlib.sha256((staging / k).read_bytes()).hexdigest() != h:
+            raise ValueError("result digest mismatch")
+    manifest = json.loads((staging / "manifest.json").read_bytes())
+    expected_cases = len(json.loads((directory / "study.json").read_bytes()))
+    if (
+        manifest["run_id"] != spec["name"]
+        or manifest["status"] != "complete"
+        or manifest["error_count"]
+        or manifest["scorer_sha256"] != spec["inputs_sha256"]["code/qa/validation/therapy_bench/paired_eval.py"]
+        or manifest["cases_sha256"] != receipt["sha256"]["conditions.jsonl"]
+        or manifest["success_count"] != 8 * expected_cases
+        or len(receipt["matched_prompt_tokens"]) != expected_cases
+    ):
+        raise ValueError("run manifest does not match registered experiment")
+    _verify_conditions(directory, staging, spec, receipt)
+
+
+def _collect(directory: Path, *, watch: bool = False) -> None:
+    client, bucket = _client()
+    spec = json.loads((directory / "submission.json").read_bytes())
+    job_id = (directory / "job-id").read_text().strip()
+    _wait_for_job_done(spec, job_id, watch=watch)
     with tempfile.TemporaryDirectory(dir=directory) as tmp:
         staging = Path(tmp) / "results"
         staging.mkdir()
         for name in RESULTS:
             client.download_file(bucket, spec["outputs"][name], str(staging / name))
-        receipt = json.loads((staging / "receipt.json").read_bytes())
-        if set(receipt["sha256"]) != set(RESULTS) - {"receipt.json"}:
-            raise ValueError("receipt object set mismatch")
-        for k, h in receipt["sha256"].items():
-            if hashlib.sha256((staging / k).read_bytes()).hexdigest() != h:
-                raise ValueError("result digest mismatch")
-        manifest = json.loads((staging / "manifest.json").read_bytes())
-        expected_cases = len(json.loads((directory / "study.json").read_bytes()))
-        if (
-            manifest["run_id"] != spec["name"]
-            or manifest["status"] != "complete"
-            or manifest["error_count"]
-            or manifest["scorer_sha256"] != spec["inputs_sha256"]["code/qa/validation/therapy_bench/paired_eval.py"]
-            or manifest["cases_sha256"] != receipt["sha256"]["conditions.jsonl"]
-            or manifest["success_count"] != 8 * expected_cases
-            or len(receipt["matched_prompt_tokens"]) != expected_cases
-        ):
-            raise ValueError("run manifest does not match registered experiment")
-        _verify_conditions(directory, staging, spec, receipt)
+        _validate_staged_outputs(directory, staging, spec)
         dest = directory / "results"
         if dest.exists():
             if any((dest / k).read_bytes() != (staging / k).read_bytes() for k in RESULTS):

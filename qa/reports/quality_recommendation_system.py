@@ -272,17 +272,16 @@ class QualityRecommendationSystem:
     def _classify_performance(self, _score: float, pass_rate: float, metric: str) -> str:
         """Classify performance level for a metric"""
         if metric == "safety_score":
-            if pass_rate < SAFETY_PASS_RATE_MIN:
-                return "critical"
-            if pass_rate < HIGH_PASS_RATE_THRESHOLD:
-                return "low"
-            return "good"
-        if pass_rate < PASS_RATE_MODERATE_THRESHOLD:
-            return "critical"
-        if pass_rate < PASS_RATE_GOOD_THRESHOLD:
-            return "low"
-        if pass_rate < PASS_RATE_EXCELLENT_THRESHOLD:
-            return "moderate"
+            thresholds = ((SAFETY_PASS_RATE_MIN, "critical"), (HIGH_PASS_RATE_THRESHOLD, "low"))
+        else:
+            thresholds = (
+                (PASS_RATE_MODERATE_THRESHOLD, "critical"),
+                (PASS_RATE_GOOD_THRESHOLD, "low"),
+                (PASS_RATE_EXCELLENT_THRESHOLD, "moderate"),
+            )
+        for cutoff, level in thresholds:
+            if pass_rate < cutoff:
+                return level
         return "good"
 
     def _generate_recommendations(self, quality_analysis: dict[str, Any]) -> list[QualityRecommendation]:
