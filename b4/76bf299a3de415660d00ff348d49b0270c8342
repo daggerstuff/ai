@@ -1,0 +1,33 @@
+pyproject.toml
+  s_489abfc3bb66fa::t_82f617c730f151 959
+training/tiebreak_hr.py
+  s_489abfc3bb66fa::t_88c7acad55634a 43,186-193,199,218,235-243
+  s_489abfc3bb66fa::t_fe510f394974aa 194,330-332
+  s_489abfc3bb66fa::t_83d14b38e02fca 204
+inference/api/techdeck_integration/websocket/progress_tracker.py
+  s_489abfc3bb66fa::t_aaabae8dbf7487 294,296-301,373-379,396-402,417-422
+  s_489abfc3bb66fa::t_008cddab4474d3 44-55
+training/curate_pipeline.py
+  s_489abfc3bb66fa::t_b2894c3af2dd0a 75,536
+training/eval_boulesis_vs_ornith.py
+  s_489abfc3bb66fa::t_3e9638746fdac4 50,225-232,239,241-243,438-442
+training/stage1_filters.py
+  s_489abfc3bb66fa::t_b2894c3af2dd0a 1027-1028,1030-1033
+  s_489abfc3bb66fa::t_0b944e0d249180 985-993
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b476bf299a3de415660d00ff348d49b0270c8342",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
