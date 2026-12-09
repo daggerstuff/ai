@@ -133,13 +133,10 @@ ignore is redundant there: it is already declared in `pytest.ini` addopts.
 ```bash
 uv run pytest training/tests/ qa/testing/ tests/training/ tests/pipelines/ tests/ \
   --ignore=qa/testing/test_extraction_modules.py \
-  --ignore=qa/testing/test_receipt_persistence.py \
-  --ignore=qa/testing/test_receipts.py \
-  --ignore=qa/testing/test_vertical_fidelity_stack.py \
   -v --cov=. --cov-report=lcov
 ```
 
-The four `--ignore` flags on that command are also declared in the root
+The `--ignore` flag on that command is also declared in the root
 `conftest.py` `collect_ignore` list, so they are enforced locally even when you
 invoke pytest directly. Everything else excluded from collection is declared in
 `pytest.ini` addopts (~46 entries, including

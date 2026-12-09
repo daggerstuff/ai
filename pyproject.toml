@@ -995,7 +995,6 @@ ignore = []
 "inference/api/memory/tests/test_memory_manager.py" = ["PLC0415"]
 "inference/api/techdeck_integration/routes/pipeline.py" = ["PLC0415"]
 "inference/api/test_pixel_inference.py" = ["PLC0415", "PLR2004"]
-"inference/api/test_pixel_inference_pal.py" = ["PLC0415", "PLR2004"]
 # Test files carry assertion literals (HTTP codes, expected counts, SLA bounds).
 "inference/api/tests/test_pal_inference_api.py" = ["PLR2004"]
 "inference/api/tests/test_mera_clinical_prediction.py" = ["PLR2004"]

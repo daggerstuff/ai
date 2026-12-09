@@ -5,14 +5,14 @@ import sys
 
 import pytest
 
-from ai.data.raw.persistence import (
+from ai.receipts.persistence import (
     GENESIS_PREV_HASH,
     PersistentLedger,
     PostgresReceiptStore,
     SQLiteReceiptStore,
     get_persistent_ledger,
 )
-from ai.data.raw.receipt import Ledger, ReceiptEnvelope
+from ai.receipts.receipt import Ledger, ReceiptEnvelope
 
 
 def _sha256(value: str) -> str:

@@ -60,8 +60,5 @@ collect_ignore = [
     "training/tests/test_mental_ift_trainer.py",
     "training/tests/test_curate_pipeline_stage1.py",
     "qa/testing/test_extraction_modules.py",
-    "qa/testing/test_receipt_persistence.py",
-    "qa/testing/test_receipts.py",
-    "qa/testing/test_vertical_fidelity_stack.py",
     "training/tests/test_book_pdf_converter.py",
 ]
