@@ -34,6 +34,8 @@ _SSN_PATTERN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 _PHONE_PATTERN = re.compile(r"\b(?:\+\d{1,3}[-. ]?)?(?:\(?\d{3}\)?[-. ]?)?\d{3}[-. ]?\d{4}\b")
 _EMAIL_PATTERN = re.compile(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+")
 
+logger = logging.getLogger(__name__)
+
 
 def _is_text_series(series: pd.Series) -> bool:
     return pd.api.types.is_object_dtype(series.dtype) or pd.api.types.is_string_dtype(series.dtype)
@@ -89,7 +91,13 @@ def redact_pii_in_text_fields(
 
         replaced_count = int((series != masked).sum())
         if replaced_count:
-            log.debug("Redacted PII-like tokens in %s (%s fields)", replaced_count, column)
+            # INFO, not DEBUG: on a HIPAA pipeline this line is the audit trail
+            # proving PHI was scrubbed from a given column. DEBUG is filtered
+            # out of production log levels, which would leave redaction events
+            # with no durable evidence that they happened. The message names
+            # the privacy-audit category so a log search for the audit trail
+            # does not have to reconstruct it from the call site.
+            log.info("Privacy audit: redacted PII-like tokens in %s (%s fields)", replaced_count, column)
         output[column] = masked
 
     return output
@@ -153,15 +161,31 @@ def clean_and_deduplicate(
     working = pd.concat([df.copy() for df in dataframes], ignore_index=True)
     _ensure_required_columns(working, list(required_columns))
 
-    # Normalize and normalize text fields first.
+    # Columns subject to normalization: the dedup keys plus any caller-declared
+    # extra text fields. Deliberately narrower than the redaction set below —
+    # lowercasing a free-text column the caller did not opt into would be a
+    # silent data change, whereas scrubbing PII out of a column the caller did
+    # not name is the safe failure mode.
     text_columns = set(dedup_columns) | set(additional_text_columns)
     text_columns = {c for c in text_columns if c in working.columns}
 
+    # Every string column can carry free text (a "notes" field is the classic
+    # carrier of PHI this module exists to scrub), so redaction must cover all
+    # of them, not just the dedup + additional_text_columns subset. Widening
+    # only the scrubber keeps the change scoped to the privacy defect; the
+    # normalization contract below still applies to the configured columns.
+    redaction_columns = [column for column in working.columns if _is_text_series(working[column])]
+
+    # Redact before normalizing, not after. normalize_text_columns() lowercases
+    # each field, so redacting afterwards leaves the markers this module inserts
+    # as mixed-case islands in an otherwise lowercased column and breaks the
+    # normalization contract. Redacting first is also strictly safer for the
+    # privacy guarantee: the scrubber sees the raw text, so no normalization
+    # step can act on unsanitized PII.
+    working = redact_pii_in_text_fields(working, redaction_columns, logger=log)
+
     if cfg.get("force_lower", True):
         working = normalize_text_columns(working, text_columns)
-
-    # Redact sensitive text patterns from all free-text fields.
-    working = redact_pii_in_text_fields(working, text_columns, logger=log)
 
     # Remove PII columns by name heuristics.
     if remove_pii_columns:
