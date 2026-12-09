@@ -105,7 +105,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=False, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision)
@@ -116,7 +116,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, matching_flags=3, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision, domain_gap="gap X", difficulty="extreme")
@@ -133,7 +133,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             injector.inject_for_decision(decision)
@@ -143,7 +143,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         injector, _fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             injector.inject_for_decision(decision)
@@ -154,7 +154,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         injector, _fake_gen, _ = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=None,
         ):
             result = injector.inject_for_decision(decision)
@@ -165,7 +165,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         fake_gen.raise_error = True
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision)
@@ -173,7 +173,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
 
     def test_module_level_convenience_delegates_to_singleton(self):
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
-        with patch("triggers.jit_scenario_injector._injector") as mock_injector:
+        with patch("ai.configs.jit_scenario_injector._injector") as mock_injector:
             inject_for_decision(decision, domain_gap="g")
             mock_injector.inject_for_decision.assert_called_once_with(
                 decision, domain_gap="g", difficulty=None, session_context=None
@@ -183,7 +183,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         injector, _fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision)
@@ -195,7 +195,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         injector, fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(
@@ -208,7 +208,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         injector, _fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(
@@ -220,7 +220,7 @@ class JITScenarioInjectorTest(unittest.TestCase):
         injector, _fake_gen, fake_bs = self._injector_with_fakes()
         decision = TriggerDecision(should_trigger=True, clinician_id="c1")
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(decision, session_context=None)
@@ -261,7 +261,7 @@ class EventBusIntegrationTest(unittest.TestCase):
         injector, _, _ = self._injector_with_fakes()
         bus = FakeEventBus()
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_event_bus",
+            "ai.configs.jit_scenario_injector._load_foresight_event_bus",
             return_value=MagicMock(EventType=FakeEventType),
         ):
             result = injector.subscribe_to_event_bus(bus)
@@ -271,7 +271,7 @@ class EventBusIntegrationTest(unittest.TestCase):
     def test_subscribe_returns_false_without_event_bus(self):
         injector, _, _ = self._injector_with_fakes()
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_event_bus",
+            "ai.configs.jit_scenario_injector._load_foresight_event_bus",
             return_value=None,
         ):
             result = injector.subscribe_to_event_bus()
@@ -282,11 +282,11 @@ class EventBusIntegrationTest(unittest.TestCase):
         bus = FakeEventBus()
         with (
             patch(
-                "triggers.jit_scenario_injector._load_foresight_event_bus",
+                "ai.configs.jit_scenario_injector._load_foresight_event_bus",
                 return_value=MagicMock(EventType=FakeEventType),
             ),
             patch(
-                "triggers.jit_scenario_injector._load_foresight_block_system",
+                "ai.configs.jit_scenario_injector._load_foresight_block_system",
                 return_value=fake_bs,
             ),
         ):
@@ -311,11 +311,11 @@ class EventBusIntegrationTest(unittest.TestCase):
         bus = FakeEventBus()
         with (
             patch(
-                "triggers.jit_scenario_injector._load_foresight_event_bus",
+                "ai.configs.jit_scenario_injector._load_foresight_event_bus",
                 return_value=MagicMock(EventType=FakeEventType),
             ),
             patch(
-                "triggers.jit_scenario_injector._load_foresight_block_system",
+                "ai.configs.jit_scenario_injector._load_foresight_block_system",
                 return_value=fake_bs,
             ),
         ):
@@ -333,7 +333,7 @@ class EventBusIntegrationTest(unittest.TestCase):
         assert fake_gen.calls[0]["difficulty"] == "high"
 
     def test_module_level_subscribe_wrapper(self):
-        with patch("triggers.jit_scenario_injector._injector") as mock_injector:
+        with patch("ai.configs.jit_scenario_injector._injector") as mock_injector:
             mock_injector.subscribe_to_event_bus.return_value = True
             result = subscribe_to_event_bus(event_bus="fake_bus")
             mock_injector.subscribe_to_event_bus.assert_called_once_with("fake_bus")

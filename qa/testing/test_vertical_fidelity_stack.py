@@ -136,7 +136,7 @@ class JITInjectionIntegrationTest(unittest.TestCase):
         decision = TriggerDecision(should_trigger=True, clinician_id="clin-1")
 
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(
@@ -197,7 +197,7 @@ class FullVerticalStackTest(unittest.TestCase):
         fake_bs = _FakeBlockSystem()
 
         with patch(
-            "triggers.jit_scenario_injector._load_foresight_block_system",
+            "ai.configs.jit_scenario_injector._load_foresight_block_system",
             return_value=fake_bs,
         ):
             result = injector.inject_for_decision(

@@ -19,7 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from extraction_config import (
+from ai.tools.scripts.extraction_config import (
     CHANNEL_CONFIGS,
     DEFAULT_CONVERSATIONS,
     INGESTED_DIR,
@@ -31,9 +31,9 @@ from extraction_config import (
     get_config,
     resolve_channel_key,
 )
-from extraction_io import generate_quality_report, save_channel_output
-from extraction_models import ChannelResult
-from synthetic_templates import SYNTHETIC_TEMPLATES
+from ai.tools.scripts.extraction_io import generate_quality_report, save_channel_output
+from ai.tools.scripts.extraction_models import ChannelResult
+from ai.tools.scripts.synthetic_templates import SYNTHETIC_TEMPLATES
 
 logging.basicConfig(
     level=logging.INFO,

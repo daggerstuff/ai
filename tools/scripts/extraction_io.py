@@ -13,8 +13,8 @@ import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
-from extraction_config import OUTPUT_BASE, get_config
-from extraction_models import ChannelResult
+from ai.tools.scripts.extraction_config import OUTPUT_BASE, get_config
+from ai.tools.scripts.extraction_models import ChannelResult
 
 logger = logging.getLogger("extract_therapist_voice")
 

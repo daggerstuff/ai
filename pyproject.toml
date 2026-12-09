@@ -293,27 +293,11 @@ ignore = []
 "pipelines/data_processing/journal/api/**/*.py" = [
     "B008",
 ]
-"sourcing/journal/api/**/*.py" = [
-    "B008",
-]
-# The two legacy research-journal trees carry pre-policy complexity/style
-# debt (arg-count APIs, magic-value assertions, naive datetimes, lazy
-# imports). Same treatment as training/control_plane and prompts/agents;
-# a dedicated refactor pass is tracked separately.
+# The legacy research-journal tree carries pre-policy complexity/style debt
+# (arg-count APIs, magic-value assertions, naive datetimes, lazy imports).
+# Same treatment as training/control_plane and prompts/agents; a dedicated
+# refactor pass is tracked separately.
 "pipelines/data_processing/journal/**/*.py" = [
-    "ARG002",
-    "ARG005",
-    "E501",
-    "PLC0415",
-    "PLR0911",
-    "PLR0912",
-    "PLR0913",
-    "PLR0915",
-    "PLR0917",
-    "PLR2004",
-    "PLW2901",
-]
-"sourcing/journal/**/*.py" = [
     "ARG002",
     "ARG005",
     "E501",
@@ -931,8 +915,6 @@ ignore = []
 "research/letta_code_client.py" = ["PLW0603"]
 "research/reverie/soft_injector.py" = ["RUF002"]
 "research/therapeutic_concept_hierarchy.py" = ["RUF003"]
-"sourcing/journal/api/services/command_handler_service.py" = ["A002"]
-"sourcing/journal/integration/pipeline_integrator.py" = ["A002"]
 "tools/scripts/prepare_finetuning_dataset.py" = [ "A002", "PLR0913", "PLR0917" ]
 "tools/utilities/pipelines/privacy_content_gates.py" = ["RUF002"]
 "tools/utilities/pipelines/processing/stage_slicer_enhanced.py" = [ "RUF001", "PLR0912", "PLR0915" ]
