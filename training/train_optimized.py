@@ -11,9 +11,10 @@ import time
 from datetime import UTC, datetime
 
 import torch
+from transformers import AutoTokenizer, Trainer
+
 import wandb
 from datasets import Dataset
-from transformers import AutoTokenizer, Trainer
 
 try:
     from ai.models.moe_architecture import MoEConfig, create_therapeutic_moe_model

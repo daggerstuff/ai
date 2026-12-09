@@ -30,7 +30,8 @@ def cli_interface_group(ctx):
 @cli_interface_group.command()
 @click.option(
     "--input",
-    "-i", "input_file",
+    "-i",
+    "input_file",
     type=click.Path(exists=True),
     required=True,
     help="Input file or directory",
@@ -163,7 +164,8 @@ def status(_ctx, pipeline_id: str | None, list_all: bool, status: str | None, li
 @click.option("--input", "-i", "input_file", type=click.Path(exists=True), required=True, help="Input data file")
 @click.option("--output", "-o", type=click.Path(), help="Output file")
 @click.option(
-    "--format", "output_format",
+    "--format",
+    "output_format",
     type=click.Choice(["json", "csv", "parquet"]),
     default="json",
     help="Output format",
@@ -225,7 +227,8 @@ def process(_ctx, input_file: str, output: str | None, output_format: str, valid
 @cli_interface_group.command()
 @click.option("--query", "-q", required=True, help="Search query")
 @click.option(
-    "--type", "search_type",
+    "--type",
+    "search_type",
     type=click.Choice(["models", "datasets", "pipelines", "results"]),
     default="models",
     help="Search type",
@@ -291,7 +294,8 @@ def list_resources(_ctx, models: bool, datasets: bool, pipelines: bool, detailed
 @cli_interface_group.command()
 @click.option(
     "--input",
-    "-i", "input_file",
+    "-i",
+    "input_file",
     type=click.Path(exists=True),
     required=True,
     help="Batch input file with multiple operations",
@@ -345,7 +349,8 @@ def batch(_ctx, input_file: str, output: str | None, parallel: int, continue_on_
 @cli_interface_group.command()
 @click.option("--days", default=7, help="Number of days to show")
 @click.option(
-    "--type", "activity_type",
+    "--type",
+    "activity_type",
     type=click.Choice(["all", "pipeline", "model", "data"]),
     default="all",
     help="Activity type filter",

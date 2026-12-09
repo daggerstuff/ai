@@ -22,8 +22,9 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
-import wandb
 from dotenv import load_dotenv
+
+import wandb
 
 # Cwd-independent bootstrap (same convention as generate_arc_corpus.py): make
 # ai/ importable and load the repo .env so backend/model selection is

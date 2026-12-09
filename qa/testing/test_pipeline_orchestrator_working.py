@@ -175,7 +175,9 @@ class MockPipelineOrchestrator:
                 self.execution_history
             )
             success_rate = (
-                sum(1 for execution in self.execution_history if execution["success"]) / len(self.execution_history) * 100
+                sum(1 for execution in self.execution_history if execution["success"])
+                / len(self.execution_history)
+                * 100
             )
         else:
             last_execution = None

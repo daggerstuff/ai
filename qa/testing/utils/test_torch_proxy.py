@@ -2,7 +2,6 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import ai.tools.utilities.torch_proxy as torch_proxy_mod
 from ai.tools.utilities.torch_proxy import _load_torch, _TorchAttrProxy, _TorchLoader, _TorchModuleProxy
 
 

@@ -250,7 +250,8 @@ def upload(_ctx, file: str, pipeline_type: str, async_run: bool):
 @web_frontend_group.command()
 @click.option("--output", "-o", type=click.Path(), help="Output directory for downloads")
 @click.option(
-    "--format", "download_format",
+    "--format",
+    "download_format",
     type=click.Choice(["json", "csv", "parquet"]),
     default="json",
     help="Download format",

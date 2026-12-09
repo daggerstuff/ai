@@ -26,11 +26,11 @@ from ai.pipelines.data_processing.processors.safety_processors import (
     HackathonSafetyProcessor,
     SafetyProcessResult,
 )
+from ai.research.gates.pii_redactor import PiiRedactor, PiiRedactorConfig
 from ai.tools.utilities.pipelines.processing.pii_scrubber import (
     PiiScrubber as PiiScrubberP,
     PiiScrubberConfig as PiiScrubberConfigP,
 )
-from ai.research.gates.pii_redactor import PiiRedactor, PiiRedactorConfig
 
 HASH_SALT = "pixelated_empathy_v1"
 EMAIL = "john.doe@example.com"
