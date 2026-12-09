@@ -38,6 +38,7 @@ from ai.sourcing.journal.orchestrator.mixins import (
 )
 from ai.sourcing.journal.orchestrator.types import (
     AcquisitionServiceProtocol,
+    ActivityEntry,
     DiscoveryServiceProtocol,
     EvaluationServiceProtocol,
     IntegrationServiceProtocol,
@@ -113,9 +114,11 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
 
         self.log_activity(
             session_identifier,
-            activity_type="session_start",
-            description="Research session initialized",
-            outcome="started",
+            ActivityEntry(
+                activity_type="session_start",
+                description="Research session initialized",
+                outcome="started",
+            ),
         )
 
         return session
@@ -132,9 +135,11 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
             session.progress_metrics["phase_transitions"] = session.progress_metrics.get("phase_transitions", 0) + 1
             self.log_activity(
                 session_id,
-                activity_type="phase_transition",
-                description="Phase advanced",
-                outcome=session.current_phase,
+                ActivityEntry(
+                    activity_type="phase_transition",
+                    description="Phase advanced",
+                    outcome=session.current_phase,
+                ),
             )
         return session.current_phase
 
@@ -188,7 +193,7 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
         if not self.discovery_service or state.sources:
             return
 
-        self.log_activity(session_id, "search", "Starting source discovery", "in_progress")
+        self.log_activity(session_id, ActivityEntry("search", "Starting source discovery", "in_progress"))
         try:
             sources = self._execute_with_retries(
                 session_id,
@@ -204,17 +209,17 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
                 )
                 self.log_activity(
                     session_id,
-                    "search",
-                    "Source discovery failed, using fallback (empty sources)",
-                    outcome=f"Fallback: {exc!s}",
+                    ActivityEntry(
+                        "search",
+                        "Source discovery failed, using fallback (empty sources)",
+                        outcome=f"Fallback: {exc!s}",
+                    ),
                 )
                 sources = []
             else:
                 self.log_activity(
                     session_id,
-                    "search",
-                    "Source discovery failed",
-                    outcome=str(exc),
+                    ActivityEntry("search", "Source discovery failed", outcome=str(exc)),
                 )
                 raise
 
@@ -222,9 +227,7 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
         self.update_progress(session_id, {"sources_identified": len(sources)})
         self.log_activity(
             session_id,
-            "search",
-            "Source discovery completed",
-            f"{len(sources)} sources",
+            ActivityEntry("search", "Source discovery completed", f"{len(sources)} sources"),
         )
         self.advance_phase(session_id)
 
@@ -232,16 +235,14 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
         if not self.evaluation_engine or not state.sources or state.evaluations:
             return
 
-        self.log_activity(session_id, "evaluation", "Evaluating dataset sources", "in_progress")
+        self.log_activity(session_id, ActivityEntry("evaluation", "Evaluating dataset sources", "in_progress"))
         evaluations = self._evaluate_sources(session_id, state.sources, evaluator)
         state.evaluations.extend(evaluations)
         if evaluations:
             self.update_progress(session_id, {"datasets_evaluated": len(state.evaluations)})
         self.log_activity(
             session_id,
-            "evaluation",
-            "Evaluation complete",
-            f"{len(evaluations)} datasets evaluated",
+            ActivityEntry("evaluation", "Evaluation complete", f"{len(evaluations)} datasets evaluated"),
         )
         self.advance_phase(session_id)
 
@@ -249,7 +250,7 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
         if not auto_acquire or not self.acquisition_manager or not state.sources or state.acquired_datasets:
             return
 
-        self.log_activity(session_id, "acquisition", "Starting dataset acquisition", "in_progress")
+        self.log_activity(session_id, ActivityEntry("acquisition", "Starting dataset acquisition", "in_progress"))
         self._acquire_datasets(session_id, state)
 
         if state.access_requests:
@@ -264,9 +265,7 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
         )
         self.log_activity(
             session_id,
-            "acquisition",
-            "Dataset acquisition complete",
-            outcome,
+            ActivityEntry("acquisition", "Dataset acquisition complete", outcome),
         )
         self.advance_phase(session_id)
 
@@ -276,9 +275,7 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
 
         self.log_activity(
             session_id,
-            "integration",
-            "Generating integration plans",
-            "in_progress",
+            ActivityEntry("integration", "Generating integration plans", "in_progress"),
         )
         plans = self._create_integration_plans(session_id, state, target_format)
         state.integration_plans.extend(plans)
@@ -286,9 +283,7 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
             self.update_progress(session_id, {"integration_plans_created": len(state.integration_plans)})
         self.log_activity(
             session_id,
-            "integration",
-            "Integration planning complete",
-            f"{len(plans)} plans created",
+            ActivityEntry("integration", "Integration planning complete", f"{len(plans)} plans created"),
         )
 
     def get_session_state(self, session_id: str) -> SessionState:
@@ -401,20 +396,16 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
     def log_activity(
         self,
         session_id: str,
-        activity_type: str,
-        description: str,
-        outcome: str,
-        source_id: str | None = None,
-        duration_minutes: int = 0,
+        entry: ActivityEntry,
     ) -> None:
         """Record a research activity entry for the session."""
         log_entry = ResearchLog(
             timestamp=datetime.now(UTC),
-            activity_type=activity_type,
-            source_id=source_id,
-            description=description,
-            outcome=outcome,
-            duration_minutes=duration_minutes,
+            activity_type=entry.activity_type,
+            source_id=entry.source_id,
+            description=entry.description,
+            outcome=entry.outcome,
+            duration_minutes=entry.duration_minutes,
         )
 
         errors = log_entry.validate()
@@ -434,10 +425,12 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
         """Record a manual intervention action for auditability."""
         self.log_activity(
             session_id=session_id,
-            activity_type="manual_intervention",
-            description=description,
-            outcome=outcome,
-            source_id=source_id,
+            entry=ActivityEntry(
+                activity_type="manual_intervention",
+                description=description,
+                outcome=outcome,
+                source_id=source_id,
+            ),
         )
 
     def _evaluate_sources(
@@ -522,10 +515,12 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
                 self._log_error(session_id, f"download:{source.source_id}", exc, self.config.max_retries)
                 self.log_activity(
                     session_id,
-                    "acquisition",
-                    f"Download failed for {source.source_id}",
-                    outcome=str(exc),
-                    source_id=source.source_id,
+                    ActivityEntry(
+                        "acquisition",
+                        f"Download failed for {source.source_id}",
+                        outcome=str(exc),
+                        source_id=source.source_id,
+                    ),
                 )
 
     def _create_integration_plans(

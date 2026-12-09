@@ -12,6 +12,7 @@ into the training pipeline.
 """
 
 import logging
+from dataclasses import dataclass
 
 from ai.pipelines.data_processing.journal.models.dataset_models import AcquiredDataset, IntegrationPlan
 from ai.sourcing.journal.integration.integration_planning_engine import (
@@ -19,12 +20,25 @@ from ai.sourcing.journal.integration.integration_planning_engine import (
 )
 from ai.sourcing.journal.integration.pipeline_integrator import (
     DatasetMerger,
+    MergeConfig,
     PipelineFormatConverter,
     PipelineSchemaValidator,
     QualityChecker,
 )
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class IntegrationOptions:
+    """Options controlling dataset integration workflow steps."""
+
+    existing_dataset_path: str | None = None
+    output_path: str = "integrated_dataset.jsonl"
+    target_format: str = "chatml"
+    validate: bool = True
+    merge: bool = True
+    quality_check: bool = True
 
 
 class PipelineIntegrationService:
@@ -47,12 +61,7 @@ class PipelineIntegrationService:
         self,
         dataset: AcquiredDataset,
         integration_plan: IntegrationPlan,
-        existing_dataset_path: str | None = None,
-        output_path: str = "integrated_dataset.jsonl",
-        target_format: str = "chatml",
-        validate: bool = True,
-        merge: bool = True,
-        quality_check: bool = True,
+        options: IntegrationOptions | None = None,
     ) -> dict:
         """
         Complete integration workflow for a dataset.
@@ -60,16 +69,19 @@ class PipelineIntegrationService:
         Args:
             dataset: The acquired dataset to integrate
             integration_plan: The integration plan for the dataset
-            existing_dataset_path: Path to existing dataset for merging (optional)
-            output_path: Path to save integrated dataset
-            target_format: Target format ("chatml" or "conversation_record")
-            validate: Whether to validate the converted dataset
-            merge: Whether to merge with existing dataset
-            quality_check: Whether to perform quality checks
+            options: Optional integration workflow configuration
 
         Returns:
             Dictionary with integration results and statistics
         """
+        opts = options or IntegrationOptions()
+        existing_dataset_path = opts.existing_dataset_path
+        output_path = opts.output_path
+        target_format = opts.target_format
+        validate = opts.validate
+        merge = opts.merge
+        quality_check = opts.quality_check
+
         logger.info(f"Starting integration workflow for dataset: {dataset.source_id}")
 
         results = {
@@ -126,10 +138,12 @@ class PipelineIntegrationService:
             if merge and existing_dataset_path:
                 logger.info("Step 3: Merging with existing dataset")
                 merge_result = self.dataset_merger.merge_datasets(
-                    new_dataset_path=output_path,
-                    existing_dataset_path=existing_dataset_path,
-                    output_path=f"{output_path}.merged",
-                    target_format=target_format,
+                    MergeConfig(
+                        new_dataset_path=output_path,
+                        existing_dataset_path=existing_dataset_path,
+                        output_path=f"{output_path}.merged",
+                        target_format=target_format,
+                    )
                 )
                 results["merge"] = {
                     "success": merge_result.success,

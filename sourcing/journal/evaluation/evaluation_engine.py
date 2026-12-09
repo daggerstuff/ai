@@ -365,6 +365,24 @@ class DatasetEvaluationEngine:
 
         return final_score, notes
 
+    @staticmethod
+    def _score_metadata_completeness(source: DatasetSource) -> tuple[int, str]:
+        """Score metadata completeness from abstract, keywords, authors, and publication_date."""
+        metadata_score = sum(
+            bool(value)
+            for value in (
+                source.abstract,
+                source.keywords,
+                source.authors,
+                source.publication_date,
+            )
+        )
+        if metadata_score >= METADATA_SCORE_HIGH_MIN:
+            return 2, "Comprehensive metadata available"
+        if metadata_score >= METADATA_SCORE_MEDIUM_MIN:
+            return 1, "Partial metadata available"
+        return 0, "Limited metadata"
+
     def _assess_data_structure_quality(self, source: DatasetSource) -> tuple[int, str]:
         """
         Assess data structure quality of the dataset (1-10).
@@ -389,46 +407,33 @@ class DatasetEvaluationEngine:
             notes_parts.append("Has DOI (formal publication)")
 
         # Check for comprehensive metadata
-        metadata_score = 0
-        if source.abstract:
-            metadata_score += 1
-        if source.keywords:
-            metadata_score += 1
-        if source.authors:
-            metadata_score += 1
-        if source.publication_date:
-            metadata_score += 1
-
-        if metadata_score >= METADATA_SCORE_HIGH_MIN:
-            score += 2
-            notes_parts.append("Comprehensive metadata available")
-        elif metadata_score >= METADATA_SCORE_MEDIUM_MIN:
-            score += 1
-            notes_parts.append("Partial metadata available")
-        else:
-            notes_parts.append("Limited metadata")
+        meta_delta, meta_note = self._score_metadata_completeness(source)
+        score += meta_delta
+        notes_parts.append(meta_note)
 
         # Check data availability
-        if source.data_availability == "available":
-            score += 2
-            notes_parts.append("Data directly available")
-        elif source.data_availability == "upon_request":
-            score += 1
-            notes_parts.append("Data available upon request")
-        elif source.data_availability == "restricted":
-            score -= 1
-            notes_parts.append("Data access restricted")
-        else:
-            score -= 1
-            notes_parts.append("Data availability unknown")
+        availability_adjustments = {
+            "available": (2, "Data directly available"),
+            "upon_request": (1, "Data available upon request"),
+            "restricted": (-1, "Data access restricted"),
+        }
+        avail_delta, avail_note = availability_adjustments.get(
+            source.data_availability,
+            (-1, "Data availability unknown"),
+        )
+        score += avail_delta
+        notes_parts.append(avail_note)
 
         # Check source type (repositories often have better structure)
-        if source.source_type == "repository":
-            score += 1
-            notes_parts.append("Repository source (typically well-structured)")
-        elif source.source_type == "clinical_trial":
-            score += 1
-            notes_parts.append("Clinical trial (structured data expected)")
+        source_type_adjustments = {
+            "repository": (1, "Repository source (typically well-structured)"),
+            "clinical_trial": (1, "Clinical trial (structured data expected)"),
+        }
+        type_adjustment = source_type_adjustments.get(source.source_type)
+        if type_adjustment:
+            type_delta, type_note = type_adjustment
+            score += type_delta
+            notes_parts.append(type_note)
 
         # Normalize to 1-10 scale
         final_score = max(1, min(10, round(score)))

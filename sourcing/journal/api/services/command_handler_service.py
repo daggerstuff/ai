@@ -7,6 +7,7 @@ for use by API endpoints.
 
 import asyncio
 import logging
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,17 @@ from ai.sourcing.journal.orchestrator.research_orchestrator import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class EvaluationUpdate:
+    """Fields to update on a dataset evaluation."""
+
+    therapeutic_relevance: int | None = None
+    data_structure_quality: int | None = None
+    training_integration: int | None = None
+    ethical_accessibility: int | None = None
+    priority_tier: str | None = None
 
 
 class CommandHandlerService:
@@ -355,27 +367,24 @@ class CommandHandlerService:
         self,
         session_id: str,
         evaluation_id: str,
-        therapeutic_relevance: int | None = None,
-        data_structure_quality: int | None = None,
-        training_integration: int | None = None,
-        ethical_accessibility: int | None = None,
-        priority_tier: str | None = None,
+        updates: EvaluationUpdate | None = None,
     ) -> DatasetEvaluation:
         """Update evaluation scores."""
         orchestrator = self.orchestrator
         orchestrator.load_session_state(session_id)
         evaluation = self.get_evaluation(session_id, evaluation_id)
+        patch = updates or EvaluationUpdate()
 
-        if therapeutic_relevance is not None:
-            evaluation.therapeutic_relevance = therapeutic_relevance
-        if data_structure_quality is not None:
-            evaluation.data_structure_quality = data_structure_quality
-        if training_integration is not None:
-            evaluation.training_integration = training_integration
-        if ethical_accessibility is not None:
-            evaluation.ethical_accessibility = ethical_accessibility
-        if priority_tier is not None:
-            evaluation.priority_tier = priority_tier
+        if patch.therapeutic_relevance is not None:
+            evaluation.therapeutic_relevance = patch.therapeutic_relevance
+        if patch.data_structure_quality is not None:
+            evaluation.data_structure_quality = patch.data_structure_quality
+        if patch.training_integration is not None:
+            evaluation.training_integration = patch.training_integration
+        if patch.ethical_accessibility is not None:
+            evaluation.ethical_accessibility = patch.ethical_accessibility
+        if patch.priority_tier is not None:
+            evaluation.priority_tier = patch.priority_tier
 
         # Recalculate overall score
         evaluation.overall_score = (

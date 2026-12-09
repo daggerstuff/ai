@@ -72,6 +72,17 @@ class IntegrationServiceProtocol(Protocol):
         ...
 
 
+@dataclass(frozen=True)
+class ActivityEntry:
+    """Payload describing a research activity log entry."""
+
+    activity_type: str
+    description: str
+    outcome: str
+    source_id: str | None = None
+    duration_minutes: int = 0
+
+
 @dataclass
 class SessionState:
     """Maintains state accumulated during the research workflow."""

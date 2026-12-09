@@ -75,6 +75,34 @@ class MCPErrorHandler:
         ErrorCategory.UNKNOWN: ErrorSeverity.MEDIUM,
     }
 
+    _ERROR_CLASSIFICATIONS: tuple[tuple[tuple[str, ...], int, str], ...] = (
+        (
+            ("ValueError", "TypeError", "KeyError", "AttributeError"),
+            MCPErrorCode.TOOL_VALIDATION_ERROR,
+            "Validation error",
+        ),
+        (
+            ("TimeoutError", "asyncio.TimeoutError"),
+            MCPErrorCode.TOOL_TIMEOUT,
+            "Operation timed out",
+        ),
+        (
+            ("PermissionError", "UnauthorizedError"),
+            MCPErrorCode.AUTHENTICATION_ERROR,
+            "Authentication error",
+        ),
+        (
+            ("ConnectionError", "NetworkError", "HTTPError"),
+            JSONRPCErrorCode.INTERNAL_ERROR,
+            "Network error",
+        ),
+        (
+            ("FileNotFoundError", "IOError", "OSError"),
+            MCPErrorCode.RESOURCE_NOT_FOUND,
+            "Resource error",
+        ),
+    )
+
     @staticmethod
     def classify_error(error: Exception) -> tuple[int, str, Any | None]:
         """
@@ -86,54 +114,18 @@ class MCPErrorHandler:
         Returns:
             Tuple of (error_code, message, optional_data)
         """
-        # Handle MCPError directly
         if isinstance(error, MCPError):
             return (error.code, error.message, error.data)
 
-        # Handle common Python exceptions
         error_type = type(error).__name__
+        for exception_names, error_code, prefix in MCPErrorHandler._ERROR_CLASSIFICATIONS:
+            if error_type in exception_names:
+                return (
+                    error_code,
+                    f"{prefix}: {error!s}",
+                    {"error_type": error_type},
+                )
 
-        # Validation errors
-        if error_type in ("ValueError", "TypeError", "KeyError", "AttributeError"):
-            return (
-                MCPErrorCode.TOOL_VALIDATION_ERROR,
-                f"Validation error: {error!s}",
-                {"error_type": error_type},
-            )
-
-        # Timeout errors
-        if error_type in ("TimeoutError", "asyncio.TimeoutError"):
-            return (
-                MCPErrorCode.TOOL_TIMEOUT,
-                f"Operation timed out: {error!s}",
-                {"error_type": error_type},
-            )
-
-        # Authentication/Authorization errors
-        if error_type in ("PermissionError", "UnauthorizedError"):
-            return (
-                MCPErrorCode.AUTHENTICATION_ERROR,
-                f"Authentication error: {error!s}",
-                {"error_type": error_type},
-            )
-
-        # Network/Connection errors
-        if error_type in ("ConnectionError", "NetworkError", "HTTPError"):
-            return (
-                JSONRPCErrorCode.INTERNAL_ERROR,
-                f"Network error: {error!s}",
-                {"error_type": error_type},
-            )
-
-        # Resource errors
-        if error_type in ("FileNotFoundError", "IOError", "OSError"):
-            return (
-                MCPErrorCode.RESOURCE_NOT_FOUND,
-                f"Resource error: {error!s}",
-                {"error_type": error_type},
-            )
-
-        # Generic internal error
         return (
             JSONRPCErrorCode.INTERNAL_ERROR,
             f"Internal error: {error!s}",

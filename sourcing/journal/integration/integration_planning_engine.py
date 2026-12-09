@@ -208,76 +208,78 @@ class IntegrationPlanningEngine:
             logger.error(f"Error analyzing CSV structure: {e}")
             raise
 
+    def _load_json_sample_records(self, file_path: str, format_type: str) -> tuple[list[Any], list[str]]:
+        """Load sample records and parse-time quality issues from JSON or JSONL."""
+        quality_issues: list[str] = []
+        sample_records: list[Any] = []
+
+        if format_type == "jsonl":
+            with open(file_path, encoding="utf-8") as f:
+                for i, line in enumerate(f):
+                    if i >= MAX_SAMPLE_ROWS:
+                        break
+                    try:
+                        sample_records.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        quality_issues.append(f"Invalid JSON on line {i + 1}")
+            return sample_records, quality_issues
+
+        with open(file_path, encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, list):
+            return data[:1000], quality_issues
+        if isinstance(data, dict):
+            return [data], quality_issues
+        raise ValueError("Unsupported JSON structure")
+
+    @staticmethod
+    def _summarize_field_values(
+        field: str, values: list[Any], sample_size: int
+    ) -> tuple[str, dict[str, Any], str | None]:
+        """Compute field type, distribution stats, and optional type inconsistency note."""
+        first_type = type(values[0]).__name__
+        type_counts: dict[str, int] = {}
+        for value in values:
+            value_type = type(value).__name__
+            type_counts[value_type] = type_counts.get(value_type, 0) + 1
+
+        issue = f"Field '{field}' has inconsistent types: {type_counts}" if len(type_counts) > 1 else None
+        null_count = sample_size - len(values)
+        if isinstance(values[0], (int, float)):
+            distribution = {"min": min(values), "max": max(values), "null_count": null_count}
+        else:
+            distribution = {"unique_count": len({str(v) for v in values}), "null_count": null_count}
+        return first_type, distribution, issue
+
     def _analyze_json_structure(self, file_path: str, format_type: str) -> DatasetStructure:
         """Analyze JSON/JSONL file structure."""
         try:
-            schema = {}
-            field_types = {}
-            field_distributions = {}
-            quality_issues = []
-            nested_structures = []
-            sample_records = []
+            field_types: dict[str, str] = {}
+            field_distributions: dict[str, dict[str, Any]] = {}
+            nested_structures: list[str] = []
 
-            if format_type == "jsonl":
-                # Read first 1000 lines
-                with open(file_path, encoding="utf-8") as f:
-                    for i, line in enumerate(f):
-                        if i >= MAX_SAMPLE_ROWS:
-                            break
-                        try:
-                            record = json.loads(line)
-                            sample_records.append(record)
-                        except json.JSONDecodeError:
-                            quality_issues.append(f"Invalid JSON on line {i + 1}")
-            else:
-                # Read entire JSON file (could be array or object)
-                with open(file_path, encoding="utf-8") as f:
-                    data = json.load(f)
-                    if isinstance(data, list):
-                        sample_records = data[:1000]
-                    elif isinstance(data, dict):
-                        sample_records = [data]
-                    else:
-                        raise ValueError("Unsupported JSON structure")
-
+            sample_records, quality_issues = self._load_json_sample_records(file_path, format_type)
             if not sample_records:
                 raise ValueError("No valid records found in JSON file")
 
             # Analyze structure from sample records
-            all_fields = set()
+            all_fields: set[str] = set()
             for record in sample_records:
                 all_fields.update(self._extract_fields(record, nested_structures))
 
             for field in all_fields:
-                values = [self._get_nested_value(record, field) for record in sample_records]
-                values = [v for v in values if v is not None]
-
-                if values:
-                    # Determine type
-                    first_type = type(values[0]).__name__
-                    field_types[field] = first_type
-
-                    # Check for type consistency
-                    type_counts = {}
-                    for v in values:
-                        t = type(v).__name__
-                        type_counts[t] = type_counts.get(t, 0) + 1
-
-                    if len(type_counts) > 1:
-                        quality_issues.append(f"Field '{field}' has inconsistent types: {type_counts}")
-
-                    # Store distribution
-                    if isinstance(values[0], (int, float)):
-                        field_distributions[field] = {
-                            "min": min(values),
-                            "max": max(values),
-                            "null_count": len(sample_records) - len(values),
-                        }
-                    else:
-                        field_distributions[field] = {
-                            "unique_count": len({str(v) for v in values}),
-                            "null_count": len(sample_records) - len(values),
-                        }
+                values = [v for record in sample_records if (v := self._get_nested_value(record, field)) is not None]
+                if not values:
+                    continue
+                first_type, distribution, issue = self._summarize_field_values(
+                    field,
+                    values,
+                    len(sample_records),
+                )
+                field_types[field] = first_type
+                field_distributions[field] = distribution
+                if issue:
+                    quality_issues.append(issue)
 
             schema = {field: field_types.get(field, "unknown") for field in all_fields}
 

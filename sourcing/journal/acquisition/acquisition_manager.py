@@ -172,6 +172,16 @@ class AccessAcquisitionManager:
 
         return session
 
+    def _determine_url_access_method(self, url: str | None) -> str | None:
+        """Determine access method implied by a source URL, if recognizable."""
+        if not url:
+            return None
+        if self._is_direct_download_url(url):
+            return "direct"
+        if self._is_repository_api_url(url):
+            return "api"
+        return None
+
     def determine_access_method(self, source: DatasetSource) -> str:
         """
         Determine the appropriate access method for a dataset source.
@@ -184,40 +194,22 @@ class AccessAcquisitionManager:
         """
         logger.info(f"Determining access method for {source.source_id}")
 
-        # Check data availability
+        availability_methods = {
+            "upon_request": "request_form",
+            "restricted": "collaboration",
+        }
+        if source.data_availability in availability_methods:
+            return availability_methods[source.data_availability]
+
+        url_method = self._determine_url_access_method(source.url)
+        if url_method is not None:
+            return url_method
+
         if source.data_availability == "available":
-            # Check if URL points to a direct download
-            if source.url and self._is_direct_download_url(source.url):
-                return "direct"
-
-            # Check if URL points to a repository API
-            if source.url and self._is_repository_api_url(source.url):
-                return "api"
-
-            # Check source type
             if source.source_type == "repository":
                 return "api"
             if source.source_type == "journal":
-                # Journals often require registration or have request forms
-                if source.open_access:
-                    return "direct"
-                return "registration"
-
-        elif source.data_availability == "upon_request":
-            return "request_form"
-
-        elif source.data_availability == "restricted":
-            return "collaboration"
-
-        # Try to determine from URL and source type
-        elif source.url:
-            if self._is_direct_download_url(source.url):
-                return "direct"
-            if self._is_repository_api_url(source.url):
-                return "api"
-            return "request_form"
-        else:
-            return "request_form"
+                return "direct" if source.open_access else "registration"
 
         return "request_form"
 

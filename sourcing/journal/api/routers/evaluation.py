@@ -22,6 +22,7 @@ from ai.sourcing.journal.api.dependencies import (
 )
 from ai.sourcing.journal.api.services.command_handler_service import (
     CommandHandlerService,
+    EvaluationUpdate,
 )
 
 router = APIRouter(prefix="/sessions/{session_id}/evaluation", tags=["evaluation"])
@@ -198,11 +199,13 @@ async def update_evaluation(
         evaluation = service.update_evaluation(
             session_id=session_id,
             evaluation_id=evaluation_id,
-            therapeutic_relevance=request.therapeutic_relevance,
-            data_structure_quality=request.data_structure_quality,
-            training_integration=request.training_integration,
-            ethical_accessibility=request.ethical_accessibility,
-            priority_tier=request.priority_tier,
+            updates=EvaluationUpdate(
+                therapeutic_relevance=request.therapeutic_relevance,
+                data_structure_quality=request.data_structure_quality,
+                training_integration=request.training_integration,
+                ethical_accessibility=request.ethical_accessibility,
+                priority_tier=request.priority_tier,
+            ),
         )
 
         return EvaluationResponse(

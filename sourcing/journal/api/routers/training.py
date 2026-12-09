@@ -159,6 +159,11 @@ async def get_training_status(
         ) from e
 
 
+def _find_by_source_id(items: list[dict[str, Any]], source_id: str) -> dict[str, Any] | None:
+    """Return the first mapping in items matching the given source_id."""
+    return next((item for item in items if item.get("source_id") == source_id), None)
+
+
 @router.post(
     "/integrate-all",
     response_model=dict[str, Any],
@@ -202,6 +207,8 @@ async def integrate_all_datasets(
         results = []
         integrated_count = 0
         failed_count = 0
+        evaluations = state.get("evaluations", [])
+        integration_plans = state.get("integration_plans", [])
 
         for dataset in acquired_datasets:
             source_id = dataset.get("source_id")
@@ -209,21 +216,8 @@ async def integrate_all_datasets(
                 continue
 
             try:
-                # Get evaluation and integration plan
-                evaluation = None
-                integration_plan = None
-
-                if "evaluations" in state:
-                    for eval_data in state["evaluations"]:
-                        if eval_data.get("source_id") == source_id:
-                            evaluation = eval_data
-                            break
-
-                if "integration_plans" in state:
-                    for plan_data in state["integration_plans"]:
-                        if plan_data.get("source_id") == source_id:
-                            integration_plan = plan_data
-                            break
+                evaluation = _find_by_source_id(evaluations, source_id)
+                integration_plan = _find_by_source_id(integration_plans, source_id)
 
                 # Integrate
                 result = await training_service.integrate_dataset(

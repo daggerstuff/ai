@@ -8,6 +8,7 @@ and result formatting.
 import asyncio
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from ai.pipelines.data_processing.journal.mcp.protocol import MCPError, MCPErrorCode
@@ -16,6 +17,16 @@ from ai.pipelines.data_processing.journal.mcp.utils.progress_streaming import Pr
 from ai.sourcing.journal.mcp.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class ToolExecutionOptions:
+    """Options controlling MCP tool execution."""
+
+    timeout: float | None = None
+    async_execution: bool = False
+    operation_id: str | None = None
+    progress_callback: Callable[[ProgressUpdate], None] | None = None
 
 
 class ToolExecutor:
@@ -43,10 +54,7 @@ class ToolExecutor:
         self,
         tool_name: str,
         params: dict[str, Any] | None = None,
-        timeout: float | None = None,
-        async_execution: bool = False,
-        operation_id: str | None = None,
-        progress_callback: Callable[[ProgressUpdate], None] | None = None,
+        options: ToolExecutionOptions | None = None,
     ) -> dict[str, Any]:
         """
         Execute a tool by name.
@@ -54,10 +62,7 @@ class ToolExecutor:
         Args:
             tool_name: Name of tool to execute
             params: Tool parameters
-            timeout: Optional timeout in seconds
-            async_execution: If True, execute asynchronously with progress tracking
-            operation_id: Optional operation ID for async execution
-            progress_callback: Optional callback for progress updates
+            options: Optional execution options (timeout, async execution, progress callback)
 
         Returns:
             Tool execution result
@@ -65,6 +70,11 @@ class ToolExecutor:
         Raises:
             MCPError: If tool execution fails
         """
+        opts = options or ToolExecutionOptions()
+        timeout = opts.timeout
+        async_execution = opts.async_execution
+        operation_id = opts.operation_id
+        progress_callback = opts.progress_callback
         # Get tool from registry
         tool = self.registry.get(tool_name)
         if tool is None:

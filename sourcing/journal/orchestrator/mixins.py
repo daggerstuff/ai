@@ -20,6 +20,7 @@ from ai.pipelines.data_processing.journal.models.dataset_models import (
     WeeklyReport,
 )
 from ai.sourcing.journal.orchestrator.types import (
+    ActivityEntry,
     ProgressSnapshot,
     SessionState,
 )
@@ -267,11 +268,7 @@ class WorkflowMixin(RetryMixin):
     def log_activity(
         self,
         session_id: str,
-        activity_type: str,
-        description: str,
-        outcome: str,
-        source_id: str | None = None,
-        duration_minutes: int = 0,
+        entry: ActivityEntry,
     ) -> None:
         """Record a research activity entry. Implemented by the orchestrator."""
         raise NotImplementedError("log_activity must be implemented by the orchestrator")
@@ -293,7 +290,7 @@ class WorkflowMixin(RetryMixin):
         if not self.discovery_service or state.sources:
             return
 
-        self.log_activity(session_id, "search", "Starting source discovery", "in_progress")
+        self.log_activity(session_id, ActivityEntry("search", "Starting source discovery", "in_progress"))
         try:
             sources = self._execute_with_retries(
                 session_id,
@@ -304,9 +301,7 @@ class WorkflowMixin(RetryMixin):
         except Exception as exc:
             self.log_activity(
                 session_id,
-                "search",
-                "Source discovery failed",
-                outcome=str(exc),
+                ActivityEntry("search", "Source discovery failed", outcome=str(exc)),
             )
             raise
 
@@ -314,9 +309,7 @@ class WorkflowMixin(RetryMixin):
         self.update_progress(session_id, {"sources_identified": len(state.sources)})
         self.log_activity(
             session_id,
-            "search",
-            "Source discovery completed",
-            f"{len(sources)} sources",
+            ActivityEntry("search", "Source discovery completed", f"{len(sources)} sources"),
         )
         self.advance_phase(session_id)
 
@@ -324,16 +317,14 @@ class WorkflowMixin(RetryMixin):
         if not self.evaluation_engine or not state.sources or state.evaluations:
             return
 
-        self.log_activity(session_id, "evaluation", "Evaluating dataset sources", "in_progress")
+        self.log_activity(session_id, ActivityEntry("evaluation", "Evaluating dataset sources", "in_progress"))
         evaluations = self._evaluate_sources(session_id, state.sources, evaluator)
         state.evaluations.extend(evaluations)
         if evaluations:
             self.update_progress(session_id, {"datasets_evaluated": len(state.evaluations)})
         self.log_activity(
             session_id,
-            "evaluation",
-            "Evaluation complete",
-            f"{len(evaluations)} datasets evaluated",
+            ActivityEntry("evaluation", "Evaluation complete", f"{len(evaluations)} datasets evaluated"),
         )
         self.advance_phase(session_id)
 
@@ -341,7 +332,7 @@ class WorkflowMixin(RetryMixin):
         if not auto_acquire or not self.acquisition_manager or not state.sources or state.acquired_datasets:
             return
 
-        self.log_activity(session_id, "acquisition", "Starting dataset acquisition", "in_progress")
+        self.log_activity(session_id, ActivityEntry("acquisition", "Starting dataset acquisition", "in_progress"))
         self._acquire_datasets(session_id, state)
 
         if state.access_requests:
@@ -356,9 +347,7 @@ class WorkflowMixin(RetryMixin):
         )
         self.log_activity(
             session_id,
-            "acquisition",
-            "Dataset acquisition complete",
-            outcome,
+            ActivityEntry("acquisition", "Dataset acquisition complete", outcome),
         )
         self.advance_phase(session_id)
 
@@ -368,9 +357,7 @@ class WorkflowMixin(RetryMixin):
 
         self.log_activity(
             session_id,
-            "integration",
-            "Generating integration plans",
-            "in_progress",
+            ActivityEntry("integration", "Generating integration plans", "in_progress"),
         )
         plans = self._create_integration_plans(session_id, state, target_format)
         state.integration_plans.extend(plans)
@@ -378,9 +365,7 @@ class WorkflowMixin(RetryMixin):
             self.update_progress(session_id, {"integration_plans_created": len(state.integration_plans)})
         self.log_activity(
             session_id,
-            "integration",
-            "Integration planning complete",
-            f"{len(plans)} plans created",
+            ActivityEntry("integration", "Integration planning complete", f"{len(plans)} plans created"),
         )
 
     def _evaluate_sources(
@@ -472,10 +457,12 @@ class WorkflowMixin(RetryMixin):
                 )
                 self.log_activity(
                     session_id,
-                    "acquisition",
-                    f"Download failed for {source.source_id}",
-                    outcome=str(exc),
-                    source_id=source.source_id,
+                    ActivityEntry(
+                        "acquisition",
+                        f"Download failed for {source.source_id}",
+                        outcome=str(exc),
+                        source_id=source.source_id,
+                    ),
                 )
 
     def _create_integration_plans(

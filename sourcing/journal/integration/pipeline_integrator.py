@@ -95,6 +95,18 @@ class ValidationResult:
     timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
+@dataclass(frozen=True)
+class MergeConfig:
+    """Configuration for merging two datasets."""
+
+    new_dataset_path: str | None = None
+    existing_dataset_path: str | None = None
+    output_path: str = ""
+    target_format: str = "chatml"
+    dataset1_path: str | None = None
+    dataset2_path: str | None = None
+
+
 @dataclass
 class MergeResult:
     """Result of dataset merging."""
@@ -336,83 +348,88 @@ class PipelineFormatConverter:
             },
         }
 
-    def _extract_messages(self, record: dict[str, Any], schema_mapping: dict[str, str]) -> list[dict[str, str]]:
-        """Extract messages from record using schema mapping."""
-        messages = []
-
-        # Try to find messages field (plural or singular)
-        messages_field = None
+    @staticmethod
+    def _find_messages_field(schema_mapping: dict[str, str]) -> str | None:
+        """Find mapped dataset field corresponding to messages."""
         for dataset_field, pipeline_field in schema_mapping.items():
             if pipeline_field == "messages" or "message" in pipeline_field.lower():
-                messages_field = dataset_field
-                break
+                return dataset_field
+        return None
+
+    def _extract_direct_messages(self, record: dict[str, Any], messages_field: str) -> list[dict[str, str]]:
+        """Extract messages from a direct messages field in the record."""
+        messages: list[dict[str, str]] = []
+        raw_messages = record[messages_field]
+        if isinstance(raw_messages, list):
+            for msg in raw_messages:
+                if isinstance(msg, dict) and msg.get("content"):
+                    messages.append({"role": msg.get("role", "user"), "content": msg["content"]})
+        elif isinstance(raw_messages, str) and raw_messages:
+            role = record.get("role", "user")
+            messages.append({"role": self._normalize_role(role), "content": str(raw_messages)})
+        return messages
+
+    @staticmethod
+    def _find_role_content_fields(
+        record: dict[str, Any], schema_mapping: dict[str, str]
+    ) -> tuple[str | None, str | None]:
+        """Locate role and content field names from mapping or fallback record keys."""
+        role_field = None
+        content_field = None
+
+        for dataset_field, pipeline_field in schema_mapping.items():
+            if "role" in pipeline_field.lower() or "role" in dataset_field.lower():
+                role_field = dataset_field
+            if (
+                "content" in pipeline_field.lower()
+                or "text" in dataset_field.lower()
+                or "message" in dataset_field.lower()
+            ):
+                content_field = dataset_field
+
+        if not role_field:
+            role_field = next((f for f in ("role", "speaker", "speaker_id") if f in record), None)
+        if not content_field:
+            content_field = next((f for f in ("message", "content", "text", "messages") if f in record), None)
+
+        return role_field, content_field
+
+    def _extract_role_content_messages(
+        self, record: dict[str, Any], schema_mapping: dict[str, str]
+    ) -> list[dict[str, str]]:
+        """Extract single message from role/content fields when no messages array is present."""
+        role_field, content_field = self._find_role_content_fields(record, schema_mapping)
+        if not content_field:
+            return []
+        content = record.get(content_field, "")
+        if not content:
+            return []
+        role = self._normalize_role(record.get(role_field, "user")) if role_field else "user"
+        return [{"role": role, "content": str(content)}]
+
+    @staticmethod
+    def _extract_prompt_response_messages(record: dict[str, Any]) -> list[dict[str, str]]:
+        """Fallback extraction from prompt/response fields."""
+        if "prompt" not in record or "response" not in record:
+            return []
+        messages: list[dict[str, str]] = []
+        if prompt := record.get("prompt", ""):
+            messages.append({"role": "user", "content": str(prompt)})
+        if response := record.get("response", ""):
+            messages.append({"role": "assistant", "content": str(response)})
+        return messages
+
+    def _extract_messages(self, record: dict[str, Any], schema_mapping: dict[str, str]) -> list[dict[str, str]]:
+        """Extract messages from record using schema mapping."""
+        messages_field = self._find_messages_field(schema_mapping)
 
         if messages_field and messages_field in record:
-            # Direct messages field
-            raw_messages = record[messages_field]
-            if isinstance(raw_messages, list):
-                for msg in raw_messages:
-                    if isinstance(msg, dict):
-                        role = msg.get("role", "user")
-                        content = msg.get("content", "")
-                        if content:
-                            messages.append({"role": role, "content": content})
-            elif isinstance(raw_messages, str):
-                # Single message string - need to get role from record
-                content = raw_messages
-                if content:
-                    # Try to find role in record
-                    role = record.get("role", "user")
-                    messages.append({"role": self._normalize_role(role), "content": str(content)})
+            messages = self._extract_direct_messages(record, messages_field)
         else:
-            # Try to extract from conversation structure
-            # Look for role/content fields in schema mapping
-            role_field = None
-            content_field = None
+            messages = self._extract_role_content_messages(record, schema_mapping)
 
-            for dataset_field, pipeline_field in schema_mapping.items():
-                if "role" in pipeline_field.lower() or "role" in dataset_field.lower():
-                    role_field = dataset_field
-                if (
-                    "content" in pipeline_field.lower()
-                    or "text" in dataset_field.lower()
-                    or "message" in dataset_field.lower()
-                ):
-                    content_field = dataset_field
-
-            # If not found in mapping, try direct field names
-            if not role_field:
-                for field in ["role", "speaker", "speaker_id"]:
-                    if field in record:
-                        role_field = field
-                        break
-
-            if not content_field:
-                for field in ["message", "content", "text", "messages"]:
-                    if field in record:
-                        content_field = field
-                        break
-
-            if role_field and content_field:
-                # Both role and content found - create single message
-                role = record.get(role_field, "user")
-                content = record.get(content_field, "")
-                if content:
-                    messages.append({"role": self._normalize_role(role), "content": str(content)})
-            elif content_field:
-                # Only content found - assume user role
-                content = record.get(content_field, "")
-                if content:
-                    messages.append({"role": "user", "content": str(content)})
-
-        # If no messages found, try prompt/response pattern
-        if not messages and "prompt" in record and "response" in record:
-            prompt = record.get("prompt", "")
-            response = record.get("response", "")
-            if prompt:
-                messages.append({"role": "user", "content": str(prompt)})
-            if response:
-                messages.append({"role": "assistant", "content": str(response)})
+        if not messages:
+            messages = self._extract_prompt_response_messages(record)
 
         return messages
 
@@ -617,11 +634,26 @@ class PipelineSchemaValidator:
                     records.append(json.loads(line))
         return records
 
+    @staticmethod
+    def _validate_chatml_message(msg: Any, valid_roles: list[str]) -> None:
+        """Validate a single ChatML message entry."""
+        if not isinstance(msg, dict):
+            raise ValueError("Each message must be a dict")
+        if "role" not in msg:
+            raise ValueError("Message missing 'role' field")
+        if msg["role"] not in valid_roles:
+            raise ValueError(f"Invalid role: {msg['role']}. Must be one of {valid_roles}")
+        if "content" not in msg:
+            raise ValueError("Message missing 'content' field")
+        if not isinstance(msg["content"], str):
+            raise ValueError("Message content must be a string")
+        if not msg["content"].strip():
+            raise ValueError("Message content cannot be empty")
+
     def _validate_chatml_record(self, record: dict[str, Any]) -> bool:
         """Validate a ChatML format record."""
         # Check required fields (source is optional for validation purposes)
-        required_fields = ["messages", "id"]  # source is optional
-        for required_field in required_fields:
+        for required_field in ("messages", "id"):
             if required_field not in record:
                 raise ValueError(f"Missing required field: {required_field}")
 
@@ -636,18 +668,7 @@ class PipelineSchemaValidator:
 
         valid_roles = self.pipeline_schema["message_structure"]["role"]
         for msg in messages:
-            if not isinstance(msg, dict):
-                raise ValueError("Each message must be a dict")
-            if "role" not in msg:
-                raise ValueError("Message missing 'role' field")
-            if msg["role"] not in valid_roles:
-                raise ValueError(f"Invalid role: {msg['role']}. Must be one of {valid_roles}")
-            if "content" not in msg:
-                raise ValueError("Message missing 'content' field")
-            if not isinstance(msg["content"], str):
-                raise ValueError("Message content must be a string")
-            if not msg["content"].strip():
-                raise ValueError("Message content cannot be empty")
+            self._validate_chatml_message(msg, valid_roles)
 
         # Validate ID
         if not isinstance(record.get("id"), str):
@@ -699,34 +720,22 @@ class DatasetMerger:
         self.similarity_threshold = similarity_threshold
         logger.info("Initialized Dataset Merger")
 
-    def merge_datasets(
-        self,
-        new_dataset_path: str | None = None,
-        existing_dataset_path: str | None = None,
-        output_path: str = "",
-        target_format: str = "chatml",
-        dataset1_path: str | None = None,
-        dataset2_path: str | None = None,
-    ) -> MergeResult:
+    def merge_datasets(self, config: MergeConfig) -> MergeResult:
         """
         Merge new dataset with existing dataset and remove duplicates.
 
         Args:
-            new_dataset_path: Path to new dataset (JSONL)
-            existing_dataset_path: Path to existing dataset (JSONL)
-            output_path: Path to save merged dataset
-            target_format: Target format ("chatml" or "conversation_record")
-            dataset1_path: Alias for new_dataset_path (for backward compatibility)
-            dataset2_path: Alias for existing_dataset_path (for backward compatibility)
+            config: Merge configuration containing dataset paths, output path, and format
 
         Returns:
             MergeResult with merging statistics
         """
-        # Support both naming conventions for backward compatibility
-        if dataset1_path is not None:
-            new_dataset_path = dataset1_path
-        if dataset2_path is not None:
-            existing_dataset_path = dataset2_path
+        new_dataset_path = config.dataset1_path if config.dataset1_path is not None else config.new_dataset_path
+        existing_dataset_path = (
+            config.dataset2_path if config.dataset2_path is not None else config.existing_dataset_path
+        )
+        output_path = config.output_path
+        target_format = config.target_format
 
         if not new_dataset_path or not existing_dataset_path:
             raise ValueError(
@@ -1150,43 +1159,35 @@ class QualityChecker:
 
         return " ".join(text_parts)
 
+    _STRUCTURE_SPECS: dict[str, tuple[str, tuple[str, str], int]] = {
+        "chatml": ("messages", ("role", "content"), 1),
+        "conversation_record": ("turns", ("speaker_id", "content"), MIN_TURNS),
+    }
+
+    @staticmethod
+    def _check_items_structure(items: Any, required_keys: tuple[str, str], min_items: int) -> bool:
+        """Validate a sequence of message or turn dicts."""
+        if not isinstance(items, list) or len(items) < min_items:
+            return False
+        for item in items:
+            if not isinstance(item, dict) or any(key not in item for key in required_keys):
+                return False
+            content = item["content"]
+            if not isinstance(content, str) or not content.strip():
+                return False
+        return True
+
     def _check_structure(self, record: dict[str, Any], target_format: str) -> bool:
         """Check record structure."""
-        try:
-            if target_format == "chatml":
-                # Check required fields (source is optional)
-                if "id" not in record or "messages" not in record:
-                    return False
-
-                # Check messages structure
-                messages = record.get("messages", [])
-                if not isinstance(messages, list) or len(messages) == 0:
-                    return False
-
-                for msg in messages:
-                    if "role" not in msg or "content" not in msg:
-                        return False
-                    if not isinstance(msg["content"], str) or not msg["content"].strip():
-                        return False
-
-            elif target_format == "conversation_record":
-                # Check required fields
-                if "id" not in record or "turns" not in record:
-                    return False
-
-                # Check turns structure
-                turns = record.get("turns", [])
-                if not isinstance(turns, list) or len(turns) < MIN_TURNS:
-                    return False
-
-                for turn in turns:
-                    if "speaker_id" not in turn or "content" not in turn:
-                        return False
-                    if not isinstance(turn["content"], str) or not turn["content"].strip():
-                        return False
-
+        spec = self._STRUCTURE_SPECS.get(target_format)
+        if spec is None:
             return True
 
+        container_key, required_keys, min_items = spec
+        try:
+            if "id" not in record or container_key not in record:
+                return False
+            return self._check_items_structure(record.get(container_key, []), required_keys, min_items)
         except Exception:
             return False
 
