@@ -25,19 +25,18 @@ from ai.qa.validation.enhanced_safety_filter import (
     SafetyLevel,
 )
 
-# R1: Receipt emission
-try:
-    from ai.data.raw.receipt import Ledger, ReceiptEnvelope
-except ImportError:
-    ReceiptEnvelope = None  # type: ignore
-    Ledger = None  # type: ignore
+# R1: Receipt emission. The receipt ledger is a cryptographic audit path, not an
+# optional decoration: ai.receipts.receipt is a stdlib-only module that ships
+# with the package, so a missing import is a broken install rather than a
+# degraded mode. Importing it directly (no except branch, no None fallback)
+# means the module fails loudly at import time instead of silently emitting no
+# receipts for the whole process lifetime.
+from ai.receipts.receipt import Ledger, ReceiptEnvelope
 
 logger = logging.getLogger(__name__)
 
 # Module-level ledger for receipt chaining
-_receipt_ledger = None
-if Ledger is not None:
-    _receipt_ledger = Ledger()
+_receipt_ledger = Ledger()
 
 
 class SafetyFilterMode(Enum):
