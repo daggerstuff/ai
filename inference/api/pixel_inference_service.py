@@ -80,6 +80,20 @@ INFERENCE_LATENCY_WARNING_MS = 200
 EMPATHY_SUPPORT_THRESHOLD = 0.7
 PIXEL_API_DEFAULT_PORT = "8001"
 MAX_BATCH_CONCURRENCY = int(os.getenv("PIXEL_MAX_BATCH_CONCURRENCY", "16"))
+
+# Outbound LLM call budget for the PAL selector/generator OpenAI-compatible
+# clients. The OpenAI SDK defaults to a 600s read timeout with 2 retries, so an
+# unresponsive endpoint occupies this pixel inference worker for ~30 minutes per
+# stage. The PAL wrapper already carries a latency budget, but it only fires
+# once a client call returns, so it could not stop a hung read. Both PAL
+# prompts are short persona select / generate calls that a healthy endpoint
+# answers in seconds. The per-request `timeout` bounds a single attempt;
+# `max_retries` is a client-level setting, so it is applied in each construction
+# site below. Worst case per logical call is therefore _PAL_LLM_MAX_RETRIES *
+# _PAL_LLM_TIMEOUT_SECONDS plus connect overhead (the SDK applies both the
+# connect and read timeouts per attempt).
+_PAL_LLM_TIMEOUT_SECONDS = 15.0
+_PAL_LLM_MAX_RETRIES = 1
 _THOUGHT_MARKER_RE = re.compile(r"^\s*\[Thought:\s*.*\]\s*$")
 _STOP_TURN_RE = re.compile(r"^\s*\[STOP_TURN\]\s*$")
 _PROMISE_MARKER_RE = re.compile(r"<promise>.*?</promise>", re.IGNORECASE | re.DOTALL)
@@ -897,11 +911,19 @@ def _pal_init_wrapper() -> PalInferenceWrapper | None:
             try:
                 from openai import OpenAI  # type: ignore[import-untyped]
 
-                _openai_selector = OpenAI(base_url=selector_endpoint)
+                _openai_selector = OpenAI(
+                    base_url=selector_endpoint,
+                    timeout=_PAL_LLM_TIMEOUT_SECONDS,
+                    max_retries=_PAL_LLM_MAX_RETRIES,
+                )
                 selector_model = os.environ.get("PAL_SELECTOR_MODEL", "gpt-4o-mini")
 
                 def _selector(messages: list[dict[str, str]]) -> str:
-                    resp = _openai_selector.chat.completions.create(model=selector_model, messages=messages)  # type: ignore[arg-type]
+                    resp = _openai_selector.chat.completions.create(  # type: ignore[arg-type]
+                        model=selector_model,
+                        messages=messages,
+                        timeout=_PAL_LLM_TIMEOUT_SECONDS,
+                    )
                     return resp.choices[0].message.content or "1"
 
                 selector = _selector
@@ -915,11 +937,19 @@ def _pal_init_wrapper() -> PalInferenceWrapper | None:
             try:
                 from openai import OpenAI  # type: ignore[import-untyped]
 
-                _openai_generator = OpenAI(base_url=generator_endpoint)
+                _openai_generator = OpenAI(
+                    base_url=generator_endpoint,
+                    timeout=_PAL_LLM_TIMEOUT_SECONDS,
+                    max_retries=_PAL_LLM_MAX_RETRIES,
+                )
                 generator_model = os.environ.get("PAL_GENERATOR_MODEL", "gpt-4o-mini")
 
                 def _generator(messages: list[dict[str, str]]) -> str:
-                    resp = _openai_generator.chat.completions.create(model=generator_model, messages=messages)  # type: ignore[arg-type]
+                    resp = _openai_generator.chat.completions.create(  # type: ignore[arg-type]
+                        model=generator_model,
+                        messages=messages,
+                        timeout=_PAL_LLM_TIMEOUT_SECONDS,
+                    )
                     return resp.choices[0].message.content or ""
 
                 generator = _generator
