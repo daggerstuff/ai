@@ -11,6 +11,11 @@ sys.path.append("/root/pixelated/ai/scripts")
 
 from refined_intelligent_agent import RefinedIntelligentAgent
 
+# Word-count bounds
+MIN_WORDS_FOR_RESPONSE = 4
+MEDIUM_UTTERANCE_MIN_WORDS = 8
+MEDIUM_UTTERANCE_MAX_WORDS = 30
+
 
 class FixedRefinedAgent(RefinedIntelligentAgent):
     def __init__(self):
@@ -46,14 +51,14 @@ class FixedRefinedAgent(RefinedIntelligentAgent):
                 word_count = len(question.split())
 
                 # Skip very short questions
-                if word_count < 4:
+                if word_count < MIN_WORDS_FOR_RESPONSE:
                     continue
 
                 # Base confidence based on pattern specificity
                 base_confidence = 0.9 - (i * 0.05)
 
                 # Length bonus for substantial questions
-                if 8 <= word_count <= 30:
+                if MEDIUM_UTTERANCE_MIN_WORDS <= word_count <= MEDIUM_UTTERANCE_MAX_WORDS:
                     base_confidence += 0.1
 
                 # Therapeutic relevance boost

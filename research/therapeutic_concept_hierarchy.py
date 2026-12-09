@@ -20,6 +20,13 @@ from typing import Any, ClassVar
 
 import numpy as np
 
+# Dimension limits
+MAX_SHALLOW_DIMENSION = 5
+MAX_DEEP_DIMENSION = 6
+# Hierarchy levels
+MIN_ANCHOR_LEVEL = 2
+TARGET_CONCEPT_LEVEL = 2
+
 
 @dataclass
 class ConceptNode:
@@ -221,11 +228,11 @@ class TherapeuticConceptHierarchy:
         if node.level < dim:
             vec[node.level] = 1.0
         # Specificity
-        if dim > 5:
+        if dim > MAX_SHALLOW_DIMENSION:
             vec[5] = node.specificity_weight
         # Ancestor chain density
         ancestors = self.get_ancestors(node_id)
-        if dim > 6 and ancestors:
+        if dim > MAX_DEEP_DIMENSION and ancestors:
             vec[6] = len(ancestors) / 5.0
         # Embedding placeholder (if set externally)
         if node.embedding is not None and len(node.embedding) <= dim - 7:
@@ -288,14 +295,14 @@ class TherapeuticConceptHierarchy:
                     for idx in chosen:
                         negatives.append((medium_pool[idx].id, "medium"))
 
-        if strategy in ("hard", "mixed") and anchor.level >= 2:
+        if strategy in ("hard", "mixed") and anchor.level >= MIN_ANCHOR_LEVEL:
             # Same condition, different subtype
             condition_ancestor = self._get_ancestor_at_level(anchor_id, 1)
             if condition_ancestor is not None:
                 hard_pool = [
                     n
                     for n in [*self.get_descendants(condition_ancestor.id), condition_ancestor]
-                    if n.level == 2 and n.id != anchor_id
+                    if n.level == TARGET_CONCEPT_LEVEL and n.id != anchor_id
                 ]
                 if hard_pool:
                     chosen = np.random.choice(len(hard_pool), size=min(k, len(hard_pool)), replace=False)

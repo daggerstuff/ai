@@ -5,6 +5,9 @@ Diagnostic script for combined multi-agent annotation results
 import json
 from pathlib import Path
 
+# Minimum individual results
+MIN_INDIVIDUAL_RESULTS = 2
+
 
 def analyze_combined_results(results_file: str):
     results_path = Path(results_file)
@@ -25,7 +28,7 @@ def analyze_combined_results(results_file: str):
             task_id = entry.get("task_id")
             individual = entry.get("individual_annotations", [])
 
-            if len(individual) < 2:
+            if len(individual) < MIN_INDIVIDUAL_RESULTS:
                 continue
 
             dr_a, dr_b = _resolve_agent_pair(individual)

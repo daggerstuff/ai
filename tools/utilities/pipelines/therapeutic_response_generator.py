@@ -7,6 +7,8 @@ from typing import Any
 
 from .crisis_intervention_detector import CrisisInterventionDetector
 
+HIGH_CRISIS_SCORE = 0.8
+
 
 @dataclass
 class ResponsePackage:
@@ -30,7 +32,7 @@ class TherapeuticResponseGenerator:
         text = self._extract_text(data)
         crisis = self.crisis_detector.process(data)
 
-        if crisis.flagged and crisis.score >= 0.8:
+        if crisis.flagged and crisis.score >= HIGH_CRISIS_SCORE:
             response = (
                 "Thank you for sharing this. Your safety is the priority. "
                 "I want to make sure you are not alone right now. Please contact "

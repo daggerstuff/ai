@@ -27,6 +27,9 @@ from typing import Any
 
 import numpy as np
 
+# Conflict-score threshold
+HIGH_CONFLICT_THRESHOLD = 0.8
+
 logger = logging.getLogger(__name__)
 
 
@@ -296,7 +299,7 @@ class MultimodalFusion:
             return False
 
         # Check for extreme conflict
-        if fused_state.conflict_score > 0.8:
+        if fused_state.conflict_score > HIGH_CONFLICT_THRESHOLD:
             logger.warning(f"High modality conflict detected: {fused_state.conflict_score:.2f}")
             return False
 

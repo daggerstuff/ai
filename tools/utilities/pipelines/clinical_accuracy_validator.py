@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
+ACCURACY_THRESHOLD = 0.7
+
 
 @dataclass
 class ClinicalAccuracyResult:
@@ -50,7 +52,7 @@ class ClinicalAccuracyValidator:
         score = max(0.0, round(score, 3))
         return ClinicalAccuracyResult(
             score=score,
-            is_accurate=score >= 0.7,
+            is_accurate=score >= ACCURACY_THRESHOLD,
             issues=issues,
         )
 

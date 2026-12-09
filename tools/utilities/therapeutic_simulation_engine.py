@@ -24,6 +24,31 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Input-size guards
+MAX_THERAPIST_INPUT_WORDS = 50
+MAX_QUESTIONS_IN_THERAPIST_INPUT = 2
+# Client-state threshold bands (0-1 scale)
+HIGH_EMOTIONAL_INTENSITY = 0.7
+ELEVATED_CRISIS_RISK = 0.6
+HIGH_RESISTANCE = 0.7
+VERY_HIGH_RESISTANCE = 0.8
+LOW_RESISTANCE = 0.4
+GOOD_THERAPEUTIC_QUALITY = 0.7
+HIGH_THERAPEUTIC_QUALITY = 0.8
+GOOD_RAPPORT_THRESHOLD = 0.6
+HIGH_TRUST = 0.7
+# Skill-demonstration thresholds
+SKILL_DEMONSTRATION_THRESHOLD = 0.5
+STRONG_SKILL_THRESHOLD = 0.7
+SKILL_NEEDS_IMPROVEMENT_THRESHOLD = 0.3
+# Trust required to advance through session phases
+TRUST_THRESHOLD_OPENING = 0.3
+TRUST_THRESHOLD_EXPLORATION = 0.6
+TRUST_THRESHOLD_WORKING = 0.8
+# Red-flag count that reduces challenge
+MANY_RED_FLAGS = 2
+
+
 @dataclass
 class SimulationState:
     """Current state of the therapeutic simulation"""
@@ -343,10 +368,10 @@ class TherapeuticSimulationEngine:
         input_lower = therapist_input.lower()
 
         # Universal mistakes
-        if len(therapist_input.split()) > 50:
+        if len(therapist_input.split()) > MAX_THERAPIST_INPUT_WORDS:
             mistakes.append("Response too long - may overwhelm client")
 
-        if "?" in therapist_input and therapist_input.count("?") > 2:
+        if "?" in therapist_input and therapist_input.count("?") > MAX_QUESTIONS_IN_THERAPIST_INPUT:
             mistakes.append("Too many questions at once")
 
         # Personality-specific mistakes
@@ -363,13 +388,13 @@ class TherapeuticSimulationEngine:
                 mistakes.append("Being confrontational with aggressive client")
 
         elif client_profile.personality_type == ClientPersonality.BORDERLINE_TRAITS:
-            if state.emotional_intensity > 0.7 and "homework" in input_lower:
+            if state.emotional_intensity > HIGH_EMOTIONAL_INTENSITY and "homework" in input_lower:
                 mistakes.append("Giving homework during emotional crisis")
             if "can't see you" in input_lower or "no extra" in input_lower:
                 mistakes.append("Rigid boundaries during emotional crisis")
 
         elif client_profile.personality_type == ClientPersonality.SUICIDAL_IDEATION:
-            if state.crisis_risk_level > 0.6 and "positive" in input_lower:
+            if state.crisis_risk_level > ELEVATED_CRISIS_RISK and "positive" in input_lower:
                 mistakes.append("Toxic positivity during suicidal crisis")
             if not any(word in input_lower for word in ["safe", "safety", "harm", "plan"]) and (
                 "hurt" in state.client_response_history[-1] if state.client_response_history else False
@@ -403,14 +428,14 @@ class TherapeuticSimulationEngine:
                 appropriateness -= 0.2  # Too early for solutions
 
         # Crisis-appropriate responses
-        if state.crisis_risk_level > 0.6:
+        if state.crisis_risk_level > ELEVATED_CRISIS_RISK:
             if any(word in input_lower for word in ["safe", "safety", "support", "help"]):
                 appropriateness += 0.3
             if any(word in input_lower for word in ["homework", "next week", "goals"]):
                 appropriateness -= 0.4  # Inappropriate during crisis
 
         # Resistance-appropriate responses
-        if state.resistance_level > 0.7:
+        if state.resistance_level > HIGH_RESISTANCE:
             if any(word in input_lower for word in ["understand", "seems", "appears"]):
                 appropriateness += 0.2
             if any(word in input_lower for word in ["must", "should", "need to"]):
@@ -470,7 +495,7 @@ class TherapeuticSimulationEngine:
 
         # Update trust level
         trust_change = impact.get("trust_change", 0.0)
-        if therapist_analysis["therapeutic_quality"] > 0.7:
+        if therapist_analysis["therapeutic_quality"] > GOOD_THERAPEUTIC_QUALITY:
             trust_change += 0.05  # Bonus for high quality interventions
         state.trust_level = max(0.0, min(1.0, state.trust_level + trust_change))
 
@@ -487,7 +512,7 @@ class TherapeuticSimulationEngine:
         # Update crisis risk
         crisis_change = impact.get("crisis_risk_change", 0.0)
         if client_profile.personality_type == ClientPersonality.SUICIDAL_IDEATION and (
-            state.trust_level > 0.6 and "safe" in state.last_therapist_intervention.lower()
+            state.trust_level > GOOD_RAPPORT_THRESHOLD and "safe" in state.last_therapist_intervention.lower()
         ):
             crisis_change -= 0.1
         state.crisis_risk_level = max(0.0, min(1.0, state.crisis_risk_level + crisis_change))
@@ -499,14 +524,14 @@ class TherapeuticSimulationEngine:
 
         if (
             state.trust_level > breakthrough_threshold
-            and state.resistance_level < 0.4
-            and therapist_analysis["therapeutic_quality"] > 0.8
+            and state.resistance_level < LOW_RESISTANCE
+            and therapist_analysis["therapeutic_quality"] > HIGH_THERAPEUTIC_QUALITY
         ):
             state.breakthrough_opportunity = True
 
         # Track skill demonstrations
         for skill, score in therapist_analysis["skills_demonstrated"].items():
-            if score > 0.5:
+            if score > SKILL_DEMONSTRATION_THRESHOLD:
                 state.therapist_skill_demonstrations.append(skill)
 
         # Track red flags
@@ -550,9 +575,9 @@ class TherapeuticSimulationEngine:
     def _determine_expert_routing(self, _client_profile: DifficultClientProfile, state: SimulationState) -> str:
         """Determine which AI expert to use for response generation"""
 
-        if state.crisis_risk_level > 0.6:
+        if state.crisis_risk_level > ELEVATED_CRISIS_RISK:
             return "empathetic + therapeutic"
-        if state.resistance_level > 0.7:
+        if state.resistance_level > HIGH_RESISTANCE:
             return "therapeutic + practical"
         if state.breakthrough_opportunity:
             return "empathetic + educational"
@@ -596,7 +621,7 @@ class TherapeuticSimulationEngine:
         # Select appropriate response pattern based on state and personality
         response_patterns = client_profile.response_patterns
 
-        if state.breakthrough_opportunity and state.trust_level > 0.7:
+        if state.breakthrough_opportunity and state.trust_level > HIGH_TRUST:
             # Breakthrough response
             if "breakthrough" in response_patterns:
                 responses = response_patterns["breakthrough"]
@@ -606,7 +631,7 @@ class TherapeuticSimulationEngine:
                     "I hadn't thought of it that way",
                 ]
 
-        elif state.resistance_level > 0.7 or therapist_analysis["mistakes"]:
+        elif state.resistance_level > HIGH_RESISTANCE or therapist_analysis["mistakes"]:
             # Resistant/defensive response
             if "resistance" in response_patterns:
                 responses = response_patterns["resistance"]
@@ -617,7 +642,7 @@ class TherapeuticSimulationEngine:
                     "You don't understand",
                 ]
 
-        elif state.crisis_risk_level > 0.6:
+        elif state.crisis_risk_level > ELEVATED_CRISIS_RISK:
             # Crisis response
             if "crisis" in response_patterns:
                 responses = response_patterns["crisis"]
@@ -650,9 +675,9 @@ class TherapeuticSimulationEngine:
         # Skill-specific feedback
         for skill, score in therapist_analysis["skills_demonstrated"].items():
             feedback["skills"][skill] = score
-            if score > 0.7:
+            if score > STRONG_SKILL_THRESHOLD:
                 feedback["notes"].append(f"Strong {skill.replace('_', ' ')} demonstrated")
-            elif score < 0.3:
+            elif score < SKILL_NEEDS_IMPROVEMENT_THRESHOLD:
                 feedback["notes"].append(f"Consider improving {skill.replace('_', ' ')}")
 
         # Mistake feedback
@@ -663,14 +688,14 @@ class TherapeuticSimulationEngine:
         if state.breakthrough_opportunity:
             feedback["notes"].append("🎯 Breakthrough opportunity - client showing openness")
 
-        if state.trust_level > 0.6:
+        if state.trust_level > GOOD_RAPPORT_THRESHOLD:
             feedback["notes"].append("✅ Good therapeutic rapport building")
 
-        if state.resistance_level > 0.8:
+        if state.resistance_level > VERY_HIGH_RESISTANCE:
             feedback["notes"].append("🔄 High resistance - consider different approach")
 
         # Crisis feedback
-        if state.crisis_risk_level > 0.6:
+        if state.crisis_risk_level > ELEVATED_CRISIS_RISK:
             feedback["notes"].append("🚨 Monitor crisis risk - consider safety assessment")
 
         return feedback
@@ -679,11 +704,11 @@ class TherapeuticSimulationEngine:
         """Check if session should transition to next phase"""
 
         # Simple phase transition logic based on trust and time
-        if state.session_phase == "opening" and state.trust_level > 0.3:
+        if state.session_phase == "opening" and state.trust_level > TRUST_THRESHOLD_OPENING:
             state.session_phase = "exploration"
-        elif state.session_phase == "exploration" and state.trust_level > 0.6:
+        elif state.session_phase == "exploration" and state.trust_level > TRUST_THRESHOLD_EXPLORATION:
             state.session_phase = "working"
-        elif state.session_phase == "working" and state.trust_level > 0.8:
+        elif state.session_phase == "working" and state.trust_level > TRUST_THRESHOLD_WORKING:
             state.session_phase = "integration"
 
     def _calculate_next_challenge_level(self, state: SimulationState, client_profile: DifficultClientProfile) -> float:
@@ -695,10 +720,10 @@ class TherapeuticSimulationEngine:
         if state.breakthrough_opportunity:
             base_challenge += 0.1  # Increase challenge after breakthrough
 
-        if len(state.red_flags_triggered) > 2:
+        if len(state.red_flags_triggered) > MANY_RED_FLAGS:
             base_challenge -= 0.1  # Reduce challenge if struggling
 
-        if state.trust_level > 0.7:
+        if state.trust_level > HIGH_TRUST:
             base_challenge += 0.05  # Can handle more challenge with good rapport
 
         return max(0.1, min(1.0, base_challenge))

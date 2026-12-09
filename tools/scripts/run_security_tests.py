@@ -25,6 +25,13 @@ from api_authentication import (
 )
 from security_test_framework import SecurityTestFramework
 
+# Score thresholds
+PRODUCTION_READY_SCORE = 90
+GOOD_SCORE_THRESHOLD = 80
+MINIMUM_SCORE_THRESHOLD = 60
+# JWT structure expectation
+EXPECTED_JWT_PARTS = 3
+
 
 class ComprehensiveSecurityValidator:
     """
@@ -99,7 +106,7 @@ class ComprehensiveSecurityValidator:
             "validation_results": validation_results,
             "users_created": 3,
             "api_keys_created": 3,
-            "production_ready": auth_score >= 90 and all(test_results.values()),
+            "production_ready": auth_score >= PRODUCTION_READY_SCORE and all(test_results.values()),
         }
 
     def run_authentication_validation_tests(self, auth_system: AuthenticationSystem) -> dict:
@@ -131,7 +138,7 @@ class ComprehensiveSecurityValidator:
 
             # Token should have 3 parts (header.payload.signature)
             token_parts = token.split(".")
-            validation_tests["jwt_structure_valid"] = len(token_parts) == 3
+            validation_tests["jwt_structure_valid"] = len(token_parts) == EXPECTED_JWT_PARTS
 
             # Token should verify
             payload = auth_system.verify_jwt_token(token)
@@ -250,7 +257,7 @@ class ComprehensiveSecurityValidator:
                 }
                 for vuln in security_tester.vulnerabilities
             ],
-            "production_ready": framework_score >= 90 and total_vulnerabilities == 0,
+            "production_ready": framework_score >= PRODUCTION_READY_SCORE and total_vulnerabilities == 0,
         }
 
     def generate_comprehensive_report(self, auth_results: dict, security_results: dict) -> dict:
@@ -264,15 +271,17 @@ class ComprehensiveSecurityValidator:
 
         # Determine production readiness
         production_ready = (
-            auth_results["production_ready"] and security_results["production_ready"] and overall_score >= 90
+            auth_results["production_ready"]
+            and security_results["production_ready"]
+            and overall_score >= PRODUCTION_READY_SCORE
         )
 
         # Generate status
         if production_ready:
             status = "✅ PRODUCTION READY"
-        elif overall_score >= 80:
+        elif overall_score >= GOOD_SCORE_THRESHOLD:
             status = "⚠️  NEEDS MINOR FIXES"
-        elif overall_score >= 60:
+        elif overall_score >= MINIMUM_SCORE_THRESHOLD:
             status = "🔧 NEEDS MAJOR FIXES"
         else:
             status = "❌ NOT PRODUCTION READY"
@@ -304,13 +313,13 @@ class ComprehensiveSecurityValidator:
         """Generate recommendations based on test results"""
         recommendations = []
 
-        if overall_score < 90:
+        if overall_score < PRODUCTION_READY_SCORE:
             recommendations.append("Address failing security tests before production deployment")
 
         if total_vulnerabilities > 0:
             recommendations.append(f"Fix {total_vulnerabilities} security vulnerabilities identified")
 
-        if overall_score < 80:
+        if overall_score < GOOD_SCORE_THRESHOLD:
             recommendations.append("Conduct additional security review and testing")
 
         recommendations.extend(
@@ -339,7 +348,7 @@ class ComprehensiveSecurityValidator:
             "📋 Review authentication system implementation",
         ]
 
-        if overall_score < 80:
+        if overall_score < GOOD_SCORE_THRESHOLD:
             next_steps.append("🔍 Conduct comprehensive security code review")
 
         next_steps.append("🔄 Repeat validation until production ready")

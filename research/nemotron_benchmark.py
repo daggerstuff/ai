@@ -27,6 +27,9 @@ import aiohttp
 import numpy as np
 from tqdm import tqdm
 
+# HTTP success
+HTTP_OK = 200
+
 
 class TaskType(StrEnum):
     """Therapeutic task types for benchmarking"""
@@ -199,7 +202,7 @@ class NemotronBenchmark:
                 ) as response:
                     response_time = time.time() - start_time
 
-                    if response.status == 200:
+                    if response.status == HTTP_OK:
                         data = await response.json()
                         return {
                             "success": True,

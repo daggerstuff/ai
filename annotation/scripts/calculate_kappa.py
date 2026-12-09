@@ -10,6 +10,11 @@ except ImportError:
     SKLEARN_AVAILABLE = False
 
 
+# Expected annotator count
+EXPECTED_ANNOTATOR_COUNT = 2
+MIN_ANNOTATORS = 2
+
+
 def parse_file_pairs(
     explicit_a: str | None, explicit_b: str | None, results_path: Path
 ) -> tuple[list[Path], list[str]]:
@@ -34,7 +39,7 @@ def parse_file_pairs(
     files = sorted(results_path.glob("*.jsonl"))
     if len(files) == 0:
         raise FileNotFoundError(f"No .jsonl files found in {results_path}")
-    if len(files) != 2:
+    if len(files) != EXPECTED_ANNOTATOR_COUNT:
         raise ValueError(
             "Directory mode requires exactly 2 JSONL files. "
             "To prevent batch contamination, pass --annotator-a-file and "
@@ -90,7 +95,7 @@ def calculate_kappa(
     )
     task_annotations, detected_annotators = load_task_annotations(files)
 
-    if len(detected_annotators) < 2:
+    if len(detected_annotators) < MIN_ANNOTATORS:
         raise ValueError("Need at least 2 distinct annotators to compute agreement.")
 
     ann1_id = fallback_annotators[0]

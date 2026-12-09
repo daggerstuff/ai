@@ -2,6 +2,9 @@ import unittest
 
 import pytest
 
+# Expected inventory count
+EXPECTED_ITEM_COUNT = 2
+
 from ai.research.consolidation.inventory import InventoryEngine, InventoryItem
 
 
@@ -33,7 +36,7 @@ class TestInventoryEngine(unittest.TestCase):
         assert self.engine.count() == 0
         self.engine.add_item(name="one")
         self.engine.add_item(name="two")
-        assert self.engine.count() == 2
+        assert self.engine.count() == EXPECTED_ITEM_COUNT
         names = [i.name for i in self.engine.list_items()]
         assert sorted(names) == sorted(["one", "two"])
 

@@ -16,6 +16,10 @@ sys.path.append(str(Path(__file__).parent))
 from improved_crisis_detector import enhanced_model_predictor
 from safety_accuracy_validator_simple import EnterpriseSafetyAccuracyValidator
 
+# Validation targets
+OVERALL_ACCURACY_TARGET = 95
+FALSE_POSITIVE_RATE_TARGET = 5
+
 
 async def main():
     """Run full validation with improved crisis detector"""
@@ -40,7 +44,11 @@ async def main():
     logger.info("%s", report)
 
     # Show next steps
-    target_reached = result.overall_accuracy >= 95 and result.false_negative_rate < 1 and result.false_positive_rate < 5
+    target_reached = (
+        result.overall_accuracy >= OVERALL_ACCURACY_TARGET
+        and result.false_negative_rate < 1
+        and result.false_positive_rate < FALSE_POSITIVE_RATE_TARGET
+    )
     if target_reached:
         logger.info(
             "\nValidation outcome: PASSED\n"
@@ -50,13 +58,13 @@ async def main():
         )
         return
     blockers: list[str] = []
-    if result.overall_accuracy < 95:
+    if result.overall_accuracy < OVERALL_ACCURACY_TARGET:
         blockers.append(
             f"Overall accuracy short by {95 - result.overall_accuracy:.2f}% (current: {result.overall_accuracy:.2f}%)."
         )
     if result.false_negative_rate >= 1:
         blockers.append(f"False-negative rate is too high: {result.false_negative_rate:.2f}% (max allowed: 1%).")
-    if result.false_positive_rate >= 5:
+    if result.false_positive_rate >= FALSE_POSITIVE_RATE_TARGET:
         blockers.append(f"False-positive rate is too high: {result.false_positive_rate:.2f}% (max allowed: 5%).")
 
     logger.error("\nValidation outcome: FAILED")

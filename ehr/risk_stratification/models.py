@@ -11,6 +11,9 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field, field_validator
 
+# Item score bounds
+MAX_ITEM_SCORE = 3
+
 
 class RiskLevel(StrEnum):
     """Four-tier risk classification with recommended clinical actions."""
@@ -30,7 +33,7 @@ class PHQ9Scores(BaseModel):
     @classmethod
     def validate_item_range(cls, v: list[int]) -> list[int]:
         for item in v:
-            if not 0 <= item <= 3:
+            if not 0 <= item <= MAX_ITEM_SCORE:
                 raise ValueError("Each PHQ-9 item must be 0-3")
         return v
 
@@ -44,7 +47,7 @@ class GAD7Scores(BaseModel):
     @classmethod
     def validate_item_range(cls, v: list[int]) -> list[int]:
         for item in v:
-            if not 0 <= item <= 3:
+            if not 0 <= item <= MAX_ITEM_SCORE:
                 raise ValueError("Each GAD-7 item must be 0-3")
         return v
 

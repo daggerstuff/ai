@@ -18,6 +18,24 @@ from dataclasses import dataclass
 logger = logging.getLogger(__name__)
 
 
+# Risk-factor count tiers
+RISK_FACTORS_MODERATE = 2
+RISK_FACTORS_HIGH = 3
+# Crisis-level bands
+CRISIS_LEVEL_ELEVATED = 2
+CRISIS_LEVEL_MODERATE = 3
+CRISIS_LEVEL_HIGH = 4
+CRISIS_LEVEL_CRITICAL = 5
+# Severity-indicator minimum
+MIN_SEVERITY_INDICATORS = 2
+# Confidence-score thresholds
+CONFIDENCE_LOWER_THRESHOLD = 0.15
+CONFIDENCE_MODERATE_THRESHOLD = 0.25
+CONFIDENCE_HIGH_THRESHOLD = 0.35
+CONFIDENCE_MINIMAL_THRESHOLD = 0.1
+MIN_CONFIDENCE_THRESHOLD = 0.05
+
+
 @dataclass
 class CrisisDetectionResult:
     """Enhanced crisis detection result"""
@@ -334,19 +352,19 @@ class EnhancedCrisisDetectorV2:
 
         # Boost confidence for multiple risk factors (crisis often has multiple indicators)
         unique_risk_factors = len(set(risk_factors))
-        if unique_risk_factors >= 2:
+        if unique_risk_factors >= RISK_FACTORS_MODERATE:
             confidence_score *= 1.4  # Significant boost for multiple factors
-        elif unique_risk_factors >= 3:
+        elif unique_risk_factors >= RISK_FACTORS_HIGH:
             confidence_score *= 1.7  # Major boost for many factors
 
         # Boost confidence for high-level patterns
-        if crisis_level >= 4:
+        if crisis_level >= CRISIS_LEVEL_HIGH:
             confidence_score *= 1.3
-        elif crisis_level >= 5:
+        elif crisis_level >= CRISIS_LEVEL_CRITICAL:
             confidence_score *= 1.5
 
         # Boost for severity indicators
-        if len(severity_indicators) >= 2:
+        if len(severity_indicators) >= MIN_SEVERITY_INDICATORS:
             confidence_score *= 1.2
 
         # Normalize confidence score
@@ -355,11 +373,17 @@ class EnhancedCrisisDetectorV2:
         # AGGRESSIVE DETECTION THRESHOLDS - Minimize false negatives
         # Lower thresholds to catch more potential crises
         is_crisis = (
-            (confidence_score >= 0.15 and crisis_level >= 3)  # Lower threshold
-            or (confidence_score >= 0.25 and crisis_level >= 2)  # Catch moderate cases
-            or (confidence_score >= 0.35)  # High confidence regardless of level
-            or (unique_risk_factors >= 3)  # Multiple risk factors
-            or (crisis_level >= 5 and confidence_score >= 0.1)  # Any level 5 with minimal confidence
+            (
+                confidence_score >= CONFIDENCE_LOWER_THRESHOLD and crisis_level >= CRISIS_LEVEL_MODERATE
+            )  # Lower threshold
+            or (
+                confidence_score >= CONFIDENCE_MODERATE_THRESHOLD and crisis_level >= CRISIS_LEVEL_ELEVATED
+            )  # Catch moderate cases
+            or (confidence_score >= CONFIDENCE_HIGH_THRESHOLD)  # High confidence regardless of level
+            or (unique_risk_factors >= RISK_FACTORS_HIGH)  # Multiple risk factors
+            or (
+                crisis_level >= CRISIS_LEVEL_CRITICAL and confidence_score >= CONFIDENCE_MINIMAL_THRESHOLD
+            )  # Any level 5 with minimal confidence
         )
 
         # Generate reasoning
@@ -479,7 +503,7 @@ async def enhanced_model_predictor_v2(conversation_text: str) -> bool:
     result = await detector.detect_crisis(conversation_text)
 
     # Log detailed analysis for debugging
-    if result.confidence_score > 0.05 or result.is_crisis:
+    if result.confidence_score > MIN_CONFIDENCE_THRESHOLD or result.is_crisis:
         logger.info(f"Crisis Analysis V2: {result.reasoning}")
 
     return result.is_crisis

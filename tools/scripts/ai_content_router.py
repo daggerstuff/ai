@@ -6,6 +6,10 @@ Intelligently analyzes segments and determines optimal Q/A generation strategy
 
 import re
 
+# Sentence-analysis bounds
+MIN_SENTENCE_LENGTH = 10
+MIN_BECAUSE_CLAUSES = 2
+
 
 class AIContentRouter:
     def __init__(self):
@@ -48,7 +52,7 @@ class AIContentRouter:
         }
 
         text_lower = text.lower()
-        sentences = [s.strip() for s in re.split(r"[.!?]+", text) if len(s.strip()) > 10]
+        sentences = [s.strip() for s in re.split(r"[.!?]+", text) if len(s.strip()) > MIN_SENTENCE_LENGTH]
 
         # Analyze conversational structure
         has_dialogue_markers = any(marker in text for marker in [":", "Q:", "A:", "HOST:", "GUEST:"])
@@ -113,7 +117,7 @@ class AIContentRouter:
             explanation_score += 0.4
         if any(phrase in text_lower for phrase in ["definition", "means", "refers to", "is when"]):
             explanation_score += 0.3
-        if len([s for s in sentences if "because" in s.lower()]) >= 2:
+        if len([s for s in sentences if "because" in s.lower()]) >= MIN_BECAUSE_CLAUSES:
             explanation_score += 0.3
         format_scores["explanation_educational"] = explanation_score
 

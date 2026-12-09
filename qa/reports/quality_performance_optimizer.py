@@ -37,6 +37,7 @@ MEDIUM_OPTIMIZATION_POTENTIAL = 5
 HIGH_OPTIMIZATION_POTENTIAL = 15
 MIN_OPTIMIZATION_POTENTIAL_FOR_TARGET = 10
 
+
 @dataclass
 class PerformanceMetric:
     """Performance metric data"""
@@ -389,8 +390,16 @@ class QualityPerformanceOptimizer:
     def _calculate_resource_requirements(self, performance_metrics: list[PerformanceMetric]) -> dict[str, Any]:
         """Calculate resource requirements for optimization"""
         try:
-            high_priority_count = len([m for m in performance_metrics if m.optimization_potential > HIGH_OPTIMIZATION_POTENTIAL])
-            medium_priority_count = len([m for m in performance_metrics if MEDIUM_OPTIMIZATION_POTENTIAL < m.optimization_potential <= HIGH_OPTIMIZATION_POTENTIAL])
+            high_priority_count = len(
+                [m for m in performance_metrics if m.optimization_potential > HIGH_OPTIMIZATION_POTENTIAL]
+            )
+            medium_priority_count = len(
+                [
+                    m
+                    for m in performance_metrics
+                    if MEDIUM_OPTIMIZATION_POTENTIAL < m.optimization_potential <= HIGH_OPTIMIZATION_POTENTIAL
+                ]
+            )
 
             return {
                 "development_hours": high_priority_count * 40 + medium_priority_count * 20,

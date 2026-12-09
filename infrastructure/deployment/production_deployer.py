@@ -20,6 +20,13 @@ from typing import Any
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+# Production-health thresholds
+DEPLOYMENT_SUCCESS_RATE = 0.95
+MAX_ERROR_RATE = 0.01
+P95_RESPONSE_TIME_MS = 200
+MAX_CPU_UTILIZATION = 80
+MAX_MEMORY_UTILIZATION = 80
+
 logger = logging.getLogger(__name__)
 
 
@@ -409,7 +416,7 @@ class ProductionDeployer:
         try:
             # Simulate health check with high success rate
 
-            return random.random() > 0.05  # 95% success rate
+            return random.random() < DEPLOYMENT_SUCCESS_RATE  # 95% success rate
         except Exception:
             return False
 
@@ -440,10 +447,10 @@ class ProductionDeployer:
 
             # Check if metrics are within acceptable thresholds
             success = (
-                metrics["error_rate"] < 0.01  # < 1% error rate
-                and metrics["response_time_p95"] < 200  # < 200ms response time
-                and metrics["cpu_utilization"] < 80  # < 80% CPU
-                and metrics["memory_utilization"] < 80  # < 80% memory
+                metrics["error_rate"] < MAX_ERROR_RATE  # < 1% error rate
+                and metrics["response_time_p95"] < P95_RESPONSE_TIME_MS  # < 200ms response time
+                and metrics["cpu_utilization"] < MAX_CPU_UTILIZATION  # < 80% CPU
+                and metrics["memory_utilization"] < MAX_MEMORY_UTILIZATION  # < 80% memory
             )
 
             return {

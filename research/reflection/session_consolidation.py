@@ -17,6 +17,12 @@ from ai.research.schema import MemoryBlock
 log = logging.getLogger(__name__)
 
 
+# Consolidation thresholds
+MIN_VALENCE_POINTS = 3
+HIGH_AROUSAL_THRESHOLD = 0.7
+NEGATIVE_VALENCE_THRESHOLD = -0.3
+
+
 @dataclass(frozen=True)
 class EmotionalArc:
     start_valence: float
@@ -107,7 +113,7 @@ class SessionConsolidator:
         min_v = min(valences)
         max_v = max(valences)
 
-        if len(valences) >= 3:
+        if len(valences) >= MIN_VALENCE_POINTS:
             first_half = sum(valences[: len(valences) // 2]) / (len(valences) // 2)
             second_half = sum(valences[len(valences) // 2 :]) / (len(valences) - len(valences) // 2)
             if second_half > first_half + 0.1:
@@ -135,9 +141,11 @@ class SessionConsolidator:
     def _identify_unresolved(memories: list[MemoryBlock]) -> list[str]:
         """Identify topics mentioned but not resolved."""
         crisis_memories = [m for m in memories if m.gating.crisis_flag]
-        high_arousal = [m for m in memories if m.emotions.arousal > 0.7]
+        high_arousal = [m for m in memories if m.emotions.arousal > HIGH_AROUSAL_THRESHOLD]
         negative_end = [
-            m for m in memories if m.emotions.valence < -0.3 and m.timestamp == max(x.timestamp for x in memories)
+            m
+            for m in memories
+            if m.emotions.valence < NEGATIVE_VALENCE_THRESHOLD and m.timestamp == max(x.timestamp for x in memories)
         ]
 
         unresolved: list[str] = []

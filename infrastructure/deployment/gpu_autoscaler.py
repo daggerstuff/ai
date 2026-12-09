@@ -17,6 +17,19 @@ from ai.tools.utilities.torch_proxy import torch
 logger = logging.getLogger(__name__)
 
 
+# Utilization thresholds (percent)
+GPU_UTILIZATION_LOW = 20
+GPU_UTILIZATION_HIGH = 80
+GPU_UTILIZATION_SCALE_THRESHOLD = 30
+GPU_UTILIZATION_AVG_HIGH = 70
+# History/sample bounds
+MAX_USAGE_HISTORY = 100
+MAX_SCALING_DECISIONS = 1000
+MIN_USAGE_HISTORY_POINTS = 10
+# Reserved-instance threshold
+RESERVED_INSTANCE_THRESHOLD = 5
+
+
 class ScalingStrategy(Enum):
     """Scaling strategies for GPU resources"""
 
@@ -196,7 +209,7 @@ class Autoscaler:
 
         # Store in history (keep last 100 entries)
         self.usage_history.append(usage)
-        if len(self.usage_history) > 100:
+        if len(self.usage_history) > MAX_USAGE_HISTORY:
             self.usage_history = self.usage_history[-100:]
 
         return usage
@@ -289,7 +302,7 @@ class Autoscaler:
 
         # Record the decision
         self.scaling_decisions.append(decision)
-        if len(self.scaling_decisions) > 1000:
+        if len(self.scaling_decisions) > MAX_SCALING_DECISIONS:
             self.scaling_decisions = self.scaling_decisions[-1000:]
 
         # Update last scaling action time if we're actually scaling
@@ -347,10 +360,10 @@ class Autoscaler:
         hourly_base_cost = self.current_instances * cost_model.hourly_rate
 
         # Adjust for current utilization
-        if utilization < 20:
+        if utilization < GPU_UTILIZATION_LOW:
             # Low utilization - idle costs
             hourly_cost = hourly_base_cost * cost_model.idle_cost_multiplier
-        elif utilization > 80:
+        elif utilization > GPU_UTILIZATION_HIGH:
             # High utilization - full costs
             hourly_cost = hourly_base_cost
         else:
@@ -365,7 +378,7 @@ class Autoscaler:
 
         # Estimate potential savings from optimization
         projected_savings = 0.0
-        if utilization < 30:
+        if utilization < GPU_UTILIZATION_SCALE_THRESHOLD:
             # Could potentially scale down
             potential_savings = hourly_base_cost * 0.3  # Rough estimate
             projected_savings = potential_savings * hours_ahead
@@ -386,7 +399,7 @@ class Autoscaler:
         """Identify the main drivers of costs"""
         drivers = []
 
-        if utilization < 20:
+        if utilization < GPU_UTILIZATION_LOW:
             drivers.append(
                 {
                     "driver": "idle_capacity",
@@ -395,7 +408,7 @@ class Autoscaler:
                     "savings_potential": hourly_base_cost * 0.4,
                 }
             )
-        elif utilization > 80:
+        elif utilization > GPU_UTILIZATION_HIGH:
             drivers.append(
                 {
                     "driver": "high_utilization",
@@ -423,7 +436,7 @@ class Autoscaler:
 
     def optimize_instance_allocation(self) -> dict[str, Any]:
         """Optimize instance allocation based on workload patterns"""
-        if len(self.usage_history) < 10:
+        if len(self.usage_history) < MIN_USAGE_HISTORY_POINTS:
             return {
                 "recommendation": "insufficient_data",
                 "message": "Need more usage data to make optimization recommendations",
@@ -445,11 +458,11 @@ class Autoscaler:
         }
 
         # Make recommendations based on patterns
-        if avg_utilization < 30:
+        if avg_utilization < GPU_UTILIZATION_SCALE_THRESHOLD:
             recommendation["recommendation"] = "scale_down"
             recommendation["recommended_instances"] = max(1, int(self.current_instances * 0.7))
             recommendation["reason"] = f"Average utilization {avg_utilization:.1f}% is low"
-        elif avg_utilization > 70:
+        elif avg_utilization > GPU_UTILIZATION_AVG_HIGH:
             recommendation["recommendation"] = "scale_up"
             recommendation["recommended_instances"] = min(
                 self.scaling_policy.max_instances, int(self.current_instances * 1.3)
@@ -535,7 +548,10 @@ class CostForecaster:
         opportunities = []
 
         # Right-sizing opportunity
-        if utilization < 30 and autoscaler.instance_type not in [InstanceType.CPU_SMALL, InstanceType.GPU_L4]:
+        if utilization < GPU_UTILIZATION_SCALE_THRESHOLD and autoscaler.instance_type not in [
+            InstanceType.CPU_SMALL,
+            InstanceType.GPU_L4,
+        ]:
             opportunities.append(
                 {
                     "opportunity": "right_sizing",
@@ -558,7 +574,7 @@ class CostForecaster:
         )
 
         # Reserved instance opportunity
-        if autoscaler.current_instances >= 5:  # Threshold for reserved instances
+        if autoscaler.current_instances >= RESERVED_INSTANCE_THRESHOLD:  # Threshold for reserved instances
             opportunities.append(
                 {
                     "opportunity": "reserved_instances",

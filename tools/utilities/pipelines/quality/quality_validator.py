@@ -18,6 +18,24 @@ from ai.tools.utilities.pipelines.schemas.conversation_schema import Conversatio
 logger = logging.getLogger("dataset_pipeline.quality_validator")
 
 
+# Conversation-structure requirements
+MIN_DISTINCT_ROLES = 2
+MIN_MESSAGES_FOR_QUALITY = 2
+MULTI_TURN_MESSAGE_THRESHOLD = 2
+# Flow-ratio tiers
+FLOW_RATIO_GOOD = 0.5
+FLOW_RATIO_POOR = 0.2
+# Word-filter and overlap tiers
+MIN_WORD_LENGTH = 3
+OVERLAP_GOOD = 0.3
+OVERLAP_POOR = 0.1
+# Naturalness-ratio tiers
+NATURAL_RATIO_GOOD = 0.6
+NATURAL_RATIO_POOR = 0.3
+MAX_PATTERN_LENGTH = 5
+MAX_REPETITION_COUNT = 2
+
+
 @dataclass
 class QualityResult:
     """Result of quality validation for a conversation."""
@@ -197,7 +215,7 @@ class QualityValidator:
         # Check for alternating speakers (if roles are defined)
         if conversation.messages:
             roles = [msg.role for msg in conversation.messages if msg.role]
-            if len(set(roles)) >= 2:
+            if len(set(roles)) >= MIN_DISTINCT_ROLES:
                 strengths.append("Multiple speakers present")
             else:
                 issues.append("Single speaker conversation")
@@ -246,7 +264,7 @@ class QualityValidator:
         """Validate conversation coherence and flow."""
         score = 1.0
 
-        if len(conversation.messages) < 2:
+        if len(conversation.messages) < MIN_MESSAGES_FOR_QUALITY:
             return score
 
         # Check for conversation flow indicators
@@ -264,10 +282,10 @@ class QualityValidator:
 
         # Calculate flow score
         flow_ratio = flow_indicators / total_messages
-        if flow_ratio > 0.5:
+        if flow_ratio > FLOW_RATIO_GOOD:
             strengths.append("Good conversation flow")
             score += 0.1
-        elif flow_ratio < 0.2:
+        elif flow_ratio < FLOW_RATIO_POOR:
             issues.append("Poor conversation flow")
             score -= 0.2
 
@@ -277,7 +295,7 @@ class QualityValidator:
 
         for message in conversation.messages:
             words = set(self.word_pattern.findall(message.content.lower()))
-            words = {w for w in words if len(w) > 3}  # Filter short words
+            words = {w for w in words if len(w) > MIN_WORD_LENGTH}  # Filter short words
             message_words.append(words)
             all_words.update(words)
 
@@ -292,9 +310,9 @@ class QualityValidator:
 
             if overlaps:
                 avg_overlap = sum(overlaps) / len(overlaps)
-                if avg_overlap > 0.3:
+                if avg_overlap > OVERLAP_GOOD:
                     strengths.append("Good topic consistency")
-                elif avg_overlap < 0.1:
+                elif avg_overlap < OVERLAP_POOR:
                     issues.append("Poor topic consistency")
                     score -= 0.15
 
@@ -322,9 +340,9 @@ class QualityValidator:
         total_patterns = formal_count + natural_count
         if total_patterns > 0:
             natural_ratio = natural_count / total_patterns
-            if natural_ratio > 0.6:
+            if natural_ratio > NATURAL_RATIO_GOOD:
                 strengths.append("Natural, authentic language")
-            elif natural_ratio < 0.3:
+            elif natural_ratio < NATURAL_RATIO_POOR:
                 issues.append("Overly formal or artificial language")
                 score -= 0.2
 
@@ -333,11 +351,11 @@ class QualityValidator:
         for message in conversation.messages:
             # Simple pattern: first 20 characters
             pattern = message.content[:20].lower().strip()
-            if len(pattern) > 5:
+            if len(pattern) > MAX_PATTERN_LENGTH:
                 response_patterns[pattern] += 1
 
         max_repetition = max(response_patterns.values()) if response_patterns else 0
-        if max_repetition > 2:
+        if max_repetition > MAX_REPETITION_COUNT:
             issues.append("Repetitive responses detected")
             score -= 0.15
 
@@ -360,7 +378,7 @@ class QualityValidator:
                 score -= 0.1
 
         # Check if conversation has reasonable closure
-        if len(conversation.messages) > 2:
+        if len(conversation.messages) > MULTI_TURN_MESSAGE_THRESHOLD:
             last_message = conversation.messages[-1].content.lower()
 
             has_closure = any(pattern.search(last_message) for pattern in self.closure_patterns)

@@ -16,6 +16,9 @@ from cli.config import CLIConfig
 from cli.exceptions import CLIAuthError
 from cli.utils import validate_jwt_token
 
+# HTTP unauthorized
+HTTP_UNAUTHORIZED = 401
+
 logger = logging.getLogger("pixelated-ai-cli")
 
 HTTP_OK = 200
@@ -695,7 +698,7 @@ class AuthManager:
         response = self._session.request(method, url, **kwargs)
 
         # Handle authentication errors
-        if response.status_code == 401:
+        if response.status_code == HTTP_UNAUTHORIZED:
             raise AuthenticationError("Authentication required or token invalid")
 
         return response

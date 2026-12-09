@@ -23,6 +23,11 @@ from ai.research.schema import ConsolidationPhase, MemoryBlock
 log = logging.getLogger(__name__)
 
 
+# Valence thresholds
+VALENCE_NEGATIVE_THRESHOLD = -0.2
+VALENCE_POSITIVE_THRESHOLD = 0.2
+
+
 @dataclass(frozen=True)
 class InventoryGroup:
     """A group of memories sharing a common key (session, topic, or valence)."""
@@ -161,9 +166,9 @@ class MemoryInventory:
         }
         for m in self._memories:
             v = m.emotions.valence
-            if v < -0.2:
+            if v < VALENCE_NEGATIVE_THRESHOLD:
                 buckets["negative"].append(m)
-            elif v > 0.2:
+            elif v > VALENCE_POSITIVE_THRESHOLD:
                 buckets["positive"].append(m)
             else:
                 buckets["neutral"].append(m)

@@ -41,6 +41,7 @@ MIN_HEALTHY_COMPLEXITY = 0.4
 MAX_HEALTHY_COMPLEXITY = 0.8
 MIN_HEALTHY_COHERENCE = 0.4
 
+
 @dataclass
 class ConversationMetrics:
     """Individual conversation metrics"""

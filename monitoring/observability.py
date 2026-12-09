@@ -20,6 +20,9 @@ import psutil
 
 from ai.tools.utilities.torch_proxy import torch
 
+# Histogram capacity
+MAX_HISTOGRAM_SAMPLES = 10000
+
 logger = logging.getLogger(__name__)
 
 
@@ -269,7 +272,7 @@ class MetricsCollector:
         self.histograms[name].append(value)
 
         # Keep only recent values to prevent memory issues
-        if len(self.histograms[name]) > 10000:
+        if len(self.histograms[name]) > MAX_HISTOGRAM_SAMPLES:
             self.histograms[name] = self.histograms[name][-1000:]
 
         self.record_metric(

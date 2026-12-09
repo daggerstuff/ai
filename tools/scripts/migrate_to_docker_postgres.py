@@ -25,6 +25,9 @@ DB_CONFIG = {
 }
 
 
+TEST_MIGRATION_LIMIT = 1000
+
+
 def create_tables():
     """Create the conversation tables."""
     try:
@@ -257,7 +260,7 @@ def main():
         migrated = migrate_json_file(file_path)
         total_migrated += migrated
 
-        if total_migrated > 1000:  # Stop after 1000 conversations for initial test
+        if total_migrated > TEST_MIGRATION_LIMIT:  # Stop after 1000 conversations for initial test
             logger.info("Stopping after 1000 conversations for initial test")
             break
 

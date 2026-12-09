@@ -24,6 +24,12 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# Production-readiness score thresholds
+PRODUCTION_READY_SCORE = 95.0
+PRODUCTION_GOOD_SCORE = 90.0
+ENTERPRISE_READY_SCORE = 92.0
+
+
 class ValidationStatus(Enum):
     """Validation status levels"""
 
@@ -254,7 +260,7 @@ class Phase4FinalValidationSystem:
             "status": task.status.value,
             "safety_validations": safety_validations,
             "safety_scores": safety_scores,
-            "production_safety_ready": overall_safety_score >= 95.0,
+            "production_safety_ready": overall_safety_score >= PRODUCTION_READY_SCORE,
         }
 
     async def _validate_test_coverage_final(self, task: Phase4Task) -> dict[str, Any]:
@@ -308,7 +314,7 @@ class Phase4FinalValidationSystem:
             "status": task.status.value,
             "test_coverage_summary": test_coverage_summary,
             "test_scores": test_scores,
-            "test_coverage_ready": overall_test_score >= 95.0,
+            "test_coverage_ready": overall_test_score >= PRODUCTION_READY_SCORE,
         }
 
     async def _validate_deployment_procedures(self, task: Phase4Task) -> dict[str, Any]:
@@ -363,7 +369,7 @@ class Phase4FinalValidationSystem:
             "status": task.status.value,
             "deployment_validations": deployment_validations,
             "deployment_test_results": deployment_test_results,
-            "deployment_ready": overall_deployment_score >= 95.0,
+            "deployment_ready": overall_deployment_score >= PRODUCTION_READY_SCORE,
         }
 
     async def _validate_go_live_preparation(self, task: Phase4Task) -> dict[str, Any]:
@@ -417,7 +423,7 @@ class Phase4FinalValidationSystem:
             "status": task.status.value,
             "go_live_preparations": go_live_preparations,
             "go_live_scores": go_live_scores,
-            "go_live_ready": overall_go_live_score >= 95.0,
+            "go_live_ready": overall_go_live_score >= PRODUCTION_READY_SCORE,
         }
 
     async def _execute_final_enterprise_audit(self, task: Phase4Task) -> dict[str, Any]:
@@ -476,7 +482,7 @@ class Phase4FinalValidationSystem:
             "status": task.status.value,
             "enterprise_audit_results": enterprise_audit_results,
             "final_enterprise_score": final_enterprise_score,
-            "enterprise_ready": final_enterprise_score >= 92.0,
+            "enterprise_ready": final_enterprise_score >= ENTERPRISE_READY_SCORE,
         }
 
     async def _perform_enterprise_audit(self) -> dict[str, Any]:
@@ -555,12 +561,12 @@ class Phase4FinalValidationSystem:
         if (
             all_tasks_passed
             and enterprise_ready
-            and self.overall_production_score >= 95.0
+            and self.overall_production_score >= PRODUCTION_READY_SCORE
             and critical_tasks_passed == total_critical_tasks
         ):
             self.production_readiness = ProductionReadiness.FULLY_READY
             self.deployment_approved = True
-        elif critical_tasks_passed == total_critical_tasks and self.overall_production_score >= 90.0:
+        elif critical_tasks_passed == total_critical_tasks and self.overall_production_score >= PRODUCTION_GOOD_SCORE:
             self.production_readiness = ProductionReadiness.CONDITIONALLY_READY
             self.deployment_approved = False
         else:
@@ -622,8 +628,8 @@ class Phase4FinalValidationSystem:
                 "critical_tasks_required": True,
                 "zero_critical_issues_required": True,
                 "current_status": {
-                    "overall_score_met": self.overall_production_score >= 95.0,
-                    "enterprise_score_met": enterprise_audit["weighted_enterprise_score"] >= 92.0,
+                    "overall_score_met": self.overall_production_score >= PRODUCTION_READY_SCORE,
+                    "enterprise_score_met": enterprise_audit["weighted_enterprise_score"] >= ENTERPRISE_READY_SCORE,
                     "critical_tasks_met": production_assessment["critical_tasks_passed"]
                     == production_assessment["total_critical_tasks"],
                     "no_critical_issues": True,
@@ -654,7 +660,7 @@ class Phase4FinalValidationSystem:
                 ]
             )
         else:
-            if self.overall_production_score < 95.0:
+            if self.overall_production_score < PRODUCTION_READY_SCORE:
                 recommendations.append(
                     f"Improve overall production score from {self.overall_production_score:.1f}% to ≥95%"
                 )

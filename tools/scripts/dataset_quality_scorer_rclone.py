@@ -20,6 +20,23 @@ from rclone_dataset_accessor import (
     list_files_in_directory,
 )
 
+# Dataset-size tiers by file count
+LARGE_DATASET_MIN_FILES = 50
+MEDIUM_DATASET_MIN_FILES = 20
+SMALL_DATASET_MIN_FILES = 10
+# Dataset-size tiers by total bytes
+LARGE_DATASET_MIN_BYTES = 1_000_000_000
+MEDIUM_DATASET_MIN_BYTES = 100_000_000
+SMALL_DATASET_MIN_BYTES = 10_000_000
+MAX_EXPECTED_FIELDS = 10
+INSTRUCTION_WORD_LIMIT = 20
+OUTPUT_WORD_LIMIT = 50
+# Quality-score tiers
+SCORE_EXCELLENT_THRESHOLD = 90
+SCORE_GOOD_THRESHOLD = 75
+SCORE_MINIMUM_THRESHOLD = 60
+EXPECTED_PATH_PARTS = 3
+
 
 def score_completeness(files: list[dict[str, Any]], sample_records: list[dict]) -> float:
     """Score based on file count and record completeness."""
@@ -29,20 +46,20 @@ def score_completeness(files: list[dict[str, Any]], sample_records: list[dict]) 
     score = 50.0  # Base score for having files
 
     # Bonus for file count
-    if len(files) >= 50:
+    if len(files) >= LARGE_DATASET_MIN_FILES:
         score += 20
-    elif len(files) >= 20:
+    elif len(files) >= MEDIUM_DATASET_MIN_FILES:
         score += 15
-    elif len(files) >= 10:
+    elif len(files) >= SMALL_DATASET_MIN_FILES:
         score += 10
 
     # Bonus for size
     total_size = sum(f["size_bytes"] for f in files)
-    if total_size >= 1_000_000_000:  # 1 GB
+    if total_size >= LARGE_DATASET_MIN_BYTES:  # 1 GB
         score += 15
-    elif total_size >= 100_000_000:  # 100 MB
+    elif total_size >= MEDIUM_DATASET_MIN_BYTES:  # 100 MB
         score += 10
-    elif total_size >= 10_000_000:  # 10 MB
+    elif total_size >= SMALL_DATASET_MIN_BYTES:  # 10 MB
         score += 5
 
     # Check sample records for completeness
@@ -67,7 +84,7 @@ def score_consistency(sample_records: list[dict]) -> float:
     for record in sample_records:
         all_fields.update(record.keys())
 
-    if len(all_fields) <= 10:  # Reasonable number of fields
+    if len(all_fields) <= MAX_EXPECTED_FIELDS:  # Reasonable number of fields
         score += 10
 
     # Check for consistent data types
@@ -95,9 +112,9 @@ def score_annotation_quality(sample_records: list[dict]) -> float:
         output = record.get("output", "")
 
         # Length checks
-        if len(instruction) > 20:
+        if len(instruction) > INSTRUCTION_WORD_LIMIT:
             score += 1
-        if len(output) > 50:
+        if len(output) > OUTPUT_WORD_LIMIT:
             score += 1
 
         # Check for placeholder text
@@ -113,11 +130,11 @@ def score_annotation_quality(sample_records: list[dict]) -> float:
 
 def determine_quality_tier(score: float) -> str:
     """Determine quality tier from score."""
-    if score >= 90:
+    if score >= SCORE_EXCELLENT_THRESHOLD:
         return "excellent"
-    if score >= 75:
+    if score >= SCORE_GOOD_THRESHOLD:
         return "good"
-    if score >= 60:
+    if score >= SCORE_MINIMUM_THRESHOLD:
         return "acceptable"
     return "needs_review"
 
@@ -174,7 +191,7 @@ def score_dataset_quality(dataset_name: str, dataset_entry: dict[str, Any]) -> d
         results["quality_tier"] = determine_quality_tier(results["overall_score"])
 
         # Detect anomalies
-        if results["overall_score"] < 60:
+        if results["overall_score"] < SCORE_MINIMUM_THRESHOLD:
             results["anomaly_detected"] = True
 
     except Exception as e:
@@ -232,7 +249,7 @@ def main():
     for result in all_results:
         if "error" not in result:
             parts = result["dataset"].split(".")
-            if len(parts) == 3:
+            if len(parts) == EXPECTED_PATH_PARTS:
                 cat, subcat, name = parts
                 if (
                     cat in registry.get("datasets", {})

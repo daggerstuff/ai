@@ -27,6 +27,10 @@ PREFERENCE_ORDER = [
 ]
 
 
+# Minimum annotations for consensus
+MIN_ANNOTATIONS = 2
+
+
 def normalize_secondary_emotions(raw_values: Any, primary_emotion: str | None = None) -> list[str]:
     """Normalize secondary emotion annotations into a deterministic ordered list."""
     if raw_values is None:
@@ -233,7 +237,7 @@ class ConsensusAgent:
         Returns:
             Consensus annotation dict
         """
-        if len(annotations) < 2:
+        if len(annotations) < MIN_ANNOTATIONS:
             raise ValueError("Need at least 2 annotations for consensus")
 
         # Track agreement

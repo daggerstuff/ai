@@ -84,6 +84,9 @@ if TYPE_CHECKING:
 # ---------------------------------------------------------------------------
 
 
+MIN_POSITIVE_GATES = 2
+
+
 class PrivacyTier(StrEnum):
     """How much identifiable information a source contains."""
 
@@ -678,7 +681,7 @@ class PrivacyContentGates:
         has_name = any(f.pii_type == "name" for f in findings)
         if has_phi or total >= PII_HIGH_THRESHOLD:
             return PrivacyTier.HIGH
-        if total >= 2 or has_name:
+        if total >= MIN_POSITIVE_GATES or has_name:
             return PrivacyTier.MEDIUM
         return PrivacyTier.LOW
 

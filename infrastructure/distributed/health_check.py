@@ -18,6 +18,9 @@ import psutil
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# System-metric warning thresholds (percent)
+RESOURCE_USAGE_WARNING_PERCENT = 85
+
 logger = logging.getLogger(__name__)
 
 
@@ -272,13 +275,13 @@ class HealthCheckManager:
             recommendations.append(f"⚠️  Monitor degraded components: {', '.join(degraded_components)}")
 
         # Check system resource usage
-        if "memory" in system_metrics and system_metrics["memory"]["percent"] > 85:
+        if "memory" in system_metrics and system_metrics["memory"]["percent"] > RESOURCE_USAGE_WARNING_PERCENT:
             recommendations.append("⚠️  Memory usage is high. Consider scaling up or optimizing memory usage.")
 
-        if "disk" in system_metrics and system_metrics["disk"]["percent"] > 85:
+        if "disk" in system_metrics and system_metrics["disk"]["percent"] > RESOURCE_USAGE_WARNING_PERCENT:
             recommendations.append("⚠️  Disk usage is high. Consider cleaning up or adding more storage.")
 
-        if "cpu" in system_metrics and system_metrics["cpu"]["percent"] > 85:
+        if "cpu" in system_metrics and system_metrics["cpu"]["percent"] > RESOURCE_USAGE_WARNING_PERCENT:
             recommendations.append("⚠️  CPU usage is high. Consider scaling up or optimizing performance.")
 
         # If everything is healthy, provide positive feedback

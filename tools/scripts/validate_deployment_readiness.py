@@ -18,6 +18,23 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Dataset coverage tiers (percent)
+LOW_COVERAGE_THRESHOLD_PCT = 5
+HIGH_COVERAGE_THRESHOLD_PCT = 60
+# Readiness data requirements
+MIN_CONVERSATIONS_FOR_READINESS = 1000
+EXPECTED_FILE_COUNT = 400
+MIN_SOURCE_COUNT = 6
+MIN_EXTRACTION_RATE_PCT = 30
+MIN_HIGH_QUALITY_PCT = 40
+# Infrastructure minimums
+MIN_FREE_DISK_GB = 10
+MIN_MEMORY_GB = 4
+RECOMMENDED_MEMORY_GB = 8
+# Overall readiness score floor
+MIN_READINESS_SCORE = 75
+
+
 class DeploymentValidator:
     """Validate all components for Lightning.ai H100 deployment"""
 
@@ -115,9 +132,9 @@ class DeploymentValidator:
             total_expert_conversations = sum(validation["expert_balance"].values())
             for expert, count in validation["expert_balance"].items():
                 percentage = (count / total_expert_conversations) * 100
-                if percentage < 5:
+                if percentage < LOW_COVERAGE_THRESHOLD_PCT:
                     validation["issues"].append(f"Expert {expert} has too few conversations ({percentage:.1f}%)")
-                elif percentage > 60:
+                elif percentage > HIGH_COVERAGE_THRESHOLD_PCT:
                     validation["issues"].append(f"Expert {expert} is over-represented ({percentage:.1f}%)")
 
             # Load configuration
@@ -135,7 +152,7 @@ class DeploymentValidator:
             validation["all_files_present"]
             and validation["data_quality_valid"]
             and validation["config_valid"]
-            and validation["total_conversations"] > 1000
+            and validation["total_conversations"] > MIN_CONVERSATIONS_FOR_READINESS
             and len(validation["issues"]) == 0
         )
 
@@ -219,7 +236,7 @@ class DeploymentValidator:
             disk_usage = shutil.disk_usage(str(get_workspace_root()))
             free_gb = disk_usage.free / (1024**3)
             validation["disk_space_gb"] = free_gb
-            validation["disk_space_sufficient"] = free_gb > 10
+            validation["disk_space_sufficient"] = free_gb > MIN_FREE_DISK_GB
 
             if not validation["disk_space_sufficient"]:
                 validation["issues"].append(f"Insufficient disk space: {free_gb:.1f}GB (need >10GB)")
@@ -227,9 +244,9 @@ class DeploymentValidator:
             # Check memory (recommend at least 8GB, but 4GB+ is workable)
             memory = psutil.virtual_memory()
             memory_gb = memory.available / (1024**3)
-            validation["memory_sufficient"] = memory_gb > 4  # Lowered threshold
+            validation["memory_sufficient"] = memory_gb > MIN_MEMORY_GB  # Lowered threshold
 
-            if memory_gb < 8:
+            if memory_gb < RECOMMENDED_MEMORY_GB:
                 validation["issues"].append(f"Low memory: {memory_gb:.1f}GB (recommended >8GB, but workable)")
 
             # Check Python environment
@@ -285,19 +302,19 @@ class DeploymentValidator:
 
             # Check processing completion
             summary = report.get("multi_dataset_processing_summary", {})
-            if summary.get("total_files_processed", 0) > 400:  # We expect ~443 files
+            if summary.get("total_files_processed", 0) > EXPECTED_FILE_COUNT:  # We expect ~443 files
                 validation["processing_completed"] = True
 
             # Check intelligent agent application
             agent_performance = report.get("intelligent_agent_performance", {})
             extraction_rate = agent_performance.get("extraction_rate", 0)
-            if extraction_rate > 30:  # At least 30% questions extracted
+            if extraction_rate > MIN_EXTRACTION_RATE_PCT:  # At least 30% questions extracted
                 validation["intelligent_agent_applied"] = True
 
             # Check quality improvements
             quality_dist = report.get("quality_distribution", {})
             high_quality_pct = quality_dist.get("quality_percentage", {}).get("high", 0)
-            if high_quality_pct > 40:  # At least 40% high quality
+            if high_quality_pct > MIN_HIGH_QUALITY_PCT:  # At least 40% high quality
                 validation["quality_improvements_achieved"] = True
 
             # Check deduplication
@@ -308,7 +325,7 @@ class DeploymentValidator:
 
             # Check source coverage
             total_sources = summary.get("total_sources_processed", 0)
-            if total_sources >= 6:  # We expect 7 sources
+            if total_sources >= MIN_SOURCE_COUNT:  # We expect 7 sources
                 validation["source_coverage_complete"] = True
 
         except Exception as e:
@@ -387,7 +404,7 @@ class DeploymentValidator:
 
         # Determine overall readiness
         readiness_report["overall_ready"] = (
-            len(readiness_report["critical_issues"]) == 0 and readiness_report["readiness_score"] >= 75
+            len(readiness_report["critical_issues"]) == 0 and readiness_report["readiness_score"] >= MIN_READINESS_SCORE
         )
 
         # Generate next steps
@@ -403,7 +420,7 @@ class DeploymentValidator:
                 readiness_report["next_steps"].append("🔄 Complete multi-dataset processing first")
             if readiness_report["critical_issues"]:
                 readiness_report["next_steps"].append("🔧 Resolve critical issues listed above")
-            if readiness_report["readiness_score"] < 75:
+            if readiness_report["readiness_score"] < MIN_READINESS_SCORE:
                 readiness_report["next_steps"].append("📊 Address validation warnings to improve readiness score")
 
         # Create deployment summary

@@ -17,6 +17,10 @@ from lora_format_converter import LoRAFormatConverter
 sys.path.append("/root/pixelated/ai/prompts/agents")
 from prompt_generator import TherapeuticPromptGenerator
 
+# Content and quality thresholds
+MIN_ASSISTANT_CONTENT_LENGTH = 100
+HIGH_QUALITY_THRESHOLD = 0.75
+
 
 class ComprehensiveDatasetProcessor:
     def __init__(self):
@@ -110,7 +114,10 @@ class ComprehensiveDatasetProcessor:
                 for conv in conversations:
                     if "messages" in conv:
                         for msg in conv["messages"]:
-                            if msg.get("role") == "assistant" and len(msg.get("content", "")) > 100:
+                            if (
+                                msg.get("role") == "assistant"
+                                and len(msg.get("content", "")) > MIN_ASSISTANT_CONTENT_LENGTH
+                            ):
                                 segment = {
                                     "text": msg["content"],
                                     "style": self.classify_style(msg["content"]),
@@ -148,7 +155,10 @@ class ComprehensiveDatasetProcessor:
             for conv in conversations:
                 if "messages" in conv:
                     for msg in conv["messages"]:
-                        if msg.get("role") == "assistant" and len(msg.get("content", "")) > 100:
+                        if (
+                            msg.get("role") == "assistant"
+                            and len(msg.get("content", "")) > MIN_ASSISTANT_CONTENT_LENGTH
+                        ):
                             segment = {
                                 "text": msg["content"],
                                 "style": self.classify_style(msg["content"]),
@@ -220,7 +230,7 @@ class ComprehensiveDatasetProcessor:
                     total_stats["by_style"][pair["style"]] += 1
 
                     # Track quality
-                    quality_level = "high" if pair.get("quality", 0.7) >= 0.75 else "medium"
+                    quality_level = "high" if pair.get("quality", 0.7) >= HIGH_QUALITY_THRESHOLD else "medium"
                     total_stats["by_quality"][quality_level] += 1
 
                     source = pair.get("source", "unknown")

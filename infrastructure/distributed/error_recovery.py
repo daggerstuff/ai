@@ -16,6 +16,12 @@ from typing import Any
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# HTTP status codes and retry bounds
+HTTP_SERVER_ERROR_MIN = 500
+HTTP_TOO_MANY_REQUESTS = 429
+MAX_CALL_COUNT = 3
+SIMULATED_FAILURE_RATE = 0.3
+
 logger = logging.getLogger(__name__)
 
 
@@ -140,7 +146,7 @@ class ErrorRecoveryManager:
         # Check for HTTP errors (if available)
         if hasattr(exception, "status_code"):
             # Retry on server errors and rate limits
-            return exception.status_code >= 500 or exception.status_code == 429
+            return exception.status_code >= HTTP_SERVER_ERROR_MIN or exception.status_code == HTTP_TOO_MANY_REQUESTS
 
         return isinstance(exception, retryable_types)
 
@@ -306,14 +312,14 @@ async def example_error_recovery():
         nonlocal call_count
         call_count += 1
 
-        if call_count <= 3:
+        if call_count <= MAX_CALL_COUNT:
             raise ConnectionError("API temporarily unavailable")
 
         return {"status": "success", "data": "api_response"}
 
     async def unreliable_db_query():
         """Simulate unreliable database query"""
-        if random.random() < 0.3:  # 30% failure rate
+        if random.random() < SIMULATED_FAILURE_RATE:  # 30% failure rate
             raise TimeoutError("Database query timeout")
 
         return {"rows": [{"id": 1, "name": "test"}]}

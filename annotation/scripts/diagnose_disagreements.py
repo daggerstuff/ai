@@ -5,6 +5,9 @@ Diagnostic script to identify disagreements between Dr. A and Dr. B annotations
 import json
 from pathlib import Path
 
+# Max disagreements shown
+MAX_DISAGREEMENTS_SHOWN = 10
+
 
 def load_annotations(filepath):
     """Load annotations from JSONL file"""
@@ -114,7 +117,7 @@ def compare_annotations(dr_a_file, dr_b_file):
         disagree_count = len(disagreements[field])
         (agree_count / total * 100) if total > 0 else 0
 
-        if disagree_count > 0 and disagree_count <= 10:
+        if disagree_count > 0 and disagree_count <= MAX_DISAGREEMENTS_SHOWN:
             for _item in disagreements[field][:5]:
                 pass
 

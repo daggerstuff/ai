@@ -21,6 +21,9 @@ from typing import Any
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Completion thresholds (percent)
+FULL_COMPLETION_PERCENT = 100.0
+
 logger = logging.getLogger(__name__)
 
 
@@ -412,7 +415,9 @@ class ProductionLaunchCoordinator:
             completed = stats["completed"]
             category_status[category]["completion_rate"] = (completed / total) * 100 if total > 0 else 0
 
-        checklist_ready = completion_rate == 100.0 and critical_completion_rate == 100.0
+        checklist_ready = (
+            completion_rate == FULL_COMPLETION_PERCENT and critical_completion_rate == FULL_COMPLETION_PERCENT
+        )
 
         return {
             "total_items": total_items,
@@ -449,7 +454,7 @@ class ProductionLaunchCoordinator:
             critical_roles_covered.append(role_covered)
 
         critical_roles_ready = all(critical_roles_covered)
-        team_ready = availability_rate == 100.0 and critical_roles_ready
+        team_ready = availability_rate == FULL_COMPLETION_PERCENT and critical_roles_ready
 
         return {
             "total_members": total_members,
@@ -481,7 +486,7 @@ class ProductionLaunchCoordinator:
         total_criteria = len(assessment_criteria)
         assessment_score = (passed_criteria / total_criteria) * 100
 
-        go_live_ready = assessment_score == 100.0
+        go_live_ready = assessment_score == FULL_COMPLETION_PERCENT
 
         return {
             "assessment_criteria": assessment_criteria,
@@ -507,7 +512,7 @@ class ProductionLaunchCoordinator:
         total_tests = len(rollback_tests)
         rollback_score = (passed_tests / total_tests) * 100
 
-        rollback_ready = rollback_score == 100.0
+        rollback_ready = rollback_score == FULL_COMPLETION_PERCENT
 
         # Estimate rollback time
         estimated_rollback_time = "15 minutes"  # Based on testing

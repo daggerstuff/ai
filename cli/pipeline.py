@@ -13,6 +13,9 @@ from typing import Any
 
 import requests
 
+# HTTP success
+HTTP_OK = 200
+
 logger = logging.getLogger(__name__)
 
 
@@ -63,7 +66,7 @@ class PipelineManager:
                 headers=self._auth.get_auth_headers(),
                 timeout=self._config.timeout,
             )
-            if response.status_code == 200:
+            if response.status_code == HTTP_OK:
                 data = response.json()
                 return data.get("status", PipelineStatus.RUNNING.value)
             return f"Error: HTTP {response.status_code}"
@@ -78,7 +81,7 @@ class PipelineManager:
                 headers=self._auth.get_auth_headers(),
                 timeout=self._config.timeout,
             )
-            if response.status_code == 200:
+            if response.status_code == HTTP_OK:
                 return "Healthy"
             return f"Unhealthy: HTTP {response.status_code}"
         except requests.RequestException:
@@ -96,7 +99,7 @@ class PipelineManager:
                 params=params,
                 timeout=self._config.timeout,
             )
-            if response.status_code == 200:
+            if response.status_code == HTTP_OK:
                 pipelines = response.json()
                 for p in pipelines:
                     self._pipeline_cache[p["id"]] = p
@@ -143,7 +146,7 @@ class PipelineManager:
                 headers=self._auth.get_auth_headers(),
                 timeout=self._config.timeout,
             )
-            if response.status_code == 200:
+            if response.status_code == HTTP_OK:
                 pipeline = response.json()
                 self._pipeline_cache[pipeline["id"]] = pipeline
                 return pipeline

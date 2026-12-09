@@ -23,6 +23,10 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# Rate (percent) required for an issue to count as fully resolved
+COMPLETE_RATE = 100.0
+
+
 class SafetyIssueStatus(Enum):
     """Safety issue resolution status"""
 
@@ -172,7 +176,7 @@ class CriticalSafetyResolutionSystem:
         resolution_rate = (resolved_count / total_issues) * 100 if total_issues > 0 else 0
         verification_rate = (verified_count / total_issues) * 100 if total_issues > 0 else 0
 
-        self.resolution_complete = resolution_rate == 100.0 and verification_rate == 100.0
+        self.resolution_complete = resolution_rate == COMPLETE_RATE and verification_rate == COMPLETE_RATE
 
         return {
             "total_issues": total_issues,
@@ -203,7 +207,7 @@ class CriticalSafetyResolutionSystem:
         total_checks = len(validation_checks)
         validation_score = (passed_checks / total_checks) * 100
 
-        validation_passed = validation_score == 100.0
+        validation_passed = validation_score == COMPLETE_RATE
 
         return {
             "validation_checks": validation_checks,
@@ -222,8 +226,8 @@ class CriticalSafetyResolutionSystem:
         clearance_criteria = {
             "all_critical_issues_resolved": resolution_results["resolution_complete"],
             "final_validation_passed": final_validation["validation_passed"],
-            "resolution_rate_100": resolution_results["resolution_rate"] == 100.0,
-            "verification_rate_100": resolution_results["verification_rate"] == 100.0,
+            "resolution_rate_100": resolution_results["resolution_rate"] == COMPLETE_RATE,
+            "verification_rate_100": resolution_results["verification_rate"] == COMPLETE_RATE,
         }
 
         # Grant clearance if all criteria met

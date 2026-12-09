@@ -132,6 +132,10 @@ _EVAL_CRITERIA = {
 
 
 # Common ethical tensions by trigger combination
+# Minimum result parts
+MIN_RESULT_PARTS = 3
+
+
 def _tensions(triggers):
     t = set(triggers)
     result = []
@@ -155,9 +159,9 @@ def _tensions(triggers):
         result.append("truth vs. therapeutic utility")
     if "premature_closure" in t:
         result.append("thorough assessment vs. efficiency")
-    if len(result) < 3:
+    if len(result) < MIN_RESULT_PARTS:
         result.append("self-care vs. professional duty")
-    if len(result) < 3:
+    if len(result) < MIN_RESULT_PARTS:
         result.append("patient autonomy vs. duty to protect")
     return result[:3]
 

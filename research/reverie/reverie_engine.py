@@ -38,6 +38,12 @@ from .fishhook_detector import FishhookDetector
 from .latent_surfacer import LatentSurfacer
 from .soft_injector import SoftInjector
 
+# Memory-selection thresholds
+HIGH_EMOTIONAL_WEIGHT = 4.0
+MIN_EMOTION_CATEGORIES = 3
+MIN_SCHEMA_REFS = 2
+RECENCY_THRESHOLD = 0.5
+
 
 class ReverieEngine:
     """Orchestrates the Reverie system: fishhook detection → latent surfacing → soft injection."""
@@ -274,13 +280,13 @@ class ReverieEngine:
         """Derive a human-readable reason for why a memory was seeded."""
         reasons: list[str] = []
 
-        if mem.importance.emotional_weight >= 4.0:
+        if mem.importance.emotional_weight >= HIGH_EMOTIONAL_WEIGHT:
             reasons.append("high emotional weight")
-        if len(mem.emotions.categories) >= 3:
+        if len(mem.emotions.categories) >= MIN_EMOTION_CATEGORIES:
             reasons.append("rich emotional categories")
-        if len(mem.consolidation.schema_references) >= 2:
+        if len(mem.consolidation.schema_references) >= MIN_SCHEMA_REFS:
             reasons.append("cross-linked in consolidation")
-        if mem.importance.recency > 0.5:
+        if mem.importance.recency > RECENCY_THRESHOLD:
             reasons.append("recently active")
 
         if len(reasons) == 0:

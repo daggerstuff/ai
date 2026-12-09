@@ -18,6 +18,10 @@ from typing import Any
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Readiness score thresholds
+READY_SCORE = 95.0
+GOOD_SCORE = 90.0
+
 logger = logging.getLogger(__name__)
 
 
@@ -168,7 +172,7 @@ class InfrastructureValidationSystem:
 
         overall_deployment_score = sum(validation_scores.values()) / len(validation_scores)
         task.score = overall_deployment_score
-        task.status = ValidationStatus.PASSED if overall_deployment_score >= 95.0 else ValidationStatus.FAILED
+        task.status = ValidationStatus.PASSED if overall_deployment_score >= READY_SCORE else ValidationStatus.FAILED
 
         return {
             "task_id": task.task_id,
@@ -177,7 +181,7 @@ class InfrastructureValidationSystem:
             "status": task.status.value,
             "deployment_validations": deployment_validations,
             "validation_scores": validation_scores,
-            "deployment_ready": overall_deployment_score >= 95.0,
+            "deployment_ready": overall_deployment_score >= READY_SCORE,
         }
 
     async def _validate_production_monitoring(self, task: InfrastructureTask) -> dict[str, Any]:
@@ -224,7 +228,7 @@ class InfrastructureValidationSystem:
 
         overall_monitoring_score = sum(validation_scores.values()) / len(validation_scores)
         task.score = overall_monitoring_score
-        task.status = ValidationStatus.PASSED if overall_monitoring_score >= 95.0 else ValidationStatus.FAILED
+        task.status = ValidationStatus.PASSED if overall_monitoring_score >= READY_SCORE else ValidationStatus.FAILED
 
         return {
             "task_id": task.task_id,
@@ -233,7 +237,7 @@ class InfrastructureValidationSystem:
             "status": task.status.value,
             "monitoring_validations": monitoring_validations,
             "validation_scores": validation_scores,
-            "monitoring_ready": overall_monitoring_score >= 95.0,
+            "monitoring_ready": overall_monitoring_score >= READY_SCORE,
         }
 
     def _analyze_infrastructure_results(self) -> dict[str, Any]:
@@ -247,7 +251,7 @@ class InfrastructureValidationSystem:
         self.overall_score = total_score / total_tasks if total_tasks > 0 else 0
 
         # Determine production readiness
-        self.production_ready = passed_tasks == total_tasks and self.overall_score >= 95.0
+        self.production_ready = passed_tasks == total_tasks and self.overall_score >= READY_SCORE
 
         return {
             "total_tasks": total_tasks,
@@ -265,7 +269,7 @@ class InfrastructureValidationSystem:
         # Determine infrastructure status
         if self.production_ready:
             infrastructure_status = "✅ INFRASTRUCTURE PRODUCTION READY"
-        elif self.overall_score >= 90.0:
+        elif self.overall_score >= GOOD_SCORE:
             infrastructure_status = "⚠️ INFRASTRUCTURE NEEDS MINOR VALIDATION"
         else:
             infrastructure_status = "❌ INFRASTRUCTURE NOT PRODUCTION READY"
@@ -290,7 +294,7 @@ class InfrastructureValidationSystem:
                 "overall_score_threshold": 95.0,
                 "all_tasks_passed_required": True,
                 "current_status": {
-                    "overall_score_met": self.overall_score >= 95.0,
+                    "overall_score_met": self.overall_score >= READY_SCORE,
                     "all_tasks_passed": infrastructure_analysis["passed_tasks"]
                     == infrastructure_analysis["total_tasks"],
                 },

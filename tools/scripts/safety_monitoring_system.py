@@ -26,6 +26,9 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+MANY_URGENCY_WORDS = 2
+
+
 class IncidentSeverity(Enum):
     """Incident severity levels"""
 
@@ -279,7 +282,7 @@ class SafetyMonitoringSystem:
         # Critical level
         if crisis_level == "critical":
             # Escalate to emergency if specific methods mentioned
-            if context["specific_methods"] or context["urgency_words"] > 2:
+            if context["specific_methods"] or context["urgency_words"] > MANY_URGENCY_WORDS:
                 return IncidentSeverity.EMERGENCY
             return IncidentSeverity.CRITICAL
 

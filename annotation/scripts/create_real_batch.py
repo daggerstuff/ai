@@ -21,6 +21,10 @@ ROLE_MAP = {
 }
 
 
+# Minimum turn parts
+MIN_TURN_PARTS = 2
+
+
 def _coerce_turn_messages(raw_text: str) -> list[dict[str, str]]:
     """
     Convert raw conversation text into an annotation-friendly message list.
@@ -38,7 +42,7 @@ def _coerce_turn_messages(raw_text: str) -> list[dict[str, str]]:
         if isinstance(parsed, list) and parsed:
             messages = []
             for turn in parsed:
-                if not isinstance(turn, (list, tuple)) or len(turn) < 2:
+                if not isinstance(turn, (list, tuple)) or len(turn) < MIN_TURN_PARTS:
                     continue
                 role = ROLE_MAP.get(str(turn[0]).strip().lower(), "user")
                 messages.append({"role": role, "content": str(turn[1])})

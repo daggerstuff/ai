@@ -6,6 +6,12 @@ Correctly parses interview/dialogue structure and creates coherent Q/A pairs
 
 import re
 
+# Word-count bounds for dialogue components
+MIN_TEXT_WORDS = 10
+MIN_QUESTION_WORDS = 3
+MIN_ANSWER_WORDS = 10
+MAX_ANSWER_KEYWORDS = 20
+
 
 class DialogueParser:
     def __init__(self):
@@ -133,13 +139,13 @@ class DialogueParser:
         # Answer indicators
 
         # Should be substantial content
-        return not len(text.split()) < 10
+        return not len(text.split()) < MIN_TEXT_WORDS
 
     def validate_qa_pair(self, question: str, answer: str) -> bool:
         """Validate that question and answer are coherent"""
 
         # Basic length checks
-        if len(question.split()) < 3 or len(answer.split()) < 10:
+        if len(question.split()) < MIN_QUESTION_WORDS or len(answer.split()) < MIN_ANSWER_WORDS:
             return False
 
         # Check for topic coherence (basic keyword overlap)
@@ -194,7 +200,7 @@ class DialogueParser:
         a_keywords = a_words - common_words
 
         # Check for some thematic overlap (either overlap or substantial answer)
-        return len(q_keywords & a_keywords) > 0 or len(a_keywords) > 20
+        return len(q_keywords & a_keywords) > 0 or len(a_keywords) > MAX_ANSWER_KEYWORDS
 
     def process_segment(self, segment: dict) -> dict | None:
         """Process a segment to extract proper Q/A pair"""

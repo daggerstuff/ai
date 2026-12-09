@@ -6,6 +6,9 @@ from botocore.exceptions import ClientError
 logger = logging.getLogger(__name__)
 
 
+MIN_PATH_PARTS = 2
+
+
 class RcloneS3Paginator:
     def __init__(self, remote):
         self.remote = remote
@@ -21,7 +24,7 @@ class RcloneS3Paginator:
             if not line:
                 continue
             parts = line.split(";")
-            if len(parts) >= 2:
+            if len(parts) >= MIN_PATH_PARTS:
                 path = parts[0]
                 size = int(parts[1])
                 contents.append({"Key": prefix + path, "Size": size, "LastModified": ""})

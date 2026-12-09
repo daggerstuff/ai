@@ -31,6 +31,14 @@ from resume_orchestrator import (
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Test thresholds
+MIN_COMPLETED_PROCESSES = 2
+MAX_RETRY_ATTEMPTS = 3
+MIN_RETRY_ATTEMPTS = 2
+MAX_ORCHESTRATION_SECONDS = 10.0
+FULL_SUCCESS_RATE = 100
+PASSING_SUCCESS_RATE = 80
+
 logger = logging.getLogger(__name__)
 
 
@@ -468,7 +476,7 @@ class AutoResumeTestSuite:
         await asyncio.sleep(2)
 
         # Verify dependency order was respected
-        if len(completion_order) >= 2:
+        if len(completion_order) >= MIN_COMPLETED_PROCESSES:
             fast_index = completion_order.index("dependency_fast")
             slow_index = completion_order.index("dependent_slow")
             assert fast_index < slow_index, "Dependency should complete before dependent"
@@ -673,7 +681,7 @@ class AutoResumeTestSuite:
             retry_attempts.append(process_id)
 
             # Fail first few attempts, succeed on last
-            if len(retry_attempts) < 3:
+            if len(retry_attempts) < MAX_RETRY_ATTEMPTS:
                 raise Exception(f"Simulated failure for {process_id}")
 
             return True
@@ -714,7 +722,7 @@ class AutoResumeTestSuite:
         await asyncio.sleep(5)
 
         # Verify retries occurred
-        assert len(retry_attempts) >= 2, "Should have retry attempts"
+        assert len(retry_attempts) >= MIN_RETRY_ATTEMPTS, "Should have retry attempts"
 
         self.test_results.append(
             {
@@ -778,7 +786,7 @@ class AutoResumeTestSuite:
 
         # Performance assertions
         assert avg_resume_time < 1.0, f"Average resume time too slow: {avg_resume_time:.3f}s"
-        assert total_time < 10.0, f"Total orchestration time too slow: {total_time:.3f}s"
+        assert total_time < MAX_ORCHESTRATION_SECONDS, f"Total orchestration time too slow: {total_time:.3f}s"
 
         self.test_results.append(
             {
@@ -807,7 +815,7 @@ class AutoResumeTestSuite:
         # Overall result
         success_rate = len(passed_tests) / len(self.test_results) * 100 if self.test_results else 0
 
-        if success_rate == 100 or success_rate >= 80:
+        if success_rate == FULL_SUCCESS_RATE or success_rate >= PASSING_SUCCESS_RATE:
             pass
         else:
             pass

@@ -17,6 +17,10 @@ from .session_consolidation import SessionSummary
 log = logging.getLogger(__name__)
 
 
+# Declining-arc threshold
+NEGATIVE_VALENCE_THRESHOLD = -0.3
+
+
 class ActionPriority(StrEnum):
     CRITICAL = "critical"
     HIGH = "high"
@@ -200,7 +204,10 @@ class ActionPipeline:
     def _generate_notifications(self, summary: SessionSummary) -> list[TherapistNotification]:
         notifications: list[TherapistNotification] = []
 
-        if summary.emotional_arc.trend == "declining" and summary.emotional_arc.end_valence < -0.3:
+        if (
+            summary.emotional_arc.trend == "declining"
+            and summary.emotional_arc.end_valence < NEGATIVE_VALENCE_THRESHOLD
+        ):
             self._counter += 1
             notifications.append(
                 TherapistNotification(

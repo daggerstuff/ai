@@ -10,6 +10,14 @@ sys.path.append("/root/pixelated/ai/scripts")
 
 from intelligent_qa_agent import IntelligentQAAgent
 
+# Utterance-length bands (words)
+MEDIUM_UTTERANCE_MIN_WORDS = 6
+MEDIUM_UTTERANCE_MAX_WORDS = 25
+SUBSTANTIAL_RESPONSE_WORDS = 15
+MIN_SENTENCES = 2
+SHORT_FIRST_SENTENCE_WORDS = 3
+LONG_RESPONSE_WORDS = 20
+
 
 class RefinedIntelligentAgent(IntelligentQAAgent):
     def __init__(self):
@@ -123,7 +131,7 @@ class RefinedIntelligentAgent(IntelligentQAAgent):
 
                 # Additional quality factors
                 word_count = len(question.split())
-                if 6 <= word_count <= 25:
+                if MEDIUM_UTTERANCE_MIN_WORDS <= word_count <= MEDIUM_UTTERANCE_MAX_WORDS:
                     base_confidence += 0.1
 
                 # Therapeutic relevance boost
@@ -198,7 +206,7 @@ class RefinedIntelligentAgent(IntelligentQAAgent):
 
                 # Quality checks
                 word_count = len(response.split())
-                if word_count >= 15:  # Substantial response
+                if word_count >= SUBSTANTIAL_RESPONSE_WORDS:  # Substantial response
                     # Boost confidence for longer, more detailed responses
                     length_bonus = min(word_count / 100, 0.2)
                     final_confidence = marker_confidence + length_bonus
@@ -216,12 +224,12 @@ class RefinedIntelligentAgent(IntelligentQAAgent):
 
         # Enhanced fallback: look for natural sentence boundaries
         sentences = re.split(r"[.!?]+", remaining_text)
-        if len(sentences) >= 2:
+        if len(sentences) >= MIN_SENTENCES:
             # Skip first sentence if it's very short (likely fragment)
-            start_idx = 1 if len(sentences[0].split()) < 3 else 0
+            start_idx = 1 if len(sentences[0].split()) < SHORT_FIRST_SENTENCE_WORDS else 0
             response = ". ".join(sentences[start_idx:]).strip()
 
-            if len(response.split()) >= 20:
+            if len(response.split()) >= LONG_RESPONSE_WORDS:
                 return {
                     "response": response,
                     "confidence": 0.4,

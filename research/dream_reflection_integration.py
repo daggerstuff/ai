@@ -37,6 +37,9 @@ from typing import Any
 from .dream_memory_store import DreamMemoryStore, LocalDreamMemoryStore
 from .reflection_types import MemoryCategory, MemoryMetadata
 
+# Minimum patterns for reflection
+MIN_PATTERNS = 2
+
 logger = logging.getLogger(__name__)
 
 
@@ -301,7 +304,7 @@ class DreamReflectionIntegration:
         themes: list[str],
     ) -> ReflectionInsight | None:
         """Generate consolidated insight from multiple patterns."""
-        if len(patterns) < 2:
+        if len(patterns) < MIN_PATTERNS:
             return None
 
         pattern_text = ", ".join(patterns[:3])

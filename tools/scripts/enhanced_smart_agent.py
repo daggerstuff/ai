@@ -5,6 +5,9 @@ Enhanced Smart Agent - Properly cleans and separates Q/A pairs
 
 import re
 
+# Minimum response length for a substantial answer
+MIN_RESPONSE_LENGTH = 50
+
 
 class EnhancedSmartAgent:
     def __init__(self):
@@ -74,11 +77,11 @@ class EnhancedSmartAgent:
                         # Clean up response start
                         response = re.sub(r"^[,\s]*", "", response)
 
-                        if len(response) > 50:  # Ensure substantial response
+                        if len(response) > MIN_RESPONSE_LENGTH:  # Ensure substantial response
                             return question, response
 
                 # If no clear response indicator, take everything after question
-                if len(remaining_text) > 50:
+                if len(remaining_text) > MIN_RESPONSE_LENGTH:
                     # Clean up any leading punctuation/whitespace
                     response = re.sub(r"^[,\s.]*", "", remaining_text).strip()
                     if response:

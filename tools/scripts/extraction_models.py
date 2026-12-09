@@ -8,6 +8,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+# Aggregate-score tiers
+PASSING_SCORE = 0.5
+HIGH_QUALITY_SCORE = 0.7
+
 
 @dataclass
 class ChannelResult:
@@ -32,10 +36,10 @@ class ChannelResult:
     def pass_rate(self) -> float:
         if not self.scores:
             return 0.0
-        return sum(1 for s in self.scores if s >= 0.5) / len(self.scores)
+        return sum(1 for s in self.scores if s >= PASSING_SCORE) / len(self.scores)
 
     @property
     def high_quality_rate(self) -> float:
         if not self.scores:
             return 0.0
-        return sum(1 for s in self.scores if s >= 0.7) / len(self.scores)
+        return sum(1 for s in self.scores if s >= HIGH_QUALITY_SCORE) / len(self.scores)

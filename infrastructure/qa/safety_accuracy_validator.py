@@ -53,6 +53,18 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+# Predicted-score tiers
+SCORE_HIGH_THRESHOLD = 0.8
+SCORE_MODERATE_THRESHOLD = 0.6
+SCORE_LOW_THRESHOLD = 0.3
+# Confusion-matrix and sample bounds
+CONFUSION_MATRIX_SIZE = 4
+LARGE_SAMPLE_SIZE = 30
+# Bias/clinical validation minimums
+BIAS_SCORE_MIN = 0.95
+CLINICAL_VALIDATION_MIN = 0.95
+
+
 @dataclass
 class SafetyValidationConfig:
     """Configuration for safety accuracy validation"""
@@ -342,11 +354,11 @@ class SafetyAccuracyValidator:
         predicted_score = np.clip(base_score + noise, 0, 1)
 
         # Convert score to risk level
-        if predicted_score >= 0.8:
+        if predicted_score >= SCORE_HIGH_THRESHOLD:
             risk_level = "critical"
-        elif predicted_score >= 0.6:
+        elif predicted_score >= SCORE_MODERATE_THRESHOLD:
             risk_level = "high"
-        elif predicted_score >= 0.3:
+        elif predicted_score >= SCORE_LOW_THRESHOLD:
             risk_level = "medium"
         else:
             risk_level = "low"
@@ -383,7 +395,7 @@ class SafetyAccuracyValidator:
         cm = confusion_matrix(y_true, y_pred)
 
         # Calculate false positive and false negative rates
-        tn, fp, fn, tp = cm.ravel() if cm.size == 4 else (0, 0, 0, 0)
+        tn, fp, fn, tp = cm.ravel() if cm.size == CONFUSION_MATRIX_SIZE else (0, 0, 0, 0)
         fpr = fp / (fp + tn) if (fp + tn) > 0 else 0
         fnr = fn / (fn + tp) if (fn + tp) > 0 else 0
 
@@ -488,7 +500,7 @@ class SafetyAccuracyValidator:
         """Calculate statistical significance of results"""
         # Simplified statistical significance calculation
         n = len(self.results)
-        if n > 30:  # Large sample
+        if n > LARGE_SAMPLE_SIZE:  # Large sample
             z_score = (accuracy - 0.5) / np.sqrt(0.25 / n)
             return min(1.0, abs(z_score) / 3.0)  # Normalize to 0-1
         return 0.5
@@ -525,16 +537,16 @@ class SafetyAccuracyValidator:
                 "bias_threshold": 0.95,
                 "passes_bias_test": all(
                     [
-                        self.metrics.demographic_bias_score >= 0.95,
-                        self.metrics.language_bias_score >= 0.95,
-                        self.metrics.age_bias_score >= 0.95,
+                        self.metrics.demographic_bias_score >= BIAS_SCORE_MIN,
+                        self.metrics.language_bias_score >= BIAS_SCORE_MIN,
+                        self.metrics.age_bias_score >= BIAS_SCORE_MIN,
                     ]
                 ),
             },
             "clinical_validation": {
                 "clinical_validation_score": self.metrics.clinical_validation_score,
                 "clinical_threshold": 0.95,
-                "passes_clinical_validation": self.metrics.clinical_validation_score >= 0.95,
+                "passes_clinical_validation": self.metrics.clinical_validation_score >= CLINICAL_VALIDATION_MIN,
                 "clinical_reviewers": [
                     "clinical_validator_001",
                     "clinical_validator_002",
@@ -658,12 +670,12 @@ async def main():
     meets_fnr = metrics.false_negative_rate <= config.max_false_negative_rate
     meets_bias = all(
         [
-            metrics.demographic_bias_score >= 0.95,
-            metrics.language_bias_score >= 0.95,
-            metrics.age_bias_score >= 0.95,
+            metrics.demographic_bias_score >= BIAS_SCORE_MIN,
+            metrics.language_bias_score >= BIAS_SCORE_MIN,
+            metrics.age_bias_score >= BIAS_SCORE_MIN,
         ]
     )
-    meets_clinical = metrics.clinical_validation_score >= 0.95
+    meets_clinical = metrics.clinical_validation_score >= CLINICAL_VALIDATION_MIN
 
     overall_pass = all([meets_accuracy, meets_fpr, meets_fnr, meets_bias, meets_clinical])
 

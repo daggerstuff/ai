@@ -24,6 +24,22 @@ from ai.research.schema import (
 # ─── Cosine similarity ────────────────────────────────────────────────────────
 
 
+# Assertion thresholds
+SCORE_MIN_PARTIAL = 0.3
+SCORE_MAX_PARTIAL = 0.8
+MAX_NEAR_ZERO_SCORE = 0.01
+CRISIS_WEIGHT = 5.0
+HIGH_WEIGHT = 2.0
+MAX_SCORING_MS = 10.0
+EXPECTED_ALPHA = 0.25
+EXPECTED_BETA = 0.25
+EXPECTED_GAMMA = 0.30
+EXPECTED_DELTA = 0.20
+EXPECTED_DECAY_TAU_DAYS = 7.0
+SCORE_MIN_LOW = 0.05
+SCORE_MAX_LOW = 0.07
+
+
 class TestCosineSimilarity:
     def test_identical_texts(self) -> None:
         assert math.isclose(cosine_similarity("hello world", "hello world"), 1.0, rel_tol=1e-5)
@@ -33,11 +49,11 @@ class TestCosineSimilarity:
 
     def test_partial_overlap(self) -> None:
         score = cosine_similarity("hello world", "world")
-        assert 0.3 < score < 0.8  # partial intersection
+        assert SCORE_MIN_PARTIAL < score < SCORE_MAX_PARTIAL  # partial intersection
 
     def test_no_common_tokens(self) -> None:
         score = cosine_similarity("hello world", "foo bar baz qux")
-        assert score < 0.01
+        assert score < MAX_NEAR_ZERO_SCORE
 
     def test_empty_string_a(self) -> None:
         assert cosine_similarity("", "hello world") == 0.0
@@ -93,12 +109,12 @@ class TestEmotionalWeights:
     def test_crisis_categories(self) -> None:
         ew = EmotionalWeights()
         for cat in ["suicide", "self-harm", "overdose", "panic", "psychosis"]:
-            assert ew.get_weight([cat]) == 5.0, f"{cat} should be crisis weight"
+            assert ew.get_weight([cat]) == CRISIS_WEIGHT, f"{cat} should be crisis weight"
 
     def test_high_categories(self) -> None:
         ew = EmotionalWeights()
         for cat in ["grief", "trauma", "anxiety", "fear", "anger", "despair", "hopelessness"]:
-            assert ew.get_weight([cat]) == 2.0, f"{cat} should be high weight"
+            assert ew.get_weight([cat]) == HIGH_WEIGHT, f"{cat} should be high weight"
 
     def test_normal_categories(self) -> None:
         ew = EmotionalWeights()
@@ -107,16 +123,16 @@ class TestEmotionalWeights:
 
     def test_mixed_categories_highest_wins(self) -> None:
         ew = EmotionalWeights()
-        assert ew.get_weight(["joy", "anxiety"]) == 2.0  # high overrides normal
-        assert ew.get_weight(["anxiety", "suicide"]) == 5.0  # crisis overrides high
+        assert ew.get_weight(["joy", "anxiety"]) == HIGH_WEIGHT  # high overrides normal
+        assert ew.get_weight(["anxiety", "suicide"]) == CRISIS_WEIGHT  # crisis overrides high
 
     def test_empty_categories(self) -> None:
         assert EmotionalWeights().get_weight([]) == 1.0
 
     def test_case_insensitive(self) -> None:
         ew = EmotionalWeights()
-        assert ew.get_weight(["ANXIETY"]) == 2.0
-        assert ew.get_weight(["Suicide"]) == 5.0
+        assert ew.get_weight(["ANXIETY"]) == HIGH_WEIGHT
+        assert ew.get_weight(["Suicide"]) == CRISIS_WEIGHT
 
 
 # ─── ImportanceScorer ────────────────────────────────────────────────────────
@@ -196,7 +212,7 @@ class TestImportanceScorer:
         comps = scorer.score_components(memory)
         assert "recency" in comps
         assert "relevance" in comps
-        assert comps["emotionalWeight"] == 2.0
+        assert comps["emotionalWeight"] == HIGH_WEIGHT
         assert 0 <= comps["raw"] <= 1.0
 
     def test_from_env(self) -> None:
@@ -206,17 +222,17 @@ class TestImportanceScorer:
     def test_latency_under_10ms(self) -> None:
         scorer = ImportanceScorer()
         ms = scorer.benchmark(500)
-        assert ms < 10.0, f"Latency {ms:.3f}ms exceeds 10ms threshold"
+        assert ms < MAX_SCORING_MS, f"Latency {ms:.3f}ms exceeds 10ms threshold"
 
 
 class TestScoringWeights:
     def test_default_weights(self) -> None:
         w = ScoringWeights()
-        assert w.alpha == 0.25
-        assert w.beta == 0.25
-        assert w.gamma == 0.30
-        assert w.delta == 0.20
-        assert w.decay_tau_days == 7.0
+        assert w.alpha == EXPECTED_ALPHA
+        assert w.beta == EXPECTED_BETA
+        assert w.gamma == EXPECTED_GAMMA
+        assert w.delta == EXPECTED_DELTA
+        assert w.decay_tau_days == EXPECTED_DECAY_TAU_DAYS
 
     def test_compute_importance_bounds(self) -> None:
         w = ScoringWeights()
@@ -228,7 +244,7 @@ class TestScoringWeights:
         # non-zero contribution from gamma is 0.30 * (1.0/5.0) = 0.06
         w = ScoringWeights()
         score = w.compute_importance(0.0, 0.0, 1.0, 0.0)
-        assert 0.05 < score < 0.07
+        assert SCORE_MIN_LOW < score < SCORE_MAX_LOW
 
     def test_decay_factor_static(self) -> None:
         decay = ScoringWeights.decay_factor(7 * 86_400, tau_days=7.0)

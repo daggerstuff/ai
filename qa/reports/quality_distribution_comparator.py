@@ -46,6 +46,7 @@ CORRELATION_STRONG_THRESHOLD = 0.7
 CORRELATION_MODERATE_THRESHOLD = 0.5
 CORRELATION_WEAK_THRESHOLD = 0.3
 
+
 class QualityDistributionComparator:
     """
     Enterprise-grade comparative analysis for quality distributions.

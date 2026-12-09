@@ -19,6 +19,9 @@ from ai.research.therapeutic_concept_hierarchy import TherapeuticConceptHierarch
 
 from .candidate_retrieval import CandidateDiagnosis
 
+# Minimum evidence match score/ratio
+MIN_MATCH_SCORE = 0.5
+
 
 @dataclass
 class EvidenceFinding:
@@ -177,7 +180,7 @@ class EvidenceScoringEngine:
             weight = leaf.specificity_weight
             total_weight += weight
 
-            if match_score > 0.5:
+            if match_score > MIN_MATCH_SCORE:
                 matched += weight
                 findings.append(
                     EvidenceFinding(
@@ -235,7 +238,7 @@ class EvidenceScoringEngine:
             pattern_lower = pattern.lower()
             keywords = re.findall(r"\b\w+\b", pattern_lower)
             match_ratio = sum(1 for kw in keywords if kw in patient_lower) / max(len(keywords), 1)
-            if match_ratio > 0.5:
+            if match_ratio > MIN_MATCH_SCORE:
                 matched += 1
                 findings.append(
                     EvidenceFinding(
@@ -305,7 +308,7 @@ class EvidenceScoringEngine:
             pattern_lower = pattern.lower()
             keywords = re.findall(r"\b\w+\b", pattern_lower)
             match_ratio = sum(1 for kw in keywords if kw in notes_lower) / max(len(keywords), 1)
-            if match_ratio > 0.5:
+            if match_ratio > MIN_MATCH_SCORE:
                 matched += 1
                 findings.append(
                     EvidenceFinding(

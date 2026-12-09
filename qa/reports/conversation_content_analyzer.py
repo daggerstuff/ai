@@ -50,6 +50,7 @@ HIGH_QUALITY_PCT_THRESHOLD = 60
 # Minimum analyzed conversations before recommendations are meaningful
 MIN_SAMPLE_SIZE_FOR_ANALYSIS = 100
 
+
 @dataclass
 class ContentAnalysis:
     """Conversation content analysis results"""
@@ -397,7 +398,9 @@ class ConversationContentAnalyzer:
                 "average_quality_score": float(avg_quality_score),
                 "word_count_distribution": {
                     "short": len([a for a in content_analyses if a.word_count < WORD_COUNT_SHORT_MAX]),
-                    "medium": len([a for a in content_analyses if WORD_COUNT_MEDIUM_MIN <= a.word_count < WORD_COUNT_MEDIUM_MAX]),
+                    "medium": len(
+                        [a for a in content_analyses if WORD_COUNT_MEDIUM_MIN <= a.word_count < WORD_COUNT_MEDIUM_MAX]
+                    ),
                     "long": len([a for a in content_analyses if a.word_count >= WORD_COUNT_LONG_MIN]),
                 },
             }
@@ -414,7 +417,13 @@ class ConversationContentAnalyzer:
             vocabulary_analysis = {
                 "richness_distribution": {
                     "low": len([a for a in content_analyses if a.vocabulary_richness < VOCABULARY_RICHNESS_LOW_MAX]),
-                    "medium": len([a for a in content_analyses if VOCABULARY_RICHNESS_MEDIUM_MIN <= a.vocabulary_richness < VOCABULARY_RICHNESS_MEDIUM_MAX]),
+                    "medium": len(
+                        [
+                            a
+                            for a in content_analyses
+                            if VOCABULARY_RICHNESS_MEDIUM_MIN <= a.vocabulary_richness < VOCABULARY_RICHNESS_MEDIUM_MAX
+                        ]
+                    ),
                     "high": len([a for a in content_analyses if a.vocabulary_richness >= VOCABULARY_RICHNESS_HIGH_MIN]),
                 },
                 "average_richness": float(avg_vocabulary_richness),
@@ -427,7 +436,13 @@ class ConversationContentAnalyzer:
             # Quality distribution
             quality_distribution = {
                 "low": len([a for a in content_analyses if a.content_quality_score < QUALITY_SCORE_LOW_MAX]),
-                "medium": len([a for a in content_analyses if QUALITY_SCORE_MEDIUM_MIN <= a.content_quality_score < QUALITY_SCORE_MEDIUM_MAX]),
+                "medium": len(
+                    [
+                        a
+                        for a in content_analyses
+                        if QUALITY_SCORE_MEDIUM_MIN <= a.content_quality_score < QUALITY_SCORE_MEDIUM_MAX
+                    ]
+                ),
                 "high": len([a for a in content_analyses if a.content_quality_score >= QUALITY_SCORE_HIGH_MIN]),
             }
 

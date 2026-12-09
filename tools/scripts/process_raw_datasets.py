@@ -14,6 +14,8 @@ sys.path.append("/root/pixelated/ai/prompts/agents")
 sys.path.append("/root/pixelated/ai/prompts/agents")
 from prompt_generator import TherapeuticPromptGenerator
 
+MIN_ASSISTANT_CONTENT_LENGTH = 100
+
 
 class RawDatasetProcessor:
     def __init__(self):
@@ -38,7 +40,7 @@ class RawDatasetProcessor:
             if "messages" in conv:
                 # Extract assistant responses as segments
                 for msg in conv["messages"]:
-                    if msg.get("role") == "assistant" and len(msg.get("content", "")) > 100:
+                    if msg.get("role") == "assistant" and len(msg.get("content", "")) > MIN_ASSISTANT_CONTENT_LENGTH:
                         segment = {
                             "text": msg["content"],
                             "style": self.classify_style(msg["content"]),

@@ -18,6 +18,9 @@ import yaml
 from cli.config import CLIConfig, get_config, save_config
 from cli.utils import get_logger, setup_logging
 
+# Masking bounds
+MIN_MASK_LENGTH = 12
+
 logger = get_logger(__name__)
 
 
@@ -352,7 +355,7 @@ def env_info(_ctx):
             if value:
                 # Mask sensitive values
                 if "KEY" in var or "SECRET" in var:
-                    masked_value = value[:8] + "..." + value[-4:] if len(value) > 12 else "***"
+                    masked_value = value[:8] + "..." + value[-4:] if len(value) > MIN_MASK_LENGTH else "***"
                     click.echo(f"  ✅ {var}: {masked_value}")
                 else:
                     click.echo(f"  ✅ {var}: {value}")

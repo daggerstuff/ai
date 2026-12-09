@@ -20,6 +20,15 @@ from .config import NoteDraftingSettings
 from .models import DraftRequest, DraftResponse, NoteFormat, NoteSections
 from .phi import redact_patient_id, redact_session_id
 
+# Draft structure and confidence thresholds
+MIN_DRAFT_SECTIONS = 2
+LOW_CONFIDENCE_THRESHOLD = 0.5
+VERY_LOW_CONFIDENCE_THRESHOLD = 0.3
+# HTTP status bands
+HTTP_CLIENT_ERROR_MIN = 400
+HTTP_SERVER_ERROR_MIN = 500
+HTTP_TOO_MANY_REQUESTS = 429
+
 logger = logging.getLogger(__name__)
 
 # --- Prompt templates ---
@@ -97,7 +106,7 @@ def _parse_nim_response(
     if json_text.startswith("```"):
         lines = json_text.splitlines()
         # Remove first and last fence lines
-        if len(lines) >= 2:
+        if len(lines) >= MIN_DRAFT_SECTIONS:
             json_text = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:])
 
     try:
@@ -213,9 +222,9 @@ class NoteDraftingService:
         draft_note, sections, confidence = _parse_nim_response(content, request.note_format)
 
         warnings: list[str] = []
-        if confidence < 0.5:
+        if confidence < LOW_CONFIDENCE_THRESHOLD:
             warnings.append("Low confidence score — manual review strongly recommended.")
-        if confidence == 0.3:
+        if confidence == VERY_LOW_CONFIDENCE_THRESHOLD:
             warnings.append("Model response was not valid JSON — raw text returned as fallback.")
 
         logger.info(
@@ -296,7 +305,10 @@ class NoteDraftingService:
                     exc.response.status_code,
                 )
                 # Don't retry on 4xx (except 429)
-                if 400 <= exc.response.status_code < 500 and exc.response.status_code != 429:
+                if (
+                    HTTP_CLIENT_ERROR_MIN <= exc.response.status_code < HTTP_SERVER_ERROR_MIN
+                    and exc.response.status_code != HTTP_TOO_MANY_REQUESTS
+                ):
                     break
             except httpx.HTTPError as exc:
                 last_error = f"HTTP error: {exc} (attempt {attempt})."

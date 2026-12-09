@@ -13,6 +13,11 @@ RE_FILLERS = re.compile(r"\b(um|uh|like|you know)\b", flags=re.IGNORECASE)
 RE_MULTI_COMMA_SPACE = re.compile(r"[,\s]+")
 
 
+# Cleaning thresholds
+MIN_TEXT_LENGTH = 50
+EXPECTED_CONVERSATION_COUNT = 2
+
+
 class DatasetCleaner:
     def __init__(self):
         self.seen_hashes: set[str] = set()
@@ -33,7 +38,7 @@ class DatasetCleaner:
         text = RE_WHITESPACE.sub(" ", text)  # Normalize whitespace again
 
         # Remove very short or empty responses
-        if len(text.strip()) < 50:
+        if len(text.strip()) < MIN_TEXT_LENGTH:
             return ""
 
         return text.strip()
@@ -57,7 +62,7 @@ class DatasetCleaner:
                 return False
 
             convs = conversation["conversations"]
-            if len(convs) != 2:
+            if len(convs) != EXPECTED_CONVERSATION_COUNT:
                 return False
 
             if convs[0]["from"] != "human" or convs[1]["from"] != "gpt":

@@ -29,6 +29,9 @@ import httpx
 logger = logging.getLogger(__name__)
 
 
+HTTP_OK = 200
+
+
 @dataclass(frozen=True)
 class TierLimit:
     """Tokens-per-minute budget and concurrency per tier."""
@@ -115,7 +118,7 @@ class TierResolver:
                 headers={"Authorization": f"Bearer {api_key}"},
                 timeout=self._timeout,
             )
-            if response.status_code == 200:
+            if response.status_code == HTTP_OK:
                 payload = response.json()
                 tier = payload.get("account", {}).get("tier") or payload.get("tier") or payload.get("spending_tier")
                 tier_name = str(tier).strip().lower() if tier else "starter"

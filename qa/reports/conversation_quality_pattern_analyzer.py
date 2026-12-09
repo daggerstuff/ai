@@ -68,6 +68,7 @@ MIN_TOPIC_OVERLAP_RATIO = 0.1
 # Axis label truncation length for dataset names
 LABEL_TRUNCATE_10 = 10
 
+
 class ConversationQualityPatternAnalyzer:
     def __init__(self, db_path: str = str(_PROJECT_ROOT / "ai" / "database" / "conversations.db")):
         self.db_path = db_path
@@ -242,8 +243,12 @@ class ConversationQualityPatternAnalyzer:
                 "mean_quality_score": quality_df["overall_quality"].mean(),
                 "median_quality_score": quality_df["overall_quality"].median(),
                 "quality_std": quality_df["overall_quality"].std(),
-                "high_quality_conversations": len(quality_df[quality_df["overall_quality"] > QUALITY_SCORE_HIGH_THRESHOLD]),
-                "low_quality_conversations": len(quality_df[quality_df["overall_quality"] < QUALITY_SCORE_LOW_THRESHOLD]),
+                "high_quality_conversations": len(
+                    quality_df[quality_df["overall_quality"] > QUALITY_SCORE_HIGH_THRESHOLD]
+                ),
+                "low_quality_conversations": len(
+                    quality_df[quality_df["overall_quality"] < QUALITY_SCORE_LOW_THRESHOLD]
+                ),
             },
             "by_dataset": {
                 dataset: {
@@ -316,8 +321,12 @@ class ConversationQualityPatternAnalyzer:
             "overall_engagement": {
                 "mean_engagement_score": engagement_df["engagement_score"].mean(),
                 "median_engagement_score": engagement_df["engagement_score"].median(),
-                "high_engagement_conversations": len(engagement_df[engagement_df["engagement_score"] > ENGAGEMENT_SCORE_HIGH_THRESHOLD]),
-                "low_engagement_conversations": len(engagement_df[engagement_df["engagement_score"] < ENGAGEMENT_SCORE_LOW_THRESHOLD]),
+                "high_engagement_conversations": len(
+                    engagement_df[engagement_df["engagement_score"] > ENGAGEMENT_SCORE_HIGH_THRESHOLD]
+                ),
+                "low_engagement_conversations": len(
+                    engagement_df[engagement_df["engagement_score"] < ENGAGEMENT_SCORE_LOW_THRESHOLD]
+                ),
             },
             "engagement_by_dataset": engagement_df.groupby("dataset")["engagement_score"]
             .agg(["mean", "median", "std", "count"])
@@ -529,8 +538,12 @@ class ConversationQualityPatternAnalyzer:
             "overall_coherence": {
                 "mean_coherence_score": coherence_df["coherence_score"].mean(),
                 "median_coherence_score": coherence_df["coherence_score"].median(),
-                "high_coherence_conversations": len(coherence_df[coherence_df["coherence_score"] > COHERENCE_SCORE_HIGH_THRESHOLD]),
-                "low_coherence_conversations": len(coherence_df[coherence_df["coherence_score"] < COHERENCE_SCORE_LOW_THRESHOLD]),
+                "high_coherence_conversations": len(
+                    coherence_df[coherence_df["coherence_score"] > COHERENCE_SCORE_HIGH_THRESHOLD]
+                ),
+                "low_coherence_conversations": len(
+                    coherence_df[coherence_df["coherence_score"] < COHERENCE_SCORE_LOW_THRESHOLD]
+                ),
             },
             "coherence_by_dataset": coherence_df.groupby("dataset")["coherence_score"]
             .agg(["mean", "median", "std", "count"])
@@ -742,7 +755,9 @@ class ConversationQualityPatternAnalyzer:
         axes[0, 1].set_xlabel("Dataset")
         axes[0, 1].set_ylabel("Average Quality Score")
         axes[0, 1].set_xticks(range(len(datasets)))
-        axes[0, 1].set_xticklabels([d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets], rotation=45)
+        axes[0, 1].set_xticklabels(
+            [d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets], rotation=45
+        )
 
         # 3. Engagement vs Quality Scatter
         engagement_data = quality_results["engagement_quality"]

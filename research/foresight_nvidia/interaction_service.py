@@ -10,6 +10,9 @@ from ai.research.local_foresight_manager import LocalForesightMemoryManager
 
 from .memory_ingestion_config import MemoryCategory
 
+# Response summary length
+MAX_RESPONSE_SUMMARY_LENGTH = 500
+
 logger = logging.getLogger("foresight_nvidia.interactions")
 
 
@@ -57,7 +60,7 @@ class NvidiaTherapeuticInteractionService:
                 metadata["category"] = MemoryCategory.CRISIS_CONTEXT.value
             self.memory.add_memory(filtered_query, user_id=user_id, metadata=metadata)
 
-        response_summary = response[:500] if len(response) > 500 else response
+        response_summary = response[:500] if len(response) > MAX_RESPONSE_SUMMARY_LENGTH else response
         filtered_response = self.filter_for_storage(f"Assistant provided: {response_summary}")
         if filtered_response:
             metadata = {"role": "assistant", **provider_metadata}

@@ -15,6 +15,9 @@ import importlib
 import logging
 from dataclasses import dataclass
 
+# Critical-difficulty bias threshold
+CRITICAL_BIAS_THRESHOLD = 0.7
+
 logger = logging.getLogger(__name__)
 
 JIT_SCENARIO_BLOCK_LABEL = "jit_scenario_topup"
@@ -115,7 +118,7 @@ class JITScenarioInjector:
         )
 
         domain_gap = payload.get("detected_biases", [None])[0] if payload.get("detected_biases") else None
-        difficulty = "critical" if bias_score >= 0.7 else "high"
+        difficulty = "critical" if bias_score >= CRITICAL_BIAS_THRESHOLD else "high"
 
         self.inject_for_decision(decision, domain_gap=domain_gap, difficulty=difficulty)
 

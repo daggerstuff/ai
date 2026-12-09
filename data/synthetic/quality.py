@@ -20,6 +20,10 @@ _STAGE_PRIORITY = {
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 
+# Minimum turn count
+MIN_TURN_COUNT = 10
+
+
 def content_hash(prompt: str, response: str) -> str:
     digest = hashlib.sha256()
     digest.update(prompt.encode("utf-8"))
@@ -126,7 +130,7 @@ def build_continuity_report(entries: tuple[CorpusEntry, ...]) -> dict[str, objec
             by_continuity_id[continuity_id].append(entry)
         if not isinstance(persona_anchor, str) or not persona_anchor.strip():
             entry_issues.append("missing_persona_anchor")
-        if not isinstance(turn_count, int) or turn_count < 10:
+        if not isinstance(turn_count, int) or turn_count < MIN_TURN_COUNT:
             entry_issues.append("insufficient_turn_count")
 
         if entry_issues:

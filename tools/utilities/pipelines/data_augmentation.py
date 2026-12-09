@@ -11,6 +11,10 @@ from typing import ClassVar
 
 from .schemas.conversation_schema import Conversation
 
+# Augmentation probabilities
+COIN_FLIP_PROBABILITY = 0.5
+SKIP_AUGMENTATION_PROBABILITY = 0.35
+
 
 @dataclass
 class AugmentationConfig:
@@ -138,9 +142,9 @@ class DataAugmenter:
         index = random.randrange(min(len(tokens), 5))
         tokens.insert(index, noise)
 
-        if self.random() < 0.5:
+        if self.random() < COIN_FLIP_PROBABILITY:
             tokens.append("...")
-        if self.random() < 0.5:
+        if self.random() < COIN_FLIP_PROBABILITY:
             tokens[-1] = f"{tokens[-1]}!"
 
         return " ".join(tokens)
@@ -179,7 +183,7 @@ class DataAugmenter:
         return current
 
     def _augment_message(self, message_text: str) -> str:
-        if self.random() <= 0.35:
+        if self.random() <= SKIP_AUGMENTATION_PROBABILITY:
             return self.augment_text(message_text)
         return message_text
 

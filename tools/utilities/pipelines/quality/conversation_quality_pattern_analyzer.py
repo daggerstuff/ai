@@ -201,6 +201,19 @@ ENDS_WITH_QUESTION_MARK = re.compile(r"\?\s*$")
 # ---------------------------------------------------------------------------
 
 
+# Severity threshold for hallucination findings
+HALLUCINATION_SEVERITY_THRESHOLD = 0.5
+# Stemming suffix rules: minimum base length before stripping
+MIN_TERM_LENGTH = 2
+PLURAL_SUFFIX_MIN_LENGTH = 4
+SIMPLE_PLURAL_MIN_LENGTH = 3
+CONSONANT_Y_MIN_LENGTH = 2
+NESS_SUFFIX_MIN_LENGTH = 5
+# Fact-extraction bounds
+MIN_FACT_WORD_LENGTH = 2
+FACT_MISMATCH_TOLERANCE = 0.15
+
+
 @dataclass(frozen=True)
 class ClassificationResult:
     """Single-utterance classification outcome."""
@@ -636,13 +649,13 @@ class HallucinationReport:
         """
         if not self.findings:
             return 0.0
-        hallucinations = sum(1 for f in self.findings if f.severity.numeric >= 0.5)
+        hallucinations = sum(1 for f in self.findings if f.severity.numeric >= HALLUCINATION_SEVERITY_THRESHOLD)
         return hallucinations / len(self.findings)
 
     @property
     def is_hallucinated(self) -> bool:
         """True if any finding is at least MEDIUM severity."""
-        return any(f.severity.numeric >= 0.5 for f in self.findings)
+        return any(f.severity.numeric >= HALLUCINATION_SEVERITY_THRESHOLD for f in self.findings)
 
     def to_dict(self) -> dict:
         """Serialise to a plain dict for JSON logging."""
@@ -860,18 +873,18 @@ def _expand_with_synonyms(terms: set[str]) -> set[str]:
     # Generate morphological variants for each term.
     morph_variants: set[str] = set()
     for term in list(expanded):
-        if len(term) <= 2:
+        if len(term) <= MIN_TERM_LENGTH:
             continue
         # Plural -> singular
-        if term.endswith("ies") and len(term) > 4:
+        if term.endswith("ies") and len(term) > PLURAL_SUFFIX_MIN_LENGTH:
             morph_variants.add(term[:-3] + "y")
-        elif term.endswith("es") and len(term) > 4:
+        elif term.endswith("es") and len(term) > PLURAL_SUFFIX_MIN_LENGTH:
             morph_variants.add(term[:-2])
             morph_variants.add(term[:-1])
-        elif term.endswith("s") and len(term) > 3:
+        elif term.endswith("s") and len(term) > SIMPLE_PLURAL_MIN_LENGTH:
             morph_variants.add(term[:-1])
         # Singular -> plural
-        if term.endswith("y") and len(term) > 2:
+        if term.endswith("y") and len(term) > CONSONANT_Y_MIN_LENGTH:
             morph_variants.add(term[:-1] + "ies")
         elif not term.endswith("s"):
             morph_variants.add(term + "s")
@@ -879,7 +892,7 @@ def _expand_with_synonyms(terms: set[str]) -> set[str]:
         # -ness variants: hopeless -> hopelessness
         if not term.endswith("ness"):
             morph_variants.add(term + "ness")
-        if term.endswith("ness") and len(term) > 5:
+        if term.endswith("ness") and len(term) > NESS_SUFFIX_MIN_LENGTH:
             morph_variants.add(term[:-4])  # hopelessness -> hopeless
         # -ed, -ing variants
         if not term.endswith("ed"):
@@ -1112,7 +1125,7 @@ class HallucinationDetector:
                     "no",
                     "not",
                 }
-                meaningful_words = {w for w in fact_words if w not in stop_words and len(w) > 2}
+                meaningful_words = {w for w in fact_words if w not in stop_words and len(w) > MIN_FACT_WORD_LENGTH}
                 if not meaningful_words:
                     continue
                 # Check each meaningful word for negation
@@ -1259,7 +1272,9 @@ class HallucinationDetector:
 
                 # Check against all numerical facts in the profile
                 for fact_key, fact_value in self._numerical_facts.items():
-                    if (label in fact_key or label in fact_key.replace("_", " ")) and abs(value - fact_value) > 0.15:
+                    if (label in fact_key or label in fact_key.replace("_", " ")) and abs(
+                        value - fact_value
+                    ) > FACT_MISMATCH_TOLERANCE:
                         # Allow tolerance of ±0.15 for floating point
                         findings.append(
                             HallucinationFinding(

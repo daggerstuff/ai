@@ -22,6 +22,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+MIN_CONVERSATIONS_FOR_DEPLOYMENT = 100
+
+
 class LightningH100Deployer:
     """Lightning.ai H100 deployment system for therapeutic AI training"""
 
@@ -92,7 +95,7 @@ class LightningH100Deployer:
         validation_results["dataset_ready"] = (
             len(validation_results["missing_files"]) == 0
             and validation_results["config_valid"]
-            and validation_results["total_conversations"] > 100
+            and validation_results["total_conversations"] > MIN_CONVERSATIONS_FOR_DEPLOYMENT
         )
 
         # Log validation results

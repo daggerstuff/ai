@@ -23,6 +23,9 @@ DB_CONFIG = {
 }
 
 
+TEST_MIGRATION_LIMIT = 500
+
+
 def migrate_jsonl_file(file_path: Path) -> int:
     """Migrate a JSONL conversation file."""
     try:
@@ -83,7 +86,7 @@ def migrate_jsonl_file(file_path: Path) -> int:
                         conn.commit()
                         logger.info(f"Migrated {migrated_count} conversations from {file_path.name}")
 
-                    if migrated_count >= 500:  # Limit for testing
+                    if migrated_count >= TEST_MIGRATION_LIMIT:  # Limit for testing
                         logger.info(f"Stopping at 500 conversations for {file_path.name}")
                         break
 

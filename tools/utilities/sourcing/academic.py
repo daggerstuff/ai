@@ -59,6 +59,11 @@ logger = logging.getLogger("academic_sourcing")
 # ============================================================================
 
 
+# Match/methodology length bounds
+MIN_FINDING_LENGTH = 20
+MIN_METHODOLOGY_LENGTH = 100
+
+
 class SourceType(StrEnum):
     """Supported academic data sources."""
 
@@ -1300,7 +1305,7 @@ class PDFProcessor:
             matches = re.finditer(pattern, text, re.IGNORECASE)
             for match in matches:
                 finding = match[1].strip()
-                if len(finding) > 20:  # Filter out very short matches
+                if len(finding) > MIN_FINDING_LENGTH:  # Filter out very short matches
                     findings.append(finding)
 
         return findings[:10]  # Limit to top 10 findings
@@ -1316,7 +1321,7 @@ class PDFProcessor:
         for pattern in methodology_patterns:
             if match := re.search(pattern, text, re.IGNORECASE | re.DOTALL):
                 methodology = match[1].strip()
-                if len(methodology) > 100:  # Ensure we got substantial content
+                if len(methodology) > MIN_METHODOLOGY_LENGTH:  # Ensure we got substantial content
                     return methodology[:2000]  # Limit length
         return None
 

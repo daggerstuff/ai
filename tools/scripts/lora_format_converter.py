@@ -8,6 +8,8 @@ import json
 import random
 from pathlib import Path
 
+HIGH_QUALITY_THRESHOLD = 0.75
+
 
 class LoRAFormatConverter:
     def __init__(self):
@@ -76,7 +78,7 @@ class LoRAFormatConverter:
                 stats["total_pairs"] += 1
                 stats["by_style"][pair["style"]] += 1
 
-                quality_level = "high" if pair["quality"] >= 0.75 else "medium"
+                quality_level = "high" if pair["quality"] >= HIGH_QUALITY_THRESHOLD else "medium"
                 stats["by_quality"][quality_level] += 1
 
         # Create train/validation split

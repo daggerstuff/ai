@@ -14,6 +14,11 @@ from typing import Any
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Review-score tiers
+REVIEW_SCORE_LOW = 2
+REVIEW_SCORE_MEDIUM = 3
+REVIEW_SCORE_HIGH = 4
+
 logger = logging.getLogger(__name__)
 
 
@@ -549,11 +554,11 @@ class ManualReviewSystem:
         score_ranges = {"1-2": 0, "2-3": 0, "3-4": 0, "4-5": 0}
         for review in reviews:
             score = review.overall_score
-            if score < 2:
+            if score < REVIEW_SCORE_LOW:
                 score_ranges["1-2"] += 1
-            elif score < 3:
+            elif score < REVIEW_SCORE_MEDIUM:
                 score_ranges["2-3"] += 1
-            elif score < 4:
+            elif score < REVIEW_SCORE_HIGH:
                 score_ranges["3-4"] += 1
             else:
                 score_ranges["4-5"] += 1

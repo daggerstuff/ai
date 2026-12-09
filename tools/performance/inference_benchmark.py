@@ -17,6 +17,14 @@ import aiohttp
 import numpy as np
 from tqdm import tqdm
 
+# HTTP status codes
+HTTP_OK = 200
+# Latency targets in seconds (aligned to p95/p99 SLO buckets)
+P95_LATENCY_TARGET_SECONDS = 2.0
+P99_LATENCY_TARGET_SECONDS = 3.0
+# Success-rate target (percent)
+SUCCESS_RATE_TARGET_PERCENT = 99.0
+
 
 @dataclass
 class BenchmarkConfig:
@@ -160,7 +168,7 @@ class InferenceBenchmark:
                     scenario=scenario,
                     response_time=response_time,
                     status_code=response.status,
-                    success=response.status == 200,
+                    success=response.status == HTTP_OK,
                     response_size=len(response_data),
                     timestamp=start_time,
                 )
@@ -255,8 +263,8 @@ class InferenceBenchmark:
         p99 = np.percentile(latencies, 99)
 
         # SLO compliance
-        under_2s = sum(1 for lat in latencies if lat < 2.0)
-        under_3s = sum(1 for lat in latencies if lat < 3.0)
+        under_2s = sum(1 for lat in latencies if lat < P95_LATENCY_TARGET_SECONDS)
+        under_3s = sum(1 for lat in latencies if lat < P99_LATENCY_TARGET_SECONDS)
 
         slo_2s_compliance = (under_2s / len(latencies)) * 100
         slo_3s_compliance = (under_3s / len(latencies)) * 100
@@ -323,16 +331,20 @@ class InferenceBenchmark:
 
         # Overall assessment
 
-        overall_pass = results.success_rate >= 99.0 and results.p95_latency < 2.0 and results.p99_latency < 3.0
+        overall_pass = (
+            results.success_rate >= SUCCESS_RATE_TARGET_PERCENT
+            and results.p95_latency < P95_LATENCY_TARGET_SECONDS
+            and results.p99_latency < P99_LATENCY_TARGET_SECONDS
+        )
 
         if overall_pass:
             pass
         else:
-            if results.success_rate < 99.0:
+            if results.success_rate < SUCCESS_RATE_TARGET_PERCENT:
                 pass
-            if results.p95_latency >= 2.0:
+            if results.p95_latency >= P95_LATENCY_TARGET_SECONDS:
                 pass
-            if results.p99_latency >= 3.0:
+            if results.p99_latency >= P99_LATENCY_TARGET_SECONDS:
                 pass
 
     def save_results(self, results: BenchmarkResults, output_file: str):
@@ -384,7 +396,7 @@ async def main():
         benchmark.save_results(results, args.output)
 
         # Exit with appropriate code
-        if results.success_rate >= 99.0 and results.p95_latency < 2.0:
+        if results.success_rate >= SUCCESS_RATE_TARGET_PERCENT and results.p95_latency < P95_LATENCY_TARGET_SECONDS:
             sys.exit(0)
         else:
             sys.exit(1)

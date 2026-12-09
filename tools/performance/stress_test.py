@@ -12,6 +12,8 @@ import time
 
 import aiohttp
 
+HTTP_OK = 200
+
 
 class StressTest:
     def __init__(self, endpoint: str):
@@ -23,7 +25,7 @@ class StressTest:
             async with session.post(
                 self.endpoint, json={"messages": [{"role": "user", "content": "Test"}]}, timeout=10
             ) as response:
-                return response.status == 200
+                return response.status == HTTP_OK
         except Exception:
             return False
 

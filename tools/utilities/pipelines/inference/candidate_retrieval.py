@@ -21,6 +21,8 @@ from sentence_transformers import SentenceTransformer
 
 from ai.research.therapeutic_concept_hierarchy import TherapeuticConceptHierarchy
 
+MIN_MEMORY_RELEVANCE = 0.3
+
 
 @dataclass
 class RetrievalEvidence:
@@ -216,7 +218,7 @@ class CandidateRetrievalEngine:
 
             # Memory evidence
             memory_score = self._memory_similarity(patient_presentation, cid)
-            if memory_score > 0.3:
+            if memory_score > MIN_MEMORY_RELEVANCE:
                 evidence.append(
                     RetrievalEvidence(
                         source="memory",

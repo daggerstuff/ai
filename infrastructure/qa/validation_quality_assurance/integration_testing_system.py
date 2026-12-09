@@ -23,6 +23,9 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Integration-test time bound
+MAX_PROCESSING_TIME_SECONDS = 10.0
+
 logger = logging.getLogger(__name__)
 
 
@@ -292,7 +295,7 @@ class QAIntegrationTestSuite(unittest.TestCase):
         processing_time = time.time() - start_time
 
         # Verify performance metrics
-        assert processing_time < 10.0  # Should complete within 10 seconds
+        assert processing_time < MAX_PROCESSING_TIME_SECONDS  # Should complete within 10 seconds
         assert len(results) == len(self.test_conversations) * 2
 
         # Test throughput

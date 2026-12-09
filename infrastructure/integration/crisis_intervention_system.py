@@ -16,6 +16,9 @@ from datetime import UTC, datetime, timedelta
 from enum import Enum
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+# Recent-message window
+RECENT_MESSAGE_WINDOW = 3
+
 logger = logging.getLogger(__name__)
 
 
@@ -267,7 +270,9 @@ class CrisisDetectionEngine:
 
     def _assess_conversation_history(self, conversation_history: list[str], risk_factors: list[str]) -> float:
         """Assess conversation history for escalating risk patterns"""
-        recent_messages = conversation_history[-3:] if len(conversation_history) > 3 else conversation_history
+        recent_messages = (
+            conversation_history[-3:] if len(conversation_history) > RECENT_MESSAGE_WINDOW else conversation_history
+        )
 
         risk_score = 0.0
         for msg in recent_messages:

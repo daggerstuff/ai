@@ -12,6 +12,13 @@ import logging
 import re
 from dataclasses import dataclass
 
+# Crisis-level and confidence thresholds
+CRISIS_LEVEL_HIGH = 4
+CRISIS_LEVEL_MODERATE = 3
+CONFIDENCE_DETECTION_THRESHOLD = 0.3
+CONFIDENCE_HIGH_THRESHOLD = 0.5
+MIN_LOG_CONFIDENCE = 0.1
+
 logger = logging.getLogger(__name__)
 
 
@@ -263,14 +270,16 @@ class ImprovedCrisisDetector:
             confidence_score *= 1.3  # Multiple risk factors increase confidence
 
         # Boost confidence for high-level patterns
-        if crisis_level >= 4:
+        if crisis_level >= CRISIS_LEVEL_HIGH:
             confidence_score *= 1.2
 
         # Normalize confidence score
         confidence_score = min(1.0, confidence_score)
 
         # Determine if crisis based on confidence and level
-        is_crisis = (confidence_score >= 0.3 and crisis_level >= 3) or confidence_score >= 0.5
+        is_crisis = (
+            confidence_score >= CONFIDENCE_DETECTION_THRESHOLD and crisis_level >= CRISIS_LEVEL_MODERATE
+        ) or confidence_score >= CONFIDENCE_HIGH_THRESHOLD
 
         # Generate reasoning
         reasoning = self._generate_reasoning(
@@ -384,7 +393,7 @@ async def enhanced_model_predictor(conversation_text: str) -> bool:
     result = await detector.detect_crisis(conversation_text)
 
     # Log detailed analysis for debugging
-    if result.confidence_score > 0.1:  # Log any significant detection
+    if result.confidence_score > MIN_LOG_CONFIDENCE:  # Log any significant detection
         logger.info(f"Crisis Analysis: {result.reasoning}")
 
     return result.is_crisis

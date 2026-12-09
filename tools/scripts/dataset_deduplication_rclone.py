@@ -21,6 +21,8 @@ from rclone_dataset_accessor import (
     RcloneDatasetAccessor,
 )
 
+EXPECTED_PATH_PARTS = 3
+
 
 def compute_record_hash(record: dict[str, Any], key_fields: list[str] | None = None) -> str:
     """Compute SHA256 hash of a record for deduplication."""
@@ -178,7 +180,7 @@ def main():
     for result in all_results:
         if "error" not in result:
             parts = result["dataset"].split(".")
-            if len(parts) == 3:
+            if len(parts) == EXPECTED_PATH_PARTS:
                 cat, subcat, name = parts
                 if (
                     cat in registry.get("datasets", {})

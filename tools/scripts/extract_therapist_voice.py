@@ -56,6 +56,15 @@ except ImportError:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
+# Extraction bounds
+MIN_PARAGRAPH_LENGTH = 100
+MIN_MESSAGES_FOR_ANALYSIS = 3
+OTHER_TEXT_WORD_LIMIT = 10
+# Average-score interpretation bands
+HIGH_AVERAGE_QUALITY = 0.85
+LOW_AVERAGE_QUALITY = 0.05
+
+
 def extract_voice_profile(texts: list[str], channel_name: str) -> dict:
     """Extract voice patterns from a list of transcript texts."""
     profile: dict[str, Any] = {
@@ -295,7 +304,7 @@ def _strip_transcript_metadata(content: str) -> list[str]:
     paragraphs = []
     for raw_para in raw_paragraphs:
         para = raw_para.strip()
-        if len(para) < 100:
+        if len(para) < MIN_PARAGRAPH_LENGTH:
             continue
         if para.startswith("**") and para.endswith("**"):
             continue
@@ -524,7 +533,7 @@ def validate_conversation_quality(conversations: list[dict]) -> dict:
         invalid_roles = roles - allowed_roles
         if invalid_roles:
             role_violations += 1
-        if n_msgs < 3:
+        if n_msgs < MIN_MESSAGES_FOR_ANALYSIS:
             low_msg_count += 1
         has_empty = any(not (m.get("content") or "").strip() for m in msgs)
         if has_empty:
@@ -542,9 +551,9 @@ def validate_conversation_quality(conversations: list[dict]) -> dict:
 
     if scores:
         avg = sum(scores) / len(scores)
-        if avg > 0.85:
+        if avg > HIGH_AVERAGE_QUALITY:
             issues.append(f"High average score ({avg:.3f}) — may indicate verbosity inflation")
-        if avg < 0.05:
+        if avg < LOW_AVERAGE_QUALITY:
             issues.append(f"Near-zero average score ({avg:.3f}) — scorer may not be matching")
     else:
         issues.append("No scores found — conversation annotation may not have run")
@@ -675,7 +684,7 @@ def list_channels():
     if other:
         for _o in sorted(other)[:10]:
             pass
-        if len(other) > 10:
+        if len(other) > OTHER_TEXT_WORD_LIMIT:
             pass
 
 

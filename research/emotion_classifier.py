@@ -19,6 +19,12 @@ import time
 from dataclasses import dataclass, field
 from typing import ClassVar
 
+# Series-quality thresholds
+MIN_SERIES_POINTS = 2
+VARIANCE_THRESHOLD = 0.04
+TREND_DECLINE_THRESHOLD = -0.1
+TREND_IMPROVE_THRESHOLD = 0.1
+
 logger = logging.getLogger(__name__)
 
 # ─── Plutchik wheel categories ────────────────────────────────────────────────
@@ -539,7 +545,7 @@ def _get_env(key: str, fallback: str) -> str:
 
 def _compute_trend(values: list[float], dominances: list[float]) -> str:
     """Classify emotional trajectory from VAD values."""
-    if len(values) < 2:
+    if len(values) < MIN_SERIES_POINTS:
         return "stable"
 
     valence_trend = values[-1] - values[0]
@@ -548,14 +554,14 @@ def _compute_trend(values: list[float], dominances: list[float]) -> str:
     # Check volatility (variance)
     mean = sum(values) / len(values)
     variance = sum((v - mean) ** 2 for v in values) / len(values)
-    if variance > 0.04:
+    if variance > VARIANCE_THRESHOLD:
         return "volatile"
 
     # Escalating: rising arousal + falling valence
-    if valence_trend < -0.1 and dominance_trend < -0.1:
+    if valence_trend < TREND_DECLINE_THRESHOLD and dominance_trend < TREND_DECLINE_THRESHOLD:
         return "escalating"
     # De-escalating: rising valence + rising dominance
-    if valence_trend > 0.1 and dominance_trend > 0.1:
+    if valence_trend > TREND_IMPROVE_THRESHOLD and dominance_trend > TREND_IMPROVE_THRESHOLD:
         return "de-escalating"
 
     return "stable"

@@ -24,6 +24,10 @@ from checkpoint_system import CheckpointManager
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# History and progress bounds
+MAX_RESUME_HISTORY = 1000
+FULL_PROGRESS_PERCENT = 100
+
 logger = logging.getLogger(__name__)
 
 
@@ -307,7 +311,7 @@ class ResumeOrchestrator:
             )
 
             # Keep only last 1000 entries
-            if len(self.resume_history) > 1000:
+            if len(self.resume_history) > MAX_RESUME_HISTORY:
                 self.resume_history = self.resume_history[-1000:]
 
             return success
@@ -453,7 +457,7 @@ class ResumeOrchestrator:
         if await self._check_dependencies_satisfied(process_id):
             # Check if process needs resumption (has incomplete checkpoints)
             recovered_state = self.checkpoint_manager.recover_process(process_id)
-            if recovered_state and recovered_state.progress_percentage < 100:
+            if recovered_state and recovered_state.progress_percentage < FULL_PROGRESS_PERCENT:
                 await self.request_resume(process_id)
 
     def _cleanup_old_data(self):

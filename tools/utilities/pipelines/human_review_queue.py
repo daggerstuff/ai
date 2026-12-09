@@ -38,6 +38,17 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+# Review-queue analysis minimums
+MIN_DECISIONS_FOR_ANALYSIS = 10
+MIN_REASON_COUNT = 3
+MAX_NORMALIZED_LENGTH = 100
+MAX_REVIEW_ITEMS = 20
+# Queue-health thresholds
+LOW_APPROVAL_RATE = 0.2
+HIGH_REJECTION_RATE = 0.5
+QUEUE_DEPTH_WARNING_THRESHOLD = 200
+STALE_REVIEW_HOURS = 48
+
 
 class ReviewStatus(StrEnum):
     """Status of a review item."""
@@ -700,7 +711,7 @@ class ReviewFeedbackCollector:
             "removed_license_review_required": [],
         }
 
-        if len(self._decisions) < 10:
+        if len(self._decisions) < MIN_DECISIONS_FOR_ANALYSIS:
             # Not enough data for recommendations
             return recommendations
 
@@ -710,7 +721,7 @@ class ReviewFeedbackCollector:
         approval_rate = sum(1 for d in self._decisions if d["decision"] == "approved") / len(self._decisions)
 
         # If approval rate is very low (< 20%), thresholds may be too permissive
-        if approval_rate < 0.2:
+        if approval_rate < LOW_APPROVAL_RATE:
             recommendations["adjust_privacy_thresholds"] = True
             recommendations["adjust_crisis_thresholds"] = True
 
@@ -719,7 +730,7 @@ class ReviewFeedbackCollector:
     def _normalize_reason(self, reason: str) -> str:
         normalized = reason.lower().strip()
         normalized = " ".join(normalized.split())
-        if len(normalized) > 100:
+        if len(normalized) > MAX_NORMALIZED_LENGTH:
             normalized = normalized[:100] + "..."
         return normalized
 
@@ -733,7 +744,7 @@ class ReviewFeedbackCollector:
         # Pattern: High rejection rate
         rejected = sum(1 for d in decisions if d["decision"] == "rejected")
         rejection_rate = rejected / len(decisions)
-        if rejection_rate > 0.5:
+        if rejection_rate > HIGH_REJECTION_RATE:
             patterns.append(f"High rejection rate: {rejection_rate:.1%}")
 
         # Pattern: Same reason repeated
@@ -744,7 +755,7 @@ class ReviewFeedbackCollector:
                 reason_counts[reason] = reason_counts.get(reason, 0) + 1
 
         for reason, count in reason_counts.items():
-            if count >= len(decisions) * 0.3 and count >= 3:
+            if count >= len(decisions) * 0.3 and count >= MIN_REASON_COUNT:
                 patterns.append(f"Common rejection reason: '{reason}' ({count} times)")
 
         return patterns
@@ -1360,7 +1371,9 @@ class QueueMetricsExporter:
         if metrics.queue_depth_pending > thresholds.get("queue_depth_pending", 100):
             alerts.append(
                 {
-                    "severity": "warning" if metrics.queue_depth_pending < 200 else "critical",
+                    "severity": "warning"
+                    if metrics.queue_depth_pending < QUEUE_DEPTH_WARNING_THRESHOLD
+                    else "critical",
                     "metric": "queue_depth_pending",
                     "value": metrics.queue_depth_pending,
                     "threshold": thresholds["queue_depth_pending"],
@@ -1378,7 +1391,7 @@ class QueueMetricsExporter:
             if avg_hours > thresholds.get("avg_queue_time_hours", 24):
                 alerts.append(
                     {
-                        "severity": "warning" if avg_hours < 48 else "critical",
+                        "severity": "warning" if avg_hours < STALE_REVIEW_HOURS else "critical",
                         "metric": "avg_queue_time_hours",
                         "value": avg_hours,
                         "threshold": thresholds["avg_queue_time_hours"],
@@ -1446,7 +1459,7 @@ def main() -> None:
         for _item in items[:20]:  # Show first 20
             pass
 
-        if len(items) > 20:
+        if len(items) > MAX_REVIEW_ITEMS:
             pass
 
     elif args.command == "stats":

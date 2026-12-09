@@ -14,6 +14,10 @@ from botocore.exceptions import ClientError
 from path_utils import AI_DIR
 from s3_client_helper import get_s3_client
 
+# Dataset-path component counts
+EXPECTED_FULL_PATH_PARTS = 3
+EXPECTED_PARTIAL_PATH_PARTS = 2
+
 
 class DatasetSyncVerifier:
     """Verifies sync status between GDrive and S3."""
@@ -260,11 +264,11 @@ class DatasetSyncVerifier:
 
                 # Update registry
                 parts = dataset_path_key.split(".")
-                if len(parts) == 3:
+                if len(parts) == EXPECTED_FULL_PATH_PARTS:
                     if "sync_status" not in registry["datasets"][parts[1]][parts[2]]:
                         registry["datasets"][parts[1]][parts[2]]["sync_status"] = {}
                     registry["datasets"][parts[1]][parts[2]]["sync_status"] = sync_status
-                elif len(parts) == 2:
+                elif len(parts) == EXPECTED_PARTIAL_PATH_PARTS:
                     if "sync_status" not in registry[parts[0]][parts[1]]:
                         registry[parts[0]][parts[1]]["sync_status"] = {}
                     registry[parts[0]][parts[1]]["sync_status"] = sync_status

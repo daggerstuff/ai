@@ -54,6 +54,10 @@ except ImportError:
 GUIDELINES_PATH = Path(__file__).resolve().parent.parent / "guidelines.md"
 
 
+# Secondary-emotion probability
+SECONDARY_EMOTION_PROBABILITY = 0.3
+
+
 class AnnotationAgent:
     def __init__(self, persona_name: str, model: str | None = None):
         self.persona_name = persona_name
@@ -180,7 +184,7 @@ format:
             "crisis_label": random.randint(1, 4) if is_crisis else 0,
             "crisis_confidence": random.randint(3, 5),
             "primary_emotion": random.choice(["Sadness", "Fear", "Anger", "Joy", "Neutral"]),
-            "secondary_emotions": ["Fear"] if random.random() < 0.3 else [],
+            "secondary_emotions": ["Fear"] if random.random() < SECONDARY_EMOTION_PROBABILITY else [],
             "emotion_intensity": min(10, max(1, int(random.gauss(avg_intensity, 2)))),
             "valence": round(random.uniform(-1.0, 1.0), 2),
             "arousal": round(random.uniform(0.0, 1.0), 2),

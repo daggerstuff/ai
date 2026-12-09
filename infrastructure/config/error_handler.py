@@ -22,6 +22,9 @@ from urllib.parse import urlparse, urlunparse
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+# Batch-processing bound
+MAX_ERROR_BATCH = 10
+
 logger = logging.getLogger(__name__)
 
 
@@ -330,7 +333,7 @@ class ConfigErrorHandler:
         if "memory" in error.message.lower():
             # Reduce batch size
             current_batch = int(os.getenv("BATCH_SIZE", "100"))
-            if current_batch > 10:
+            if current_batch > MAX_ERROR_BATCH:
                 new_batch = max(10, current_batch // 2)
                 os.environ["BATCH_SIZE"] = str(new_batch)
                 logger.info(f"Reduced batch size to {new_batch} due to memory constraints")

@@ -23,6 +23,10 @@ log = logging.getLogger(__name__)
 DEDUP_THRESHOLD = 0.92
 
 
+# Minimum memories for dedup
+MIN_MEMORIES_FOR_DEDUP = 2
+
+
 @dataclass(frozen=True)
 class DedupCluster:
     """A cluster of near-duplicate memories."""
@@ -61,7 +65,7 @@ class SemanticDeduplicator:
         Returns clusters of duplicates and the deduplicated set.
         """
         t0 = time.perf_counter()
-        if len(memories) < 2:
+        if len(memories) < MIN_MEMORIES_FOR_DEDUP:
             return DedupResult(
                 clusters=[],
                 unique_memories=list(memories),

@@ -6,6 +6,19 @@ Intelligent Q/A Agent - Multi-pattern analysis with nuanced decision making
 import re
 from dataclasses import dataclass
 
+# Word-count bounds for question/response analysis
+MIN_QUESTION_WORDS = 4
+MIN_SUBSTANTIAL_RESPONSE_WORDS = 10
+MIN_REMAINING_TEXT_WORDS = 15
+SHORT_UTTERANCE_MIN_WORDS = 4
+SHORT_UTTERANCE_MAX_WORDS = 20
+LONG_RESPONSE_WORD_LIMIT = 50
+# Score thresholds
+MIN_CONTENT_TYPE_SCORE = 0.3
+HIGH_DIALOGUE_CONFIDENCE = 0.6
+MIN_DIALOGUE_CONFIDENCE = 0.4
+MIN_SEMANTIC_COHERENCE = 0.4
+
 
 @dataclass
 class ContentAnalysis:
@@ -141,7 +154,7 @@ class IntelligentQAAgent:
             for match in matches:
                 question = match.group(1).strip()
                 # Validate it's a substantial question
-                if len(question.split()) >= 4:
+                if len(question.split()) >= MIN_QUESTION_WORDS:
                     questions.append(
                         {
                             "text": question,
@@ -190,7 +203,7 @@ class IntelligentQAAgent:
                 # Clean leading punctuation
                 response = re.sub(r"^[,\s]*", "", response)
 
-                if len(response.split()) >= 10:  # Substantial response
+                if len(response.split()) >= MIN_SUBSTANTIAL_RESPONSE_WORDS:  # Substantial response
                     return {
                         "response": response,
                         "confidence": 0.8,
@@ -198,7 +211,7 @@ class IntelligentQAAgent:
                     }
 
         # Fallback: take everything after question if substantial
-        if len(remaining_text.split()) >= 15:
+        if len(remaining_text.split()) >= MIN_REMAINING_TEXT_WORDS:
             cleaned_response = re.sub(r"^[,\s.]*", "", remaining_text).strip()
             return {
                 "response": cleaned_response,
@@ -238,7 +251,7 @@ class IntelligentQAAgent:
             "story": story_score,
         }
 
-        content_type = max(scores, key=scores.get) if max(scores.values()) > 0.3 else "general"
+        content_type = max(scores, key=scores.get) if max(scores.values()) > MIN_CONTENT_TYPE_SCORE else "general"
 
         return {
             "type": content_type,
@@ -252,7 +265,7 @@ class IntelligentQAAgent:
 
         # Length check
         word_count = len(question.split())
-        if 4 <= word_count <= 20:
+        if SHORT_UTTERANCE_MIN_WORDS <= word_count <= SHORT_UTTERANCE_MAX_WORDS:
             score += 0.2
 
         # Question word presence
@@ -311,7 +324,7 @@ class IntelligentQAAgent:
         overlap_ratio = overlap / len(q_keywords)
 
         # Boost score if response is substantial
-        if len(response.split()) > 50:
+        if len(response.split()) > LONG_RESPONSE_WORD_LIMIT:
             overlap_ratio += 0.2
 
         return min(overlap_ratio, 1.0)
@@ -321,10 +334,10 @@ class IntelligentQAAgent:
 
         # High confidence dialogue with good Q/A extraction
         if (
-            analysis.dialogue_confidence > 0.6
+            analysis.dialogue_confidence > HIGH_DIALOGUE_CONFIDENCE
             and analysis.question_embedded
             and analysis.response_portion
-            and analysis.semantic_coherence > 0.4
+            and analysis.semantic_coherence > MIN_SEMANTIC_COHERENCE
         ):
             return {
                 "input": analysis.question_embedded,
@@ -334,7 +347,7 @@ class IntelligentQAAgent:
             }
 
         # Medium confidence dialogue - try to improve extraction
-        if analysis.dialogue_confidence > 0.4 and analysis.question_embedded:
+        if analysis.dialogue_confidence > MIN_DIALOGUE_CONFIDENCE and analysis.question_embedded:
             # If no clean response boundary, use contextual approach
             if not analysis.response_portion:
                 contextual_question = self.generate_contextual_question(text, style)

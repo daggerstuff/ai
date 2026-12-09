@@ -46,6 +46,12 @@ _SYNTHESIS_LIST_KEYS = (
 )
 
 
+# Percentile and turn-count bounds
+PERCENTILE_90 = 90
+PERCENTILE_95 = 95
+MIN_TURN_COUNT = 10
+
+
 def _clean_text(value: Any) -> str:
     if value is None:
         return ""
@@ -104,9 +110,9 @@ def _entry_id(source: CorpusSource, prompt: str, response: str) -> str:
 def assign_split(entry_id: str, seed: str) -> str:
     digest = hashlib.sha256(f"{seed}:{entry_id}".encode()).hexdigest()
     bucket = int(digest[:8], 16) % 100
-    if bucket < 90:
+    if bucket < PERCENTILE_90:
         return "train"
-    if bucket < 95:
+    if bucket < PERCENTILE_95:
         return "val"
     return "test"
 
@@ -181,7 +187,7 @@ def _continuity_attributes(raw: dict[str, Any], metadata: dict[str, Any]) -> dic
         or (
             "continuity_id" in attributes
             and isinstance(attributes.get("turn_count"), int)
-            and attributes["turn_count"] >= 10
+            and attributes["turn_count"] >= MIN_TURN_COUNT
         )
     ):
         attributes["long_running"] = True

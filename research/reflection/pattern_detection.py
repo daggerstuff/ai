@@ -18,6 +18,14 @@ from .session_consolidation import SessionSummary
 log = logging.getLogger(__name__)
 
 
+# Minimum sample sizes
+MIN_DATA_POINTS = 2
+MIN_SESSIONS = 2
+# Slope significance thresholds
+SLOPE_SIGNIFICANT = 0.02
+SLOPE_DECLINE = -0.02
+
+
 @dataclass(frozen=True)
 class RecurringTheme:
     theme: str
@@ -121,7 +129,7 @@ class PatternDetector:
             if len(session_list) < self._min_freq:
                 continue
             valences = theme_valences[theme]
-            if len(valences) >= 2:
+            if len(valences) >= MIN_DATA_POINTS:
                 first_half = sum(valences[: len(valences) // 2]) / (len(valences) // 2)
                 second_half = sum(valences[len(valences) // 2 :]) / (len(valences) - len(valences) // 2)
                 if second_half > first_half + 0.05:
@@ -148,14 +156,14 @@ class PatternDetector:
 
     def _detect_progress_trends(self, sessions: list[SessionSummary]) -> list[ProgressTrend]:
         """Detect improvement/decline trends in emotional metrics."""
-        if len(sessions) < 2:
+        if len(sessions) < MIN_SESSIONS:
             return []
 
         sorted_sessions = sorted(sessions, key=lambda s: s.timestamp_ms)
         valences = [s.emotional_arc.avg_valence for s in sorted_sessions]
 
         slope = self._linear_slope(valences)
-        direction = "improving" if slope > 0.02 else "declining" if slope < -0.02 else "stable"
+        direction = "improving" if slope > SLOPE_SIGNIFICANT else "declining" if slope < SLOPE_DECLINE else "stable"
         confidence = min(abs(slope) * 10, 1.0)
 
         return [
@@ -213,7 +221,7 @@ class PatternDetector:
 
     def _analyze_interventions(self, sessions: list[SessionSummary]) -> list[InterventionResult]:
         """Track intervention effectiveness via valence changes."""
-        if len(sessions) < 2:
+        if len(sessions) < MIN_SESSIONS:
             return []
 
         sorted_sessions = sorted(sessions, key=lambda s: s.timestamp_ms)
@@ -241,7 +249,7 @@ class PatternDetector:
     def _linear_slope(values: list[float]) -> float:
         """Simple linear regression slope."""
         n = len(values)
-        if n < 2:
+        if n < MIN_DATA_POINTS:
             return 0.0
         x_mean = (n - 1) / 2
         y_mean = sum(values) / n

@@ -23,6 +23,18 @@ from checkpoint_utils import (
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Test thresholds
+PROGRESS_TOLERANCE = 0.1
+EXPECTED_COMPLETED_STEPS = 10
+FULL_PROGRESS_PERCENT = 100.0
+MAX_HEALTH_SCORE = 100
+EXPECTED_PROCESS_COUNT = 5
+MAX_CREATION_SECONDS = 0.1
+MAX_LOADING_SECONDS = 0.05
+MAX_TEST_STORAGE_GB = 0.05
+FULL_SUCCESS_RATE = 100
+PASSING_SUCCESS_RATE = 80
+
 logger = logging.getLogger(__name__)
 
 
@@ -168,7 +180,7 @@ class CheckpointTestSuite:
             )
 
             expected_progress = (step / total_steps) * 100
-            assert abs(updated_state.progress_percentage - expected_progress) < 0.1, (
+            assert abs(updated_state.progress_percentage - expected_progress) < PROGRESS_TOLERANCE, (
                 f"Progress mismatch: expected {expected_progress}, got {updated_state.progress_percentage}"
             )
 
@@ -220,7 +232,7 @@ class CheckpointTestSuite:
 
         assert recovered_state is not None, "Process recovery should succeed"
         assert recovered_state.process_id == process_id, "Recovered process ID mismatch"
-        assert recovered_state.completed_steps == 10, "Recovered progress mismatch"
+        assert recovered_state.completed_steps == EXPECTED_COMPLETED_STEPS, "Recovered progress mismatch"
         assert recovered_state.current_step == "Halfway point", "Recovered step mismatch"
 
         # Continue from recovered state
@@ -231,7 +243,7 @@ class CheckpointTestSuite:
         )
 
         final_state = self.manager.active_processes[process_id]
-        assert final_state.progress_percentage == 100.0, "Should reach 100% after recovery"
+        assert final_state.progress_percentage == FULL_PROGRESS_PERCENT, "Should reach 100% after recovery"
 
         self.test_results.append(
             {
@@ -301,7 +313,7 @@ class CheckpointTestSuite:
 
         # Health score should be reasonable
         health_score = health_report["health_score"]
-        assert 0 <= health_score <= 100, f"Health score should be 0-100, got {health_score}"
+        assert 0 <= health_score <= MAX_HEALTH_SCORE, f"Health score should be 0-100, got {health_score}"
 
         # Should have system metrics
         metrics = health_report["metrics"]
@@ -348,7 +360,7 @@ class CheckpointTestSuite:
         tasks = [create_process_with_checkpoints(i) for i in range(5)]
         completed_processes = await asyncio.gather(*tasks)
 
-        assert len(completed_processes) == 5, "All concurrent processes should complete"
+        assert len(completed_processes) == EXPECTED_PROCESS_COUNT, "All concurrent processes should complete"
 
         # Verify all processes completed successfully
         for process_id in completed_processes:
@@ -448,8 +460,8 @@ class CheckpointTestSuite:
         avg_loading_time = loading_time / 10
 
         # Performance assertions
-        assert avg_creation_time < 0.1, f"Checkpoint creation too slow: {avg_creation_time:.3f}s"
-        assert avg_loading_time < 0.05, f"Checkpoint loading too slow: {avg_loading_time:.3f}s"
+        assert avg_creation_time < MAX_CREATION_SECONDS, f"Checkpoint creation too slow: {avg_creation_time:.3f}s"
+        assert avg_loading_time < MAX_LOADING_SECONDS, f"Checkpoint loading too slow: {avg_loading_time:.3f}s"
 
         # Cleanup
         for checkpoint_id in checkpoint_ids:
@@ -487,7 +499,7 @@ class CheckpointTestSuite:
                 stats = self.manager.storage.get_storage_stats()
                 storage_gb = stats["total_size_bytes"] / (1024**3)
 
-                if storage_gb > 0.05:  # 50MB limit for test
+                if storage_gb > MAX_TEST_STORAGE_GB:  # 50MB limit for test
                     break
 
         except Exception:
@@ -571,7 +583,7 @@ class CheckpointTestSuite:
         # Overall result
         success_rate = len(passed_tests) / len(self.test_results) * 100 if self.test_results else 0
 
-        if success_rate == 100 or success_rate >= 80:
+        if success_rate == FULL_SUCCESS_RATE or success_rate >= PASSING_SUCCESS_RATE:
             pass
         else:
             pass
