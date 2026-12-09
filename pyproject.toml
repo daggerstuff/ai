@@ -285,9 +285,6 @@ ignore = []
     "DTZ007",
     "E501",
     "PLC0415",
-    "PLR0912",
-    "PLR0913",
-    "PLR0917",
     "PT011",
     "SIM117",
     "UP035",
@@ -685,12 +682,12 @@ ignore = []
 # tree, exactly matching the rule set each tree actually violates. Correctness
 # rules (F*, E9*, S*, B*, DTZ*, RUF006/100, PLW0127/0602, RUF034) stay enabled
 # everywhere and are fixed, not ignored.
-"annotation/**/*.py" = ["E402", "PLR0912", "PLW2901", "SIM102"]
+"annotation/**/*.py" = ["E402", "PLW2901", "SIM102"]
 "benchmarks/**/*.py" = ["PLC0415"]
-"configs/**/*.py" = ["PLC0415", "PLR0915"]
-"data/**/*.py" = ["ARG001", "ARG002", "E501", "N801", "N806", "PLC0415", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW2901", "PT006", "PT011", "PT017", "PT018", "RET504", "RUF043", "T201", "TID252", "UP042"]
+"configs/**/*.py" = ["PLC0415"]
+"data/**/*.py" = ["ARG001", "ARG002", "E501", "N801", "N806", "PLC0415", "PLW2901", "PT006", "PT011", "PT017", "PT018", "RET504", "RUF043", "T201", "TID252", "UP042"]
 "ehr/**/*.py" = ["E501"]
-"evals/**/*.py" = ["ARG001", "ARG004", "E402", "E501", "PLR0911", "RUF012", "UP042"]
+"evals/**/*.py" = ["ARG001", "ARG004", "E402", "E501", "RUF012", "UP042"]
 "inference/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "E402", "E501", "PLC0206", "PLC0415", "PLW1508", "PLW1510", "PLW2901", "PT011", "PT019", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "TID252", "UP042"]
 "infrastructure/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "N818", "PLC0206", "PLC0415", "PLW1510", "PLW2901", "PT019", "RUF012", "SIM102", "SIM108", "SIM115"]
 "memory/**/*.py" = ["E402", "N815", "PLC0415", "TID252"]
@@ -698,7 +695,7 @@ ignore = []
 "monitoring/**/*.py" = ["E501"]
 "multimodal/**/*.py" = ["TID252"]
 "pipelines/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "C416", "E402", "E501", "E741", "N801", "N806", "N812", "PLC0206", "PLC0415", "PLW1510", "PLW2901", "PT028", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115", "T201"]
-"pkg_mera/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "E402", "E501", "N802", "N806", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW2901", "RET504", "RUF012", "RUF022", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "TID252", "UP042"]
+"pkg_mera/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "E402", "E501", "N802", "N806", "PLC0206", "PLC0415", "PLW2901", "RET504", "RUF012", "RUF022", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "TID252", "UP042"]
 "qa/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "C416", "E402", "E501", "E741", "N806", "PLC0206", "PLC0415", "PLW2901", "PT011", "PT018", "PT019", "RET504", "RUF012", "RUF059", "SIM102", "SIM105", "SIM115", "SIM117", "T201", "TID252", "UP042"]
 "rag/**/*.py" = ["E402", "E501", "PLC0415", "T201"]
 "receipts/**/*.py" = ["PLC0415"]
@@ -706,6 +703,28 @@ ignore = []
 "scripts/**/*.py" = ["ARG001", "PLC0415"]
 "sourcing/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "E402", "E501", "E741", "N801", "N812", "PLC0415", "PLW2901", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM105", "SIM115", "T201"]
 "tests/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "PLC0415", "PT011", "PT018", "PT019", "PT027", "RUF059", "SIM115"]
+# PIX-5314 closeout: Click command callbacks, dataset-generation
+# scripts, eval test factories, and pkg_mera dispatch internals keep
+# documented exceptions; prompts/agents + safety filter stay excepted
+# per M1 policy.
+"annotation/scripts/create_real_batch.py" = ["PLR0912"]
+"cli/commands/auth.py" = ["PLR0912"]
+"cli/commands/cli_interface.py" = ["PLR0913", "PLR0917"]
+"cli/commands/config.py" = ["PLR0912"]
+"cli/commands/mcp_connect.py" = ["PLR0912"]
+"cli/commands/pipeline.py" = ["PLR0913", "PLR0917"]
+"cli/progress.py" = ["PLR0913", "PLR0917"]
+"data/synthetic/assets/empathy_nightmare_fuel/generate.py" = ["PLR0913", "PLR0917"]
+"data/synthetic/normalize.py" = ["PLR0912"]
+"data/synthetic/wrapper/pal_framework/build_unified_sft.py" = ["PLR0913", "PLR0917"]
+"data/synthetic/wrapper/pal_framework/lint_dpo_dataset.py" = ["PLR0912"]
+"evals/diagnosis_arena/judge.py" = ["PLR0911"]
+"pkg_mera/platform/deep_rare/agents/symptom_analyzer.py" = ["PLR0913", "PLR0917"]
+"pkg_mera/platform/deep_rare/agents/test_interpreter.py" = ["PLR0911", "PLR0912"]
+"pkg_mera/platform/deep_rare/evaluator.py" = ["PLR0912", "PLR0915"]
+"pkg_mera/platform/deep_rare/orchestrator.py" = ["PLR0912", "PLR0913", "PLR0915", "PLR0917"]
+"pkg_mera/platform/patient_psi/engine.py" = ["PLR0911"]
+"pkg_mera/platform/pixelated_empathy_platform.py" = ["PLR0913", "PLR0917"]
 # PIX-5314: tools/ is a script/utility tree (dataset ops scripts and
 # pipeline internals); per-file documented exceptions. DataDesigner is
 # already excluded from ruff as a vendored project.
@@ -780,7 +799,7 @@ ignore = []
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 
 # Smoke script bootstraps sys.path before importing the packages it exercises.
-"data/synthetic/wrapper/pal_framework/run_phase6_smoke.py" = ["E402"]
+"data/synthetic/wrapper/pal_framework/run_phase6_smoke.py" = [ "E402", "PLR0915" ]
 
 # Mock OpenAI client shape: lowercase class names mirror client.chat.completions.
 "qa/testing/test_emotions_service.py" = ["N801"]
@@ -981,7 +1000,7 @@ ignore = []
 "qa/validation/therapy_bench/review_kit.py" = ["T201"]
 "tools/utilities/platform/mental_ift_orchestrator.py" = ["T201"]
 "configs/jit_scenario_injector.py" = ["PLC0415"]
-"configs/validate_phase2.py" = ["PLC0415"]
+"configs/validate_phase2.py" = [ "PLC0415", "PLR0915" ]
 "inference/api/emotions_service.py" = ["PLC0415"]
 "inference/api/mcp_server/auth/middleware.py" = ["PLC0415"]
 "inference/api/memory/tests/test_memory_manager.py" = ["PLC0415"]
