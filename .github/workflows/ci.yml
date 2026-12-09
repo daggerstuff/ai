@@ -44,9 +44,15 @@ jobs:
           git -C "$DOCS_DIR" fetch --depth 1 origin "$DOCS_SHA"
           git -C "$DOCS_DIR" checkout --detach FETCH_HEAD
 
+      # tests/ is the root conformance suite, collected alongside qa/testing/.
+      # tests/training/ and tests/pipelines/ are still listed explicitly for
+      # continuity; pytest dedupes them by node ID, so tests/ costs no double
+      # count. Two root-level asymmetries (test_defense_endpoint.py and
+      # api_tests/test_api_comprehensive.py) are excluded in pytest.ini addopts,
+      # with the justifications recorded there.
       - name: Run unit tests
         run: |
-          uv run pytest training/tests/ qa/testing/ tests/training/ tests/pipelines/ \
+          uv run pytest training/tests/ qa/testing/ tests/training/ tests/pipelines/ tests/ \
             --ignore=qa/testing/test_extraction_modules.py \
             --ignore=qa/testing/test_receipt_persistence.py \
             --ignore=qa/testing/test_receipts.py \
