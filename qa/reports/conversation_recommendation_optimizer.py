@@ -639,7 +639,7 @@ class ConversationRecommendationOptimizer:
             )
 
         # Immediate actions (can be implemented right away)
-        if gaps["readability_gap"] < -READABILITY_GAP_THRESHOLD:
+        if gaps["readability_gap"] < READABILITY_GAP_THRESHOLD:
             improvement_plans["immediate_actions"].extend(
                 [
                     "Review and simplify complex sentences in existing content",

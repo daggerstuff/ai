@@ -7,19 +7,38 @@ import logging
 from pathlib import Path
 from typing import Any
 
+logger = logging.getLogger(__name__)
+
+_safety_monitor_import_error: Exception | None = None
+
 try:
-    from ai.qa.reports.safety_monitor_integration import SafetyMonitor
-except Exception:
+    from ai.monitoring.safety_monitor_integration import SafetyMonitor
+except Exception as exc:
+    _safety_monitor_import_error = exc
 
     class SafetyMonitor:
+        """Degraded fallback used when the real safety monitor cannot be imported.
+
+        This stub records nothing: it only logs loudly so a training run that
+        silently lacks a safety record is noticed rather than passing as healthy.
+        """
+
         def __init__(self) -> None:
             pass
 
         def record_training_start(self, _config: dict[str, object]) -> None:
-            return None
+            logger.error(
+                "safety monitoring is DISABLED: record_training_start is a no-op because the real "
+                "SafetyMonitor failed to import (%s). Training continues with no safety record.",
+                _safety_monitor_import_error,
+            )
 
         def record_training_complete(self, **_kwargs: object) -> None:
-            return None
+            logger.error(
+                "safety monitoring is DISABLED: record_training_complete is a no-op because the real "
+                "SafetyMonitor failed to import (%s). Training continues with no safety record.",
+                _safety_monitor_import_error,
+            )
 
 
 try:
@@ -79,7 +98,8 @@ def finetune_with_unsloth(
 ) -> dict[str, Any]:
     """Run a guarded fine-tuning flow with optional compliance/safety hooks."""
 
-    logger = logger or logging.getLogger(__name__)
+    # Named ``log`` so the module-level safety ``logger`` is not shadowed here.
+    log = logger or logging.getLogger(__name__)
 
     if unsloth is None:
         raise ImportError("Unsloth dependency is required for fine-tuning")
@@ -87,12 +107,15 @@ def finetune_with_unsloth(
     if not REQUIRED_FIELDS.issubset(config):
         raise ValueError("Config is missing required fields")
 
-    logger.info("Loaded training config")
+    log.info("Loaded training config")
     if compliance_system is not None and hasattr(compliance_system, "run_pre_training_checks"):
         compliance_system.run_pre_training_checks(config=config, sample_count=len(tokenized_data))
 
     monitor = safety_monitor or SafetyMonitor()
-    monitor.record_training_start(config)
+    if hasattr(monitor, "record_training_start"):
+        monitor.record_training_start(config)
+    else:
+        log.warning("safety monitor has no record_training_start hook; training start is not recorded")
 
     try:
         model = unsloth.load_gguf_model(config.get("model_name", "default-gguf"))
@@ -112,15 +135,21 @@ def finetune_with_unsloth(
             "model_handle": getattr(model, "name", "unsloth-model"),
         }
 
-        monitor.record_training_complete(success=True, payload=result)
+        if hasattr(monitor, "record_training_complete"):
+            monitor.record_training_complete(success=True, payload=result)
+        else:
+            log.warning("safety monitor has no record_training_complete hook; training success is not recorded")
         if compliance_system is not None and hasattr(compliance_system, "run_post_training_checks"):
             compliance_system.run_post_training_checks(result=result)
 
-        logger.info("Fine-tuning completed successfully")
+        log.info("Fine-tuning completed successfully")
         return result
     except Exception as exc:
-        monitor.record_training_complete(success=False, payload={"error": str(exc)})
-        logger.error("Fine-tuning failed: %s", exc)
+        if hasattr(monitor, "record_training_complete"):
+            monitor.record_training_complete(success=False, payload={"error": str(exc)})
+        else:
+            log.error("safety monitor has no record_training_complete hook; training failure is not recorded")
+        log.error("Fine-tuning failed: %s", exc)
         raise
 
 
