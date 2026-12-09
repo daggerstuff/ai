@@ -257,6 +257,17 @@ class Anonymizer:
         return self._stats.copy()
 
 
+@dataclass(frozen=True)
+class DatasetPreparerConfig:
+    """Configuration for FineTuningDatasetPreparer."""
+
+    train_ratio: float = 0.8
+    validation_ratio: float = 0.1
+    test_ratio: float = 0.1
+    seed: int | None = None
+    anonymize: bool = True
+
+
 class FineTuningDatasetPreparer:
     """
     Main class for preparing fine-tuning datasets.
@@ -268,32 +279,25 @@ class FineTuningDatasetPreparer:
     def __init__(
         self,
         output_dir: str | Path,
-        train_ratio: float = 0.8,
-        validation_ratio: float = 0.1,
-        test_ratio: float = 0.1,
-        seed: int | None = None,
-        anonymize: bool = True,
+        config: DatasetPreparerConfig | None = None,
     ):
         """
         Initialize the dataset preparer.
 
         Args:
             output_dir: Directory to write prepared datasets
-            train_ratio: Proportion for training split
-            validation_ratio: Proportion for validation split
-            test_ratio: Proportion for test split
-            seed: Random seed for reproducibility
-            anonymize: Whether to apply PII anonymization
+            config: Split, seed, and anonymization settings
         """
+        cfg = config or DatasetPreparerConfig()
         self.output_dir = Path(output_dir)
-        self.train_ratio = train_ratio
-        self.validation_ratio = validation_ratio
-        self.test_ratio = test_ratio
-        self.seed = seed
-        self.anonymizer = Anonymizer(seed=str(seed)) if anonymize else None
+        self.train_ratio = cfg.train_ratio
+        self.validation_ratio = cfg.validation_ratio
+        self.test_ratio = cfg.test_ratio
+        self.seed = cfg.seed
+        self.anonymizer = Anonymizer(seed=str(cfg.seed)) if cfg.anonymize else None
 
         # Validate ratios
-        total = train_ratio + validation_ratio + test_ratio
+        total = cfg.train_ratio + cfg.validation_ratio + cfg.test_ratio
         if abs(total - 1.0) > PROBABILITY_SUM_TOLERANCE:
             raise ValueError(f"Ratios must sum to 1.0, got {total}")
 
@@ -301,7 +305,7 @@ class FineTuningDatasetPreparer:
         self.statistics = DatasetStatistics()
 
         logger.info(
-            f"FineTuningDatasetPreparer initialized with train={train_ratio}, val={validation_ratio}, test={test_ratio}"
+            f"FineTuningDatasetPreparer initialized with train={cfg.train_ratio}, val={cfg.validation_ratio}, test={cfg.test_ratio}"
         )
 
     def load_transcripts(
@@ -979,11 +983,13 @@ def main():
     # Create preparer
     preparer = FineTuningDatasetPreparer(
         output_dir=args.output_dir,
-        train_ratio=args.train_ratio,
-        validation_ratio=args.validation_ratio,
-        test_ratio=args.test_ratio,
-        seed=args.seed,
-        anonymize=not args.no_anonymize,
+        config=DatasetPreparerConfig(
+            train_ratio=args.train_ratio,
+            validation_ratio=args.validation_ratio,
+            test_ratio=args.test_ratio,
+            seed=args.seed,
+            anonymize=not args.no_anonymize,
+        ),
     )
 
     # Run pipeline

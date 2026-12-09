@@ -245,35 +245,27 @@ class PatientPsiEngine:
                 raise SessionNotActiveError(session_id, session.status.value)
             return session
 
+    _TRIGGER_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
+        (("sorry", "trauma"), "trauma_disclosure"),
+        (("feel", "feeling", "emotion", "how does that make"), "therapist_insight_question"),
+        (("hello", "hi", "welcome", "good to see", "how are you"), "therapist_greeting"),
+        (("difficult", "hard", "challenging", "tough"), "challenging_topic"),
+        (("understand", "hear you", "see that", "makes sense"), "therapist_validation"),
+        (("think about", "why do you", "what if"), "therapist_insight_question"),
+        (("goodbye", "see you", "next time", "we're done"), "session_end"),
+        (("stop", "enough", "let's end"), "session_end_early"),
+        (("tell me more", "elaborate", "go on", "continue"), "elaboration"),
+    )
+
     def _detect_trigger(self, therapist_utterance: str) -> str:
         """Map therapist input to a state machine trigger keyword.
 
         Uses case-insensitive keyword matching in priority order.
         """
         lower = therapist_utterance.lower()
-
-        def _has(*words):
-            return any(re.search(rf"\b{re.escape(w)}\b", lower) for w in words)
-
-        if _has("sorry", "trauma"):
-            return "trauma_disclosure"
-        if _has("feel", "feeling", "emotion", "how does that make"):
-            return "therapist_insight_question"
-        if _has("hello", "hi", "welcome", "good to see", "how are you"):
-            return "therapist_greeting"
-        if _has("difficult", "hard", "challenging", "tough"):
-            return "challenging_topic"
-        if _has("understand", "hear you", "see that", "makes sense"):
-            return "therapist_validation"
-        if _has("think about", "why do you", "what if"):
-            return "therapist_insight_question"
-        if _has("goodbye", "see you", "next time", "we're done"):
-            return "session_end"
-        if _has("stop", "enough", "let's end"):
-            return "session_end_early"
-        if _has("tell me more", "elaborate", "go on", "continue"):
-            return "elaboration"
-
+        for words, trigger in self._TRIGGER_RULES:
+            if any(re.search(rf"\b{re.escape(w)}\b", lower) for w in words):
+                return trigger
         return "neutral_probe"
 
     def _phase_to_utterance_type(self, phase: ConversationPhase) -> str:

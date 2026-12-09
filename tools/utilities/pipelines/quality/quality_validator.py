@@ -260,62 +260,52 @@ class QualityValidator:
 
         return min(1.0, max(0.0, score))
 
-    def _validate_coherence(self, conversation: Conversation, issues: list[str], strengths: list[str]) -> float:
-        """Validate conversation coherence and flow."""
-        score = 1.0
-
-        if len(conversation.messages) < MIN_MESSAGES_FOR_QUALITY:
-            return score
-
-        # Check for conversation flow indicators
-        flow_indicators = 0
-        total_messages = len(conversation.messages)
-
-        for message in conversation.messages:
-            content = message.content.lower()
-
-            # Count flow patterns
-            for pattern in self.conversation_flow_patterns:
-                if pattern.search(content):
-                    flow_indicators += 1
-                    break
-
-        # Calculate flow score
-        flow_ratio = flow_indicators / total_messages
+    def _score_conversation_flow(self, messages: list[Any], issues: list[str], strengths: list[str]) -> float:
+        """Score transition/flow indicators across conversation messages."""
+        flow_indicators = sum(
+            1
+            for message in messages
+            if any(pattern.search(message.content.lower()) for pattern in self.conversation_flow_patterns)
+        )
+        flow_ratio = flow_indicators / len(messages)
         if flow_ratio > FLOW_RATIO_GOOD:
             strengths.append("Good conversation flow")
-            score += 0.1
-        elif flow_ratio < FLOW_RATIO_POOR:
+            return 0.1
+        if flow_ratio < FLOW_RATIO_POOR:
             issues.append("Poor conversation flow")
-            score -= 0.2
+            return -0.2
+        return 0.0
 
-        # Check for topic consistency (simple keyword overlap)
-        all_words = set()
-        message_words = []
+    def _score_topic_consistency(self, messages: list[Any], issues: list[str], strengths: list[str]) -> float:
+        """Score adjacent-message keyword overlap for topic consistency."""
+        message_words = [
+            {w for w in self.word_pattern.findall(m.content.lower()) if len(w) > MIN_WORD_LENGTH} for m in messages
+        ]
+        if not any(message_words):
+            return 0.0
+        overlaps = [
+            len(message_words[i] & message_words[i + 1]) / len(message_words[i] | message_words[i + 1])
+            for i in range(len(message_words) - 1)
+            if message_words[i] | message_words[i + 1]
+        ]
+        if not overlaps:
+            return 0.0
+        avg_overlap = sum(overlaps) / len(overlaps)
+        if avg_overlap > OVERLAP_GOOD:
+            strengths.append("Good topic consistency")
+        elif avg_overlap < OVERLAP_POOR:
+            issues.append("Poor topic consistency")
+            return -0.15
+        return 0.0
 
-        for message in conversation.messages:
-            words = set(self.word_pattern.findall(message.content.lower()))
-            words = {w for w in words if len(w) > MIN_WORD_LENGTH}  # Filter short words
-            message_words.append(words)
-            all_words.update(words)
+    def _validate_coherence(self, conversation: Conversation, issues: list[str], strengths: list[str]) -> float:
+        """Validate conversation coherence and flow."""
+        if len(conversation.messages) < MIN_MESSAGES_FOR_QUALITY:
+            return 1.0
 
-        if all_words:
-            # Calculate topic consistency
-            overlaps = []
-            for i in range(len(message_words) - 1):
-                overlap = len(message_words[i] & message_words[i + 1])
-                total_unique = len(message_words[i] | message_words[i + 1])
-                if total_unique > 0:
-                    overlaps.append(overlap / total_unique)
-
-            if overlaps:
-                avg_overlap = sum(overlaps) / len(overlaps)
-                if avg_overlap > OVERLAP_GOOD:
-                    strengths.append("Good topic consistency")
-                elif avg_overlap < OVERLAP_POOR:
-                    issues.append("Poor topic consistency")
-                    score -= 0.15
-
+        score = 1.0
+        score += self._score_conversation_flow(conversation.messages, issues, strengths)
+        score += self._score_topic_consistency(conversation.messages, issues, strengths)
         return max(0.0, score)
 
     def _validate_authenticity(self, conversation: Conversation, issues: list[str], strengths: list[str]) -> float:

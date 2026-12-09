@@ -114,6 +114,33 @@ def deduplicate_dataset(
     return results
 
 
+def _collect_registry_datasets(registry: dict, limit: int | None) -> list[tuple[str, dict]]:
+    """Collect dataset entries from registry['datasets'] up to an optional limit."""
+    datasets = []
+    for category_name, category_data in registry.get("datasets", {}).items():
+        if isinstance(category_data, dict):
+            for dataset_name, dataset_entry in category_data.items():
+                if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                    datasets.append((f"datasets.{category_name}.{dataset_name}", dataset_entry))
+    return datasets[:limit] if limit else datasets
+
+
+def _update_dedup_registry_entry(registry: dict, result: dict) -> None:
+    """Update quality metrics on a single registry entry from a deduplication result."""
+    if "error" in result:
+        return
+    parts = result["dataset"].split(".")
+    if len(parts) != EXPECTED_PATH_PARTS:
+        return
+    cat, subcat, name = parts
+    entry = registry.get("datasets", {}).get(cat, {}).get(subcat, {}).get(name)
+    if entry is None:
+        return
+    quality_metrics = entry.setdefault("quality_metrics", {})
+    quality_metrics["duplicate_count"] = result["duplicates_found"]
+    quality_metrics["deduplication_ratio"] = result["deduplication_ratio"]
+
+
 def main():
 
     parser = argparse.ArgumentParser(description="Deduplicate datasets using rclone")
@@ -137,27 +164,12 @@ def main():
     )
 
     args = parser.parse_args()
-
-    key_fields = None
-    if args.key_fields:
-        key_fields = [f.strip() for f in args.key_fields.split(",")]
+    key_fields = [f.strip() for f in args.key_fields.split(",")] if args.key_fields else None
 
     with open(args.registry) as f:
         registry = json.load(f)
 
-    # Collect datasets
-    datasets = []
-    if "datasets" in registry:
-        for category_name, category_data in registry["datasets"].items():
-            if isinstance(category_data, dict):
-                for dataset_name, dataset_entry in category_data.items():
-                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                        datasets.append((f"datasets.{category_name}.{dataset_name}", dataset_entry))
-
-    if args.limit:
-        datasets = datasets[: args.limit]
-
-    # Deduplicate each dataset
+    datasets = _collect_registry_datasets(registry, args.limit)
     all_results = []
     stats = {
         "datasets_checked": 0,
@@ -169,43 +181,18 @@ def main():
     for dataset_name, dataset_entry in datasets:
         result = deduplicate_dataset(dataset_name, dataset_entry, key_fields)
         all_results.append(result)
-
         if "error" not in result:
             stats["datasets_checked"] += 1
             stats["total_records"] += result["original_count"]
             stats["duplicates_found"] += result["duplicates_found"]
             stats["duplicate_groups"] += result["duplicate_groups"]
 
-    # Update registry
     for result in all_results:
-        if "error" not in result:
-            parts = result["dataset"].split(".")
-            if len(parts) == EXPECTED_PATH_PARTS:
-                cat, subcat, name = parts
-                if (
-                    cat in registry.get("datasets", {})
-                    and subcat in registry["datasets"][cat]
-                    and name in registry["datasets"][cat][subcat]
-                ):
-                    entry = registry["datasets"][cat][subcat][name]
-                    if "quality_metrics" not in entry:
-                        entry["quality_metrics"] = {}
-
-                    entry["quality_metrics"]["duplicate_count"] = result["duplicates_found"]
-                    entry["quality_metrics"]["deduplication_ratio"] = result["deduplication_ratio"]
+        _update_dedup_registry_entry(registry, result)
 
     registry["last_updated"] = datetime.now(UTC).isoformat() + "Z"
     with open(args.registry, "w") as f:
         json.dump(registry, f, indent=2, ensure_ascii=False)
-
-    # Print summary
-
-    # Show per-dataset results
-    for result in all_results:
-        if "error" in result:
-            pass
-        else:
-            pass
 
 
 if __name__ == "__main__":

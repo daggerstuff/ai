@@ -199,6 +199,53 @@ class DatasetSyncVerifier:
             and (not comparison["gdrive_exists"] or comparison.get("sizes_match", False)),
         }
 
+    @staticmethod
+    def _collect_datasets(registry: dict[str, Any], limit: int | None) -> list[tuple[str, dict[str, Any]]]:
+        """Collect dataset entries across primary and secondary registry sections."""
+        datasets_to_verify: list[tuple[str, dict[str, Any]]] = []
+        for category_name, category_data in registry.get("datasets", {}).items():
+            if isinstance(category_data, dict):
+                for dataset_name, dataset_entry in category_data.items():
+                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                        datasets_to_verify.append((f"datasets.{category_name}.{dataset_name}", dataset_entry))
+
+        other_sections = (
+            "rlhf_alignment",
+            "emotion_recognition",
+            "advanced_reasoning",
+            "embeddings",
+            "edge_case_sources",
+            "voice_persona",
+            "supplementary",
+        )
+        for section_name in other_sections:
+            section_data = registry.get(section_name)
+            if isinstance(section_data, dict):
+                for dataset_name, dataset_entry in section_data.items():
+                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                        datasets_to_verify.append((f"{section_name}.{dataset_name}", dataset_entry))
+
+        return datasets_to_verify[:limit] if limit else datasets_to_verify
+
+    @staticmethod
+    def _store_sync_status(registry: dict[str, Any], dataset_path_key: str, sync_status: dict[str, Any]) -> None:
+        """Persist sync verification status into the matching registry entry."""
+        parts = dataset_path_key.split(".")
+        if len(parts) == EXPECTED_FULL_PATH_PARTS:
+            registry["datasets"][parts[1]][parts[2]]["sync_status"] = sync_status
+        elif len(parts) == EXPECTED_PARTIAL_PATH_PARTS:
+            registry[parts[0]][parts[1]]["sync_status"] = sync_status
+
+    @staticmethod
+    def _accumulate_sync_stats(stats: dict[str, int], sync_status: dict[str, Any]) -> None:
+        """Update aggregate sync verification counters for a single dataset."""
+        stats["total_verified"] += 1
+        stats["in_sync" if sync_status["sync_verified"] else "out_of_sync"] += 1
+        if not sync_status["s3_synced"]:
+            stats["missing_s3"] += 1
+        if not sync_status["gdrive_synced"]:
+            stats["missing_gdrive"] += 1
+
     def verify_all_datasets(self, limit: int | None = None) -> dict[str, Any]:
         """
         Verify sync status for all datasets.
@@ -218,78 +265,14 @@ class DatasetSyncVerifier:
             "missing_gdrive": 0,
         }
 
-        # Collect all datasets
-        datasets_to_verify = []
-
-        # From datasets section
-        if "datasets" in registry:
-            for category_name, category_data in registry["datasets"].items():
-                if isinstance(category_data, dict):
-                    for dataset_name, dataset_entry in category_data.items():
-                        if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                            datasets_to_verify.append(
-                                (
-                                    f"datasets.{category_name}.{dataset_name}",
-                                    dataset_entry,
-                                )
-                            )
-
-        # From other sections
-        other_sections = [
-            "rlhf_alignment",
-            "emotion_recognition",
-            "advanced_reasoning",
-            "embeddings",
-            "edge_case_sources",
-            "voice_persona",
-            "supplementary",
-        ]
-
-        for section_name in other_sections:
-            if section_name in registry:
-                section_data = registry[section_name]
-                if isinstance(section_data, dict):
-                    for dataset_name, dataset_entry in section_data.items():
-                        if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                            datasets_to_verify.append((f"{section_name}.{dataset_name}", dataset_entry))
-
-        # Apply limit
-        if limit:
-            datasets_to_verify = datasets_to_verify[:limit]
-
-        # Verify each dataset
-        for dataset_path_key, dataset_entry in datasets_to_verify:
+        for dataset_path_key, dataset_entry in self._collect_datasets(registry, limit):
             try:
                 sync_status = self.verify_dataset_sync(dataset_path_key, dataset_entry)
-
-                # Update registry
-                parts = dataset_path_key.split(".")
-                if len(parts) == EXPECTED_FULL_PATH_PARTS:
-                    if "sync_status" not in registry["datasets"][parts[1]][parts[2]]:
-                        registry["datasets"][parts[1]][parts[2]]["sync_status"] = {}
-                    registry["datasets"][parts[1]][parts[2]]["sync_status"] = sync_status
-                elif len(parts) == EXPECTED_PARTIAL_PATH_PARTS:
-                    if "sync_status" not in registry[parts[0]][parts[1]]:
-                        registry[parts[0]][parts[1]]["sync_status"] = {}
-                    registry[parts[0]][parts[1]]["sync_status"] = sync_status
-
-                stats["total_verified"] += 1
-
-                if sync_status["sync_verified"]:
-                    stats["in_sync"] += 1
-                else:
-                    stats["out_of_sync"] += 1
-
-                if not sync_status["s3_synced"]:
-                    stats["missing_s3"] += 1
-
-                if not sync_status["gdrive_synced"]:
-                    stats["missing_gdrive"] += 1
-
+                self._store_sync_status(registry, dataset_path_key, sync_status)
+                self._accumulate_sync_stats(stats, sync_status)
             except Exception:
                 stats["out_of_sync"] += 1
 
-        # Update registry statistics
         if "registry_statistics" in registry:
             registry["registry_statistics"]["sync_summary"] = {
                 "in_sync": stats["in_sync"],
@@ -297,14 +280,11 @@ class DatasetSyncVerifier:
                 "sync_unknown": 0,
             }
 
-        # Update source_staging sync info
         if "source_staging" in registry:
             registry["source_staging"]["sync_configuration"]["last_sync_check"] = datetime.now(UTC).isoformat() + "Z"
             registry["source_staging"]["sync_configuration"]["automated_verification"] = True
 
-        # Save updated registry
         self.save_registry(registry)
-
         return stats
 
 

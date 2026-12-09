@@ -201,6 +201,41 @@ def score_dataset_quality(dataset_name: str, dataset_entry: dict[str, Any]) -> d
     return results
 
 
+def _collect_registry_datasets(registry: dict, limit: int | None) -> list[tuple[str, dict]]:
+    """Collect dataset entries from registry['datasets'] up to an optional limit."""
+    datasets = []
+    for category_name, category_data in registry.get("datasets", {}).items():
+        if isinstance(category_data, dict):
+            for dataset_name, dataset_entry in category_data.items():
+                if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                    datasets.append((f"datasets.{category_name}.{dataset_name}", dataset_entry))
+    return datasets[:limit] if limit else datasets
+
+
+def _update_quality_registry_entry(registry: dict, result: dict) -> None:
+    """Write quality scores for a single dataset result back into the registry."""
+    if "error" in result:
+        return
+    parts = result["dataset"].split(".")
+    if len(parts) != EXPECTED_PATH_PARTS:
+        return
+    cat, subcat, name = parts
+    entry = registry.get("datasets", {}).get(cat, {}).get(subcat, {}).get(name)
+    if entry is None:
+        return
+    quality_metrics = entry.setdefault("quality_metrics", {})
+    quality_metrics["completeness_score"] = round(result["completeness_score"], 2)
+    quality_metrics["consistency_score"] = round(result["consistency_score"], 2)
+    quality_metrics["annotation_quality_score"] = round(result["annotation_quality_score"], 2)
+    quality_metrics["overall_score"] = round(result["overall_score"], 2)
+    quality_metrics["quality_score"] = round(result["overall_score"], 2)
+    quality_metrics["quality_tier"] = result["quality_tier"]
+    quality_metrics["anomaly_detected"] = result["anomaly_detected"]
+    quality_metrics["data_freshness_days"] = None
+    quality_metrics["anomaly_flags"] = ["low_quality_score"] if result["anomaly_detected"] else []
+    quality_metrics["last_scored"] = datetime.now(UTC).isoformat() + "Z"
+
+
 def main():
 
     parser = argparse.ArgumentParser(description="Score dataset quality using rclone")
@@ -217,19 +252,7 @@ def main():
     with open(args.registry) as f:
         registry = json.load(f)
 
-    # Collect datasets
-    datasets = []
-    if "datasets" in registry:
-        for category_name, category_data in registry["datasets"].items():
-            if isinstance(category_data, dict):
-                for dataset_name, dataset_entry in category_data.items():
-                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                        datasets.append((f"datasets.{category_name}.{dataset_name}", dataset_entry))
-
-    if args.limit:
-        datasets = datasets[: args.limit]
-
-    # Score each dataset
+    datasets = _collect_registry_datasets(registry, args.limit)
     all_results = []
     stats = {
         "total": len(datasets),
@@ -240,52 +263,16 @@ def main():
     for dataset_name, dataset_entry in datasets:
         result = score_dataset_quality(dataset_name, dataset_entry)
         all_results.append(result)
-
         stats["by_tier"][result["quality_tier"]] += 1
         if result.get("anomaly_detected"):
             stats["anomalies"] += 1
 
-    # Update registry with quality scores
     for result in all_results:
-        if "error" not in result:
-            parts = result["dataset"].split(".")
-            if len(parts) == EXPECTED_PATH_PARTS:
-                cat, subcat, name = parts
-                if (
-                    cat in registry.get("datasets", {})
-                    and subcat in registry["datasets"][cat]
-                    and name in registry["datasets"][cat][subcat]
-                ):
-                    entry = registry["datasets"][cat][subcat][name]
-                    if "quality_metrics" not in entry:
-                        entry["quality_metrics"] = {}
-
-                    entry["quality_metrics"]["completeness_score"] = round(result["completeness_score"], 2)
-                    entry["quality_metrics"]["consistency_score"] = round(result["consistency_score"], 2)
-                    entry["quality_metrics"]["annotation_quality_score"] = round(result["annotation_quality_score"], 2)
-                    entry["quality_metrics"]["overall_score"] = round(result["overall_score"], 2)
-                    entry["quality_metrics"]["quality_score"] = round(result["overall_score"], 2)
-                    entry["quality_metrics"]["quality_tier"] = result["quality_tier"]
-                    entry["quality_metrics"]["anomaly_detected"] = result["anomaly_detected"]
-                    entry["quality_metrics"]["data_freshness_days"] = None
-                    entry["quality_metrics"]["anomaly_flags"] = []
-                    if result["anomaly_detected"]:
-                        entry["quality_metrics"]["anomaly_flags"].append("low_quality_score")
-                    entry["quality_metrics"]["last_scored"] = datetime.now(UTC).isoformat() + "Z"
+        _update_quality_registry_entry(registry, result)
 
     registry["last_updated"] = datetime.now(UTC).isoformat() + "Z"
     with open(args.registry, "w") as f:
         json.dump(registry, f, indent=2, ensure_ascii=False)
-
-    # Print summary
-    for _tier, _count in stats["by_tier"].items():
-        pass
-
-    # Show datasets needing review
-    needs_review = [r for r in all_results if r["quality_tier"] == "needs_review"]
-    if needs_review:
-        for _result in needs_review:
-            pass
 
 
 if __name__ == "__main__":

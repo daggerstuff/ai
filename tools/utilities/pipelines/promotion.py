@@ -118,19 +118,9 @@ class PromotionService:
         """
         self.token_expiry_hours = token_expiry_hours
 
-    def validate_promotion(
-        self,
-        package_path: Path,
-    ) -> PromotionResult:
-        """Validate a package for promotion.
-
-        Args:
-            package_path: Path to package directory
-
-        Returns:
-            PromotionResult with validation status
-        """
-        # Load promotion token
+    @staticmethod
+    def _load_promotion_token(package_path: Path) -> PromotionToken | PromotionResult:
+        """Load promotion_token.json, returning a PromotionToken or a failure PromotionResult."""
         token_path = package_path / "promotion_token.json"
         if not token_path.exists():
             return PromotionResult(
@@ -139,11 +129,9 @@ class PromotionService:
                 stage_id="",
                 error_message="No promotion token found",
             )
-
         try:
             with open(token_path) as f:
-                token_data = json.load(f)
-            token = PromotionToken.from_dict(token_data)
+                return PromotionToken.from_dict(json.load(f))
         except (json.JSONDecodeError, KeyError) as e:
             return PromotionResult(
                 status=PromotionStatus.FAILED,
@@ -152,7 +140,9 @@ class PromotionService:
                 error_message=f"Invalid token: {e}",
             )
 
-        # Load manifest
+    @staticmethod
+    def _load_manifest(package_path: Path, token: PromotionToken) -> DatasetManifest | PromotionResult:
+        """Load manifest.json, returning a DatasetManifest or a failure PromotionResult."""
         manifest_path = package_path / "manifest.json"
         if not manifest_path.exists():
             return PromotionResult(
@@ -162,11 +152,10 @@ class PromotionService:
                 token=token,
                 error_message="No manifest found",
             )
-
         try:
             with open(manifest_path) as f:
                 manifest_data = json.load(f)
-            manifest = DatasetManifest(
+            return DatasetManifest(
                 name=manifest_data["name"],
                 stage=manifest_data["stage"],
                 created_at=manifest_data["created_at"],
@@ -188,7 +177,13 @@ class PromotionService:
                 error_message=f"Invalid manifest: {e}",
             )
 
-        # Validate token package_id matches manifest
+    def _check_token_and_data(
+        self,
+        package_path: Path,
+        token: PromotionToken,
+        manifest: DatasetManifest,
+    ) -> PromotionResult:
+        """Verify package ID consistency, data hash integrity, and token expiry."""
         if token.package_id != manifest.package_id:
             return PromotionResult(
                 status=PromotionStatus.FAILED,
@@ -199,25 +194,20 @@ class PromotionService:
                 error_message=f"Package ID mismatch: token={token.package_id}, manifest={manifest.package_id}",
             )
 
-        # Validate data hash
         data_path = package_path / "data.jsonl"
-        if data_path.exists():
-            actual_hash = self._compute_file_hash(data_path)
-            if actual_hash != token.validation_hash:
-                return PromotionResult(
-                    status=PromotionStatus.FAILED,
-                    package_id=token.package_id,
-                    stage_id=manifest.stage,
-                    token=token,
-                    manifest=manifest,
-                    error_message="Data hash mismatch - package may be corrupted",
-                )
+        if data_path.exists() and self._compute_file_hash(data_path) != token.validation_hash:
+            return PromotionResult(
+                status=PromotionStatus.FAILED,
+                package_id=token.package_id,
+                stage_id=manifest.stage,
+                token=token,
+                manifest=manifest,
+                error_message="Data hash mismatch - package may be corrupted",
+            )
 
-        # Check token expiry
         try:
             promoted_at = datetime.fromisoformat(token.promoted_at)
-            now = datetime.now(UTC)
-            if now - promoted_at > timedelta(hours=self.token_expiry_hours):
+            if datetime.now(UTC) - promoted_at > timedelta(hours=self.token_expiry_hours):
                 return PromotionResult(
                     status=PromotionStatus.EXPIRED,
                     package_id=token.package_id,
@@ -236,7 +226,6 @@ class PromotionService:
                 error_message=f"Invalid token timestamp: {e}",
             )
 
-        # All validations passed
         return PromotionResult(
             status=PromotionStatus.ELIGIBLE,
             package_id=token.package_id,
@@ -244,6 +233,28 @@ class PromotionService:
             token=token,
             manifest=manifest,
         )
+
+    def validate_promotion(
+        self,
+        package_path: Path,
+    ) -> PromotionResult:
+        """Validate a package for promotion.
+
+        Args:
+            package_path: Path to package directory
+
+        Returns:
+            PromotionResult with validation status
+        """
+        token_or_err = self._load_promotion_token(package_path)
+        if isinstance(token_or_err, PromotionResult):
+            return token_or_err
+
+        manifest_or_err = self._load_manifest(package_path, token_or_err)
+        if isinstance(manifest_or_err, PromotionResult):
+            return manifest_or_err
+
+        return self._check_token_and_data(package_path, token_or_err, manifest_or_err)
 
     def _compute_file_hash(self, path: Path) -> str:
         """Compute SHA256 hash of file contents."""

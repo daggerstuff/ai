@@ -793,25 +793,23 @@ class PubMedClient(AcademicAPIClient):
         if not publication_types:
             return StudyType.UNKNOWN
 
-        pub_types = []
-        for pub_type in publication_types:
-            if isinstance(pub_type, dict):
-                pub_types.append(pub_type.get("#text", "").lower())
-            elif isinstance(pub_type, str):
-                pub_types.append(pub_type.lower())
-
-        # Detect study type from publication types
+        pub_types = [
+            pub_type.get("#text", "").lower() if isinstance(pub_type, dict) else pub_type.lower()
+            for pub_type in publication_types
+            if isinstance(pub_type, (dict, str))
+        ]
         type_str = " ".join(pub_types)
-        if "randomized" in type_str or "clinical trial" in type_str:
-            return StudyType.RCT
-        if "review" in type_str:
-            return StudyType.REVIEW
-        if "meta-analysis" in type_str:
-            return StudyType.META_ANALYSIS
-        if "case report" in type_str or "case study" in type_str:
-            return StudyType.CASE_STUDY
-        if "observational" in type_str:
-            return StudyType.OBSERVATIONAL
+
+        study_type_rules = (
+            (("randomized", "clinical trial"), StudyType.RCT),
+            (("review",), StudyType.REVIEW),
+            (("meta-analysis",), StudyType.META_ANALYSIS),
+            (("case report", "case study"), StudyType.CASE_STUDY),
+            (("observational",), StudyType.OBSERVATIONAL),
+        )
+        for keywords, study_type in study_type_rules:
+            if any(kw in type_str for kw in keywords):
+                return study_type
         return StudyType.UNKNOWN
 
     def _determine_access_status(self, pubmed_data: dict[str, Any]) -> AccessStatus:

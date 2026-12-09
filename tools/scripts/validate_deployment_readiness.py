@@ -333,22 +333,66 @@ class DeploymentValidator:
 
         return validation
 
+    @staticmethod
+    def _categorize_issues(validations: list[dict]) -> tuple[list[str], list[str]]:
+        """Split validation issue messages into critical issues and warnings."""
+        critical_keywords = ("missing", "not found", "failed", "error")
+        critical_issues: list[str] = []
+        warnings: list[str] = []
+        for validation in validations:
+            for issue in validation.get("issues", []):
+                issue_lower = issue.lower()
+                is_critical = any(kw in issue_lower for kw in critical_keywords)
+                if is_critical and "memory" not in issue_lower and "workable" not in issue_lower:
+                    critical_issues.append(issue)
+                else:
+                    warnings.append(issue)
+        return critical_issues, warnings
+
+    @staticmethod
+    def _build_next_steps(readiness_report: dict, dataset_validation: dict) -> list[str]:
+        """Build recommended next steps based on readiness validation results."""
+        if readiness_report["overall_ready"]:
+            return [
+                "✅ All validations passed!",
+                "🚀 Run: cd ai/scripts && uv run python lightning_h100_deployment.py",
+                "📦 Upload deployment package to Lightning.ai Studio",
+                "🔥 Launch H100 training with launch_training.py",
+            ]
+        steps: list[str] = []
+        if not dataset_validation.get("ready_for_deployment", False):
+            steps.append("🔄 Complete multi-dataset processing first")
+        if readiness_report["critical_issues"]:
+            steps.append("🔧 Resolve critical issues listed above")
+        if readiness_report["readiness_score"] < MIN_READINESS_SCORE:
+            steps.append("📊 Address validation warnings to improve readiness score")
+        return steps
+
     def generate_readiness_report(self) -> dict:
         """Generate comprehensive deployment readiness report"""
         logger.info("📊 Generating deployment readiness report...")
 
-        # Run all validations
         dataset_validation = self.validate_unified_dataset()
         scripts_validation = self.validate_lightning_scripts()
         resources_validation = self.validate_system_resources()
         processing_validation = self.validate_multi_dataset_processing()
 
-        # Compile overall readiness
+        ready_components = [
+            dataset_validation.get("ready_for_deployment", False),
+            scripts_validation.get("scripts_exist", False),
+            resources_validation.get("disk_space_sufficient", False),
+            processing_validation.get("processing_completed", False),
+        ]
+        critical_issues, warnings = self._categorize_issues(
+            [dataset_validation, scripts_validation, resources_validation, processing_validation]
+        )
+        readiness_score = sum(ready_components) / len(ready_components) * 100
+
         readiness_report = {
-            "overall_ready": False,
-            "readiness_score": 0,
-            "critical_issues": [],
-            "warnings": [],
+            "overall_ready": len(critical_issues) == 0 and readiness_score >= MIN_READINESS_SCORE,
+            "readiness_score": readiness_score,
+            "critical_issues": critical_issues,
+            "warnings": warnings,
             "validations": {
                 "dataset": dataset_validation,
                 "scripts": scripts_validation,
@@ -358,72 +402,8 @@ class DeploymentValidator:
             "next_steps": [],
             "deployment_summary": {},
         }
+        readiness_report["next_steps"] = self._build_next_steps(readiness_report, dataset_validation)
 
-        # Calculate readiness score
-        ready_components = [
-            dataset_validation.get("ready_for_deployment", False),
-            scripts_validation.get("scripts_exist", False),
-            resources_validation.get("disk_space_sufficient", False),
-            processing_validation.get("processing_completed", False),
-        ]
-
-        readiness_report["readiness_score"] = sum(ready_components) / len(ready_components) * 100
-
-        # Collect critical issues
-        all_issues = []
-        for validation in [
-            dataset_validation,
-            scripts_validation,
-            resources_validation,
-            processing_validation,
-        ]:
-            all_issues.extend(validation.get("issues", []))
-
-        # Categorize issues
-        critical_keywords = ["missing", "not found", "failed", "error"]
-        warning_keywords = [
-            "too few",
-            "over-represented",
-            "warning",
-            "low memory",
-            "recommended",
-            "workable",
-        ]
-
-        for issue in all_issues:
-            if any(keyword in issue.lower() for keyword in critical_keywords):
-                # Don't treat memory/disk warnings as critical
-                if "memory" in issue.lower() or "workable" in issue.lower():
-                    readiness_report["warnings"].append(issue)
-                else:
-                    readiness_report["critical_issues"].append(issue)
-            elif any(keyword in issue.lower() for keyword in warning_keywords):
-                readiness_report["warnings"].append(issue)
-            else:
-                readiness_report["warnings"].append(issue)
-
-        # Determine overall readiness
-        readiness_report["overall_ready"] = (
-            len(readiness_report["critical_issues"]) == 0 and readiness_report["readiness_score"] >= MIN_READINESS_SCORE
-        )
-
-        # Generate next steps
-        if readiness_report["overall_ready"]:
-            readiness_report["next_steps"] = [
-                "✅ All validations passed!",
-                "🚀 Run: cd ai/scripts && uv run python lightning_h100_deployment.py",
-                "📦 Upload deployment package to Lightning.ai Studio",
-                "🔥 Launch H100 training with launch_training.py",
-            ]
-        else:
-            if not dataset_validation.get("ready_for_deployment", False):
-                readiness_report["next_steps"].append("🔄 Complete multi-dataset processing first")
-            if readiness_report["critical_issues"]:
-                readiness_report["next_steps"].append("🔧 Resolve critical issues listed above")
-            if readiness_report["readiness_score"] < MIN_READINESS_SCORE:
-                readiness_report["next_steps"].append("📊 Address validation warnings to improve readiness score")
-
-        # Create deployment summary
         if dataset_validation.get("total_conversations", 0) > 0:
             readiness_report["deployment_summary"] = {
                 "total_conversations": dataset_validation["total_conversations"],

@@ -57,37 +57,26 @@ class DatasetCleaner:
     def validate_conversation(self, conversation: dict) -> bool:
         """Validate conversation structure and content"""
         try:
-            # Check structure
-            if "conversations" not in conversation:
+            convs = conversation.get("conversations")
+            if (
+                not convs
+                or len(convs) != EXPECTED_CONVERSATION_COUNT
+                or convs[0]["from"] != "human"
+                or convs[1]["from"] != "gpt"
+            ):
                 return False
 
-            convs = conversation["conversations"]
-            if len(convs) != EXPECTED_CONVERSATION_COUNT:
-                return False
-
-            if convs[0]["from"] != "human" or convs[1]["from"] != "gpt":
-                return False
-
-            # Check content quality
             human_text = self.normalize_text(convs[0]["value"])
             gpt_text = self.normalize_text(convs[1]["value"])
-
             if not human_text or not gpt_text:
                 return False
 
-            # Update normalized content
-            conversation["conversations"][0]["value"] = human_text
-            conversation["conversations"][1]["value"] = gpt_text
+            convs[0]["value"] = human_text
+            convs[1]["value"] = gpt_text
 
-            # Validate other fields
-            if "expert_id" not in conversation or conversation["expert_id"] not in [0, 1, 2, 3]:
-                return False
-
-            return not (
-                "style" not in conversation
-                or conversation["style"] not in ["therapeutic", "educational", "empathetic", "practical"]
-            )
-
+            valid_expert = conversation.get("expert_id") in [0, 1, 2, 3]
+            valid_style = conversation.get("style") in ["therapeutic", "educational", "empathetic", "practical"]
+            return valid_expert and valid_style
         except Exception:
             return False
 

@@ -101,6 +101,23 @@ def create_enhanced_dataset_entry(original_entry: dict[str, Any]) -> dict[str, A
     return enhanced_entry
 
 
+def _enhance_dataset_entry(
+    container: dict[str, Any],
+    dataset_name: str,
+    dataset_entry: dict[str, Any],
+    stats: dict[str, Any],
+) -> None:
+    """Enhance a single dataset entry in-place and update stage statistics."""
+    stats["total_datasets"] += 1
+    if "validation" in dataset_entry:
+        return
+    container[dataset_name] = create_enhanced_dataset_entry(dataset_entry)
+    stats["enhanced_datasets"] += 1
+    stage = dataset_entry.get("stage", "unknown")
+    if stage in stats["datasets_by_stage"]:
+        stats["datasets_by_stage"][stage] += 1
+
+
 def enhance_registry(input_path: Path, output_path: Path, limit: int | None = None) -> dict[str, Any]:
     """
     Enhance the dataset registry with new fields for all datasets.
@@ -129,37 +146,20 @@ def enhance_registry(input_path: Path, output_path: Path, limit: int | None = No
         "skipped_entries": [],
     }
 
-    # Collect all datasets first
-    all_datasets = []
-
-    # Process datasets section
-    if "datasets" in registry:
-        for category_name, category_data in registry["datasets"].items():
-            if isinstance(category_data, dict):
-                for dataset_name, dataset_entry in category_data.items():
-                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                        all_datasets.append((category_name, dataset_name, dataset_entry))
-
-    # Apply limit if specified
+    all_datasets = [
+        (category_name, dataset_name, dataset_entry)
+        for category_name, category_data in registry.get("datasets", {}).items()
+        if isinstance(category_data, dict)
+        for dataset_name, dataset_entry in category_data.items()
+        if isinstance(dataset_entry, dict) and "path" in dataset_entry
+    ]
     if limit:
         all_datasets = all_datasets[:limit]
 
-    # Process datasets
     for category_name, dataset_name, dataset_entry in all_datasets:
-        stats["total_datasets"] += 1
+        _enhance_dataset_entry(registry["datasets"][category_name], dataset_name, dataset_entry, stats)
 
-        # Only enhance if not already enhanced
-        if "validation" not in dataset_entry:
-            registry["datasets"][category_name][dataset_name] = create_enhanced_dataset_entry(dataset_entry)
-            stats["enhanced_datasets"] += 1
-
-            # Track by stage
-            stage = dataset_entry.get("stage", "unknown")
-            if stage in stats["datasets_by_stage"]:
-                stats["datasets_by_stage"][stage] += 1
-
-    # Process other top-level dataset categories
-    other_dataset_categories = [
+    other_dataset_categories = (
         "rlhf_alignment",
         "emotion_recognition",
         "advanced_reasoning",
@@ -167,23 +167,14 @@ def enhance_registry(input_path: Path, output_path: Path, limit: int | None = No
         "edge_case_sources",
         "voice_persona",
         "supplementary",
-    ]
-
+    )
     for category_name in other_dataset_categories:
-        if category_name in registry:
-            category_data = registry[category_name]
-            if isinstance(category_data, dict):
-                for dataset_name, dataset_entry in category_data.items():
-                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                        stats["total_datasets"] += 1
-
-                        if "validation" not in dataset_entry:
-                            registry[category_name][dataset_name] = create_enhanced_dataset_entry(dataset_entry)
-                            stats["enhanced_datasets"] += 1
-
-                            stage = dataset_entry.get("stage", "unknown")
-                            if stage in stats["datasets_by_stage"]:
-                                stats["datasets_by_stage"][stage] += 1
+        category_data = registry.get(category_name)
+        if not isinstance(category_data, dict):
+            continue
+        for dataset_name, dataset_entry in category_data.items():
+            if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                _enhance_dataset_entry(category_data, dataset_name, dataset_entry, stats)
 
     # Update registry metadata
     registry["registry_statistics"] = {

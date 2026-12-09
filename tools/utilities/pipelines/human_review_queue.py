@@ -224,54 +224,49 @@ class EscalationCriteria:
         Returns:
             True if any escalation criterion is met
         """
-        if not gate_result:
-            return False
+        return bool(self.get_escalation_reasons(gate_result))
 
-        # Check privacy tier
+    def _collect_threshold_reasons(self, gate_result: dict[str, Any]) -> list[str]:
+        """Collect escalation reasons from tier, sensitivity, PII count, and crisis thresholds."""
+        reasons: list[str] = []
         privacy_tier = gate_result.get("privacy_tier", "").lower()
         if privacy_tier in self.privacy_tier_escalates:
-            return True
+            reasons.append(f"privacy_tier={privacy_tier}")
 
-        # Check content sensitivity
         sensitivity = gate_result.get("content_sensitivity", "").lower()
         if sensitivity in self.sensitivity_escalates:
-            return True
+            reasons.append(f"content_sensitivity={sensitivity}")
 
-        # Check PII count threshold
         if self.min_pii_count_escalate is not None:
-            pii_findings = gate_result.get("pii_findings", [])
-            total_pii = sum(f.get("count", 0) for f in pii_findings)
+            total_pii = sum(f.get("count", 0) for f in gate_result.get("pii_findings", []))
             if total_pii >= self.min_pii_count_escalate:
-                return True
+                reasons.append(f"pii_count={total_pii} (threshold={self.min_pii_count_escalate})")
 
-        # Check crisis score threshold
         if self.crisis_score_escalate_threshold is not None:
-            crisis_findings = gate_result.get("crisis_findings", [])
-            for finding in crisis_findings:
+            for finding in gate_result.get("crisis_findings", []):
                 score = finding.get("score", 0.0)
                 if score >= self.crisis_score_escalate_threshold:
-                    return True
+                    crisis_type = finding.get("crisis_type", "unknown")
+                    reasons.append(f"crisis_score={score:.2f} ({crisis_type})")
+        return reasons
 
-        # Check license
+    def _collect_license_and_gate_reasons(self, gate_result: dict[str, Any]) -> list[str]:
+        """Collect escalation reasons from license checks and individual gate decisions."""
+        reasons: list[str] = []
         license_check = gate_result.get("license_check")
         if license_check:
             license_id = license_check.get("license_id", "").lower()
             if license_id in self.license_requires_review:
-                return True
-            # Also escalate if consent required but not recorded
+                reasons.append(f"license_requires_review={license_id}")
             if license_check.get("requires_consent") and not license_check.get("consent_recorded"):
-                return True
+                reasons.append("consent_required_but_not_recorded")
 
-        # Check gate decisions for explicit escalation
-        gates = gate_result.get("gates", {})
-        for gate_data in gates.values():
+        for gate_key, gate_data in gate_result.get("gates", {}).items():
             if not gate_data:
                 continue
-            decision = gate_data.get("decision", "").lower()
-            if decision in self.gate_decision_escalates:
-                return True
-
-        return False
+            if gate_data.get("decision", "").lower() in self.gate_decision_escalates:
+                reasons.append(f"{gate_key}: {gate_data.get('reason', 'escalated')}")
+        return reasons
 
     def get_escalation_reasons(self, gate_result: dict[str, Any]) -> list[str]:
         """Return a list of all escalation reasons for a gate result.
@@ -282,57 +277,9 @@ class EscalationCriteria:
         Returns:
             List of human-readable escalation reasons
         """
-        reasons = []
-
         if not gate_result:
-            return reasons
-
-        # Privacy tier
-        privacy_tier = gate_result.get("privacy_tier", "").lower()
-        if privacy_tier in self.privacy_tier_escalates:
-            reasons.append(f"privacy_tier={privacy_tier}")
-
-        # Content sensitivity
-        sensitivity = gate_result.get("content_sensitivity", "").lower()
-        if sensitivity in self.sensitivity_escalates:
-            reasons.append(f"content_sensitivity={sensitivity}")
-
-        # PII count
-        if self.min_pii_count_escalate is not None:
-            pii_findings = gate_result.get("pii_findings", [])
-            total_pii = sum(f.get("count", 0) for f in pii_findings)
-            if total_pii >= self.min_pii_count_escalate:
-                reasons.append(f"pii_count={total_pii} (threshold={self.min_pii_count_escalate})")
-
-        # Crisis score
-        if self.crisis_score_escalate_threshold is not None:
-            crisis_findings = gate_result.get("crisis_findings", [])
-            for finding in crisis_findings:
-                score = finding.get("score", 0.0)
-                if score >= self.crisis_score_escalate_threshold:
-                    crisis_type = finding.get("crisis_type", "unknown")
-                    reasons.append(f"crisis_score={score:.2f} ({crisis_type})")
-
-        # License
-        license_check = gate_result.get("license_check")
-        if license_check:
-            license_id = license_check.get("license_id", "").lower()
-            if license_id in self.license_requires_review:
-                reasons.append(f"license_requires_review={license_id}")
-            if license_check.get("requires_consent") and not license_check.get("consent_recorded"):
-                reasons.append("consent_required_but_not_recorded")
-
-        # Gate decisions
-        gates = gate_result.get("gates", {})
-        for gate_key, gate_data in gates.items():
-            if not gate_data:
-                continue
-            decision = gate_data.get("decision", "").lower()
-            if decision in self.gate_decision_escalates:
-                reason_text = gate_data.get("reason", "escalated")
-                reasons.append(f"{gate_key}: {reason_text}")
-
-        return reasons
+            return []
+        return self._collect_threshold_reasons(gate_result) + self._collect_license_and_gate_reasons(gate_result)
 
 
 # ---------------------------------------------------------------------------
@@ -1430,6 +1377,62 @@ class QueueMetricsExporter:
 # ---------------------------------------------------------------------------
 
 
+def _handle_list(queue: HumanReviewQueue, args: argparse.Namespace) -> None:
+    """Handle the `list` CLI subcommand."""
+    status = ReviewStatus(args.status_filter) if args.status_filter else None
+    items = queue.list_items(status=status)
+    if not items:
+        return
+    if len(items) > MAX_REVIEW_ITEMS:
+        return
+
+
+def _handle_stats(queue: HumanReviewQueue, _args: argparse.Namespace) -> None:
+    """Handle the `stats` CLI subcommand."""
+    queue.get_stats()
+
+
+def _handle_metrics(queue: HumanReviewQueue, args: argparse.Namespace) -> None:
+    """Handle the `metrics` CLI subcommand."""
+    exporter = QueueMetricsExporter(queue)
+    format_type = getattr(args, "format", "json") or "json"
+    if format_type != "prometheus":
+        exporter.export_json()
+
+
+def _handle_alerts(queue: HumanReviewQueue, args: argparse.Namespace) -> None:
+    """Handle the `alerts` CLI subcommand."""
+    exporter = QueueMetricsExporter(queue)
+    thresholds = None
+    if args.alert_thresholds:
+        import json as _json
+
+        try:
+            thresholds = _json.loads(args.alert_thresholds)
+        except _json.JSONDecodeError:
+            return
+    for alert in exporter.check_alerts(thresholds):
+        alert.get("severity", "unknown").upper()
+
+
+def _handle_decision(queue: HumanReviewQueue, args: argparse.Namespace) -> None:
+    """Handle `approve` and `reject` CLI subcommands."""
+    if not args.item_id or not args.reason:
+        return
+    if not queue.get_item(args.item_id):
+        return
+    reviewer = Reviewer(id=args.reviewer_id, role=ReviewerRole.DATA_STEWARD)
+    decision = ReviewStatus.APPROVED if args.command == "approve" else ReviewStatus.REJECTED
+    queue.apply_decision(
+        ReviewDecision(
+            item_id=args.item_id,
+            reviewer=reviewer,
+            decision=decision,
+            reason=args.reason,
+        )
+    )
+
+
 def main() -> None:
     """CLI entry point for review queue operations."""
 
@@ -1443,79 +1446,18 @@ def main() -> None:
     parser.add_argument("--alert-thresholds", help="JSON string for custom alert thresholds")
 
     args = parser.parse_args()
-
     queue = HumanReviewQueue()
-
-    if args.command == "list":
-        status = None
-        if args.status_filter:
-            status = ReviewStatus(args.status_filter)
-
-        items = queue.list_items(status=status)
-
-        if not items:
-            return
-
-        for _item in items[:20]:  # Show first 20
-            pass
-
-        if len(items) > MAX_REVIEW_ITEMS:
-            pass
-
-    elif args.command == "stats":
-        stats = queue.get_stats()
-        if stats["avg_queue_time_hours"]:
-            pass
-
-    elif args.command == "metrics":
-        exporter = QueueMetricsExporter(queue)
-        format_type = getattr(args, "format", "json") or "json"
-
-        if format_type == "prometheus":
-            pass
-        else:
-            exporter.export_json()
-
-    elif args.command == "alerts":
-        exporter = QueueMetricsExporter(queue)
-        thresholds = None
-        if args.alert_thresholds:
-            import json as _json
-
-            try:
-                thresholds = _json.loads(args.alert_thresholds)
-            except _json.JSONDecodeError:
-                return
-        alerts = exporter.check_alerts(thresholds)
-
-        if not alerts:
-            pass
-        else:
-            for alert in alerts:
-                alert.get("severity", "unknown").upper()
-
-    elif args.command in ("approve", "reject"):
-        if not args.item_id:
-            return
-
-        if not args.reason:
-            return
-
-        item = queue.get_item(args.item_id)
-        if not item:
-            return
-
-        reviewer = Reviewer(id=args.reviewer_id, role=ReviewerRole.DATA_STEWARD)
-        decision = ReviewStatus.APPROVED if args.command == "approve" else ReviewStatus.REJECTED
-
-        review_decision = ReviewDecision(
-            item_id=args.item_id,
-            reviewer=reviewer,
-            decision=decision,
-            reason=args.reason,
-        )
-
-        queue.apply_decision(review_decision)
+    handlers = {
+        "list": _handle_list,
+        "stats": _handle_stats,
+        "metrics": _handle_metrics,
+        "alerts": _handle_alerts,
+        "approve": _handle_decision,
+        "reject": _handle_decision,
+    }
+    handler = handlers.get(args.command)
+    if handler:
+        handler(queue, args)
 
 
 if __name__ == "__main__":

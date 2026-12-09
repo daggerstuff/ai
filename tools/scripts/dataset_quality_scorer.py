@@ -268,6 +268,45 @@ class DatasetQualityScorer:
             "anomaly_flags": anomaly_flags,
         }
 
+    @staticmethod
+    def _collect_datasets(registry: dict[str, Any], limit: int | None) -> list[tuple[str, dict[str, Any]]]:
+        """Collect dataset entries across primary and secondary registry sections."""
+        datasets_to_score: list[tuple[str, dict[str, Any]]] = []
+        for category_name, category_data in registry.get("datasets", {}).items():
+            if isinstance(category_data, dict):
+                for dataset_name, dataset_entry in category_data.items():
+                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                        datasets_to_score.append((f"datasets.{category_name}.{dataset_name}", dataset_entry))
+
+        other_sections = (
+            "rlhf_alignment",
+            "emotion_recognition",
+            "advanced_reasoning",
+            "embeddings",
+            "edge_case_sources",
+            "voice_persona",
+            "supplementary",
+        )
+        for section_name in other_sections:
+            section_data = registry.get(section_name)
+            if isinstance(section_data, dict):
+                for dataset_name, dataset_entry in section_data.items():
+                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                        datasets_to_score.append((f"{section_name}.{dataset_name}", dataset_entry))
+
+        return datasets_to_score[:limit] if limit else datasets_to_score
+
+    @staticmethod
+    def _store_quality_metrics(
+        registry: dict[str, Any], dataset_path_key: str, quality_metrics: dict[str, Any]
+    ) -> None:
+        """Persist computed quality metrics into the matching registry entry."""
+        parts = dataset_path_key.split(".")
+        if len(parts) == EXPECTED_FULL_PATH_PARTS:
+            registry["datasets"][parts[1]][parts[2]]["quality_metrics"] = quality_metrics
+        elif len(parts) == EXPECTED_PARTIAL_PATH_PARTS:
+            registry[parts[0]][parts[1]]["quality_metrics"] = quality_metrics
+
     def score_all_datasets(self, limit: int | None = None) -> dict[str, Any]:
         """
         Score all datasets in the registry.
@@ -285,70 +324,22 @@ class DatasetQualityScorer:
             "anomalies_detected": 0,
         }
 
-        # Collect all datasets
-        datasets_to_score = []
-
-        if "datasets" in registry:
-            for category_name, category_data in registry["datasets"].items():
-                if isinstance(category_data, dict):
-                    for dataset_name, dataset_entry in category_data.items():
-                        if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                            datasets_to_score.append(
-                                (
-                                    f"datasets.{category_name}.{dataset_name}",
-                                    dataset_entry,
-                                )
-                            )
-
-        other_sections = [
-            "rlhf_alignment",
-            "emotion_recognition",
-            "advanced_reasoning",
-            "embeddings",
-            "edge_case_sources",
-            "voice_persona",
-            "supplementary",
-        ]
-
-        for section_name in other_sections:
-            if section_name in registry:
-                section_data = registry[section_name]
-                if isinstance(section_data, dict):
-                    for dataset_name, dataset_entry in section_data.items():
-                        if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                            datasets_to_score.append((f"{section_name}.{dataset_name}", dataset_entry))
-
-        if limit:
-            datasets_to_score = datasets_to_score[:limit]
-
-        # Score each dataset
-        for dataset_path_key, dataset_entry in datasets_to_score:
+        for dataset_path_key, dataset_entry in self._collect_datasets(registry, limit):
             try:
                 quality_metrics = self.score_dataset(dataset_path_key, dataset_entry)
-
-                # Update registry
-                parts = dataset_path_key.split(".")
-                if len(parts) == EXPECTED_FULL_PATH_PARTS:
-                    registry["datasets"][parts[1]][parts[2]]["quality_metrics"] = quality_metrics
-                elif len(parts) == EXPECTED_PARTIAL_PATH_PARTS:
-                    registry[parts[0]][parts[1]]["quality_metrics"] = quality_metrics
+                self._store_quality_metrics(registry, dataset_path_key, quality_metrics)
 
                 stats["total_scored"] += 1
                 stats["by_tier"][quality_metrics["quality_tier"]] += 1
-
                 if quality_metrics["anomaly_flags"]:
                     stats["anomalies_detected"] += 1
-
             except Exception:
                 pass
 
-        # Update registry statistics
         if "registry_statistics" in registry:
             registry["registry_statistics"]["datasets_by_quality"] = stats["by_tier"]
 
-        # Save updated registry
         self.save_registry(registry)
-
         return stats
 
 

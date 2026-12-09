@@ -102,101 +102,86 @@ def count_existing_data():
         return {"conversations": 0, "messages": 0}
 
 
+def _load_conversations_from_file(file_path: Path) -> list[dict]:
+    """Load conversation records from a JSON or JSONL file."""
+    if file_path.suffix == ".jsonl":
+        with open(file_path) as f:
+            return [json.loads(line) for raw_line in f if (line := raw_line.strip())]
+
+    with open(file_path) as f:
+        data = json.load(f)
+
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        if "conversations" in data:
+            return data["conversations"]
+        if "data" in data:
+            return data["data"]
+        return [data]
+    return []
+
+
+def _migrate_single_conversation(cursor, conv: dict, file_path: Path, index: int) -> None:
+    """Insert a single conversation and its messages using an open DB cursor."""
+    conv_id = conv.get("id", conv.get("conversation_id", f"{file_path.stem}_{index}"))
+    metadata = conv.get("metadata", {})
+    source = metadata.get("source_dataset", metadata.get("category", file_path.stem))
+    tier = metadata.get("tier", "TIER_1")
+    category = metadata.get("category", "therapeutic")
+    quality_score = metadata.get("quality_score", 0.0)
+
+    cursor.execute(
+        """
+        INSERT INTO conversations (id, source, tier, category, quality_score)
+        VALUES (%s, %s, %s, %s, %s)
+        ON CONFLICT (id) DO NOTHING
+    """,
+        (conv_id, source, str(tier), category, quality_score),
+    )
+
+    messages = conv.get("messages", conv.get("conversation", []))
+    if isinstance(messages, str):
+        messages = [{"role": "user", "content": messages}]
+
+    for i, raw_msg in enumerate(messages):
+        msg = (
+            raw_msg
+            if not isinstance(raw_msg, str)
+            else {"role": "user" if i % 2 == 0 else "assistant", "content": raw_msg}
+        )
+        msg_id = msg.get("id", f"{conv_id}_msg_{i}")
+        role = msg.get("role", "user")
+        content = msg.get("content", str(msg))
+        cursor.execute(
+            """
+            INSERT INTO messages (id, conversation_id, role, content, word_count)
+            VALUES (%s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO NOTHING
+        """,
+            (msg_id, conv_id, role, content, len(content.split())),
+        )
+
+
 def migrate_json_file(file_path: Path) -> int:
     """Migrate a single JSON/JSONL file to the database."""
     try:
-        conversations = []
-
-        if file_path.suffix == ".jsonl":
-            # Handle JSONL files (one JSON object per line)
-            with open(file_path) as f:
-                for raw_line in f:
-                    line = raw_line.strip()
-                    if line:
-                        conversations.append(json.loads(line))
-        else:
-            # Handle regular JSON files
-            with open(file_path) as f:
-                data = json.load(f)
-
-            # Handle different JSON structures
-            if isinstance(data, list):
-                conversations = data
-            elif isinstance(data, dict):
-                if "conversations" in data:
-                    conversations = data["conversations"]
-                elif "data" in data:
-                    conversations = data["data"]
-                else:
-                    conversations = [data]  # Single conversation
-
+        conversations = _load_conversations_from_file(file_path)
         if not conversations:
             logger.warning(f"No conversations found in {file_path}")
             return 0
 
         conn = psycopg2.connect(**DB_CONFIG)
         cursor = conn.cursor()
-
         migrated_count = 0
 
         for conv in conversations:
             try:
-                # Extract conversation data
-                conv_id = conv.get(
-                    "id",
-                    conv.get("conversation_id", f"{file_path.stem}_{migrated_count}"),
-                )
-
-                # Get metadata if available
-                metadata = conv.get("metadata", {})
-                source = metadata.get("source_dataset", metadata.get("category", file_path.stem))
-                tier = metadata.get("tier", "TIER_1")
-                category = metadata.get("category", "therapeutic")
-                quality_score = metadata.get("quality_score", 0.0)
-
-                # Insert conversation
-                cursor.execute(
-                    """
-                    INSERT INTO conversations (id, source, tier, category, quality_score)
-                    VALUES (%s, %s, %s, %s, %s)
-                    ON CONFLICT (id) DO NOTHING
-                """,
-                    (conv_id, source, str(tier), category, quality_score),
-                )
-
-                # Extract and insert messages
-                messages = conv.get("messages", conv.get("conversation", []))
-                if isinstance(messages, str):
-                    # Handle single message as string
-                    messages = [{"role": "user", "content": messages}]
-
-                for i, raw_msg in enumerate(messages):
-                    msg = raw_msg
-                    if isinstance(msg, str):
-                        msg = {
-                            "role": "user" if i % 2 == 0 else "assistant",
-                            "content": msg,
-                        }
-
-                    msg_id = msg.get("id", f"{conv_id}_msg_{i}")
-                    role = msg.get("role", "user")
-                    content = msg.get("content", str(msg))
-
-                    cursor.execute(
-                        """
-                        INSERT INTO messages (id, conversation_id, role, content, word_count)
-                        VALUES (%s, %s, %s, %s, %s)
-                        ON CONFLICT (id) DO NOTHING
-                    """,
-                        (msg_id, conv_id, role, content, len(content.split())),
-                    )
-
+                _migrate_single_conversation(cursor, conv, file_path, migrated_count)
                 migrated_count += 1
-
                 if migrated_count % 100 == 0:
                     conn.commit()
                     logger.info(f"Migrated {migrated_count} conversations from {file_path.name}")
-
             except Exception as e:
                 logger.warning(f"Failed to migrate conversation {conv.get('id', 'unknown')}: {e}")
                 continue

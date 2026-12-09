@@ -356,6 +356,38 @@ class TherapeuticSimulationEngine:
 
         return analysis
 
+    @staticmethod
+    def _identify_personality_mistakes(
+        personality: ClientPersonality,
+        input_lower: str,
+        state: SimulationState,
+    ) -> list[str]:
+        """Identify mistakes specific to the client's personality archetype."""
+        mistakes: list[str] = []
+        if personality == ClientPersonality.RESISTANT:
+            if any(word in input_lower for word in ("should", "must", "need to")):
+                mistakes.append("Being overly directive with resistant client")
+            if re.search(r"why don't you|you should", input_lower):
+                mistakes.append("Pushing solutions too early")
+        elif personality == ClientPersonality.HOSTILE_AGGRESSIVE:
+            if any(word in input_lower for word in ("calm down", "relax", "don't be")):
+                mistakes.append("Minimizing or dismissing client's anger")
+            if re.search(r"that's not|you're wrong", input_lower):
+                mistakes.append("Being confrontational with aggressive client")
+        elif personality == ClientPersonality.BORDERLINE_TRAITS:
+            if state.emotional_intensity > HIGH_EMOTIONAL_INTENSITY and "homework" in input_lower:
+                mistakes.append("Giving homework during emotional crisis")
+            if "can't see you" in input_lower or "no extra" in input_lower:
+                mistakes.append("Rigid boundaries during emotional crisis")
+        elif personality == ClientPersonality.SUICIDAL_IDEATION:
+            if state.crisis_risk_level > ELEVATED_CRISIS_RISK and "positive" in input_lower:
+                mistakes.append("Toxic positivity during suicidal crisis")
+            if not any(word in input_lower for word in ("safe", "safety", "harm", "plan")) and (
+                "hurt" in state.client_response_history[-1] if state.client_response_history else False
+            ):
+                mistakes.append("Not addressing safety concerns")
+        return mistakes
+
     def _identify_therapist_mistakes(
         self,
         therapist_input: str,
@@ -363,44 +395,15 @@ class TherapeuticSimulationEngine:
         state: SimulationState,
     ) -> list[str]:
         """Identify common therapeutic mistakes for this client type"""
-
-        mistakes = []
-        input_lower = therapist_input.lower()
-
-        # Universal mistakes
+        mistakes: list[str] = []
         if len(therapist_input.split()) > MAX_THERAPIST_INPUT_WORDS:
             mistakes.append("Response too long - may overwhelm client")
-
         if "?" in therapist_input and therapist_input.count("?") > MAX_QUESTIONS_IN_THERAPIST_INPUT:
             mistakes.append("Too many questions at once")
 
-        # Personality-specific mistakes
-        if client_profile.personality_type == ClientPersonality.RESISTANT:
-            if any(word in input_lower for word in ["should", "must", "need to"]):
-                mistakes.append("Being overly directive with resistant client")
-            if re.search(r"why don't you|you should", input_lower):
-                mistakes.append("Pushing solutions too early")
-
-        elif client_profile.personality_type == ClientPersonality.HOSTILE_AGGRESSIVE:
-            if any(word in input_lower for word in ["calm down", "relax", "don't be"]):
-                mistakes.append("Minimizing or dismissing client's anger")
-            if re.search(r"that's not|you're wrong", input_lower):
-                mistakes.append("Being confrontational with aggressive client")
-
-        elif client_profile.personality_type == ClientPersonality.BORDERLINE_TRAITS:
-            if state.emotional_intensity > HIGH_EMOTIONAL_INTENSITY and "homework" in input_lower:
-                mistakes.append("Giving homework during emotional crisis")
-            if "can't see you" in input_lower or "no extra" in input_lower:
-                mistakes.append("Rigid boundaries during emotional crisis")
-
-        elif client_profile.personality_type == ClientPersonality.SUICIDAL_IDEATION:
-            if state.crisis_risk_level > ELEVATED_CRISIS_RISK and "positive" in input_lower:
-                mistakes.append("Toxic positivity during suicidal crisis")
-            if not any(word in input_lower for word in ["safe", "safety", "harm", "plan"]) and (
-                "hurt" in state.client_response_history[-1] if state.client_response_history else False
-            ):
-                mistakes.append("Not addressing safety concerns")
-
+        mistakes.extend(
+            self._identify_personality_mistakes(client_profile.personality_type, therapist_input.lower(), state)
+        )
         return mistakes
 
     def _assess_intervention_appropriateness(

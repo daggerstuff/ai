@@ -236,6 +236,75 @@ class DatasetFreezer:
         self.version = version or f"v{datetime.now(UTC).strftime('%Y%m%d')}"
         self.output_dir = Path(output_dir) if output_dir else Path("frozen_datasets")
 
+    @staticmethod
+    def _load_json_dict(path: Path, default: dict[str, Any]) -> dict[str, Any]:
+        """Load a JSON file returning default if missing, or an error dict on parse failure."""
+        if not path.exists():
+            return default
+        with path.open("r", encoding="utf-8") as f:
+            try:
+                return json.load(f)
+            except json.JSONDecodeError:
+                return {"error": "Failed to parse rejection report"}
+
+    @staticmethod
+    def _bucket_quality_scores(scores: list[float]) -> dict[str, int]:
+        """Compute histogram counts across predefined quality score tiers."""
+        distribution = {
+            "excellent (0.9-1.0)": 0,
+            "good (0.7-0.9)": 0,
+            "acceptable (0.5-0.7)": 0,
+            "low (0.3-0.5)": 0,
+            "very_low (0.0-0.3)": 0,
+        }
+        tiers = (
+            (SCORE_EXCELLENT, "excellent (0.9-1.0)"),
+            (SCORE_GOOD, "good (0.7-0.9)"),
+            (SCORE_ACCEPTABLE, "acceptable (0.5-0.7)"),
+            (SCORE_MINIMUM, "low (0.3-0.5)"),
+        )
+        for score in scores:
+            bucket = next((label for threshold, label in tiers if score >= threshold), "very_low (0.0-0.3)")
+            distribution[bucket] += 1
+        return distribution
+
+    @staticmethod
+    def _process_stage_file(
+        stage_name: str,
+        stage_file: Path,
+        dest_file: Path,
+        global_quality_scores: list[float],
+        global_licenses: dict[str, int],
+    ) -> StageStats:
+        """Scan one stage JSONL file, accumulate metrics, and copy it to dest_file."""
+        stats = StageStats()
+        with stage_file.open("r", encoding="utf-8") as f:
+            for raw_line in f:
+                line = raw_line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                stats.update(record)
+                metadata = record.get("metadata", {}) or {}
+                global_quality_scores.append(metadata.get("quality_score", 0.0) or 0.0)
+                lic = record.get("license", "unknown") or "unknown"
+                global_licenses[lic] += 1
+
+        shutil.copy2(stage_file, dest_file)
+        stats.file_size_bytes = dest_file.stat().st_size
+        stats.file_path = str(dest_file)
+        logger.info(
+            "Stage %s: %d records, avg quality %.2f, %d sources",
+            stage_name,
+            stats.total_records,
+            stats.avg_quality_score,
+            len(stats.sources),
+        )
+        return stats
+
     def freeze(
         self,
         slice_dir: str | Path,
@@ -255,22 +324,13 @@ class DatasetFreezer:
         """
         start_time = time.monotonic()
         slice_dir = Path(slice_dir)
-
         if not slice_dir.is_dir():
             raise FileNotFoundError(f"Slice directory not found: {slice_dir}")
 
-        # Read slice manifest if available
-        slice_manifest_path = slice_dir / "slice_manifest.json"
-        slice_manifest_data: dict[str, Any] = {}
-        if slice_manifest_path.exists():
-            with slice_manifest_path.open("r", encoding="utf-8") as f:
-                slice_manifest_data = json.load(f)
-
-        # Create versioned output directory
+        slice_manifest_data = self._load_json_dict(slice_dir / "slice_manifest.json", {})
         version_dir = self.output_dir / self.version
         version_dir.mkdir(parents=True, exist_ok=True)
 
-        # Process each stage
         stage_stats: dict[str, dict[str, Any]] = {}
         global_quality_scores: list[float] = []
         global_licenses: dict[str, int] = defaultdict(int)
@@ -282,77 +342,22 @@ class DatasetFreezer:
                 logger.warning("Stage file not found: %s", stage_file)
                 stage_stats[stage_name] = StageStats().to_dict()
                 continue
-
-            stats = StageStats()
-            records: list[dict[str, Any]] = []
-
-            with stage_file.open("r", encoding="utf-8") as f:
-                for raw_line in f:
-                    line = raw_line.strip()
-                    if not line:
-                        continue
-                    try:
-                        record = json.loads(line)
-                        records.append(record)
-                        stats.update(record)
-
-                        metadata = record.get("metadata", {}) or {}
-                        quality = metadata.get("quality_score", 0.0) or 0.0
-                        global_quality_scores.append(quality)
-
-                        lic = record.get("license", "unknown") or "unknown"
-                        global_licenses[lic] += 1
-                    except json.JSONDecodeError:
-                        continue
-
-            # Copy stage file to versioned output
-            dest_file = version_dir / f"{stage_name}.jsonl"
-            shutil.copy2(stage_file, dest_file)
-
-            stats.file_size_bytes = dest_file.stat().st_size
-            stats.file_path = str(dest_file)
+            stats = self._process_stage_file(
+                stage_name,
+                stage_file,
+                version_dir / f"{stage_name}.jsonl",
+                global_quality_scores,
+                global_licenses,
+            )
             total_records += stats.total_records
             stage_stats[stage_name] = stats.to_dict()
 
-            logger.info(
-                "Stage %s: %d records, avg quality %.2f, %d sources",
-                stage_name,
-                stats.total_records,
-                stats.avg_quality_score,
-                len(stats.sources),
-            )
-
-        # Compute quality distribution buckets
-        quality_distribution = {
-            "excellent (0.9-1.0)": 0,
-            "good (0.7-0.9)": 0,
-            "acceptable (0.5-0.7)": 0,
-            "low (0.3-0.5)": 0,
-            "very_low (0.0-0.3)": 0,
-        }
-        for score in global_quality_scores:
-            if score >= SCORE_EXCELLENT:
-                quality_distribution["excellent (0.9-1.0)"] += 1
-            elif score >= SCORE_GOOD:
-                quality_distribution["good (0.7-0.9)"] += 1
-            elif score >= SCORE_ACCEPTABLE:
-                quality_distribution["acceptable (0.5-0.7)"] += 1
-            elif score >= SCORE_MINIMUM:
-                quality_distribution["low (0.3-0.5)"] += 1
-            else:
-                quality_distribution["very_low (0.0-0.3)"] += 1
-
-        # Compute rejection summary
+        quality_distribution = self._bucket_quality_scores(global_quality_scores)
         rejection_summary: dict[str, Any] = {}
         if rejection_report and Path(rejection_report).exists():
-            with Path(rejection_report).open("r", encoding="utf-8") as f:
-                try:
-                    rejection_data = json.load(f)
-                    rejection_summary = rejection_data.get("rejection_reasons", rejection_data)
-                except json.JSONDecodeError:
-                    rejection_summary = {"error": "Failed to parse rejection report"}
+            rejection_data = self._load_json_dict(Path(rejection_report), {})
+            rejection_summary = rejection_data.get("rejection_reasons", rejection_data)
 
-        # Global stats
         avg_global_quality = sum(global_quality_scores) / len(global_quality_scores) if global_quality_scores else 0.0
         global_stats = {
             "total_records": total_records,
@@ -361,9 +366,6 @@ class DatasetFreezer:
             "stages_processed": len([s for s in self.STAGES if stage_stats.get(s, {}).get("total_records", 0) > 0]),
         }
 
-        processing_time = time.monotonic() - start_time
-
-        # Build manifest
         manifest = FreezeManifest(
             version=self.version,
             created_at=datetime.now(UTC).isoformat(),
@@ -377,35 +379,20 @@ class DatasetFreezer:
             quality_distribution=quality_distribution,
             license_distribution=dict(sorted(global_licenses.items(), key=lambda x: -x[1])),
             rejection_summary=rejection_summary,
-            processing_time_seconds=processing_time,
-            pix_tickets=[
-                "PIX-27",
-                "PIX-28",
-                "PIX-30",
-                "PIX-31",
-                "PIX-32",
-                "PIX-35",
-                "PIX-34",
-            ],
+            processing_time_seconds=time.monotonic() - start_time,
+            pix_tickets=["PIX-27", "PIX-28", "PIX-30", "PIX-31", "PIX-32", "PIX-35", "PIX-34"],
         )
 
-        # Write manifest
-        manifest_path = version_dir / "slice_manifest.json"
-        with manifest_path.open("w", encoding="utf-8") as f:
+        with (version_dir / "slice_manifest.json").open("w", encoding="utf-8") as f:
             json.dump(manifest.to_dict(), f, indent=2, ensure_ascii=False)
 
-        # Update 'latest' symlink
         latest_link = self.output_dir / "latest"
         if latest_link.exists() or latest_link.is_symlink():
             latest_link.unlink()
         latest_link.symlink_to(version_dir.name, target_is_directory=True)
 
         logger.info("Freeze complete: %s (%d records)", self.version, total_records)
-        return FreezeResult(
-            manifest=manifest,
-            output_dir=self.output_dir,
-            version_dir=version_dir,
-        )
+        return FreezeResult(manifest=manifest, output_dir=self.output_dir, version_dir=version_dir)
 
 
 __all__ = [

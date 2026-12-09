@@ -12,6 +12,7 @@ from ai.tools.utilities.pipelines.pipeline_observability import (
     HealthStatus,
     PipelineHealthSummary,
     PipelineMetricsCollector,
+    StageExecutionRecord,
     get_health_summary,
     get_prometheus_metrics,
     record_failure,
@@ -32,11 +33,13 @@ class TestPipelineMetricsCollector(unittest.TestCase):
     def test_record_stage_execution_records_metric(self):
         """Test that stage execution is recorded correctly."""
         self.collector.record_stage_execution(
-            stage_name="normalize",
-            duration_ms=45.5,
-            input_size=100,
-            output_size=95,
-            status="completed",
+            StageExecutionRecord(
+                stage_name="normalize",
+                duration_ms=45.5,
+                input_size=100,
+                output_size=95,
+                status="completed",
+            )
         )
 
         throughput = self.collector.get_throughput_metrics()
@@ -49,12 +52,14 @@ class TestPipelineMetricsCollector(unittest.TestCase):
     def test_record_stage_execution_tracks_failures(self):
         """Test that stage failures are tracked."""
         self.collector.record_stage_execution(
-            stage_name="validate",
-            duration_ms=10.0,
-            input_size=50,
-            output_size=0,
-            status="failed",
-            error="Validation failed: missing required field",
+            StageExecutionRecord(
+                stage_name="validate",
+                duration_ms=10.0,
+                input_size=50,
+                output_size=0,
+                status="failed",
+                error="Validation failed: missing required field",
+            )
         )
 
         throughput = self.collector.get_throughput_metrics()
@@ -64,11 +69,13 @@ class TestPipelineMetricsCollector(unittest.TestCase):
         """Test that multiple executions are properly aggregated."""
         for i in range(5):
             self.collector.record_stage_execution(
-                stage_name="normalize",
-                duration_ms=40.0 + i * 5,
-                input_size=100,
-                output_size=90 + i,
-                status="completed",
+                StageExecutionRecord(
+                    stage_name="normalize",
+                    duration_ms=40.0 + i * 5,
+                    input_size=100,
+                    output_size=90 + i,
+                    status="completed",
+                )
             )
 
         throughput = self.collector.get_throughput_metrics()
@@ -85,11 +92,13 @@ class TestPipelineMetricsCollector(unittest.TestCase):
         path runs correctly and includes freshly-recorded metrics.
         """
         self.collector.record_stage_execution(
-            stage_name="normalize",
-            duration_ms=50.0,
-            input_size=100,
-            output_size=90,
-            status="completed",
+            StageExecutionRecord(
+                stage_name="normalize",
+                duration_ms=50.0,
+                input_size=100,
+                output_size=90,
+                status="completed",
+            )
         )
 
         # Generous window: 5 minutes >> any conceivable CI scheduling delay
@@ -119,11 +128,13 @@ class TestPipelineMetricsCollector(unittest.TestCase):
     def test_health_status_is_healthy_when_no_failures(self):
         """Test that health status is HEALTHY with no failures."""
         self.collector.record_stage_execution(
-            stage_name="normalize",
-            duration_ms=50.0,
-            input_size=100,
-            output_size=100,
-            status="completed",
+            StageExecutionRecord(
+                stage_name="normalize",
+                duration_ms=50.0,
+                input_size=100,
+                output_size=100,
+                status="completed",
+            )
         )
 
         health = self.collector.get_health_summary()
@@ -133,12 +144,14 @@ class TestPipelineMetricsCollector(unittest.TestCase):
         """Test that health status is DEGRADED with failures."""
         for _i in range(3):
             self.collector.record_stage_execution(
-                stage_name="validate",
-                duration_ms=10.0,
-                input_size=100,
-                output_size=0,
-                status="failed",
-                error="Validation error",
+                StageExecutionRecord(
+                    stage_name="validate",
+                    duration_ms=10.0,
+                    input_size=100,
+                    output_size=0,
+                    status="failed",
+                    error="Validation error",
+                )
             )
 
         health = self.collector.get_health_summary()
@@ -148,12 +161,14 @@ class TestPipelineMetricsCollector(unittest.TestCase):
         """Test that health status is UNHEALTHY with many failures."""
         for _i in range(25):
             self.collector.record_stage_execution(
-                stage_name="validate",
-                duration_ms=10.0,
-                input_size=100,
-                output_size=0,
-                status="failed",
-                error="Validation error",
+                StageExecutionRecord(
+                    stage_name="validate",
+                    duration_ms=10.0,
+                    input_size=100,
+                    output_size=0,
+                    status="failed",
+                    error="Validation error",
+                )
             )
 
         health = self.collector.get_health_summary()
@@ -162,11 +177,13 @@ class TestPipelineMetricsCollector(unittest.TestCase):
     def test_prometheus_metrics_format(self):
         """Test that Prometheus metrics are in correct format."""
         self.collector.record_stage_execution(
-            stage_name="normalize",
-            duration_ms=50.0,
-            input_size=100,
-            output_size=95,
-            status="completed",
+            StageExecutionRecord(
+                stage_name="normalize",
+                duration_ms=50.0,
+                input_size=100,
+                output_size=95,
+                status="completed",
+            )
         )
 
         metrics_output = get_prometheus_metrics()
@@ -188,11 +205,13 @@ class TestPipelineMetricsCollector(unittest.TestCase):
     def test_convenience_functions_work(self):
         """Test convenience record functions."""
         record_stage_execution(
-            stage_name="normalize",
-            duration_ms=50.0,
-            input_size=100,
-            output_size=95,
-            status="completed",
+            StageExecutionRecord(
+                stage_name="normalize",
+                duration_ms=50.0,
+                input_size=100,
+                output_size=95,
+                status="completed",
+            )
         )
 
         record_failure(
@@ -339,11 +358,13 @@ class TestHealthSummarySerialization(unittest.TestCase):
         """Test that health summary serializes to dict correctly."""
         collector = PipelineMetricsCollector(max_history=10)
         collector.record_stage_execution(
-            stage_name="normalize",
-            duration_ms=50.0,
-            input_size=100,
-            output_size=95,
-            status="completed",
+            StageExecutionRecord(
+                stage_name="normalize",
+                duration_ms=50.0,
+                input_size=100,
+                output_size=95,
+                status="completed",
+            )
         )
 
         health = collector.get_health_summary()
@@ -391,11 +412,13 @@ class TestEdgeCases(unittest.TestCase):
         # Add more than max_history entries
         for _i in range(10):
             collector.record_stage_execution(
-                stage_name="normalize",
-                duration_ms=50.0,
-                input_size=100,
-                output_size=95,
-                status="completed",
+                StageExecutionRecord(
+                    stage_name="normalize",
+                    duration_ms=50.0,
+                    input_size=100,
+                    output_size=95,
+                    status="completed",
+                )
             )
 
         throughput = collector.get_throughput_metrics()
@@ -488,12 +511,14 @@ class TestFailureRecordingConcurrency(unittest.TestCase):
             try:
                 for index in range(failures_per_thread):
                     collector.record_stage_execution(
-                        stage_name=f"stage-{worker}",
-                        duration_ms=1.0,
-                        input_size=1,
-                        output_size=0,
-                        status="failed",
-                        error=f"stage failure {worker}-{index}",
+                        StageExecutionRecord(
+                            stage_name=f"stage-{worker}",
+                            duration_ms=1.0,
+                            input_size=1,
+                            output_size=0,
+                            status="failed",
+                            error=f"stage failure {worker}-{index}",
+                        )
                     )
             except BaseException as exc:  # surfaced on the main thread below
                 errors.append(exc)

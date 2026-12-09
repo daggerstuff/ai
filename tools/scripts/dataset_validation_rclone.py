@@ -103,6 +103,36 @@ def validate_dataset(dataset_name: str, dataset_entry: dict[str, Any]) -> dict[s
     return results
 
 
+def _collect_registry_datasets(registry: dict, limit: int | None) -> list[tuple[str, dict]]:
+    """Collect dataset entries from registry['datasets'] up to an optional limit."""
+    datasets = []
+    for category_name, category_data in registry.get("datasets", {}).items():
+        if isinstance(category_data, dict):
+            for dataset_name, dataset_entry in category_data.items():
+                if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                    datasets.append((f"datasets.{category_name}.{dataset_name}", dataset_entry))
+    return datasets[:limit] if limit else datasets
+
+
+def _update_validation_registry_entry(registry: dict, result: dict) -> None:
+    """Update validation metadata on a single registry entry from a validation result."""
+    if "error" in result:
+        return
+    parts = result["dataset"].split(".")
+    if len(parts) != EXPECTED_DATASET_NAME_PARTS:
+        return
+    cat, subcat, name = parts
+    entry = registry.get("datasets", {}).get(cat, {}).get(subcat, {}).get(name)
+    if entry is None:
+        return
+    validation = entry.setdefault("validation", {})
+    validation["last_validated"] = datetime.now(UTC).isoformat() + "Z"
+    validation["integrity_valid"] = result["valid_files"] > 0
+    validation["schema_valid"] = result.get("sample_validation", {}).get("valid_json", False)
+    if result["checksums"]:
+        validation["checksum_sha256"] = next(iter(result["checksums"].values())).get("sha256")
+
+
 def main():
     """Main entry point."""
 
@@ -122,28 +152,13 @@ def main():
 
     args = parser.parse_args()
 
-    # Load registry
     with open(args.registry) as f:
         registry = json.load(f)
 
-    # Collect all datasets
-    datasets = []
-    if "datasets" in registry:
-        for category_name, category_data in registry["datasets"].items():
-            if isinstance(category_data, dict):
-                for dataset_name, dataset_entry in category_data.items():
-                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                        datasets.append((f"datasets.{category_name}.{dataset_name}", dataset_entry))
-
-    if args.limit:
-        datasets = datasets[: args.limit]
-
+    datasets = _collect_registry_datasets(registry, args.limit)
     if args.dry_run:
-        for _name, _entry in datasets:
-            pass
         return
 
-    # Validate each dataset
     all_results = []
     stats = {
         "total": len(datasets),
@@ -156,7 +171,6 @@ def main():
     for dataset_name, dataset_entry in datasets:
         result = validate_dataset(dataset_name, dataset_entry)
         all_results.append(result)
-
         if result.get("files_found", 0) > 0:
             stats["successful"] += 1
             stats["total_files"] += result["files_found"]
@@ -164,36 +178,13 @@ def main():
         else:
             stats["failed"] += 1
 
-    # Update registry with validation results
     for result in all_results:
-        if "error" not in result:
-            dataset_name_parts = result["dataset"].split(".")
-            if len(dataset_name_parts) == EXPECTED_DATASET_NAME_PARTS:
-                cat, subcat, name = dataset_name_parts
-                if (
-                    cat in registry.get("datasets", {})
-                    and subcat in registry["datasets"][cat]
-                    and name in registry["datasets"][cat][subcat]
-                ):
-                    entry = registry["datasets"][cat][subcat][name]
-                    if "validation" not in entry:
-                        entry["validation"] = {}
+        _update_validation_registry_entry(registry, result)
 
-                    entry["validation"]["last_validated"] = datetime.now(UTC).isoformat() + "Z"
-                    entry["validation"]["integrity_valid"] = result["valid_files"] > 0
-                    entry["validation"]["schema_valid"] = result.get("sample_validation", {}).get("valid_json", False)
-
-                    if result["checksums"]:
-                        entry["validation"]["checksum_sha256"] = next(iter(result["checksums"].values())).get("sha256")
-
-    # Save updated registry
     registry["last_updated"] = datetime.now(UTC).isoformat() + "Z"
     with open(args.registry, "w") as f:
         json.dump(registry, f, indent=2, ensure_ascii=False)
 
-    # Print summary
-
-    # Save detailed report
     report_path = AI_DIR / "configs/validation_report.json"
     report = {
         "timestamp": datetime.now(UTC).isoformat() + "Z",

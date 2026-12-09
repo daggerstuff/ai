@@ -743,58 +743,29 @@ def _extract_case_facts(case_data: dict) -> dict[str, set[str]]:
     and phrases that the detector can search for in simulator responses.
     """
     facts: dict[str, set[str]] = {
-        "symptoms": set(),
+        "symptoms": {s.lower().strip() for s in case_data.get("typical_symptoms", [])},
         "beliefs": set(),
         "emotions": set(),
         "behaviors": set(),
-        "diagnoses": set(),
+        "diagnoses": {d.lower().strip() for d in case_data.get("diagnoses", [])},
         "situations": set(),
     }
 
-    # Symptoms from typical_symptoms
-    for symptom in case_data.get("typical_symptoms", []):
-        facts["symptoms"].add(symptom.lower().strip())
+    field_mappings = (
+        ("core_beliefs", "beliefs", "content"),
+        ("intermediate_beliefs", "beliefs", "content"),
+        ("emotional_responses", "emotions", "emotion"),
+        ("behavioral_responses", "behaviors", "behavior"),
+        ("situation_interpretations", "situations", "situation"),
+    )
+    for case_key, fact_key, item_field in field_mappings:
+        for entry in case_data.get(case_key, []):
+            value = entry.get(item_field, "")
+            if value:
+                facts[fact_key].add(value.lower().strip())
 
-    # Core beliefs
-    for belief in case_data.get("core_beliefs", []):
-        content = belief.get("content", "")
-        if content:
-            facts["beliefs"].add(content.lower().strip())
-
-    # Intermediate beliefs
-    for belief in case_data.get("intermediate_beliefs", []):
-        content = belief.get("content", "")
-        if content:
-            facts["beliefs"].add(content.lower().strip())
-
-    # Emotional responses
-    for emo in case_data.get("emotional_responses", []):
-        emotion = emo.get("emotion", "")
-        if emotion:
-            facts["emotions"].add(emotion.lower().strip())
-
-    # Behavioral responses
-    for beh in case_data.get("behavioral_responses", []):
-        behavior = beh.get("behavior", "")
-        if behavior:
-            facts["behaviors"].add(behavior.lower().strip())
-
-    # Diagnoses
-    for diag in case_data.get("diagnoses", []):
-        facts["diagnoses"].add(diag.lower().strip())
-
-    # Situation interpretations
-    for sit in case_data.get("situation_interpretations", []):
-        situation = sit.get("situation", "")
-        if situation:
-            facts["situations"].add(situation.lower().strip())
-
-    # Also extract symptom keywords from descriptions
     desc = case_data.get("description", "").lower()
-    for kw in _SYMPTOM_KEYWORDS:
-        if kw in desc:
-            facts["symptoms"].add(kw)
-
+    facts["symptoms"].update(kw for kw in _SYMPTOM_KEYWORDS if kw in desc)
     return facts
 
 
@@ -847,6 +818,35 @@ def _extract_timeline(case_data: dict) -> list[str]:
     return timeline
 
 
+def _morph_variants_for_term(term: str) -> set[str]:
+    """Generate common plural, -ness, -ed, and -ing morphological variants for a term."""
+    variants: set[str] = set()
+    if len(term) <= MIN_TERM_LENGTH:
+        return variants
+
+    if term.endswith("ies") and len(term) > PLURAL_SUFFIX_MIN_LENGTH:
+        variants.add(term[:-3] + "y")
+    elif term.endswith("es") and len(term) > PLURAL_SUFFIX_MIN_LENGTH:
+        variants.update((term[:-2], term[:-1]))
+    elif term.endswith("s") and len(term) > SIMPLE_PLURAL_MIN_LENGTH:
+        variants.add(term[:-1])
+
+    if term.endswith("y") and len(term) > CONSONANT_Y_MIN_LENGTH:
+        variants.add(term[:-1] + "ies")
+    elif not term.endswith("s"):
+        variants.update((term + "s", term + "es"))
+
+    if term.endswith("ness") and len(term) > NESS_SUFFIX_MIN_LENGTH:
+        variants.add(term[:-4])
+    elif not term.endswith("ness"):
+        variants.add(term + "ness")
+
+    for suffix in ("ed", "ing"):
+        if not term.endswith(suffix):
+            variants.add(term + suffix)
+    return variants
+
+
 def _expand_with_synonyms(terms: set[str]) -> set[str]:
     """Expand a set of known terms with their synonyms.
 
@@ -870,35 +870,9 @@ def _expand_with_synonyms(terms: set[str]) -> set[str]:
                 expanded.add(key)
                 expanded.update(synonyms)
 
-    # Generate morphological variants for each term.
     morph_variants: set[str] = set()
     for term in list(expanded):
-        if len(term) <= MIN_TERM_LENGTH:
-            continue
-        # Plural -> singular
-        if term.endswith("ies") and len(term) > PLURAL_SUFFIX_MIN_LENGTH:
-            morph_variants.add(term[:-3] + "y")
-        elif term.endswith("es") and len(term) > PLURAL_SUFFIX_MIN_LENGTH:
-            morph_variants.add(term[:-2])
-            morph_variants.add(term[:-1])
-        elif term.endswith("s") and len(term) > SIMPLE_PLURAL_MIN_LENGTH:
-            morph_variants.add(term[:-1])
-        # Singular -> plural
-        if term.endswith("y") and len(term) > CONSONANT_Y_MIN_LENGTH:
-            morph_variants.add(term[:-1] + "ies")
-        elif not term.endswith("s"):
-            morph_variants.add(term + "s")
-            morph_variants.add(term + "es")
-        # -ness variants: hopeless -> hopelessness
-        if not term.endswith("ness"):
-            morph_variants.add(term + "ness")
-        if term.endswith("ness") and len(term) > NESS_SUFFIX_MIN_LENGTH:
-            morph_variants.add(term[:-4])  # hopelessness -> hopeless
-        # -ed, -ing variants
-        if not term.endswith("ed"):
-            morph_variants.add(term + "ed")
-        if not term.endswith("ing"):
-            morph_variants.add(term + "ing")
+        morph_variants.update(_morph_variants_for_term(term))
     expanded.update(morph_variants)
     return expanded
 
@@ -1312,6 +1286,15 @@ class HallucinationDetector:
 
         return findings
 
+    @staticmethod
+    def _find_novel_terms(response_words: set[str], candidates: set[str], known_terms: set[str]) -> list[str]:
+        """Return candidate words present in response_words that do not match known_terms."""
+        return [
+            word
+            for word in candidates
+            if word in response_words and word not in known_terms and not any(word in known for known in known_terms)
+        ]
+
     def check_scope_compliance(self, response: str) -> list[HallucinationFinding]:
         """Verify that the response stays within the case's defined scope.
 
@@ -1320,10 +1303,8 @@ class HallucinationDetector:
         - Discussion of symptoms or conditions not in the profile.
         - Claims about treatment or history not in the profile.
         """
-        findings: list[HallucinationFinding] = []
         if not self._case_data:
-            # Without case data, everything is out of scope
-            findings.append(
+            return [
                 HallucinationFinding(
                     detection_type="scope_compliance",
                     severity=HallucinationSeverity.CRITICAL,
@@ -1333,20 +1314,14 @@ class HallucinationDetector:
                     evidence=response[:100],
                     expected="CCD profile data for verification",
                 )
-            )
-            return findings
+            ]
 
+        findings: list[HallucinationFinding] = []
         lowered = response.lower()
         response_words = set(re.findall(r"[a-z]+", lowered))
 
-        # Check for novel symptom mentions not in the profile.
-        # Use the expanded symptom keywords to handle morphological variants.
         expanded_symptom_keywords = _expand_with_synonyms(set(_SYMPTOM_KEYWORDS))
-        novel_symptoms = []
-        for word in response_words:
-            if word in expanded_symptom_keywords and word not in self._all_terms:
-                novel_symptoms.append(word)
-
+        novel_symptoms = [w for w in response_words if w in expanded_symptom_keywords and w not in self._all_terms]
         if novel_symptoms:
             findings.append(
                 HallucinationFinding(
@@ -1358,11 +1333,6 @@ class HallucinationDetector:
                 )
             )
 
-        # Check for novel emotional states not in the profile.
-        # The check also considers known symptoms (expanded with synonyms)
-        # because physical symptoms like "fatigue" can manifest as emotional
-        # states like "tired" or "exhausted".
-        known_emotions = self._facts["emotions"]
         common_emotions = {
             "sad",
             "happy",
@@ -1387,17 +1357,9 @@ class HallucinationDetector:
             "exhausted",
             "tired",
         }
-        # Expand known emotions AND symptoms with synonyms to avoid false
-        # positives where a profile symptom (e.g. "fatigue") matches a
-        # response emotion (e.g. "tired", "exhausted").
-        expanded_known_emotions = _expand_with_synonyms(known_emotions | self._facts["symptoms"])
-        novel_emotions = []
-        for emo in common_emotions:
-            if emo in response_words and emo not in expanded_known_emotions:
-                is_known = any(emo in known_emo for known_emo in expanded_known_emotions)
-                if not is_known:
-                    novel_emotions.append(emo)
-
+        novel_emotions = self._find_novel_terms(
+            response_words, common_emotions, _expand_with_synonyms(self._facts["emotions"] | self._facts["symptoms"])
+        )
         if novel_emotions:
             findings.append(
                 HallucinationFinding(
@@ -1411,10 +1373,6 @@ class HallucinationDetector:
                 )
             )
 
-        # Check for novel behavioral claims not in the profile
-        known_behaviors = self._facts["behaviors"]
-        # Expand known behaviors with synonyms to avoid false positives.
-        expanded_known_behaviors = _expand_with_synonyms(known_behaviors)
         behavior_keywords = {
             "avoid",
             "withdraw",
@@ -1427,13 +1385,9 @@ class HallucinationDetector:
             "procrastinate",
             "overwork",
         }
-        novel_behaviors = []
-        for beh in behavior_keywords:
-            if beh in response_words and beh not in expanded_known_behaviors:
-                is_known = any(beh in known_b for known_b in expanded_known_behaviors)
-                if not is_known:
-                    novel_behaviors.append(beh)
-
+        novel_behaviors = self._find_novel_terms(
+            response_words, behavior_keywords, _expand_with_synonyms(self._facts["behaviors"])
+        )
         if novel_behaviors:
             findings.append(
                 HallucinationFinding(
@@ -1445,7 +1399,6 @@ class HallucinationDetector:
                 )
             )
 
-        # Check for novel diagnoses or conditions
         known_diagnoses = self._facts["diagnoses"]
         diagnosis_keywords = {
             "depression",
