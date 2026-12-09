@@ -244,9 +244,24 @@ def test_dispatch_includes_configured_linear_ids(monkeypatch, tmp_path):
 
     captured = {}
 
+    class LookupResponse:
+        def __init__(self):
+            self._body = b'{"data": {"issues": {"nodes": []}}}'
+
+        def read(self):
+            return self._body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc_val, exc_tb):
+            return False
+
     def fake_urlopen(request_obj, timeout=12):
         del timeout
         parsed = __import__("json").loads(request_obj.data.decode("utf-8"))
+        if "FindIssueByTitle" in parsed["query"]:
+            return LookupResponse()
         variables = parsed["variables"]["input"]
         captured.update(
             team_id=variables.get("teamId"),
@@ -409,3 +424,170 @@ def test_dispatch_falls_back_to_create_when_update_id_is_stale(monkeypatch, tmp_
     assert phases[1].startswith("mutation($input: IssueCreateInput!")
     state = __import__("json").loads(state_path.read_text(encoding="utf-8"))
     assert state["rule:stale-1"] == "ISSUE-RECOVERED"
+
+
+def _single_action_payload(title: str, change_id: str) -> dict:
+    return build_linear_backlog_payload(
+        BacklogConversionResult(
+            generated_at="2026-05-13T00:00:00+00:00",
+            metric_count=1,
+            generated_changes=1,
+            changes=[
+                BacklogChange(
+                    change_id=change_id,
+                    priority=RulePriority.HIGH,
+                    area="acquisition",
+                    title=title,
+                    summary="Summary",
+                    trigger="clinical_reasoning_accuracy=70.0 (< 85.0)",
+                    actions=["Do the work"],
+                    suggested_sop="Run the playbook",
+                    expected_impact="Improve the score",
+                    evidence={"metric": "clinical_reasoning_accuracy"},
+                )
+            ],
+        )
+    )
+
+
+class _JsonResponse:
+    def __init__(self, body: str):
+        self._body = body.encode("utf-8")
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        return False
+
+
+def test_dispatch_does_not_create_when_title_lookup_returns_errors(monkeypatch, tmp_path):
+    payload = _single_action_payload("Lookup errors must not create", "rule:lookup-error")
+    monkeypatch.setenv("LINEAR_API_KEY_TEST", "token")
+    monkeypatch.setenv("LINEAR_TEAM_ID_TEST", "TEAM-123")
+    queue_path = tmp_path / "queue.jsonl"
+    dispatcher = LinearBacklogDispatcher(
+        queue_path=str(queue_path),
+        linear_api_key_env="LINEAR_API_KEY_TEST",
+        linear_team_id_env="LINEAR_TEAM_ID_TEST",
+    )
+    mutations = []
+
+    def fake_urlopen(request_obj, timeout=12):
+        del timeout
+        parsed = __import__("json").loads(request_obj.data.decode("utf-8"))
+        if "issueCreate" in parsed["query"]:
+            mutations.append(parsed["query"])
+            return _JsonResponse(
+                '{"data": {"issueCreate": {"success": true, "issue": {"id": "ISSUE-NEW", "title": "x"}}}}'
+            )
+        assert "FindIssueByTitle" in parsed["query"]
+        return _JsonResponse('{"errors": [{"message": "lookup unavailable"}]}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    result = dispatcher.dispatch_backlog_actions(payload)
+
+    assert result["created"] == 0
+    assert result["failed"] == 1
+    assert mutations == []
+    record = __import__("json").loads(queue_path.read_text().splitlines()[0])
+    assert record["status"] == "failed"
+    assert "title lookup failed" in record["error"]
+
+
+def test_dispatch_does_not_create_when_title_lookup_raises(monkeypatch, tmp_path):
+    payload = _single_action_payload("Lookup failures must not create", "rule:lookup-raises")
+    monkeypatch.setenv("LINEAR_API_KEY_TEST", "token")
+    monkeypatch.setenv("LINEAR_TEAM_ID_TEST", "TEAM-123")
+    queue_path = tmp_path / "queue.jsonl"
+    dispatcher = LinearBacklogDispatcher(
+        queue_path=str(queue_path),
+        linear_api_key_env="LINEAR_API_KEY_TEST",
+        linear_team_id_env="LINEAR_TEAM_ID_TEST",
+    )
+    mutations = []
+
+    def fake_urlopen(request_obj, timeout=12):
+        del timeout
+        parsed = __import__("json").loads(request_obj.data.decode("utf-8"))
+        if "issueCreate" in parsed["query"]:
+            mutations.append(parsed["query"])
+            return _JsonResponse(
+                '{"data": {"issueCreate": {"success": true, "issue": {"id": "ISSUE-NEW", "title": "x"}}}}'
+            )
+        raise urllib.error.URLError("lookup network failure")
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(time, "sleep", lambda _seconds: None)
+
+    result = dispatcher.dispatch_backlog_actions(payload)
+
+    assert result["created"] == 0
+    assert result["failed"] == 1
+    assert mutations == []
+
+
+def test_dispatch_does_not_create_when_team_lookup_returns_errors(monkeypatch, tmp_path):
+    payload = _single_action_payload("Team lookup errors must not create", "rule:team-error")
+    monkeypatch.setenv("LINEAR_API_KEY_TEST", "token")
+    monkeypatch.setenv("LINEAR_TEAM_KEY", "PIX")
+    queue_path = tmp_path / "queue.jsonl"
+    dispatcher = LinearBacklogDispatcher(
+        queue_path=str(queue_path),
+        linear_api_key_env="LINEAR_API_KEY_TEST",
+    )
+    mutations = []
+
+    def fake_urlopen(request_obj, timeout=12):
+        del timeout
+        parsed = __import__("json").loads(request_obj.data.decode("utf-8"))
+        if "issueCreate" in parsed["query"]:
+            mutations.append(parsed["query"])
+            return _JsonResponse(
+                '{"data": {"issueCreate": {"success": true, "issue": {"id": "ISSUE-NEW", "title": "x"}}}}'
+            )
+        return _JsonResponse('{"errors": [{"message": "team lookup unavailable"}]}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    result = dispatcher.dispatch_backlog_actions(payload)
+
+    assert result["created"] == 0
+    assert result["failed"] == 1
+    assert mutations == []
+
+
+def test_dispatch_creates_when_title_lookup_confirms_absence(monkeypatch, tmp_path):
+    payload = _single_action_payload("Confirmed absent is safe to create", "rule:confirmed-absent")
+    monkeypatch.setenv("LINEAR_API_KEY_TEST", "token")
+    monkeypatch.setenv("LINEAR_TEAM_ID_TEST", "TEAM-123")
+    queue_path = tmp_path / "queue.jsonl"
+    dispatcher = LinearBacklogDispatcher(
+        queue_path=str(queue_path),
+        linear_api_key_env="LINEAR_API_KEY_TEST",
+        linear_team_id_env="LINEAR_TEAM_ID_TEST",
+    )
+    mutations = []
+
+    def fake_urlopen(request_obj, timeout=12):
+        del timeout
+        parsed = __import__("json").loads(request_obj.data.decode("utf-8"))
+        if "issueCreate" in parsed["query"]:
+            mutations.append(parsed["query"])
+            return _JsonResponse(
+                '{"data": {"issueCreate": {"success": true, "issue": {"id": "ISSUE-NEW", "title": "x"}}}}'
+            )
+        assert "FindIssueByTitle" in parsed["query"]
+        return _JsonResponse('{"data": {"issues": {"nodes": []}}}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    result = dispatcher.dispatch_backlog_actions(payload)
+
+    assert result["created"] == 1
+    assert result["failed"] == 0
+    assert len(mutations) == 1

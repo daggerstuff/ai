@@ -17,6 +17,15 @@ def _format_payload(payload: Any) -> str:
     return json.dumps(payload, ensure_ascii=False)
 
 
+class LinearLookupError(RuntimeError):
+    """An existing-issue lookup could not be completed.
+
+    Creation is only safe once a lookup has confirmed that no matching issue
+    exists; a lookup that errored, timed out or returned a GraphQL error is
+    not evidence of absence, so the action is failed instead of created.
+    """
+
+
 class LinearBacklogDispatcher:
     """Write actionable Linear artifacts and optionally submit them via GraphQL."""
 
@@ -126,12 +135,15 @@ class LinearBacklogDispatcher:
         }
         payload = {"query": query["query"]}
         response = self._post_graphql(payload)
-        teams = response.get("data", {}).get("teams", {}).get("nodes", [])
+        data = response.get("data")
+        if response.get("errors") or not isinstance(data, dict):
+            raise LinearLookupError(f"team lookup failed: {response.get('errors') or 'no data returned'}")
+        teams = (data.get("teams") or {}).get("nodes") or []
         for team in teams:
             if team.get("key") == self.linear_team_key:
                 self._cached_team_id = team.get("id")
                 return self._cached_team_id
-        return None
+        raise LinearLookupError(f"no Linear team matches key {self.linear_team_key!r}")
 
     def _build_linear_issue_input(self, action: dict[str, Any]) -> dict[str, Any]:
         issue_input: dict[str, Any] = {
@@ -245,16 +257,72 @@ class LinearBacklogDispatcher:
             str(error) if error else None,
         )
 
+    def _find_existing_issue_id(self, action: dict[str, Any]) -> str | None:
+        """Look up an existing issue by exact title in the target team.
+
+        The local state file is the primary dedupe key, but it is lost on a
+        fresh checkout or cleared artifact directory. Without this lookup the
+        dispatcher would recreate every backlog item, which is how duplicate
+        bursts get produced.
+        """
+        title = str(action.get("title") or "").strip()
+        if not title:
+            return None
+        team_id = self.linear_team_id or self._fetch_team_id()
+        if not team_id:
+            # No team is configured, so there is nothing to scope a lookup to;
+            # this deployment shape keeps its historical create behaviour.
+            return None
+        query = {
+            "query": """
+                query FindIssueByTitle($teamId: ID!, $title: String!) {
+                    issues(
+                        first: 1
+                        filter: {
+                            team: { id: { eq: $teamId } }
+                            title: { eq: $title }
+                        }
+                    ) {
+                        nodes { id }
+                    }
+                }
+            """,
+            "variables": {"teamId": team_id, "title": title},
+        }
+        try:
+            response = self._post_graphql(query)
+        except Exception as exc:
+            raise LinearLookupError(f"title lookup failed for {title!r}: {exc}") from exc
+        data = response.get("data")
+        if response.get("errors") or not isinstance(data, dict):
+            raise LinearLookupError(
+                f"title lookup failed for {title!r}: {response.get('errors') or 'no data returned'}"
+            )
+        issues = data.get("issues")
+        if not isinstance(issues, dict):
+            raise LinearLookupError(f"title lookup failed for {title!r}: issues missing from the response")
+        nodes = issues.get("nodes") or []
+        if nodes and isinstance(nodes[0], dict):
+            issue_id = nodes[0].get("id")
+            if isinstance(issue_id, str) and issue_id:
+                return issue_id
+        return None
+
     def _resolve_dispatch_status(
         self,
         action: dict[str, Any],
         issue_state: dict[str, str],
     ) -> tuple[str, dict[str, Any] | None, str | None]:
-        existing_issue_id = issue_state.get(action.get("change_id") or "")
+        change_id = action.get("change_id") or ""
+        existing_issue_id = issue_state.get(change_id)
+        if not existing_issue_id:
+            existing_issue_id = self._find_existing_issue_id(action)
+            if existing_issue_id and change_id:
+                issue_state[change_id] = existing_issue_id
         if existing_issue_id:
             status, issue, error = self._dispatch_update(action, existing_issue_id)
             if status == "failed" and self._is_stale_issue_error(error):
-                issue_state.pop(action.get("change_id") or "", None)
+                issue_state.pop(change_id, None)
                 return self._dispatch_create(action)
             return status, issue, error
         return self._dispatch_create(action)
@@ -365,7 +433,7 @@ class LinearBacklogDispatcher:
                     )
                     self._append_queue_record({**record, "payload": action})
                     result["failed"] += 1
-            except (urllib.error.URLError, OSError, ValueError, TypeError, KeyError) as exc:
+            except (LinearLookupError, urllib.error.URLError, OSError, ValueError, TypeError, KeyError) as exc:
                 record["status"] = "failed"
                 record["error"] = str(exc)
                 self._append_queue_record({**record, "payload": action})
