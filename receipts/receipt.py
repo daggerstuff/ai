@@ -106,6 +106,13 @@ class Ledger:
         self._frontier: dict[int, str] = {}
         self._last_hash: str | None = None
 
+    def _clear(self) -> None:
+        """Drop every retained envelope and the derived root state."""
+        self._receipts = []
+        self._leaves = []
+        self._frontier = {}
+        self._last_hash = None
+
     def append(self, receipt: ReceiptEnvelope) -> None:
         self._receipts.append(receipt)
         self._leaves.append(receipt.receipt_hash)

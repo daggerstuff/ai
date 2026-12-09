@@ -81,3 +81,23 @@ def test_verify_chain_still_reads_the_retained_envelopes() -> None:
 
     assert ledger.verify_chain() is True
     assert len(ledger) == 4
+
+
+def test_restore_on_a_populated_ledger_rebuilds_the_same_root(tmp_path) -> None:
+    from ai.receipts.persistence import PersistentLedger, SQLiteReceiptStore
+
+    ledger = PersistentLedger(SQLiteReceiptStore(tmp_path / "ledger.db"))
+    previous = "0" * 64
+    hashes: list[str] = []
+    for index in range(5):
+        receipt = _receipt(previous, f"restore-{index}")
+        previous = receipt.receipt_hash
+        hashes.append(receipt.receipt_hash)
+        ledger.append(receipt)
+
+    root_before = ledger.root_hash()
+    assert ledger.restore() == 5
+    assert ledger.root_hash() == root_before
+    assert ledger.restore() == 5
+    assert ledger.root_hash() == root_before
+    assert ledger.last_receipt_hash == hashes[-1]
