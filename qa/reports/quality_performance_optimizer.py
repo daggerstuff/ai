@@ -17,6 +17,26 @@ import numpy as np
 warnings.simplefilter("default")
 
 
+# System resource utilization thresholds (fraction of capacity)
+CPU_HIGH_UTILIZATION_THRESHOLD = 0.8
+MEMORY_HIGH_UTILIZATION_THRESHOLD = 0.8
+MEMORY_CRITICAL_UTILIZATION_THRESHOLD = 0.9
+SYSTEM_LOAD_HIGH_THRESHOLD = 0.7
+# Metric-specific bottleneck thresholds
+LOW_VALIDATION_SPEED_THRESHOLD = 40
+MIN_ERROR_DETECTION_ACCURACY = 0.9
+MIN_RESOURCE_UTILIZATION = 0.7
+MAX_RESOURCE_UTILIZATION = 0.9
+MAX_RESPONSE_TIME_MS = 250
+MIN_SYSTEM_AVAILABILITY = 0.998
+# Performance-gap tiers (percent)
+MODERATE_GAP_THRESHOLD_PCT = 10
+MAJOR_GAP_THRESHOLD_PCT = 20
+# Optimization-potential tiers (percent improvement)
+MEDIUM_OPTIMIZATION_POTENTIAL = 5
+HIGH_OPTIMIZATION_POTENTIAL = 15
+MIN_OPTIMIZATION_POTENTIAL_FOR_TARGET = 10
+
 @dataclass
 class PerformanceMetric:
     """Performance metric data"""
@@ -211,36 +231,36 @@ class QualityPerformanceOptimizer:
             cpu_usage = performance_data.get("cpu_usage", 0.5)
 
             if metric_name == "processing_throughput":
-                if cpu_usage > 0.8:
+                if cpu_usage > CPU_HIGH_UTILIZATION_THRESHOLD:
                     bottlenecks.append("High CPU utilization limiting processing capacity")
-                if memory_usage > 0.9:
+                if memory_usage > MEMORY_CRITICAL_UTILIZATION_THRESHOLD:
                     bottlenecks.append("Memory constraints affecting processing speed")
-                if system_load > 0.7:
+                if system_load > SYSTEM_LOAD_HIGH_THRESHOLD:
                     bottlenecks.append("High system load reducing throughput")
 
             elif metric_name == "quality_validation_speed":
-                if memory_usage > 0.8:
+                if memory_usage > MEMORY_HIGH_UTILIZATION_THRESHOLD:
                     bottlenecks.append("Memory limitations affecting validation algorithms")
-                if current_value < 40:
+                if current_value < LOW_VALIDATION_SPEED_THRESHOLD:
                     bottlenecks.append("Validation algorithm complexity needs optimization")
 
             elif metric_name == "error_detection_accuracy":
-                if current_value < 0.9:
+                if current_value < MIN_ERROR_DETECTION_ACCURACY:
                     bottlenecks.append("Detection algorithms need enhancement")
                     bottlenecks.append("Training data quality may be insufficient")
 
             elif metric_name == "resource_utilization":
-                if current_value < 0.7:
+                if current_value < MIN_RESOURCE_UTILIZATION:
                     bottlenecks.append("Underutilized resources indicate inefficient allocation")
-                elif current_value > 0.9:
+                elif current_value > MAX_RESOURCE_UTILIZATION:
                     bottlenecks.append("Over-utilization may cause performance degradation")
 
             elif metric_name == "response_time":
-                if current_value > 250:
+                if current_value > MAX_RESPONSE_TIME_MS:
                     bottlenecks.append("Network latency or processing delays")
                     bottlenecks.append("Database query optimization needed")
 
-            elif metric_name == "system_availability" and current_value < 0.998:
+            elif metric_name == "system_availability" and current_value < MIN_SYSTEM_AVAILABILITY:
                 bottlenecks.append("System reliability issues need addressing")
                 bottlenecks.append("Failover mechanisms may need improvement")
 
@@ -323,9 +343,9 @@ class QualityPerformanceOptimizer:
             # Add performance gap specific recommendations
             gap_percentage = abs(target_value - current_value) / target_value * 100 if target_value != 0 else 0
 
-            if gap_percentage > 20:
+            if gap_percentage > MAJOR_GAP_THRESHOLD_PCT:
                 recommendations.append("Consider major architectural improvements")
-            elif gap_percentage > 10:
+            elif gap_percentage > MODERATE_GAP_THRESHOLD_PCT:
                 recommendations.append("Implement targeted performance optimizations")
             else:
                 recommendations.append("Fine-tune existing systems for marginal improvements")
@@ -343,12 +363,12 @@ class QualityPerformanceOptimizer:
 
             priorities = []
             for metric in sorted_metrics[:5]:  # Top 5 priorities
-                if metric.optimization_potential > 15:
+                if metric.optimization_potential > HIGH_OPTIMIZATION_POTENTIAL:
                     priority = (
                         f"HIGH: {metric.metric_name.replace('_', ' ').title()} ({metric.optimization_potential:.1f}% "
                         f"improvement potential)"
                     )
-                elif metric.optimization_potential > 5:
+                elif metric.optimization_potential > MEDIUM_OPTIMIZATION_POTENTIAL:
                     priority = (
                         f"MEDIUM: {metric.metric_name.replace('_', ' ').title()} "
                         f"({metric.optimization_potential:.1f}% improvement potential)"
@@ -369,8 +389,8 @@ class QualityPerformanceOptimizer:
     def _calculate_resource_requirements(self, performance_metrics: list[PerformanceMetric]) -> dict[str, Any]:
         """Calculate resource requirements for optimization"""
         try:
-            high_priority_count = len([m for m in performance_metrics if m.optimization_potential > 15])
-            medium_priority_count = len([m for m in performance_metrics if 5 < m.optimization_potential <= 15])
+            high_priority_count = len([m for m in performance_metrics if m.optimization_potential > HIGH_OPTIMIZATION_POTENTIAL])
+            medium_priority_count = len([m for m in performance_metrics if MEDIUM_OPTIMIZATION_POTENTIAL < m.optimization_potential <= HIGH_OPTIMIZATION_POTENTIAL])
 
             return {
                 "development_hours": high_priority_count * 40 + medium_priority_count * 20,
@@ -413,9 +433,9 @@ class QualityPerformanceOptimizer:
 
             current_week = 1
             for metric in sorted_metrics:
-                if metric.optimization_potential > 15:
+                if metric.optimization_potential > HIGH_OPTIMIZATION_POTENTIAL:
                     duration = 4  # 4 weeks for high priority
-                elif metric.optimization_potential > 5:
+                elif metric.optimization_potential > MEDIUM_OPTIMIZATION_POTENTIAL:
                     duration = 2  # 2 weeks for medium priority
                 else:
                     duration = 1  # 1 week for low priority
@@ -442,7 +462,7 @@ class QualityPerformanceOptimizer:
         try:
             # Metric-specific criteria
             for metric in performance_metrics:
-                if metric.optimization_potential > 10:
+                if metric.optimization_potential > MIN_OPTIMIZATION_POTENTIAL_FOR_TARGET:
                     criteria.append(
                         f"Achieve {metric.optimization_potential * 0.7:.1f}% improvement "
                         f"in {metric.metric_name.replace('_', ' ')}"

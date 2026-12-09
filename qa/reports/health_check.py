@@ -29,6 +29,27 @@ from .model_adapters import model_manager
 logger = logging.getLogger(__name__)
 
 
+# System resource utilization thresholds (percent)
+SYSTEM_RESOURCE_CRITICAL_THRESHOLD = 90
+SYSTEM_RESOURCE_WARNING_THRESHOLD = 80
+# Memory utilization thresholds (percent)
+MEMORY_CRITICAL_THRESHOLD = 95
+MEMORY_WARNING_THRESHOLD = 85
+# Process memory thresholds (percent)
+PROCESS_MEMORY_WARNING_THRESHOLD = 80
+PROCESS_MEMORY_ELEVATED_THRESHOLD = 60
+# Disk utilization thresholds (percent)
+DISK_CRITICAL_THRESHOLD = 95
+DISK_WARNING_THRESHOLD = 90
+DISK_ELEVATED_THRESHOLD = 85
+# Connection-count ceiling
+MAX_ACTIVE_CONNECTIONS = 1000
+# Per-component minimum health scores
+GPU_HEALTH_MIN_THRESHOLD = 0.8
+MEMORY_HEALTH_MIN_THRESHOLD = 0.7
+DISK_HEALTH_MIN_THRESHOLD = 0.6
+OVERALL_HEALTH_MIN_THRESHOLD = 0.7
+
 class ComponentStatus(Enum):
     """Status of individual components"""
 
@@ -288,10 +309,10 @@ class HealthCheckManager:
             memory_percent = memory_info.percent
 
             # Determine status based on thresholds
-            if cpu_percent > 90 or memory_percent > 90:
+            if cpu_percent > SYSTEM_RESOURCE_CRITICAL_THRESHOLD or memory_percent > SYSTEM_RESOURCE_CRITICAL_THRESHOLD:
                 status = ComponentStatus.DEGRADED
                 health_score = 0.5
-            elif cpu_percent > 80 or memory_percent > 80:
+            elif cpu_percent > SYSTEM_RESOURCE_WARNING_THRESHOLD or memory_percent > SYSTEM_RESOURCE_WARNING_THRESHOLD:
                 status = ComponentStatus.DEGRADED
                 health_score = 0.7
             else:
@@ -345,10 +366,10 @@ class HealthCheckManager:
                     memory_percent = (gpu_memory / gpu_memory_total) * 100 if gpu_memory_total > 0 else 0
 
                     # Check for issues
-                    if memory_percent > 95:
+                    if memory_percent > MEMORY_CRITICAL_THRESHOLD:
                         gpu_statuses.append(f"GPU {i} memory critical")
                         failed_gpus += 1
-                    elif memory_percent > 85:
+                    elif memory_percent > MEMORY_WARNING_THRESHOLD:
                         gpu_statuses.append(f"GPU {i} memory high")
 
                 except Exception as gpu_error:
@@ -390,10 +411,10 @@ class HealthCheckManager:
             process_memory_percent = process_memory_info.rss / psutil.virtual_memory().total * 100
 
             # Check for memory leaks or excessive usage
-            if process_memory_percent > 80:
+            if process_memory_percent > PROCESS_MEMORY_WARNING_THRESHOLD:
                 status = ComponentStatus.DEGRADED
                 health_score = 0.5
-            elif process_memory_percent > 60:
+            elif process_memory_percent > PROCESS_MEMORY_ELEVATED_THRESHOLD:
                 status = ComponentStatus.DEGRADED
                 health_score = 0.7
             else:
@@ -429,13 +450,13 @@ class HealthCheckManager:
             disk_percent = (disk_usage.used / disk_usage.total) * 100
 
             # Check for low disk space
-            if disk_percent > 95:
+            if disk_percent > DISK_CRITICAL_THRESHOLD:
                 status = ComponentStatus.FAILED
                 health_score = 0.0
-            elif disk_percent > 90:
+            elif disk_percent > DISK_WARNING_THRESHOLD:
                 status = ComponentStatus.DEGRADED
                 health_score = 0.3
-            elif disk_percent > 85:
+            elif disk_percent > DISK_ELEVATED_THRESHOLD:
                 status = ComponentStatus.DEGRADED
                 health_score = 0.6
             else:
@@ -473,7 +494,7 @@ class HealthCheckManager:
             active_connections = len([conn for conn in connections if conn.status == "ESTABLISHED"])
 
             # Check for unusual network activity
-            if active_connections > 1000:
+            if active_connections > MAX_ACTIVE_CONNECTIONS:
                 status = ComponentStatus.DEGRADED
                 health_score = 0.7
             else:
@@ -605,11 +626,11 @@ class HealthCheckManager:
 
                 # Add recommendations based on component health
                 if component_health.component_type:
-                    if component_health.component_type == "gpu" and component_health.health_score < 0.8:
+                    if component_health.component_type == "gpu" and component_health.health_score < GPU_HEALTH_MIN_THRESHOLD:
                         recommendations.append("Consider GPU maintenance or replacement")
-                    elif component_health.component_type == "memory" and component_health.health_score < 0.7:
+                    elif component_health.component_type == "memory" and component_health.health_score < MEMORY_HEALTH_MIN_THRESHOLD:
                         recommendations.append("Check memory usage and consider optimization")
-                    elif component_health.component_type == "disk" and component_health.health_score < 0.6:
+                    elif component_health.component_type == "disk" and component_health.health_score < DISK_HEALTH_MIN_THRESHOLD:
                         recommendations.append("Check disk space and consider cleanup")
 
             except Exception as e:
@@ -656,7 +677,7 @@ class HealthCheckManager:
                 overall_status = HealthStatus.UNHEALTHY
             elif (
                 any(comp.status == ComponentStatus.DEGRADED for comp in component_results.values())
-                or overall_score < 0.7
+                or overall_score < OVERALL_HEALTH_MIN_THRESHOLD
             ):
                 overall_status = HealthStatus.DEGRADED
             else:

@@ -30,6 +30,22 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
+# Minimum number of groups required before distribution comparisons run
+MIN_GROUP_COUNT = 2
+# Minimum group count that triggers omnibus (Kruskal-Wallis/ANOVA) tests
+OMNIBUS_TEST_MIN_GROUP_COUNT = 2
+# Minimum samples per group for a meaningful normality test
+MIN_SAMPLES_FOR_NORMALITY_TEST = 8
+# Significance level for normality p-values
+P_VALUE_SIGNIFICANCE_THRESHOLD = 0.05
+# Coefficient-of-variation bands for variability recommendations
+HIGH_CV_THRESHOLD = 0.3
+LOW_CV_THRESHOLD = 0.1
+# Correlation-strength bands for |r| interpretation
+CORRELATION_STRONG_THRESHOLD = 0.7
+CORRELATION_MODERATE_THRESHOLD = 0.5
+CORRELATION_WEAK_THRESHOLD = 0.3
+
 class QualityDistributionComparator:
     """
     Enterprise-grade comparative analysis for quality distributions.
@@ -64,7 +80,7 @@ class QualityDistributionComparator:
                 tier_groups[tier] = tier_analysis
                 tier_data[tier] = tier_df[metric].dropna()
 
-        if len(tier_groups) < 2:
+        if len(tier_groups) < MIN_GROUP_COUNT:
             return ComparativeDistributionAnalysis(
                 dimension="tier",
                 groups=tier_groups,
@@ -113,7 +129,7 @@ class QualityDistributionComparator:
                 dataset_groups[dataset] = dataset_analysis
                 dataset_data[dataset] = dataset_df[metric].dropna()
 
-        if len(dataset_groups) < 2:
+        if len(dataset_groups) < MIN_GROUP_COUNT:
             return ComparativeDistributionAnalysis(
                 dimension="dataset",
                 groups=dataset_groups,
@@ -163,7 +179,7 @@ class QualityDistributionComparator:
                     component_groups[component] = component_analysis
                     component_data[component] = component_series
 
-        if len(component_groups) < 2:
+        if len(component_groups) < MIN_GROUP_COUNT:
             return ComparativeDistributionAnalysis(
                 dimension="component",
                 groups=component_groups,
@@ -218,7 +234,7 @@ class QualityDistributionComparator:
                 period_groups[period] = period_analysis
                 period_data[period] = period_df[metric].dropna()
 
-        if len(period_groups) < 2:
+        if len(period_groups) < MIN_GROUP_COUNT:
             return ComparativeDistributionAnalysis(
                 dimension="time_period",
                 groups=period_groups,
@@ -255,7 +271,7 @@ class QualityDistributionComparator:
         """Perform statistical tests for group comparisons."""
         tests = []
 
-        if len(group_data) < 2:
+        if len(group_data) < MIN_GROUP_COUNT:
             return tests
 
         # Prepare data for tests
@@ -264,7 +280,7 @@ class QualityDistributionComparator:
 
         # Kruskal-Wallis test (non-parametric ANOVA)
         try:
-            if len(groups) > 2:
+            if len(groups) > OMNIBUS_TEST_MIN_GROUP_COUNT:
                 statistic, p_value = kruskal(*groups)
                 tests.append(
                     {
@@ -284,13 +300,13 @@ class QualityDistributionComparator:
 
         # ANOVA (if assumptions are met)
         try:
-            if len(groups) > 2:
+            if len(groups) > OMNIBUS_TEST_MIN_GROUP_COUNT:
                 # Check if data is approximately normal (simplified check)
                 all_normal = True
                 for group in groups:
-                    if len(group) > 8:
+                    if len(group) > MIN_SAMPLES_FOR_NORMALITY_TEST:
                         _, p_norm = stats.normaltest(group)
-                        if p_norm < 0.05:
+                        if p_norm < P_VALUE_SIGNIFICANCE_THRESHOLD:
                             all_normal = False
                             break
 
@@ -318,7 +334,7 @@ class QualityDistributionComparator:
         """Calculate effect sizes for group comparisons."""
         effect_sizes = {}
 
-        if len(group_data) < 2:
+        if len(group_data) < MIN_GROUP_COUNT:
             return effect_sizes
 
         group_names = list(group_data.keys())
@@ -345,7 +361,7 @@ class QualityDistributionComparator:
         """Perform pairwise comparisons between groups."""
         comparisons = []
 
-        if len(group_data) < 2:
+        if len(group_data) < MIN_GROUP_COUNT:
             return comparisons
 
         group_names = list(group_data.keys())
@@ -429,9 +445,9 @@ class QualityDistributionComparator:
             most_variable = max(cvs.items(), key=lambda x: x[1])
             least_variable = min(cvs.items(), key=lambda x: x[1])
 
-            if most_variable[1] > 0.3:
+            if most_variable[1] > HIGH_CV_THRESHOLD:
                 recommendations.append(f"📈 High variability in {most_variable[0]} (CV: {most_variable[1]:.3f})")
-            if least_variable[1] < 0.1:
+            if least_variable[1] < LOW_CV_THRESHOLD:
                 recommendations.append(f"📊 Low variability in {least_variable[0]} (CV: {least_variable[1]:.3f})")
 
         return recommendations
@@ -455,7 +471,7 @@ class QualityDistributionComparator:
         # Select quality components that exist in the data
         available_components = [comp for comp in self.analyzer.quality_components if comp in df.columns]
 
-        if len(available_components) < 2:
+        if len(available_components) < MIN_GROUP_COUNT:
             return {"error": "Insufficient components for correlation analysis"}
 
         # Calculate correlation matrix
@@ -488,11 +504,11 @@ class QualityDistributionComparator:
 
     def _interpret_correlation_strength(self, abs_corr: float) -> str:
         """Interpret correlation strength."""
-        if abs_corr >= 0.7:
+        if abs_corr >= CORRELATION_STRONG_THRESHOLD:
             return "strong"
-        if abs_corr >= 0.5:
+        if abs_corr >= CORRELATION_MODERATE_THRESHOLD:
             return "moderate"
-        if abs_corr >= 0.3:
+        if abs_corr >= CORRELATION_WEAK_THRESHOLD:
             return "weak"
         return "negligible"
 

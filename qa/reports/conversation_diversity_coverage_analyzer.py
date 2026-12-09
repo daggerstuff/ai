@@ -34,6 +34,37 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 warnings.simplefilter("default")
 
 
+# Minimum conversation text length (chars) for diversity analysis
+MIN_CONVERSATION_TEXT_LENGTH = 10
+# Conversation length tiers (chars)
+TEXT_LENGTH_SHORT_MAX = 100
+TEXT_LENGTH_MEDIUM_MAX = 500
+TEXT_LENGTH_LONG_MAX = 1500
+# Conversation count per dataset/tier combo that counts as well covered
+WELL_COVERED_MIN_COVERAGE = 100
+# Maximum count per combo before coverage is no longer considered sparse
+SPARSE_COVERAGE_MAX_COUNT = 10
+# Conversation text-length bins for size classification
+TEXT_SIZE_SMALL_MAX = 200
+TEXT_SIZE_MEDIUM_MIN = 200
+TEXT_SIZE_MEDIUM_MAX = 1000
+TEXT_SIZE_LARGE_MIN = 1000
+# Diversity/coverage insight thresholds
+MIN_SIMPSON_DIVERSITY = 0.8
+MIN_TOPIC_CLUSTER_COUNT = 5
+TARGET_TOPIC_CLUSTER_COUNT = 8
+MAX_DATASET_SIZE_RATIO = 10
+MIN_DOMAIN_COVERAGE_PCT = 50
+MIN_COMPLETENESS_SCORE = 70
+MAX_RARE_WORDS_PCT = 50
+MIN_COMBINATION_COVERAGE_PCT = 80
+# Formality ratio band considered balanced
+FORMAL_RATIO_MIN = 0.2
+FORMAL_RATIO_MAX = 0.8
+# Axis label truncation lengths for dataset names
+LABEL_TRUNCATE_10 = 10
+LABEL_TRUNCATE_15 = 15
+
 class ConversationDiversityCoverageAnalyzer:
     def __init__(self, db_path: str = str(_PROJECT_ROOT / "ai" / "database" / "conversations.db")):
         self.db_path = db_path
@@ -97,7 +128,7 @@ class ConversationDiversityCoverageAnalyzer:
         df["conversation_text"] = df["conversations_json"].apply(self._extract_text_from_json)
 
         # Filter out empty conversations
-        return df[df["conversation_text"].str.len() > 10]
+        return df[df["conversation_text"].str.len() > MIN_CONVERSATION_TEXT_LENGTH]
 
     def _extract_text_from_json(self, json_str: str) -> str:
         """Extract readable text from conversations JSON"""
@@ -344,11 +375,11 @@ class ConversationDiversityCoverageAnalyzer:
         length_categories = []
         for _, conv in conversations.iterrows():
             text_length = len(conv["conversation_text"])
-            if text_length < 100:
+            if text_length < TEXT_LENGTH_SHORT_MAX:
                 length_categories.append("short")
-            elif text_length < 500:
+            elif text_length < TEXT_LENGTH_MEDIUM_MAX:
                 length_categories.append("medium")
-            elif text_length < 1500:
+            elif text_length < TEXT_LENGTH_LONG_MAX:
                 length_categories.append("long")
             else:
                 length_categories.append("very_long")
@@ -433,7 +464,7 @@ class ConversationDiversityCoverageAnalyzer:
             "matrix": cross_coverage.to_dict(),
             "coverage_completeness": (cross_coverage > 0).sum().sum() / (len(dataset_counts) * len(tier_counts)) * 100,
             "empty_combinations": ((cross_coverage == 0).sum().sum()),
-            "well_covered_combinations": ((cross_coverage >= 100).sum().sum()),
+            "well_covered_combinations": ((cross_coverage >= WELL_COVERED_MIN_COVERAGE).sum().sum()),
         }
 
         # Content length coverage by dataset
@@ -555,7 +586,7 @@ class ConversationDiversityCoverageAnalyzer:
                 count = dataset_tier_matrix.loc[dataset, tier]
                 if count == 0:
                     empty_combinations.append((dataset, tier))
-                elif count < 10:  # Threshold for sparse coverage
+                elif count < SPARSE_COVERAGE_MAX_COUNT:  # Threshold for sparse coverage
                     sparse_combinations.append((dataset, tier, count))
 
         gaps_analysis["coverage_gaps"]["empty_combinations"] = empty_combinations
@@ -639,9 +670,9 @@ class ConversationDiversityCoverageAnalyzer:
 
         # Size distribution assessment
         size_categories = {
-            "small": len(conversations[conversations["text_length"] < 200]),
-            "medium": len(conversations[(conversations["text_length"] >= 200) & (conversations["text_length"] < 1000)]),
-            "large": len(conversations[conversations["text_length"] >= 1000]),
+            "small": len(conversations[conversations["text_length"] < TEXT_SIZE_SMALL_MAX]),
+            "medium": len(conversations[(conversations["text_length"] >= TEXT_SIZE_MEDIUM_MIN) & (conversations["text_length"] < TEXT_SIZE_MEDIUM_MAX)]),
+            "large": len(conversations[conversations["text_length"] >= TEXT_SIZE_LARGE_MIN]),
         }
 
         completeness_analysis["size_distribution"] = {
@@ -669,17 +700,17 @@ class ConversationDiversityCoverageAnalyzer:
 
         # Vocabulary diversity insights
         vocab_diversity = diversity_results["vocabulary_diversity"]
-        if vocab_diversity["diversity_indices"]["simpson_diversity"] < 0.8:
+        if vocab_diversity["diversity_indices"]["simpson_diversity"] < MIN_SIMPSON_DIVERSITY:
             insights.append("📚 Vocabulary diversity is low - consider expanding word variety across conversations")
 
         # Topic diversity insights
         topic_diversity = diversity_results["topic_diversity"]
-        if topic_diversity.get("cluster_count", 0) < 5:
+        if topic_diversity.get("cluster_count", 0) < MIN_TOPIC_CLUSTER_COUNT:
             insights.append("🎯 Limited topic diversity detected - expand conversation themes and subjects")
 
         # Coverage insights
         coverage = diversity_results["dataset_coverage"]
-        if coverage["dataset_distribution"]["size_ratio"] > 10:
+        if coverage["dataset_distribution"]["size_ratio"] > MAX_DATASET_SIZE_RATIO:
             insights.append(
                 f"⚖️ Significant dataset imbalance - largest dataset "
                 f"is {coverage['dataset_distribution']['size_ratio']:.1f}x larger than smallest"
@@ -688,14 +719,14 @@ class ConversationDiversityCoverageAnalyzer:
         # Content gaps insights
         gaps = diversity_results["content_gaps"]
         low_coverage_domains = [
-            domain for domain, data in gaps["vocabulary_gaps"].items() if data["coverage_percentage"] < 50
+            domain for domain, data in gaps["vocabulary_gaps"].items() if data["coverage_percentage"] < MIN_DOMAIN_COVERAGE_PCT
         ]
         if low_coverage_domains:
             insights.append(f"🔍 Low coverage in domains: {', '.join(low_coverage_domains)}")
 
         # Completeness insights
         completeness = diversity_results["coverage_completeness"]
-        if completeness["overall_completeness_score"] < 70:
+        if completeness["overall_completeness_score"] < MIN_COMPLETENESS_SCORE:
             insights.append(
                 f"📊 Overall coverage completeness is {completeness['overall_completeness_score']:.1f}% - needs "
                 f"improvement"
@@ -709,12 +740,12 @@ class ConversationDiversityCoverageAnalyzer:
 
         # Vocabulary recommendations
         vocab_diversity = diversity_results["vocabulary_diversity"]
-        if vocab_diversity["global_vocabulary"]["rare_words_percentage"] > 50:
+        if vocab_diversity["global_vocabulary"]["rare_words_percentage"] > MAX_RARE_WORDS_PCT:
             recommendations.append("📝 High percentage of rare words - balance vocabulary with more common terms")
 
         # Topic recommendations
         topic_diversity = diversity_results["topic_diversity"]
-        if topic_diversity.get("cluster_count", 0) < 8:
+        if topic_diversity.get("cluster_count", 0) < TARGET_TOPIC_CLUSTER_COUNT:
             recommendations.append("🎯 Increase topic diversity by adding conversations on underrepresented themes")
 
         # Style recommendations
@@ -724,7 +755,7 @@ class ConversationDiversityCoverageAnalyzer:
             + style_diversity["formality_distribution"]["informal_conversations"]
             + 1
         )
-        if formal_ratio > 0.8 or formal_ratio < 0.2:
+        if formal_ratio > FORMAL_RATIO_MAX or formal_ratio < FORMAL_RATIO_MIN:
             recommendations.append("🎨 Balance formal and informal conversation styles for better diversity")
 
         # Coverage recommendations
@@ -736,7 +767,7 @@ class ConversationDiversityCoverageAnalyzer:
 
         # Completeness recommendations
         completeness = diversity_results["coverage_completeness"]
-        if completeness["combination_coverage"]["coverage_percentage"] < 80:
+        if completeness["combination_coverage"]["coverage_percentage"] < MIN_COMBINATION_COVERAGE_PCT:
             recommendations.append("✅ Improve dataset-tier combination coverage to reach 80%+ completeness")
 
         return recommendations
@@ -765,7 +796,7 @@ class ConversationDiversityCoverageAnalyzer:
             axes[0, 0].set_xlabel("Dataset")
             axes[0, 0].set_ylabel("Conversation Count")
             axes[0, 0].set_xticks(range(len(datasets)))
-            axes[0, 0].set_xticklabels([d[:15] + "..." if len(d) > 15 else d for d in datasets], rotation=45)
+            axes[0, 0].set_xticklabels([d[:LABEL_TRUNCATE_15] + "..." if len(d) > LABEL_TRUNCATE_15 else d for d in datasets], rotation=45)
 
         # 2. Vocabulary Diversity by Dataset
         vocab_diversity = diversity_results["vocabulary_diversity"]
@@ -780,7 +811,7 @@ class ConversationDiversityCoverageAnalyzer:
             axes[0, 1].set_xlabel("Dataset")
             axes[0, 1].set_ylabel("Unique Words")
             axes[0, 1].set_xticks(range(len(datasets)))
-            axes[0, 1].set_xticklabels([d[:10] + "..." if len(d) > 10 else d for d in datasets], rotation=45)
+            axes[0, 1].set_xticklabels([d[:LABEL_TRUNCATE_10] + "..." if len(d) > LABEL_TRUNCATE_10 else d for d in datasets], rotation=45)
 
         # 3. Topic Diversity
         topic_diversity = diversity_results["topic_diversity"]

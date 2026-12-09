@@ -40,6 +40,22 @@ except Exception:
 warnings.simplefilter("default")
 
 
+# Temporal failure-pattern analysis
+MIN_FAILURES_FOR_TEMPORAL_ANALYSIS = 10
+SECONDS_PER_HOUR = 3600
+# Confidence and score thresholds
+MIN_AVG_CONFIDENCE = 0.6
+AVG_SCORE_LOW_THRESHOLD = 0.6
+AVG_SCORE_MODERATE_THRESHOLD = 0.75
+HIGH_AVG_SCORE_THRESHOLD = 0.8
+# Pass-rate tiers (percent)
+PASS_RATE_MODERATE_THRESHOLD = 70
+PASS_RATE_HIGH_THRESHOLD = 85
+SAFETY_PASS_RATE_MIN = 95
+OVERALL_PASS_RATE_EXCELLENT = 90
+OVERALL_PASS_RATE_GOOD = 80
+OVERALL_PASS_RATE_FAIR = 70
+
 @dataclass
 class ValidationResult:
     """Quality validation result"""
@@ -259,21 +275,21 @@ class QualityValidationAnalyzer:
 
         # Temporal patterns
         failure_times = [r.timestamp for r in failed_results]
-        if len(failure_times) > 10:
+        if len(failure_times) > MIN_FAILURES_FOR_TEMPORAL_ANALYSIS:
             # Check for clustering in time
             time_diffs = [
                 (failure_times[i + 1] - failure_times[i]).total_seconds() for i in range(len(failure_times) - 1)
             ]
             avg_time_diff = np.mean(time_diffs)
 
-            if avg_time_diff < 3600:  # Less than 1 hour average
+            if avg_time_diff < SECONDS_PER_HOUR:  # Less than 1 hour average
                 patterns.append("Failures clustered in time (potential systematic issue)")
 
         # Confidence patterns
         failed_confidences = [r.details.get("confidence", 0.5) for r in failed_results]
         avg_confidence = np.mean(failed_confidences)
 
-        if avg_confidence < 0.6:
+        if avg_confidence < MIN_AVG_CONFIDENCE:
             patterns.append(f"Low confidence in failed validations (avg: {avg_confidence:.3f})")
 
         # Metric-specific patterns
@@ -297,18 +313,18 @@ class QualityValidationAnalyzer:
         recommendations = []
 
         # Pass rate based recommendations
-        if pass_rate < 70:
+        if pass_rate < PASS_RATE_MODERATE_THRESHOLD:
             recommendations.append(f"URGENT: Low pass rate ({pass_rate:.1f}%) requires immediate intervention")
             recommendations.append("Review and strengthen quality validation criteria")
-        elif pass_rate < 85:
+        elif pass_rate < PASS_RATE_HIGH_THRESHOLD:
             recommendations.append(f"Moderate pass rate ({pass_rate:.1f}%) - consider process improvements")
         else:
             recommendations.append(f"Good pass rate ({pass_rate:.1f}%) - maintain current standards")
 
         # Score based recommendations
-        if average_score < 0.6:
+        if average_score < AVG_SCORE_LOW_THRESHOLD:
             recommendations.append(f"Low average score ({average_score:.3f}) - comprehensive quality review needed")
-        elif average_score < 0.75:
+        elif average_score < AVG_SCORE_MODERATE_THRESHOLD:
             recommendations.append(f"Moderate average score ({average_score:.3f}) - targeted improvements recommended")
 
         # Metric-specific recommendations
@@ -551,12 +567,12 @@ class QualityValidationAnalyzer:
             overall_avg_score = np.mean(avg_scores)
 
             # Metrics performance
-            high_performing = [m for m, a in analyses.items() if a.pass_rate >= 85]
-            moderate_performing = [m for m, a in analyses.items() if 70 <= a.pass_rate < 85]
-            low_performing = [m for m, a in analyses.items() if a.pass_rate < 70]
+            high_performing = [m for m, a in analyses.items() if a.pass_rate >= PASS_RATE_HIGH_THRESHOLD]
+            moderate_performing = [m for m, a in analyses.items() if PASS_RATE_MODERATE_THRESHOLD <= a.pass_rate < PASS_RATE_HIGH_THRESHOLD]
+            low_performing = [m for m, a in analyses.items() if a.pass_rate < PASS_RATE_MODERATE_THRESHOLD]
 
             # Critical issues
-            critical_metrics = [m for m, a in analyses.items() if m == "safety_score" and a.pass_rate < 95]
+            critical_metrics = [m for m, a in analyses.items() if m == "safety_score" and a.pass_rate < SAFETY_PASS_RATE_MIN]
 
             return {
                 "status": "analysis_complete",
@@ -569,11 +585,11 @@ class QualityValidationAnalyzer:
                 "low_performing_metrics": len(low_performing),
                 "critical_safety_issues": len(critical_metrics),
                 "overall_health": "excellent"
-                if overall_pass_rate >= 90
+                if overall_pass_rate >= OVERALL_PASS_RATE_EXCELLENT
                 else "good"
-                if overall_pass_rate >= 80
+                if overall_pass_rate >= OVERALL_PASS_RATE_GOOD
                 else "fair"
-                if overall_pass_rate >= 70
+                if overall_pass_rate >= OVERALL_PASS_RATE_FAIR
                 else "poor",
             }
 
@@ -599,7 +615,7 @@ class QualityValidationAnalyzer:
             )
 
             # Score insights
-            high_score_metrics = [m for m, a in analyses.items() if a.average_score >= 0.8]
+            high_score_metrics = [m for m, a in analyses.items() if a.average_score >= HIGH_AVG_SCORE_THRESHOLD]
             if high_score_metrics:
                 insights.append(
                     f"High-scoring metrics "
@@ -619,7 +635,7 @@ class QualityValidationAnalyzer:
             # Safety insights
             if "safety_score" in analyses:
                 safety_analysis = analyses["safety_score"]
-                if safety_analysis.pass_rate < 95:
+                if safety_analysis.pass_rate < SAFETY_PASS_RATE_MIN:
                     insights.append(
                         f"CRITICAL: Safety validation pass rate ({safety_analysis.pass_rate:.1f}%) below "
                         f"required 95% threshold"
