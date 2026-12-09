@@ -8,7 +8,7 @@ from security.api_authentication import (
 
 
 def make_auth() -> AuthenticationSystem:
-    return AuthenticationSystem(secret_key="test-secret-key")
+    return AuthenticationSystem(secret_key="test-hmac-secret-key-at-least-32-bytes")
 
 
 class TestPasswordHashing:

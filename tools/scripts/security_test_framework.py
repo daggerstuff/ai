@@ -77,7 +77,7 @@ class SecurityVulnerability:
     proof_of_concept: str | None = None
     remediation: str | None = None
     cvss_score: float | None = None
-    discovered_at: datetime = field(default_factory=datetime.utcnow)
+    discovered_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 @dataclass

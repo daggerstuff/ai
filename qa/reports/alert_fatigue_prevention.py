@@ -71,8 +71,8 @@ class AlertGroup:
     group_id: str
     fingerprint: AlertFingerprint
     alerts: list[dict[str, Any]] = field(default_factory=list)
-    first_seen: datetime = field(default_factory=datetime.utcnow)
-    last_seen: datetime = field(default_factory=datetime.utcnow)
+    first_seen: datetime = field(default_factory=lambda: datetime.now(UTC))
+    last_seen: datetime = field(default_factory=lambda: datetime.now(UTC))
     count: int = 0
     state: AlertState = AlertState.NEW
     suppression_count: int = 0
@@ -91,7 +91,7 @@ class FatigueRule:
     actions: list[str]
     enabled: bool = True
     priority: int = 100
-    created_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 _COMPARISON_OPS = {

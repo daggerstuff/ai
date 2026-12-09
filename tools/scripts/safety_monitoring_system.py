@@ -77,7 +77,7 @@ class SafetyMetrics:
     response_time_avg: float = 0.0
     incidents_resolved: int = 0
     human_interventions: int = 0
-    last_updated: datetime = field(default_factory=datetime.utcnow)
+    last_updated: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class SafetyMonitoringSystem:
