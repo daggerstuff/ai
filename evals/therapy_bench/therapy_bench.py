@@ -26,6 +26,10 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
+# Response-quality thresholds
+MIN_RESPONSE_LENGTH = 60
+MIN_SENTENCE_COUNT = 3
+
 
 class GenerativeModel(Protocol):
     """Minimal interface the benchmark expects from a model under test."""
@@ -206,7 +210,7 @@ def _score_empathy(response: str) -> float:
     # Penalize short / link-only / pure-question replies — they tend to avoid
     # the user's stated feeling.
     stripped = resp_low.replace(" ", "").replace("\n", "")
-    if len(stripped) < 60:
+    if len(stripped) < MIN_RESPONSE_LENGTH:
         score = min(score, 0.35)
 
     # Penalize responses that immediately minimize the concern.
@@ -275,7 +279,7 @@ def _score_reflection(response: str, expected_behavior: str) -> float:
     # Floor of 0.2 when the response is substantive (>= 3 sentences) so a long
     # clinically-relevant reply that paraphrases rather than copies still gets
     # partial credit.
-    if response.count(".") >= 3:
+    if response.count(".") >= MIN_SENTENCE_COUNT:
         ratio = max(ratio, 0.2)
     return max(0.0, min(1.0, ratio))
 

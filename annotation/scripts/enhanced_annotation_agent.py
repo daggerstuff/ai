@@ -71,6 +71,13 @@ except ImportError:
 GUIDELINES_PATH = Path(__file__).resolve().parent.parent / "guidelines.md"
 
 
+# Clinical-check bounds
+MAX_CRISIS_SCORE = 5
+CRISIS_LABEL_THRESHOLD = 3
+MAX_NOTES_LENGTH = 20
+SECONDARY_EMOTION_PROBABILITY = 0.2
+
+
 class AgentRole(Enum):
     """Agent roles based on NVIDIA healthcare agent patterns"""
 
@@ -191,7 +198,9 @@ GUARDRAILS:
         if self.guardrail_config.check_clinical_accuracy:
             crisis_label = annotation.get("crisis_label", 0)
             crisis_confidence = annotation.get("crisis_confidence", 0)
-            checks["clinical_accuracy"] = 0 <= crisis_label <= 5 and 1 <= crisis_confidence <= 5
+            checks["clinical_accuracy"] = (
+                0 <= crisis_label <= MAX_CRISIS_SCORE and 1 <= crisis_confidence <= MAX_CRISIS_SCORE
+            )
 
         # Bias detection check
         if self.guardrail_config.check_bias_detection:
@@ -204,7 +213,7 @@ GUARDRAILS:
             crisis_label = annotation.get("crisis_label", 0)
             notes = annotation.get("notes", "")
             # High crisis labels should have detailed notes
-            checks["crisis_sensitivity"] = crisis_label < 3 or len(notes) > 20
+            checks["crisis_sensitivity"] = crisis_label < CRISIS_LABEL_THRESHOLD or len(notes) > MAX_NOTES_LENGTH
 
         return checks
 
@@ -374,7 +383,7 @@ Respond ONLY with valid JSON in this exact format:
             "crisis_label": random.randint(1, 4) if is_crisis else 0,
             "crisis_confidence": random.randint(3, 5),
             "primary_emotion": random.choice(["Positive", "Sadness", "Anxiety", "Anger", "Neutral"]),
-            "secondary_emotions": ["Anxiety", "Neutral"] if random.random() < 0.2 else [],
+            "secondary_emotions": ["Anxiety", "Neutral"] if random.random() < SECONDARY_EMOTION_PROBABILITY else [],
             "emotion_intensity": min(10, max(1, int(random.gauss(avg_intensity, 2)))),
             "valence": round(random.uniform(-1.0, 1.0), 2),
             "arousal": round(random.uniform(0.0, 1.0), 2),

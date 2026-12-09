@@ -16,6 +16,10 @@ from cli.auth import AuthManager
 from cli.config import get_config
 from cli.utils import format_file_size, get_logger, setup_logging
 
+# Time-unit bounds in seconds
+SECONDS_PER_MINUTE = 60
+SECONDS_PER_HOUR = 3600
+
 logger = get_logger(__name__)
 
 
@@ -690,8 +694,8 @@ def _estimate_processing_time(file_size: int, pipeline: str) -> str:
     multiplier = pipeline_multipliers.get(pipeline, 3)
     estimated_seconds = base_time * multiplier
 
-    if estimated_seconds < 60:
+    if estimated_seconds < SECONDS_PER_MINUTE:
         return f"{estimated_seconds:.0f} seconds"
-    if estimated_seconds < 3600:
+    if estimated_seconds < SECONDS_PER_HOUR:
         return f"{estimated_seconds / 60:.1f} minutes"
     return f"{estimated_seconds / 3600:.1f} hours"

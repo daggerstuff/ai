@@ -26,6 +26,21 @@ from dataclasses import dataclass
 
 from .models import RiskLevel
 
+# PHQ-9 severity bands (total score upper bounds)
+PHQ9_MINIMAL_MAX = 4
+PHQ9_MILD_MAX = 9
+PHQ9_MODERATE_MAX = 14
+PHQ9_MOD_SEVERE_MAX = 19
+# CSSRS positive-screen levels
+CSSRS_LEVEL_MODERATE = 2
+CSSRS_LEVEL_HIGH = 3
+CSSRS_CRITICAL_LEVEL = 4
+# Risk-level score thresholds
+PHQ9_SEVERE_THRESHOLD = 15
+PHQ9_MOD_SEVERE_THRESHOLD = 20
+PHQ9_MODERATE_THRESHOLD = 10
+GAD7_THRESHOLD = 10
+
 
 @dataclass(frozen=True)
 class PHQ9Result:
@@ -46,13 +61,13 @@ def score_phq9(responses: list[int]) -> PHQ9Result:
         PHQ9Result with total, severity label, and item-9 flag.
     """
     total = sum(responses)
-    if total <= 4:
+    if total <= PHQ9_MINIMAL_MAX:
         severity = "minimal"
-    elif total <= 9:
+    elif total <= PHQ9_MILD_MAX:
         severity = "mild"
-    elif total <= 14:
+    elif total <= PHQ9_MODERATE_MAX:
         severity = "moderate"
-    elif total <= 19:
+    elif total <= PHQ9_MOD_SEVERE_MAX:
         severity = "moderately_severe"
     else:
         severity = "severe"
@@ -82,11 +97,11 @@ def score_gad7(responses: list[int]) -> GAD7Result:
         GAD7Result with total and severity label.
     """
     total = sum(responses)
-    if total <= 4:
+    if total <= PHQ9_MINIMAL_MAX:
         severity = "minimal"
-    elif total <= 9:
+    elif total <= PHQ9_MILD_MAX:
         severity = "mild"
-    elif total <= 14:
+    elif total <= PHQ9_MODERATE_MAX:
         severity = "moderate"
     else:
         severity = "severe"
@@ -128,9 +143,9 @@ def score_cssrs(responses: list[bool]) -> CSSRSResult:
         risk_label = "none"
     elif highest == 1:
         risk_label = "low_risk"
-    elif highest == 2:
+    elif highest == CSSRS_LEVEL_MODERATE:
         risk_label = "moderate_risk"
-    elif highest == 3:
+    elif highest == CSSRS_LEVEL_HIGH:
         risk_label = "high_risk"
     else:
         risk_label = "imminent_risk"
@@ -162,19 +177,21 @@ def classify_risk(
         RiskLevel enum value.
     """
     # C-SSRS has highest priority
-    if cssrs.highest_positive >= 4:
+    if cssrs.highest_positive >= CSSRS_CRITICAL_LEVEL:
         return RiskLevel.CRISIS
-    if cssrs.highest_positive == 3:
+    if cssrs.highest_positive == CSSRS_LEVEL_HIGH:
         return RiskLevel.HIGH
 
     # PHQ-9 item 9 (suicidal ideation) escalates risk
     if phq9.item_9_positive:
-        return RiskLevel.HIGH if (phq9.total >= 15 or cssrs.highest_positive >= 1) else RiskLevel.MEDIUM
+        return (
+            RiskLevel.HIGH if (phq9.total >= PHQ9_SEVERE_THRESHOLD or cssrs.highest_positive >= 1) else RiskLevel.MEDIUM
+        )
 
     # Without suicidal ideation, use combined severity
-    if phq9.total >= 20 or cssrs.highest_positive == 2:
+    if phq9.total >= PHQ9_MOD_SEVERE_THRESHOLD or cssrs.highest_positive == CSSRS_LEVEL_MODERATE:
         return RiskLevel.HIGH
-    if phq9.total >= 10 or gad7.total >= 10 or cssrs.highest_positive == 1:
+    if phq9.total >= PHQ9_MODERATE_THRESHOLD or gad7.total >= GAD7_THRESHOLD or cssrs.highest_positive == 1:
         return RiskLevel.MEDIUM
 
     return RiskLevel.LOW

@@ -15,6 +15,10 @@ from cli.auth import AuthManager
 from cli.config import get_config
 from cli.utils import get_logger, setup_logging
 
+# Tool and path bounds
+MAX_TOOL_COUNT = 5
+MIN_PATH_PARTS = 3
+
 logger = get_logger(__name__)
 
 
@@ -67,7 +71,7 @@ def connect(_ctx, host: str, port: int, timeout: int, retry: int):
                         for tool in connection_result["tools"][:5]:  # Show first 5
                             click.echo(f"  • {tool['name']}: {tool.get('description', 'No description')}")
 
-                        if len(connection_result["tools"]) > 5:
+                        if len(connection_result["tools"]) > MAX_TOOL_COUNT:
                             click.echo(f"  ... and {len(connection_result['tools']) - 5} more")
 
                     return
@@ -369,7 +373,7 @@ def interactive(_ctx):
                     _display_agents_summary(agents)
 
                 elif command == "connect":
-                    if len(parts) < 3:
+                    if len(parts) < MIN_PATH_PARTS:
                         click.echo("❌ Usage: connect <host> <port>")
                         continue
                     host, port = parts[1], int(parts[2])
@@ -377,7 +381,7 @@ def interactive(_ctx):
                     click.echo(f"Connecting to {host}:{port}...")
 
                 elif command == "execute":
-                    if len(parts) < 3:
+                    if len(parts) < MIN_PATH_PARTS:
                         click.echo("❌ Usage: execute <agent-id> <tool>")
                         continue
                     agent_id, tool = parts[1], parts[2]

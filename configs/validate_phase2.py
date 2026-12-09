@@ -22,6 +22,13 @@ from soc2_validator import soc2_validator
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+# Detection and score bounds
+MIN_DETECTIONS = 2
+MAX_SCORE = 100
+MAX_PROCESSING_SECONDS = 5.0
+TASK_PASS_SCORE = 80
+OVERALL_PASS_SCORE = 95
+
 logger = logging.getLogger(__name__)
 
 
@@ -87,7 +94,7 @@ class Phase2Validator:
                 test_data = "Patient John Doe, SSN: 123-45-6789, Phone: (555) 123-4567"
                 detections = detector.detect_phi(test_data)
 
-                assert len(detections) >= 2  # Should detect SSN and phone
+                assert len(detections) >= MIN_DETECTIONS  # Should detect SSN and phone
                 assert any(d.phi_type == PHIType.SSN for d in detections)
                 assert any(d.phi_type == PHIType.PHONE for d in detections)
 
@@ -185,7 +192,7 @@ class Phase2Validator:
                         ComplianceLevel.NON_COMPLIANT,
                         ComplianceLevel.REQUIRES_REVIEW,
                     ]
-                    assert 0 <= report.score <= 100
+                    assert 0 <= report.score <= MAX_SCORE
 
                     score += 10
                     logger.info("✅ HIPAA compliance reporting works")
@@ -363,7 +370,7 @@ class Phase2Validator:
                 test_data = "John Doe, email: john@example.com, IP: 192.168.1.1"
                 detections = detector.detect_personal_data(test_data)
 
-                assert len(detections) >= 2  # Should detect email and IP
+                assert len(detections) >= MIN_DETECTIONS  # Should detect email and IP
                 categories = [category for category, _ in detections]
                 assert DataCategory.PERSONAL_DATA in categories or DataCategory.ONLINE_IDENTIFIERS in categories
 
@@ -443,10 +450,10 @@ class Phase2Validator:
                     report = validator.generate_gdpr_compliance_report()
 
                     assert report.assessment_id is not None
-                    assert 0 <= report.compliance_score <= 100
-                    assert 0 <= report.consent_compliance <= 100
-                    assert 0 <= report.data_protection_compliance <= 100
-                    assert 0 <= report.rights_fulfillment_rate <= 100
+                    assert 0 <= report.compliance_score <= MAX_SCORE
+                    assert 0 <= report.consent_compliance <= MAX_SCORE
+                    assert 0 <= report.data_protection_compliance <= MAX_SCORE
+                    assert 0 <= report.rights_fulfillment_rate <= MAX_SCORE
 
                     score += 15
                     logger.info("✅ GDPR compliance reporting works correctly")
@@ -531,7 +538,7 @@ class Phase2Validator:
                 processing_time = end_time - start_time
 
                 # Should complete within reasonable time (< 5 seconds for 10 checks)
-                assert processing_time < 5.0
+                assert processing_time < MAX_PROCESSING_SECONDS
 
                 score += 25
                 logger.info("✅ Compliance frameworks perform well under load")
@@ -550,21 +557,21 @@ class Phase2Validator:
         # Validate Task 2.1
         score_2_1, issues_2_1 = self.validate_task_2_1_hipaa()
         self.results["tasks"]["2.1"]["score"] = score_2_1
-        self.results["tasks"]["2.1"]["status"] = "passed" if score_2_1 >= 80 else "failed"
+        self.results["tasks"]["2.1"]["status"] = "passed" if score_2_1 >= TASK_PASS_SCORE else "failed"
         if issues_2_1:
             self.results["critical_issues"].extend([f"Task 2.1: {issue}" for issue in issues_2_1])
 
         # Validate Task 2.2
         score_2_2, issues_2_2 = self.validate_task_2_2_soc2()
         self.results["tasks"]["2.2"]["score"] = score_2_2
-        self.results["tasks"]["2.2"]["status"] = "passed" if score_2_2 >= 80 else "failed"
+        self.results["tasks"]["2.2"]["status"] = "passed" if score_2_2 >= TASK_PASS_SCORE else "failed"
         if issues_2_2:
             self.results["critical_issues"].extend([f"Task 2.2: {issue}" for issue in issues_2_2])
 
         # Validate Task 2.3
         score_2_3, issues_2_3 = self.validate_task_2_3_gdpr()
         self.results["tasks"]["2.3"]["score"] = score_2_3
-        self.results["tasks"]["2.3"]["status"] = "passed" if score_2_3 >= 80 else "failed"
+        self.results["tasks"]["2.3"]["status"] = "passed" if score_2_3 >= TASK_PASS_SCORE else "failed"
         if issues_2_3:
             self.results["critical_issues"].extend([f"Task 2.3: {issue}" for issue in issues_2_3])
 
@@ -580,14 +587,14 @@ class Phase2Validator:
 
         # Determine enterprise readiness
         self.results["enterprise_ready"] = (
-            self.results["overall_score"] >= 95
+            self.results["overall_score"] >= OVERALL_PASS_SCORE
             and len(self.results["critical_issues"]) == 0
             and all(task["status"] == "passed" for task in self.results["tasks"].values())
         )
 
         # Generate recommendations
         if not self.results["enterprise_ready"]:
-            if self.results["overall_score"] < 95:
+            if self.results["overall_score"] < OVERALL_PASS_SCORE:
                 self.results["recommendations"].append("Overall score below 95% - review failed components")
 
             if len(self.results["critical_issues"]) > 0:

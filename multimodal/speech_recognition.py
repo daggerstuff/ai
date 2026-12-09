@@ -35,6 +35,9 @@ from faster_whisper import WhisperModel
 
 from ai.tools.utilities.torch_proxy import torch
 
+# Standard audio sample rate
+STANDARD_SAMPLE_RATE = 16000
+
 logger = logging.getLogger(__name__)
 
 
@@ -239,7 +242,7 @@ class SpeechRecognizer:
     ) -> dict[str, Any]:
         """Synchronous transcription (runs in thread)."""
         # Normalize sample rate to 16kHz if needed
-        if sample_rate != 16000:
+        if sample_rate != STANDARD_SAMPLE_RATE:
             waveform = librosa.resample(waveform, orig_sr=sample_rate, target_sr=16000)
             sample_rate = 16000
 

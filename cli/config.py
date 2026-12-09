@@ -33,6 +33,9 @@ yaml.Loader.add_constructor("!override", override_constructor)
 yaml.Loader.add_constructor("!merge", override_constructor)
 
 
+# JWT minimum length
+MIN_JWT_LENGTH = 10
+
 logger = logging.getLogger(__name__)
 
 MEGABYTE = 1024 * 1024
@@ -536,7 +539,7 @@ class CLIConfig(BaseModel):
                 raise ValueError("API base URL is required")
 
             # Validate authentication settings
-            if self.auth.jwt_token and len(self.auth.jwt_token) < 10:
+            if self.auth.jwt_token and len(self.auth.jwt_token) < MIN_JWT_LENGTH:
                 raise ValueError("Invalid JWT token format")
 
             # Validate pipeline settings

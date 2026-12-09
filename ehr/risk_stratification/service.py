@@ -32,6 +32,10 @@ from .scoring import (
     score_phq9,
 )
 
+# HTTP status bands
+HTTP_CLIENT_ERROR_MIN = 400
+HTTP_SERVER_ERROR_MIN = 500
+
 logger = logging.getLogger(__name__)
 
 # --------------------------------------------------------------------------- #
@@ -248,7 +252,7 @@ class RiskStratificationService:
                     resp = await client.post(url, headers=headers, json=payload)
 
                 # 4xx errors should not be retried — raise immediately
-                if 400 <= resp.status_code < 500:
+                if HTTP_CLIENT_ERROR_MIN <= resp.status_code < HTTP_SERVER_ERROR_MIN:
                     resp.raise_for_status()
 
                 # 5xx errors will be caught below and retried
@@ -272,7 +276,7 @@ class RiskStratificationService:
 
             except httpx.HTTPStatusError as exc:
                 # 4xx already raised above — this catches only 5xx
-                if exc.response.status_code < 500:
+                if exc.response.status_code < HTTP_SERVER_ERROR_MIN:
                     raise
                 last_exc = exc
                 if attempt < self._settings.nim_max_retries - 1:

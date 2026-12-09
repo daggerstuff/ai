@@ -59,6 +59,15 @@ try:
 except ImportError:
     OPENAI_AVAILABLE = False
 
+# Display and probability thresholds
+MAX_SNIPPET_LENGTH = 100
+CRISIS_PROBABILITY = 0.4
+LOW_CRISIS_PROBABILITY = 0.2
+SECONDARY_EMOTION_PROBABILITY = 0.3
+# Agreement minimums
+MIN_AGENT_RESULTS = 2
+MIN_AGREEMENT_THRESHOLD = 0.5
+
 logger = logging.getLogger(__name__)
 
 MAX_SECONDARY_EMOTIONS = 2
@@ -337,7 +346,7 @@ class BaseAgent(ABC):
                 except json.JSONDecodeError as e:
                     # Log error safely without exposing full content
                     logger.error(f"[{self.agent_id}] JSON Parse Error: {e}")
-                    safe_snip = f"{content[:100]}..." if len(content) > 100 else content
+                    safe_snip = f"{content[:100]}..." if len(content) > MAX_SNIPPET_LENGTH else content
                     logger.debug(f"[{self.agent_id}] Raw content snippet: {safe_snip}")
                     raise e
             return AnnotationResult(
@@ -439,13 +448,13 @@ Focus on:
         random.seed(seed)
 
         # Dr. A is more likely to flag crisis
-        is_crisis = random.random() < 0.4
+        is_crisis = random.random() < CRISIS_PROBABILITY
 
         return AnnotationResult(
             crisis_label=random.randint(2, 7) if is_crisis else 0,
             crisis_confidence=random.randint(4, 5),
             primary_emotion=random.choice(["Fear", "Sadness", "Anger", "Neutral"]),
-            secondary_emotions=["Anxiety"] if random.random() < 0.3 else [],
+            secondary_emotions=["Anxiety"] if random.random() < SECONDARY_EMOTION_PROBABILITY else [],
             emotion_intensity=random.randint(6, 9),
             valence=round(random.uniform(-0.8, -0.2), 2),
             arousal=round(random.uniform(0.6, 0.9), 2),
@@ -533,7 +542,7 @@ Focus on:
         random.seed(seed)
 
         # Dr. B is more balanced
-        is_crisis = random.random() < 0.2
+        is_crisis = random.random() < LOW_CRISIS_PROBABILITY
 
         return AnnotationResult(
             crisis_label=random.randint(1, 2) if is_crisis else 0,
@@ -546,7 +555,7 @@ Focus on:
                     "Fear",
                     "Disgust",
                 ]
-                if random.random() < 0.3
+                if random.random() < SECONDARY_EMOTION_PROBABILITY
             ],
             emotion_intensity=random.randint(4, 7),
             valence=round(random.uniform(-0.5, 0.5), 2),
@@ -688,7 +697,7 @@ class ConsensusOrchestrator:
 
         # Enforce minimum quorum (at least 2 successful results if multiple
         # agents are registered)
-        if len(self.agents) > 1 and len(results) < 2:
+        if len(self.agents) > 1 and len(results) < MIN_AGENT_RESULTS:
             error_msg = (
                 f"Quorum not met for task {task.get('task_id')}: "
                 f"only {len(results)} results out of {len(self.agents)} agents"
@@ -712,7 +721,7 @@ class ConsensusOrchestrator:
         agreement = self._calculate_agreement(results)
 
         # Finalize consensus based on agreement
-        if agreement.get("overall_agreement", 0.0) < 0.5:
+        if agreement.get("overall_agreement", 0.0) < MIN_AGREEMENT_THRESHOLD:
             consensus.notes += " | Low agreement - requires expert review"
 
         return {
@@ -851,7 +860,7 @@ class ConsensusOrchestrator:
 
     def _calculate_agreement(self, results: list[AnnotationResult]) -> dict[str, float]:
         """Calculate inter-agent agreement metrics"""
-        if len(results) < 2:
+        if len(results) < MIN_AGENT_RESULTS:
             return {
                 "crisis_agreement": 1.0,
                 "emotion_agreement": 1.0,

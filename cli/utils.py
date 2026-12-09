@@ -26,6 +26,12 @@ from cli.config import CLIConfig
 CLI_LOGGER_NAME = "pixelated-ai-cli"
 
 
+# HTTP success and unit bounds
+HTTP_OK = 200
+BYTES_PER_KB = 1024
+EXPECTED_PATH_PARTS = 3
+
+
 def get_logger(name: str) -> logging.Logger:
     """Return the CLI logger for ``name``.
 
@@ -124,7 +130,7 @@ def validate_environment() -> bool:
         # Check network connectivity (optional)
         try:
             response = requests.get("https://httpbin.org/status/200", timeout=5)
-            if response.status_code == 200:
+            if response.status_code == HTTP_OK:
                 logger.debug("Network connectivity verified")
         except Exception as e:
             logger.warning(f"Network connectivity issue: {e}")
@@ -177,7 +183,7 @@ def format_file_size(size_bytes: int) -> str:
 
     size_names = ["B", "KB", "MB", "GB", "TB"]
     i = 0
-    while size_bytes >= 1024 and i < len(size_names) - 1:
+    while size_bytes >= BYTES_PER_KB and i < len(size_names) - 1:
         size_bytes /= 1024.0
         i += 1
 
@@ -225,7 +231,7 @@ def validate_jwt_token(token: str) -> dict[str, Any]:
     try:
         # Basic JWT format validation
         parts = token.split(".")
-        if len(parts) != 3:
+        if len(parts) != EXPECTED_PATH_PARTS:
             raise ValueError("Invalid JWT format")
 
         # Decode header and payload
@@ -273,7 +279,7 @@ def check_api_health(base_url: str, timeout: int = 10) -> dict[str, Any]:
         health_url = f"{base_url.rstrip('/')}/health"
         response = requests.get(health_url, timeout=timeout)
 
-        if response.status_code == 200:
+        if response.status_code == HTTP_OK:
             try:
                 health_data = response.json()
                 return {

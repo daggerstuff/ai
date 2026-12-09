@@ -15,6 +15,10 @@ from cli.config import get_config
 from cli.exceptions import CLIConfigError
 from cli.utils import get_logger, setup_logging
 
+# Credential and display bounds
+MIN_PASSWORD_LENGTH = 8
+MAX_USER_AGENT_DISPLAY = 50
+
 logger = get_logger(__name__)
 
 
@@ -299,7 +303,7 @@ def change_password(_ctx, profile: str | None, old_password: str, new_password: 
             click.echo("❌ New passwords do not match", err=True)
             return
 
-        if len(new_password) < 8:
+        if len(new_password) < MIN_PASSWORD_LENGTH:
             click.echo("❌ New password must be at least 8 characters long", err=True)
             return
 
@@ -350,7 +354,7 @@ def history(_ctx, profile: str | None, days: int):
             click.echo(f"{status_icon} {timestamp}")
             click.echo(f"  Action: {action}")
             click.echo(f"  IP: {ip_address}")
-            click.echo(f"  User Agent: {user_agent[:50]}{'...' if len(user_agent) > 50 else ''}")
+            click.echo(f"  User Agent: {user_agent[:50]}{'...' if len(user_agent) > MAX_USER_AGENT_DISPLAY else ''}")
             click.echo()
 
         # Summary

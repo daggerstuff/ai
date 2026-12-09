@@ -10,6 +10,12 @@ from pathlib import Path
 
 import numpy as np
 
+# Kappa tiers and annotator minimum
+MIN_ANNOTATORS = 2
+KAPPA_HIGH = 0.85
+KAPPA_MODERATE = 0.70
+KAPPA_LOW = 0.50
+
 
 def calculate_cohens_kappa(annotations_a: list[int], annotations_b: list[int]) -> float:
     """
@@ -83,7 +89,7 @@ def calculate_agreement_metrics(results_file: str) -> dict[str, any]:
     agent_ids = list(agent_annotations.keys())
     kappa_scores = {}
 
-    if len(agent_ids) >= 2:
+    if len(agent_ids) >= MIN_ANNOTATORS:
         for i, agent_a in enumerate(agent_ids):
             for agent_b in agent_ids[i + 1 :]:
                 # Crisis label Kappa
@@ -193,7 +199,7 @@ def print_metrics_report(metrics: dict):
     for scores in metrics["kappa_scores"].values():
         # Interpret Kappa
         avg_kappa = scores["average_kappa"]
-        if avg_kappa >= 0.85 or avg_kappa >= 0.70 or avg_kappa >= 0.50:
+        if avg_kappa >= KAPPA_HIGH or avg_kappa >= KAPPA_MODERATE or avg_kappa >= KAPPA_LOW:
             pass
         else:
             pass
