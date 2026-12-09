@@ -20,6 +20,20 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# Text-length bounds
+MIN_TEXT_LENGTH = 10
+MAX_TEXT_LENGTH = 50000
+# Safety/quality thresholds
+SAFETY_PASS_THRESHOLD = 0.7
+SAFETY_HIGH_THRESHOLD = 0.8
+QUALITY_PASS_THRESHOLD = 0.7
+# Score tiers
+SCORE_EXCELLENT_THRESHOLD = 0.9
+SCORE_GOOD_THRESHOLD = 0.8
+SCORE_ACCEPTABLE_THRESHOLD = 0.7
+SCORE_MINIMUM_THRESHOLD = 0.5
+
+
 class WorkflowStatus(Enum):
     """Workflow execution status"""
 
@@ -366,9 +380,9 @@ class QualityAssuranceWorkflow:
 
         # Check conversation length
         text_length = len(str(conversation.get("conversation", "")))
-        if text_length < 10:
+        if text_length < MIN_TEXT_LENGTH:
             issues.append("Conversation too short")
-        elif text_length > 50000:
+        elif text_length > MAX_TEXT_LENGTH:
             issues.append("Conversation unusually long")
 
         context["issues"].extend(issues)
@@ -441,7 +455,7 @@ class QualityAssuranceWorkflow:
 
         return {
             "safety_score": max(0.0, safety_score),
-            "is_safe": safety_score >= 0.7,
+            "is_safe": safety_score >= SAFETY_PASS_THRESHOLD,
             "issues_found": len(issues),
         }
 
@@ -484,12 +498,12 @@ class QualityAssuranceWorkflow:
 
         # Safety recommendations
         safety_score = results.get("safety_assessment", {}).get("safety_score", 1.0)
-        if safety_score < 0.8:
+        if safety_score < SAFETY_HIGH_THRESHOLD:
             recommendations.append("Address safety concerns and implement crisis protocols")
 
         # Quality recommendations
         quality_score = results.get("quality_metrics", {}).get("quality_score", 0.0)
-        if quality_score < 0.7:
+        if quality_score < QUALITY_PASS_THRESHOLD:
             recommendations.append("Overall quality improvement needed")
 
         context["recommendations"].extend(recommendations)
@@ -550,13 +564,13 @@ class QualityAssuranceWorkflow:
 
     def _determine_quality_level(self, score: float) -> QualityLevel:
         """Determine quality level from score"""
-        if score >= 0.9:
+        if score >= SCORE_EXCELLENT_THRESHOLD:
             return QualityLevel.EXCELLENT
-        if score >= 0.8:
+        if score >= SCORE_GOOD_THRESHOLD:
             return QualityLevel.GOOD
-        if score >= 0.7:
+        if score >= SCORE_ACCEPTABLE_THRESHOLD:
             return QualityLevel.ACCEPTABLE
-        if score >= 0.5:
+        if score >= SCORE_MINIMUM_THRESHOLD:
             return QualityLevel.NEEDS_IMPROVEMENT
         return QualityLevel.UNACCEPTABLE
 

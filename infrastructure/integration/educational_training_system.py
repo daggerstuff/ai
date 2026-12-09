@@ -17,6 +17,9 @@ from datetime import UTC, datetime
 from enum import Enum
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+# Difficulty tier threshold
+DIFFICULTY_ADVANCED = 4
+
 logger = logging.getLogger(__name__)
 
 
@@ -168,7 +171,7 @@ class ScenarioGenerator:
         client_profile = self.client_profiles[profile_key].copy()
 
         # Adjust difficulty based on level
-        if difficulty >= 4:
+        if difficulty >= DIFFICULTY_ADVANCED:
             # Add complicating factors for advanced scenarios
             client_profile["complicating_factors"] = [
                 "Comorbid substance use",

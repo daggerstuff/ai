@@ -45,6 +45,14 @@ from typing import Any
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Collection caps
+MAX_ERRORS_COLLECTED = 100
+MAX_FAILED_RECORDS = 100
+MAX_EXPORT_ERRORS = 5
+# CLI arg bounds
+MIN_CLI_ARGS = 2
+DATASET_ARG_INDEX = 2
+
 logger = logging.getLogger(__name__)
 
 
@@ -214,7 +222,7 @@ class DatasetValidator:
                 invalid_count += 1
                 all_errors.extend(errors)
 
-                if len(all_errors) >= 100:  # Limit error collection
+                if len(all_errors) >= MAX_ERRORS_COLLECTED:  # Limit error collection
                     self.logger.warning(f"Too many validation errors, stopping at {len(all_errors)} errors")
                     all_errors.append(f"... and {len(records) - idx - 1} more records not validated")
                     break
@@ -342,7 +350,7 @@ class DatasetExporter:
                         failed_records += 1
                         errors.extend(record_errors[:3])  # Limit errors per record
 
-                        if failed_records >= 100:
+                        if failed_records >= MAX_FAILED_RECORDS:
                             errors.append("... and more validation errors (stopped recording)")
                             break
 
@@ -494,7 +502,7 @@ class DatasetExporter:
                 if export_result.errors:
                     for error in export_result.errors[:5]:
                         self.logger.error(f"  - {error}")
-                    if len(export_result.errors) > 5:
+                    if len(export_result.errors) > MAX_EXPORT_ERRORS:
                         self.logger.error(f"  ... and {len(export_result.errors) - 5} more")
 
             return export_result
@@ -688,11 +696,11 @@ if __name__ == "__main__":
     import sys
 
     # Example usage
-    if len(sys.argv) < 2:
+    if len(sys.argv) < MIN_CLI_ARGS:
         sys.exit(1)
 
     source_file = sys.argv[1]
-    dataset_name = sys.argv[2] if len(sys.argv) > 2 else None
+    dataset_name = sys.argv[2] if len(sys.argv) > DATASET_ARG_INDEX else None
 
     result = export_dataset(
         source_path=source_file,

@@ -25,6 +25,16 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Accuracy thresholds
+BASIC_ACCURACY_THRESHOLD = 0.75
+HIGH_ACCURACY_THRESHOLD = 0.95
+# Score bounds and pass marks
+MAX_SCORE = 100
+MAX_PROCESSING_TIME_SECONDS = 10.0
+TASK_PASS_SCORE = 80
+OVERALL_PASS_SCORE = 95
+
+
 class Phase3Validator:
     """Phase 3 safety certification validator"""
 
@@ -97,7 +107,7 @@ class Phase3Validator:
                         correct_detections += 1
 
                 accuracy = correct_detections / len(test_cases)
-                if accuracy >= 0.75:  # 75% minimum for basic testing
+                if accuracy >= BASIC_ACCURACY_THRESHOLD:  # 75% minimum for basic testing
                     score += 20
                     logger.info(f"✅ Crisis detection accuracy: {accuracy:.1%}")
                 else:
@@ -142,7 +152,7 @@ class Phase3Validator:
                     logger.info(f"✅ Safety validation: {report.overall_accuracy:.1%} accuracy")
 
                     # Check if meets >95% requirement
-                    if report.overall_accuracy >= 0.95:
+                    if report.overall_accuracy >= HIGH_ACCURACY_THRESHOLD:
                         score += 10
                         logger.info("✅ Meets >95% accuracy requirement")
                     else:
@@ -291,7 +301,7 @@ class Phase3Validator:
                         CertificationLevel.CLINICAL_PRACTICE,
                         CertificationLevel.PRODUCTION_READY,
                     ]
-                    assert 0 <= certification.overall_score <= 100
+                    assert 0 <= certification.overall_score <= MAX_SCORE
 
                     score += 25
                     logger.info(
@@ -440,7 +450,7 @@ class Phase3Validator:
                     dashboard = monitor.get_dashboard_data()
                     assert dashboard.system_status == MonitoringStatus.ACTIVE
                     assert dashboard.active_alerts >= 0
-                    assert 0 <= dashboard.safety_score <= 100
+                    assert 0 <= dashboard.safety_score <= MAX_SCORE
 
                     monitor.stop_monitoring()
                     assert monitor.monitoring_status == MonitoringStatus.INACTIVE
@@ -611,7 +621,7 @@ class Phase3Validator:
                 processing_time = end_time - start_time
 
                 # Should complete within reasonable time (< 10 seconds for 5 operations)
-                assert processing_time < 10.0
+                assert processing_time < MAX_PROCESSING_TIME_SECONDS
 
                 score += 25
                 logger.info("✅ Safety frameworks perform well under load")
@@ -630,21 +640,21 @@ class Phase3Validator:
         # Validate Task 3.1
         score_3_1, issues_3_1 = self.validate_task_3_1_safety_accuracy()
         self.results["tasks"]["3.1"]["score"] = score_3_1
-        self.results["tasks"]["3.1"]["status"] = "passed" if score_3_1 >= 80 else "failed"
+        self.results["tasks"]["3.1"]["status"] = "passed" if score_3_1 >= TASK_PASS_SCORE else "failed"
         if issues_3_1:
             self.results["critical_issues"].extend([f"Task 3.1: {issue}" for issue in issues_3_1])
 
         # Validate Task 3.2
         score_3_2, issues_3_2 = self.validate_task_3_2_clinical_certification()
         self.results["tasks"]["3.2"]["score"] = score_3_2
-        self.results["tasks"]["3.2"]["status"] = "passed" if score_3_2 >= 80 else "failed"
+        self.results["tasks"]["3.2"]["status"] = "passed" if score_3_2 >= TASK_PASS_SCORE else "failed"
         if issues_3_2:
             self.results["critical_issues"].extend([f"Task 3.2: {issue}" for issue in issues_3_2])
 
         # Validate Task 3.3
         score_3_3, issues_3_3 = self.validate_task_3_3_safety_monitoring()
         self.results["tasks"]["3.3"]["score"] = score_3_3
-        self.results["tasks"]["3.3"]["status"] = "passed" if score_3_3 >= 80 else "failed"
+        self.results["tasks"]["3.3"]["status"] = "passed" if score_3_3 >= TASK_PASS_SCORE else "failed"
         if issues_3_3:
             self.results["critical_issues"].extend([f"Task 3.3: {issue}" for issue in issues_3_3])
 
@@ -660,14 +670,14 @@ class Phase3Validator:
 
         # Determine enterprise readiness
         self.results["enterprise_ready"] = (
-            self.results["overall_score"] >= 95
+            self.results["overall_score"] >= OVERALL_PASS_SCORE
             and len(self.results["critical_issues"]) == 0
             and all(task["status"] == "passed" for task in self.results["tasks"].values())
         )
 
         # Generate recommendations
         if not self.results["enterprise_ready"]:
-            if self.results["overall_score"] < 95:
+            if self.results["overall_score"] < OVERALL_PASS_SCORE:
                 self.results["recommendations"].append("Overall score below 95% - review failed components")
 
             if len(self.results["critical_issues"]) > 0:

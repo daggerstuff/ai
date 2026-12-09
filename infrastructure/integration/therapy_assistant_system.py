@@ -21,6 +21,20 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Session-duration bounds (minutes)
+MIN_SESSION_MINUTES = 10
+MAX_SESSION_MINUTES = 45
+# Emotion-intensity thresholds
+ANGER_HIGH_THRESHOLD = 0.7
+ANGER_MODERATE_THRESHOLD = 0.6
+SADNESS_HIGH_THRESHOLD = 0.8
+FEAR_HIGH_THRESHOLD = 0.7
+FEAR_IMMEDIATE_THRESHOLD = 0.6
+# Therapeutic-alliance thresholds
+ALLIANCE_LOW_THRESHOLD = 0.6
+ALLIANCE_HIGH_THRESHOLD = 0.8
+
+
 class TherapyApproach(Enum):
     CBT = "cognitive_behavioral_therapy"
     DBT = "dialectical_behavior_therapy"
@@ -246,9 +260,9 @@ class SessionAnalyzer:
 
         # Consider session timing
         session_duration = context.get("session_duration_minutes", 0)
-        if session_duration < 10:
+        if session_duration < MIN_SESSION_MINUTES:
             return SessionPhase.OPENING
-        if session_duration > 45:
+        if session_duration > MAX_SESSION_MINUTES:
             return SessionPhase.CLOSING
 
         # Return phase with highest score, default to exploration
@@ -327,11 +341,11 @@ class SessionAnalyzer:
         concerns = []
 
         # High-intensity negative emotions
-        if emotions.get("anger", 0) > 0.7:
+        if emotions.get("anger", 0) > ANGER_HIGH_THRESHOLD:
             concerns.append("High anger intensity - monitor for aggression risk")
-        if emotions.get("sadness", 0) > 0.8:
+        if emotions.get("sadness", 0) > SADNESS_HIGH_THRESHOLD:
             concerns.append("Severe sadness - assess for depression/suicide risk")
-        if emotions.get("fear", 0) > 0.7:
+        if emotions.get("fear", 0) > FEAR_HIGH_THRESHOLD:
             concerns.append("High fear/anxiety - may need grounding techniques")
 
         # Crisis indicators
@@ -368,7 +382,7 @@ class SessionAnalyzer:
                 {
                     "intervention": InterventionType.GROUNDING,
                     "description": "Grounding technique to manage anxiety",
-                    "timing": "immediate" if emotions.get("fear", 0) > 0.6 else "later_in_session",
+                    "timing": "immediate" if emotions.get("fear", 0) > FEAR_IMMEDIATE_THRESHOLD else "later_in_session",
                 }
             )
 
@@ -391,7 +405,7 @@ class SessionAnalyzer:
             )
 
         # Emotion-based interventions
-        if emotions.get("anger", 0) > 0.6:
+        if emotions.get("anger", 0) > ANGER_MODERATE_THRESHOLD:
             suggestions.append(
                 {
                     "intervention": InterventionType.EMOTIONAL_REGULATION,
@@ -647,7 +661,7 @@ class TherapyAssistantEngine:
             recommendations.append("Consider CBT techniques for anxiety management")
         if "trauma" in analysis.primary_themes:
             recommendations.append("Trauma-informed approach with grounding and safety focus")
-        if analysis.therapeutic_alliance < 0.6:
+        if analysis.therapeutic_alliance < ALLIANCE_LOW_THRESHOLD:
             recommendations.append("Focus on strengthening therapeutic alliance before interventions")
 
         return "; ".join(recommendations) if recommendations else "Continue current therapeutic approach"
@@ -660,7 +674,7 @@ class TherapyAssistantEngine:
             focus_areas.append("Address safety concerns and crisis planning")
         if "insight" in analysis.progress_indicators:
             focus_areas.append("Build on insights gained in this session")
-        if analysis.therapeutic_alliance > 0.8 and analysis.primary_themes:
+        if analysis.therapeutic_alliance > ALLIANCE_HIGH_THRESHOLD and analysis.primary_themes:
             focus_areas.append(f"Deeper exploration of {analysis.primary_themes[0]} theme")
 
         return focus_areas

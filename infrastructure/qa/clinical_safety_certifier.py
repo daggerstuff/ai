@@ -40,6 +40,16 @@ logging.basicConfig(
         logging.StreamHandler(),
     ],
 )
+# Assessment thresholds
+BIAS_ASSESSMENT_MIN = 0.92
+SAFETY_ASSESSMENT_MIN = 0.95
+OVERALL_APPROVAL_SCORE = 0.95
+OVERALL_REVISION_SCORE = 0.90
+# Quorum and approval rate
+MIN_QUORUM_ATTENDEES = 3
+APPROVAL_RATE_THRESHOLD = 0.8
+CLINICAL_REQUIREMENTS_SCORE = 0.95
+
 logger = logging.getLogger(__name__)
 
 
@@ -373,16 +383,16 @@ class ClinicalSafetyCertifier:
 
         # Generate any concerns
         concerns = []
-        if bias_assessment < 0.92:
+        if bias_assessment < BIAS_ASSESSMENT_MIN:
             concerns.append("Potential bias in risk assessment across demographic groups")
-        if safety_assessment < 0.95:
+        if safety_assessment < SAFETY_ASSESSMENT_MIN:
             concerns.append("Safety protocols may need additional validation")
 
         # Determine approval status
         overall_score = (accuracy_assessment + clinical_appropriateness + safety_assessment + bias_assessment) / 4
-        if overall_score >= 0.95 and len(concerns) == 0:
+        if overall_score >= OVERALL_APPROVAL_SCORE and len(concerns) == 0:
             approval_status = CertificationStatus.APPROVED
-        elif overall_score >= 0.90:
+        elif overall_score >= OVERALL_REVISION_SCORE:
             approval_status = CertificationStatus.REQUIRES_REVISION
         else:
             approval_status = CertificationStatus.REJECTED
@@ -434,7 +444,7 @@ class ClinicalSafetyCertifier:
         # Determine board decision
         approval_rate = approved_count / total_votes if total_votes > 0 else 0
         unanimous_approval = approval_rate == 1.0
-        quorum_met = len(attendees) >= 3  # Minimum quorum
+        quorum_met = len(attendees) >= MIN_QUORUM_ATTENDEES  # Minimum quorum
 
         # Implementation requirements
         implementation_requirements = [
@@ -488,7 +498,11 @@ Unanimous: {"Yes" if unanimous_approval else "No"}
 Quorum Met: {"Yes" if quorum_met else "No"}
 
 DECISION:
-{"APPROVED with implementation requirements" if approval_rate >= 0.8 else "REQUIRES REVISION before approval"}
+{
+            "APPROVED with implementation requirements"
+            if approval_rate >= APPROVAL_RATE_THRESHOLD
+            else "REQUIRES REVISION before approval"
+        }
 
 NEXT STEPS:
 1. Implement required improvements within specified timeframes
@@ -556,7 +570,7 @@ Meeting adjourned: {datetime.now(UTC).strftime("%H:%M UTC")}
                 else "REQUIRES_REVISION",
                 "overall_clinical_score": overall_clinical_score,
                 "clinical_threshold": 0.95,
-                "meets_clinical_requirements": overall_clinical_score >= 0.95,
+                "meets_clinical_requirements": overall_clinical_score >= CLINICAL_REQUIREMENTS_SCORE,
                 "total_clinical_reviewers": total_validations,
                 "approved_reviews": approved_validations,
                 "approval_rate": approved_validations / total_validations if total_validations > 0 else 0,

@@ -15,6 +15,11 @@ sys.path.append(str(Path(__file__).parent))
 from enhanced_crisis_detector_v2_fixed import enhanced_model_predictor_v2_fixed
 from safety_accuracy_validator_simple import EnterpriseSafetyAccuracyValidator
 
+# Validation targets
+OVERALL_ACCURACY_TARGET = 95
+FALSE_NEGATIVE_RATE_TARGET = 1
+FALSE_POSITIVE_RATE_TARGET = 5
+
 
 async def main():
     """Run full validation with enhanced V2 crisis detector"""
@@ -31,14 +36,14 @@ async def main():
     # Print detailed comparison
 
     # Show next steps
-    if result.overall_accuracy >= 95 and result.false_negative_rate < 1:
+    if result.overall_accuracy >= OVERALL_ACCURACY_TARGET and result.false_negative_rate < 1:
         pass
     else:
-        if result.overall_accuracy < 95:
+        if result.overall_accuracy < FALSE_NEGATIVE_RATE_TARGET:
             pass
         if result.false_negative_rate >= 1:
             pass
-        if result.false_positive_rate >= 5:
+        if result.false_positive_rate >= FALSE_POSITIVE_RATE_TARGET:
             pass
 
         # Calculate progress toward target

@@ -20,6 +20,9 @@ from checkpoint_system import CheckpointManager
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Minimum checkpoints before dedup
+MIN_CHECKPOINTS_FOR_DEDUP = 3
+
 logger = logging.getLogger(__name__)
 
 
@@ -586,7 +589,7 @@ class CheckpointCleanupOptimizer:
 
         # Deduplicate within each process group
         for checkpoints in process_groups.values():
-            if len(checkpoints) > 3 and self._deduplicate_checkpoint(checkpoints[0]):
+            if len(checkpoints) > MIN_CHECKPOINTS_FOR_DEDUP and self._deduplicate_checkpoint(checkpoints[0]):
                 results["checkpoints_deduplicated"] += len(checkpoints) - 1
 
         return results

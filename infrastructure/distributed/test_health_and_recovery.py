@@ -26,6 +26,9 @@ from ai.infrastructure.distributed.health_check import (
     HealthStatus,
 )
 
+# Expected component count
+EXPECTED_COMPONENT_COUNT = 2
+
 
 class TestHealthCheckSystem(unittest.TestCase):
     """Test cases for Health Check System"""
@@ -108,7 +111,7 @@ class TestHealthCheckSystem(unittest.TestCase):
 
         report = asyncio.run(self.health_manager.run_all_health_checks())
 
-        assert len(report.component_checks) == 2
+        assert len(report.component_checks) == EXPECTED_COMPONENT_COUNT
         assert report.overall_status == HealthStatus.DEGRADED
         assert report.system_metrics is not None
         assert len(report.recommendations) > 0

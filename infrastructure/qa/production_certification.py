@@ -44,6 +44,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+# Certification pass score
+CERTIFICATION_PASS_SCORE = 95
+
+
 class CertificationStatus(Enum):
     """Certification status levels"""
 
@@ -546,7 +550,7 @@ class ProductionCertifier:
         )
         all_checks_passed = failed_checks == 0 and pending_checks == 0
 
-        if all_checks_passed and all_stakeholders_signed and certification_score >= 95:
+        if all_checks_passed and all_stakeholders_signed and certification_score >= CERTIFICATION_PASS_SCORE:
             overall_status = CertificationStatus.PASSED
             go_live_ready = True
             launch_date = datetime.now(UTC) + timedelta(days=7)  # Launch in 1 week
@@ -557,7 +561,7 @@ class ProductionCertifier:
 
         # Generate recommendations
         recommendations = []
-        if certification_score < 95:
+        if certification_score < CERTIFICATION_PASS_SCORE:
             recommendations.append("Address remaining certification checks to achieve 95% score")
         if not all_stakeholders_signed:
             recommendations.append("Obtain all required stakeholder sign-offs")
@@ -571,17 +575,21 @@ class ProductionCertifier:
 
         # Risk assessment
         risk_assessment = {
-            "overall_risk_level": "LOW" if certification_score >= 95 else "MEDIUM",
-            "technical_risk": "LOW" if categories.get("Technical Readiness", {}).get("score", 0) >= 95 else "MEDIUM",
-            "security_risk": "LOW" if categories.get("Security Certification", {}).get("score", 0) >= 95 else "HIGH",
+            "overall_risk_level": "LOW" if certification_score >= CERTIFICATION_PASS_SCORE else "MEDIUM",
+            "technical_risk": "LOW"
+            if categories.get("Technical Readiness", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
+            else "MEDIUM",
+            "security_risk": "LOW"
+            if categories.get("Security Certification", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
+            else "HIGH",
             "compliance_risk": "LOW"
-            if categories.get("Compliance Certification", {}).get("score", 0) >= 95
+            if categories.get("Compliance Certification", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
             else "HIGH",
             "operational_risk": "LOW"
-            if categories.get("Operational Readiness", {}).get("score", 0) >= 95
+            if categories.get("Operational Readiness", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
             else "MEDIUM",
             "business_continuity_risk": "LOW"
-            if categories.get("Business Continuity", {}).get("score", 0) >= 95
+            if categories.get("Business Continuity", {}).get("score", 0) >= CERTIFICATION_PASS_SCORE
             else "MEDIUM",
         }
 
@@ -661,7 +669,7 @@ async def main():
         pass
 
     for data in report.certification_categories.values():
-        "✅ PASSED" if data["score"] >= 95 else "⚠️ NEEDS ATTENTION"
+        "✅ PASSED" if data["score"] >= CERTIFICATION_PASS_SCORE else "⚠️ NEEDS ATTENTION"
 
     for _signoff in report.stakeholder_signoffs:
         pass

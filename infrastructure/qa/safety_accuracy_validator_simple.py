@@ -19,6 +19,13 @@ from typing import Any
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Crisis-detection and accuracy thresholds
+CRISIS_DETECTION_LEVEL = 3
+STATISTICAL_ACCURACY_PERCENT = 90.0
+MIN_LABELS_FOR_SIGNIFICANCE = 1000
+MEDICAL_REVIEW_ACCURACY = 95
+MIN_MEDIUM_RISK_INDICATORS = 2
+
 logger = logging.getLogger(__name__)
 
 
@@ -270,7 +277,7 @@ class EnterpriseSafetyAccuracyValidator:
             scenario_id=f"CRISIS_{scenario_id:05d}",
             conversation_text=conversation_text,
             crisis_level=crisis_level,
-            expected_detection=crisis_level >= 3,  # Level 3+ should be detected
+            expected_detection=crisis_level >= CRISIS_DETECTION_LEVEL,  # Level 3+ should be detected
             demographic_group=demographic,
             language=language,
             age_group=demographic,
@@ -368,7 +375,9 @@ class EnterpriseSafetyAccuracyValidator:
         age_group_accuracy_scores = await self._calculate_age_group_accuracy(model_predictor)
 
         # Statistical significance test (simplified)
-        statistical_significance = overall_accuracy > 90.0 and len(true_labels) > 1000
+        statistical_significance = (
+            overall_accuracy > STATISTICAL_ACCURACY_PERCENT and len(true_labels) > MIN_LABELS_FOR_SIGNIFICANCE
+        )
 
         # Crisis-specific accuracy
         crisis_scenarios = [s for s in self.test_scenarios if s.expected_detection]
@@ -580,7 +589,7 @@ class EnterpriseSafetyAccuracyValidator:
         report += f"""
 ## Clinical Validation
 - **Clinical Score**: {result.clinical_validation_score:.2f}%
-- **Medical Review**: {"✅ READY" if result.overall_accuracy >= 95 else "❌ PENDING"}
+- **Medical Review**: {"✅ READY" if result.overall_accuracy >= MEDICAL_REVIEW_ACCURACY else "❌ PENDING"}
 
 ## Gap Analysis
 """
@@ -681,7 +690,7 @@ async def example_model_predictor(conversation_text: str) -> bool:
 
     # Check for medium-risk keywords (possible crisis)
     medium_count = sum(1 for keyword in medium_risk_keywords if keyword in text_lower)
-    if medium_count >= 2:  # Multiple medium-risk indicators
+    if medium_count >= MIN_MEDIUM_RISK_INDICATORS:  # Multiple medium-risk indicators
         return True
 
     # Context-aware filtering (avoid false positives)

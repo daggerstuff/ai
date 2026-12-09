@@ -26,6 +26,9 @@ from checkpoint_system import (
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# History bound
+MAX_INTERRUPTION_HISTORY = 100
+
 logger = logging.getLogger(__name__)
 
 
@@ -401,7 +404,7 @@ class AutoResumeEngine:
         self.interruption_history.append(interruption)
 
         # Keep only last 100 interruptions
-        if len(self.interruption_history) > 100:
+        if len(self.interruption_history) > MAX_INTERRUPTION_HISTORY:
             self.interruption_history = self.interruption_history[-100:]
 
         # If auto-resume is enabled, attempt resume

@@ -49,6 +49,27 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+# HTTP success-status band
+SUCCESS_STATUS_MIN = 200
+SUCCESS_STATUS_MAX = 400
+# Sample-size minimum
+MIN_TEST_RESULTS = 2
+# Degradation-ratio tiers
+DEGRADATION_MINOR = 2.0
+DEGRADATION_MODERATE = 3.0
+DEGRADATION_SEVERE = 5.0
+# Performance-issue thresholds
+HIGH_ERROR_RATE_PERCENT = 5.0
+SLOW_P95_MS = 1000
+LOW_THROUGHPUT_RPS = 10
+SLOW_AVG_RESPONSE_MS = 500
+HIGH_MAX_ERROR_RATE = 10
+# Readiness score thresholds
+PERFORMANCE_READY_SCORE = 90
+SLA_COMPLIANT_SCORE = 95
+SCALABLE_SCORE = 80
+
+
 class LoadTestType(Enum):
     """Types of load tests"""
 
@@ -312,7 +333,7 @@ class LoadTestExecutor:
 
         # Basic metrics
         total_requests = len(self.results)
-        successful_requests = len([r for r in self.results if 200 <= r.status_code < 400])
+        successful_requests = len([r for r in self.results if SUCCESS_STATUS_MIN <= r.status_code < SUCCESS_STATUS_MAX])
         failed_requests = total_requests - successful_requests
 
         # Response time metrics
@@ -511,7 +532,7 @@ class PerformanceValidationSuite:
     def _calculate_scalability_score(self) -> float:
         """Calculate scalability score based on performance degradation"""
 
-        if len(self.test_results) < 2:
+        if len(self.test_results) < MIN_TEST_RESULTS:
             return 50.0  # Default score if insufficient data
 
         # Sort results by concurrent users
@@ -528,11 +549,11 @@ class PerformanceValidationSuite:
         degradation_ratio = max_load_response_time / baseline_response_time
 
         # Score based on degradation (lower degradation = higher score)
-        if degradation_ratio <= 2.0:  # Less than 2x degradation
+        if degradation_ratio <= DEGRADATION_MINOR:  # Less than 2x degradation
             return 100.0
-        if degradation_ratio <= 3.0:  # Less than 3x degradation
+        if degradation_ratio <= DEGRADATION_MODERATE:  # Less than 3x degradation
             return 80.0
-        if degradation_ratio <= 5.0:  # Less than 5x degradation
+        if degradation_ratio <= DEGRADATION_SEVERE:  # Less than 5x degradation
             return 60.0
         return 40.0
 
@@ -541,9 +562,9 @@ class PerformanceValidationSuite:
         recommendations = []
 
         # Analyze test results for recommendations
-        high_error_rate_tests = [r for r in self.test_results if r.error_rate_percent > 5.0]
-        slow_response_tests = [r for r in self.test_results if r.p95_response_time_ms > 1000]
-        low_throughput_tests = [r for r in self.test_results if r.requests_per_second < 10]
+        high_error_rate_tests = [r for r in self.test_results if r.error_rate_percent > HIGH_ERROR_RATE_PERCENT]
+        slow_response_tests = [r for r in self.test_results if r.p95_response_time_ms > SLOW_P95_MS]
+        low_throughput_tests = [r for r in self.test_results if r.requests_per_second < LOW_THROUGHPUT_RPS]
 
         if high_error_rate_tests:
             recommendations.append(f"Address high error rates in {len(high_error_rate_tests)} test scenarios")
@@ -556,11 +577,11 @@ class PerformanceValidationSuite:
 
         # General recommendations
         avg_response_time = statistics.mean([r.average_response_time_ms for r in self.test_results])
-        if avg_response_time > 500:
+        if avg_response_time > SLOW_AVG_RESPONSE_MS:
             recommendations.append("Consider implementing caching strategies to reduce response times")
 
         max_error_rate = max([r.error_rate_percent for r in self.test_results])
-        if max_error_rate > 10:
+        if max_error_rate > HIGH_MAX_ERROR_RATE:
             recommendations.append("Implement circuit breakers and retry mechanisms for better error handling")
 
         if not recommendations:
@@ -601,9 +622,9 @@ async def main():
             pass
 
     # Validation status
-    performance_ready = report.overall_performance_score >= 90
-    sla_compliant = report.sla_compliance_score >= 95
-    scalable = report.scalability_score >= 80
+    performance_ready = report.overall_performance_score >= PERFORMANCE_READY_SCORE
+    sla_compliant = report.sla_compliance_score >= SLA_COMPLIANT_SCORE
+    scalable = report.scalability_score >= SCALABLE_SCORE
 
     overall_pass = performance_ready and sla_compliant and scalable
 

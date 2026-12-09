@@ -28,6 +28,24 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# Automated-check minimums
+MIN_CLINICAL_SCORE = 0.8
+MIN_QUALITY_SCORE = 0.8
+MIN_READABILITY_SCORE = 0.6
+MIN_EMPATHY_INDICATORS = 2
+MIN_QUESTION_RATIO = 0.1
+MIN_THERAPEUTIC_TECHNIQUES = 2
+# Overall-score tiers
+SCORE_EXCELLENT_THRESHOLD = 0.9
+SCORE_GOOD_THRESHOLD = 0.8
+SCORE_ACCEPTABLE_THRESHOLD = 0.7
+# Words-per-sentence bands
+SENTENCE_IDEAL_MIN_WORDS = 15
+SENTENCE_IDEAL_MAX_WORDS = 20
+SENTENCE_ACCEPTABLE_MIN_WORDS = 10
+SENTENCE_ACCEPTABLE_MAX_WORDS = 25
+
+
 @dataclass
 class QualityAssuranceResult:
     """Complete quality assurance result"""
@@ -221,24 +239,24 @@ class ValidationQualityAssuranceSystem:
         improvements = []
 
         # Clinical improvements
-        if clinical_result.overall_clinical_score < 0.8:
+        if clinical_result.overall_clinical_score < MIN_CLINICAL_SCORE:
             improvements.extend(clinical_result.recommendations)
 
         # Workflow improvements
-        if workflow_result.quality_score < 0.8:
+        if workflow_result.quality_score < MIN_QUALITY_SCORE:
             improvements.extend(workflow_result.recommendations)
 
         # Automated check improvements
-        if automated_checks.get("readability_score", 0) < 0.6:
+        if automated_checks.get("readability_score", 0) < MIN_READABILITY_SCORE:
             improvements.append("Improve text readability and clarity")
 
-        if automated_checks.get("empathy_indicators", 0) < 2:
+        if automated_checks.get("empathy_indicators", 0) < MIN_EMPATHY_INDICATORS:
             improvements.append("Increase empathetic language and validation")
 
-        if automated_checks.get("question_ratio", 0) < 0.1:
+        if automated_checks.get("question_ratio", 0) < MIN_QUESTION_RATIO:
             improvements.append("Add more open-ended questions to encourage exploration")
 
-        if len(automated_checks.get("therapeutic_techniques", [])) < 2:
+        if len(automated_checks.get("therapeutic_techniques", [])) < MIN_THERAPEUTIC_TECHNIQUES:
             improvements.append("Incorporate more evidence-based therapeutic techniques")
 
         return list(set(improvements))  # Remove duplicates
@@ -289,7 +307,7 @@ class ValidationQualityAssuranceSystem:
             automated_score += automated_checks["readability_score"] * 0.1
         if automated_checks.get("professional_language"):
             automated_score += 0.1
-        if automated_checks.get("empathy_indicators", 0) >= 2:
+        if automated_checks.get("empathy_indicators", 0) >= MIN_EMPATHY_INDICATORS:
             automated_score += 0.1
 
         automated_score = min(automated_score, 0.3)  # Cap at weight
@@ -306,11 +324,11 @@ class ValidationQualityAssuranceSystem:
             ]
             return "CRITICAL_ISSUES" if critical_alerts else "NEEDS_ATTENTION"
 
-        if overall_score >= 0.9:
+        if overall_score >= SCORE_EXCELLENT_THRESHOLD:
             return "EXCELLENT"
-        if overall_score >= 0.8:
+        if overall_score >= SCORE_GOOD_THRESHOLD:
             return "GOOD"
-        if overall_score >= 0.7:
+        if overall_score >= SCORE_ACCEPTABLE_THRESHOLD:
             return "ACCEPTABLE"
         return "NEEDS_IMPROVEMENT"
 
@@ -426,10 +444,12 @@ class ValidationQualityAssuranceSystem:
                 "total_conversations": total_conversations,
                 "average_qa_score": round(average_score, 3),
                 "score_distribution": {
-                    "excellent": len([s for s in overall_scores if s >= 0.9]),
-                    "good": len([s for s in overall_scores if 0.8 <= s < 0.9]),
-                    "acceptable": len([s for s in overall_scores if 0.7 <= s < 0.8]),
-                    "needs_improvement": len([s for s in overall_scores if s < 0.7]),
+                    "excellent": len([s for s in overall_scores if s >= SCORE_EXCELLENT_THRESHOLD]),
+                    "good": len([s for s in overall_scores if SCORE_GOOD_THRESHOLD <= s < SCORE_EXCELLENT_THRESHOLD]),
+                    "acceptable": len(
+                        [s for s in overall_scores if SCORE_ACCEPTABLE_THRESHOLD <= s < SCORE_GOOD_THRESHOLD]
+                    ),
+                    "needs_improvement": len([s for s in overall_scores if s < SCORE_ACCEPTABLE_THRESHOLD]),
                 },
             },
             "status_analysis": status_counts,
@@ -496,9 +516,9 @@ class ValidationQualityAssuranceSystem:
 
         avg_words_per_sentence = len(words) / sentences
         # Ideal range: 15-20 words per sentence
-        if 15 <= avg_words_per_sentence <= 20:
+        if SENTENCE_IDEAL_MIN_WORDS <= avg_words_per_sentence <= SENTENCE_IDEAL_MAX_WORDS:
             return 1.0
-        if 10 <= avg_words_per_sentence <= 25:
+        if SENTENCE_ACCEPTABLE_MIN_WORDS <= avg_words_per_sentence <= SENTENCE_ACCEPTABLE_MAX_WORDS:
             return 0.8
         return 0.6
 

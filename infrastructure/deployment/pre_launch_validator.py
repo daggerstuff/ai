@@ -21,6 +21,12 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Per-validator pass-score thresholds
+PASS_SCORE_THRESHOLD = 95
+PASS_SCORE_THRESHOLD_LENIENT = 90
+PASS_SCORE_THRESHOLD_STRICT = 100
+
+
 class ValidationStatus(Enum):
     PASSED = "passed"
     FAILED = "failed"
@@ -125,10 +131,10 @@ class PreLaunchValidator:
             total_checks = len(checks)
             score = (passed_checks / total_checks) * 100
 
-            status = ValidationStatus.PASSED if score >= 95 else ValidationStatus.FAILED
+            status = ValidationStatus.PASSED if score >= PASS_SCORE_THRESHOLD else ValidationStatus.FAILED
             details = f"Infrastructure checks: {passed_checks}/{total_checks} passed"
 
-            if score < 95:
+            if score < PASS_SCORE_THRESHOLD:
                 failed_checks = [name for name, result in checks.items() if not result]
                 details += f". Failed: {', '.join(failed_checks)}"
 
@@ -172,10 +178,10 @@ class PreLaunchValidator:
             total_checks = len(checks)
             score = (passed_checks / total_checks) * 100
 
-            status = ValidationStatus.PASSED if score >= 95 else ValidationStatus.FAILED
+            status = ValidationStatus.PASSED if score >= PASS_SCORE_THRESHOLD else ValidationStatus.FAILED
             details = f"Security checks: {passed_checks}/{total_checks} passed"
 
-            if score < 95:
+            if score < PASS_SCORE_THRESHOLD:
                 failed_checks = [name for name, result in checks.items() if not result]
                 details += f". Failed: {', '.join(failed_checks)}"
 
@@ -219,10 +225,10 @@ class PreLaunchValidator:
             total_checks = len(checks)
             score = (passed_checks / total_checks) * 100
 
-            status = ValidationStatus.PASSED if score >= 90 else ValidationStatus.FAILED
+            status = ValidationStatus.PASSED if score >= PASS_SCORE_THRESHOLD_LENIENT else ValidationStatus.FAILED
             details = f"Performance checks: {passed_checks}/{total_checks} passed"
 
-            if score < 90:
+            if score < PASS_SCORE_THRESHOLD_LENIENT:
                 failed_checks = [name for name, result in checks.items() if not result]
                 details += f". Failed: {', '.join(failed_checks)}"
 
@@ -266,10 +272,10 @@ class PreLaunchValidator:
             total_checks = len(checks)
             score = (passed_checks / total_checks) * 100
 
-            status = ValidationStatus.PASSED if score >= 100 else ValidationStatus.FAILED
+            status = ValidationStatus.PASSED if score >= PASS_SCORE_THRESHOLD_STRICT else ValidationStatus.FAILED
             details = f"Compliance checks: {passed_checks}/{total_checks} passed"
 
-            if score < 100:
+            if score < PASS_SCORE_THRESHOLD_STRICT:
                 failed_checks = [name for name, result in checks.items() if not result]
                 details += f". Failed: {', '.join(failed_checks)}"
 
@@ -313,10 +319,10 @@ class PreLaunchValidator:
             total_checks = len(checks)
             score = (passed_checks / total_checks) * 100
 
-            status = ValidationStatus.PASSED if score >= 95 else ValidationStatus.FAILED
+            status = ValidationStatus.PASSED if score >= PASS_SCORE_THRESHOLD else ValidationStatus.FAILED
             details = f"Monitoring checks: {passed_checks}/{total_checks} passed"
 
-            if score < 95:
+            if score < PASS_SCORE_THRESHOLD:
                 failed_checks = [name for name, result in checks.items() if not result]
                 details += f". Failed: {', '.join(failed_checks)}"
 
@@ -360,10 +366,10 @@ class PreLaunchValidator:
             total_checks = len(checks)
             score = (passed_checks / total_checks) * 100
 
-            status = ValidationStatus.PASSED if score >= 95 else ValidationStatus.FAILED
+            status = ValidationStatus.PASSED if score >= PASS_SCORE_THRESHOLD else ValidationStatus.FAILED
             details = f"Disaster recovery checks: {passed_checks}/{total_checks} passed"
 
-            if score < 95:
+            if score < PASS_SCORE_THRESHOLD:
                 failed_checks = [name for name, result in checks.items() if not result]
                 details += f". Failed: {', '.join(failed_checks)}"
 
@@ -690,7 +696,7 @@ class PreLaunchValidator:
         total_validations = len(validations)
 
         # Determine overall status
-        overall_status = ValidationStatus.PASSED if average_score >= 95 else ValidationStatus.FAILED
+        overall_status = ValidationStatus.PASSED if average_score >= PASS_SCORE_THRESHOLD else ValidationStatus.FAILED
         go_live_ready = overall_status == ValidationStatus.PASSED
 
         # Generate report
@@ -724,7 +730,7 @@ class PreLaunchValidator:
         """Generate recommendations based on validation results."""
         recommendations = []
 
-        if overall_score >= 95:
+        if overall_score >= PASS_SCORE_THRESHOLD:
             recommendations.append("All pre-launch validations passed - system ready for production deployment")
         else:
             recommendations.append(
@@ -738,7 +744,7 @@ class PreLaunchValidator:
             if validation.status == ValidationStatus.FAILED
         )
 
-        if overall_score < 90:
+        if overall_score < PASS_SCORE_THRESHOLD_LENIENT:
             recommendations.append("Critical issues detected - do not proceed with production launch")
 
         return recommendations

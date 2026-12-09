@@ -16,6 +16,10 @@ import spacy
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Score thresholds
+SCORE_ACCEPTABLE = 0.6
+SCORE_PASS = 0.7
+
 logger = logging.getLogger(__name__)
 
 
@@ -416,7 +420,7 @@ class ClinicalStandardsValidator:
 
         # Recommend improvements for low scores
         for i, score in enumerate(scores):
-            if score < 0.6:
+            if score < SCORE_ACCEPTABLE:
                 recommendations.append(f"Improve {score_names[i]} (current: {score:.2f})")
 
         # Add specific recommendations based on violations
@@ -425,7 +429,7 @@ class ClinicalStandardsValidator:
             recommendations.append("Review professional guidelines and standards")
 
         # General recommendations
-        if (sum(scores) / len(scores)) < 0.7:
+        if (sum(scores) / len(scores)) < SCORE_PASS:
             recommendations.append("Consider additional clinical training")
             recommendations.append("Implement regular supervision and consultation")
 

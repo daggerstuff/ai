@@ -9,6 +9,10 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+# Alert thresholds
+MAX_ERROR_RATE = 0.05
+MAX_RESPONSE_TIME_MS = 500
+
 
 class ProductionMonitor:
     """Production monitoring system"""
@@ -61,10 +65,10 @@ class ProductionMonitor:
         """Check for alert conditions"""
         alerts = []
 
-        if metrics["error_rate"] > 0.05:
+        if metrics["error_rate"] > MAX_ERROR_RATE:
             alerts.append("High error rate detected")
 
-        if metrics["response_time_ms"] > 500:
+        if metrics["response_time_ms"] > MAX_RESPONSE_TIME_MS:
             alerts.append("High response time detected")
 
         return alerts

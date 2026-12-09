@@ -29,6 +29,25 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# Storage-efficiency thresholds
+MIN_COMPRESSION_RATIO = 0.5
+MAX_FRAGMENTATION_RATIO = 0.3
+MIN_CACHE_HIT_RATIO = 0.8
+# System-resource critical threshold (percent)
+SYSTEM_RESOURCE_CRITICAL = 90
+SYSTEM_RESOURCE_WARNING = 80
+# Storage-usage tiers (percent)
+STORAGE_CRITICAL = 90
+STORAGE_WARNING = 80
+# Health-score tiers
+HEALTH_EXCELLENT = 90
+HEALTH_GOOD = 70
+# Count thresholds
+MANY_COMPLETED_CHECKPOINTS = 100
+COMPLETED_COUNT_THRESHOLD = 50
+MIN_METRICS_POINTS = 2
+
+
 @dataclass
 class CheckpointConfig:
     """Configuration for checkpoint system"""
@@ -253,13 +272,13 @@ class CheckpointOptimizer:
         }
 
         # Generate recommendations
-        if analysis["storage_efficiency"]["compression_ratio"] < 0.5:
+        if analysis["storage_efficiency"]["compression_ratio"] < MIN_COMPRESSION_RATIO:
             analysis["recommendations"].append("Enable compression for better storage efficiency")
 
-        if analysis["storage_efficiency"]["fragmentation_ratio"] > 0.3:
+        if analysis["storage_efficiency"]["fragmentation_ratio"] > MAX_FRAGMENTATION_RATIO:
             analysis["recommendations"].append("Consider storage defragmentation")
 
-        if analysis["access_patterns"]["cache_hit_ratio"] < 0.8:
+        if analysis["access_patterns"]["cache_hit_ratio"] < MIN_CACHE_HIT_RATIO:
             analysis["recommendations"].append("Increase checkpoint cache size")
 
         return analysis
@@ -419,13 +438,13 @@ class CheckpointMonitor:
             issues.append(f"Storage usage high: {storage_gb:.2f} GB")
 
         # Check system resources
-        if metrics["system_resources"]["cpu_percent"] > 90:
+        if metrics["system_resources"]["cpu_percent"] > SYSTEM_RESOURCE_CRITICAL:
             issues.append(f"High CPU usage: {metrics['system_resources']['cpu_percent']:.1f}%")
 
-        if metrics["system_resources"]["memory_percent"] > 90:
+        if metrics["system_resources"]["memory_percent"] > SYSTEM_RESOURCE_CRITICAL:
             issues.append(f"High memory usage: {metrics['system_resources']['memory_percent']:.1f}%")
 
-        if metrics["system_resources"]["disk_percent"] > 90:
+        if metrics["system_resources"]["disk_percent"] > SYSTEM_RESOURCE_CRITICAL:
             issues.append(f"High disk usage: {metrics['system_resources']['disk_percent']:.1f}%")
 
         # Log issues
@@ -442,7 +461,7 @@ class CheckpointMonitor:
 
         # Optimize if too many completed checkpoints
         completed_count = metrics["storage_stats"]["status_counts"].get("completed", 0)
-        return completed_count > 100
+        return completed_count > MANY_COMPLETED_CHECKPOINTS
 
     def get_health_report(self) -> dict[str, Any]:
         """Generate comprehensive health report"""
@@ -453,7 +472,7 @@ class CheckpointMonitor:
         latest_metrics = self.metrics_history[-1]
 
         # Calculate trends
-        if len(self.metrics_history) >= 2:
+        if len(self.metrics_history) >= MIN_METRICS_POINTS:
             prev_metrics = self.metrics_history[-2]
             storage_trend = (
                 latest_metrics["storage_stats"]["total_size_bytes"] - prev_metrics["storage_stats"]["total_size_bytes"]
@@ -469,10 +488,10 @@ class CheckpointMonitor:
         storage_gb = latest_metrics["storage_stats"]["total_size_bytes"] / (1024**3)
         storage_usage_pct = (storage_gb / self.config.max_storage_size_gb) * 100
 
-        if storage_usage_pct > 90:
+        if storage_usage_pct > STORAGE_CRITICAL:
             health_score -= 30
             issues.append("Critical storage usage")
-        elif storage_usage_pct > 80:
+        elif storage_usage_pct > STORAGE_WARNING:
             health_score -= 15
             issues.append("High storage usage")
 
@@ -480,14 +499,14 @@ class CheckpointMonitor:
         cpu_pct = latest_metrics["system_resources"]["cpu_percent"]
         memory_pct = latest_metrics["system_resources"]["memory_percent"]
 
-        if cpu_pct > 90 or memory_pct > 90:
+        if cpu_pct > SYSTEM_RESOURCE_CRITICAL or memory_pct > SYSTEM_RESOURCE_CRITICAL:
             health_score -= 20
             issues.append("High system resource usage")
 
         # Determine status
-        if health_score >= 90:
+        if health_score >= HEALTH_EXCELLENT:
             status = "healthy"
-        elif health_score >= 70:
+        elif health_score >= HEALTH_GOOD:
             status = "warning"
         else:
             status = "critical"
@@ -509,13 +528,13 @@ class CheckpointMonitor:
         storage_gb = metrics["storage_stats"]["total_size_bytes"] / (1024**3)
         storage_usage_pct = (storage_gb / self.config.max_storage_size_gb) * 100
 
-        if storage_usage_pct > 80:
+        if storage_usage_pct > STORAGE_WARNING:
             recommendations.append("Run storage optimization to free space")
 
-        if metrics["storage_stats"]["status_counts"].get("completed", 0) > 50:
+        if metrics["storage_stats"]["status_counts"].get("completed", 0) > COMPLETED_COUNT_THRESHOLD:
             recommendations.append("Archive old completed checkpoints")
 
-        if metrics["system_resources"]["cpu_percent"] > 80:
+        if metrics["system_resources"]["cpu_percent"] > SYSTEM_RESOURCE_WARNING:
             recommendations.append("Consider reducing checkpoint frequency")
 
         if not self.config.compression_enabled:

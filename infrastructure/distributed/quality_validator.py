@@ -56,6 +56,21 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(level
 logger = logging.getLogger(__name__)
 
 
+# Text-length bounds
+MIN_INPUT_LENGTH = 10
+MAX_INPUT_LENGTH = 5000
+MIN_OUTPUT_LENGTH = 5
+MAX_OUTPUT_LENGTH = 2000
+MIN_DATA_POINTS = 2
+# ASCII bound for text validation
+MAX_ASCII_CODEPOINT = 127
+MIN_KEYWORD_MATCHES = 2
+# Score tiers
+SCORE_EXCELLENT_THRESHOLD = 0.9
+SCORE_GOOD_THRESHOLD = 0.7
+SCORE_ACCEPTABLE_THRESHOLD = 0.5
+
+
 class ValidationStatus(Enum):
     """Validation status enumeration"""
 
@@ -278,16 +293,16 @@ class ConversationQualityValidator(QualityValidator):
 
             # Check input length
             input_text = record.get("input", "")
-            if len(input_text) < 10:
+            if len(input_text) < MIN_INPUT_LENGTH:
                 accuracy_issues.append("Input too short")
-            elif len(input_text) > 5000:
+            elif len(input_text) > MAX_INPUT_LENGTH:
                 accuracy_issues.append("Input too long")
 
             # Check output quality
             output_text = record.get("output", "")
-            if len(output_text) < 5:
+            if len(output_text) < MIN_OUTPUT_LENGTH:
                 accuracy_issues.append("Output too short")
-            elif len(output_text) > 2000:
+            elif len(output_text) > MAX_OUTPUT_LENGTH:
                 accuracy_issues.append("Output too long")
 
             # Check for placeholder text
@@ -360,7 +375,7 @@ class ConversationQualityValidator(QualityValidator):
 
     def _check_content_consistency(self, data: list[dict], issues: list[dict]) -> float:
         """Check content consistency"""
-        if len(data) < 2:
+        if len(data) < MIN_DATA_POINTS:
             return 1.0
 
         # Check language consistency
@@ -368,7 +383,7 @@ class ConversationQualityValidator(QualityValidator):
         for record in data:
             # Simple language detection based on character patterns
             text = record.get("input", "") + " " + record.get("output", "")
-            if any(ord(c) > 127 for c in text):
+            if any(ord(c) > MAX_ASCII_CODEPOINT for c in text):
                 languages.add("non-english")
             else:
                 languages.add("english")
@@ -420,7 +435,7 @@ class ConversationQualityValidator(QualityValidator):
             # Count relevant keywords
             keyword_count = sum(1 for keyword in relevant_keywords if keyword in text)
 
-            if keyword_count >= 2:  # At least 2 relevant keywords
+            if keyword_count >= MIN_KEYWORD_MATCHES:  # At least 2 relevant keywords
                 relevant_records += 1
             else:
                 issues.append(
@@ -692,11 +707,11 @@ class DistributedQualityValidator:
                 continue
 
             score = result.quality_score
-            if score >= 0.9:
+            if score >= SCORE_EXCELLENT_THRESHOLD:
                 distribution["excellent"] += 1
-            elif score >= 0.7:
+            elif score >= SCORE_GOOD_THRESHOLD:
                 distribution["good"] += 1
-            elif score >= 0.5:
+            elif score >= SCORE_ACCEPTABLE_THRESHOLD:
                 distribution["fair"] += 1
             else:
                 distribution["poor"] += 1

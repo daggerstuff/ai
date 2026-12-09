@@ -32,6 +32,11 @@ from .conversation_database import ConversationDatabase
 logging.basicConfig(level=logging.INFO)
 
 
+# Word-count bounds for search-quality scoring
+OPTIMAL_WORD_COUNT_MIN = 50
+OPTIMAL_WORD_COUNT_MAX = 500
+
+
 def get_logger(name: str) -> logging.Logger:
     return logging.getLogger(name)
 
@@ -558,9 +563,9 @@ class ConversationSearchEngine:
         # Word count normalization (prefer moderate length conversations)
         if row["word_count"]:
             word_count = int(row["word_count"])
-            if 50 <= word_count <= 500:  # Optimal range
+            if OPTIMAL_WORD_COUNT_MIN <= word_count <= OPTIMAL_WORD_COUNT_MAX:  # Optimal range
                 base_score += 0.2
-            elif word_count < 50:
+            elif word_count < OPTIMAL_WORD_COUNT_MIN:
                 base_score -= 0.1
 
         # Tier boost

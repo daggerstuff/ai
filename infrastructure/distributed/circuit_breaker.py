@@ -17,6 +17,13 @@ from typing import Any
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# Rate-calculation and call-count bounds
+MIN_CALLS_FOR_RATE = 10
+MAX_CALL_COUNT = 10
+# HTTP status codes
+HTTP_TOO_MANY_REQUESTS = 429
+HTTP_SERVER_ERROR_MIN = 500
+
 logger = logging.getLogger(__name__)
 
 
@@ -243,13 +250,13 @@ class CircuitBreaker:
 
         # Check failure rate in monitoring window
         recent_calls = self._get_recent_calls()
-        if len(recent_calls) >= 10:  # Minimum calls for rate calculation
+        if len(recent_calls) >= MIN_CALLS_FOR_RATE:  # Minimum calls for rate calculation
             failure_rate = sum(1 for call in recent_calls if not call.success) / len(recent_calls)
             if failure_rate >= self.config.failure_rate_threshold:
                 return True
 
         # Check slow call rate
-        if len(recent_calls) >= 10:
+        if len(recent_calls) >= MIN_CALLS_FOR_RATE:
             slow_calls = sum(
                 1 for call in recent_calls if call.duration_seconds >= self.config.slow_call_threshold_seconds
             )
@@ -304,9 +311,9 @@ class CircuitBreaker:
         if isinstance(exception, ConnectionError):
             return FailureType.CONNECTION_ERROR
         if hasattr(exception, "status_code"):
-            if exception.status_code == 429:
+            if exception.status_code == HTTP_TOO_MANY_REQUESTS:
                 return FailureType.RATE_LIMIT
-            if exception.status_code >= 500:
+            if exception.status_code >= HTTP_SERVER_ERROR_MIN:
                 return FailureType.SERVICE_UNAVAILABLE
             return FailureType.HTTP_ERROR
         return FailureType.CUSTOM
@@ -448,7 +455,7 @@ async def example_circuit_breaker():
         call_count += 1
 
         # Simulate failures for first 10 calls
-        if call_count <= 10:
+        if call_count <= MAX_CALL_COUNT:
             if call_count % 3 == 0:
                 raise ConnectionError("Service unavailable")
             if call_count % 4 == 0:

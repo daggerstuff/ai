@@ -48,6 +48,17 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+# HTTP status codes
+HTTP_UNAUTHORIZED = 401
+HTTP_TOO_MANY_REQUESTS = 429
+HTTP_OK = 200
+# Score thresholds
+COMPLIANCE_PASS_SCORE = 95
+CATEGORY_PASS_SCORE = 95
+ENTERPRISE_READY_SCORE = 95
+P95_LATENCY_TARGET_MS = 200
+
+
 class ValidationCategory(Enum):
     """Validation categories"""
 
@@ -216,13 +227,13 @@ class SecurityValidator:
             async with httpx.AsyncClient() as client:
                 # Test unauthenticated request
                 response = await client.get("http://localhost:8000/api/v1/protected", timeout=10)
-                if response.status_code != 401:
+                if response.status_code != HTTP_UNAUTHORIZED:
                     raise Exception(f"Expected 401, got {response.status_code}")
 
                 # Test with invalid token
                 headers = {"Authorization": "Bearer invalid_token"}
                 response = await client.get("http://localhost:8000/api/v1/protected", headers=headers, timeout=10)
-                if response.status_code != 401:
+                if response.status_code != HTTP_UNAUTHORIZED:
                     raise Exception(f"Expected 401 for invalid token, got {response.status_code}")
 
             # Test with valid token (simulated)
@@ -283,7 +294,7 @@ class SecurityValidator:
             for status_code in results:
                 if status_code is not None:
                     request_count += 1
-                    if status_code == 429:  # Too Many Requests
+                    if status_code == HTTP_TOO_MANY_REQUESTS:  # Too Many Requests
                         blocked_count += 1
                 else:
                     blocked_count += 1
@@ -446,7 +457,9 @@ class ComplianceValidator:
                 validation_id=f"val_{int(time.time())}",
                 suite_id="compliance_suite",
                 test_id=test.test_id,
-                status=ValidationStatus.PASSED if compliance_score >= 95 else ValidationStatus.WARNING,
+                status=ValidationStatus.PASSED
+                if compliance_score >= COMPLIANCE_PASS_SCORE
+                else ValidationStatus.WARNING,
                 execution_time_ms=execution_time,
                 result_data={
                     "compliance_checks": compliance_checks,
@@ -532,7 +545,7 @@ class PerformanceValidator:
                 try:
                     response = await client.get("http://localhost:8000/api/v1/health", timeout=10)
                     request_time = (time.time() - request_start) * 1000
-                    if response.status_code == 200:
+                    if response.status_code == HTTP_OK:
                         return request_time
                 except httpx.RequestError:
                     return None
@@ -554,7 +567,7 @@ class PerformanceValidator:
             avg = np.mean(response_times)
 
             # Check SLA compliance (95th percentile < 200ms)
-            sla_compliant = p95 < 200
+            sla_compliant = p95 < P95_LATENCY_TARGET_MS
 
             execution_time = (time.time() - start_time) * 1000
 
@@ -712,9 +725,9 @@ class EnterpriseValidator:
 
         # Compliance status
         compliance_status = {
-            "HIPAA": "COMPLIANT" if category_scores.get("compliance", 0) >= 95 else "NON_COMPLIANT",
-            "SOC2": "COMPLIANT" if category_scores.get("security", 0) >= 95 else "NON_COMPLIANT",
-            "GDPR": "COMPLIANT" if category_scores.get("compliance", 0) >= 95 else "NON_COMPLIANT",
+            "HIPAA": "COMPLIANT" if category_scores.get("compliance", 0) >= CATEGORY_PASS_SCORE else "NON_COMPLIANT",
+            "SOC2": "COMPLIANT" if category_scores.get("security", 0) >= CATEGORY_PASS_SCORE else "NON_COMPLIANT",
+            "GDPR": "COMPLIANT" if category_scores.get("compliance", 0) >= CATEGORY_PASS_SCORE else "NON_COMPLIANT",
         }
 
         # Generate recommendations
@@ -723,9 +736,9 @@ class EnterpriseValidator:
             recommendations.append(f"Address {failed_tests} failed validation tests")
         if warning_tests > 0:
             recommendations.append(f"Review {warning_tests} tests with warnings")
-        if category_scores.get("security", 0) < 95:
+        if category_scores.get("security", 0) < CATEGORY_PASS_SCORE:
             recommendations.append("Improve security validation scores")
-        if category_scores.get("performance", 0) < 95:
+        if category_scores.get("performance", 0) < CATEGORY_PASS_SCORE:
             recommendations.append("Optimize system performance")
 
         return EnterpriseValidationReport(
@@ -780,7 +793,7 @@ async def main():
             pass
 
     # Validation status
-    enterprise_ready = report.overall_score >= 95
+    enterprise_ready = report.overall_score >= ENTERPRISE_READY_SCORE
     compliance_ready = all(status == "COMPLIANT" for status in report.compliance_status.values())
 
     overall_pass = enterprise_ready and compliance_ready
