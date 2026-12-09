@@ -473,7 +473,6 @@ def _json_to_chatml_records(
     return records
 
 
-@register_adapter("github_repo")
 @dataclass(frozen=True)
 class RepoSpec:
     """GitHub repository coordinates for GitHubRepoAdapter."""
@@ -484,6 +483,7 @@ class RepoSpec:
     matched_categories: tuple[str, ...] = ()
 
 
+@register_adapter("github_repo")
 class GitHubRepoAdapter(BaseDatasetAdapter):
     """Flexible adapter for extracting data from arbitrary GitHub repos.
 

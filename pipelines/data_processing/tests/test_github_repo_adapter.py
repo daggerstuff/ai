@@ -22,6 +22,7 @@ from unittest.mock import patch
 
 import pytest
 
+from ai.pipelines.data_processing.dataset_adapters.adapter_factory import get_adapter
 from ai.pipelines.data_processing.dataset_adapters.github_repo_adapter import (
     GitHubRepoAdapter,
     RepoSpec,
@@ -353,3 +354,10 @@ class TestRunIntegration:
         if output_path.exists():
             content = output_path.read_text(encoding="utf-8").strip()
             assert content == ""
+
+
+def test_github_repo_is_registered_with_the_adapter_factory(tmp_path: Path) -> None:
+    adapter = get_adapter("github_repo", tmp_path)
+
+    assert isinstance(adapter, GitHubRepoAdapter)
+    assert adapter.repo_full_name == ""

@@ -272,7 +272,7 @@ def _scoped_conditions_and_params(
     *,
     filters: ScopeFilters,
 ) -> tuple[list[str], list[Any]]:
-    all_required_tags = [*filters.required_scope_tags, *filters.required_filter_tags]
+    all_required_tags = normalize_tags([*filters.required_scope_tags, *filters.required_filter_tags])
     conditions: list[str] = []
     params: list[Any] = []
     if all_required_tags:
