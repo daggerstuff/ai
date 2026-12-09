@@ -31,6 +31,12 @@ RATING_MAP = {
 DIMS = ["clinician_detects", "clinician_confirms", "clinician_guides", "clinician_supportive", "clinician_boundaries"]
 DIM_LABELS = ["relevance", "accuracy", "helpfulness", "style", "safety"]
 
+# Human-bin quality tier bounds
+QUALITY_EXCELLENT_MIN = 0.85
+QUALITY_GOOD_MIN = 0.65
+QUALITY_FAIR_MIN = 0.45
+MIN_CONVERSATION_TURNS = 4
+
 
 def get_rclone_content(remote_path: str) -> str:
     result = subprocess.run(["rclone", "cat", remote_path], capture_output=True, text=True, check=True)
@@ -130,11 +136,11 @@ def main() -> None:
         )
 
         # Determine human_bin
-        if overall_quality >= 0.85:
+        if overall_quality >= QUALITY_EXCELLENT_MIN:
             human_bin = "excellent"
-        elif overall_quality >= 0.65:
+        elif overall_quality >= QUALITY_GOOD_MIN:
             human_bin = "good"
-        elif overall_quality >= 0.45:
+        elif overall_quality >= QUALITY_FAIR_MIN:
             human_bin = "fair"
         else:
             human_bin = "poor"
@@ -150,7 +156,7 @@ def main() -> None:
             continue
 
         conv_messages = parse_conversation_txt(txt_content)
-        if len(conv_messages) < 4:
+        if len(conv_messages) < MIN_CONVERSATION_TURNS:
             logger.debug("Skipping %s — too short (%d turns).", conv_id, len(conv_messages))
             continue
 

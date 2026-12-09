@@ -11,12 +11,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
+from ai.research.gates import GateDecision, GateResult
 from ai.tools.utilities.pipelines.processing.pii_scrubber import (
     PiiScrubber,
     PiiScrubberConfig,
     ScrubResult,
 )
-from ai.research.gates import GateDecision, GateResult
 
 THERAPY_ALLOWLIST = [
     "therapist",

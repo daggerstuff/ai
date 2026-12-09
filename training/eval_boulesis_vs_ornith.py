@@ -138,6 +138,12 @@ ARMS: dict[str, dict] = {
 HEADER = "You are generating a realistic therapy session dialogue. Each turn must be a single utterance by one speaker."
 _QC = '"\u201c\u201d'  # straight + curly double quotes
 _MAX_ATTEMPTS = 3
+HTTP_TOO_MANY_REQUESTS = 429
+HTTP_SERVER_ERROR_MIN = 500
+MAX_TRANSIENT_RETRIES = 2
+MIN_FRAGMENT_CHARS = 30
+EXPECTED_SPLIT_PARTS = 2
+MAX_HEAD_CHARS = 60
 
 
 # ---------------------------------------------------------------- scenarios
@@ -245,10 +251,10 @@ async def call_model(
             headers=headers,
             timeout=aiohttp.ClientTimeout(total=timeout_s or arm["timeout_s"]),
         ) as resp:
-            if resp.status == 429 and tries < 2:
+            if resp.status == HTTP_TOO_MANY_REQUESTS and tries < MAX_TRANSIENT_RETRIES:
                 await asyncio.sleep(6)
                 continue
-            if resp.status >= 500 and tries < 2:
+            if resp.status >= HTTP_SERVER_ERROR_MIN and tries < MAX_TRANSIENT_RETRIES:
                 await asyncio.sleep(4 * (tries + 1))
                 continue
             resp.raise_for_status()
@@ -294,10 +300,10 @@ def extract_response(raw: str) -> str:
     before = text[:last_q].rstrip() if last_q != -1 else ""
     # fragment guard: lowercase tail right after a letter = mid-sentence cut
     tail_starts_fresh = not (tail[:1:1].islower() and before[-1:].isalpha())
-    tail_ok = last_q != -1 and len(tail) >= 30 and tail_starts_fresh
+    tail_ok = last_q != -1 and len(tail) >= MIN_FRAGMENT_CHARS and tail_starts_fresh
 
     spans = re.findall(r'["\u201c](.+?)["\u201d]', text, flags=re.DOTALL)
-    long_spans = [s.strip() for s in spans if len(s.strip()) >= 30]
+    long_spans = [s.strip() for s in spans if len(s.strip()) >= MIN_FRAGMENT_CHARS]
 
     if tail_ok and long_spans:
         candidate = tail
@@ -329,9 +335,9 @@ def extract_response(raw: str) -> str:
     )
     for _ in range(4):
         parts = re.split(r"(?<=[.!?\u201d])\s+", candidate, maxsplit=1)
-        if len(parts) == 2:
+        if len(parts) == EXPECTED_SPLIT_PARTS:
             head = parts[0].strip()
-            if len(head) < 60 and not head.endswith("?") and (_meta.match(head) or head.endswith(":")):
+            if len(head) < MAX_HEAD_CHARS and not head.endswith("?") and (_meta.match(head) or head.endswith(":")):
                 candidate = parts[1].strip()
                 continue
         break

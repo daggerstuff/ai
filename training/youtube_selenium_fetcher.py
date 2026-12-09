@@ -28,6 +28,9 @@ logging.basicConfig(
 logger = logging.getLogger("youtube_selenium_fetcher")
 
 
+MAX_TITLE_CHARS = 200
+
+
 def read_youtube_playlists(playlists_file: Path) -> list[str]:
     """Read YouTube URLs from playlists file and deduplicate."""
     if not playlists_file.exists():
@@ -86,8 +89,8 @@ def sanitize_filename(text: str) -> str:
     # Remove leading/trailing spaces and dots
     text = text.strip(" .")
     # Limit length
-    if len(text) > 200:
-        text = text[:200]
+    if len(text) > MAX_TITLE_CHARS:
+        text = text[:MAX_TITLE_CHARS]
     return text or "unknown"
 
 

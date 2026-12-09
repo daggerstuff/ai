@@ -12,6 +12,8 @@ MODEL = os.environ.get("OLLAMA_MODEL", "deepseek-r1")
 CONCURRENCY = int(os.environ.get("OLLAMA_CONCURRENCY", "2"))
 TIMEOUT = int(os.environ.get("OLLAMA_TIMEOUT", "60"))
 BATCH_SIZE = int(os.environ.get("OLLAMA_BATCH_SIZE", "50"))
+HTTP_OK = 200
+MIN_PASS_SCORE = 4
 
 JUDGE_PROMPT = """You are an expert clinical supervisor evaluating a simulated therapy session.
 
@@ -65,14 +67,14 @@ async def judge_session(session, record):
     timeout = aiohttp.ClientTimeout(total=TIMEOUT)
     try:
         async with session.post(OLLAMA_URL, json=payload, timeout=timeout) as resp:
-            if resp.status != 200:
+            if resp.status != HTTP_OK:
                 text = await resp.text()
                 return {"score": 0, "reasoning": f"HTTP {resp.status}: {text[:200]}", "passed": False}
             data = await resp.json()
             content = data["choices"][0]["message"]["content"]
             m = re.search(r"(\d)", content)
             score = int(m.group(1)) if m else 0
-            return {"score": score, "reasoning": content.strip(), "passed": score >= 4}
+            return {"score": score, "reasoning": content.strip(), "passed": score >= MIN_PASS_SCORE}
     except Exception as e:
         return {"score": 0, "reasoning": f"error: {e}", "passed": False}
 

@@ -50,6 +50,7 @@ CANONICAL_COMPLETION = "original_completion"
 # The account's plan rejects any launch above this many rows ("Samples to process
 # (57573) exceeds your plan limit of 50000 rows per launch", observed 2026-11-10).
 PLAN_ROW_LIMIT = 50_000
+HTTP_OK = 200
 
 
 def read_column_mapping(client: Any, dataset_id: str) -> tuple[str | None, str | None]:
@@ -128,7 +129,7 @@ def _upload(client: Any, args: argparse.Namespace, evidence_dir: Path) -> int:
 
     with args.file.open("rb") as f, httpx.Client(timeout=1800.0) as http:
         resp = http.request(instructions.method, instructions.url, content=f)
-    if resp.status_code != 200:
+    if resp.status_code != HTTP_OK:
         print(f"FAIL: S3 PUT returned {resp.status_code}")
         return 1
     print("S3 PUT complete")

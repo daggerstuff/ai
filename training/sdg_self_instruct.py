@@ -27,6 +27,9 @@ MIN_OUTPUT_LENGTH = 50
 MAX_OUTPUT_LENGTH = 700
 ROUGE_L_SIMILARITY_MAX = 0.70  # reject if ROUGE-L > 0.7 vs prior output
 TARGET_COUNT = 10_000  # target synthetic records
+MIN_VARIANT_CHARS = 30
+DEDUP_LOOKBACK_COUNT = 20
+MIN_MESSAGES_FOR_STAGE1 = 2
 
 # ---------------------------------------------------------------------------
 # Helper: load seeds
@@ -157,12 +160,12 @@ def expand_seeds(
             variant = generate_variant(seed["prompt"])
 
             # Length check
-            if len(variant) < 30:
+            if len(variant) < MIN_VARIANT_CHARS:
                 continue
 
             # ROUGE-L dedup vs existing synthetic (simple check)
             skip = False
-            for existing in synthetic[-20:] if len(synthetic) >= 20 else synthetic:
+            for existing in synthetic[-DEDUP_LOOKBACK_COUNT:] if len(synthetic) >= DEDUP_LOOKBACK_COUNT else synthetic:
                 # Simple word-overlap dedup
                 existing_words = set(existing.get("content", "").lower().split())
                 new_words = set(variant.lower().split())
@@ -198,7 +201,11 @@ def expand_seeds(
                 if stage1_result.verdict == FilterVerdict.DROP:
                     continue  # language/PII/toxicity filter dropped it
                 # Apply transformed text if available
-                if stage1_result.transformed_text is not None and record["messages"] and len(record["messages"]) >= 2:
+                if (
+                    stage1_result.transformed_text is not None
+                    and record["messages"]
+                    and len(record["messages"]) >= MIN_MESSAGES_FOR_STAGE1
+                ):
                     record["messages"][1]["content"] = stage1_result.transformed_text
             except Exception:
                 continue  # skip on filter error

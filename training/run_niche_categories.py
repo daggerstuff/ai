@@ -43,6 +43,9 @@ CLINICAL_VALIDITY = 0.0
 parser = build_parser()
 
 
+MIN_SAMPLES_TARGET = 500
+
+
 def log(message: str):
     del message
     time.strftime("%H:%M:%S")
@@ -124,10 +127,10 @@ def main():
 
     total_time = time.time() - start_total
 
-    passed = sum(1 for r in results if r["samples"] >= 500)
+    passed = sum(1 for r in results if r["samples"] >= MIN_SAMPLES_TARGET)
     failed = len(results) - passed
     for r in results:
-        "✅" if r["samples"] >= 500 else "❌"
+        "✅" if r["samples"] >= MIN_SAMPLES_TARGET else "❌"
 
     report = {
         "completed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

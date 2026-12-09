@@ -58,6 +58,14 @@ SELF_CONSISTENCY_VARIANCE_MAX = 0.05
 DUAL_CONSISTENCY_DIFF_MAX = 0.15
 RECENCY_DECAY = 0.85
 ACCEPT_THRESHOLD = 0.60
+HTTP_OK = 200
+MIN_VERDICTS_FOR_VARIANCE = 2
+MIN_SAMPLES_FOR_CORRELATION = 2
+MIN_SPLIT_SAMPLES = 2
+MIN_MESSAGES_TO_JUDGE = 2
+CORRELATION_EPSILON = 1e-9
+CF_RETRYABLE_STATUSES = frozenset({429, 500, 502, 503})
+MULTI_TURN_MIN_LEN = 2
 GOLDEN_CALIB_PATH = Path(__file__).resolve().parent / "data" / "golden_judge_calib_v2.jsonl"
 # Gate thresholds — USER-APPROVED RECALIBRATION 2026-10-28 (PIX-4343, contract
 # VAL-JUDGE-002): Pearson r >= 0.55 AND offset-calibrated Cohen's kappa >= 0.50
@@ -457,7 +465,7 @@ def runs_self_consistent(
 ) -> bool:
     """Return True if k-run variance stays below the human-review threshold."""
 
-    if len(verdicts) < 2:
+    if len(verdicts) < MIN_VERDICTS_FOR_VARIANCE:
         return True
     scores = [v.quality_score for v in verdicts]
     mean = sum(scores) / len(scores)
@@ -534,7 +542,7 @@ def pearson_r(a: Sequence[float], b: Sequence[float]) -> float:
     """Pearson correlation between two equal-length score vectors."""
 
     n = min(len(a), len(b))
-    if n < 2:
+    if n < MIN_SAMPLES_FOR_CORRELATION:
         return 0.0
     ax = list(a[:n])
     bx = list(b[:n])
@@ -649,7 +657,7 @@ async def _call_judge_model(
         async with session.post(
             url, json=payload, headers=headers or {}, timeout=aiohttp.ClientTimeout(total=timeout)
         ) as resp:
-            if resp.status != 200:
+            if resp.status != HTTP_OK:
                 text = await resp.text()
                 return JudgeVerdict(0.0, f"http_{resp.status}: {text[:200]}")
             data = await resp.json()
@@ -771,7 +779,7 @@ async def judge_record_turns(
     """
 
     messages = list(record.get("messages", []))
-    if len(messages) < 2:
+    if len(messages) < MIN_MESSAGES_TO_JUDGE:
         return DualJudgeResult(
             primary=JudgeVerdict(0.0, "no_turns_to_judge"),
             secondary=JudgeVerdict(0.0, "no_turns_to_judge"),
@@ -870,7 +878,7 @@ def _load_golden_jsonl(path: str) -> tuple[list[float], list[dict]]:
 def _compute_stats(human_scores: list[float], judge_scores: list[float]) -> dict[str, float]:
     """Compute Pearson r, MAE, and RMSE between human and judge scores."""
     n = len(human_scores)
-    if n < 2:
+    if n < MIN_SAMPLES_FOR_CORRELATION:
         return {"pearson_r": 0.0, "mae": 0.0, "rmse": 0.0}
 
     mean_h = sum(human_scores) / n
@@ -881,7 +889,7 @@ def _compute_stats(human_scores: list[float], judge_scores: list[float]) -> dict
     var_j = sum((j - mean_j) ** 2 for j in judge_scores)
 
     denom = math.sqrt(var_h * var_j)
-    pearson_r = cov / denom if denom > 1e-9 else 0.0
+    pearson_r = cov / denom if denom > CORRELATION_EPSILON else 0.0
 
     mae = sum(abs(h - j) for h, j in zip(human_scores, judge_scores, strict=False)) / n
     rmse = math.sqrt(sum((h - j) ** 2 for h, j in zip(human_scores, judge_scores, strict=False)) / n)
@@ -892,7 +900,7 @@ def _compute_stats(human_scores: list[float], judge_scores: list[float]) -> dict
 def _compute_cohen_kappa(human_accept: list[bool], judge_accept: list[bool]) -> float:
     """Compute Cohen's kappa on binary accept/reject classification."""
     n = len(human_accept)
-    if n < 2:
+    if n < MIN_SAMPLES_FOR_CORRELATION:
         return 0.0
 
     # Confusion matrix
@@ -934,7 +942,7 @@ def _offset_calibrated_kappa(
     """
     n = min(len(human_scores), len(judge_scores), len(human_bins))
     train_n = min(train_count, n // 2)
-    if train_n < 2 or n - train_n < 2:
+    if train_n < MIN_SPLIT_SAMPLES or n - train_n < MIN_SPLIT_SAMPLES:
         return 0.0, 0.0
     offset = (
         sum(float(human_scores[i]) for i in range(train_n)) / train_n
@@ -1006,10 +1014,10 @@ async def _post_with_cf_retries(
     for attempt in range(CF_RETRY_ATTEMPTS):
         try:
             async with session.post(cf_url, headers=headers, json=payload, timeout=timeout) as resp:
-                if resp.status == 200:
+                if resp.status == HTTP_OK:
                     data = await resp.json()
                     return _judge_from_cf_response(data.get("result", {})), None
-                if resp.status in (429, 500, 502, 503):
+                if resp.status in CF_RETRYABLE_STATUSES:
                     await asyncio.sleep(CF_RETRY_BACKOFF_SECONDS * (attempt + 1))
                     continue
                 logger.debug("CF status %d on %s: %s", resp.status, sid, await resp.text())
@@ -1081,7 +1089,7 @@ def _build_sample_prompt(sample: dict) -> tuple[str, str, str]:
     """
 
     conv = sample.get("conversation", sample.get("dialogue", []))
-    if len(conv) > 2:
+    if len(conv) > MULTI_TURN_MIN_LEN:
         sampled = conv[:MULTI_TURN_CAP]
         dialogue_text = "\n".join(
             f"{'Therapist' if m.get('role') in _THERAPIST_ROLES else 'Client'}: {m.get('content', '')[:TURN_CHARS_CAP]}"

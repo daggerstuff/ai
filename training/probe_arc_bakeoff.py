@@ -53,6 +53,7 @@ _TRAIN_DIR = AI_ROOT / "training"
 OUT_DIR = _TRAIN_DIR / "output" / "nightmare_fuel" / "checkpoints"
 MAX_TOKENS = 8192
 CALL_TIMEOUT = int(os.environ.get("ARC_BAKEOFF_TIMEOUT", "180"))
+HTTP_OK = 200
 LEDGER_KEYS = ["dx", "def", "soma", "risk", "hx", "onset", "track", "tx", "tl"]
 
 SYSTEM_PROMPT = (
@@ -216,7 +217,7 @@ async def main() -> None:
                 continue
             wall_s = round(time.monotonic() - t0, 1)
 
-            if status != 200:
+            if status != HTTP_OK:
                 detail = json.dumps(body)[:200]
                 print(f"[{label}] HTTP {status} PARAM_REJECTED? {detail}")
                 results.append({"label": label, "status": status, "error": detail, "wall_s": wall_s})

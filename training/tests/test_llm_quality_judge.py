@@ -20,11 +20,18 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from training.llm_quality_judge import (
+    CALIB_KAPPA_MIN,
+    CALIB_PEARSON_MIN,
+    DEFAULT_CONSISTENCY_THRESHOLD,
+    DEFAULT_SELF_CONSISTENCY_VARIANCE_THRESHOLD,
+    DEFAULT_TEMPERATURE,
     GOLDEN_CALIB_PATH,
     PRIMARY_MODEL,
     SECONDARY_MODEL,
     DualModelQualityJudge,
 )
+
+GOLDEN_SAMPLE_COUNT = 90
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -265,8 +272,9 @@ class TestMultiTurnWeighting:
 
     def test_turn_scores_returned(self) -> None:
         """Result includes per-turn scores."""
-        result = judge_with_mock_clients().judge(make_conversation(n_turns=3))
-        assert len(result["turn_scores"]) == 3
+        n_turns = 3
+        result = judge_with_mock_clients().judge(make_conversation(n_turns=n_turns))
+        assert len(result["turn_scores"]) == n_turns
         for i, ts in enumerate(result["turn_scores"]):
             assert ts.turn_index == i
 
@@ -301,7 +309,7 @@ class TestSelfConsistency:
         secondary = make_mock_client(make_llm_response(0.5, 0.5, 0.5, 0.5, 0.5))
         judge = DualModelQualityJudge(primary, secondary, k_samples=3)
         result = judge.judge(make_conversation())
-        assert result["turn_scores"][0].primary_variance > 0.05
+        assert result["turn_scores"][0].primary_variance > DEFAULT_SELF_CONSISTENCY_VARIANCE_THRESHOLD
         assert "turn_0_primary_high_variance" in result["flags"]
 
     def test_high_variance_flags_secondary(self) -> None:
@@ -315,7 +323,7 @@ class TestSelfConsistency:
         secondary = make_mock_client(samples)
         judge = DualModelQualityJudge(primary, secondary, k_samples=3)
         result = judge.judge(make_conversation())
-        assert result["turn_scores"][0].secondary_variance > 0.05
+        assert result["turn_scores"][0].secondary_variance > DEFAULT_SELF_CONSISTENCY_VARIANCE_THRESHOLD
         assert "turn_0_secondary_high_variance" in result["flags"]
 
     def test_variance_reported_in_metadata(self) -> None:
@@ -364,7 +372,7 @@ class TestConsistencyRule:
         judge = DualModelQualityJudge(primary, secondary)
         result = judge.judge(make_conversation())
         assert "cross_model_inconsistent" not in result["flags"]
-        assert result["consistency_diff"] <= 0.15
+        assert result["consistency_diff"] <= DEFAULT_CONSISTENCY_THRESHOLD
 
     def test_models_disagree_flags(self) -> None:
         """Models disagree by > 0.15 → cross_model_inconsistent flag."""
@@ -375,7 +383,7 @@ class TestConsistencyRule:
         judge = DualModelQualityJudge(primary, secondary)
         result = judge.judge(make_conversation())
         # diff = |0.9 - 0.3| = 0.6 > 0.15
-        assert result["consistency_diff"] > 0.15
+        assert result["consistency_diff"] > DEFAULT_CONSISTENCY_THRESHOLD
         assert "cross_model_inconsistent" in result["flags"]
 
     def test_models_marginally_agree(self) -> None:
@@ -489,10 +497,10 @@ class TestCalibration:
         with patch.object(judge, "_call_model_sync", side_effect=mock_call_model):
             report = judge.calibrate(golden_path)
 
-        assert report["pearson_r"] >= 0.80
-        assert report["cohens_kappa"] >= 0.65
+        assert report["pearson_r"] >= CALIB_PEARSON_MIN
+        assert report["cohens_kappa"] >= CALIB_KAPPA_MIN
         assert report["pass"] is True
-        assert report["sample_count"] == 90
+        assert report["sample_count"] == GOLDEN_SAMPLE_COUNT
 
     def test_calibrate_returns_per_dimension(self) -> None:
         """calibrate() returns per-dimension correlations."""
@@ -565,8 +573,9 @@ class TestAsyncInterface:
         primary = make_mock_client([resp] * 6)  # 2 turns x 3 samples
         secondary = make_mock_client([resp] * 6)
         judge = DualModelQualityJudge(primary, secondary)
-        result = asyncio.run(judge.ajudge(make_conversation(n_turns=2)))
-        assert len(result["turn_scores"]) == 2
+        n_turns = 2
+        result = asyncio.run(judge.ajudge(make_conversation(n_turns=n_turns)))
+        assert len(result["turn_scores"]) == n_turns
         assert result["overall_score"] == pytest.approx(0.7, abs=0.01)
 
     def test_ajudge_runs_concurrently(self) -> None:
@@ -621,9 +630,9 @@ def test_temperature_passed_when_client_supports_it() -> None:
     judge = DualModelQualityJudge(primary, secondary, temperature=0.1)
     judge.judge(make_conversation(n_turns=1))
     assert primary.last_kwargs is not None
-    assert primary.last_kwargs.get("temperature") == 0.1
+    assert primary.last_kwargs.get("temperature") == DEFAULT_TEMPERATURE
     assert secondary.last_kwargs is not None
-    assert secondary.last_kwargs.get("temperature") == 0.1
+    assert secondary.last_kwargs.get("temperature") == DEFAULT_TEMPERATURE
 
 
 def test_llm_call_failed_flag_when_all_samples_are_none() -> None:

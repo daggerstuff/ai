@@ -46,6 +46,7 @@ SUMMARY_PATH = OUT_DIR / "adjudication_summary.json"
 
 CLASSES = ("confirmed_breakage", "audit_error", "plan_alignment_only")
 WIDE_CATEGORIES = {"ledger_contradiction", "tl_drift", "thread_death", "integrity_violation"}
+MIN_EVIDENCE_QUERY_CHARS = 8
 
 
 class SessionRecord(TypedDict):
@@ -183,15 +184,15 @@ def _norm_loose(text: str) -> str:
 
 def locate_evidence(recs: list[SessionRecord], evidence: str) -> tuple[int | None, str]:
     """Find the evidence quote in the session records. Returns (turn_k, rec_kind)."""
-    if not evidence or len(evidence.strip()) < 8:
+    if not evidence or len(evidence.strip()) < MIN_EVIDENCE_QUERY_CHARS:
         return None, ""
     query = _norm_ws(evidence)
-    if len(query) >= 8:
+    if len(query) >= MIN_EVIDENCE_QUERY_CHARS:
         for rec in recs:
             if query in _norm_ws(rec["search"]):
                 return rec["k"], rec["kind"]
     query = _norm_loose(evidence)
-    if len(query) >= 8:
+    if len(query) >= MIN_EVIDENCE_QUERY_CHARS:
         for rec in recs:
             if query in _norm_loose(rec["search"]):
                 return rec["k"], rec["kind"]

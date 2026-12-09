@@ -39,6 +39,8 @@ BASE_MODEL = "Qwen/Qwen3.6-35B-A3B"
 EXAMPLES_PER_FAMILY = 150
 FAMILY_SPLITS = {"train": range(120), "validation": range(120, 135), "test": range(135, 150)}
 
+VARIANT_MEMORY_AND_SUBMIT = 2
+
 SYSTEM_PROMPTS = [
     base.SYSTEM_PROMPT,
     (
@@ -334,7 +336,7 @@ def make_multi(index: int) -> dict[str, Any]:
             {"role": "assistant", "content": f"{title}: {content}"},
         ]
         user = f"Please open {rid} and summarize it for me."
-    elif variant == 2:
+    elif variant == VARIANT_MEMORY_AND_SUBMIT:
         save_name, save_desc = MEMORY_TOOLS[(index // 4) % len(MEMORY_TOOLS)]
         key, value = MEMORY_PREFS[(index // 8) % len(MEMORY_PREFS)]
         search_name, search_arg, read_name, read_arg, _ = LOOKUP_SETS[(index // 16) % len(LOOKUP_SETS)]

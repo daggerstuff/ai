@@ -10,6 +10,9 @@ from dataflow.utils.storage import FileStorage
 
 OLLAMA_URL = "https://ollama.pixelated.love/v1/chat/completions"
 MODEL = "ornith:9b"
+HTTP_OK = 200
+MIN_CONTENT_CHARS = 50
+MIN_PASS_SCORE = 4
 
 
 def get_judge_prompt():
@@ -56,7 +59,7 @@ def ingest_directory(directory_path, source_name):
                         # Fallback: dump everything
                         raw_content = json.dumps(data)
 
-                    if len(raw_content) > 50:
+                    if len(raw_content) > MIN_CONTENT_CHARS:
                         records.append(
                             {
                                 "id": str(uuid.uuid4()),
@@ -107,7 +110,7 @@ def main():
     llm_serving = APILLMServing_request(api_url=OLLAMA_URL, model_name=MODEL, api_key="ollama", max_workers=5)
     scorer = PromptedGenerator(llm_serving=llm_serving, system_prompt=get_judge_prompt())
     gate = GeneralFilter(
-        [lambda d: pd.to_numeric(d["score"].astype(str).str.extract(r"(\d)")[0], errors="coerce") >= 4]
+        [lambda d: pd.to_numeric(d["score"].astype(str).str.extract(r"(\d)")[0], errors="coerce") >= MIN_PASS_SCORE]
     )
 
     print("Running LLM Evaluation...")

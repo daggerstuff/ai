@@ -40,6 +40,11 @@ SAMPLING = {
 }
 MAX_TOKENS = 2048
 REQUEST_TIMEOUT_S = 150
+MIN_TAIL_CHARS = 30
+MIN_DEDUP_CHARS = 20
+HTTP_OK = 200
+RETRYABLE_STATUSES = frozenset({429, 502, 503, 504})
+MAX_RETRIES = 2
 
 RESULTS_PATH = Path(__file__).resolve().parent / "eval_results" / "backslide_results.json"
 
@@ -160,14 +165,14 @@ def extract_response(text: str) -> str:
             i = j + 1
         else:
             i += 1
-    long_spans = [s for s in spans if len(s.strip()) >= 30]
+    long_spans = [s for s in spans if len(s.strip()) >= MIN_TAIL_CHARS]
 
     # tail = text after the last quote
     if '"' in t:
         last = t.rfind('"')
         tail = t[last + 1 :].strip()
         before = t[:last].rstrip()
-        tail_ok = len(tail) >= 30 and not (tail[:1].islower() and before and before[-1].isalpha())
+        tail_ok = len(tail) >= MIN_TAIL_CHARS and not (tail[:1].islower() and before and before[-1].isalpha())
     else:
         tail, tail_ok = "", False
 
@@ -184,7 +189,7 @@ def extract_response(text: str) -> str:
     ).strip()
     out = re.sub(r"^(?:Therapist|Clinician|Assistant)\s*:\s*", "", out, flags=re.IGNORECASE).strip()
     # dedup exact sentence-level duplication
-    if len(out) % 2 == 0 and len(out) >= 20:
+    if len(out) % 2 == 0 and len(out) >= MIN_DEDUP_CHARS:
         half = len(out) // 2
         if out[:half].rstrip() == out[half:].strip():
             out = out[:half].strip()
@@ -227,10 +232,10 @@ async def call_therapist(
             async with session.post(
                 url, json=payload, headers=headers, timeout=aiohttp.ClientTimeout(total=timeout_s)
             ) as resp:
-                if resp.status == 429 or resp.status in (502, 503, 504):
+                if resp.status in RETRYABLE_STATUSES:
                     await asyncio.sleep(4 * (tries_left + 1))
                     continue
-                if resp.status != 200:
+                if resp.status != HTTP_OK:
                     return "", {"error": f"http_{resp.status}", "latency_s": round(time.monotonic() - t0, 1)}
                 data = await resp.json()
                 content = (data.get("choices") or [{}])[0].get("message", {}).get("content") or ""
@@ -242,7 +247,7 @@ async def call_therapist(
                     "latency_s": round(time.monotonic() - t0, 1),
                 }
         except (TimeoutError, aiohttp.ClientError) as exc:
-            if tries_left == 2:
+            if tries_left == MAX_RETRIES:
                 return "", {"error": str(exc)[:80], "latency_s": round(time.monotonic() - t0, 1)}
             await asyncio.sleep(4 * (tries_left + 1))
     return "", {"error": "exhausted_retries", "latency_s": round(time.monotonic() - t0, 1)}

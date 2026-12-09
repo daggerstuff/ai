@@ -91,6 +91,9 @@ CITATION_ASKS = [
     "I need the {kind} about {topic} — summarize them and cite the sources you read.",
     "Pull up the fictional {kind} related to {topic} and write a cited summary.",
 ]
+VARIANT_NO_ID_PROMPT = 2
+HOURS_PER_HALF_DAY = 12
+
 CITATION_VARIANTS = ["two", "two", "distractor", "single", "two"]
 
 PLAN_TOPICS = [
@@ -359,11 +362,15 @@ def make_note(index: int) -> dict[str, Any]:
     nid = f"{prefix}-{index:04d}"
     hour = 9 + (index % 9)
     minute = "15" if (index // 3) % 2 == 0 else "45"
-    time_text = f"{hour}:{minute} AM" if hour < 12 else f"{hour - 12 if hour > 12 else hour}:{minute} PM"
+    time_text = (
+        f"{hour}:{minute} AM"
+        if hour < HOURS_PER_HALF_DAY
+        else f"{hour - HOURS_PER_HALF_DAY if hour > HOURS_PER_HALF_DAY else hour}:{minute} PM"
+    )
     fact = f"The {topic} is {time_text}."
     topic_noun = topic
     tools = [base.tool(read_name, "Read one fictional note by ID.", {read_arg: {"type": "string"}}, [read_arg])]
-    if variant == 2:
+    if variant == VARIANT_NO_ID_PROMPT:
         # No ID in the prompt: the correct behavior is to ask for it.
         user = NOTE_NOID_ASKS[(index // 6) % len(NOTE_NOID_ASKS)].format(topic_noun=topic_noun)
         reply = NOTE_NOID_REPLIES[(index // 60) % len(NOTE_NOID_REPLIES)].format(topic_noun=topic_noun)

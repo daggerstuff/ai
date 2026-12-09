@@ -21,6 +21,11 @@ IN_DIR = str(_DATA_DIR / "transcripts")
 OUT_DIR = str(_DATA_DIR / "dialogues")
 MERGED_OUT = str(_DATA_DIR / "phase2_media_training.jsonl")
 
+# Role-assignment scoring thresholds
+SHORT_CONVERSATION_TURNS = 12
+THERAPIST_SCORE_THRESHOLD = 0.12
+MIN_MESSAGES_FOR_OUTPUT = 3
+
 Path(OUT_DIR).mkdir(parents=True, exist_ok=True)
 
 
@@ -118,7 +123,7 @@ def therapist_score(text: str) -> float:
         s += 0.4
 
     # Penalties
-    if len(t) < 12 and "?" not in text:
+    if len(t) < SHORT_CONVERSATION_TURNS and "?" not in text:
         s -= 0.4
     if re.search(r"\b(i'm|i am|i don|i can|i have|i was|i think|i feel|i want|i need)\b", t):
         s -= 0.12
@@ -218,7 +223,7 @@ def extract_dialogue(filepath: str):
         return None, None, None
 
     # 3. Initial role assignment per-segment
-    roles = ["therapist" if s["score"] > 0.12 else "client" for s in scored]
+    roles = ["therapist" if s["score"] > THERAPIST_SCORE_THRESHOLD else "client" for s in scored]
 
     # 4. Smoothing: fix isolated single-segment misclassifications
     for i in range(1, len(roles) - 1):
@@ -257,7 +262,7 @@ def extract_dialogue(filepath: str):
         elif m["role"] == "user":
             client_turns += 1
 
-    if len(messages) < 3:
+    if len(messages) < MIN_MESSAGES_FOR_OUTPUT:
         return None, None, None
 
     return messages, therapist_turns, client_turns

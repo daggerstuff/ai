@@ -16,6 +16,19 @@ from typing import Any
 
 from .clinical_validity_scorer import ClinicalValidityScorer
 
+# Enhancement-strategy score gates (lower score -> more enhancement applied)
+LOW_SCORE_QUESTION_THRESHOLD = 0.4
+REFLECTIVE_SCORE_THRESHOLD = 0.5
+VALIDATION_SCORE_THRESHOLD = 0.6
+BRIEF_SCORE_THRESHOLD = 0.3
+MIN_CONTENT_CHARS_FOR_QUESTION = 10
+BRIEF_RESPONSE_WORD_COUNT = 15
+
+# Score-distribution tier bounds
+SCORE_EXCELLENT_MIN = 0.8
+SCORE_GOOD_MIN = 0.6
+SCORE_FAIR_MIN = 0.4
+
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("clinical_validity_enhancer")
@@ -205,9 +218,9 @@ class ClinicalValidityEnhancer:
 
         # Strategy 1: Add open-ended questions for exploration
         if (
-            score < 0.4
+            score < LOW_SCORE_QUESTION_THRESHOLD
             and not content.strip().endswith("?")
-            and len(content) > 10
+            and len(content) > MIN_CONTENT_CHARS_FOR_QUESTION
             and not any(word in content.lower() for word in ["how", "what", "tell me", "describe", "explore"])
         ):
             # Add a gentle open-ended question if not already present
@@ -215,7 +228,7 @@ class ClinicalValidityEnhancer:
             enhancement_notes.append("Added open-ended question")
 
         # Strategy 2: Add reflective statements
-        if score < 0.5 and not any(
+        if score < REFLECTIVE_SCORE_THRESHOLD and not any(
             phrase in content.lower()
             for phrase in ["it sounds like", "i hear", "what i'm hearing", "so you're saying", "it seems like"]
         ):
@@ -224,14 +237,14 @@ class ClinicalValidityEnhancer:
             enhancement_notes.append("Added reflective statement")
 
         # Strategy 3: Normalize and validate experience
-        if score < 0.6 and not any(
+        if score < VALIDATION_SCORE_THRESHOLD and not any(
             phrase in content.lower() for phrase in ["makes sense", "understandable", "normal", "common"]
         ):
             content = content + " What you're experiencing makes complete sense."
             enhancement_notes.append("Added validation statement")
 
         # Strategy 4: Encourage elaboration
-        if score < 0.3 and len(content.split()) < 15:  # Very brief response
+        if score < BRIEF_SCORE_THRESHOLD and len(content.split()) < BRIEF_RESPONSE_WORD_COUNT:  # Very brief response
             content = content + " Would you be willing to tell me more about that?"
             enhancement_notes.append("Added invitation to elaborate")
 
@@ -307,11 +320,11 @@ class ClinicalValidityEnhancer:
                 if score is not None:
                     stats["scored"] += 1
 
-                    if score >= 0.8:
+                    if score >= SCORE_EXCELLENT_MIN:
                         stats["score_distribution"]["excellent"] += 1
-                    elif score >= 0.6:
+                    elif score >= SCORE_GOOD_MIN:
                         stats["score_distribution"]["good"] += 1
-                    elif score >= 0.4:
+                    elif score >= SCORE_FAIR_MIN:
                         stats["score_distribution"]["fair"] += 1
                     else:
                         stats["score_distribution"]["poor"] += 1

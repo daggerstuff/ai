@@ -19,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_full_candidate_release as builder
 
 ROOT = Path(__file__).resolve().parents[2]
+EXPECTED_SOURCE_ROW_COUNT = 190139
+EXPECTED_RELEASE_ROW_COUNT = 190244
 
 builder.CANDIDATE = ROOT / "ai/data/curated/sft_chatml/train_master_gold.jsonl"
 builder.LEDGER = ROOT / "docs/training/execution-2026-10-17/current-master-source-decision-ledger-2026-10-19-v4.jsonl"
@@ -32,9 +34,9 @@ def _create_manifest(stats: dict[str, Any], output: Path, release_id: str, repai
     if not isinstance(manifest, dict):
         raise ValueError("release manifest must be an object")
     hardcoded = manifest["source_candidate"]["row_count"]
-    if hardcoded != 190139:
+    if hardcoded != EXPECTED_SOURCE_ROW_COUNT:
         raise ValueError(f"unexpected hardcoded source_candidate row_count {hardcoded}")
-    manifest["source_candidate"]["row_count"] = 190244
+    manifest["source_candidate"]["row_count"] = EXPECTED_RELEASE_ROW_COUNT
     manifest["owner_direction"] = (
         "User directed rebuild of the full-corpus release from the final "
         "190,244-row gold (six completed arcs) for research training on 2026-10-19."

@@ -94,6 +94,10 @@ class HSDPCPTrialConfig:
         return errs
 
 
+# Context-parallelism trigger threshold (PIX-4350 spec: context > 32K)
+CP_CONTEXT_THRESHOLD = 32_768
+
+
 def _check_gpu_env() -> tuple[bool, list[str]]:
     """Check GPU/CUDA availability. Return (has_gpu, notes)."""
     notes: list[str] = []
@@ -202,8 +206,8 @@ def apply_hsdp_sharding(model: Any, mesh: Any, cfg: HSDPCPTrialConfig) -> tuple[
     try:
         for child in model.children():
             with contextlib.suppress(TypeError, ValueError):
-                fully_shard(child, mesh=mesh, reshard_after_forward=cfg.context_length > 32_768)
-        fully_shard(model, mesh=mesh, reshard_after_forward=cfg.context_length > 32_768)
+                fully_shard(child, mesh=mesh, reshard_after_forward=cfg.context_length > CP_CONTEXT_THRESHOLD)
+        fully_shard(model, mesh=mesh, reshard_after_forward=cfg.context_length > CP_CONTEXT_THRESHOLD)
         return True, f"HSDP fully_shard applied mesh={mesh.mesh_dim_names}"
     except Exception as e:
         return False, f"fully_shard raised: {e}"
@@ -270,9 +274,9 @@ def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
     print(f"[PIX-4350] distributed: {dist_note}")
 
     # CP check: per @167 context > 32K triggers CP
-    cp_triggered = cfg.context_length > 32_768
+    cp_triggered = cfg.context_length > CP_CONTEXT_THRESHOLD
     print(
-        f"[PIX-4350] CP: context={cfg.context_length} > 32K={cfg.context_length > 32_768} -> "
+        f"[PIX-4350] CP: context={cfg.context_length} > 32K={cfg.context_length > CP_CONTEXT_THRESHOLD} -> "
         f"cp_triggered={cp_triggered} cp_size={cfg.cp_size}"
     )
     print(f"[PIX-4350] CP backend: {cfg.attention_backend} (SDPA/TE per @292; MATH incompatible w/ DTensor)")

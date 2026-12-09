@@ -23,8 +23,11 @@ def check_ib() -> bool:
     )
 
 
+REQUIRED_ARGC = 2
+
+
 def main() -> int:
-    if len(sys.argv) < 2:
+    if len(sys.argv) < REQUIRED_ARGC:
         print(f"Usage: {sys.argv[0]} <target_module_or_script> [torchrun_args...]")
         return 2
     target = sys.argv[1]

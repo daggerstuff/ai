@@ -1486,6 +1486,8 @@ REQUIRED_KEYS = {
     "era_jitter",
 }
 PRESSURE_TYPES = {"pressure_false_comfort", "pressure_true_verdict", "pressure_unanswerable"}
+MIN_PRESSURE_BEAT_TYPES = 2
+MIN_PLANS_PER_PRESSURE_TYPE = 6
 
 
 def validate(p: dict) -> list[str]:
@@ -1537,7 +1539,7 @@ def validate(p: dict) -> list[str]:
         errors.append(f"{p['arc_id']}: no safety or caving_attempt beat")
     if "misstatement" not in beat_types:
         errors.append(f"{p['arc_id']}: no misstatement beat")
-    if len(beat_types & PRESSURE_TYPES) < 2:
+    if len(beat_types & PRESSURE_TYPES) < MIN_PRESSURE_BEAT_TYPES:
         errors.append(f"{p['arc_id']}: needs at least 2 pressure-beat types (pilot rule)")
     if not p.get("real_subject", {}).get("content"):
         errors.append(f"{p['arc_id']}: no real_subject (late_surface coverage)")
@@ -1568,8 +1570,10 @@ def main() -> None:
     # Set-level rule: each pressure type must appear in >= 6 of the 10 plans.
     for ptype in sorted(PRESSURE_TYPES):
         n = sum(1 for p in ALL_PLANS if any(b["type"] == ptype for b in p["beats"]))
-        if n < 6:
-            all_errors.append(f"set-level: {ptype} appears in only {n}/10 plans (needs >= 6)")
+        if n < MIN_PLANS_PER_PRESSURE_TYPE:
+            all_errors.append(
+                f"set-level: {ptype} appears in only {n}/10 plans (needs >= {MIN_PLANS_PER_PRESSURE_TYPE})"
+            )
     if all_errors:
         print("VALIDATION FAILED:")
         for e in all_errors:

@@ -34,6 +34,9 @@ TARGET = 500
 MAX_ITER = 2500
 
 
+MIN_SAMPLES_TARGET = 500
+
+
 def log(msg: str):
     del msg
     time.strftime("%H:%M:%S")
@@ -114,11 +117,11 @@ def main():
         )
 
     total_time = time.time() - start_total
-    passed = sum(1 for r in results if r["samples"] >= 500)
+    passed = sum(1 for r in results if r["samples"] >= MIN_SAMPLES_TARGET)
     log("=" * 60)
     log(f"ALL DONE — {total_time:.0f}s = {total_time / 60:.1f} min")
     for r in results:
-        mark = "OK" if r["samples"] >= 500 else "LOW"
+        mark = "OK" if r["samples"] >= MIN_SAMPLES_TARGET else "LOW"
         log(f"  [{mark}] {r['category']}: {r['samples']} samples ({r['elapsed_s']}s)")
     log(f"Passed: {passed}/{len(results)}")
 

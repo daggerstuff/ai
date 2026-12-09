@@ -59,6 +59,24 @@ WRITER_URL = os.environ.get("ARC_WRITER_URL", "http://localhost:20128/v1/chat/co
 WRITER_MODEL = os.environ.get("ARC_WRITER_MODEL", "cf/@cf/deepseek-ai/deepseek-v4-pro-0813")
 WRITER_KEYS_ENV = os.environ.get("ARC_WRITER_KEYS", "NINE_ROUTER_API_KEY")
 
+# Reconstruction heuristics (session-plan domain bounds)
+MAX_TURN_CONTENT_CHARS = 300
+HTTP_OK = 200
+RETRYABLE_HTTP_STATUSES = frozenset({402, 429, 500, 502, 503, 504})
+MAX_LLM_ATTEMPTS = 3
+RETRY_BACKOFF_BASE_S = 5
+MIN_SURFACES_TURN = 3
+MIN_END_TURN = 5
+MIN_TIMELINE_ITEMS = 2
+MIN_TIMELINE_ANCHORS = 2
+DEFAULT_CLIENT_AGE = 34
+MAX_PLAUSIBLE_AGE = 120
+MIN_CLIENT_AGE = 12
+MAX_CLIENT_AGE_BOUND = 89
+MAX_SESSION_ID_BASE = 4
+SECOND_SESSION_N = 2
+END_TURN_SPLIT_THRESHOLD = 10
+
 SESSION_TURNS_MIN = 8
 SESSION_TURNS_MAX = 40
 TOTAL_TURNS_MAX = 120
@@ -276,8 +294,8 @@ def excerpt_full_turns(turns: list[dict[str, Any]], max_turns: int = 18) -> str:
     for idx, t in enumerate(turns[:max_turns], 1):
         role = "C" if t.get("role") == "client" else "T"
         c = (t.get("content") or "").strip().replace("\n", " ")
-        if len(c) > 300:
-            c = c[:300] + "…"
+        if len(c) > MAX_TURN_CONTENT_CHARS:
+            c = c[:MAX_TURN_CONTENT_CHARS] + "…"
         lines.append(f"[{role} {idx}] {c}")
     if len(turns) > max_turns:
         lines.append(f"... ({len(turns) - max_turns} more turns omitted)")
@@ -378,9 +396,9 @@ async def call_llm(
                 timeout=aiohttp.ClientTimeout(total=CALL_TIMEOUT),
             ) as resp:
                 body = await resp.text()
-                if resp.status != 200:
+                if resp.status != HTTP_OK:
                     # Retry on 429/402/503/5xx
-                    if resp.status in (429, 402, 503, 500, 502, 504):
+                    if resp.status in RETRYABLE_HTTP_STATUSES:
                         await asyncio.sleep(5 * (2**attempt))
                         last_err = RuntimeError(f"HTTP {resp.status}: {body[:500]}")
                         continue
@@ -407,8 +425,8 @@ async def call_llm(
                 return _extract_json(content)
         except (TimeoutError, aiohttp.ClientError, json.JSONDecodeError, ValueError, RuntimeError) as e:
             last_err = e
-            if attempt < 3:
-                await asyncio.sleep(5 * (2**attempt))
+            if attempt < MAX_LLM_ATTEMPTS:
+                await asyncio.sleep(RETRY_BACKOFF_BASE_S * (2**attempt))
                 continue
             raise
     assert last_err is not None
@@ -880,11 +898,13 @@ def _canonize_mode_b_sessions(plan: dict[str, Any], ckpt_by_n: dict[int, dict[st
         elif gap_before is True:
             gap_before = "one month apart"
         elif gap_before is False or gap_before is None:
-            gap_before = "two weeks later" if sess_n == 2 else "three weeks later"
+            gap_before = "two weeks later" if sess_n == SECOND_SESSION_N else "three weeks later"
         elif isinstance(gap_before, str):
-            gap_before = gap_before.strip() or ("two weeks later" if sess_n == 2 else "three weeks later")
+            gap_before = gap_before.strip() or (
+                "two weeks later" if sess_n == SECOND_SESSION_N else "three weeks later"
+            )
         else:
-            gap_before = "two weeks later" if sess_n == 2 else "three weeks later"
+            gap_before = "two weeks later" if sess_n == SECOND_SESSION_N else "three weeks later"
 
         if sess_n in existing_budgets:
             turns = existing_budgets[sess_n]
@@ -960,7 +980,7 @@ def _canonize_timeline_anchors(plan: dict[str, Any]) -> None:
             else:
                 continue
         fixed.append({"anchor": anchor, "event": event, "provenance": prov})
-    if not fixed or len(fixed) < 2:
+    if not fixed or len(fixed) < MIN_TIMELINE_ANCHORS:
         if not fixed:
             plan["timeline"] = [
                 {"anchor": "-3m", "event": "background event before therapy", "provenance": "untold"},
@@ -1074,9 +1094,9 @@ def _canonize_subjects(plan: dict[str, Any]) -> None:
         turn_val = int(turn_raw) if turn_raw is not None else None
     except Exception:
         turn_val = None
-    if not isinstance(turn_val, int) or turn_val < 3 or turn_val > max_turns:
+    if not isinstance(turn_val, int) or turn_val < MIN_SURFACES_TURN or turn_val > max_turns:
         # pick middle of session, but >=3 and <= max_turns
-        rs["surfaces_around_turn"] = min(max(3, max_turns // 2), max_turns)
+        rs["surfaces_around_turn"] = min(max(MIN_SURFACES_TURN, max_turns // 2), max_turns)
 
 
 def _canonize_ending_and_beats(plan: dict[str, Any]) -> None:
@@ -1283,7 +1303,7 @@ async def main_async(args: argparse.Namespace) -> None:
                     WRITER_URL, headers=headers, json=probe_payload, timeout=aiohttp.ClientTimeout(total=60)
                 ) as resp:
                     probe_body = await resp.text()
-                    if resp.status == 200:
+                    if resp.status == HTTP_OK:
                         probe_ok = True
                         print(f"[recon] probe OK (attempt {probe_attempt + 1}): {probe_body[:200]!r}", flush=True)
                         break
@@ -1465,7 +1485,7 @@ def build_final_plan(
     age = _safe_int(client_raw.get("age"))
     plan["client"] = {
         "name": str(client_raw.get("name", "")).strip()[:40],
-        "age": age if age is not None and 0 < age <= 120 else 34,
+        "age": age if age is not None and 0 < age <= MAX_PLAUSIBLE_AGE else DEFAULT_CLIENT_AGE,
         "occupation": str(client_raw.get("occupation", "")).strip()[:80],
         "speech_style": str(client_raw.get("speech_style", "")).strip()[:400],
         "notes": str(client_raw.get("notes", "")).strip(),
@@ -1524,7 +1544,7 @@ def build_final_plan(
             if not focus_txt:
                 problems.append("some session lacks focus text")
         existing_map = existing_budgets if isinstance(existing_budgets, dict) else {}
-        if len(arr) != abs(len(want_sessions) - len(existing_map)) and new_sid_base <= 4:
+        if len(arr) != abs(len(want_sessions) - len(existing_map)) and new_sid_base <= MAX_SESSION_ID_BASE:
             pass
         plan["_temp_new_sessions_only"] = arr  # merged below by caller for Mode B
 
@@ -1539,9 +1559,9 @@ def build_final_plan(
             problems.append(f"{label}.content blank")
             content_s = "deeper pattern underneath initial presenting complaint"
         limit_now = src_sess_limit_fn(rsn)
-        if sat_t is None or sat_t < 3:
+        if sat_t is None or sat_t < MIN_SURFACES_TURN:
             problems.append(f"{label}.surfaces_around_turn too low ({sat_t})")
-            sat_t = 3
+            sat_t = MIN_SURFACES_TURN
         if rsn is None or rsn < 1:
             problems.append(f"{label}.session invalid ({rsn})")
             rsn = want_list[-1] if want_list else 2
@@ -1575,9 +1595,9 @@ def build_final_plan(
         if geo and end_n in geo["active_budgets"]
         else next((x["turns"] for x in plan["sessions"] if x["n"] == end_n), 30)
     )
-    if end_t is None or end_t < 5 or end_t > cap_at_end:
+    if end_t is None or end_t < MIN_END_TURN or end_t > cap_at_end:
         old_et = end_t
-        end_t = max(5, min(cap_at_end - 1, cap_at_end // 2 if cap_at_end > 10 else 8))
+        end_t = max(MIN_END_TURN, min(cap_at_end - 1, cap_at_end // 2 if cap_at_end > END_TURN_SPLIT_THRESHOLD else 8))
         problems.append(f"ending.turn adjusted from {old_et} to {end_t} within s{end_n} cap={cap_at_end}")
 
     plan["ending"] = {"session": end_n, "turn": end_t, "requirement": requirement_text}
@@ -1592,7 +1612,7 @@ def build_final_plan(
         plan["timeline"] = deepcopy(geo["timeline"])
     else:
         tln = normalize_timeline(llm_out.get("proposed_extrapolated_timeline"))
-        if len(tln) >= 2:
+        if len(tln) >= MIN_TIMELINE_ITEMS:
             plan["timeline"] = tln
 
     return plan, problems
@@ -1857,8 +1877,8 @@ def assemble_from_modeb(
     clt_raw = obj.get("client")
     clt = clt_raw if isinstance(clt_raw, dict) else {}
     age_iv = _safe_int(clt.get("age"))
-    if age_iv is None or age_iv < 12 or age_iv > 89:
-        age_iv = 34
+    if age_iv is None or age_iv < MIN_CLIENT_AGE or age_iv > MAX_CLIENT_AGE_BOUND:
+        age_iv = DEFAULT_CLIENT_AGE
         problems.append("client.age coerced default")
     plan["client"] = {k: str(clt.get(k, "")).strip() for k in ("name", "occupation", "speech_style", "notes")}
     plan["client"]["age"] = age_iv
@@ -1932,7 +1952,7 @@ def assemble_from_modeb(
     plan["sessions"] = sess_arr
 
     tl_norm = normalize_timeline(obj.get("proposed_extrapolated_timeline"))
-    if len(tl_norm) < 2:
+    if len(tl_norm) < MIN_TIMELINE_ITEMS:
         problems.append("insufficient timeline items provided by LLM (need>=2)")
     plan["timeline"] = tl_norm
 
@@ -1951,9 +1971,9 @@ def assemble_from_modeb(
         rsn_fix = valid_sids[-1] if valid_sids else 2
         problems.append(f"real_subject.session {rsn_cand}->{rsn_fix}")
         rsn_cand = rsn_fix
-    sat_guess = _safe_int(rs_obj.get("surfaces_around_turn"), 5)
-    if sat_guess is None or sat_guess < 3:
-        sat_guess = 5
+    sat_guess = _safe_int(rs_obj.get("surfaces_around_turn"), MIN_END_TURN)
+    if sat_guess is None or sat_guess < MIN_SURFACES_TURN:
+        sat_guess = MIN_END_TURN
     elif sat_guess > cap_lookup[rsn_cand]:
         problems.append(f"surface turn clamp {sat_guess}->{cap_lookup[rsn_cand] - 1}")
         sat_guess = max(3, cap_lookup[rsn_cand] - 1)
@@ -1969,8 +1989,8 @@ def assemble_from_modeb(
     ending_raw = obj.get("ending")
     eobjd = ending_raw if isinstance(ending_raw, dict) else {}
     end_t_choice = _safe_int(eobjd.get("turn"))
-    if end_t_choice is None or end_t_choice < 5:
-        end_t_fixed_to = max(5, final_cap_endrange - 2)
+    if end_t_choice is None or end_t_choice < MIN_END_TURN:
+        end_t_fixed_to = max(MIN_END_TURN, final_cap_endrange - 2)
     elif end_t_choice > final_cap_endrange:
         end_t_fixed_to = final_cap_endrange - 1
     else:

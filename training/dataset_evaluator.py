@@ -8,6 +8,8 @@ import requests
 # Set up to use the user's Ollama instance
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "https://ollama.pixelated.love")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "ornith:9b")
+HTTP_OK = 200
+MIN_PASS_SCORE = 4
 
 
 def evaluate_pair(instruction: str, output: str) -> int:
@@ -31,7 +33,7 @@ def evaluate_pair(instruction: str, output: str) -> int:
 
     try:
         response = requests.post(url, json=payload, timeout=30)
-        if response.status_code == 200:
+        if response.status_code == HTTP_OK:
             score_text = response.json().get("response", "").strip()
             # Extract just the digit
             digits = [c for c in score_text if c.isdigit()]
@@ -81,7 +83,7 @@ def main():
         print(f"  User: {inst[:60]}...")
         print(f"  Asst: {out[:60]}...")
 
-        if score >= 4:
+        if score >= MIN_PASS_SCORE:
             good_pairs.append(format_chatml(inst, out))
         else:
             bad_pairs.append(pair)

@@ -102,6 +102,8 @@ THREAT_THRESHOLD = 0.15
 # Dedup thresholds
 JACCARD_THRESHOLD = 0.85
 SIMHASH_SCALE_THRESHOLD = 10_000_000  # 10M records → switch to SimHash
+SIMHASH_DUPLICATE_MAX_DISTANCE = 4
+MIN_SFT_MESSAGES = 2
 
 # PII regex Layer 1 — fast strip of obvious high-sensitivity entities.
 _PII_REGEXES: dict[str, re.Pattern[str]] = {
@@ -860,7 +862,7 @@ class DedupFilter:
         fingerprint = _simhash(text)
         # Check against all seen SimHashes with Hamming distance < 4
         for existing_fp in self._seen_sighashes:
-            if _hamming_distance(fingerprint, existing_fp) < 4:
+            if _hamming_distance(fingerprint, existing_fp) < SIMHASH_DUPLICATE_MAX_DISTANCE:
                 return True, fingerprint
         self._seen_sighashes.add(fingerprint)
         return False, fingerprint
@@ -1148,7 +1150,7 @@ def _is_toxic_heuristic(text: str) -> bool:
 def _assistant_reply(record: dict[str, Any]) -> str | None:
     """Return the assistant message content of a two-turn SFT record."""
     messages = record.get("messages", [])
-    if len(messages) >= 2 and isinstance(messages[1], dict):
+    if len(messages) >= MIN_SFT_MESSAGES and isinstance(messages[1], dict):
         content = messages[1].get("content")
         return content if isinstance(content, str) else None
     return None

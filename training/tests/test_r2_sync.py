@@ -17,6 +17,12 @@ import pytest
 
 from training.launch import r2_sync
 
+HTTP_OK = 200
+EXIT_USAGE_ERROR = 2
+EXPECTED_LIST_PAGES = 2
+EXPECTED_PUT_ATTEMPTS = 2
+MAX_MAP_BLOB_BYTES = 400
+
 
 class FakeS3:
     """Records every call and serves a paged listing like the real client.
@@ -178,7 +184,7 @@ def test_download_prefix_follows_pagination_and_mirrors_keys(tmp_path: Path) -> 
     ]
     assert (tmp_path / "out" / "run" / "results.jsonl").read_bytes() == b"one\n"
     # Two matching objects, one per page: the second call must carry a token.
-    assert len(s3.list_calls) == 2
+    assert len(s3.list_calls) == EXPECTED_LIST_PAGES
     assert "ContinuationToken" not in s3.list_calls[0]
     assert s3.list_calls[1]["ContinuationToken"] == "1"
 
@@ -220,8 +226,8 @@ def test_put_file_sends_a_content_length_and_retries_a_failed_attempt(
     monkeypatch.setattr(r2_sync.urllib.request, "urlopen", fake_urlopen)
     monkeypatch.setattr(r2_sync.time, "sleep", lambda _seconds: None)
 
-    assert r2_sync.put_file("https://r2.example/key?sig=put_object", payload) == 200
-    assert len(attempts) == 2
+    assert r2_sync.put_file("https://r2.example/key?sig=put_object", payload) == HTTP_OK
+    assert len(attempts) == EXPECTED_PUT_ATTEMPTS
     # A presigned PUT without Content-Length is sent chunked, which S3 rejects.
     assert attempts[1].get_header("Content-length") == str(len(payload.read_bytes()))
 
@@ -250,7 +256,7 @@ def test_the_job_map_survives_a_round_trip_through_an_environment_variable() -> 
     blob = r2_sync.encode_map({"upload": urls, "tag": "l4d"})
 
     # It has to fit in one env var, so the compression is part of the contract.
-    assert len(blob) < 400
+    assert len(blob) < MAX_MAP_BLOB_BYTES
     assert r2_sync.decode_map(blob) == {"upload": urls, "tag": "l4d"}
 
 
@@ -323,6 +329,6 @@ def test_the_upload_run_command_degrades_when_the_map_is_absent(
     monkeypatch.delenv("R2_MAP_B64", raising=False)
     monkeypatch.setattr(r2_sync, "put_file", lambda _url, _path: sent.append(_url) or 200)
 
-    assert r2_sync.main(["upload-run", "--run-dir", str(run)]) == 2
+    assert r2_sync.main(["upload-run", "--run-dir", str(run)]) == EXIT_USAGE_ERROR
     assert sent == []
     assert "R2_MAP_B64 is unset" in capsys.readouterr().err

@@ -22,6 +22,8 @@ from typing import Any
 
 SEEDS_PATH = Path(__file__).parent.parent / "data" / "sdg_seeds" / "self_instruct_seed.jsonl"
 TARGET_COUNT = 10_000  # target synthetic records (same as self-instruct)
+MIN_VARIANT_CHARS = 30
+MIN_MESSAGES_FOR_STAGE1 = 2
 
 # MarianMT language codes (ISO 639-1 / NLLB codes)
 # Round-trip: EN → low-resource language → EN
@@ -289,7 +291,7 @@ def expand_seeds(
             paraphrased = back_translate(original_utterance, lang)
 
             # Length check (minimum 30 chars)
-            if len(paraphrased) < 30:
+            if len(paraphrased) < MIN_VARIANT_CHARS:
                 continue
 
             # ROUGE-L similarity vs original utterance (same genre -> meaningful)
@@ -358,7 +360,11 @@ def expand_seeds(
                 if stage1_result.verdict == FilterVerdict.DROP:
                     continue  # language/PII/toxicity filter dropped it
                 # Apply transformed text if available
-                if stage1_result.transformed_text is not None and record["messages"] and len(record["messages"]) >= 2:
+                if (
+                    stage1_result.transformed_text is not None
+                    and record["messages"]
+                    and len(record["messages"]) >= MIN_MESSAGES_FOR_STAGE1
+                ):
                     record["messages"][1]["content"] = stage1_result.transformed_text
             except Exception:
                 continue  # skip on filter error

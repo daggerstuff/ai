@@ -46,6 +46,7 @@ def _banned_lines() -> str:
     return "\n".join(f"- {intro}: " + "; ".join(f'"{p}"' for p in phrases) + "." for intro, phrases in groups)
 
 
+HTTP_OK = 200
 FEATHERLESS_URL = "https://api.featherless.ai/v1/chat/completions"
 WRITER_MODEL = os.environ.get("ARC_WRITER_MODEL", "deepseek-ai/DeepSeek-V4.1-Flash")
 MAX_TOKENS_LADDER = [32768, 16384]
@@ -196,7 +197,7 @@ async def main() -> None:
             t0 = time.monotonic()
             status, body = await call_writer(session, api_key, mt)
             wall_s = round(time.monotonic() - t0, 1)
-            if status == 200 and "choices" in body and body["choices"]:
+            if status == HTTP_OK and "choices" in body and body["choices"]:
                 accepted_max_tokens = mt
                 break
             error_detail = json.dumps(body)[:500]
