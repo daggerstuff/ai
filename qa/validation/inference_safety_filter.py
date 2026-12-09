@@ -35,7 +35,12 @@ from ai.receipts.receipt import Ledger, ReceiptEnvelope
 
 logger = logging.getLogger(__name__)
 
-# Module-level ledger for receipt chaining
+# Module-level ledger for receipt chaining. It retains every receipt envelope for
+# the process lifetime (the ledger's documented append-only contract, ~400 bytes
+# per turn); the Merkle root itself is computed incrementally, so emitting a
+# receipt costs O(log n) hashing rather than a full tree rebuild per request. A
+# deployment that needs the chain to outlive the process or to bound its memory
+# uses ai.receipts.persistence.
 _receipt_ledger = Ledger()
 
 
@@ -230,8 +235,8 @@ class InferenceSafetyFilter:
                 parent_receipt_hash = None
                 if request_metadata and "parent_receipt_hash" in request_metadata:
                     parent_receipt_hash = request_metadata["parent_receipt_hash"]
-                elif _receipt_ledger._receipts:
-                    parent_receipt_hash = _receipt_ledger._receipts[-1].receipt_hash
+                else:
+                    parent_receipt_hash = _receipt_ledger.last_receipt_hash
 
                 receipt = ReceiptEnvelope.compute(
                     prev_hash=parent_receipt_hash or "0" * 64,
