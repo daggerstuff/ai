@@ -84,6 +84,9 @@ if _redis_client is None:
     _dream_cycles: dict[str, dict[str, Any]] = {}
 
 
+HTTP_NOT_FOUND = 404
+
+
 def _get_inference_base_url() -> str:
     """Return the base URL of the Pixel inference service.
 
@@ -565,7 +568,7 @@ def get_consolidation_status(dream_id: str):
 
         with httpx.Client(timeout=30.0) as client:
             resp = client.get(inference_url)
-            if resp.status_code == 404:
+            if resp.status_code == HTTP_NOT_FOUND:
                 return jsonify(
                     {
                         "success": False,

@@ -22,6 +22,15 @@ from ai.inference.api.techdeck_integration.utils.logger import get_request_logge
 from ai.inference.api.techdeck_integration.utils.validation import sanitize_input, validate_analytics_request
 
 # Initialize blueprint
+# Health-status thresholds — preserve exact values.
+MIN_REFRESH_SECONDS = 10
+MAX_REFRESH_SECONDS = 3600
+CPU_USAGE_WARNING_MAX_PERCENT = 80
+FAILED_JOBS_WARNING_MAX = 5
+CACHE_HIT_WARNING_MIN_RATIO = 0.9
+STORAGE_USAGE_WARNING_MAX_PERCENT = 85
+
+
 analytics_bp = Blueprint("analytics", __name__)
 logger = logging.getLogger(__name__)
 
@@ -364,7 +373,7 @@ def get_real_time_analytics():
         refresh_rate = int(request.args.get("refresh_rate", 60))
 
         # Validate refresh rate
-        if refresh_rate < 10 or refresh_rate > 3600:
+        if refresh_rate < MIN_REFRESH_SECONDS or refresh_rate > MAX_REFRESH_SECONDS:
             raise ValidationError("Refresh rate must be between 10 and 3600 seconds")
 
         # Parse metric types
@@ -893,7 +902,9 @@ def _get_real_time_metrics(_redis_client: RedisClient, metric_types: list[str]) 
                 "disk_usage_percent": 72.1,
                 "network_io_mb_per_sec": 12.5,
             }
-            status["system"] = "healthy" if metrics["system"]["cpu_usage_percent"] < 80 else "warning"
+            status["system"] = (
+                "healthy" if metrics["system"]["cpu_usage_percent"] < CPU_USAGE_WARNING_MAX_PERCENT else "warning"
+            )
 
         # API metrics
         if "api" in metric_types:
@@ -913,7 +924,9 @@ def _get_real_time_metrics(_redis_client: RedisClient, metric_types: list[str]) 
                 "completed_today": 47,
                 "failed_today": 2,
             }
-            status["pipeline"] = "healthy" if metrics["pipeline"]["failed_today"] < 5 else "warning"
+            status["pipeline"] = (
+                "healthy" if metrics["pipeline"]["failed_today"] < FAILED_JOBS_WARNING_MAX else "warning"
+            )
 
         # Database metrics
         if "database" in metric_types:
@@ -923,7 +936,9 @@ def _get_real_time_metrics(_redis_client: RedisClient, metric_types: list[str]) 
                 "average_query_time_ms": 12,
                 "cache_hit_ratio": 0.95,
             }
-            status["database"] = "healthy" if metrics["database"]["cache_hit_ratio"] > 0.9 else "warning"
+            status["database"] = (
+                "healthy" if metrics["database"]["cache_hit_ratio"] > CACHE_HIT_WARNING_MIN_RATIO else "warning"
+            )
 
         # Storage metrics
         if "storage" in metric_types:
@@ -934,7 +949,7 @@ def _get_real_time_metrics(_redis_client: RedisClient, metric_types: list[str]) 
                 "iops": 2500,
             }
             usage_percent = (metrics["storage"]["used_space_gb"] / metrics["storage"]["total_space_gb"]) * 100
-            status["storage"] = "healthy" if usage_percent < 85 else "warning"
+            status["storage"] = "healthy" if usage_percent < STORAGE_USAGE_WARNING_MAX_PERCENT else "warning"
 
         # Generate alerts based on status
         for component, component_status in status.items():

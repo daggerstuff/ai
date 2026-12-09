@@ -23,6 +23,10 @@ from ai.inference.api.techdeck_integration.utils.logger import get_request_logge
 from ai.inference.api.techdeck_integration.utils.validation import sanitize_input, validate_standardization_request
 
 # Initialize blueprint
+# Batch limit — preserve exact value.
+MAX_BATCH_ITEMS = 1000
+
+
 standardization_bp = Blueprint("standardization", __name__)
 logger = logging.getLogger(__name__)
 
@@ -336,7 +340,7 @@ def batch_transform_data():
         if len(items) == 0:
             raise ValidationError("Items list cannot be empty")
 
-        if len(items) > 1000:  # Batch size limit
+        if len(items) > MAX_BATCH_ITEMS:  # Batch size limit
             raise ValidationError("Batch size cannot exceed 1000 items")
 
         # Sanitize inputs

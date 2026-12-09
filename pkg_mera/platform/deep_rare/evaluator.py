@@ -25,6 +25,10 @@ from .schema import DiagnosisResult, EvaluationMetrics, PatientCase
 _Z_95 = 1.96
 
 
+# Metric-computation bounds — preserve exact values.
+MIN_MRR_QUERIES = 2
+
+
 class DiagnosisArenaEvaluator:
     """Compute diagnostic evaluation metrics across a set of patient cases.
 
@@ -276,7 +280,7 @@ class DiagnosisArenaEvaluator:
             return 0.0, 1.0
         n = len(reciprocal_ranks)
         mean = sum(reciprocal_ranks) / n
-        if n < 2:
+        if n < MIN_MRR_QUERIES:
             return 0.0, 1.0
         variance = sum((r - mean) ** 2 for r in reciprocal_ranks) / (n - 1)
         se = math.sqrt(variance / n)

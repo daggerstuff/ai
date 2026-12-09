@@ -22,6 +22,9 @@ from ai.inference.api.techdeck_integration.error_handling.custom_errors import (
 from ai.inference.api.techdeck_integration.utils.logger import get_request_logger
 from ai.inference.api.techdeck_integration.utils.validation import validate_pipeline_input
 
+# Dataset-size tier bound — preserve exact value.
+LARGE_DATASET_MB = 100
+
 
 class PipelineMessageType(Enum):
     """Pipeline message types for event-driven communication."""
@@ -627,7 +630,7 @@ class PipelineOrchestrator:
                 validation_result["errors"].append(f"Unsupported target format: {target_format}")
 
             # Add warnings for potential issues
-            if config.get("data_size_mb", 0) > 100:
+            if config.get("data_size_mb", 0) > LARGE_DATASET_MB:
                 validation_result["warnings"].append("Large dataset size may impact performance")
 
             if not config.get("bias_detection_enabled", False):

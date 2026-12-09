@@ -28,6 +28,11 @@ from .performance_monitor import PerformanceMonitor
 from .progress_tracker import ProgressTracker
 from .state_manager import StateManager
 
+# Pipeline SLA thresholds — preserve exact values.
+SUB_50MS_THRESHOLD_MS = 50.0
+PIPELINE_TARGET_MS = 5000.0
+STAGE_BIAS_SCORE_WARNING_MIN = 0.7
+
 
 @dataclass
 class PipelineContext:
@@ -146,7 +151,7 @@ class StageCoordinator(EventHandler):
             self._log_stage_performance(context, duration_ms)
 
             # Check sub-50ms requirement for critical operations
-            if duration_ms > 50 and self.stage_name in ["validation", "bias_detection"]:
+            if duration_ms > SUB_50MS_THRESHOLD_MS and self.stage_name in ["validation", "bias_detection"]:
                 self.logger.warning(
                     f"Stage {self.stage_name} exceeded 50ms threshold: "
                     f"{duration_ms:.2f}ms for execution {context.execution_id}"
@@ -228,7 +233,7 @@ class StageCoordinator(EventHandler):
             bias_result = await self.bias_integration.analyze_stage_data(stage_data, self.stage_name)
 
             # Check bias threshold
-            if bias_result.get("bias_score", 0) > 0.7:  # Configurable threshold
+            if bias_result.get("bias_score", 0) > STAGE_BIAS_SCORE_WARNING_MIN:  # Configurable threshold
                 self.logger.warning(f"High bias detected in stage {self.stage_name}: {bias_result['bias_score']}")
 
                 # Publish bias threshold exceeded event
@@ -298,7 +303,7 @@ class StageCoordinator(EventHandler):
         )
 
         # Update performance metrics
-        if duration_ms > 50:
+        if duration_ms > SUB_50MS_THRESHOLD_MS:
             self.logger.warning(f"Stage {self.stage_name} exceeded 50ms threshold")
 
 
@@ -716,7 +721,7 @@ class PipelineCoordinator:
         )
 
         # Check performance against targets
-        if duration_ms > 5000:  # 5 second target for full pipeline
+        if duration_ms > PIPELINE_TARGET_MS:  # 5 second target for full pipeline
             self.logger.warning(f"Pipeline execution exceeded 5-second target: {duration_ms:.2f}ms")
 
     async def _handle_pipeline_failure(self, request: dict[str, Any], error: Exception) -> None:

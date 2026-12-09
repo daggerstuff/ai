@@ -20,6 +20,19 @@ from ai.inference.api.techdeck_integration.utils.validation import sanitize_inpu
 
 from .event_bus import EventMessage, EventType
 
+# Per-stage bias-review thresholds — preserve exact values.
+BIAS_COMPLIANT_MAX = 0.3
+VALIDATION_OVERALL_BIAS_REVIEW_MIN = 0.5
+VALIDATION_DEMOGRAPHIC_BIAS_REVIEW_MIN = 0.6
+VALIDATION_CONTENT_BIAS_REVIEW_MIN = 0.5
+PROCESSING_OVERALL_BIAS_REVIEW_MIN = 0.4
+PROCESSING_ETHNICITY_BIAS_REVIEW_MIN = 0.5
+PROCESSING_EMPATHY_BIAS_REVIEW_MIN = 0.5
+QUALITY_OVERALL_BIAS_REVIEW_MIN = 0.3
+QUALITY_SCORING_EQUITY_REVIEW_MIN = 0.3
+QUALITY_ACCURACY_BIAS_REVIEW_MIN = 0.25
+MONITORING_HISTORY_MAX = 100
+
 
 @dataclass
 class BiasMetrics:
@@ -425,7 +438,7 @@ class BiasDetectionIntegration:
 
     def _determine_compliance_status(self, metrics: BiasMetrics) -> str:
         """Determine compliance status based on bias metrics."""
-        if metrics.overall_bias_score <= 0.3:
+        if metrics.overall_bias_score <= BIAS_COMPLIANT_MAX:
             return "compliant"
         if metrics.overall_bias_score <= self.config.threshold:
             return "warning"
@@ -440,17 +453,17 @@ class BiasDetectionIntegration:
         """Generate recommendations for validation stage bias."""
         recommendations = []
 
-        if overall_bias > 0.5:
+        if overall_bias > VALIDATION_OVERALL_BIAS_REVIEW_MIN:
             recommendations.append("High overall bias detected - review validation criteria")
 
         # Check demographic bias
         for category, score in demographic_bias.items():
-            if score > 0.6:
+            if score > VALIDATION_DEMOGRAPHIC_BIAS_REVIEW_MIN:
                 recommendations.append(f"High {category} bias detected in validation")
 
         # Check content bias
         for category, score in content_bias.items():
-            if score > 0.5:
+            if score > VALIDATION_CONTENT_BIAS_REVIEW_MIN:
                 recommendations.append(f"Review {category} for potential bias in validation")
 
         if not recommendations:
@@ -467,14 +480,14 @@ class BiasDetectionIntegration:
         """Generate recommendations for processing stage bias."""
         recommendations = []
 
-        if overall_bias > 0.4:
+        if overall_bias > PROCESSING_OVERALL_BIAS_REVIEW_MIN:
             recommendations.append("Moderate bias detected in processing - consider rebalancing")
 
         # Check specific processing biases
-        if demographic_bias.get("ethnicity", 0) > 0.5:
+        if demographic_bias.get("ethnicity", 0) > PROCESSING_ETHNICITY_BIAS_REVIEW_MIN:
             recommendations.append("Ethnic representation bias detected - review dataset")
 
-        if content_bias.get("empathy_detection", 0) > 0.5:
+        if content_bias.get("empathy_detection", 0) > PROCESSING_EMPATHY_BIAS_REVIEW_MIN:
             recommendations.append("Empathy detection bias - consider alternative approaches")
 
         if not recommendations:
@@ -491,14 +504,14 @@ class BiasDetectionIntegration:
         """Generate recommendations for quality stage bias."""
         recommendations = []
 
-        if overall_bias > 0.3:
+        if overall_bias > QUALITY_OVERALL_BIAS_REVIEW_MIN:
             recommendations.append("Quality assessment shows bias - review scoring methodology")
 
         # Check quality-specific biases
-        if demographic_bias.get("scoring_equity", 0) > 0.3:
+        if demographic_bias.get("scoring_equity", 0) > QUALITY_SCORING_EQUITY_REVIEW_MIN:
             recommendations.append("Scoring equity bias - standardize evaluation criteria")
 
-        if content_bias.get("accuracy_bias", 0) > 0.25:
+        if content_bias.get("accuracy_bias", 0) > QUALITY_ACCURACY_BIAS_REVIEW_MIN:
             recommendations.append("Accuracy assessment bias - validate measurement tools")
 
         if not recommendations:
@@ -514,8 +527,8 @@ class BiasDetectionIntegration:
         self.monitoring_data[stage_name].append(metrics)
 
         # Keep only recent data (last 100 entries)
-        if len(self.monitoring_data[stage_name]) > 100:
-            self.monitoring_data[stage_name] = self.monitoring_data[stage_name][-100:]
+        if len(self.monitoring_data[stage_name]) > MONITORING_HISTORY_MAX:
+            self.monitoring_data[stage_name] = self.monitoring_data[stage_name][-MONITORING_HISTORY_MAX:]
 
     def _update_performance_metrics(self, cache_hit: bool, detection_time: float, failed: bool = False) -> None:
         """Update performance tracking metrics."""

@@ -23,6 +23,14 @@ from ai.inference.api.techdeck_integration.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
+# Bias-score tiers and protocol constants — preserve exact values.
+BIAS_HIGH_REVIEW_MIN = 0.8
+BIAS_MODERATE_REVIEW_MIN = 0.6
+SIGNIFICANT_BIAS_SCORE_MIN = 0.1
+HTTP_OK = 200
+HTTP_SERVICE_UNAVAILABLE = 503
+
+
 class BiasType(Enum):
     """Types of bias that can be detected."""
 
@@ -218,9 +226,9 @@ class BiasDetectionClient:
                 recommendations.extend(metric.recommendations)
 
             # Add general recommendations based on overall score
-            if bias_result.overall_bias_score > 0.8:
+            if bias_result.overall_bias_score > BIAS_HIGH_REVIEW_MIN:
                 recommendations.append("High overall bias detected. Consider comprehensive data rebalancing.")
-            elif bias_result.overall_bias_score > 0.6:
+            elif bias_result.overall_bias_score > BIAS_MODERATE_REVIEW_MIN:
                 recommendations.append("Moderate bias detected. Review data collection and sampling methods.")
 
             # Remove duplicates while preserving order
@@ -257,9 +265,9 @@ class BiasDetectionClient:
         for attempt in range(self.max_retries + 1):
             try:
                 async with self.session.request(method, url, json=payload) as response:
-                    if response.status == 200:
+                    if response.status == HTTP_OK:
                         return await response.json()
-                    if response.status == 503:
+                    if response.status == HTTP_SERVICE_UNAVAILABLE:
                         if attempt < self.max_retries:
                             logger.warning(
                                 f"Service unavailable (attempt {attempt + 1}), retrying in {self.retry_delay}s"
@@ -407,7 +415,7 @@ class BiasDetectionManager:
                 "bias_types_detected": [
                     metric.bias_type.value
                     for metric in bias_result.bias_metrics
-                    if metric.score > 0.1  # Only significant bias
+                    if metric.score > SIGNIFICANT_BIAS_SCORE_MIN  # Only significant bias
                 ],
                 "high_risk_bias_types": [
                     metric.bias_type.value

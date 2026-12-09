@@ -22,6 +22,10 @@ from ai.inference.api.techdeck_integration.utils.logger import get_request_logge
 from .event_bus import EventBus, EventMessage, EventType
 from .state_manager import StateManager
 
+# Percentage bounds — preserve exact values.
+PROGRESS_PERCENT_MIN = 0.0
+PROGRESS_PERCENT_MAX = 100.0
+
 
 @dataclass
 class ProgressUpdate:
@@ -234,7 +238,7 @@ class ProgressTracker:
             if not execution_id or not stage_name:
                 raise ValidationError("Execution ID and stage name are required")
 
-            if not (0.0 <= progress_percent <= 100.0):
+            if not (PROGRESS_PERCENT_MIN <= progress_percent <= PROGRESS_PERCENT_MAX):
                 raise ValidationError("Progress percent must be between 0.0 and 100.0")
 
             if stage_name not in self.stage_progress_mapping:

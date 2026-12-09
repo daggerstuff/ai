@@ -197,6 +197,11 @@ def _extract_mesh_terms(text: str) -> list[str]:
     return [term for term in _MESH_TERMS if term in lower]
 
 
+# Similarity thresholds — preserve exact values.
+MIN_MESH_SIMILARITY = 0.05
+PROFILE_MATCH_SIMILARITY_MIN = 0.1
+
+
 class LiteratureMatcher:
     """Sub-agent that retrieves literature and case reports for rare disease diagnosis.
 
@@ -259,7 +264,7 @@ class LiteratureMatcher:
                     self._tfidf_vectors[idx] if idx < len(self._tfidf_vectors) else {},
                     mesh_overlap,
                 )
-                if sim < 0.05:
+                if sim < MIN_MESH_SIMILARITY:
                     continue
 
                 match = LiteratureMatch(
@@ -290,7 +295,7 @@ class LiteratureMatcher:
                 continue
             profile_text = profile.name + " " + " ".join(profile.common_symptoms + profile.pathognomonic_symptoms)
             sim = self._compute_similarity(patient_text, profile_text)
-            if sim > 0.1:
+            if sim > PROFILE_MATCH_SIMILARITY_MIN:
                 match = LiteratureMatch(
                     title=f"Disease Profile: {profile.name}",
                     source="Orphanet" if profile.orpha_id else "Internal KB",

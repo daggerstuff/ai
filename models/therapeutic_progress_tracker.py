@@ -12,6 +12,15 @@ from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Any
 
+# Progress-tracking heuristic thresholds — preserve exact values.
+MIN_TREND_SCORES = 3
+GOAL_PERCENT_COMPLETE = 100.0
+HEALTHY_GOAL_PROGRESS_MIN = 50.0
+MIN_SESSIONS_FOR_FREQUENCY_ADVICE = 4
+STALLED_GOAL_PROGRESS_MAX = 20.0
+STALLED_GOAL_MAX_AGE_DAYS = 30
+MIN_TECHNIQUE_DIVERSITY = 2
+
 
 class EmotionalState(Enum):
     """Client emotional states"""
@@ -399,7 +408,7 @@ class TherapeuticProgressTracker:
         volatility = statistics.stdev(scores) if len(scores) > 1 else 0.0
 
         # Determine trend direction
-        if len(scores) >= 3:
+        if len(scores) >= MIN_TREND_SCORES:
             first_half = scores[: len(scores) // 2]
             second_half = scores[len(scores) // 2 :]
             first_avg = statistics.mean(first_half)
@@ -511,11 +520,11 @@ class TherapeuticProgressTracker:
         trend = emotional_trends[0]
 
         # Check goal progress
-        active_goals = [g for g in goals if g.completion_percentage < 100.0]
+        active_goals = [g for g in goals if g.completion_percentage < GOAL_PERCENT_COMPLETE]
         avg_goal_progress = statistics.mean([g.completion_percentage for g in active_goals]) if active_goals else 100.0
 
         # Determine trajectory
-        if trend.trend_direction == "improving" and avg_goal_progress > 50:
+        if trend.trend_direction == "improving" and avg_goal_progress > HEALTHY_GOAL_PROGRESS_MIN:
             return ProgressTrajectory.IMPROVING
         if trend.trend_direction == "declining":
             return ProgressTrajectory.REGRESSING
@@ -534,7 +543,7 @@ class TherapeuticProgressTracker:
             return recommendations
 
         # Check session frequency
-        if len(sessions) < 4:
+        if len(sessions) < MIN_SESSIONS_FOR_FREQUENCY_ADVICE:
             recommendations.append("Consider increasing session frequency")
 
         # Check emotional trends
@@ -544,7 +553,10 @@ class TherapeuticProgressTracker:
 
         # Check goal progress
         stalled_goals = [
-            g for g in goals if g.completion_percentage < 20 and (datetime.now(UTC) - g.created_at).days > 30
+            g
+            for g in goals
+            if g.completion_percentage < STALLED_GOAL_PROGRESS_MAX
+            and (datetime.now(UTC) - g.created_at).days > STALLED_GOAL_MAX_AGE_DAYS
         ]
         if stalled_goals:
             recommendations.append("Re-evaluate stalled therapeutic goals")
@@ -555,7 +567,7 @@ class TherapeuticProgressTracker:
         for s in recent_sessions:
             techniques.update(s.techniques_used)
 
-        if len(techniques) < 2:
+        if len(techniques) < MIN_TECHNIQUE_DIVERSITY:
             recommendations.append("Consider diversifying therapeutic techniques")
 
         return recommendations
@@ -585,8 +597,8 @@ class TherapeuticProgressTracker:
             )
 
         # Goal summary
-        active_goals = [g for g in goals if g.completion_percentage < 100.0]
-        completed_goals = [g for g in goals if g.completion_percentage >= 100.0]
+        active_goals = [g for g in goals if g.completion_percentage < GOAL_PERCENT_COMPLETE]
+        completed_goals = [g for g in goals if g.completion_percentage >= GOAL_PERCENT_COMPLETE]
 
         if completed_goals:
             summary_parts.append(f"Achieved {len(completed_goals)} therapeutic goals.")

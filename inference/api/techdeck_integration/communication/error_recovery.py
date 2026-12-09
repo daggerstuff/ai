@@ -26,6 +26,10 @@ if TYPE_CHECKING:
     from ai.inference.api.techdeck_integration.communication.pipeline_coordinator import PipelineContext
 
 
+# Retry bound — preserve exact value.
+MAX_TIMEOUT_ATTEMPTS = 2
+
+
 class RecoveryStrategy(Enum):
     """Available recovery strategies."""
 
@@ -388,7 +392,7 @@ class ErrorRecoveryManager:
         # Simulate different retry outcomes based on error type
         error_classification = self._classify_error(error)
 
-        if error_classification["category"] == "timeout_errors" and attempt_number <= 2:
+        if error_classification["category"] == "timeout_errors" and attempt_number <= MAX_TIMEOUT_ATTEMPTS:
             # Simulate timeout recovery
             await asyncio.sleep(0.1)  # Simulate retry delay
             return {"retry_successful": True, "attempt_number": attempt_number, "error_resolved": "timeout_resolved"}

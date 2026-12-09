@@ -11,6 +11,14 @@ from enum import StrEnum
 logger = logging.getLogger(__name__)
 
 
+# Crisis severity thresholds — clinical-safety parameters, preserve exact values.
+SEVERITY_IMMINENT_MIN = 0.9
+SEVERITY_HIGH_MIN = 0.7
+SEVERITY_MODERATE_MIN = 0.4
+SEVERITY_LOW_MIN = 0.2
+HIGH_RISK_SIGNAL_COUNT = 2
+
+
 class CrisisRiskLevel(StrEnum):
     MINIMAL = "minimal"
     LOW = "low"
@@ -95,13 +103,13 @@ def calculate_severity(_category: CrisisCategory, text: str) -> float:
 
 def determine_risk_level(severity: float, count: int) -> CrisisRiskLevel:
     """Determine overall risk level"""
-    if severity > 0.9:
+    if severity > SEVERITY_IMMINENT_MIN:
         return CrisisRiskLevel.IMMINENT
-    if severity > 0.7 or count > 2:
+    if severity > SEVERITY_HIGH_MIN or count > HIGH_RISK_SIGNAL_COUNT:
         return CrisisRiskLevel.HIGH
-    if severity > 0.4 or count > 0:
+    if severity > SEVERITY_MODERATE_MIN or count > 0:
         return CrisisRiskLevel.MODERATE
-    if severity > 0.2:
+    if severity > SEVERITY_LOW_MIN:
         return CrisisRiskLevel.LOW
     return CrisisRiskLevel.MINIMAL
 

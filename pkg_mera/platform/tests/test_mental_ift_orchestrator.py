@@ -4,6 +4,9 @@ import tempfile
 
 from ai.pkg_mera.platform.mental_ift_orchestrator import MentalHealthIFTOrchestrator
 
+MIN_CURATED_EXAMPLES = 100
+EXPECTED_APPROVED_EXAMPLES = 2
+
 
 def test_orchestrator_initialization():
     with tempfile.TemporaryDirectory() as tmp:
@@ -17,7 +20,7 @@ def test_dataset_curation_stage():
         core = MentalHealthIFTOrchestrator(config={"output_dir": tmp, "min_examples": 100})
         core._run_stage("dataset_curation", core._curate_dataset)
         assert core.stage_results[0].status == "success"
-        assert core.stage_results[0].metrics["total_examples"] >= 100
+        assert core.stage_results[0].metrics["total_examples"] >= MIN_CURATED_EXAMPLES
 
 
 def test_bias_audit_stage():
@@ -52,4 +55,4 @@ def test_continuous_fine_tuning_run():
         ]
         result = core.run_continuous_fine_tuning(feedback)
         assert result["status"] == "success"
-        assert result["approved_examples"] == 2
+        assert result["approved_examples"] == EXPECTED_APPROVED_EXAMPLES

@@ -40,6 +40,12 @@ from database import DatabaseService
 logger = logging.getLogger(__name__)
 
 
+HTTP_NOT_FOUND = 404
+
+# Heuristic: 3+ activations → strengthening; 0 → stale; else stable
+STRENGTHENING_ACTIVATION_MIN = 3
+
+
 def _require_schema() -> None:
     """Raise a descriptive RuntimeError when the schema package is unavailable.
 
@@ -263,7 +269,7 @@ class UnifiedMemoryAdapter:
         new_activation_count = (doc.get("activationCount") or 0) + 1
 
         # Heuristic: 3+ activations → strengthening; 0 → stale; else stable
-        if new_activation_count >= 3:
+        if new_activation_count >= STRENGTHENING_ACTIVATION_MIN:
             new_trend = StrengthTrend.STRENGTHENING.value
         elif new_activation_count == 0:
             new_trend = StrengthTrend.STALE.value

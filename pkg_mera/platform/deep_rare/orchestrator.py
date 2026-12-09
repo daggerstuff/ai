@@ -49,6 +49,16 @@ if TYPE_CHECKING:
 logger = logging.getLogger("deep_rare.orchestrator")
 
 
+# Clinical reasoning thresholds — preserve exact values (PIX-5312).
+MIN_HYPOTHESIS_POSTERIOR = 0.05
+CONFIRMATION_POSTERIOR_MIN = 0.85
+MATCH_EVIDENCE_CONFIDENCE_MODERATE_MIN = 0.5
+CONVERGENCE_CONFIDENCE_MIN = 0.85
+MIN_CONVERGENCE_ITERATION = 1
+CLINICAL_CONFIDENCE_REVIEW_MIN = 0.7
+DIFFERENTIAL_AMBIGUITY_MAX = 0.5
+
+
 class ControllerOrchestrator:
     """Central controller agent orchestrating the multi-agent diagnosis pipeline.
 
@@ -241,7 +251,7 @@ class ControllerOrchestrator:
                                 existing.confidence_interval_upper,
                                 new_hyp.confidence_interval_upper,
                             )
-                    elif new_hyp.posterior_probability > 0.05:
+                    elif new_hyp.posterior_probability > MIN_HYPOTHESIS_POSTERIOR:
                         state.add_hypothesis(new_hyp)
                         self._mark_life_threatening(new_hyp)
 
@@ -320,7 +330,7 @@ class ControllerOrchestrator:
                                     )
                                 )
                     # Safety gate check for confirmation
-                    if self._safety_gate and hyp.posterior_probability > 0.85:
+                    if self._safety_gate and hyp.posterior_probability > CONFIRMATION_POSTERIOR_MIN:
                         can_confirm, reason = self._safety_gate.can_confirm(hyp)
                         if can_confirm:
                             hyp.status = "confirmed"
@@ -357,7 +367,9 @@ class ControllerOrchestrator:
                             description=f"Literature match: {match.title} (sim={match.similarity_score:.2f})",
                             supports=True,
                             weight=match.similarity_score,
-                            confidence_level="moderate" if match.similarity_score > 0.5 else "low",
+                            confidence_level="moderate"
+                            if match.similarity_score > MATCH_EVIDENCE_CONFIDENCE_MODERATE_MIN
+                            else "low",
                             provenance=match.title,
                             evidence_grade="C",
                         )
@@ -403,7 +415,11 @@ class ControllerOrchestrator:
             top_hyp = (
                 max(state.active_hypotheses, key=lambda h: h.posterior_probability) if state.active_hypotheses else None
             )
-            if top_hyp and top_hyp.confidence_score > 0.85 and iteration >= 1:
+            if (
+                top_hyp
+                and top_hyp.confidence_score > CONVERGENCE_CONFIDENCE_MIN
+                and iteration >= MIN_CONVERGENCE_ITERATION
+            ):
                 state.is_converged = True
                 self._record_audit(
                     AuditAction.CONVERGENCE_REACHED,
@@ -436,7 +452,7 @@ class ControllerOrchestrator:
         # Determine if human review required
         requires_review = (
             not state.is_converged
-            or clinical_confidence < 0.7
+            or clinical_confidence < CLINICAL_CONFIDENCE_REVIEW_MIN
             or bool(safety_flags)
             or bool(safety_violations)
             or case.clinical_urgency in ("emergent", "life_threatening")
@@ -500,7 +516,7 @@ class ControllerOrchestrator:
             steps.append(f"Primary diagnostic consideration: {top.disease_name} (P={top.probability:.2f})")
         if state.pending_inquiries:
             steps.append(f"Pending inquiries: {', '.join(state.pending_inquiries[:3])}")
-        if len(differential.ranked_list) > 1 and differential.ranked_list[0].probability < 0.5:
+        if len(differential.ranked_list) > 1 and differential.ranked_list[0].probability < DIFFERENTIAL_AMBIGUITY_MAX:
             steps.append("Consider additional genetic testing to narrow differential.")
         if top and top.is_pathognomonic_match:
             steps.append(f"Pathognomonic symptom matched for {top.disease_name} — high-confidence diagnostic lead.")

@@ -19,6 +19,9 @@ from pymongo.errors import ConnectionFailure, OperationFailure
 logger = logging.getLogger(__name__)
 
 
+AES_256_KEY_BYTES = 32
+
+
 class DatabaseService:
     def __init__(self, uri: str, db_name: str = "pixelated_empathy"):
         self.uri = uri
@@ -66,7 +69,7 @@ class DatabaseService:
         try:
             # Prepare key (must be 32 bytes for AES-256)
             key_bytes = b64decode(self._encryption_key)
-            if len(key_bytes) != 32:
+            if len(key_bytes) != AES_256_KEY_BYTES:
                 logger.error("PHI_ENCRYPTION_KEY must be a base64-encoded 32-byte key")
                 return data
 

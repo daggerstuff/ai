@@ -46,6 +46,9 @@ except ImportError:  # pragma: no cover - optional audio I/O backend
     )
 
 
+TARGET_SAMPLE_RATE = 16000
+
+
 @dataclass
 class TranscriptionSegment:
     """Represents a single transcription segment."""
@@ -249,9 +252,9 @@ class SpeechRecognizer:
     ) -> dict[str, Any]:
         """Synchronous transcription (runs in thread)."""
         # Normalize sample rate to 16kHz if needed
-        if sample_rate != 16000:
-            waveform = librosa.resample(waveform, orig_sr=sample_rate, target_sr=16000)
-            sample_rate = 16000
+        if sample_rate != TARGET_SAMPLE_RATE:
+            waveform = librosa.resample(waveform, orig_sr=sample_rate, target_sr=TARGET_SAMPLE_RATE)
+            sample_rate = TARGET_SAMPLE_RATE
 
         # Transcribe
         segments, info = self.model.transcribe(

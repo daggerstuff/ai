@@ -18,6 +18,11 @@ from ai.inference.api.techdeck_integration.utils.logger import get_request_logge
 
 from .event_bus import EventBus
 
+# Degradation thresholds — preserve exact values.
+FAILURE_RATE_CRITICAL_MIN = 0.5
+FAILURE_RATE_DEGRADED_MIN = 0.2
+FALLBACK_SUCCESS_RATE_MIN = 0.8
+
 
 class DegradationLevel(Enum):
     """Service degradation levels."""
@@ -387,9 +392,9 @@ class GracefulDegradationManager:
             failure_rate = health.failure_count / total_calls
 
             # Determine degradation level
-            if failure_rate > 0.5:  # >50% failure rate
+            if failure_rate > FAILURE_RATE_CRITICAL_MIN:  # >50% failure rate
                 return DegradationLevel.CRITICAL
-            if failure_rate > 0.2:  # >20% failure rate
+            if failure_rate > FAILURE_RATE_DEGRADED_MIN:  # >20% failure rate
                 return DegradationLevel.DEGRADED
             return DegradationLevel.NORMAL
 
@@ -573,7 +578,7 @@ class GracefulDegradationManager:
 
             if total_fallbacks > 0:
                 success_rate = successful_fallbacks / total_fallbacks
-                if success_rate < 0.8:
+                if success_rate < FALLBACK_SUCCESS_RATE_MIN:
                     recommendations.append(
                         f"Fallback success rate is {success_rate:.1%}. Consider improving fallback mechanisms."
                     )

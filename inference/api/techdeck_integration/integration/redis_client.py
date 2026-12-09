@@ -16,6 +16,9 @@ from ai.inference.api.techdeck_integration.config import TechDeckServiceConfig
 from ai.inference.api.techdeck_integration.error_handling.custom_errors import RedisError as TechDeckRedisError
 from ai.inference.api.techdeck_integration.utils.logger import get_logger, log_performance_metric
 
+# Key-part count for stage-prefixed keys — preserve exact value.
+STAGE_KEY_PARTS = 2
+
 
 class RedisClient:
     """
@@ -92,7 +95,7 @@ class RedisClient:
         # Handle different URL formats
         if ":" in url:
             parts = url.split(":")
-            if len(parts) == 2:
+            if len(parts) == STAGE_KEY_PARTS:
                 host, port = parts
                 return {"host": host, "port": int(port), "password": None}
 

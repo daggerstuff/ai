@@ -20,6 +20,10 @@ from ai.research.manager_factory import (
     get_required_memory_manager as get_backend_memory_manager,
 )
 
+# Minimum argv length for a store command — preserve exact value.
+MIN_STORE_ARGS = 3
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -155,7 +159,7 @@ class MemoryManager:
     def store_session_summary(self, *args, **kwargs) -> bool:
         # Simplified for now, just adding as a factual memory
         summary = kwargs.get("summary")
-        if not summary and len(args) > 2:
+        if not summary and len(args) >= MIN_STORE_ARGS:
             summary = args[2]
 
         uid = kwargs.get("user_id")

@@ -24,6 +24,13 @@ from ai.inference.api.techdeck_integration.utils.logger import get_request_logge
 from ai.inference.api.techdeck_integration.utils.validation import sanitize_input
 
 # Initialize blueprint
+# Request-validation bounds — preserve exact values.
+MIN_LOG_WINDOW_MINUTES = 1
+MAX_LOG_WINDOW_MINUTES = 1440
+MIN_PORT = 1
+MAX_PORT = 65535
+
+
 system_bp = Blueprint("system", __name__)
 logger = logging.getLogger(__name__)
 
@@ -393,7 +400,7 @@ def get_system_metrics():
         duration = int(request.args.get("duration", 60))
 
         # Validate duration
-        if duration < 1 or duration > 1440:  # Max 24 hours
+        if duration < MIN_LOG_WINDOW_MINUTES or duration > MAX_LOG_WINDOW_MINUTES:  # Max 24 hours
             raise ValidationError("Duration must be between 1 and 1440 minutes")
 
         # Sanitize inputs
@@ -745,7 +752,9 @@ def _validate_system_config(section: str | None, config: dict[str, Any]) -> dict
             api_config = config if not section else config.get("api", {})
 
             if "port" in api_config and (
-                not isinstance(api_config["port"], int) or api_config["port"] < 1 or api_config["port"] > 65535
+                not isinstance(api_config["port"], int)
+                or api_config["port"] < MIN_PORT
+                or api_config["port"] > MAX_PORT
             ):
                 errors.append("API port must be an integer between 1 and 65535")
 

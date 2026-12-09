@@ -33,6 +33,9 @@ from training.mental_ift_trainer import IFTConfig, MentalHealthIFTTrainer
 logger = logging.getLogger(__name__)
 
 
+MAX_AUDIT_DISPARITY = 0.05
+
+
 @dataclass
 class PipelineStageResult:
     """Result of a single pipeline stage."""
@@ -359,7 +362,7 @@ class MentalHealthIFTOrchestrator:
                 audit_examples = [{"input": ex.get("input", ""), "severity": 5} for ex in examples[:50]]
                 report = auditor.audit(audit_examples, lambda ex: float(ex.get("severity", 5)))
                 summary = report.summary()
-                return summary.get("max_disparity", 1.0) < 0.05
+                return summary.get("max_disparity", 1.0) < MAX_AUDIT_DISPARITY
             return False
         logger.warning(f"Unknown evaluation gate '{gate_type}'; failing closed")
         return False

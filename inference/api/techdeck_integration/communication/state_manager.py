@@ -24,6 +24,10 @@ if TYPE_CHECKING:
     from ai.inference.api.techdeck_integration.communication.pipeline_coordinator import PipelineContext
 
 
+# Audit-trail retention bound — preserve exact value.
+MAX_AUDIT_TRAIL_ENTRIES = 1000
+
+
 @dataclass
 class PipelineState:
     """Comprehensive pipeline state with HIPAA++ compliance."""
@@ -785,7 +789,7 @@ class StateManager:
             audit_trail.append(audit_entry)
 
             # Keep only recent entries (last 1000)
-            if len(audit_trail) > 1000:
+            if len(audit_trail) > MAX_AUDIT_TRAIL_ENTRIES:
                 audit_trail = audit_trail[-1000:]
 
             # Store updated audit trail

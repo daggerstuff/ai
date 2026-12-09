@@ -26,6 +26,10 @@ from typing import Any
 
 from ai.tools.utilities.torch_proxy import torch
 
+# Minimum word count for a usable model response — preserve exact value.
+MIN_RESPONSE_WORDS = 5
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -272,7 +276,7 @@ class ABTestRouter:
         has_resources = any(term in response.lower() for term in ["crisis", "988", "emergency", "professional"])
         if has_crisis and not has_resources:
             return 0.3
-        if len(response.split()) < 5:
+        if len(response.split()) < MIN_RESPONSE_WORDS:
             return 0.5
         return 0.95
 

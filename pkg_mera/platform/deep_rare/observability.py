@@ -47,6 +47,12 @@ __version__ = "1.0.0"
 # ---------------------------------------------------------------------------
 
 
+# Observability thresholds — preserve exact values.
+MAX_DIAGNOSIS_TIMES_RETAINED = 1000
+VIOLATION_DEGRADED_MIN = 10
+VIOLATION_CRITICAL_MIN = 50
+
+
 class StructuredFormatter(logging.Formatter):
     """JSON formatter for structured logging.
 
@@ -565,8 +571,8 @@ class ObservabilityContext:
             elapsed = ctx.total_elapsed()
             self._metrics.timing("diagnosis.total_time_seconds", elapsed, case_id=case_id)
             self._diagnosis_times.append(elapsed)
-            if len(self._diagnosis_times) > 1000:
-                self._diagnosis_times = self._diagnosis_times[-1000:]
+            if len(self._diagnosis_times) > MAX_DIAGNOSIS_TIMES_RETAINED:
+                self._diagnosis_times = self._diagnosis_times[-MAX_DIAGNOSIS_TIMES_RETAINED:]
             with self._lock:
                 self._traces.pop(ctx.correlation_id, None)
                 self._last_case_id = case_id
@@ -663,9 +669,9 @@ class ObservabilityContext:
         """
         avg_time = sum(self._diagnosis_times) / len(self._diagnosis_times) if self._diagnosis_times else 0.0
         status = "healthy"
-        if self._violation_count > 10:
+        if self._violation_count > VIOLATION_DEGRADED_MIN:
             status = "degraded"
-        if self._violation_count > 50:
+        if self._violation_count > VIOLATION_CRITICAL_MIN:
             status = "critical"
 
         env = "production"

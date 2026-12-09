@@ -39,6 +39,11 @@ BIAS_CATEGORY_AGE = CanonicalBiasType.AGE
 BIAS_CATEGORY_ETHNICITY = CanonicalBiasType.RACIAL  # "ethnicity" -> RACIAL
 BIAS_CATEGORY_LANGUAGE = CanonicalBiasType.LANGUAGE
 
+# Bias-score tier thresholds — preserve exact values.
+BIAS_CRITICAL_MIN = 0.8
+BIAS_HIGH_MIN = 0.6
+BIAS_MODERATE_MIN = 0.3
+
 
 class BiasLevel(StrEnum):
     NONE = "none"
@@ -256,11 +261,11 @@ def detect_ethnicity_bias(text: str, ethnicity: str) -> list[BiasIndicator]:
 
 def determine_bias_level(score: float) -> BiasLevel:
     """Determine bias level from score"""
-    if score >= 0.8:
+    if score >= BIAS_CRITICAL_MIN:
         return BiasLevel.CRITICAL
-    if score >= 0.6:
+    if score >= BIAS_HIGH_MIN:
         return BiasLevel.HIGH
-    if score >= 0.3:
+    if score >= BIAS_MODERATE_MIN:
         return BiasLevel.MODERATE
     if score > 0:
         return BiasLevel.LOW

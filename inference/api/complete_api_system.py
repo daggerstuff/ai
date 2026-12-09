@@ -25,6 +25,16 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# API-readiness thresholds — preserve exact values.
+ENDPOINT_FAILURE_RATE = 0.05
+PERFORMANCE_SCORE_READY_MIN = 90.0
+DOCUMENTATION_COMPLETENESS_READY_MIN = 95.0
+ENDPOINT_SUCCESS_RATE_READY_MIN = 95.0
+OVERALL_API_SCORE_READY_MIN = 95.0
+OVERALL_API_SCORE_MINOR_GAP_MAX = 90.0
+OVERALL_API_SCORE_MAJOR_GAP_MAX = 80.0
+
+
 class APIEndpointStatus(Enum):
     """API endpoint implementation status"""
 
@@ -367,7 +377,7 @@ class CompleteAPISystem:
         # Simulate API endpoint testing
 
         # Most endpoints should pass (95% success rate)
-        success = random.random() > 0.05
+        success = random.random() > ENDPOINT_FAILURE_RATE
         status_code = 200 if success else random.choice([400, 401, 403, 500])
         response_time = random.uniform(50, 300)  # 50-300ms response time
 
@@ -421,7 +431,7 @@ class CompleteAPISystem:
             "performance_targets": targets,
             "targets_met": targets_met,
             "performance_score": performance_score,
-            "performance_ready": performance_score >= 90.0,
+            "performance_ready": performance_score >= PERFORMANCE_SCORE_READY_MIN,
         }
 
     async def _validate_api_documentation(self) -> dict[str, Any]:
@@ -454,7 +464,7 @@ class CompleteAPISystem:
             "documentation_coverage": documentation_coverage,
             "documentation_elements": documentation_elements,
             "documentation_completeness": documentation_completeness,
-            "documentation_ready": documentation_completeness >= 95.0,
+            "documentation_ready": documentation_completeness >= DOCUMENTATION_COMPLETENESS_READY_MIN,
         }
 
     def _analyze_api_completeness(
@@ -476,10 +486,10 @@ class CompleteAPISystem:
 
         # Determine production readiness
         self.api_production_ready = (
-            endpoint_results["success_rate"] >= 95.0
+            endpoint_results["success_rate"] >= ENDPOINT_SUCCESS_RATE_READY_MIN
             and performance_results["performance_ready"]
             and documentation_results["documentation_ready"]
-            and self.overall_api_score >= 95.0
+            and self.overall_api_score >= OVERALL_API_SCORE_READY_MIN
         )
 
         # Categorize endpoints by functionality
@@ -515,9 +525,9 @@ class CompleteAPISystem:
         # Determine API status
         if self.api_production_ready:
             api_status = "✅ API IMPLEMENTATION COMPLETE"
-        elif self.overall_api_score >= 90.0:
+        elif self.overall_api_score >= OVERALL_API_SCORE_MINOR_GAP_MAX:
             api_status = "⚠️ API NEEDS MINOR COMPLETION"
-        elif self.overall_api_score >= 80.0:
+        elif self.overall_api_score >= OVERALL_API_SCORE_MAJOR_GAP_MAX:
             api_status = "🔧 API NEEDS MAJOR COMPLETION"
         else:
             api_status = "❌ API IMPLEMENTATION INCOMPLETE"
@@ -546,15 +556,15 @@ class CompleteAPISystem:
                 "api_success_rate": endpoint_results["success_rate"],
             },
             "production_requirements": {
-                "endpoint_success_threshold": 95.0,
-                "performance_score_threshold": 90.0,
-                "documentation_threshold": 95.0,
-                "overall_score_threshold": 95.0,
+                "endpoint_success_threshold": ENDPOINT_SUCCESS_RATE_READY_MIN,
+                "performance_score_threshold": PERFORMANCE_SCORE_READY_MIN,
+                "documentation_threshold": DOCUMENTATION_COMPLETENESS_READY_MIN,
+                "overall_score_threshold": OVERALL_API_SCORE_READY_MIN,
                 "current_status": {
-                    "endpoint_success_met": endpoint_results["success_rate"] >= 95.0,
+                    "endpoint_success_met": endpoint_results["success_rate"] >= ENDPOINT_SUCCESS_RATE_READY_MIN,
                     "performance_met": performance_results["performance_ready"],
                     "documentation_met": documentation_results["documentation_ready"],
-                    "overall_score_met": self.overall_api_score >= 95.0,
+                    "overall_score_met": self.overall_api_score >= OVERALL_API_SCORE_READY_MIN,
                 },
             },
             "recommendations": self._generate_api_recommendations(endpoint_results, performance_results),
@@ -567,13 +577,13 @@ class CompleteAPISystem:
         """Generate API improvement recommendations"""
         recommendations = []
 
-        if endpoint_results["success_rate"] < 95.0:
+        if endpoint_results["success_rate"] < ENDPOINT_SUCCESS_RATE_READY_MIN:
             recommendations.append(f"Fix {endpoint_results['failed_tests']} failing API endpoints")
 
         if not performance_results["performance_ready"]:
             recommendations.append("Optimize API performance to meet targets")
 
-        if self.overall_api_score < 95.0:
+        if self.overall_api_score < OVERALL_API_SCORE_READY_MIN:
             recommendations.append(f"Improve overall API score from {self.overall_api_score:.1f}% to ≥95%")
 
         recommendations.extend(

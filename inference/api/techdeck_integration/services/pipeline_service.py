@@ -22,6 +22,15 @@ from ai.inference.api.techdeck_integration.utils.logger import get_request_logge
 from ai.inference.api.techdeck_integration.utils.validation import sanitize_input, validate_pipeline_config
 from ai.inference.api.techdeck_integration.websocket.progress_tracker import ProgressTracker, track_pipeline_execution
 
+# Pagination and complexity-scoring bounds — preserve exact values.
+MIN_PAGE_LIMIT = 1
+MAX_PAGE_LIMIT = 100
+DATA_SIZE_LARGE_MB = 100
+DATA_SIZE_MEDIUM_MB = 50
+DATA_SIZE_SMALL_MB = 10
+COMPLEXITY_HIGH_MIN = 15
+COMPLEXITY_MEDIUM_MIN = 8
+
 
 class PipelineStatus(Enum):
     """Pipeline execution status enumeration."""
@@ -310,7 +319,7 @@ class PipelineService:
 
         try:
             # Validate pagination
-            if limit < 1 or limit > 100:
+            if limit < MIN_PAGE_LIMIT or limit > MAX_PAGE_LIMIT:
                 raise ValidationError("Limit must be between 1 and 100")
             if offset < 0:
                 raise ValidationError("Offset must be non-negative")
@@ -545,7 +554,7 @@ class PipelineService:
 
         try:
             # Validate pagination
-            if limit < 1 or limit > 100:
+            if limit < MIN_PAGE_LIMIT or limit > MAX_PAGE_LIMIT:
                 raise ValidationError("Limit must be between 1 and 100")
             if offset < 0:
                 raise ValidationError("Offset must be non-negative")
@@ -909,11 +918,11 @@ class PipelineService:
 
             # Score based on data size
             data_size = config.get("data_size_mb", 0)
-            if data_size > 100:
+            if data_size > DATA_SIZE_LARGE_MB:
                 complexity_score += 5
-            elif data_size > 50:
+            elif data_size > DATA_SIZE_MEDIUM_MB:
                 complexity_score += 3
-            elif data_size > 10:
+            elif data_size > DATA_SIZE_SMALL_MB:
                 complexity_score += 1
 
             # Score based on advanced features
@@ -925,9 +934,9 @@ class PipelineService:
                 complexity_score += 1
 
             # Determine level
-            if complexity_score >= 15:
+            if complexity_score >= COMPLEXITY_HIGH_MIN:
                 return "high"
-            if complexity_score >= 8:
+            if complexity_score >= COMPLEXITY_MEDIUM_MIN:
                 return "medium"
             return "low"
 
