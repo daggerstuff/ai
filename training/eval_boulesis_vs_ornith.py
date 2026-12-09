@@ -47,6 +47,7 @@ import random
 import re
 import sys
 import time
+from dataclasses import dataclass
 
 import aiohttp
 
@@ -221,15 +222,25 @@ def therapist_user_prompt(client_line: str) -> str:
 # ---------------------------------------------------------------- generation
 
 
+@dataclass(frozen=True)
+class CallOverride:
+    """Per-attempt overrides for ``call_model`` transport limits."""
+
+    max_tokens: int | None = None
+    timeout_s: int | None = None
+
+
 async def call_model(
     session: aiohttp.ClientSession,
     arm: dict,
     sys_prompt: str,
     user_prompt: str,
     *,
-    max_tokens: int | None = None,
-    timeout_s: int | None = None,
+    override: CallOverride | None = None,
 ) -> tuple[str, dict, float]:
+    override = override or CallOverride()
+    max_tokens = override.max_tokens
+    timeout_s = override.timeout_s
     payload = {
         "model": arm["model"],
         "messages": [
@@ -424,7 +435,11 @@ async def run_arm(arm_name: str, scenarios: list[dict], client_lines: dict[str, 
             for attempt_n in range(1, _MAX_ATTEMPTS + 1):
                 try:
                     raw, meta, latency = await call_model(
-                        session, arm, sys_p, user_p, max_tokens=retry_max_tokens, timeout_s=retry_timeout
+                        session,
+                        arm,
+                        sys_p,
+                        user_p,
+                        override=CallOverride(max_tokens=retry_max_tokens, timeout_s=retry_timeout),
                     )
                 except Exception as exc:
                     print(

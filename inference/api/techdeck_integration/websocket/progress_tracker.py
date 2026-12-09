@@ -41,6 +41,18 @@ class ProgressType(Enum):
     SYSTEM_OPERATION = "system_operation"
 
 
+@dataclass(frozen=True)
+class ProgressPatch:
+    """One progress update passed to ``update_progress``."""
+
+    status: str
+    progress_percent: float
+    current_step: str
+    message: str
+    details: dict[str, Any] | None = None
+    estimated_time_remaining: int | None = None
+
+
 @dataclass
 class ProgressEvent:
     """Progress event data structure."""
@@ -279,18 +291,14 @@ class ProgressTracker:
             self.logger.error(f"Error starting progress tracking: {e}")
             raise WebSocketError(f"Failed to start progress tracking: {e!s}") from e
 
-    def update_progress(
-        self,
-        operation_id: str,
-        user_id: str,
-        status: str,
-        progress_percent: float,
-        current_step: str,
-        message: str,
-        details: dict[str, Any] | None = None,
-        estimated_time_remaining: int | None = None,
-    ):
+    def update_progress(self, operation_id: str, user_id: str, patch: ProgressPatch):
         """Update progress for an operation."""
+        status = patch.status
+        progress_percent = patch.progress_percent
+        current_step = patch.current_step
+        message = patch.message
+        details = patch.details
+        estimated_time_remaining = patch.estimated_time_remaining
         try:
             progress_key = f"progress:{operation_id}"
 
@@ -362,11 +370,13 @@ class ProgressTracker:
             self.update_progress(
                 operation_id=operation_id,
                 user_id=user_id,
-                status=ProgressStatus.COMPLETED.value,
-                progress_percent=100.0,
-                current_step="Completed",
-                message=message,
-                details=details or {},
+                patch=ProgressPatch(
+                    status=ProgressStatus.COMPLETED.value,
+                    progress_percent=100.0,
+                    current_step="Completed",
+                    message=message,
+                    details=details or {},
+                ),
             )
 
             self.logger.info(f"Operation {operation_id} completed successfully")
@@ -383,11 +393,13 @@ class ProgressTracker:
             self.update_progress(
                 operation_id=operation_id,
                 user_id=user_id,
-                status=ProgressStatus.FAILED.value,
-                progress_percent=0.0,
-                current_step="Failed",
-                message=error_message,
-                details=error_details or {},
+                patch=ProgressPatch(
+                    status=ProgressStatus.FAILED.value,
+                    progress_percent=0.0,
+                    current_step="Failed",
+                    message=error_message,
+                    details=error_details or {},
+                ),
             )
 
             self.logger.error(f"Operation {operation_id} failed: {error_message}")
@@ -402,10 +414,12 @@ class ProgressTracker:
             self.update_progress(
                 operation_id=operation_id,
                 user_id=user_id,
-                status=ProgressStatus.CANCELLED.value,
-                progress_percent=0.0,
-                current_step="Cancelled",
-                message=message,
+                patch=ProgressPatch(
+                    status=ProgressStatus.CANCELLED.value,
+                    progress_percent=0.0,
+                    current_step="Cancelled",
+                    message=message,
+                ),
             )
 
             self.logger.info(f"Operation {operation_id} cancelled by user {user_id}")
