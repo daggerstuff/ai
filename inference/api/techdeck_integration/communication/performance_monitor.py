@@ -18,6 +18,15 @@ from ai.inference.api.techdeck_integration.error_handling.custom_errors import (
 from ai.inference.api.techdeck_integration.integration.redis_client import RedisClient
 from ai.inference.api.techdeck_integration.utils.logger import get_request_logger
 
+# Performance SLA thresholds — preserve exact values.
+SUB_50MS_THRESHOLD_MS = 50.0
+SUB_50MS_COMPLIANCE_TARGET = 0.95
+SUB_50MS_COMPLIANCE_ALERT_MIN = 0.90
+SUB_50MS_COMPLIANCE_HIGH_SEVERITY_MAX = 0.80
+ERROR_RATE_ALERT_MAX = 0.1
+MIN_KEY_PARTS_FOR_STAGE = 3
+MIN_TREND_SAMPLES = 5
+
 
 @dataclass
 class PerformanceMetric:
@@ -231,11 +240,11 @@ class PerformanceMonitor:
             self._update_performance_statistics(metric)
 
             # Log sub-50ms compliance
-            if unit == "milliseconds" and value <= 50.0:
+            if unit == "milliseconds" and value <= SUB_50MS_THRESHOLD_MS:
                 self.logger.debug(
                     f"Sub-50ms compliance achieved: {metric_name} = {value:.2f}ms for execution {execution_id}"
                 )
-            elif unit == "milliseconds" and value > 50.0:
+            elif unit == "milliseconds" and value > SUB_50MS_THRESHOLD_MS:
                 self.logger.warning(
                     f"Sub-50ms compliance exceeded: {metric_name} = {value:.2f}ms for execution {execution_id}"
                 )
@@ -309,7 +318,7 @@ class PerformanceMonitor:
         try:
             # Update sub-50ms compliance rate
             if metric.unit == "milliseconds":
-                if metric.value <= 50.0:
+                if metric.value <= SUB_50MS_THRESHOLD_MS:
                     # Count as compliant
                     total_compliant = (
                         int(
@@ -406,7 +415,9 @@ class PerformanceMonitor:
                 measurement_period = min(measurement_period, len(all_values) * 1.0)  # Rough estimate
 
             # Count successes and failures (simplified)
-            successful_requests = len([v for v in all_values if v <= 50.0])  # Sub-50ms considered success
+            successful_requests = len(
+                [v for v in all_values if v <= SUB_50MS_THRESHOLD_MS]
+            )  # Sub-50ms considered success
             failed_requests = len(all_values) - successful_requests
 
             return PerformanceSummary(
@@ -448,7 +459,7 @@ class PerformanceMonitor:
                     parts = key.split(":")
                     execution_id = parts[0]
                     metric_name = parts[1]
-                    stage_name = parts[2] if len(parts) > 2 else None
+                    stage_name = parts[2] if len(parts) >= MIN_KEY_PARTS_FOR_STAGE else None
 
                     threshold = self.performance_thresholds.get(metric_name)
                     if threshold:
@@ -541,9 +552,9 @@ class PerformanceMonitor:
                 "threshold_violations": await self.check_performance_thresholds(),
                 "sub_50ms_compliance": {
                     "current_rate": self.performance_stats["sub_50ms_compliance_rate"],
-                    "target_rate": 0.95,  # 95% target
+                    "target_rate": SUB_50MS_COMPLIANCE_TARGET,  # 95% target
                     "status": "meeting_target"
-                    if self.performance_stats["sub_50ms_compliance_rate"] >= 0.95
+                    if self.performance_stats["sub_50ms_compliance_rate"] >= SUB_50MS_COMPLIANCE_TARGET
                     else "below_target",
                 },
                 "performance_trends": self._calculate_performance_trends(),
@@ -555,7 +566,7 @@ class PerformanceMonitor:
                 parts = key.split(":")
                 execution_id = parts[0]
                 metric_name = parts[1]
-                stage_name = parts[2] if len(parts) > 2 else None
+                stage_name = parts[2] if len(parts) >= MIN_KEY_PARTS_FOR_STAGE else None
 
                 if execution_id not in dashboard["current_performance"]:
                     dashboard["current_performance"][execution_id] = {}
@@ -597,7 +608,7 @@ class PerformanceMonitor:
                 if buffer:
                     recent_metrics.extend(list(buffer)[-10:])  # Last 10 values
 
-            if len(recent_metrics) >= 5:
+            if len(recent_metrics) >= MIN_TREND_SAMPLES:
                 # Calculate trend (simplified)
                 first_half = recent_metrics[: len(recent_metrics) // 2]
                 second_half = recent_metrics[len(recent_metrics) // 2 :]
@@ -629,11 +640,11 @@ class PerformanceMonitor:
         try:
             # Check sub-50ms compliance
             compliance_rate = dashboard["sub_50ms_compliance"]["current_rate"]
-            if compliance_rate < 0.90:  # Below 90%
+            if compliance_rate < SUB_50MS_COMPLIANCE_ALERT_MIN:  # Below 90%
                 alerts.append(
                     {
                         "type": "compliance_warning",
-                        "severity": "high" if compliance_rate < 0.80 else "medium",
+                        "severity": "high" if compliance_rate < SUB_50MS_COMPLIANCE_HIGH_SEVERITY_MAX else "medium",
                         "message": f"Sub-50ms compliance rate is {compliance_rate:.1%}",
                         "recommendation": "Investigate performance bottlenecks",
                     }
@@ -668,7 +679,7 @@ class PerformanceMonitor:
                     dashboard["overall_stats"]["threshold_violations"]
                     / dashboard["overall_stats"]["total_metrics_recorded"]
                 )
-                if error_rate > 0.1:  # More than 10% violations
+                if error_rate > ERROR_RATE_ALERT_MAX:  # More than 10% violations
                     alerts.append(
                         {
                             "type": "high_error_rate",
@@ -809,7 +820,7 @@ class PerformanceMonitor:
 
         # Check sub-50ms compliance
         compliance_rate = summary.get("sub_50ms_compliance_rate", 0.0)
-        if compliance_rate < 0.95:
+        if compliance_rate < SUB_50MS_COMPLIANCE_TARGET:
             recommendations.append(
                 f"Sub-50ms compliance rate is {compliance_rate:.1%} (target: 95%). "
                 "Consider optimizing critical path operations."
@@ -831,7 +842,7 @@ class PerformanceMonitor:
 
         # Check average response time
         avg_time = summary.get("average_response_time", 0.0)
-        if avg_time > 50.0:
+        if avg_time > SUB_50MS_THRESHOLD_MS:
             recommendations.append(
                 f"Average response time is {avg_time:.1f}ms (target: <50ms). "
                 "Consider performance optimization strategies."

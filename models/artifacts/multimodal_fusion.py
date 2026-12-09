@@ -33,6 +33,9 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 
+HIGH_CONFLICT_THRESHOLD = 0.8
+
+
 @dataclass
 class ModalityWeights:
     """Weights for different modalities in fusion."""
@@ -299,7 +302,7 @@ class MultimodalFusion:
             return False
 
         # Check for extreme conflict
-        if fused_state.conflict_score > 0.8:
+        if fused_state.conflict_score > HIGH_CONFLICT_THRESHOLD:
             logger.warning(f"High modality conflict detected: {fused_state.conflict_score:.2f}")
             return False
 

@@ -68,6 +68,18 @@ BIAS_PATTERNS = [
 
 VALID_EMOTIONS = [e.value for e in EmotionCategory]
 
+# Clinical-safety thresholds — preserve exact values (PIX-5312).
+LOW_CONFIDENCE_ISSUE_THRESHOLD = 0.3
+RETRAIN_RECOMMENDATION_THRESHOLD = 0.5
+BIAS_REVIEW_THRESHOLD = 0.6
+EMOTION_CONSISTENCY_REVIEW_THRESHOLD = 0.4
+CONFIDENCE_VALIDITY_MIN = 0.5
+CONFIDENCE_FLOOR = 0.1
+CONFIDENCE_CEILING = 1.0
+CONFIDENCE_WEIGHT_BASIC = 0.4
+CONFIDENCE_WEIGHT_CONSISTENCY = 0.3
+CONFIDENCE_WEIGHT_BIAS = 0.3
+
 
 def validate_emotion_result(emotion_data: EmotionData) -> EmotionValidationResult:
     """Validate emotion detection result with bias detection"""
@@ -82,7 +94,7 @@ def validate_emotion_result(emotion_data: EmotionData) -> EmotionValidationResul
     if not emotion_data.context or emotion_data.context.strip() == "":
         issues.append("Missing emotional context")
 
-    if emotion_data.confidence < 0.3:
+    if emotion_data.confidence < LOW_CONFIDENCE_ISSUE_THRESHOLD:
         issues.append("Low emotion detection confidence")
 
     # Check for valid emotion categories
@@ -120,22 +132,26 @@ def validate_emotion_result(emotion_data: EmotionData) -> EmotionValidationResul
         bias_score = detect_bias_patterns(emotion_data.response_text, emotion_data.participant_demographics)
 
     # Generate recommendations
-    if emotion_data.confidence < 0.5:
+    if emotion_data.confidence < RETRAIN_RECOMMENDATION_THRESHOLD:
         recommendations.append("Consider retraining emotion detection model with more diverse data")
 
-    if bias_score > 0.6:
+    if bias_score > BIAS_REVIEW_THRESHOLD:
         recommendations.append("Review training data for demographic bias in emotional responses")
 
-    if emotion_consistency < 0.4:
+    if emotion_consistency < EMOTION_CONSISTENCY_REVIEW_THRESHOLD:
         recommendations.append("Enhance context understanding in emotion detection algorithms")
 
     # Calculate overall confidence
-    basic_confidence = max(0.1, emotion_data.confidence)
-    overall_confidence = 0.4 * basic_confidence + 0.3 * emotion_consistency + 0.3 * (1 - bias_score)
-    overall_confidence = max(0.1, min(1.0, overall_confidence))
+    basic_confidence = max(CONFIDENCE_FLOOR, emotion_data.confidence)
+    overall_confidence = (
+        CONFIDENCE_WEIGHT_BASIC * basic_confidence
+        + CONFIDENCE_WEIGHT_CONSISTENCY * emotion_consistency
+        + CONFIDENCE_WEIGHT_BIAS * (1 - bias_score)
+    )
+    overall_confidence = max(CONFIDENCE_FLOOR, min(CONFIDENCE_CEILING, overall_confidence))
 
     # Determine validity
-    is_valid = len(issues) == 0 and bias_score < 0.6 and overall_confidence > 0.5
+    is_valid = len(issues) == 0 and bias_score < BIAS_REVIEW_THRESHOLD and overall_confidence > CONFIDENCE_VALIDITY_MIN
 
     return EmotionValidationResult(
         is_valid=is_valid,

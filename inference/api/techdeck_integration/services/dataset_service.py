@@ -25,6 +25,12 @@ from ai.inference.api.techdeck_integration.utils.file_handler import FileHandler
 from ai.inference.api.techdeck_integration.utils.logger import get_request_logger
 from ai.inference.api.techdeck_integration.utils.validation import sanitize_input, validate_dataset_metadata
 
+# Service bounds — preserve exact values.
+MIN_PAGE_LIMIT = 1
+MAX_PAGE_LIMIT = 100
+MIN_SEARCH_QUERY_CHARS = 2
+BYTES_PER_KB = 1024.0
+
 
 class DatasetService:
     """Service for dataset management operations."""
@@ -296,7 +302,7 @@ class DatasetService:
 
         try:
             # Validate pagination
-            if limit < 1 or limit > 100:
+            if limit < MIN_PAGE_LIMIT or limit > MAX_PAGE_LIMIT:
                 raise ValidationError("Limit must be between 1 and 100")
             if offset < 0:
                 raise ValidationError("Offset must be non-negative")
@@ -532,7 +538,7 @@ class DatasetService:
 
         try:
             # Validate query
-            if not query or len(query.strip()) < 2:
+            if not query or len(query.strip()) < MIN_SEARCH_QUERY_CHARS:
                 raise ValidationError("Search query must be at least 2 characters long")
 
             query = sanitize_input(query.strip().lower())
@@ -696,7 +702,7 @@ class DatasetService:
     def _format_file_size(self, size_bytes: int) -> str:
         """Format file size in human-readable format."""
         for unit in ["B", "KB", "MB", "GB"]:
-            if size_bytes < 1024.0:
+            if size_bytes < BYTES_PER_KB:
                 return f"{size_bytes:.1f} {unit}"
 
             size_bytes /= 1024.0

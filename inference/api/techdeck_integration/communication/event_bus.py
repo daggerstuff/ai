@@ -17,6 +17,9 @@ from ai.inference.api.techdeck_integration.error_handling.custom_errors import E
 from ai.inference.api.techdeck_integration.integration.redis_client import RedisClient
 from ai.inference.api.techdeck_integration.utils.logger import get_request_logger, log_performance_metric
 
+# Latency SLA — preserve exact value.
+SUB_50MS_THRESHOLD_MS = 50.0
+
 
 class EventType(Enum):
     """Standardized event types for pipeline communication."""
@@ -114,7 +117,7 @@ class EventHandler:
 
             # Log performance metrics
             duration_ms = (time.time() - start_time) * 1000
-            if duration_ms > 50:  # Sub-50ms requirement
+            if duration_ms > SUB_50MS_THRESHOLD_MS:  # Sub-50ms requirement
                 self.logger.warning(
                     f"Event handler {self.name} took {duration_ms:.2f}ms for execution {event.execution_id}"
                 )
@@ -378,7 +381,7 @@ class EventBus:
         self.metrics["average_processing_time_ms"] = new_avg
 
         # Log performance warnings
-        if processing_time_ms > 50:  # Sub-50ms requirement
+        if processing_time_ms > SUB_50MS_THRESHOLD_MS:  # Sub-50ms requirement
             self.logger.warning(f"Event processing took {processing_time_ms:.2f}ms (average: {new_avg:.2f}ms)")
 
     def _validate_event(self, event: EventMessage) -> None:

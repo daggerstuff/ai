@@ -16,6 +16,10 @@ from typing import Any
 from ai.inference.api.mcp_server.integration.mongodb_client import MCPMongoDBClient
 from ai.inference.api.mcp_server.integration.redis_client import MCPRedisClient
 
+# Agent liveness window — preserve exact value.
+AGENT_ACTIVE_WINDOW_SECONDS = 300
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -145,7 +149,7 @@ class AgentHealthChecker:
     async def check_health(self, agent: Agent) -> dict[str, Any]:
         """Perform health check on agent."""
         # Baseline health check logic
-        is_alive = (datetime.now(UTC) - agent.last_seen).total_seconds() < 300
+        is_alive = (datetime.now(UTC) - agent.last_seen).total_seconds() < AGENT_ACTIVE_WINDOW_SECONDS
         health_status = "healthy" if is_alive and agent.status == AgentStatus.ACTIVE else "degraded"
         return {
             "agent_id": agent.id,

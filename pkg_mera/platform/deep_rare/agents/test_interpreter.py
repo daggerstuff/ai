@@ -103,6 +103,9 @@ _REFERENCE_RANGES: dict[str, tuple[float, float, str]] = {
 }
 
 
+BROAD_DIFFERENTIAL_MIN = 5
+
+
 def _check_reference_range(test: TestResult) -> tuple[bool, str | None]:
     """Check if a lab test value falls within reference range.
 
@@ -231,7 +234,7 @@ class TestInterpreter:
 
         # Check if differential is still broad (>5 active hypotheses)
         active_hyps = [h for h in hypotheses if h.disease_name not in eliminated]
-        if len(active_hyps) > 5:
+        if len(active_hyps) > BROAD_DIFFERENTIAL_MIN:
             additional_tests = self._recommend_tests(active_hyps, tests)
 
         reasoning = self._build_reasoning(

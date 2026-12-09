@@ -23,6 +23,15 @@ from ai.inference.api.techdeck_integration.utils.logger import get_request_logge
 from ai.inference.api.techdeck_integration.utils.validation import sanitize_input, validate_validation_request
 
 # Initialize blueprint
+# Validation thresholds — preserve exact values.
+MAX_BATCH_ITEMS = 500
+DATA_QUALITY_SCORE_PASS_MIN = 0.8
+BIAS_DETECTION_THRESHOLD_PRIMARY = 0.1
+BIAS_DETECTION_THRESHOLD_SECONDARY = 0.05
+COMPLIANCE_RISK_SCORE_MAX = 30
+MAX_PATIENT_AGE = 150
+
+
 validation_bp = Blueprint("validation", __name__)
 logger = logging.getLogger(__name__)
 
@@ -393,8 +402,8 @@ def batch_validate():
         if len(items) == 0:
             raise ValidationError("Items list cannot be empty")
 
-        if len(items) > 500:  # Batch size limit
-            raise ValidationError("Batch size cannot exceed 500 items")
+        if len(items) > MAX_BATCH_ITEMS:  # Batch size limit
+            raise ValidationError(f"Batch size cannot exceed {MAX_BATCH_ITEMS} items")
 
         # Sanitize inputs
         items = [sanitize_input(item) for item in items]
@@ -533,12 +542,12 @@ def _perform_quality_checks(
             check_results["completeness"] = {
                 "score": completeness_score,
                 "issues": completeness_issues,
-                "passed": completeness_score >= 0.8,
+                "passed": completeness_score >= DATA_QUALITY_SCORE_PASS_MIN,
             }
             total_score += completeness_score
             check_count += 1
 
-            if completeness_score < 0.8:
+            if completeness_score < DATA_QUALITY_SCORE_PASS_MIN:
                 recommendations.append("Improve data completeness by filling missing required fields")
 
         # Consistency check
@@ -547,12 +556,12 @@ def _perform_quality_checks(
             check_results["consistency"] = {
                 "score": consistency_score,
                 "issues": consistency_issues,
-                "passed": consistency_score >= 0.8,
+                "passed": consistency_score >= DATA_QUALITY_SCORE_PASS_MIN,
             }
             total_score += consistency_score
             check_count += 1
 
-            if consistency_score < 0.8:
+            if consistency_score < DATA_QUALITY_SCORE_PASS_MIN:
                 recommendations.append("Review data consistency issues and standardize formats")
 
         # Accuracy check
@@ -561,12 +570,12 @@ def _perform_quality_checks(
             check_results["accuracy"] = {
                 "score": accuracy_score,
                 "issues": accuracy_issues,
-                "passed": accuracy_score >= 0.8,
+                "passed": accuracy_score >= DATA_QUALITY_SCORE_PASS_MIN,
             }
             total_score += accuracy_score
             check_count += 1
 
-            if accuracy_score < 0.8:
+            if accuracy_score < DATA_QUALITY_SCORE_PASS_MIN:
                 recommendations.append("Validate data accuracy against known standards")
 
         # Calculate overall score
@@ -594,7 +603,7 @@ def _perform_bias_detection(
         if detection_type == "demographic":
             # Check for demographic bias
             bias_score = 0.15  # Placeholder score
-            if bias_score > 0.1:
+            if bias_score > BIAS_DETECTION_THRESHOLD_PRIMARY:
                 bias_detected = True
                 bias_types.append("demographic_representation")
                 flagged_items.append(
@@ -609,7 +618,7 @@ def _perform_bias_detection(
         elif detection_type == "content":
             # Check for content bias
             bias_score = 0.08  # Placeholder score
-            if bias_score > 0.05:
+            if bias_score > BIAS_DETECTION_THRESHOLD_SECONDARY:
                 bias_detected = True
                 bias_types.append("content_bias")
                 flagged_items.append(
@@ -675,7 +684,7 @@ def _perform_compliance_check(data: dict[str, Any], compliance_type: str, option
                 recommendations.append("Verify data subject consent before processing")
 
         # Calculate compliance status
-        compliant = len(violations) == 0 or risk_score < 30
+        compliant = len(violations) == 0 or risk_score < COMPLIANCE_RISK_SCORE_MAX
 
         return {
             "compliant": compliant,
@@ -891,7 +900,7 @@ def _check_completeness(data: dict[str, Any], _dataset_context: dict[str, Any] |
     completeness_score = non_empty_fields / total_fields if total_fields > 0 else 0.0
     issues = []
 
-    if completeness_score < 0.8:
+    if completeness_score < DATA_QUALITY_SCORE_PASS_MIN:
         issues.append(f"Data completeness is {completeness_score:.1%}, below recommended 80%")
 
     return completeness_score, issues
@@ -917,7 +926,7 @@ def _check_accuracy(data: dict[str, Any], _dataset_context: dict[str, Any] | Non
     issues = []
 
     # Basic accuracy checks
-    if "age" in data and isinstance(data["age"], (int, float)) and (data["age"] < 0 or data["age"] > 150):
+    if "age" in data and isinstance(data["age"], (int, float)) and (data["age"] < 0 or data["age"] > MAX_PATIENT_AGE):
         issues.append("Age value appears to be outside reasonable range")
         accuracy_score -= 0.2
 

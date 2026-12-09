@@ -22,6 +22,9 @@ from ai.inference.api.techdeck_integration.error_handling.custom_errors import (
 )
 from ai.inference.api.techdeck_integration.utils.validation import sanitize_input
 
+# File-size formatting bound — preserve exact value.
+BYTES_PER_KB = 1024.0
+
 
 class FileHandler:
     """Secure file handling and storage management."""
@@ -364,7 +367,7 @@ class FileHandler:
         """Format file size in human-readable format."""
         try:
             for unit in ["B", "KB", "MB", "GB"]:
-                if size_bytes < 1024.0:
+                if size_bytes < BYTES_PER_KB:
                     return f"{size_bytes:.1f} {unit}"
 
                 size_bytes /= 1024.0

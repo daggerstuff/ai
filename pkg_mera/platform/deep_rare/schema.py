@@ -127,6 +127,11 @@ EvidenceGrade = Literal[
 # ---------------------------------------------------------------------------
 
 
+# Validation bounds — preserve exact values.
+MIN_CONVERGENCE_HISTORY_SAMPLES = 2
+MAX_PATIENT_AGE = 150
+
+
 class SymptomProfile(BaseModel):
     """Structured representation of a patient symptom with clinical metadata."""
 
@@ -354,7 +359,7 @@ class RareDiseaseState(BaseModel):
         if len(self.top_hypotheses_history) < self.convergence_window:
             return False
         recent = self.top_hypotheses_history[-self.convergence_window :]
-        if len(recent) < 2:
+        if len(recent) < MIN_CONVERGENCE_HISTORY_SAMPLES:
             return False
         first = recent[0]
         return all(h == first for h in recent[1:])
@@ -551,7 +556,7 @@ class PatientCase(BaseModel):
     @field_validator("patient_age")
     @classmethod
     def _check_age(cls, value: int | None) -> int | None:
-        if value is not None and (value < 0 or value > 150):
+        if value is not None and (value < 0 or value > MAX_PATIENT_AGE):
             raise ValueError("patient_age must be between 0 and 150")
         return value
 

@@ -58,6 +58,10 @@ _SEVERITY_WEIGHTS: dict[str, float] = {
 _FUZZY_THRESHOLD: float = 0.75
 
 
+# Hypothesis-generation threshold — preserve exact value.
+MIN_HYPOTHESIS_PROBABILITY = 0.05
+
+
 class SymptomAnalyzer:
     """Sub-agent that analyzes symptoms and maps them to rare disease phenotypes.
 
@@ -130,7 +134,7 @@ class SymptomAnalyzer:
             probability_matrix[disease_name] = probability
 
             # Create hypothesis for diseases with meaningful probability
-            if probability > 0.05:
+            if probability > MIN_HYPOTHESIS_PROBABILITY:
                 matching = self._find_matching_symptoms(symptom_names, profile)
                 missing = self._find_missing_symptoms(symptom_names, profile)
                 ci_lower, ci_upper = self._estimate_ci(probability, len(matching))
