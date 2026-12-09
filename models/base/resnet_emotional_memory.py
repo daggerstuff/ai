@@ -229,6 +229,19 @@ class EmotionalMemoryPool(nn.Module):
         return output, new_memory
 
 
+@dataclass
+class HumanContextConfig:
+    """Configuration for the Human Context Layer."""
+
+    hidden_size: int
+    num_attention_heads: int
+    memory_size: int
+    memory_heads: int
+    context_window_size: int
+    dropout: float = 0.1
+    layer_norm_eps: float = 1e-6
+
+
 class HumanContextLayer(nn.Module):
     """
     The "Human Context Layer" - models long-term emotional context.
@@ -241,36 +254,29 @@ class HumanContextLayer(nn.Module):
     Named after the PIX-003 requirement for a "Human Context Layer".
     """
 
-    def __init__(
-        self,
-        hidden_size: int,
-        num_attention_heads: int,
-        memory_size: int,
-        memory_heads: int,
-        context_window_size: int,
-        dropout: float = 0.1,
-        layer_norm_eps: float = 1e-6,
-    ):
+    def __init__(self, config: HumanContextConfig):
         super().__init__()
+        hidden_size = config.hidden_size
         self.hidden_size = hidden_size
-        self.context_window_size = context_window_size
+        self.context_window_size = config.context_window_size
+        dropout = config.dropout
 
         self.attention = nn.MultiheadAttention(
             embed_dim=hidden_size,
-            num_heads=num_attention_heads,
+            num_heads=config.num_attention_heads,
             dropout=dropout,
             batch_first=True,
         )
 
         self.emotional_memory = EmotionalMemoryPool(
             hidden_size=hidden_size,
-            memory_size=memory_size,
-            memory_heads=memory_heads,
+            memory_size=config.memory_size,
+            memory_heads=config.memory_heads,
             dropout=dropout,
         )
 
-        self.norm1 = nn.LayerNorm(hidden_size, eps=layer_norm_eps)
-        self.norm2 = nn.LayerNorm(hidden_size, eps=layer_norm_eps)
+        self.norm1 = nn.LayerNorm(hidden_size, eps=config.layer_norm_eps)
+        self.norm2 = nn.LayerNorm(hidden_size, eps=config.layer_norm_eps)
 
         self.context_gate = nn.Linear(hidden_size * 2, hidden_size)
         self.dropout = nn.Dropout(dropout)
@@ -360,13 +366,15 @@ class ResNetEmotionalMemory(nn.Module):
             self.stochastic_depths = None
 
         self.human_context_layer = HumanContextLayer(
-            hidden_size=config.hidden_size,
-            num_attention_heads=config.num_attention_heads,
-            memory_size=config.memory_size,
-            memory_heads=config.memory_heads,
-            context_window_size=config.context_window_size,
-            dropout=config.dropout,
-            layer_norm_eps=config.layer_norm_eps,
+            HumanContextConfig(
+                hidden_size=config.hidden_size,
+                num_attention_heads=config.num_attention_heads,
+                memory_size=config.memory_size,
+                memory_heads=config.memory_heads,
+                context_window_size=config.context_window_size,
+                dropout=config.dropout,
+                layer_norm_eps=config.layer_norm_eps,
+            )
         )
 
         self.output_norm = nn.LayerNorm(config.hidden_size, eps=config.layer_norm_eps)

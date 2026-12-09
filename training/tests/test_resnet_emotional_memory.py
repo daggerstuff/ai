@@ -17,6 +17,7 @@ from torch import nn
 
 from models.base.resnet_emotional_memory import (
     EmotionalMemoryPool,
+    HumanContextConfig,
     HumanContextLayer,
     ResidualBlock,
     ResNetEmotionalMemory,
@@ -187,11 +188,13 @@ class TestHumanContextLayer:
     def test_output_shape(self):
         """Test that output shape matches input shape."""
         layer = HumanContextLayer(
-            hidden_size=256,
-            num_attention_heads=8,
-            memory_size=32,
-            memory_heads=4,
-            context_window_size=16,
+            HumanContextConfig(
+                hidden_size=256,
+                num_attention_heads=8,
+                memory_size=32,
+                memory_heads=4,
+                context_window_size=16,
+            )
         )
 
         x = torch.randn(2, 16, 256)
@@ -203,11 +206,13 @@ class TestHumanContextLayer:
     def test_with_attention_mask(self):
         """Test with attention mask."""
         layer = HumanContextLayer(
-            hidden_size=128,
-            num_attention_heads=4,
-            memory_size=16,
-            memory_heads=2,
-            context_window_size=8,
+            HumanContextConfig(
+                hidden_size=128,
+                num_attention_heads=4,
+                memory_size=16,
+                memory_heads=2,
+                context_window_size=8,
+            )
         )
 
         x = torch.randn(2, 16, 128)
