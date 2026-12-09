@@ -185,6 +185,52 @@ def disconnect(_ctx, agent_id: str, force: bool):
         raise click.Abort() from e
 
 
+def _load_tool_params(params: str | None, params_file: str | None) -> dict[str, Any] | None:
+    """Parse and merge tool parameters from CLI JSON string and/or file."""
+    if not params and not params_file:
+        click.echo("❌ Either --params or --params-file must be provided", err=True)
+        return None
+
+    tool_params: dict[str, Any] = {}
+    if params:
+        try:
+            tool_params = json.loads(params)
+        except json.JSONDecodeError as e:
+            click.echo(f"❌ Invalid JSON in --params: {e}", err=True)
+            return None
+
+    if params_file:
+        try:
+            with open(params_file) as f:
+                tool_params.update(json.load(f))
+        except (json.JSONDecodeError, FileNotFoundError) as e:
+            click.echo(f"❌ Error loading params file: {e}", err=True)
+            return None
+
+    return tool_params
+
+
+def _display_sync_result(result: dict[str, Any]) -> None:
+    """Render synchronous MCP tool execution output."""
+    if not result["success"]:
+        click.echo(
+            f"❌ Tool execution failed: {result.get('error', 'Unknown error')}",
+            err=True,
+        )
+        return
+
+    click.echo("✅ Tool execution completed successfully!")
+    if "result" in result:
+        click.echo("📊 Results:")
+        rendered = (
+            json.dumps(result["result"], indent=2) if isinstance(result["result"], dict) else str(result["result"])
+        )
+        click.echo(rendered)
+    if "metadata" in result:
+        click.echo("📋 Metadata:")
+        click.echo(json.dumps(result["metadata"], indent=2))
+
+
 @mcp_connect_group.command()
 @click.option("--agent-id", required=True, help="MCP agent ID")
 @click.option("--tool", required=True, help="Tool name to execute")
@@ -205,63 +251,21 @@ def execute(
         config_obj = get_config()
         auth_manager = AuthManager(config_obj)
 
-        # Validate that we have parameters
-        if not params and not params_file:
-            click.echo("❌ Either --params or --params-file must be provided", err=True)
+        tool_params = _load_tool_params(params, params_file)
+        if tool_params is None:
             return
-
-        # Load parameters
-        tool_params = {}
-        if params:
-            try:
-                tool_params = json.loads(params)
-            except json.JSONDecodeError as e:
-                click.echo(f"❌ Invalid JSON in --params: {e}", err=True)
-                return
-
-        if params_file:
-            try:
-                with open(params_file) as f:
-                    file_params = json.load(f)
-                    tool_params.update(file_params)
-            except (json.JSONDecodeError, FileNotFoundError) as e:
-                click.echo(f"❌ Error loading params file: {e}", err=True)
-                return
 
         click.echo(f"🔧 Executing tool '{tool}' on agent {agent_id}...")
 
         if async_mode:
-            # Async execution
             execution_id = _execute_tool_async(auth_manager, agent_id, tool, tool_params)
             click.echo("🚀 Async execution started!")
             click.echo(f"🆔 Execution ID: {execution_id}")
             click.echo(f"📊 Monitor with: pixelated mcp-connect status --execution-id {execution_id}")
-        else:
-            # Sync execution
-            click.echo("⏳ Executing tool (this may take a while)...")
+            return
 
-            result = _execute_tool_sync(auth_manager, agent_id, tool, tool_params)
-
-            if result["success"]:
-                click.echo("✅ Tool execution completed successfully!")
-
-                # Display results
-                if "result" in result:
-                    click.echo("📊 Results:")
-                    if isinstance(result["result"], dict):
-                        click.echo(json.dumps(result["result"], indent=2))
-                    else:
-                        click.echo(str(result["result"]))
-
-                if "metadata" in result:
-                    click.echo("📋 Metadata:")
-                    click.echo(json.dumps(result["metadata"], indent=2))
-
-            else:
-                click.echo(
-                    f"❌ Tool execution failed: {result.get('error', 'Unknown error')}",
-                    err=True,
-                )
+        click.echo("⏳ Executing tool (this may take a while)...")
+        _display_sync_result(_execute_tool_sync(auth_manager, agent_id, tool, tool_params))
 
     except Exception as e:
         logger.error(f"Tool execution failed: {e}")
@@ -337,6 +341,41 @@ def test(_ctx, agent_id: str, capability: str):
         raise click.Abort() from e
 
 
+def _handle_interactive_command(auth_manager: AuthManager, user_input: str) -> bool:
+    """Process one interactive MCP command. Returns False to exit the loop."""
+    lowered = user_input.lower()
+    if lowered in ["exit", "quit"]:
+        click.echo("👋 Interactive session ended")
+        return False
+    if lowered == "help":
+        _display_interactive_help()
+        return True
+
+    parts = user_input.split()
+    if not parts:
+        return True
+
+    command = parts[0]
+    if command == "agents":
+        _display_agents_summary(_get_mcp_agents(auth_manager, "all"))
+    elif command == "connect":
+        if len(parts) < MIN_PATH_PARTS:
+            click.echo("❌ Usage: connect <host> <port>")
+        else:
+            host, port = parts[1], int(parts[2])
+            click.echo(f"Connecting to {host}:{port}...")
+    elif command == "execute":
+        if len(parts) < MIN_PATH_PARTS:
+            click.echo("❌ Usage: execute <agent-id> <tool>")
+        else:
+            agent_id, tool = parts[1], parts[2]
+            click.echo(f"Executing {tool} on {agent_id}...")
+    else:
+        click.echo(f"❌ Unknown command: {command}")
+        click.echo("Type 'help' for available commands")
+    return True
+
+
 @mcp_connect_group.command()
 @click.pass_context
 def interactive(_ctx):
@@ -352,50 +391,9 @@ def interactive(_ctx):
         while True:
             try:
                 user_input = click.prompt("mcp>", type=str)
-
-                if user_input.lower() in ["exit", "quit"]:
-                    click.echo("👋 Interactive session ended")
+                if not _handle_interactive_command(auth_manager, user_input):
                     break
-
-                if user_input.lower() == "help":
-                    _display_interactive_help()
-                    continue
-
-                # Parse command
-                parts = user_input.split()
-                if not parts:
-                    continue
-
-                command = parts[0]
-
-                if command == "agents":
-                    agents = _get_mcp_agents(auth_manager, "all")
-                    _display_agents_summary(agents)
-
-                elif command == "connect":
-                    if len(parts) < MIN_PATH_PARTS:
-                        click.echo("❌ Usage: connect <host> <port>")
-                        continue
-                    host, port = parts[1], int(parts[2])
-                    # Handle connect command
-                    click.echo(f"Connecting to {host}:{port}...")
-
-                elif command == "execute":
-                    if len(parts) < MIN_PATH_PARTS:
-                        click.echo("❌ Usage: execute <agent-id> <tool>")
-                        continue
-                    agent_id, tool = parts[1], parts[2]
-                    # Handle execute command
-                    click.echo(f"Executing {tool} on {agent_id}...")
-
-                else:
-                    click.echo(f"❌ Unknown command: {command}")
-                    click.echo("Type 'help' for available commands")
-
-            except KeyboardInterrupt:
-                click.echo("\n👋 Interactive session ended")
-                break
-            except EOFError:
+            except KeyboardInterrupt, EOFError:
                 click.echo("\n👋 Interactive session ended")
                 break
 

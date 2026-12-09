@@ -63,15 +63,103 @@ class Phase2Validator:
             "recommendations": [],
         }
 
+    def _run_check_group(
+        self,
+        checks: list[tuple[str, Any]],
+        issues: list[str],
+    ) -> int:
+        """Run a sequence of (label, callable -> int) checks, accumulating score and errors."""
+        score = 0
+        for label, check in checks:
+            try:
+                score += check()
+            except Exception as e:
+                issues.append(f"{label} failed: {e}")
+        return score
+
+    def _hipaa_check_phi_detection(self, phi_detector_cls: Any, phi_type_cls: Any) -> int:
+        detector = phi_detector_cls()
+        detections = detector.detect_phi("Patient John Doe, SSN: 123-45-6789, Phone: (555) 123-4567")
+        assert len(detections) >= MIN_DETECTIONS
+        assert any(d.phi_type == phi_type_cls.SSN for d in detections)
+        assert any(d.phi_type == phi_type_cls.PHONE for d in detections)
+        logger.info("✅ PHI detection works correctly")
+        return 20
+
+    def _hipaa_check_encryption(self, encryption_cls: Any) -> int:
+        encryption = encryption_cls()
+        test_phi = "Patient medical record data"
+        encrypted = encryption.encrypt_phi(test_phi)
+        assert encrypted != test_phi
+        assert encryption.decrypt_phi(encrypted) == test_phi
+        logger.info("✅ HIPAA encryption works correctly")
+        return 15
+
+    def _hipaa_check_storage(self, storage_cls: Any, phi_type_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                storage = storage_cls(db_path=tmp.name)
+                storage.log_phi_access(user_id="test_user", phi_type=phi_type_cls.NAME, action="access", success=True)
+                logger.info("✅ HIPAA storage works correctly")
+            finally:
+                os.unlink(tmp.name)
+        return 15
+
+    def _hipaa_check_access(self, validator_cls: Any, storage_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                validator = validator_cls(storage=storage_cls(db_path=tmp.name))
+                is_compliant, violations = validator.validate_data_access(
+                    user_id="authorized_user",
+                    data="Patient John Doe, DOB: 01/15/1980",
+                    context="medical_record",
+                )
+                assert isinstance(is_compliant, bool)
+                assert isinstance(violations, list)
+                logger.info("✅ HIPAA data access validation works")
+            finally:
+                os.unlink(tmp.name)
+        return 15
+
+    def _hipaa_check_data_storage(self, validator_cls: Any, storage_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                validator = validator_cls(storage=storage_cls(db_path=tmp.name))
+                is_compliant, violations = validator.validate_data_storage(
+                    data="Patient medical record with SSN: 123-45-6789",
+                    encrypted=False,
+                )
+                assert not is_compliant
+                assert len(violations) > 0
+                logger.info("✅ HIPAA storage validation works")
+            finally:
+                os.unlink(tmp.name)
+        return 15
+
+    def _hipaa_check_report(self, validator_cls: Any, storage_cls: Any, compliance_level_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                validator = validator_cls(storage=storage_cls(db_path=tmp.name))
+                report = validator.generate_compliance_report()
+                assert report.assessment_id is not None
+                assert report.compliance_level in [
+                    compliance_level_cls.COMPLIANT,
+                    compliance_level_cls.NON_COMPLIANT,
+                    compliance_level_cls.REQUIRES_REVIEW,
+                ]
+                assert 0 <= report.score <= MAX_SCORE
+                logger.info("✅ HIPAA compliance reporting works")
+            finally:
+                os.unlink(tmp.name)
+        return 10
+
     def validate_task_2_1_hipaa(self) -> tuple[int, list[str]]:
         """Validate Task 2.1: HIPAA Compliance Framework"""
         logger.info("Validating Task 2.1: HIPAA Compliance Framework")
-
         score = 0
-        issues = []
+        issues: list[str] = []
 
         try:
-            # Test 1: Import HIPAA framework
             try:
                 from hipaa_validator import (
                     ComplianceLevel,
@@ -88,132 +176,101 @@ class Phase2Validator:
                 issues.append(f"HIPAA framework import failed: {e}")
                 return score, issues
 
-            # Test 2: PHI Detection
-            try:
-                detector = PHIDetector()
-                test_data = "Patient John Doe, SSN: 123-45-6789, Phone: (555) 123-4567"
-                detections = detector.detect_phi(test_data)
-
-                assert len(detections) >= MIN_DETECTIONS  # Should detect SSN and phone
-                assert any(d.phi_type == PHIType.SSN for d in detections)
-                assert any(d.phi_type == PHIType.PHONE for d in detections)
-
-                score += 20
-                logger.info("✅ PHI detection works correctly")
-            except Exception as e:
-                issues.append(f"PHI detection failed: {e}")
-
-            # Test 3: HIPAA Encryption
-            try:
-                encryption = HIPAAEncryption()
-                test_phi = "Patient medical record data"
-
-                encrypted = encryption.encrypt_phi(test_phi)
-                decrypted = encryption.decrypt_phi(encrypted)
-
-                assert encrypted != test_phi
-                assert decrypted == test_phi
-
-                score += 15
-                logger.info("✅ HIPAA encryption works correctly")
-            except Exception as e:
-                issues.append(f"HIPAA encryption failed: {e}")
-
-            # Test 4: HIPAA Storage
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    storage = HIPAAStorage(db_path=tmp.name)
-
-                    # Test PHI access logging
-                    storage.log_phi_access(
-                        user_id="test_user",
-                        phi_type=PHIType.NAME,
-                        action="access",
-                        success=True,
-                    )
-
-                    score += 15
-                    logger.info("✅ HIPAA storage works correctly")
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"HIPAA storage failed: {e}")
-
-            # Test 5: Data Access Validation
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    validator = HIPAAValidator(storage=HIPAAStorage(db_path=tmp.name))
-
-                    test_data = "Patient John Doe, DOB: 01/15/1980"
-                    is_compliant, violations = validator.validate_data_access(
-                        user_id="authorized_user",
-                        data=test_data,
-                        context="medical_record",
-                    )
-
-                    # Should detect PHI and log access
-                    assert isinstance(is_compliant, bool)
-                    assert isinstance(violations, list)
-
-                    score += 15
-                    logger.info("✅ HIPAA data access validation works")
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"HIPAA data access validation failed: {e}")
-
-            # Test 6: Data Storage Validation
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    validator = HIPAAValidator(storage=HIPAAStorage(db_path=tmp.name))
-
-                    # Test unencrypted PHI storage (should fail)
-                    test_data = "Patient medical record with SSN: 123-45-6789"
-                    is_compliant, violations = validator.validate_data_storage(data=test_data, encrypted=False)
-
-                    # Should detect violation for unencrypted PHI
-                    assert not is_compliant
-                    assert len(violations) > 0
-
-                    score += 15
-                    logger.info("✅ HIPAA storage validation works")
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"HIPAA storage validation failed: {e}")
-
-            # Test 7: Compliance Report Generation
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    validator = HIPAAValidator(storage=HIPAAStorage(db_path=tmp.name))
-
-                    report = validator.generate_compliance_report()
-
-                    assert report.assessment_id is not None
-                    assert report.compliance_level in [
-                        ComplianceLevel.COMPLIANT,
-                        ComplianceLevel.NON_COMPLIANT,
-                        ComplianceLevel.REQUIRES_REVIEW,
-                    ]
-                    assert 0 <= report.score <= MAX_SCORE
-
-                    score += 10
-                    logger.info("✅ HIPAA compliance reporting works")
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"HIPAA compliance reporting failed: {e}")
-
+            score += self._run_check_group(
+                [
+                    ("PHI detection", lambda: self._hipaa_check_phi_detection(PHIDetector, PHIType)),
+                    ("HIPAA encryption", lambda: self._hipaa_check_encryption(HIPAAEncryption)),
+                    ("HIPAA storage", lambda: self._hipaa_check_storage(HIPAAStorage, PHIType)),
+                    ("HIPAA data access validation", lambda: self._hipaa_check_access(HIPAAValidator, HIPAAStorage)),
+                    ("HIPAA storage validation", lambda: self._hipaa_check_data_storage(HIPAAValidator, HIPAAStorage)),
+                    (
+                        "HIPAA compliance reporting",
+                        lambda: self._hipaa_check_report(HIPAAValidator, HIPAAStorage, ComplianceLevel),
+                    ),
+                ],
+                issues,
+            )
         except Exception as e:
             issues.append(f"Critical HIPAA framework error: {e}")
 
         return score, issues
 
+    def _soc2_check_monitoring(self, monitor_cls: Any) -> int:
+        monitor = monitor_cls()
+        metrics = monitor._collect_metrics()
+        assert "cpu_usage" in metrics
+        assert "memory_usage" in metrics
+        assert "disk_usage" in metrics
+        assert "timestamp" in metrics
+        logger.info("✅ SOC2 system monitoring works correctly")
+        return 20
+
+    def _soc2_check_storage(self, storage_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                storage_cls(db_path=tmp.name)
+                assert os.path.exists(tmp.name)
+                logger.info("✅ SOC2 storage works correctly")
+            finally:
+                os.unlink(tmp.name)
+        return 15
+
+    def _soc2_check_control_testing(self, validator_cls: Any, storage_cls: Any, status_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                validator = validator_cls(storage=storage_cls(db_path=tmp.name))
+                test_result = validator.test_control("CC6.1")
+                assert test_result.control_id == "CC6.1"
+                assert test_result.status in [
+                    status_cls.COMPLIANT,
+                    status_cls.NON_COMPLIANT,
+                    status_cls.PARTIALLY_COMPLIANT,
+                ]
+                assert isinstance(test_result.evidence, list)
+                logger.info("✅ SOC2 control testing works correctly")
+                validator.monitor.stop_monitoring()
+            finally:
+                os.unlink(tmp.name)
+        return 20
+
+    def _soc2_check_availability(self, monitor_cls: Any) -> int:
+        monitor = monitor_cls()
+        monitor.metrics_history = [
+            {"timestamp": datetime.now(UTC), "cpu_usage": 50.0, "memory_usage": 60.0, "uptime": 86400}
+        ]
+        availability_metrics = monitor.get_availability_metrics(hours=1)
+        assert "availability" in availability_metrics
+        assert "uptime" in availability_metrics
+        assert "incidents" in availability_metrics
+        logger.info("✅ SOC2 availability metrics work correctly")
+        return 15
+
+    def _soc2_check_assessment(self, validator_cls: Any, storage_cls: Any, status_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                validator = validator_cls(storage=storage_cls(db_path=tmp.name))
+                assessment = validator.generate_soc2_assessment(period_days=1)
+                assert assessment.assessment_id is not None
+                assert assessment.overall_status in [
+                    status_cls.COMPLIANT,
+                    status_cls.NON_COMPLIANT,
+                    status_cls.PARTIALLY_COMPLIANT,
+                ]
+                assert isinstance(assessment.principle_scores, dict)
+                assert len(assessment.control_results) > 0
+                logger.info("✅ SOC2 assessment generation works correctly")
+                validator.monitor.stop_monitoring()
+            finally:
+                os.unlink(tmp.name)
+        return 20
+
     def validate_task_2_2_soc2(self) -> tuple[int, list[str]]:
         """Validate Task 2.2: SOC2 Compliance Framework"""
         logger.info("Validating Task 2.2: SOC2 Compliance Framework")
-
         score = 0
-        issues = []
+        issues: list[str] = []
 
         try:
-            # Test 1: Import SOC2 framework
             try:
                 from soc2_validator import (
                     ComplianceStatus,
@@ -228,126 +285,107 @@ class Phase2Validator:
                 issues.append(f"SOC2 framework import failed: {e}")
                 return score, issues
 
-            # Test 2: System Monitoring
-            try:
-                monitor = SystemMonitor()
-
-                # Test metrics collection
-                metrics = monitor._collect_metrics()
-
-                assert "cpu_usage" in metrics
-                assert "memory_usage" in metrics
-                assert "disk_usage" in metrics
-                assert "timestamp" in metrics
-
-                score += 20
-                logger.info("✅ SOC2 system monitoring works correctly")
-            except Exception as e:
-                issues.append(f"SOC2 system monitoring failed: {e}")
-
-            # Test 3: SOC2 Storage
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    SOC2Storage(db_path=tmp.name)
-
-                    # Database should be initialized
-                    assert os.path.exists(tmp.name)
-
-                    score += 15
-                    logger.info("✅ SOC2 storage works correctly")
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"SOC2 storage failed: {e}")
-
-            # Test 4: Control Testing
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    validator = SOC2Validator(storage=SOC2Storage(db_path=tmp.name))
-
-                    # Test a specific control
-                    test_result = validator.test_control("CC6.1")
-
-                    assert test_result.control_id == "CC6.1"
-                    assert test_result.status in [
-                        ComplianceStatus.COMPLIANT,
-                        ComplianceStatus.NON_COMPLIANT,
-                        ComplianceStatus.PARTIALLY_COMPLIANT,
-                    ]
-                    assert isinstance(test_result.evidence, list)
-
-                    score += 20
-                    logger.info("✅ SOC2 control testing works correctly")
-
-                    # Stop monitoring
-                    validator.monitor.stop_monitoring()
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"SOC2 control testing failed: {e}")
-
-            # Test 5: Availability Metrics
-            try:
-                monitor = SystemMonitor()
-
-                # Simulate some metrics
-                monitor.metrics_history = [
-                    {
-                        "timestamp": datetime.now(UTC),
-                        "cpu_usage": 50.0,
-                        "memory_usage": 60.0,
-                        "uptime": 86400,
-                    }
-                ]
-
-                availability_metrics = monitor.get_availability_metrics(hours=1)
-
-                assert "availability" in availability_metrics
-                assert "uptime" in availability_metrics
-                assert "incidents" in availability_metrics
-
-                score += 15
-                logger.info("✅ SOC2 availability metrics work correctly")
-            except Exception as e:
-                issues.append(f"SOC2 availability metrics failed: {e}")
-
-            # Test 6: SOC2 Assessment
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    validator = SOC2Validator(storage=SOC2Storage(db_path=tmp.name))
-
-                    assessment = validator.generate_soc2_assessment(period_days=1)
-
-                    assert assessment.assessment_id is not None
-                    assert assessment.overall_status in [
-                        ComplianceStatus.COMPLIANT,
-                        ComplianceStatus.NON_COMPLIANT,
-                        ComplianceStatus.PARTIALLY_COMPLIANT,
-                    ]
-                    assert isinstance(assessment.principle_scores, dict)
-                    assert len(assessment.control_results) > 0
-
-                    score += 20
-                    logger.info("✅ SOC2 assessment generation works correctly")
-
-                    # Stop monitoring
-                    validator.monitor.stop_monitoring()
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"SOC2 assessment generation failed: {e}")
-
+            score += self._run_check_group(
+                [
+                    ("SOC2 system monitoring", lambda: self._soc2_check_monitoring(SystemMonitor)),
+                    ("SOC2 storage", lambda: self._soc2_check_storage(SOC2Storage)),
+                    (
+                        "SOC2 control testing",
+                        lambda: self._soc2_check_control_testing(SOC2Validator, SOC2Storage, ComplianceStatus),
+                    ),
+                    ("SOC2 availability metrics", lambda: self._soc2_check_availability(SystemMonitor)),
+                    (
+                        "SOC2 assessment generation",
+                        lambda: self._soc2_check_assessment(SOC2Validator, SOC2Storage, ComplianceStatus),
+                    ),
+                ],
+                issues,
+            )
         except Exception as e:
             issues.append(f"Critical SOC2 framework error: {e}")
 
         return score, issues
 
+    def _gdpr_check_detection(self, detector_cls: Any, category_cls: Any) -> int:
+        detector = detector_cls()
+        detections = detector.detect_personal_data("John Doe, email: john@example.com, IP: 192.168.1.1")
+        assert len(detections) >= MIN_DETECTIONS
+        categories = [category for category, _ in detections]
+        assert category_cls.PERSONAL_DATA in categories or category_cls.ONLINE_IDENTIFIERS in categories
+        logger.info("✅ GDPR personal data detection works correctly")
+        return 20
+
+    def _gdpr_check_storage(self, storage_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                storage_cls(db_path=tmp.name)
+                assert os.path.exists(tmp.name)
+                logger.info("✅ GDPR storage works correctly")
+            finally:
+                os.unlink(tmp.name)
+        return 15
+
+    def _gdpr_check_processing(self, validator_cls: Any, storage_cls: Any, legal_basis_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                validator = validator_cls(storage=storage_cls(db_path=tmp.name))
+                is_compliant, violations = validator.validate_data_processing(
+                    data="User John Doe, email: john@example.com",
+                    purpose=ProcessingPurpose.SERVICE_PROVISION,
+                    legal_basis=legal_basis_cls.CONSENT,
+                    data_subject_id="subject_123",
+                )
+                assert isinstance(is_compliant, bool)
+                assert isinstance(violations, list)
+                logger.info("✅ GDPR data processing validation works correctly")
+            finally:
+                os.unlink(tmp.name)
+        return 20
+
+    def _gdpr_check_dsr(self, validator_cls: Any, storage_cls: Any, right_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                validator = validator_cls(storage=storage_cls(db_path=tmp.name))
+                request = DataSubjectRequest(
+                    request_id="req_123",
+                    data_subject_id="subject_123",
+                    request_type=right_cls.ACCESS,
+                    request_date=datetime.now(UTC),
+                    status="pending",
+                    completed_date=None,
+                    response_data=None,
+                    verification_method="email",
+                )
+                response = validator.process_data_subject_request(request)
+                assert "request_id" in response
+                assert "status" in response
+                logger.info("✅ GDPR data subject request processing works correctly")
+            finally:
+                os.unlink(tmp.name)
+        return 20
+
+    def _gdpr_check_report(self, validator_cls: Any, storage_cls: Any) -> int:
+        with tempfile.NamedTemporaryFile(delete=False) as tmp:
+            try:
+                validator = validator_cls(storage=storage_cls(db_path=tmp.name))
+                report = validator.generate_gdpr_compliance_report()
+                assert report.assessment_id is not None
+                assert 0 <= report.compliance_score <= MAX_SCORE
+                assert 0 <= report.consent_compliance <= MAX_SCORE
+                assert 0 <= report.data_protection_compliance <= MAX_SCORE
+                assert 0 <= report.rights_fulfillment_rate <= MAX_SCORE
+                logger.info("✅ GDPR compliance reporting works correctly")
+            finally:
+                os.unlink(tmp.name)
+        return 15
+
     def validate_task_2_3_gdpr(self) -> tuple[int, list[str]]:
         """Validate Task 2.3: GDPR Compliance Framework"""
         logger.info("Validating Task 2.3: GDPR Compliance Framework")
-
         score = 0
-        issues = []
+        issues: list[str] = []
 
         try:
-            # Test 1: Import GDPR framework
             try:
                 from gdpr_validator import (
                     DataCategory,
@@ -364,103 +402,25 @@ class Phase2Validator:
                 issues.append(f"GDPR framework import failed: {e}")
                 return score, issues
 
-            # Test 2: Personal Data Detection
-            try:
-                detector = PersonalDataDetector()
-                test_data = "John Doe, email: john@example.com, IP: 192.168.1.1"
-                detections = detector.detect_personal_data(test_data)
-
-                assert len(detections) >= MIN_DETECTIONS  # Should detect email and IP
-                categories = [category for category, _ in detections]
-                assert DataCategory.PERSONAL_DATA in categories or DataCategory.ONLINE_IDENTIFIERS in categories
-
-                score += 20
-                logger.info("✅ GDPR personal data detection works correctly")
-            except Exception as e:
-                issues.append(f"GDPR personal data detection failed: {e}")
-
-            # Test 3: GDPR Storage
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    GDPRStorage(db_path=tmp.name)
-
-                    # Database should be initialized
-                    assert os.path.exists(tmp.name)
-
-                    score += 15
-                    logger.info("✅ GDPR storage works correctly")
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"GDPR storage failed: {e}")
-
-            # Test 4: Data Processing Validation
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    validator = GDPRValidator(storage=GDPRStorage(db_path=tmp.name))
-
-                    test_data = "User John Doe, email: john@example.com"
-                    is_compliant, violations = validator.validate_data_processing(
-                        data=test_data,
-                        purpose=ProcessingPurpose.SERVICE_PROVISION,
-                        legal_basis=LegalBasis.CONSENT,
-                        data_subject_id="subject_123",
-                    )
-
-                    assert isinstance(is_compliant, bool)
-                    assert isinstance(violations, list)
-
-                    score += 20
-                    logger.info("✅ GDPR data processing validation works correctly")
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"GDPR data processing validation failed: {e}")
-
-            # Test 5: Data Subject Request Processing
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    validator = GDPRValidator(storage=GDPRStorage(db_path=tmp.name))
-
-                    request = DataSubjectRequest(
-                        request_id="req_123",
-                        data_subject_id="subject_123",
-                        request_type=DataSubjectRight.ACCESS,
-                        request_date=datetime.now(UTC),
-                        status="pending",
-                        completed_date=None,
-                        response_data=None,
-                        verification_method="email",
-                    )
-
-                    response = validator.process_data_subject_request(request)
-
-                    assert "request_id" in response
-                    assert "status" in response
-
-                    score += 20
-                    logger.info("✅ GDPR data subject request processing works correctly")
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"GDPR data subject request processing failed: {e}")
-
-            # Test 6: GDPR Compliance Report
-            try:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    validator = GDPRValidator(storage=GDPRStorage(db_path=tmp.name))
-
-                    report = validator.generate_gdpr_compliance_report()
-
-                    assert report.assessment_id is not None
-                    assert 0 <= report.compliance_score <= MAX_SCORE
-                    assert 0 <= report.consent_compliance <= MAX_SCORE
-                    assert 0 <= report.data_protection_compliance <= MAX_SCORE
-                    assert 0 <= report.rights_fulfillment_rate <= MAX_SCORE
-
-                    score += 15
-                    logger.info("✅ GDPR compliance reporting works correctly")
-                    os.unlink(tmp.name)
-            except Exception as e:
-                issues.append(f"GDPR compliance reporting failed: {e}")
-
+            score += self._run_check_group(
+                [
+                    (
+                        "GDPR personal data detection",
+                        lambda: self._gdpr_check_detection(PersonalDataDetector, DataCategory),
+                    ),
+                    ("GDPR storage", lambda: self._gdpr_check_storage(GDPRStorage)),
+                    (
+                        "GDPR data processing validation",
+                        lambda: self._gdpr_check_processing(GDPRValidator, GDPRStorage, LegalBasis),
+                    ),
+                    (
+                        "GDPR data subject request processing",
+                        lambda: self._gdpr_check_dsr(GDPRValidator, GDPRStorage, DataSubjectRight),
+                    ),
+                    ("GDPR compliance reporting", lambda: self._gdpr_check_report(GDPRValidator, GDPRStorage)),
+                ],
+                issues,
+            )
         except Exception as e:
             issues.append(f"Critical GDPR framework error: {e}")
 

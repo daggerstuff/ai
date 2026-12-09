@@ -242,6 +242,47 @@ def _get_dream_result(user_id: str, dream_id: str) -> dict[str, Any] | None:
         return _dream_cycles.get(dream_id)
 
 
+def _parse_dream_timestamp(dream_result: dict[str, Any]) -> float:
+    """Extract a numeric timestamp from a dream result dict."""
+    dream_time = dream_result.get("start_time", 0)
+    if isinstance(dream_time, str):
+        try:
+            return datetime.fromisoformat(dream_time).timestamp()
+        except Exception:
+            return 0.0
+    return float(dream_time) if isinstance(dream_time, (int, float)) else 0.0
+
+
+def _pick_latest_dream(dream_items: list[tuple[str, Any]]) -> tuple[str, dict[str, Any]] | None:
+    """Pick the (dream_id, dream_result) pair with the highest start_time."""
+    latest_dream_id = None
+    latest_dream_result = None
+    latest_time = 0.0
+
+    for dream_id, dream_result in dream_items:
+        if not (dream_result and isinstance(dream_result, dict)):
+            continue
+        dream_time = _parse_dream_timestamp(dream_result)
+        if dream_time > latest_time:
+            latest_time = dream_time
+            latest_dream_id = dream_id
+            latest_dream_result = dream_result
+
+    return (latest_dream_id, latest_dream_result) if latest_dream_id else None
+
+
+def _in_memory_latest_dream(user_id: str) -> tuple[str, dict[str, Any]] | None:
+    """Pick the latest dream for a user from the in-memory fallback map."""
+    dream_ids = _dream_cycles.get(f"dream:user:{user_id}", [])
+    if not dream_ids:
+        return None
+    picked = _pick_latest_dream([(did, _dream_cycles.get(did)) for did in dream_ids])
+    if picked is not None:
+        return picked
+    first_id = dream_ids[0]
+    return (first_id, _dream_cycles.get(first_id)) if first_id else None
+
+
 def _get_user_latest_dream(user_id: str) -> tuple[str, dict[str, Any]] | None:
     """Get the most recent dream result for a user.
 
@@ -252,92 +293,80 @@ def _get_user_latest_dream(user_id: str) -> tuple[str, dict[str, Any]] | None:
         Tuple of (dream_id, dream_result) or None if not found
     """
     if _redis_client is None:
-        # Fallback to in-memory storage
-        user_dreams_key = f"dream:user:{user_id}"
-        dream_ids = _dream_cycles.get(user_dreams_key, [])
-        if not dream_ids:
-            return None
-        # Get the most recent dream (assuming dream_id contains timestamp or we check all)
-        latest_dream_id = None
-        latest_dream_result = None
-        latest_time = 0
-
-        for dream_id in dream_ids:
-            dream_result = _dream_cycles.get(dream_id)
-            if dream_result and isinstance(dream_result, dict):
-                # Try to get timestamp from dream result
-                dream_time = dream_result.get("start_time", 0)
-                if isinstance(dream_time, str):
-                    try:
-                        # Parse ISO timestamp
-                        dt = datetime.fromisoformat(dream_time)
-                        dream_time = dt.timestamp()
-                    except Exception:
-                        dream_time = 0
-                elif not isinstance(dream_time, (int, float)):
-                    dream_time = 0
-
-                if dream_time > latest_time:
-                    latest_time = dream_time
-                    latest_dream_id = dream_id
-                    latest_dream_result = dream_result
-
-        if latest_dream_id is None and dream_ids:
-            # Fallback to first dream if no timestamps found
-            latest_dream_id = dream_ids[0]
-            latest_dream_result = _dream_cycles.get(latest_dream_id)
-
-        return (latest_dream_id, latest_dream_result) if latest_dream_id else None
+        return _in_memory_latest_dream(user_id)
 
     try:
-        # Get all dream IDs for this user
-        user_dreams_key = f"dream:user:{user_id}"
-        dream_ids = _redis_client.smembers(user_dreams_key)
+        dream_ids = _redis_client.smembers(f"dream:user:{user_id}")
         if not dream_ids:
             return None
-
-        # Get the most recent dream by checking timestamps
-        latest_dream_id = None
-        latest_dream_result = None
-        latest_time = 0
-
-        for dream_id in dream_ids:
-            dream_result = _get_dream_result(user_id, dream_id)
-            if dream_result and isinstance(dream_result, dict):
-                # Try to get timestamp from dream result
-                dream_time = dream_result.get("start_time", 0)
-                if isinstance(dream_time, str):
-                    try:
-                        # Parse ISO timestamp
-                        dt = datetime.fromisoformat(dream_time)
-                        dream_time = dt.timestamp()
-                    except Exception:
-                        dream_time = 0
-                elif not isinstance(dream_time, (int, float)):
-                    dream_time = 0
-
-                if dream_time > latest_time:
-                    latest_time = dream_time
-                    latest_dream_id = dream_id
-                    latest_dream_result = dream_result
-
-        return (latest_dream_id, latest_dream_result) if latest_dream_id else None
+        return _pick_latest_dream([(did, _get_dream_result(user_id, did)) for did in dream_ids])
     except Exception as e:
         logger.error(f"Failed to get user latest dream from Redis for user {user_id}: {e}")
-        # Fallback to in-memory storage
-        user_dreams_key = f"dream:user:{user_id}"
-        dream_ids = _dream_cycles.get(user_dreams_key, [])
-        if not dream_ids:
-            return None
-        # Return the first dream as fallback
-        dream_id = dream_ids[0]
-        dream_result = _dream_cycles.get(dream_id)
-        return (dream_id, dream_result) if dream_id else None
+        return _in_memory_latest_dream(user_id)
 
 
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
+
+
+def _consolidation_conflict_response(user_id: str):
+    """Build a 409 conflict response when consolidation lock is already held."""
+    existing_dream = _get_user_latest_dream(user_id)
+    payload: dict[str, Any] = {
+        "success": False,
+        "error": "Dream consolidation already in progress",
+    }
+    if existing_dream:
+        payload["dream_id"] = existing_dream[0]
+    return jsonify(payload), 409
+
+
+def _degraded_consolidation_response(user_id: str):
+    """Run and format degraded-mode consolidation when httpx is unavailable."""
+    import asyncio
+
+    async def _noop_trigger():
+        dream_id = f"dream_{uuid.uuid4().hex[:12]}"
+        now = datetime.now(UTC).isoformat()
+        record = {
+            "dream_id": dream_id,
+            "user_id": user_id,
+            "start_time": now,
+            "end_time": now,
+            "status": "completed",
+            "phases": {
+                "nrem_completed": True,
+                "rem_completed": True,
+                "consolidation_completed": True,
+                "reflection_triggered": False,
+            },
+            "themes": [],
+            "patterns": [],
+            "consolidated_memories": [],
+            "insights": [],
+            "emotional_tone": None,
+            "note": "httpx not available — triggered in degraded mode",
+        }
+        _store_dream_result(user_id, dream_id, record)
+        return record
+
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+
+    result = loop.run_until_complete(_noop_trigger())
+    logger.info("Dream consolidation [degraded] for user %s: dream_id=%s", user_id, result["dream_id"])
+    return jsonify(
+        {
+            "success": True,
+            "dream_id": result["dream_id"],
+            "message": "Dream cycle completed (degraded mode — httpx not available)",
+            "result": result,
+        }
+    )
 
 
 @dream_bp.route("/consolidate", methods=["POST"])
@@ -366,88 +395,18 @@ def trigger_consolidation():
 
     # Acquire lock before processing to prevent duplicate consolidation
     if not _acquire_lock(user_id):
-        # Lock exists, check if we have an existing dream for this user
-        existing_dream = _get_user_latest_dream(user_id)
-        if existing_dream:
-            dream_id, _existing_result = existing_dream
-            return jsonify(
-                {
-                    "success": False,
-                    "error": "Dream consolidation already in progress",
-                    "dream_id": dream_id,
-                }
-            ), 409
-        # No existing dream found, but lock exists - this shouldn't happen
-        # but we'll treat it as a conflict
-        return jsonify(
-            {
-                "success": False,
-                "error": "Dream consolidation already in progress",
-            }
-        ), 409
+        return _consolidation_conflict_response(user_id)
 
     try:
         import httpx  # lazy import — not in base requirements.txt
     except ImportError:
-
-        async def _noop_trigger():
-            """Fallback: create a local dream record without calling the inference service."""
-            dream_id = f"dream_{uuid.uuid4().hex[:12]}"
-            now = datetime.now(UTC).isoformat()
-
-            record = {
-                "dream_id": dream_id,
-                "user_id": user_id,
-                "start_time": now,
-                "end_time": now,
-                "status": "completed",
-                "phases": {
-                    "nrem_completed": True,
-                    "rem_completed": True,
-                    "consolidation_completed": True,
-                    "reflection_triggered": False,
-                },
-                "themes": [],
-                "patterns": [],
-                "consolidated_memories": [],
-                "insights": [],
-                "emotional_tone": None,
-                "note": "httpx not available — triggered in degraded mode",
-            }
-
-            _store_dream_result(user_id, dream_id, record)
-            return record
-
-        import asyncio
-
-        try:
-            loop = asyncio.get_running_loop()
-        except RuntimeError:
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
-
-        result = loop.run_until_complete(_noop_trigger())
-        logger.info(
-            "Dream consolidation [degraded] for user %s: dream_id=%s",
-            user_id,
-            result["dream_id"],
-        )
-        return jsonify(
-            {
-                "success": True,
-                "dream_id": result["dream_id"],
-                "message": "Dream cycle completed (degraded mode — httpx not available)",
-                "result": result,
-            }
-        )
+        return _degraded_consolidation_response(user_id)
 
     # Forward the consolidation request to the Pixel inference service
     # which has the full DreamManager integration.
     inference_url = f"{_get_inference_base_url()}/api/memory/dream/consolidate"
 
     try:
-        import httpx
-
         with httpx.Client(timeout=300.0) as client:
             payload: dict[str, Any] = {"user_id": user_id}
             if memories is not None:
@@ -458,32 +417,20 @@ def trigger_consolidation():
             data = resp.json()
 
         dream_id = data.get("dream_id")
-        if dream_id:
-            # Store the result in Redis for future reference
-            _store_dream_result(user_id, dream_id, data)
-            logger.info(
-                "Dream consolidation forwarded for user %s: %s",
-                user_id,
-                dream_id,
-            )
-            return jsonify(
-                {
-                    "success": True,
-                    "dream_id": dream_id,
-                    "message": "Dream cycle initiated via inference service",
-                    "result": data,
-                }
-            )
-        logger.error(
-            "Dream consolidation succeeded but no dream_id returned for user %s",
-            user_id,
-        )
+        if not dream_id:
+            logger.error("Dream consolidation succeeded but no dream_id returned for user %s", user_id)
+            return jsonify({"success": False, "error": "Dream consolidation succeeded but no dream_id returned"}), 502
+
+        _store_dream_result(user_id, dream_id, data)
+        logger.info("Dream consolidation forwarded for user %s: %s", user_id, dream_id)
         return jsonify(
             {
-                "success": False,
-                "error": "Dream consolidation succeeded but no dream_id returned",
+                "success": True,
+                "dream_id": dream_id,
+                "message": "Dream cycle initiated via inference service",
+                "result": data,
             }
-        ), 502
+        )
 
     except Exception as exc:
         logger.error(

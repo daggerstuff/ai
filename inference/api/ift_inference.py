@@ -365,7 +365,10 @@ def detect_task_type(query: str, context_type: str | None = None) -> str:
     q = query.lower()
     rules = (
         # Risk detection MUST come first — safety-critical priority
-        (lambda: _contains_any(q, _RISK_QUERY_KEYWORDS) or context_type == "crisis", MentalHealthTaskType.RISK_ASSESSMENT),
+        (
+            lambda: _contains_any(q, _RISK_QUERY_KEYWORDS) or context_type == "crisis",
+            MentalHealthTaskType.RISK_ASSESSMENT,
+        ),
         (lambda: _contains_any(q, _SYMPTOM_QUERY_KEYWORDS), MentalHealthTaskType.SYMPTOM_CLASSIFICATION),
         (lambda: _contains_any(q, _SEVERITY_QUERY_KEYWORDS), MentalHealthTaskType.SEVERITY_ESTIMATION),
         (lambda: _contains_any(q, _EMPATHY_QUERY_KEYWORDS), MentalHealthTaskType.EMPATHY_SCORING),

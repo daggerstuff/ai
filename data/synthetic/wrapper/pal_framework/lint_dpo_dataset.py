@@ -86,6 +86,19 @@ def _validate_prefix(chosen: list[Any], rejected: list[Any], line: int, issues: 
         issues.append(LintIssue(line, "prefix", "chosen and rejected must differ in the final assistant turn"))
 
 
+def _validate_turn_list(record: dict[str, Any], key: str, line: int, issues: list[LintIssue]) -> list[Any] | None:
+    """Validate that a record turn field, if present, is a list of valid messages."""
+    if key not in record:
+        return None
+    value = record[key]
+    if not isinstance(value, list):
+        issues.append(LintIssue(line, key, f"{key} must be a list, got {type(value).__name__}"))
+        return None
+    for i, msg in enumerate(value):
+        _validate_message(msg, line, f"{key}[{i}]", issues)
+    return value
+
+
 def validate_record(record: Any, line: int) -> list[LintIssue]:
     """Return all lint issues for a single JSONL record (empty list == clean)."""
     issues: list[LintIssue] = []
@@ -96,21 +109,9 @@ def validate_record(record: Any, line: int) -> list[LintIssue]:
             issues.append(LintIssue(line, key, f"missing required key '{key}'"))
     if "prompt" in record and not isinstance(record["prompt"], str):
         issues.append(LintIssue(line, "prompt", f"prompt must be a string, got {type(record['prompt']).__name__}"))
-    chosen = record.get("chosen")
-    rejected = record.get("rejected")
-    if "chosen" in record:
-        if not isinstance(chosen, list):
-            issues.append(LintIssue(line, "chosen", f"chosen must be a list, got {type(chosen).__name__}"))
-        else:
-            for i, msg in enumerate(chosen):
-                _validate_message(msg, line, f"chosen[{i}]", issues)
-    if "rejected" in record:
-        if not isinstance(rejected, list):
-            issues.append(LintIssue(line, "rejected", f"rejected must be a list, got {type(rejected).__name__}"))
-        else:
-            for i, msg in enumerate(rejected):
-                _validate_message(msg, line, f"rejected[{i}]", issues)
-    if isinstance(chosen, list) and isinstance(rejected, list):
+    chosen = _validate_turn_list(record, "chosen", line, issues)
+    rejected = _validate_turn_list(record, "rejected", line, issues)
+    if chosen is not None and rejected is not None:
         _validate_prefix(chosen, rejected, line, issues)
     return issues
 

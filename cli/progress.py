@@ -40,6 +40,14 @@ class ProgressStatus(Enum):
     CANCELLED = "cancelled"
 
 
+@dataclass(frozen=True)
+class StepDetails:
+    """Optional error and metadata details for a progress step update."""
+
+    error: str | None = None
+    metadata: dict[str, Any] | None = None
+
+
 @dataclass
 class ProgressStep:
     """Individual progress step information"""
@@ -116,10 +124,11 @@ class ProgressTracker:
         step_name: str,
         status: ProgressStatus,
         description: str | None = None,
-        error: str | None = None,
-        metadata: dict[str, Any] | None = None,
+        details: StepDetails | None = None,
     ):
         """Update the status of a specific step"""
+        error = details.error if details else None
+        metadata = details.metadata if details else None
         with self._lock:
             if operation_id not in self._progress_reports:
                 return

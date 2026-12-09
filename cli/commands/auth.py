@@ -207,6 +207,35 @@ def refresh(_ctx, profile: str | None):
         raise click.Abort() from e
 
 
+def _print_user_sections(user_info: dict) -> None:
+    """Print optional profile sections (permissions, usage, subscription)."""
+    if user_info.get("permissions"):
+        click.echo("\n🔐 Permissions:")
+        for permission in user_info["permissions"]:
+            click.echo(f"  • {permission}")
+
+    if user_info.get("capabilities"):
+        click.echo("\n🎯 Capabilities:")
+        for capability in user_info["capabilities"]:
+            click.echo(f"  • {capability}")
+
+    if user_info.get("api_usage"):
+        usage = user_info["api_usage"]
+        click.echo("\n📊 API Usage:")
+        click.echo(f"  Requests today: {usage.get('requests_today', 0)}")
+        click.echo(f"  Requests this month: {usage.get('requests_this_month', 0)}")
+        click.echo(f"  Rate limit: {usage.get('rate_limit', 'Unknown')}")
+
+    if user_info.get("subscription"):
+        sub = user_info["subscription"]
+        click.echo("\n💳 Subscription:")
+        click.echo(f"  Plan: {sub.get('plan', 'Unknown')}")
+        click.echo(f"  Status: {sub.get('status', 'Unknown')}")
+
+        if sub.get("expires_at"):
+            click.echo(f"  Expires: {sub['expires_at']}")
+
+
 @auth_group.command()
 @click.option("--profile", help="Configuration profile to use")
 @click.pass_context
@@ -247,34 +276,7 @@ def profile(_ctx, profile: str | None):
         if user_info.get("last_login"):
             click.echo(f"Last login: {user_info['last_login']}")
 
-        # Permissions and capabilities
-        if user_info.get("permissions"):
-            click.echo("\n🔐 Permissions:")
-            for permission in user_info["permissions"]:
-                click.echo(f"  • {permission}")
-
-        if user_info.get("capabilities"):
-            click.echo("\n🎯 Capabilities:")
-            for capability in user_info["capabilities"]:
-                click.echo(f"  • {capability}")
-
-        # API usage information
-        if user_info.get("api_usage"):
-            usage = user_info["api_usage"]
-            click.echo("\n📊 API Usage:")
-            click.echo(f"  Requests today: {usage.get('requests_today', 0)}")
-            click.echo(f"  Requests this month: {usage.get('requests_this_month', 0)}")
-            click.echo(f"  Rate limit: {usage.get('rate_limit', 'Unknown')}")
-
-        # Subscription information
-        if user_info.get("subscription"):
-            sub = user_info["subscription"]
-            click.echo("\n💳 Subscription:")
-            click.echo(f"  Plan: {sub.get('plan', 'Unknown')}")
-            click.echo(f"  Status: {sub.get('status', 'Unknown')}")
-
-            if sub.get("expires_at"):
-                click.echo(f"  Expires: {sub['expires_at']}")
+        _print_user_sections(user_info)
 
     except Exception as e:
         logger.error(f"Profile display failed: {e}")

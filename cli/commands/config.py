@@ -530,53 +530,35 @@ def _prepare_export_data(config: CLIConfig, include_secrets: bool) -> dict[str, 
     return data
 
 
+_SECTION_ATTRS: dict[str, tuple[str, ...]] = {
+    "api": ("base_url", "timeout", "max_retries"),
+    "pipeline": ("default_timeout", "max_concurrent_jobs"),
+    "auth": ("client_secret",),
+    "security": ("encrypt_credentials", "validate_certificates", "validate_inputs"),
+}
+
+
+def _apply_logging_import(logging_cfg: Any, log_data: dict[str, Any]) -> None:
+    """Apply imported logging settings, supporting legacy alias keys."""
+    for key in ("level", "file_path", "max_file_size", "backup_count"):
+        if key in log_data:
+            setattr(logging_cfg, key, log_data[key])
+    if "file" in log_data:
+        logging_cfg.file_path = log_data["file"]
+    if "max_size_mb" in log_data:
+        logging_cfg.max_file_size = int(log_data["max_size_mb"] * 1048576)
+
+
 def _apply_import_data(config: CLIConfig, data: dict[str, Any]) -> None:
     """Apply imported configuration data."""
-    # Update API configuration
-    if "api" in data:
-        api_data = data["api"]
-        if "base_url" in api_data:
-            config.api.base_url = api_data["base_url"]
-        if "timeout" in api_data:
-            config.api.timeout = api_data["timeout"]
-        if "max_retries" in api_data:
-            config.api.max_retries = api_data["max_retries"]
+    for section, keys in _SECTION_ATTRS.items():
+        section_data = data.get(section)
+        if not section_data:
+            continue
+        target = getattr(config, section)
+        for key in keys:
+            if key in section_data:
+                setattr(target, key, section_data[key])
 
-    # Update logging configuration
     if "logging" in data:
-        log_data = data["logging"]
-        if "level" in log_data:
-            config.logging.level = log_data["level"]
-        if "file_path" in log_data:
-            config.logging.file_path = log_data["file_path"]
-        if "file" in log_data:
-            config.logging.file_path = log_data["file"]
-        if "max_file_size" in log_data:
-            config.logging.max_file_size = log_data["max_file_size"]
-        if "max_size_mb" in log_data:
-            config.logging.max_file_size = int(log_data["max_size_mb"] * 1048576)
-        if "backup_count" in log_data:
-            config.logging.backup_count = log_data["backup_count"]
-
-    # Update pipeline section
-    if "pipeline" in data:
-        pipeline_data = data["pipeline"]
-        if "default_timeout" in pipeline_data:
-            config.pipeline.default_timeout = pipeline_data["default_timeout"]
-        if "max_concurrent_jobs" in pipeline_data:
-            config.pipeline.max_concurrent_jobs = pipeline_data["max_concurrent_jobs"]
-
-    # Update auth section
-    if "auth" in data:
-        auth_data = data["auth"]
-        if "client_secret" in auth_data:
-            config.auth.client_secret = auth_data["client_secret"]
-
-    if "security" in data:
-        security_data = data["security"]
-        if "encrypt_credentials" in security_data:
-            config.security.encrypt_credentials = security_data["encrypt_credentials"]
-        if "validate_certificates" in security_data:
-            config.security.validate_certificates = security_data["validate_certificates"]
-        if "validate_inputs" in security_data:
-            config.security.validate_inputs = security_data["validate_inputs"]
+        _apply_logging_import(config.logging, data["logging"])

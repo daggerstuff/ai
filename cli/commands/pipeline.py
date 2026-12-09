@@ -7,6 +7,7 @@ monitoring, and configuring pipeline executions.
 
 import json
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,18 @@ def pipeline_group(ctx):
     """Pipeline management commands for AI operations."""
     setup_logging(ctx.obj.get("log_level", "INFO"))
     logger.info("Pipeline management command group initialized")
+
+
+@dataclass(frozen=True)
+class PipelineStartRequest:
+    """Parameters for a pipeline start command."""
+
+    config: str
+    input_file: str
+    output: str | None
+    name: str | None
+    priority: str
+    tags: str | None
 
 
 @pipeline_group.command()
@@ -54,81 +67,92 @@ def pipeline_group(ctx):
 )
 @click.option("--tags", help="Comma-separated tags for the pipeline")
 @click.pass_context
-def start(
-    _ctx,
-    config: str,
-    input_file: str,
-    output: str | None,
-    name: str | None,
-    priority: str,
-    tags: str | None,
-):
+def start(_ctx, **kwargs):
     """Start a new pipeline execution."""
     try:
-        config_obj = get_config()
-        auth_manager = AuthManager(config_obj)
-
-        # Validate authentication
-        if not auth_manager.is_authenticated():
-            click.echo("❌ Authentication required. Please login first.", err=True)
-            return
-
-        # Load pipeline configuration
-        with open(config) as f:
-            pipeline_config = json.load(f)
-
-        input_path = Path(input_file)
-        output_path = Path(output) if output else Path.cwd() / "pipeline_output"
-
-        # Validate input
-        if not input_path.exists():
-            click.echo(f"❌ Input path not found: {input_file}", err=True)
-            return
-
-        # Parse tags
-        tag_list = [tag.strip() for tag in tags.split(",")] if tags else []
-
-        click.echo("🚀 Starting pipeline execution...")
-        click.echo(f"📁 Input: {input_path}")
-        click.echo(f"📤 Output: {output_path}")
-        click.echo(f"⚡ Priority: {priority}")
-
-        if name:
-            click.echo(f"🏷️  Name: {name}")
-
-        if tag_list:
-            click.echo(f"🏷️  Tags: {', '.join(tag_list)}")
-
-        # Start pipeline
-        pipeline_info = _start_pipeline(
-            auth_manager,
-            pipeline_config,
-            input_path,
-            output_path,
-            name,
-            priority,
-            tag_list,
+        request = PipelineStartRequest(
+            config=kwargs["config"],
+            input_file=kwargs["input_file"],
+            output=kwargs["output"],
+            name=kwargs["name"],
+            priority=kwargs["priority"],
+            tags=kwargs["tags"],
         )
-
-        if pipeline_info["success"]:
-            pipeline_id = pipeline_info["pipeline_id"]
-            click.echo("✅ Pipeline started successfully!")
-            click.echo(f"🆔 Pipeline ID: {pipeline_id}")
-            click.echo(f"📊 Monitor with: pixelated pipeline monitor --pipeline-id {pipeline_id}")
-
-            # Save pipeline info for later reference
-            _save_pipeline_info(pipeline_id, pipeline_info)
-
-        else:
-            click.echo(
-                f"❌ Failed to start pipeline: {pipeline_info.get('error', 'Unknown error')}",
-                err=True,
-            )
+        _run_pipeline_start(request)
 
     except Exception as e:
         logger.error(f"Pipeline start failed: {e}")
         click.echo(f"❌ Pipeline start failed: {e}", err=True)
         raise click.Abort() from e
+
+
+def _run_pipeline_start(request: PipelineStartRequest) -> None:
+    """Execute a pipeline start request."""
+    config = request.config
+    input_file = request.input_file
+    output = request.output
+    name = request.name
+    priority = request.priority
+    tags = request.tags
+    config_obj = get_config()
+    auth_manager = AuthManager(config_obj)
+
+    # Validate authentication
+    if not auth_manager.is_authenticated():
+        click.echo("❌ Authentication required. Please login first.", err=True)
+        return
+
+    # Load pipeline configuration
+    with open(config) as f:
+        pipeline_config = json.load(f)
+
+    input_path = Path(input_file)
+    output_path = Path(output) if output else Path.cwd() / "pipeline_output"
+
+    # Validate input
+    if not input_path.exists():
+        click.echo(f"❌ Input path not found: {input_file}", err=True)
+        return
+
+    # Parse tags
+    tag_list = [tag.strip() for tag in tags.split(",")] if tags else []
+
+    click.echo("🚀 Starting pipeline execution...")
+    click.echo(f"📁 Input: {input_path}")
+    click.echo(f"📤 Output: {output_path}")
+    click.echo(f"⚡ Priority: {priority}")
+
+    if name:
+        click.echo(f"🏷️  Name: {name}")
+
+    if tag_list:
+        click.echo(f"🏷️  Tags: {', '.join(tag_list)}")
+
+    # Start pipeline
+    pipeline_info = _start_pipeline(
+        auth_manager,
+        pipeline_config,
+        input_path,
+        output_path,
+        name,
+        priority,
+        tag_list,
+    )
+
+    if pipeline_info["success"]:
+        pipeline_id = pipeline_info["pipeline_id"]
+        click.echo("✅ Pipeline started successfully!")
+        click.echo(f"🆔 Pipeline ID: {pipeline_id}")
+        click.echo(f"📊 Monitor with: pixelated pipeline monitor --pipeline-id {pipeline_id}")
+
+        # Save pipeline info for later reference
+        _save_pipeline_info(pipeline_id, pipeline_info)
+
+    else:
+        click.echo(
+            f"❌ Failed to start pipeline: {pipeline_info.get('error', 'Unknown error')}",
+            err=True,
+        )
 
 
 @pipeline_group.command()

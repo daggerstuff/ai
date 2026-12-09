@@ -54,6 +54,71 @@ def _coerce_turn_messages(raw_text: str) -> list[dict[str, str]]:
     return []
 
 
+def _messages_from_prompt_response(original_data: dict) -> list[dict[str, str]]:
+    prompt = original_data.get("prompt")
+    response = original_data.get("response")
+    if isinstance(prompt, str) and isinstance(response, str):
+        return [
+            {"role": "user", "content": prompt.strip()},
+            {"role": "assistant", "content": response.strip()},
+        ]
+    return []
+
+
+def _messages_from_text_lines(original_data: dict) -> list[dict[str, str]]:
+    messages = _coerce_turn_messages(original_data.get("text"))
+    if messages:
+        return messages
+
+    conversation_text = str(original_data.get("text", ""))
+    turn_lines = [line.strip() for line in conversation_text.splitlines() if line.strip()]
+    messages = []
+    for turn_line in turn_lines:
+        match = re.match(r"^\s*([A-Za-z][A-Za-z0-9_\\-\\s]*?)\s*:\s*(.+)$", turn_line)
+        if not match:
+            continue
+        raw_role = match.group(1).strip().lower()
+        content = match.group(2).strip()
+        role = ROLE_MAP.get(raw_role, "user")
+        if content:
+            messages.append({"role": role, "content": content})
+    return messages
+
+
+def _extract_messages(original_data: dict) -> list[dict[str, str]]:
+    """Extract role/content messages from a raw record in any supported layout."""
+    if "messages" in original_data:
+        messages = []
+        raw_messages = original_data.get("messages", [])
+        if isinstance(raw_messages, list):
+            for raw_message in raw_messages:
+                if not isinstance(raw_message, dict):
+                    continue
+                role = str(raw_message.get("role", "user")).lower()
+                content = str(raw_message.get("content", "")).strip()
+                if role and content:
+                    messages.append({"role": role, "content": content})
+        return messages
+
+    messages = _messages_from_prompt_response(original_data)
+    if not messages:
+        messages = _messages_from_text_lines(original_data)
+    return messages
+
+
+def _record_for(messages: list[dict[str, str]], index: int) -> dict:
+    record_id = f"real_{index:05d}"
+    return {
+        "task_id": record_id,
+        "data": {
+            "id": record_id,
+            "messages": messages,
+            "dataset": "augesc_train",
+        },
+        "annotations": [],
+    }
+
+
 def process_file(
     input_file_path: str | Path,
     output_file_path: str | Path,
@@ -72,62 +137,10 @@ def process_file(
                 # Parse the original JSON line.
                 original_data = json.loads(line)
 
-                messages: list[dict[str, str]] = []
-                if "messages" in original_data:
-                    raw_messages = original_data.get("messages", [])
-                    if isinstance(raw_messages, list):
-                        for raw_message in raw_messages:
-                            if not isinstance(raw_message, dict):
-                                continue
-                            role = str(raw_message.get("role", "user")).lower()
-                            content = str(raw_message.get("content", "")).strip()
-                            if not role or not content:
-                                continue
-                            messages.append({"role": role, "content": content})
-                else:
-                    # Prefer explicit prompt/response pairs if present.
-                    prompt = original_data.get("prompt")
-                    response = original_data.get("response")
-                    if isinstance(prompt, str) and isinstance(response, str):
-                        messages = [
-                            {"role": "user", "content": prompt.strip()},
-                            {"role": "assistant", "content": response.strip()},
-                        ]
+                messages = _extract_messages(original_data)
+                if messages:
+                    records.append(_record_for(messages, len(records)))
 
-                    # Legacy/alternate text formats.
-                    if not messages:
-                        messages = _coerce_turn_messages(original_data.get("text"))
-
-                        if not messages:
-                            conversation_text = str(original_data.get("text", ""))
-                            turn_lines = [line.strip() for line in conversation_text.splitlines() if line.strip()]
-                            for turn_line in turn_lines:
-                                match = re.match(r"^\s*([A-Za-z][A-Za-z0-9_\\-\\s]*?)\s*:\s*(.+)$", turn_line)
-                                if not match:
-                                    continue
-                                raw_role = match.group(1).strip().lower()
-                                content = match.group(2).strip()
-                                role = ROLE_MAP.get(raw_role, "user")
-                                if content:
-                                    messages.append({"role": role, "content": content})
-
-                if not messages:
-                    continue
-
-                # Create the new record structure
-                record = {
-                    "task_id": f"real_{len(records):05d}",
-                    "data": {
-                        "id": f"real_{len(records):05d}",
-                        "messages": messages,
-                        "dataset": "augesc_train",
-                    },
-                    "annotations": [],
-                }
-                records.append(record)
-
-            except json.JSONDecodeError:
-                pass
             except Exception:
                 pass
 

@@ -238,6 +238,26 @@ def _normalize_string_list(value: Any) -> list[str]:
     return result
 
 
+def _extract_benchmark_spec_attributes(
+    benchmark_spec: dict[str, Any],
+    attributes: dict[str, Any],
+) -> None:
+    """Backfill benchmark_slice, scalar, and list synthesis fields from benchmark_spec."""
+    benchmark_slice = benchmark_spec.get("benchmark_slice")
+    if isinstance(benchmark_slice, str) and benchmark_slice.strip():
+        attributes["benchmark_slice"] = benchmark_slice.strip()
+    for key in _SYNTHESIS_SCALAR_KEYS:
+        candidate = benchmark_spec.get(key)
+        if isinstance(candidate, str) and candidate.strip() and key not in attributes:
+            attributes[key] = candidate.strip()
+    for key in _SYNTHESIS_LIST_KEYS:
+        if key in attributes:
+            continue
+        normalized = _normalize_string_list(benchmark_spec.get(key))
+        if normalized:
+            attributes[key] = normalized
+
+
 def _synthesis_attributes(raw: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
     attributes: dict[str, Any] = {}
 
@@ -253,35 +273,19 @@ def _synthesis_attributes(raw: dict[str, Any], metadata: dict[str, Any]) -> dict
             attributes[normalized_key] = candidate
 
     for key in _SYNTHESIS_SCALAR_KEYS:
-        candidate = raw.get(key)
-        if candidate is None:
-            candidate = metadata.get(key)
+        candidate = raw.get(key) if raw.get(key) is not None else metadata.get(key)
         if isinstance(candidate, str) and candidate.strip():
             attributes[key] = candidate.strip()
 
     for key in _SYNTHESIS_LIST_KEYS:
-        candidate = raw.get(key)
-        if candidate is None:
-            candidate = metadata.get(key)
+        candidate = raw.get(key) if raw.get(key) is not None else metadata.get(key)
         normalized = _normalize_string_list(candidate)
         if normalized:
             attributes[key] = normalized
 
     benchmark_spec = attributes.get("benchmark_spec")
     if isinstance(benchmark_spec, dict):
-        benchmark_slice = benchmark_spec.get("benchmark_slice")
-        if isinstance(benchmark_slice, str) and benchmark_slice.strip():
-            attributes["benchmark_slice"] = benchmark_slice.strip()
-        for key in _SYNTHESIS_SCALAR_KEYS:
-            candidate = benchmark_spec.get(key)
-            if isinstance(candidate, str) and candidate.strip() and key not in attributes:
-                attributes[key] = candidate.strip()
-        for key in _SYNTHESIS_LIST_KEYS:
-            if key in attributes:
-                continue
-            normalized = _normalize_string_list(benchmark_spec.get(key))
-            if normalized:
-                attributes[key] = normalized
+        _extract_benchmark_spec_attributes(benchmark_spec, attributes)
 
     return attributes
 

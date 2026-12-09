@@ -10,6 +10,7 @@ from cli.progress import (
     ProgressStatus,
     ProgressStep,
     ProgressTracker,
+    StepDetails,
     create_progress_bar,
     display_operation_summary,
     track_with_spinner,
@@ -73,7 +74,7 @@ class TestProgressTracker:
             "step2",
             ProgressStatus.FAILED,
             "Step 2 failed",
-            "Error details",
+            StepDetails(error="Error details"),
         )
         step = tracker._progress_reports[operation_id].steps[1]
 
@@ -409,7 +410,7 @@ class TestProgressPerformance:
                 f"step{i}",
                 ProgressStatus.COMPLETED,
                 f"Step {i} completed",
-                metadata={"index": i, "data": f"step_data_{i}"},
+                details=StepDetails(metadata={"index": i, "data": f"step_data_{i}"}),
             )
 
         tracker.complete_operation(operation_id)
