@@ -35,6 +35,9 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
+# Maximum acceptable tier-misassignment rate
+MAX_MISASSIGNMENT_RATE = 0.05
+
 
 class ReadinessStatus(StrEnum):
     """Overall readiness determination."""
@@ -531,7 +534,7 @@ class TrainingReadinessGates:
 
         misassignment_rate = misassigned / len(records) if records else 0.0
 
-        if misassignment_rate > 0.05:
+        if misassignment_rate > MAX_MISASSIGNMENT_RATE:
             return GateResult(
                 gate=ReadinessGate.SLICE_BOUNDARIES,
                 passed=False,

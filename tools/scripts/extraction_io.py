@@ -24,6 +24,20 @@ logger = logging.getLogger("extract_therapist_voice")
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
+# Analytic-vs-explanatory ratio tiers
+HIGH_ANALYTIC_RATIO = 0.6
+LOW_ANALYTIC_RATIO = 0.3
+# Empathy-marker count tiers
+HIGH_EMPATHY_COUNT = 10
+MODERATE_EMPATHY_COUNT = 4
+# Excess rhetorical-device counts
+EXCESS_ANALOGY_COUNT = 3
+EXCESS_EXAMPLE_COUNT = 3
+# Score tiers for overall pass/high-quality rates
+PASSING_SCORE = 0.5
+HIGH_QUALITY_SCORE = 0.7
+
+
 def _derive_communication_patterns(profile_data: dict, config: dict | None) -> list[str]:
     """Derive human-readable communication patterns from extracted profile data."""
     config = config or {}
@@ -48,12 +62,12 @@ def _derive_communication_patterns(profile_data: dict, config: dict | None) -> l
         analytical = sum(transitions.get(t, 0) for t in ["But", "What happens", "The reality is", "The truth is"])
         analytic_explain_ratio = analytical / max(explanatory, 1)
 
-        if analytic_explain_ratio > 0.6:
+        if analytic_explain_ratio > HIGH_ANALYTIC_RATIO:
             patterns.append(
                 "Analytical, pattern-seeking communication that examines causes, "
                 "contrasts scenarios, and surfaces underlying dynamics"
             )
-        elif analytic_explain_ratio < 0.3:
+        elif analytic_explain_ratio < LOW_ANALYTIC_RATIO:
             patterns.append(
                 "Educational, explanatory style with clear framing, step-by-step "
                 "guidance, and structured information delivery"
@@ -65,12 +79,12 @@ def _derive_communication_patterns(profile_data: dict, config: dict | None) -> l
 
     empathy_markers = profile_data.get("empathy_markers", {})
     total_emp = sum(empathy_markers.values())
-    if total_emp > 10:
+    if total_emp > HIGH_EMPATHY_COUNT:
         patterns.append(
             "High empathy integration with frequent validation, normalization "
             "of experiences, and explicit acknowledgment of emotional states"
         )
-    elif total_emp > 4:
+    elif total_emp > MODERATE_EMPATHY_COUNT:
         patterns.append(
             "Moderate empathy woven into content delivery, balancing clinical "
             "information with attunement to felt experience"
@@ -82,13 +96,13 @@ def _derive_communication_patterns(profile_data: dict, config: dict | None) -> l
         )
 
     analogies = profile_data.get("analogies", [])
-    if len(analogies) > 3:
+    if len(analogies) > EXCESS_ANALOGY_COUNT:
         patterns.append(
             "Heavy reliance on analogies and metaphors to translate complex concepts into accessible, relatable images"
         )
 
     examples = profile_data.get("examples", [])
-    if len(examples) > 3:
+    if len(examples) > EXCESS_EXAMPLE_COUNT:
         patterns.append(
             "Frequent use of concrete examples and case illustrations to ground abstract principles in lived experience"
         )
@@ -108,9 +122,9 @@ def _derive_tone_characteristics(profile_data: dict, config: dict | None) -> dic
     total_trans = sum(transitions.values())
     style = config.get("style", "")
 
-    if total_emp > 10:
+    if total_emp > HIGH_EMPATHY_COUNT:
         empathy_level = "high"
-    elif total_emp > 4:
+    elif total_emp > MODERATE_EMPATHY_COUNT:
         empathy_level = "moderate"
     else:
         empathy_level = "measured"
@@ -249,8 +263,8 @@ def generate_quality_report(results: list[ChannelResult]) -> str:
 
     if all_scores:
         overall_mean = sum(all_scores) / len(all_scores)
-        overall_pass = sum(1 for s in all_scores if s >= 0.5) / len(all_scores)
-        overall_high = sum(1 for s in all_scores if s >= 0.7) / len(all_scores)
+        overall_pass = sum(1 for s in all_scores if s >= PASSING_SCORE) / len(all_scores)
+        overall_high = sum(1 for s in all_scores if s >= HIGH_QUALITY_SCORE) / len(all_scores)
         report.append(
             f"| **Overall** | | {len(all_scores)} | "
             f"**{overall_mean:.4f}** | **{overall_pass:.1%}** | **{overall_high:.1%}** |\n"

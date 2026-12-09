@@ -887,6 +887,7 @@ ignore = []
 "sourcing/**/tests/**/*.py" = ["PLR2004"]
 "qa/**/test_*.py" = ["PLR2004"]
 "qa/testing/**" = ["PLR2004"]
+"tools/**/test_*.py" = ["PLR2004"]
 
 [tool.ruff.lint.isort]
 known-first-party = [

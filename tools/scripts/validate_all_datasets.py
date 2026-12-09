@@ -30,6 +30,9 @@ VALID_ROLES_THERAPEUTIC = {"client", "therapist"}
 VALID_ROLES_CHATML = {"system", "user", "assistant"}
 
 
+MIN_WORD_COUNT = 50
+
+
 def validate_json_array_file(file_path: Path) -> dict[str, Any]:
     """Validate a JSON file containing an array of conversations."""
     errors: list[str] = []
@@ -164,7 +167,7 @@ def validate_transcript_md(file_path: Path) -> dict[str, Any]:
         errors.append("Missing H1 title")
     if not has_transcript_section:
         errors.append("Missing '## Transcript' section")
-    if word_count < 50:
+    if word_count < MIN_WORD_COUNT:
         errors.append(f"Very short transcript ({word_count} words)")
 
     return {

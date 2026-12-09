@@ -15,6 +15,13 @@ from botocore.exceptions import ClientError
 from path_utils import AI_DIR
 from s3_client_helper import get_s3_client
 
+# Analytics-history retention caps
+MAX_ACCESS_HISTORY = 1000
+MAX_TRAINING_JOBS = 100
+# Dataset-path component counts
+EXPECTED_FULL_PATH_PARTS = 3
+EXPECTED_PARTIAL_PATH_PARTS = 2
+
 
 @dataclass
 class AccessRecord:
@@ -115,7 +122,7 @@ class DatasetUsageTracker:
         analytics["access_history"].append(access_record)
 
         # Keep only last 1000 access records
-        if len(analytics["access_history"]) > 1000:
+        if len(analytics["access_history"]) > MAX_ACCESS_HISTORY:
             analytics["access_history"] = analytics["access_history"][-1000:]
 
         self.save_analytics(dataset_name, analytics)
@@ -156,7 +163,7 @@ class DatasetUsageTracker:
         analytics["training_jobs"].append(job_record)
 
         # Keep only last 100 job records
-        if len(analytics["training_jobs"]) > 100:
+        if len(analytics["training_jobs"]) > MAX_TRAINING_JOBS:
             analytics["training_jobs"] = analytics["training_jobs"][-100:]
 
         self.save_analytics(dataset_name, analytics)
@@ -311,12 +318,12 @@ class DatasetUsageTracker:
                 quality_metrics["data_freshness_days"] = freshness_days
 
                 # Update registry
-                if len(parts) == 3:
+                if len(parts) == EXPECTED_FULL_PATH_PARTS:
                     if "usage_analytics" not in registry["datasets"][parts[1]][parts[2]]:
                         registry["datasets"][parts[1]][parts[2]]["usage_analytics"] = {}
                     registry["datasets"][parts[1]][parts[2]]["usage_analytics"] = usage_analytics
                     registry["datasets"][parts[1]][parts[2]]["quality_metrics"] = quality_metrics
-                elif len(parts) == 2:
+                elif len(parts) == EXPECTED_PARTIAL_PATH_PARTS:
                     if "usage_analytics" not in registry[parts[0]][parts[1]]:
                         registry[parts[0]][parts[1]]["usage_analytics"] = {}
                     registry[parts[0]][parts[1]]["usage_analytics"] = usage_analytics

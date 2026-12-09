@@ -27,6 +27,9 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+SECURITY_SCORE_READY = 90
+
+
 class UserRole(Enum):
     """User roles for RBAC system"""
 
@@ -503,7 +506,7 @@ if __name__ == "__main__":
     total_tests = len(test_results)
     security_score = (passed_tests / total_tests) * 100
 
-    if security_score >= 90:
+    if security_score >= SECURITY_SCORE_READY:
         pass
     else:
         pass

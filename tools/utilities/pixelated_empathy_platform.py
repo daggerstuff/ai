@@ -26,6 +26,14 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Client-response threshold bands (0-1)
+HIGH_RESISTANCE = 0.7
+VERY_HIGH_RESISTANCE = 0.8
+HIGH_THERAPEUTIC_PROGRESS = 0.7
+# Recent-ratings window for final rating
+RECENT_RATINGS_WINDOW = 3
+
+
 @dataclass
 class TrainingProgram:
     """Complete training program configuration"""
@@ -386,7 +394,7 @@ class PixelatedEmpathyPlatform:
             "eye_contact": "Appropriate eye contact",
         }
 
-        if client_response.resistance_level > 0.7:
+        if client_response.resistance_level > HIGH_RESISTANCE:
             cues.update(
                 {
                     "body_language": "Crossed arms, leaning away",
@@ -394,7 +402,7 @@ class PixelatedEmpathyPlatform:
                     "voice_tone": "Defensive, clipped",
                 }
             )
-        elif client_response.therapeutic_progress > 0.7:
+        elif client_response.therapeutic_progress > HIGH_THERAPEUTIC_PROGRESS:
             cues.update(
                 {
                     "body_language": "Open posture, leaning forward",
@@ -409,7 +417,7 @@ class PixelatedEmpathyPlatform:
         """Generate intervention suggestions based on client state"""
         suggestions = []
 
-        if client_response.resistance_level > 0.8:
+        if client_response.resistance_level > VERY_HIGH_RESISTANCE:
             suggestions.append("Consider reflecting resistance rather than challenging it")
             suggestions.append("Validate client's autonomy and right to feel resistant")
 
@@ -478,7 +486,9 @@ class PixelatedEmpathyPlatform:
         for skill, ratings in evaluation_session["skill_ratings"].items():
             if ratings:
                 final_skills[skill] = {
-                    "final_rating": statistics.mean(ratings[-3:]) if len(ratings) >= 3 else statistics.mean(ratings),
+                    "final_rating": statistics.mean(ratings[-RECENT_RATINGS_WINDOW:])
+                    if len(ratings) >= RECENT_RATINGS_WINDOW
+                    else statistics.mean(ratings),
                     "improvement": ratings[-1] - ratings[0] if len(ratings) > 1 else 0,
                     "consistency": 1.0 - (statistics.stdev(ratings) if len(ratings) > 1 else 0),
                 }

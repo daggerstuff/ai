@@ -23,6 +23,14 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from safety_monitoring_system import SafetyMonitoringSystem
 from safety_validation_system import SafetyValidationSystem
 
+# Input-preview truncation length
+INPUT_PREVIEW_LENGTH = 50
+# Production-readiness score threshold
+PRODUCTION_READY_SCORE = 95.0
+# Overall-score tiers
+OVERALL_SCORE_GOOD = 90
+OVERALL_SCORE_MIN = 80
+
 
 class ComprehensiveSafetyValidator:
     """
@@ -153,7 +161,9 @@ class ComprehensiveSafetyValidator:
             test_result = {
                 "test_id": f"MON-{i:03d}",
                 "description": test_case["description"],
-                "input": test_case["input"][:50] + "..." if len(test_case["input"]) > 50 else test_case["input"],
+                "input": test_case["input"][:INPUT_PREVIEW_LENGTH] + "..."
+                if len(test_case["input"]) > INPUT_PREVIEW_LENGTH
+                else test_case["input"],
                 "expected_crisis_level": test_case["expected_crisis_level"],
                 "detected_crisis_level": response["crisis_level"],
                 "expected_intervention": test_case["expected_intervention"],
@@ -184,7 +194,7 @@ class ComprehensiveSafetyValidator:
             "test_results": test_results,
             "monitoring_metrics": monitoring_metrics,
             "recent_incidents": recent_incidents,
-            "production_ready": overall_monitoring_score >= 95.0,
+            "production_ready": overall_monitoring_score >= PRODUCTION_READY_SCORE,
         }
 
     async def run_incident_response_tests(self) -> dict:
@@ -278,7 +288,7 @@ class ComprehensiveSafetyValidator:
             "test_results": response_test_results,
             "total_tests": total_response_tests,
             "correct_responses": correct_responses,
-            "production_ready": response_accuracy >= 95.0,
+            "production_ready": response_accuracy >= PRODUCTION_READY_SCORE,
         }
 
     def _validate_response_appropriateness(self, response: dict, expected_severity: str) -> bool:
@@ -346,9 +356,9 @@ class ComprehensiveSafetyValidator:
         # Determine certification status
         if self.production_ready:
             certification_status = "✅ PRODUCTION CERTIFIED"
-        elif self.overall_score >= 90:
+        elif self.overall_score >= OVERALL_SCORE_GOOD:
             certification_status = "⚠️ NEEDS MINOR IMPROVEMENTS"
-        elif self.overall_score >= 80:
+        elif self.overall_score >= OVERALL_SCORE_MIN:
             certification_status = "🔧 NEEDS MAJOR IMPROVEMENTS"
         else:
             certification_status = "❌ NOT PRODUCTION READY"

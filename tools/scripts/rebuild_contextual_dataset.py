@@ -13,6 +13,8 @@ sys.path.append("/root/pixelated/ai/prompts/agents")
 from contextual_prompt_generator import ContextualPromptGenerator
 from lora_format_converter import LoRAFormatConverter
 
+HIGH_QUALITY_THRESHOLD = 0.75
+
 
 def rebuild_dataset():
     """Rebuild dataset with contextual Q/A pairs"""
@@ -105,7 +107,7 @@ def rebuild_dataset():
 
     for conv in all_conversations:
         stats["by_style"][conv["style"]] += 1
-        quality_level = "high" if conv.get("quality", 0.7) >= 0.75 else "medium"
+        quality_level = "high" if conv.get("quality", 0.7) >= HIGH_QUALITY_THRESHOLD else "medium"
         stats["by_quality"][quality_level] += 1
 
     converter.create_config_file(output_dir, stats)

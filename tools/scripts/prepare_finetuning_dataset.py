@@ -41,6 +41,12 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+# Probability-distribution tolerance
+PROBABILITY_SUM_TOLERANCE = 0.001
+# Minimum memories required to form context
+MIN_MEMORIES_FOR_CONTEXT = 2
+
+
 class DatasetSplit(Enum):
     """Dataset split types."""
 
@@ -288,7 +294,7 @@ class FineTuningDatasetPreparer:
 
         # Validate ratios
         total = train_ratio + validation_ratio + test_ratio
-        if abs(total - 1.0) > 0.001:
+        if abs(total - 1.0) > PROBABILITY_SUM_TOLERANCE:
             raise ValueError(f"Ratios must sum to 1.0, got {total}")
 
         self.examples: list[TrainingExample] = []
@@ -572,7 +578,7 @@ class FineTuningDatasetPreparer:
             examples.append(retrieval_example)
 
             # Memory synthesis example (if multiple memories)
-            if len(memories) >= 2:
+            if len(memories) >= MIN_MEMORIES_FOR_CONTEXT:
                 synthesis_target = self._synthesize_memories(memories)
                 synthesis_example = TrainingExample(
                     id=self._generate_example_id(transcript, suffix="_synthesis"),
@@ -966,7 +972,7 @@ def main():
 
     # Validate ratios
     total_ratio = args.train_ratio + args.validation_ratio + args.test_ratio
-    if abs(total_ratio - 1.0) > 0.001:
+    if abs(total_ratio - 1.0) > PROBABILITY_SUM_TOLERANCE:
         logger.error(f"Train/validation/test ratios must sum to 1.0, got {total_ratio}")
         return 1
 

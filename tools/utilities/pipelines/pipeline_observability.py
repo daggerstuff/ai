@@ -33,6 +33,18 @@ from ai.tools.utilities.pipelines.training_readiness_gates import (
     ReadinessStatus,
 )
 
+# Pattern-occurrence tiers for regression detection
+MIN_PATTERN_OCCURRENCES = 2
+ELEVATED_PATTERN_OCCURRENCES = 5
+HIGH_PATTERN_OCCURRENCES = 10
+# Failure-count thresholds
+MANY_REGRESSIONS_THRESHOLD = 3
+MANY_FAILURES_THRESHOLD = 20
+FAILURE_COUNT_THRESHOLD = 5
+# Failure-rate tiers
+ELEVATED_FAILURE_RATE = 0.1
+HIGH_FAILURE_RATE = 0.3
+
 
 class HealthStatus(StrEnum):
     """Overall pipeline health determination."""
@@ -572,15 +584,15 @@ class PipelineMetricsCollector:
 
         regressions = []
         for pattern, group in pattern_groups.items():
-            if len(group) >= 2:  # Same pattern appearing 2+ times = regression
+            if len(group) >= MIN_PATTERN_OCCURRENCES:  # Same pattern appearing 2+ times = regression
                 timestamps = [datetime.fromisoformat(f.timestamp) for f in group]
                 packages = [f.package_id for f in group if f.package_id]
 
                 # Determine severity based on occurrence count
                 severity = FailureSeverity.MEDIUM.value
-                if len(group) >= 5:
+                if len(group) >= ELEVATED_PATTERN_OCCURRENCES:
                     severity = FailureSeverity.HIGH.value
-                if len(group) >= 10:
+                if len(group) >= HIGH_PATTERN_OCCURRENCES:
                     severity = FailureSeverity.CRITICAL.value
 
                 alert = RegressionAlert(
@@ -625,20 +637,20 @@ class PipelineMetricsCollector:
     ) -> HealthStatus:
         """Determine overall pipeline health status."""
         # UNHEALTHY conditions
-        if failures.regressions_detected >= 3:
+        if failures.regressions_detected >= MANY_REGRESSIONS_THRESHOLD:
             return HealthStatus.UNHEALTHY
-        if failures.total_failures > 20:
+        if failures.total_failures > MANY_FAILURES_THRESHOLD:
             return HealthStatus.UNHEALTHY
 
         # Check for critical stage failures
         for metrics in throughput.stage_metrics.values():
-            if metrics.get("failures", 0) > 5:
+            if metrics.get("failures", 0) > FAILURE_COUNT_THRESHOLD:
                 return HealthStatus.UNHEALTHY
 
         # DEGRADED conditions
         if failures.regressions_detected >= 1:
             return HealthStatus.DEGRADED
-        if failures.total_failures > 5:
+        if failures.total_failures > FAILURE_COUNT_THRESHOLD:
             return HealthStatus.DEGRADED
 
         # Check for degraded throughput (many failures but not critical)
@@ -646,13 +658,13 @@ class PipelineMetricsCollector:
         if total_executions > 0:
             total_failures = sum(m.get("failures", 0) for m in throughput.stage_metrics.values())
             failure_rate = total_failures / total_executions if total_executions else 0
-            if failure_rate > 0.1:  # >10% failure rate
+            if failure_rate > ELEVATED_FAILURE_RATE:  # >10% failure rate
                 return HealthStatus.DEGRADED
 
         # Check readiness failures
         if readiness.total_validations > 0:
             failure_rate = readiness.failed / readiness.total_validations
-            if failure_rate > 0.3:  # >30% validation failure
+            if failure_rate > HIGH_FAILURE_RATE:  # >30% validation failure
                 return HealthStatus.DEGRADED
 
         return HealthStatus.HEALTHY

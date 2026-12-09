@@ -33,6 +33,19 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Content bounds
+MIN_CONTENT_LENGTH = 10
+MIN_CONVERSATIONS = 2
+# Confidence thresholds
+MIN_QUESTION_CONFIDENCE = 0.4
+MIN_SEMANTIC_COHERENCE = 0.3
+MIN_OVERALL_CONFIDENCE = 0.2
+HIGH_CONTENT_CONFIDENCE = 0.7
+# Quality-score tiers
+QUALITY_GOOD_THRESHOLD = 0.7
+QUALITY_ACCEPTABLE_THRESHOLD = 0.4
+
+
 @dataclass
 class DatasetSource:
     """Represents a dataset source location"""
@@ -277,7 +290,7 @@ class MultiDatasetIntelligentPipeline:
             for item in conversations:
                 # Extract content for deduplication
                 content = self.extract_conversation_content(item)
-                if not content or len(content.strip()) < 10:
+                if not content or len(content.strip()) < MIN_CONTENT_LENGTH:
                     continue
 
                 # Check for duplicates
@@ -305,9 +318,9 @@ class MultiDatasetIntelligentPipeline:
 
                         # Track quality
                         quality = processed_item.get("computed_quality", 0.0)
-                        if quality >= 0.7:
+                        if quality >= QUALITY_GOOD_THRESHOLD:
                             self.stats.high_quality += 1
-                        elif quality >= 0.4:
+                        elif quality >= QUALITY_ACCEPTABLE_THRESHOLD:
                             self.stats.medium_quality += 1
                         else:
                             self.stats.low_quality += 1
@@ -329,8 +342,8 @@ class MultiDatasetIntelligentPipeline:
             # Determine Q/A generation strategy
             if (
                 analysis["extracted_question"]
-                and analysis["question_confidence"] > 0.4
-                and analysis["semantic_coherence"] > 0.3
+                and analysis["question_confidence"] > MIN_QUESTION_CONFIDENCE
+                and analysis["semantic_coherence"] > MIN_SEMANTIC_COHERENCE
             ):
                 # Use extracted question
                 question = analysis["extracted_question"]
@@ -399,10 +412,10 @@ class MultiDatasetIntelligentPipeline:
         if analysis.get("generation_method") == "extracted":
             quality_score += 0.1
 
-        if analysis["content_confidence"] > 0.7:
+        if analysis["content_confidence"] > HIGH_CONTENT_CONFIDENCE:
             quality_score += 0.05
 
-        if analysis["overall_confidence"] < 0.2:
+        if analysis["overall_confidence"] < MIN_OVERALL_CONFIDENCE:
             quality_score -= 0.1
 
         return max(0.0, min(1.0, quality_score))
@@ -411,7 +424,7 @@ class MultiDatasetIntelligentPipeline:
         """Validate existing conversation format"""
         if "conversations" in item:
             convs = item["conversations"]
-            if len(convs) >= 2:
+            if len(convs) >= MIN_CONVERSATIONS:
                 return True
         return False
 

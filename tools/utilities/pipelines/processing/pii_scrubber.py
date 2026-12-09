@@ -31,6 +31,15 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
+# Phone-number digit-count bounds
+MIN_PHONE_DIGITS = 13
+MAX_PHONE_DIGITS = 16
+MAX_SINGLE_DIGIT = 9
+# IPv4 structure
+EXPECTED_IP_PARTS = 4
+MAX_OCTET_VALUE = 255
+
+
 @dataclass(frozen=True)
 class PiiScrubberConfig:
     """Configuration for PiiScrubber."""
@@ -241,7 +250,7 @@ class PiiScrubber:
         digits = [int(d) for d in number if d.isdigit()]
 
         # Must be 13-16 digits
-        if not (13 <= len(digits) <= 16):
+        if not (MIN_PHONE_DIGITS <= len(digits) <= MAX_PHONE_DIGITS):
             return False
 
         # Luhn algorithm
@@ -252,7 +261,7 @@ class PiiScrubber:
             digit = raw_digit
             if i % 2 == parity:
                 digit *= 2
-                if digit > 9:
+                if digit > MAX_SINGLE_DIGIT:
                     digit -= 9
             checksum += digit
 
@@ -261,13 +270,13 @@ class PiiScrubber:
     def _is_valid_ip_address(self, ip: str) -> bool:
         """Validate IP address format."""
         parts = ip.split(".")
-        if len(parts) != 4:
+        if len(parts) != EXPECTED_IP_PARTS:
             return False
 
         for part in parts:
             try:
                 num = int(part)
-                if not (0 <= num <= 255):
+                if not (0 <= num <= MAX_OCTET_VALUE):
                     return False
             except ValueError:
                 return False

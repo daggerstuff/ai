@@ -40,6 +40,9 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+MIN_TRANSCRIPT_LINES = 3
+
+
 class TranscriptFormat(Enum):
     """Supported transcript formats."""
 
@@ -449,7 +452,7 @@ class TranscriptIngestor:
 
         for block in blocks:
             lines = block.strip().split("\n")
-            if len(lines) < 3:
+            if len(lines) < MIN_TRANSCRIPT_LINES:
                 continue
 
             # Skip index line (lines[0])

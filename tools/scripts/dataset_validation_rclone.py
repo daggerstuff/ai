@@ -22,6 +22,8 @@ from rclone_dataset_accessor import (
     list_files_in_directory,
 )
 
+EXPECTED_DATASET_NAME_PARTS = 3
+
 
 def validate_dataset(dataset_name: str, dataset_entry: dict[str, Any]) -> dict[str, Any]:
     """
@@ -166,7 +168,7 @@ def main():
     for result in all_results:
         if "error" not in result:
             dataset_name_parts = result["dataset"].split(".")
-            if len(dataset_name_parts) == 3:
+            if len(dataset_name_parts) == EXPECTED_DATASET_NAME_PARTS:
                 cat, subcat, name = dataset_name_parts
                 if (
                     cat in registry.get("datasets", {})

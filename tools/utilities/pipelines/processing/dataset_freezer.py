@@ -33,6 +33,13 @@ from typing import Any, ClassVar
 logger = logging.getLogger(__name__)
 
 
+# Freezing score tiers
+SCORE_EXCELLENT = 0.9
+SCORE_GOOD = 0.7
+SCORE_ACCEPTABLE = 0.5
+SCORE_MINIMUM = 0.3
+
+
 @dataclass
 class SourceStats:
     """Statistics for a single data source."""
@@ -324,13 +331,13 @@ class DatasetFreezer:
             "very_low (0.0-0.3)": 0,
         }
         for score in global_quality_scores:
-            if score >= 0.9:
+            if score >= SCORE_EXCELLENT:
                 quality_distribution["excellent (0.9-1.0)"] += 1
-            elif score >= 0.7:
+            elif score >= SCORE_GOOD:
                 quality_distribution["good (0.7-0.9)"] += 1
-            elif score >= 0.5:
+            elif score >= SCORE_ACCEPTABLE:
                 quality_distribution["acceptable (0.5-0.7)"] += 1
-            elif score >= 0.3:
+            elif score >= SCORE_MINIMUM:
                 quality_distribution["low (0.3-0.5)"] += 1
             else:
                 quality_distribution["very_low (0.0-0.3)"] += 1

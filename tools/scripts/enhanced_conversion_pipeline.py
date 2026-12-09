@@ -24,6 +24,16 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+# Confidence thresholds
+MIN_QUESTION_CONFIDENCE = 0.4
+MIN_SEMANTIC_COHERENCE = 0.3
+MIN_OVERALL_CONFIDENCE = 0.2
+HIGH_CONTENT_CONFIDENCE = 0.7
+# Quality-score tiers
+QUALITY_GOOD_THRESHOLD = 0.7
+QUALITY_ACCEPTABLE_THRESHOLD = 0.4
+
+
 @dataclass
 class ConversionStats:
     """Track conversion statistics"""
@@ -55,8 +65,8 @@ class EnhancedConversionPipeline:
             # Step 2: Determine Q/A generation strategy
             if (
                 analysis["extracted_question"]
-                and analysis["question_confidence"] > 0.4
-                and analysis["semantic_coherence"] > 0.3
+                and analysis["question_confidence"] > MIN_QUESTION_CONFIDENCE
+                and analysis["semantic_coherence"] > MIN_SEMANTIC_COHERENCE
             ):
                 # Use extracted question from content
                 question = analysis["extracted_question"]
@@ -108,9 +118,9 @@ class EnhancedConversionPipeline:
             quality_score = self._assess_quality(training_pair, analysis)
             training_pair["computed_quality"] = quality_score
 
-            if quality_score >= 0.7:
+            if quality_score >= QUALITY_GOOD_THRESHOLD:
                 self.stats.high_quality += 1
-            elif quality_score >= 0.4:
+            elif quality_score >= QUALITY_ACCEPTABLE_THRESHOLD:
                 self.stats.medium_quality += 1
             else:
                 self.stats.low_quality += 1
@@ -150,11 +160,11 @@ class EnhancedConversionPipeline:
             quality_score += 0.1  # Bonus for extracted questions
 
         # Content type confidence
-        if analysis["content_confidence"] > 0.7:
+        if analysis["content_confidence"] > HIGH_CONTENT_CONFIDENCE:
             quality_score += 0.05
 
         # Penalty for low confidence
-        if analysis["overall_confidence"] < 0.2:
+        if analysis["overall_confidence"] < MIN_OVERALL_CONFIDENCE:
             quality_score -= 0.1
 
         return max(0.0, min(1.0, quality_score))
@@ -182,9 +192,9 @@ class EnhancedConversionPipeline:
 
                 # Update file-specific quality stats
                 quality = training_pair.get("computed_quality", 0.0)
-                if quality >= 0.7:
+                if quality >= QUALITY_GOOD_THRESHOLD:
                     file_stats.high_quality += 1
-                elif quality >= 0.4:
+                elif quality >= QUALITY_ACCEPTABLE_THRESHOLD:
                     file_stats.medium_quality += 1
                 else:
                     file_stats.low_quality += 1

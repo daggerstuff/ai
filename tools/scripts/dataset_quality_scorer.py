@@ -13,6 +13,13 @@ from typing import Any, ClassVar
 from path_utils import AI_DIR
 from s3_client_helper import get_s3_client
 
+# Dataset-freshness and size thresholds
+STALE_DATASET_DAYS = 365
+LARGE_DATASET_MB = 1000
+# Dataset-path component counts
+EXPECTED_FULL_PATH_PARTS = 3
+EXPECTED_PARTIAL_PATH_PARTS = 2
+
 
 class DatasetQualityScorer:
     """Computes quality metrics and assigns quality tiers to datasets."""
@@ -199,14 +206,14 @@ class DatasetQualityScorer:
         # Check data freshness
         quality_metrics = dataset_entry.get("quality_metrics", {})
         freshness_days = quality_metrics.get("data_freshness_days")
-        if freshness_days and freshness_days > 365:
+        if freshness_days and freshness_days > STALE_DATASET_DAYS:
             anomalies.append("stale_data")
 
         # Check size anomalies
         size_mb = dataset_entry.get("size_mb")
         if size_mb == 0:
             anomalies.append("empty_dataset")
-        elif size_mb and size_mb > 1000:
+        elif size_mb and size_mb > LARGE_DATASET_MB:
             anomalies.append("large_dataset")
 
         # Check deprecation
@@ -321,9 +328,9 @@ class DatasetQualityScorer:
 
                 # Update registry
                 parts = dataset_path_key.split(".")
-                if len(parts) == 3:
+                if len(parts) == EXPECTED_FULL_PATH_PARTS:
                     registry["datasets"][parts[1]][parts[2]]["quality_metrics"] = quality_metrics
-                elif len(parts) == 2:
+                elif len(parts) == EXPECTED_PARTIAL_PATH_PARTS:
                     registry[parts[0]][parts[1]]["quality_metrics"] = quality_metrics
 
                 stats["total_scored"] += 1

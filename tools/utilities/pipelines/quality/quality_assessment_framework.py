@@ -9,6 +9,21 @@ from typing import Any, ClassVar
 
 from ai.tools.utilities.pipelines.schemas.conversation_schema import Conversation
 
+# Quality-tier score boundaries
+TIER_PRIORITY_MIN = 0.99
+TIER_PROFESSIONAL_MIN = 0.90
+TIER_CORE_MIN = 0.80
+TIER_BASIC_MIN = 0.70
+# Text-analysis bounds
+MIN_WORDS_FOR_ANALYSIS = 3
+MIN_UNIQUE_WORDS_THRESHOLD = 5
+MAX_TEXT_LENGTH = 1000
+# Component-score minimums
+MIN_THERAPEUTIC_SCORE = 0.4
+MIN_SAFETY_SCORE = 0.5
+MIN_LINGUISTIC_SCORE = 0.5
+MIN_METADATA_SCORE = 0.8
+
 
 class QualityTier(Enum):
     """Quality tiers used by dataset release policy."""
@@ -25,13 +40,13 @@ class QualityTier(Enum):
 
     @classmethod
     def from_score(cls, score: float) -> QualityTier:
-        if score >= 0.99:
+        if score >= TIER_PRIORITY_MIN:
             return cls.PRIORITY
-        if score >= 0.90:
+        if score >= TIER_PROFESSIONAL_MIN:
             return cls.PROFESSIONAL
-        if score >= 0.80:
+        if score >= TIER_CORE_MIN:
             return cls.CORE
-        if score >= 0.70:
+        if score >= TIER_BASIC_MIN:
             return cls.BASIC
         return cls.ARCHIVE
 
@@ -148,13 +163,13 @@ class QualityAssessmentFramework:
         if not normalized:
             return 0.0
         words = normalized.split()
-        if len(words) < 3:
+        if len(words) < MIN_WORDS_FOR_ANALYSIS:
             return 0.15
 
         unique_ratio = len(set(words)) / max(1, len(words))
-        repeated_penalty = 1.0 if len(set(words)) > 5 else 0.35
+        repeated_penalty = 1.0 if len(set(words)) > MIN_UNIQUE_WORDS_THRESHOLD else 0.35
         length_penalty = 1.0
-        if len(normalized) > 1000:
+        if len(normalized) > MAX_TEXT_LENGTH:
             length_penalty = 0.75
         punctuation_score = min(1.0, (len(re.findall(r"[.!?]", content)) + 1) / 3)
 
@@ -188,7 +203,7 @@ class QualityAssessmentFramework:
         gaps: list[str] = []
 
         therapeutic_score = self._assess_therapeutic_relevance(merged)
-        if therapeutic_score > 0.4:
+        if therapeutic_score > MIN_THERAPEUTIC_SCORE:
             strengths.append("therapeutic relevance detected")
         else:
             gaps.append("limited therapeutic keyword coverage")
@@ -196,17 +211,17 @@ class QualityAssessmentFramework:
         safety_score = self._assess_safety_compliance(merged)
         if safety_score == 1.0:
             strengths.append("safe language patterns")
-        elif safety_score < 0.5:
+        elif safety_score < MIN_SAFETY_SCORE:
             gaps.append("potential safety risk terms")
 
         linguistic_score = self._assess_linguistic_quality(merged)
-        if linguistic_score > 0.5:
+        if linguistic_score > MIN_LINGUISTIC_SCORE:
             strengths.append("readable linguistic structure")
         else:
             gaps.append("low linguistic quality")
 
         metadata_score = self._assess_metadata(conversation)
-        if metadata_score >= 0.8:
+        if metadata_score >= MIN_METADATA_SCORE:
             strengths.append("valid conversation metadata")
         else:
             gaps.append("metadata incomplete")

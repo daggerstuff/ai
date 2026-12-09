@@ -5,6 +5,10 @@ Intelligent Q/A Extractor - Finds embedded questions or creates contextually app
 
 import re
 
+# Extraction bounds
+MIN_ANSWER_LENGTH = 100
+FIRST_SENTENCE_WORD_LIMIT = 20
+
 
 class IntelligentQAExtractor:
     def __init__(self):
@@ -35,7 +39,7 @@ class IntelligentQAExtractor:
                         word in potential_q.lower()
                         for word in ["how", "what", "why", "when", "where", "can you", "should i"]
                     )
-                ) and len(potential_a) > 100:
+                ) and len(potential_a) > MIN_ANSWER_LENGTH:
                     return potential_q, potential_a
 
         return None
@@ -71,7 +75,7 @@ class IntelligentQAExtractor:
             # Extract what's being explained
             sentences = re.split(r"[.!?]+", text)
             first_sentence = sentences[0].strip() if sentences else ""
-            if len(first_sentence) > 20:
+            if len(first_sentence) > FIRST_SENTENCE_WORD_LIMIT:
                 return f"Can you explain why {first_sentence.lower()}?"
 
         # Look for process descriptions

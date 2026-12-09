@@ -30,6 +30,23 @@ from typing import Any, ClassVar
 logger = logging.getLogger(__name__)
 
 
+# Ratio thresholds
+HIGH_SIMILARITY_RATIO = 0.9
+MIN_QUALITY_RATIO = 0.7
+MIN_OVERALL_QUALITY = 0.5
+# Sample-size minimums
+MIN_EXAMPLES_FOR_CHECKS = 10
+MIN_LENGTH_SAMPLES = 10
+MIN_EXAMPLES_FOR_REPORT = 100
+MIN_INPUT_LENGTH = 5
+# Outlier detection
+EXTREME_OUTLIER_Z = 4
+# Bias-count tiers
+LOW_BIAS_COUNT_MAX = 2
+MODERATE_BIAS_COUNT_MAX = 5
+HIGH_BIAS_COUNT_MAX = 10
+
+
 @dataclass
 class QualityIssue:
     """Represents a single quality issue."""
@@ -202,7 +219,7 @@ class BiasDetector:
             for category, count in demo_counts.items():
                 ratio = count / total
                 # Flag if >90% or <1% coverage (very under or over represented)
-                if ratio > 0.9:
+                if ratio > HIGH_SIMILARITY_RATIO:
                     issues.append(
                         QualityIssue(
                             issue_type="bias",
@@ -228,10 +245,10 @@ class BiasDetector:
 
         # Check if one type dominates
         total = len(examples)
-        if total > 10:  # Only check if we have enough examples
+        if total > MIN_EXAMPLES_FOR_CHECKS:  # Only check if we have enough examples
             for conv_type, count in conv_types.items():
                 ratio = count / total
-                if ratio > 0.7:  # 70% threshold
+                if ratio > MIN_QUALITY_RATIO:  # 70% threshold
                     issues.append(
                         QualityIssue(
                             issue_type="bias",
@@ -256,7 +273,7 @@ class BiasDetector:
             text = f"{example.get('input', '')} {example.get('target', '')}"
             lengths.append(len(text.split()))
 
-        if len(lengths) > 10:
+        if len(lengths) > MIN_LENGTH_SAMPLES:
             mean_len = statistics.mean(lengths)
             std_len = statistics.stdev(lengths)
 
@@ -264,7 +281,7 @@ class BiasDetector:
             if std_len > 0:
                 for i, length in enumerate(lengths):
                     z_score = (length - mean_len) / std_len
-                    if abs(z_score) > 4:  # Extreme outlier
+                    if abs(z_score) > EXTREME_OUTLIER_Z:  # Extreme outlier
                         issues.append(
                             QualityIssue(
                                 issue_type="bias",
@@ -491,7 +508,7 @@ class QualityAssurance:
 
             # Check for very short content
             input_len = len(example.get("input", "").split())
-            if input_len < 5:
+            if input_len < MIN_INPUT_LENGTH:
                 issues.append(
                     QualityIssue(
                         issue_type="completeness",
@@ -591,11 +608,11 @@ class QualityAssurance:
         # Simple scoring: fewer issues = better
         if bias_count == 0:
             return 1.0
-        if bias_count <= 2:
+        if bias_count <= LOW_BIAS_COUNT_MAX:
             return 0.9
-        if bias_count <= 5:
+        if bias_count <= MODERATE_BIAS_COUNT_MAX:
             return 0.7
-        if bias_count <= 10:
+        if bias_count <= HIGH_BIAS_COUNT_MAX:
             return 0.5
         return 0.3
 
@@ -619,7 +636,7 @@ class QualityAssurance:
         if issue_counts.get("bias", 0) > 0:
             recommendations.append("Review dataset for potential biases and consider rebalancing")
 
-        if len(examples) < 100:
+        if len(examples) < MIN_EXAMPLES_FOR_REPORT:
             recommendations.append(
                 f"Dataset is small ({len(examples)} examples). Consider collecting more data for better generalization."
             )
@@ -699,7 +716,7 @@ def main():
             json.dump(report.to_dict(), f, indent=2)
 
     # Return exit code based on quality
-    if report.overall_quality_score < 0.5:
+    if report.overall_quality_score < MIN_OVERALL_QUALITY:
         return 1
     return 0
 

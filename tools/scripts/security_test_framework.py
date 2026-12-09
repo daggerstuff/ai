@@ -27,6 +27,18 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# HTTP status codes
+HTTP_OK = 200
+HTTP_TOO_MANY_REQUESTS = 429
+# Rate-limit probe bounds
+RATE_LIMIT_TEST_REQUEST_COUNT = 5
+MIN_TOKEN_PARTS = 2
+# Security-score tiers
+SECURITY_EXCELLENT_THRESHOLD = 95
+SECURITY_GOOD_THRESHOLD = 80
+SECURITY_MINIMUM_THRESHOLD = 60
+
+
 class VulnerabilityLevel(Enum):
     """Vulnerability severity levels"""
 
@@ -176,7 +188,9 @@ class SecurityTestFramework:
                     f"{self.base_url}/auth/login", json={"username": "admin", "password": f"wrong_password_{i}"}
                 )
 
-                if i > 5 and response.status_code != 429:  # Should be rate limited
+                if (
+                    i > RATE_LIMIT_TEST_REQUEST_COUNT and response.status_code != HTTP_TOO_MANY_REQUESTS
+                ):  # Should be rate limited
                     vulnerabilities.append(
                         SecurityVulnerability(
                             id="AUTH-001",
@@ -202,7 +216,7 @@ class SecurityTestFramework:
                     json={"username": "test_user", "password": weak_password, "email": "test@example.com"},
                 )
 
-                if response.status_code == 200:
+                if response.status_code == HTTP_OK:
                     vulnerabilities.append(
                         SecurityVulnerability(
                             id="AUTH-002",
@@ -232,7 +246,7 @@ class SecurityTestFramework:
                 headers = {"Authorization": f"Bearer {token}"}
                 response = self.session.get(f"{self.base_url}/auth/me", headers=headers)
 
-                if response.status_code == 200:
+                if response.status_code == HTTP_OK:
                     vulnerabilities.append(
                         SecurityVulnerability(
                             id="AUTH-003",
@@ -275,7 +289,7 @@ class SecurityTestFramework:
                 try:
                     response = self.session.get(f"{self.base_url}{endpoint}", headers=headers)
 
-                    if response.status_code == 200:
+                    if response.status_code == HTTP_OK:
                         vulnerabilities.append(
                             SecurityVulnerability(
                                 id="AUTHZ-001",
@@ -301,7 +315,7 @@ class SecurityTestFramework:
             for user_id in user_ids:
                 response = self.session.get(f"{self.base_url}/users/{user_id}")
 
-                if response.status_code == 200:
+                if response.status_code == HTTP_OK:
                     # Check if response contains sensitive data
                     data = response.json()
                     if isinstance(data, dict) and any(key in data for key in ["password", "password_hash", "secret"]):
@@ -370,7 +384,7 @@ class SecurityTestFramework:
                             response = self.session.get(f"{self.base_url}{endpoint}", params=test_payload)
 
                         # Check if malicious input is reflected in response
-                        if response.status_code == 200 and malicious_input in response.text:
+                        if response.status_code == HTTP_OK and malicious_input in response.text:
                             vulnerabilities.append(
                                 SecurityVulnerability(
                                     id=f"INPUT-{len(vulnerabilities) + 1:03d}",
@@ -414,7 +428,7 @@ class SecurityTestFramework:
                 f"{self.base_url}/auth/login", json={"username": "admin", "password": "admin_password"}
             )
 
-            if login_response.status_code == 200:
+            if login_response.status_code == HTTP_OK:
                 # Check if session ID changed after login
                 post_login_cookies = self.session.cookies
 
@@ -435,12 +449,12 @@ class SecurityTestFramework:
             # Test 2: Session timeout
             # This would require waiting or manipulating time
             # For now, just check if there's a reasonable expiration time
-            token_data = login_response.json() if login_response.status_code == 200 else {}
+            token_data = login_response.json() if login_response.status_code == HTTP_OK else {}
             if "access_token" in token_data:
                 # Decode JWT to check expiration (basic check)
                 try:
                     token_parts = token_data["access_token"].split(".")
-                    if len(token_parts) >= 2:
+                    if len(token_parts) >= MIN_TOKEN_PARTS:
                         payload = base64.b64decode(token_parts[1] + "==")  # Add padding
                         payload_data = json.loads(payload)
 
@@ -502,11 +516,11 @@ class SecurityTestFramework:
         security_score = max(0, max_score - total_penalty)
 
         # Determine overall status
-        if security_score >= 95 and vulnerability_counts["critical"] == 0:
+        if security_score >= SECURITY_EXCELLENT_THRESHOLD and vulnerability_counts["critical"] == 0:
             overall_status = "PRODUCTION READY"
-        elif security_score >= 80 and vulnerability_counts["critical"] == 0:
+        elif security_score >= SECURITY_GOOD_THRESHOLD and vulnerability_counts["critical"] == 0:
             overall_status = "NEEDS MINOR FIXES"
-        elif security_score >= 60:
+        elif security_score >= SECURITY_MINIMUM_THRESHOLD:
             overall_status = "NEEDS MAJOR FIXES"
         else:
             overall_status = "NOT PRODUCTION READY"
@@ -578,10 +592,10 @@ class SecurityTestFramework:
         if vulnerability_counts["high"] > 0:
             recommendations.append("HIGH PRIORITY: Fix high-severity vulnerabilities to improve security posture")
 
-        if security_score < 80:
+        if security_score < SECURITY_GOOD_THRESHOLD:
             recommendations.append("Conduct additional security testing and code review")
 
-        if security_score < 95:
+        if security_score < SECURITY_EXCELLENT_THRESHOLD:
             recommendations.append("Implement additional security controls and monitoring")
 
         recommendations.extend(

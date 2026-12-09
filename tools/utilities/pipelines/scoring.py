@@ -70,6 +70,9 @@ DEFAULT_TIER_QUANTILES: dict[str, float] = {
 _TIER_ORDER: tuple[str, ...] = (TIER_URGENT, TIER_HIGH, TIER_MEDIUM, TIER_LOW, TIER_BACKLOG)
 
 
+MIN_SCORE_RANGE = 1e-12
+
+
 @dataclass
 class TicketSignal:
     """Raw per-ticket evidence feeding the scoring model.
@@ -207,7 +210,7 @@ class MultiCriteriaScorer:
             return np.full(len(tickets), 0.5, dtype=np.float64)
         composite = standardized @ self._weights.as_vector()
         lo, hi = float(composite.min()), float(composite.max())
-        if hi - lo < 1e-12:
+        if hi - lo < MIN_SCORE_RANGE:
             return np.full(len(tickets), 0.5, dtype=np.float64)
         return (composite - lo) / (hi - lo)
 
