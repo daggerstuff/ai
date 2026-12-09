@@ -1,0 +1,19 @@
+qa/testing/safety/test_pii_scrubber_overlap.py
+  s_ef07200312162e::t_f410f9e6bc35e6 1-226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11bbb7785b2d5a565758d97995c196c909883ab7",
+  "prompts": {},
+  "sessions": {
+    "s_ef07200312162e": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "073f1cb6-fb30-4b61-95fb-9cc1789f1c0a",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+uv.lock
+  s_6b71a9005e907e::t_8050b3cff5d121 4090,4204,5755-5806
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8699d74188231a603f85cc9fc2d9172b969e4b60",
+  "prompts": {},
+  "sessions": {
+    "s_6b71a9005e907e": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "14a2d3e5-c47d-4d8e-a96a-1afff99bd6d7",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

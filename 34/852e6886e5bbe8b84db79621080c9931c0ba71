@@ -1,0 +1,30 @@
+pipelines/model_training/tasks/simulation.py
+  s_618129f52c4a1b::t_242ac1b440b0d6 11-14
+scripts/ci/duplicate_python_modules_baseline.json
+  s_618129f52c4a1b::t_94cb294c5165d2 3
+  s_05fa2bd8913398::t_12fa2f0b686a8a 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34852e6886e5bbe8b84db79621080c9931c0ba71",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_618129f52c4a1b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e145a439-e003-449a-9a1f-252c3d1bf516",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": null
+    }
+  }
+}

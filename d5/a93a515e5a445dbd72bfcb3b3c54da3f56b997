@@ -1,0 +1,19 @@
+scripts/ci/duplicate_python_modules_baseline.json
+  s_bd70fc7b36a74a::t_df2e9194b0d4a7 2-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d5a93a515e5a445dbd72bfcb3b3c54da3f56b997",
+  "prompts": {},
+  "sessions": {
+    "s_bd70fc7b36a74a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0ba9d3ec-bcca-4e35-be6e-63c8e5a3a0a7",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

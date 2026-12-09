@@ -1,0 +1,29 @@
+pkg_mera/core/sourcing/youtube/processor.py
+  s_466d9410b39e03::t_76d114de6d727b 11-13
+sourcing/journal/api/services/command_handler_service.py
+  s_489abfc3bb66fa::t_7d4c5dd9e05189 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2156ba13d2855951bcbc656f5f304b18085bf74c",
+  "prompts": {},
+  "sessions": {
+    "s_466d9410b39e03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e1c60d02-b9ee-4830-be94-c37e5780fecc",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

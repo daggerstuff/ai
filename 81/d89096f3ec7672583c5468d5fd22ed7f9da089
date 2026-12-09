@@ -1,0 +1,25 @@
+pipelines/data_processing/journal/api/routers/training.py
+  s_5806138ac19d9d::t_8e8248ab5092cb 17
+sourcing/journal/api/routers/training.py
+  s_5806138ac19d9d::t_c157831fc294d3 12
+sourcing/journal/api/config.py
+  s_5806138ac19d9d::t_6b1bf946b5a69f 57-69
+  s_5806138ac19d9d::t_f94237e9f46165 8
+  s_5806138ac19d9d::t_2c2cad3ec2c751 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "81d89096f3ec7672583c5468d5fd22ed7f9da089",
+  "prompts": {},
+  "sessions": {
+    "s_5806138ac19d9d": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9a0e25ca-f5f3-432d-936f-cffe270f21ec",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

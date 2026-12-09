@@ -1,0 +1,19 @@
+tests/safety/test_hackathon_safety_processor.py
+  s_131c0b45bdf0ff::t_c0d5af2de17700 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28cb2e098345b287a3dcb1582ca95ae07e24e8bc",
+  "prompts": {},
+  "sessions": {
+    "s_131c0b45bdf0ff": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "71a581a1-2433-4609-8d3b-e5ef9a227eeb",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

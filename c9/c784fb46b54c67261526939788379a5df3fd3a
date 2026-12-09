@@ -1,0 +1,20 @@
+qa/reports/tests/test_bias_audit.py
+  s_44e980a6f56c37::t_a12ad858ed7fe4 14-15
+  s_44e980a6f56c37::t_4c902ec668cc1a 29-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c9c784fb46b54c67261526939788379a5df3fd3a",
+  "prompts": {},
+  "sessions": {
+    "s_44e980a6f56c37": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "46fee830-689c-4288-81c1-e8fa1a83fcef",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

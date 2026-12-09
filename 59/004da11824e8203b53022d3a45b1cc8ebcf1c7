@@ -1,0 +1,47 @@
+cli/commands/config.py
+  s_489abfc3bb66fa::t_8a248bae2da42f 54,105,153,178,182,209,251,311
+cli/config.py
+  s_489abfc3bb66fa::t_d8c438af45326b 15,38-43,53,69-80,91-97,105-110,142-155,173,183-207,216,229,231,236-239,243,251-254,322,328-333,335-342,357-360,362-370,373,377-407,409-413,418-420,483-484,486,489,491-492,494-495,497,502-503,507,514
+cli/tests/test_auth.py
+  s_489abfc3bb66fa::t_217b03a1ce620f 24
+  s_489abfc3bb66fa::t_8fc201cd3cc4c1 238-243
+cli/auth.py
+  s_489abfc3bb66fa::t_d8c438af45326b 21-22,25,44-46,58-120,154-157,159,170,187-188,204,207-210,212-215,217,219-223,225-226,228-231,233-237,239-240,247,249-250,252-254,256-257,259,268-270,272-273,275-276,283,285-286,288,295,298,306,310-337,339,342,345,347-355,367-369,372,385-387,390,400,403-404,406,408-409,411-414,416-442,444,446-465,467-469,471-605,608,613,618
+cli/commands/pipeline.py
+  s_58ccbd1fe326a8::t_fcbe9fb53914d8 777
+  s_489abfc3bb66fa::t_d8c438af45326b 17,776,778-785
+cli/tests/conftest.py
+  s_489abfc3bb66fa::t_84ea2a542dd646 8-9,29-31,33-36,38-39
+  s_489abfc3bb66fa::t_df07999a503f6a 27-28,32,37
+cli/commands/auth.py
+  s_489abfc3bb66fa::t_d8c438af45326b 13,41,45-48,50-55,57-60,66,131,135,138-139,189,191,193-196,198,201,221,228-229,307,309-310,335,337,389,391-395,397-398,400-404,406,430,432-433,460,462-463
+  s_489abfc3bb66fa::t_8a248bae2da42f 36,87,101,124,180,211,289,325,378,418,447
+cli/tests/test_main.py
+  s_489abfc3bb66fa::t_a95b7cb1cb7a70 413-414
+cli/commands/web_frontend.py
+  s_489abfc3bb66fa::t_8a248bae2da42f 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "59004da11824e8203b53022d3a45b1cc8ebcf1c7",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_58ccbd1fe326a8": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "3c89fc10-fd89-41b5-9670-b320f8dc4fbf",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

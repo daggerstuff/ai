@@ -1,0 +1,14 @@
+training/launch/judge_eval_run.py
+  h_07d84030f79d30 254
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9d440cd92e0270483f18ec7856862b135dd18537",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

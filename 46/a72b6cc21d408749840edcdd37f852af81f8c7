@@ -1,0 +1,36 @@
+inference/api/techdeck_integration/utils/validation.py
+  s_0420a996d8805a::t_63432e717ab2c1 792
+  s_0420a996d8805a::t_1d423417d519e5 12
+  s_0420a996d8805a::t_2a52b208a5252c 797
+  s_0420a996d8805a::t_b44667787182f7 745,749,753
+  s_0420a996d8805a::t_84cc80053fe135 803
+  s_0420a996d8805a::t_ccaf92807744f3 716,720-725
+  s_a94ef25c3dac2c::t_1e3834c118f210 746-747
+inference/api/main.py
+  s_0420a996d8805a::t_b791f825633eda 405-416
+  s_0420a996d8805a::t_d53df94a9086a8 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "46a72b6cc21d408749840edcdd37f852af81f8c7",
+  "prompts": {},
+  "sessions": {
+    "s_0420a996d8805a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "3495e6f9-e063-46bb-bc4e-5b95f7042542",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": null
+    },
+    "s_a94ef25c3dac2c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0b8f8c30-83d2-4aa3-b819-3a945eac933a",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": null
+    }
+  }
+}

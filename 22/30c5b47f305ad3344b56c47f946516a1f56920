@@ -1,0 +1,159 @@
+tools/performance/stress_test.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 15-16,28
+tools/scripts/run_security_tests.py
+  s_489abfc3bb66fa::t_b3aa3e220f9beb 28-34,109,141,260,274-276,282,284,316,322,351
+tools/utilities/pipelines/quality/quality_validator.py
+  s_489abfc3bb66fa::t_68601d9d16ed43 21-38,218,267,285,288,298,313,315,343,345,354,358,381
+tools/scripts/intelligent_qa_agent.py
+  s_489abfc3bb66fa::t_b3aa3e220f9beb 9-21,157,206,214,254,268,327,337,340,350
+tools/performance/inference_benchmark.py
+  s_489abfc3bb66fa::t_68601d9d16ed43 20-27,171,266-267,335-338,343,345,347,399
+  s_489abfc3bb66fa::t_36f5b93a38e0d9 334
+tools/scripts/extraction_io.py
+  s_489abfc3bb66fa::t_b3aa3e220f9beb 27-40,65,70,82,87,99,105,125,127,266-267
+tools/scripts/dialogue_parser.py
+  s_489abfc3bb66fa::t_d365e6bfc2653c 9-14,142,148,203
+tools/utilities/pipelines/inference/candidate_retrieval.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 24-25,221
+tools/utilities/pipelines/scoring.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 73-74
+  s_489abfc3bb66fa::t_b699b667b58961 213
+  s_489abfc3bb66fa::t_08b6ef4393d954 75
+tools/scripts/clean_final_dataset.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 16-20,41,65
+tools/scripts/dataset_validation_rclone.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 25-26,171
+tools/utilities/platform/mental_ift_orchestrator.py
+  s_489abfc3bb66fa::t_f2f7ae7178bbbd 36-39,366
+tools/scripts/migrate_to_docker_postgres.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 28-30,263
+tools/scripts/dataset_quality_scorer_rclone.py
+  s_489abfc3bb66fa::t_b699b667b58961 58,60,62
+  s_489abfc3bb66fa::t_98c5187a8671c5 23-39,49,51,53,87,115,117,133,135,137,194,252
+tools/scripts/enhanced_conversion_pipeline.py
+  s_489abfc3bb66fa::t_8f099f4e15fb48 27-36,68-69,121,123,163,167,195,197
+tools/scripts/dataset_sync_verification.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 17-20,267,271
+tools/scripts/finetuning_dataset_qa.py
+  s_489abfc3bb66fa::t_68601d9d16ed43 33-49,222,248,251,276,284,511,611,613,615,639,719
+tools/scripts/validate_all_datasets.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 33-35,170
+tools/scripts/security_test_framework.py
+  s_489abfc3bb66fa::t_98c5187a8671c5 30-40,192,219,249,292,318,387,431,452,457,519,521,523,595,598
+  s_489abfc3bb66fa::t_9274c445693439 41
+  s_489abfc3bb66fa::t_a6813b2c15268a 191
+  s_489abfc3bb66fa::t_e343e664ce23a1 193
+tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_b3aa3e220f9beb 204-216,652,658,876,879,881,884,887,895,1128,1275-1277
+tools/scripts/rclone_boto3_shim.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 9-11,27
+tools/scripts/enhanced_safety_validation.py
+  s_489abfc3bb66fa::t_98c5187a8671c5 26-38,467,495-497,577,579,641-643,653-656,666,671,688
+tools/scripts/intelligent_qa_extractor.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 8-11,42,78
+tools/utilities/pipelines/privacy_content_gates.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 87-89,684
+tools/scripts/process_all_datasets.py
+  s_5c523a9ce12940::t_7bf83679e8385a 20-23,118-119,159-160,233
+  s_489abfc3bb66fa::t_42b80c7b35ef10 117,120,158,161
+tools/scripts/process_raw_datasets.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 17-18,43
+tools/utilities/pipelines/therapeutic_response_generator.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 10-11,35
+tools/utilities/pipelines/training_readiness_gates.py
+  s_489abfc3bb66fa::t_e3cb6004dea5ab 38-40,537
+tools/utilities/therapeutic_simulation_engine.py
+  s_489abfc3bb66fa::t_98c5187a8671c5 27-51,371,374,391,397,431,438,498,515,527-528,534,578,580,624,634,645,678,680,691,694,698,707,709,711,723,726
+tools/scripts/dataset_deduplication_rclone.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 24-25,183
+tools/scripts/enhanced_smart_agent.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 8-10,80,84
+tools/scripts/validate_deployment_readiness.py
+  s_489abfc3bb66fa::t_98c5187a8671c5 21-37,135,137,155,239,247,249,305,311,317,328,407,423
+tools/scripts/ai_content_router.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 9-12,55,120
+tools/utilities/pipelines/processing/pii_scrubber.py
+  s_489abfc3bb66fa::t_d365e6bfc2653c 34-42,253,264,273,279
+tools/scripts/prepare_finetuning_dataset.py
+  s_5c523a9ce12940::t_7bf83679e8385a 44-49,297,581,975
+tools/scripts/extract_therapist_voice.py
+  s_489abfc3bb66fa::t_d365e6bfc2653c 59-67,307,536,554,556,687
+tools/scripts/safety_monitoring_system.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 29-31,285
+tools/scripts/refined_intelligent_agent.py
+  s_489abfc3bb66fa::t_8f099f4e15fb48 13-20,134,209,227,229,232
+tools/scripts/rebuild_contextual_dataset.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 16-17,110
+tools/utilities/pipelines/processing/dataset_freezer.py
+  s_489abfc3bb66fa::t_d365e6bfc2653c 36-42,334,336,338,340
+tools/utilities/sourcing/academic.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 62-66,1308,1324
+tools/scripts/run_safety_validation.py
+  s_489abfc3bb66fa::t_d365e6bfc2653c 26-33,164-166,197,291,359,361
+tools/scripts/fixed_refined_agent.py
+  s_5c523a9ce12940::t_7bf83679e8385a 14-18,54,61
+tools/utilities/pipelines/data_augmentation.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 14-17,145,147,186
+tools/utilities/pipelines/human_review_queue.py
+  s_489abfc3bb66fa::t_8f099f4e15fb48 41-51,714,724,733,747,758,1374-1376,1394,1462
+tools/utilities/pipelines/pipeline_observability.py
+  s_489abfc3bb66fa::t_b3aa3e220f9beb 36-47,587,593,595,640,642,647,653,661,667
+tools/utilities/pipelines/inference/evidence_scoring.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 22-24,183,241,311
+tools/scripts/api_authentication.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 30-32,509
+tools/utilities/pipelines/clinical_accuracy_validator.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 8-9,55
+tools/utilities/common/rate_limiter.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 32-34,121
+tools/scripts/multi_dataset_intelligent_pipeline.py
+  s_489abfc3bb66fa::t_8f099f4e15fb48 36-48,293,321,323,345-346,415,418,427
+tools/utilities/pipelines/processing/transcript_ingestor.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 43-45,455
+tools/scripts/extraction_models.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 11-14,39,45
+tools/scripts/critical_safety_resolution.py
+  s_489abfc3bb66fa::t_d365e6bfc2653c 26-29,179,210,229-230
+tools/scripts/dataset_quality_scorer.py
+  s_489abfc3bb66fa::t_d365e6bfc2653c 16-22,209,216,331,333
+tools/scripts/safety_validation_system.py
+  s_489abfc3bb66fa::t_68601d9d16ed43 28-37,349,374-376,454,456,517-519,529,534
+tools/scripts/lightning_h100_deployment.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 25-27,98
+tools/scripts/dataset_usage_tracker.py
+  s_489abfc3bb66fa::t_d365e6bfc2653c 18-24,125,166,321,326
+tools/utilities/pipelines/quality/quality_assessment_framework.py
+  s_489abfc3bb66fa::t_68601d9d16ed43 12-26,43,45,47,49,166,170,172,206,214,218,224
+tools/utilities/pixelated_empathy_platform.py
+  s_489abfc3bb66fa::t_d365e6bfc2653c 29-36,397,405,420,489-491
+tools/scripts/lora_format_converter.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 11-12,81
+tools/scripts/migrate_conversations_only.py
+  s_489abfc3bb66fa::t_38b111970f3e1b 26-28,89
+pyproject.toml
+  s_489abfc3bb66fa::t_f23cea79945944 890
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2230c5b47f305ad3344b56c47f946516a1f56920",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_5c523a9ce12940": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "808a30fa-e0dd-433c-af34-ade3348783a6",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+pyproject.toml
+  s_23e4cc23cf411c::t_dace8a2357e132 697,770-775,938
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6714ef64d212f0fe87d6a0d6e433ff569c15c707",
+  "prompts": {},
+  "sessions": {
+    "s_23e4cc23cf411c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "35b69e89-ce49-4de0-a5d3-cda2602cd000",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

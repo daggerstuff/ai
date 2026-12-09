@@ -1,0 +1,21 @@
+qa/validation/tests/test_decision_review_kit.py
+  s_6e362425156f93::t_ae39042a976456 81-90
+qa/validation/therapy_bench/decision_review.py
+  s_6e362425156f93::t_ae39042a976456 39-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55e52391ef6f927fa6881dc6e2bc7d15fdd780cd",
+  "prompts": {},
+  "sessions": {
+    "s_6e362425156f93": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a247ce-451c-7103-bfc1-8e9c9c134e20",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

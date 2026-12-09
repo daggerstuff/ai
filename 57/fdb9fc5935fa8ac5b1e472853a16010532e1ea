@@ -1,0 +1,19 @@
+inference/api/techdeck_integration/utils/validation.py
+  s_ae2deec6f10c92::t_7526d1922de8d9 12,716,720-725,745-747,749,753,792,797,803
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "57fdb9fc5935fa8ac5b1e472853a16010532e1ea",
+  "prompts": {},
+  "sessions": {
+    "s_ae2deec6f10c92": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "3456a307-f77d-46d4-8326-acc9756a5094",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

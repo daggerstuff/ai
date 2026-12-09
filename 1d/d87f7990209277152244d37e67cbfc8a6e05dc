@@ -1,0 +1,19 @@
+docs/tasks/candidate-dedup-consolidation-plan.md
+  s_71c4f700498881::t_7f5440730b50fb 1-1518
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1dd87f7990209277152244d37e67cbfc8a6e05dc",
+  "prompts": {},
+  "sessions": {
+    "s_71c4f700498881": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "e5ca9557-1355-4e03-854f-285d6dfdac3e",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
