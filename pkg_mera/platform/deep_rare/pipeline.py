@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field, ValidationError
 from .config import DeepRareConfig
 from .evaluator import DiagnosisArenaEvaluator
 from .knowledge_base import RareDiseaseKnowledgeBase
-from .orchestrator import ControllerOrchestrator
+from .orchestrator import ControllerOrchestrator, OrchestratorConfig
 from .schema import (
     DiagnosisResult,
     EvaluationMetrics,
@@ -93,13 +93,15 @@ class RareDiseasePipeline:
         self._kb = RareDiseaseKnowledgeBase()
         self._orchestrator = ControllerOrchestrator(
             kb=self._kb,
-            max_iterations=self.config.max_iterations,
-            convergence_window=self.config.convergence_window,
-            pruning_threshold=self.config.pruning_threshold,
-            timeout_seconds=self.config.timeout_seconds,
-            enable_safety_gates=self.config.enable_safety_gates,
-            enable_audit_trail=self.config.enable_audit_trail,
-            enable_red_flag_detection=self.config.enable_red_flag_detection,
+            config=OrchestratorConfig(
+                max_iterations=self.config.max_iterations,
+                convergence_window=self.config.convergence_window,
+                pruning_threshold=self.config.pruning_threshold,
+                timeout_seconds=self.config.timeout_seconds,
+                enable_safety_gates=self.config.enable_safety_gates,
+                enable_audit_trail=self.config.enable_audit_trail,
+                enable_red_flag_detection=self.config.enable_red_flag_detection,
+            ),
         )
         self._evaluator = DiagnosisArenaEvaluator()
 

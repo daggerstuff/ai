@@ -42,6 +42,25 @@ class DiagnosisArenaEvaluator:
         - Per-case error analysis
     """
 
+    @staticmethod
+    def _stratum_accuracy(correct_map: dict[str, int], total_map: dict[str, int]) -> dict[str, float]:
+        return {k: correct_map[k] / total_map[k] for k in total_map if total_map[k] > 0}
+
+    @staticmethod
+    def _build_error_case(
+        case: PatientCase, ground_truth: str, ranked_names: list[str], result: DiagnosisResult
+    ) -> dict[str, Any]:
+        return {
+            "case_id": case.case_id,
+            "ground_truth": ground_truth,
+            "top_prediction": ranked_names[0] if ranked_names else "none",
+            "ranked_list": ranked_names[:5],
+            "iterations": result.iterations,
+            "converged": result.converged,
+            "clinical_confidence": result.clinical_confidence,
+            "safety_flags": len(result.safety_flags),
+        }
+
     def evaluate(
         self,
         results: Sequence[DiagnosisResult],
@@ -63,14 +82,9 @@ class DiagnosisArenaEvaluator:
         if total == 0:
             return self._empty_metrics()
 
-        recall_at_1 = 0
-        recall_at_5 = 0
-        recall_at_10 = 0
+        recall_at_1 = recall_at_5 = recall_at_10 = correct = 0
         reciprocal_ranks: list[float] = []
-        correct = 0
         error_cases: list[dict[str, Any]] = []
-
-        # Per-stratum tracking
         organ_correct: dict[str, int] = defaultdict(int)
         organ_total: dict[str, int] = defaultdict(int)
         rarity_correct: dict[str, int] = defaultdict(int)
@@ -78,119 +92,61 @@ class DiagnosisArenaEvaluator:
         complexity_correct: dict[str, int] = defaultdict(int)
         complexity_total: dict[str, int] = defaultdict(int)
 
-        # Safety tracking
-        safety_violation_count = 0
-        cases_requiring_referral = 0
-        cases_with_life_threatening = 0
+        safety_violation_count = cases_requiring_referral = cases_with_life_threatening = 0
         clinical_confidences: list[float] = []
-
         total_iterations = 0
         total_time = 0.0
-        evaluated = 0  # cases with ground truth
+        evaluated = 0
 
         for result, case in zip(results, cases, strict=True):
-            # Track safety metrics for ALL cases
             safety_violation_count += len(result.safety_violations)
-            if result.safety_flags:
-                cases_requiring_referral += 1
-            if any(h.is_life_threatening for h in result.state.active_hypotheses):
-                cases_with_life_threatening += 1
+            cases_requiring_referral += int(bool(result.safety_flags))
+            cases_with_life_threatening += int(any(h.is_life_threatening for h in result.state.active_hypotheses))
             clinical_confidences.append(result.clinical_confidence)
-
-            # Track convergence and performance
             total_iterations += result.iterations
             total_time += result.time_seconds
 
             ground_truth = case.ground_truth_diagnosis
             if ground_truth is None:
-                # Skip evaluation for cases without ground truth
                 continue
             evaluated += 1
 
-            ranked = result.differential.ranked_list
-            ranked_names = [r.disease_name.lower() for r in ranked]
+            ranked_names = [r.disease_name.lower() for r in result.differential.ranked_list]
             gt_lower = ground_truth.lower()
 
-            # Recall@K
-            hit_at_1 = gt_lower in ranked_names[:1]
-            hit_at_5 = gt_lower in ranked_names[:5]
+            recall_at_1 += int(gt_lower in ranked_names[:1])
+            recall_at_5 += int(gt_lower in ranked_names[:5])
             hit_at_10 = gt_lower in ranked_names[:10]
+            recall_at_10 += int(hit_at_10)
+            correct += int(hit_at_10)
 
-            if hit_at_1:
-                recall_at_1 += 1
-            if hit_at_5:
-                recall_at_5 += 1
-            if hit_at_10:
-                recall_at_10 += 1
-                correct += 1
-
-            # MRR
             if gt_lower in ranked_names:
-                rank_pos = ranked_names.index(gt_lower) + 1
-                reciprocal_ranks.append(1.0 / rank_pos)
+                reciprocal_ranks.append(1.0 / (ranked_names.index(gt_lower) + 1))
             else:
                 reciprocal_ranks.append(0.0)
+                error_cases.append(self._build_error_case(case, ground_truth, ranked_names, result))
 
-                # Per-case error analysis
-                error_cases.append(
-                    {
-                        "case_id": case.case_id,
-                        "ground_truth": ground_truth,
-                        "top_prediction": ranked_names[0] if ranked_names else "none",
-                        "ranked_list": ranked_names[:5],
-                        "iterations": result.iterations,
-                        "converged": result.converged,
-                        "clinical_confidence": result.clinical_confidence,
-                        "safety_flags": len(result.safety_flags),
-                    }
-                )
+            for stratum_key, corr_map, tot_map in (
+                (self._find_organ_system(result, gt_lower), organ_correct, organ_total),
+                (self._find_rarity_tier(result, gt_lower), rarity_correct, rarity_total),
+                (case.presentation_complexity, complexity_correct, complexity_total),
+            ):
+                tot_map[stratum_key] += 1
+                corr_map[stratum_key] += int(hit_at_10)
 
-            # Stratum tracking — organ system
-            gt_organ = self._find_organ_system(result, gt_lower)
-            organ_total[gt_organ] += 1
-            if hit_at_10:
-                organ_correct[gt_organ] += 1
-
-            # Rarity tier
-            gt_rarity = self._find_rarity_tier(result, gt_lower)
-            rarity_total[gt_rarity] += 1
-            if hit_at_10:
-                rarity_correct[gt_rarity] += 1
-
-            # Complexity
-            complexity_key = case.presentation_complexity
-            complexity_total[complexity_key] += 1
-            if hit_at_10:
-                complexity_correct[complexity_key] += 1
-
-        # Use evaluated count (cases with ground truth) for rate calculations
         denom = max(1, evaluated)
-
-        accuracy_by_organ = {k: organ_correct[k] / organ_total[k] for k in organ_total if organ_total[k] > 0}
-        accuracy_by_rarity = {k: rarity_correct[k] / rarity_total[k] for k in rarity_total if rarity_total[k] > 0}
-        accuracy_by_complexity = {
-            k: complexity_correct[k] / complexity_total[k] for k in complexity_total if complexity_total[k] > 0
-        }
-
-        # Wilson confidence intervals
-        recall_1_rate = recall_at_1 / denom
-        recall_5_rate = recall_at_5 / denom
-        rrr_rate = sum(reciprocal_ranks) / denom if reciprocal_ranks else 0.0
-
         r1_ci = self._wilson_ci(recall_at_1, denom)
         r5_ci = self._wilson_ci(recall_at_5, denom)
         mrr_ci = self._wilson_ci_mrr(reciprocal_ranks)
 
-        avg_clinical_confidence = sum(clinical_confidences) / len(clinical_confidences) if clinical_confidences else 0.0
-
         return EvaluationMetrics(
-            recall_at_1=recall_1_rate,
-            recall_at_5=recall_5_rate,
+            recall_at_1=recall_at_1 / denom,
+            recall_at_5=recall_at_5 / denom,
             recall_at_10=recall_at_10 / denom,
-            mrr=rrr_rate,
-            accuracy_by_organ=accuracy_by_organ,
-            accuracy_by_rarity=accuracy_by_rarity,
-            accuracy_by_complexity=accuracy_by_complexity,
+            mrr=sum(reciprocal_ranks) / denom if reciprocal_ranks else 0.0,
+            accuracy_by_organ=self._stratum_accuracy(organ_correct, organ_total),
+            accuracy_by_rarity=self._stratum_accuracy(rarity_correct, rarity_total),
+            accuracy_by_complexity=self._stratum_accuracy(complexity_correct, complexity_total),
             avg_iterations=total_iterations / max(1, total),
             avg_time_seconds=total_time / max(1, total),
             total_cases=total,
@@ -204,7 +160,9 @@ class DiagnosisArenaEvaluator:
             safety_violation_count=safety_violation_count,
             cases_requiring_referral=cases_requiring_referral,
             cases_with_life_threatening_conditions=cases_with_life_threatening,
-            avg_clinical_confidence=avg_clinical_confidence,
+            avg_clinical_confidence=sum(clinical_confidences) / len(clinical_confidences)
+            if clinical_confidences
+            else 0.0,
             error_cases=error_cases,
         )
 

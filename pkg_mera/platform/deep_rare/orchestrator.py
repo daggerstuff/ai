@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import logging
 import time
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from .agents.literature_matcher import LiteratureMatcher
@@ -59,6 +60,29 @@ CLINICAL_CONFIDENCE_REVIEW_MIN = 0.7
 DIFFERENTIAL_AMBIGUITY_MAX = 0.5
 
 
+@dataclass(frozen=True)
+class OrchestratorConfig:
+    """Configuration for ControllerOrchestrator execution and safety features."""
+
+    max_iterations: int = 10
+    convergence_window: int = 3
+    pruning_threshold: float = 0.01
+    timeout_seconds: float = 60.0
+    enable_safety_gates: bool = True
+    enable_audit_trail: bool = True
+    enable_red_flag_detection: bool = True
+
+
+@dataclass
+class _DiagnosisRunContext:
+    """Mutable per-diagnosis trace and violation accumulators."""
+
+    case: PatientCase
+    state: RareDiseaseState
+    agent_traces: dict[str, str] = field(default_factory=dict)
+    safety_violations: list[dict[str, Any]] = field(default_factory=list)
+
+
 class ControllerOrchestrator:
     """Central controller agent orchestrating the multi-agent diagnosis pipeline.
 
@@ -80,37 +104,253 @@ class ControllerOrchestrator:
     def __init__(
         self,
         kb: RareDiseaseKnowledgeBase,
-        max_iterations: int = 10,
-        convergence_window: int = 3,
-        pruning_threshold: float = 0.01,
-        timeout_seconds: float = 60.0,
-        enable_safety_gates: bool = True,
-        enable_audit_trail: bool = True,
-        enable_red_flag_detection: bool = True,
+        config: OrchestratorConfig | None = None,
     ) -> None:
+        cfg = config or OrchestratorConfig()
         self._kb = kb
         self._symptom_analyzer = SymptomAnalyzer(kb)
         self._test_interpreter = TestInterpreter(kb)
         self._literature_matcher = LiteratureMatcher(kb)
         self._differential_manager = DifferentialDiagnosisManager(
             kb=kb,
-            pruning_threshold=pruning_threshold,
+            pruning_threshold=cfg.pruning_threshold,
         )
-        self._max_iterations = max_iterations
-        self._convergence_window = convergence_window
-        self._timeout_seconds = timeout_seconds
+        self._max_iterations = cfg.max_iterations
+        self._convergence_window = cfg.convergence_window
+        self._timeout_seconds = cfg.timeout_seconds
 
         # Clinical safety components
-        self._safety_gate: ClinicalSafetyGate | None = ClinicalSafetyGate() if enable_safety_gates else None
-        self._red_flag_detector: RedFlagDetector | None = RedFlagDetector() if enable_red_flag_detection else None
-        self._audit_trail: AuditTrail | None = AuditTrail() if enable_audit_trail else None
+        self._safety_gate: ClinicalSafetyGate | None = ClinicalSafetyGate() if cfg.enable_safety_gates else None
+        self._red_flag_detector: RedFlagDetector | None = RedFlagDetector() if cfg.enable_red_flag_detection else None
+        self._audit_trail: AuditTrail | None = AuditTrail() if cfg.enable_audit_trail else None
         self._safety_context: ClinicalSafetyContext | None = None
-        if enable_safety_gates and enable_red_flag_detection and enable_audit_trail:
+        if cfg.enable_safety_gates and cfg.enable_red_flag_detection and cfg.enable_audit_trail:
             self._safety_context = ClinicalSafetyContext(
                 safety_gate=self._safety_gate,
                 red_flag_detector=self._red_flag_detector,
                 audit_trail=self._audit_trail,
             )
+
+    def _detect_red_flags(self, case: PatientCase) -> tuple[list[dict[str, Any]], list[Any], bool]:
+        """Run pre-diagnosis red-flag detection. Returns (safety_flags, red_flags, should_block)."""
+        if not self._red_flag_detector:
+            return [], [], False
+        red_flags = self._red_flag_detector.detect(case)
+        if not red_flags:
+            return [], [], False
+        safety_flags: list[dict[str, Any]] = []
+        for flag in red_flags:
+            safety_flags.append(flag.model_dump())
+            logger.warning(
+                "red_flag_detected",
+                extra={"case_id": case.case_id, "flag_type": flag.flag_type, "urgency": flag.urgency},
+            )
+        should_block = self._red_flag_detector.should_block(red_flags)
+        if should_block:
+            logger.critical("diagnosis_blocked_by_red_flags", extra={"case_id": case.case_id})
+        return safety_flags, red_flags, should_block
+
+    def _register_protected_diseases(self, case: PatientCase) -> None:
+        """Reset safety gate and protect life-threatening symptom candidates."""
+        if not self._safety_gate:
+            return
+        self._safety_gate.reset_iteration()
+        for hyp_candidate in self._kb.search_by_symptoms([s.name for s in case.presenting_symptoms]):
+            profile = self._kb.get_disease(hyp_candidate)
+            if profile and self._is_life_threatening(profile):
+                self._safety_gate.register_protected_disease(hyp_candidate)
+
+    def _merge_symptom_hypotheses(
+        self, state: RareDiseaseState, new_hypotheses: list[Hypothesis], iteration: int
+    ) -> None:
+        """Seed or merge symptom-derived hypotheses into the active differential."""
+        if iteration == 0:
+            for hyp in new_hypotheses:
+                state.add_hypothesis(hyp)
+                self._mark_life_threatening(hyp)
+            return
+
+        for new_hyp in new_hypotheses:
+            existing = next(
+                (h for h in state.active_hypotheses if h.disease_name == new_hyp.disease_name),
+                None,
+            )
+            if existing:
+                existing.posterior_probability = max(existing.posterior_probability, new_hyp.posterior_probability)
+                for s in new_hyp.matching_symptoms:
+                    if s not in existing.matching_symptoms:
+                        existing.matching_symptoms.append(s)
+                if new_hyp.confidence_interval_lower > 0:
+                    existing.confidence_interval_lower = max(
+                        existing.confidence_interval_lower, new_hyp.confidence_interval_lower
+                    )
+                if new_hyp.confidence_interval_upper > 0:
+                    existing.confidence_interval_upper = max(
+                        existing.confidence_interval_upper, new_hyp.confidence_interval_upper
+                    )
+            elif new_hyp.posterior_probability > MIN_HYPOTHESIS_POSTERIOR:
+                state.add_hypothesis(new_hyp)
+                self._mark_life_threatening(new_hyp)
+
+    def _run_symptom_phase(self, ctx: _DiagnosisRunContext, iteration: int) -> None:
+        """Execute Phase 1: symptom analysis and pathognomonic evidence tagging."""
+        symptom_result = self._symptom_analyzer.analyze(ctx.case)
+        ctx.agent_traces["symptom_analyzer"] = symptom_result.reasoning
+        self._record_audit(
+            AuditAction.HYPOTHESIS_CREATED,
+            "symptom_analyzer",
+            ctx.case.case_id,
+            {
+                "new_hypotheses": len(symptom_result.new_hypotheses),
+                "pathognomonic": len(symptom_result.identified_pathognomonic),
+            },
+        )
+        self._merge_symptom_hypotheses(ctx.state, symptom_result.new_hypotheses, iteration)
+
+        for patho_symptom in symptom_result.identified_pathognomonic:
+            for hyp in ctx.state.active_hypotheses:
+                profile = self._kb.get_disease(hyp.disease_name)
+                if profile and patho_symptom in profile.pathognomonic_symptoms:
+                    hyp.add_evidence(
+                        Evidence(
+                            source="symptom_analyzer",
+                            description=f"Pathognomonic symptom: {patho_symptom}",
+                            supports=True,
+                            weight=0.9,
+                            confidence_level="very_high",
+                            provenance="symptom_analysis",
+                            evidence_grade="A",
+                        )
+                    )
+
+    def _apply_hypothesis_elimination(
+        self, ctx: _DiagnosisRunContext, hyp: Hypothesis, disease_name: str, iteration: int
+    ) -> None:
+        """Apply elimination with clinical safety gate enforcement."""
+        can_eliminate, reason = (
+            self._safety_gate.can_eliminate(hyp, hyp.evidence_list) if self._safety_gate else (True, None)
+        )
+        if can_eliminate:
+            hyp.status = "eliminated"
+            ctx.state.eliminate(disease_name)
+            return
+        ctx.safety_violations.append(
+            {"type": "elimination_blocked", "disease": disease_name, "reason": reason, "iteration": iteration}
+        )
+        logger.warning(
+            "elimination_blocked",
+            extra={"case_id": ctx.case.case_id, "disease": disease_name, "reason": reason},
+        )
+
+    def _run_test_phase(self, ctx: _DiagnosisRunContext, iteration: int) -> None:
+        """Execute Phase 2: test interpretation and safety-gated hypothesis updates."""
+        test_result = self._test_interpreter.interpret(ctx.case, ctx.state.active_hypotheses)
+        ctx.agent_traces["test_interpreter"] = test_result.reasoning
+        self._record_audit(
+            AuditAction.TEST_INTERPRETED,
+            "test_interpreter",
+            ctx.case.case_id,
+            {
+                "updated": len(test_result.updated_probabilities),
+                "eliminated": len(test_result.eliminated_hypotheses),
+                "criteria_met": len(test_result.diagnostic_criteria_met),
+            },
+        )
+
+        for disease_name, updated_prob in test_result.updated_probabilities.items():
+            hyp = next((h for h in ctx.state.active_hypotheses if h.disease_name == disease_name), None)
+            if not hyp:
+                continue
+            hyp.posterior_probability = updated_prob
+            if disease_name in test_result.eliminated_hypotheses:
+                self._apply_hypothesis_elimination(ctx, hyp, disease_name, iteration)
+            for crit in test_result.diagnostic_criteria_met.get(disease_name, ()):
+                hyp.add_evidence(
+                    Evidence(
+                        source="test_interpreter",
+                        description=f"Diagnostic criterion met: {crit}",
+                        supports=True,
+                        weight=0.8,
+                        confidence_level="high",
+                        provenance="test_interpretation",
+                        evidence_grade="B",
+                    )
+                )
+            if self._safety_gate and hyp.posterior_probability > CONFIRMATION_POSTERIOR_MIN:
+                can_confirm, _reason = self._safety_gate.can_confirm(hyp)
+                if can_confirm:
+                    hyp.status = "confirmed"
+                    self._record_audit(
+                        AuditAction.HYPOTHESIS_CONFIRMED,
+                        "test_interpreter",
+                        ctx.case.case_id,
+                        {"disease": disease_name, "probability": hyp.posterior_probability},
+                    )
+
+    def _run_literature_phase(self, ctx: _DiagnosisRunContext) -> None:
+        """Execute Phase 3: literature matching and evidence scoring."""
+        lit_result = self._literature_matcher.search(ctx.case, ctx.state.active_hypotheses)
+        ctx.agent_traces["literature_matcher"] = lit_result.reasoning
+        self._record_audit(
+            AuditAction.LITERATURE_RETRIEVED,
+            "literature_matcher",
+            ctx.case.case_id,
+            {
+                "matches": len(lit_result.matches),
+                "best_score": max((m.similarity_score for m in lit_result.matches), default=0.0),
+            },
+        )
+        for match in lit_result.matches[:5]:
+            hyp = next((h for h in ctx.state.active_hypotheses if h.disease_name == match.matched_disease), None)
+            if not hyp:
+                continue
+            confidence_level = "moderate" if match.similarity_score > MATCH_EVIDENCE_CONFIDENCE_MODERATE_MIN else "low"
+            hyp.add_evidence(
+                Evidence(
+                    source="literature_matcher",
+                    description=f"Literature match: {match.title} (sim={match.similarity_score:.2f})",
+                    supports=True,
+                    weight=match.similarity_score,
+                    confidence_level=confidence_level,
+                    provenance=match.title,
+                    evidence_grade="C",
+                )
+            )
+            hyp.confidence_score = max(hyp.confidence_score, match.similarity_score)
+
+    def _check_iteration_convergence(self, ctx: _DiagnosisRunContext, iteration: int) -> bool:
+        """Record top hypotheses and return True if convergence criteria are met."""
+        ctx.state.record_top_hypotheses()
+        if ctx.state.check_convergence():
+            ctx.state.is_converged = True
+            self._record_audit(
+                AuditAction.CONVERGENCE_REACHED,
+                "orchestrator",
+                ctx.case.case_id,
+                {"iteration": iteration, "window": self._convergence_window},
+            )
+            logger.info("convergence_reached", extra={"case_id": ctx.case.case_id, "iteration": iteration})
+            return True
+
+        top_hyp = (
+            max(ctx.state.active_hypotheses, key=lambda h: h.posterior_probability)
+            if ctx.state.active_hypotheses
+            else None
+        )
+        if top_hyp and top_hyp.confidence_score > CONVERGENCE_CONFIDENCE_MIN and iteration >= MIN_CONVERGENCE_ITERATION:
+            ctx.state.is_converged = True
+            self._record_audit(
+                AuditAction.CONVERGENCE_REACHED,
+                "orchestrator",
+                ctx.case.case_id,
+                {"iteration": iteration, "reason": "high_confidence", "confidence": top_hyp.confidence_score},
+            )
+            logger.info(
+                "convergence_high_confidence",
+                extra={"case_id": ctx.case.case_id, "iteration": iteration, "confidence": top_hyp.confidence_score},
+            )
+            return True
+        return False
 
     def diagnose(self, case: PatientCase) -> DiagnosisResult:
         """Run the full diagnostic pipeline on a patient case.
@@ -126,54 +366,15 @@ class ControllerOrchestrator:
             DiagnosisResult with differential, state, safety flags, and audit trail.
         """
         start_time = time.time()
-        logger.info(
-            "diagnosis_started",
-            extra={"case_id": case.case_id, "urgency": case.clinical_urgency},
-        )
+        logger.info("diagnosis_started", extra={"case_id": case.case_id, "urgency": case.clinical_urgency})
 
-        # Pre-diagnosis safety check — red flag detection
-        safety_flags: list[dict[str, Any]] = []
-        red_flags: list[Any] = []
-        if self._red_flag_detector:
-            red_flags = self._red_flag_detector.detect(case)
-            if red_flags:
-                for flag in red_flags:
-                    safety_flags.append(flag.model_dump())
-                    logger.warning(
-                        "red_flag_detected",
-                        extra={
-                            "case_id": case.case_id,
-                            "flag_type": flag.flag_type,
-                            "urgency": flag.urgency,
-                        },
-                    )
-                if self._red_flag_detector.should_block(red_flags):
-                    logger.critical(
-                        "diagnosis_blocked_by_red_flags",
-                        extra={"case_id": case.case_id},
-                    )
-                    return self._blocked_result(case, red_flags, start_time, safety_flags)
+        safety_flags, red_flags, should_block = self._detect_red_flags(case)
+        if should_block:
+            return self._blocked_result(case, red_flags, start_time, safety_flags)
 
-        # Initialize state
-        state = RareDiseaseState(
-            max_iterations=self._max_iterations,
-            convergence_window=self._convergence_window,
-        )
-        agent_traces: dict[str, str] = {}
-        safety_violations: list[dict[str, Any]] = []
-
-        # Reset safety gate for this diagnosis
-        if self._safety_gate:
-            self._safety_gate.reset_iteration()
-
-        # Register life-threatening diseases as protected
-        if self._safety_gate:
-            for hyp_candidate in self._kb.search_by_symptoms([s.name for s in case.presenting_symptoms]):
-                profile = self._kb.get_disease(hyp_candidate)
-                if profile and self._is_life_threatening(profile):
-                    self._safety_gate.register_protected_disease(hyp_candidate)
-
-        # Record audit: diagnosis started
+        state = RareDiseaseState(max_iterations=self._max_iterations, convergence_window=self._convergence_window)
+        ctx = _DiagnosisRunContext(case=case, state=state)
+        self._register_protected_diseases(case)
         self._record_audit(
             AuditAction.HYPOTHESIS_CREATED,
             "orchestrator",
@@ -183,8 +384,6 @@ class ControllerOrchestrator:
 
         for iteration in range(self._max_iterations):
             state.iteration = iteration
-
-            # Check timeout
             elapsed = time.time() - start_time
             if elapsed > self._timeout_seconds:
                 logger.warning(
@@ -199,189 +398,14 @@ class ControllerOrchestrator:
                 )
                 break
 
-            # Reset safety gate per-iteration elimination counter
             if self._safety_gate:
                 self._safety_gate.reset_iteration()
+            logger.debug("iteration_started", extra={"case_id": case.case_id, "iteration": iteration})
 
-            logger.debug(
-                "iteration_started",
-                extra={"case_id": case.case_id, "iteration": iteration},
-            )
-
-            # === Phase 1: Symptom Analysis ===
-            symptom_result = self._symptom_analyzer.analyze(case)
-            agent_traces["symptom_analyzer"] = symptom_result.reasoning
-
-            self._record_audit(
-                AuditAction.HYPOTHESIS_CREATED,
-                "symptom_analyzer",
-                case.case_id,
-                {
-                    "new_hypotheses": len(symptom_result.new_hypotheses),
-                    "pathognomonic": len(symptom_result.identified_pathognomonic),
-                },
-            )
-
-            if iteration == 0:
-                for hyp in symptom_result.new_hypotheses:
-                    state.add_hypothesis(hyp)
-                    self._mark_life_threatening(hyp)
-            else:
-                for new_hyp in symptom_result.new_hypotheses:
-                    existing = next(
-                        (h for h in state.active_hypotheses if h.disease_name == new_hyp.disease_name),
-                        None,
-                    )
-                    if existing:
-                        existing.posterior_probability = max(
-                            existing.posterior_probability,
-                            new_hyp.posterior_probability,
-                        )
-                        for s in new_hyp.matching_symptoms:
-                            if s not in existing.matching_symptoms:
-                                existing.matching_symptoms.append(s)
-                        # Propagate confidence intervals
-                        if new_hyp.confidence_interval_lower > 0:
-                            existing.confidence_interval_lower = max(
-                                existing.confidence_interval_lower,
-                                new_hyp.confidence_interval_lower,
-                            )
-                        if new_hyp.confidence_interval_upper > 0:
-                            existing.confidence_interval_upper = max(
-                                existing.confidence_interval_upper,
-                                new_hyp.confidence_interval_upper,
-                            )
-                    elif new_hyp.posterior_probability > MIN_HYPOTHESIS_POSTERIOR:
-                        state.add_hypothesis(new_hyp)
-                        self._mark_life_threatening(new_hyp)
-
-            # Add evidence from pathognomonic symptoms
-            for patho_symptom in symptom_result.identified_pathognomonic:
-                for hyp in state.active_hypotheses:
-                    profile = self._kb.get_disease(hyp.disease_name)
-                    if profile and patho_symptom in profile.pathognomonic_symptoms:
-                        hyp.add_evidence(
-                            Evidence(
-                                source="symptom_analyzer",
-                                description=f"Pathognomonic symptom: {patho_symptom}",
-                                supports=True,
-                                weight=0.9,
-                                confidence_level="very_high",
-                                provenance="symptom_analysis",
-                                evidence_grade="A",
-                            )
-                        )
-
-            # === Phase 2: Test Interpretation ===
-            test_result = self._test_interpreter.interpret(case, state.active_hypotheses)
-            agent_traces["test_interpreter"] = test_result.reasoning
-
-            self._record_audit(
-                AuditAction.TEST_INTERPRETED,
-                "test_interpreter",
-                case.case_id,
-                {
-                    "updated": len(test_result.updated_probabilities),
-                    "eliminated": len(test_result.eliminated_hypotheses),
-                    "criteria_met": len(test_result.diagnostic_criteria_met),
-                },
-            )
-
-            for disease_name, updated_prob in test_result.updated_probabilities.items():
-                hyp = next(
-                    (h for h in state.active_hypotheses if h.disease_name == disease_name),
-                    None,
-                )
-                if hyp:
-                    hyp.posterior_probability = updated_prob
-                    if disease_name in test_result.eliminated_hypotheses:
-                        # Safety gate check before elimination
-                        can_eliminate, reason = (True, None)
-                        if self._safety_gate:
-                            can_eliminate, reason = self._safety_gate.can_eliminate(hyp, hyp.evidence_list)
-                        if can_eliminate:
-                            hyp.status = "eliminated"
-                            state.eliminate(disease_name)
-                        else:
-                            safety_violations.append(
-                                {
-                                    "type": "elimination_blocked",
-                                    "disease": disease_name,
-                                    "reason": reason,
-                                    "iteration": iteration,
-                                }
-                            )
-                            logger.warning(
-                                "elimination_blocked",
-                                extra={"case_id": case.case_id, "disease": disease_name, "reason": reason},
-                            )
-                    for disease, criteria in test_result.diagnostic_criteria_met.items():
-                        if disease == disease_name:
-                            for crit in criteria:
-                                hyp.add_evidence(
-                                    Evidence(
-                                        source="test_interpreter",
-                                        description=f"Diagnostic criterion met: {crit}",
-                                        supports=True,
-                                        weight=0.8,
-                                        confidence_level="high",
-                                        provenance="test_interpretation",
-                                        evidence_grade="B",
-                                    )
-                                )
-                    # Safety gate check for confirmation
-                    if self._safety_gate and hyp.posterior_probability > CONFIRMATION_POSTERIOR_MIN:
-                        can_confirm, reason = self._safety_gate.can_confirm(hyp)
-                        if can_confirm:
-                            hyp.status = "confirmed"
-                            self._record_audit(
-                                AuditAction.HYPOTHESIS_CONFIRMED,
-                                "test_interpreter",
-                                case.case_id,
-                                {"disease": disease_name, "probability": hyp.posterior_probability},
-                            )
-
-            # === Phase 3: Literature Matching ===
-            lit_result = self._literature_matcher.search(case, state.active_hypotheses)
-            agent_traces["literature_matcher"] = lit_result.reasoning
-
-            self._record_audit(
-                AuditAction.LITERATURE_RETRIEVED,
-                "literature_matcher",
-                case.case_id,
-                {
-                    "matches": len(lit_result.matches),
-                    "best_score": max((m.similarity_score for m in lit_result.matches), default=0.0),
-                },
-            )
-
-            for match in lit_result.matches[:5]:
-                hyp = next(
-                    (h for h in state.active_hypotheses if h.disease_name == match.matched_disease),
-                    None,
-                )
-                if hyp:
-                    hyp.add_evidence(
-                        Evidence(
-                            source="literature_matcher",
-                            description=f"Literature match: {match.title} (sim={match.similarity_score:.2f})",
-                            supports=True,
-                            weight=match.similarity_score,
-                            confidence_level="moderate"
-                            if match.similarity_score > MATCH_EVIDENCE_CONFIDENCE_MODERATE_MIN
-                            else "low",
-                            provenance=match.title,
-                            evidence_grade="C",
-                        )
-                    )
-                    hyp.confidence_score = max(
-                        hyp.confidence_score,
-                        match.similarity_score,
-                    )
-
-            # === Phase 4: Differential Diagnosis Management ===
+            self._run_symptom_phase(ctx, iteration)
+            self._run_test_phase(ctx, iteration)
+            self._run_literature_phase(ctx)
             self._differential_manager.update(state)
-
             self._record_audit(
                 AuditAction.DIFFERENTIAL_UPDATED,
                 "orchestrator",
@@ -392,47 +416,8 @@ class ControllerOrchestrator:
                     "iteration": iteration,
                 },
             )
-
-            # Record top hypotheses for convergence check
-            state.record_top_hypotheses()
-
-            # Check convergence
-            if state.check_convergence():
-                state.is_converged = True
-                self._record_audit(
-                    AuditAction.CONVERGENCE_REACHED,
-                    "orchestrator",
-                    case.case_id,
-                    {"iteration": iteration, "window": self._convergence_window},
-                )
-                logger.info(
-                    "convergence_reached",
-                    extra={"case_id": case.case_id, "iteration": iteration},
-                )
+            if self._check_iteration_convergence(ctx, iteration):
                 break
-
-            # Check if top hypothesis has high confidence
-            top_hyp = (
-                max(state.active_hypotheses, key=lambda h: h.posterior_probability) if state.active_hypotheses else None
-            )
-            if (
-                top_hyp
-                and top_hyp.confidence_score > CONVERGENCE_CONFIDENCE_MIN
-                and iteration >= MIN_CONVERGENCE_ITERATION
-            ):
-                state.is_converged = True
-                self._record_audit(
-                    AuditAction.CONVERGENCE_REACHED,
-                    "orchestrator",
-                    case.case_id,
-                    {"iteration": iteration, "reason": "high_confidence", "confidence": top_hyp.confidence_score},
-                )
-                logger.info(
-                    "convergence_high_confidence",
-                    extra={"case_id": case.case_id, "iteration": iteration, "confidence": top_hyp.confidence_score},
-                )
-                break
-
             self._record_audit(
                 AuditAction.ITERATION_COMPLETED,
                 "orchestrator",
@@ -440,28 +425,20 @@ class ControllerOrchestrator:
                 {"iteration": iteration, "active_hypotheses": len(state.active_hypotheses)},
             )
 
-        # Build final differential diagnosis
         differential = self._differential_manager.build_differential(state)
-
         elapsed = time.time() - start_time
         next_steps = self._recommend_next_steps(state, differential)
-
-        # Calculate clinical confidence
         clinical_confidence = self._calculate_clinical_confidence(differential, state, red_flags)
-
-        # Determine if human review required
         requires_review = (
             not state.is_converged
             or clinical_confidence < CLINICAL_CONFIDENCE_REVIEW_MIN
             or bool(safety_flags)
-            or bool(safety_violations)
+            or bool(ctx.safety_violations)
             or case.clinical_urgency in ("emergent", "life_threatening")
         )
-
-        # Collect audit trail for this case
-        audit_trail_data: list[dict[str, Any]] = []
-        if self._audit_trail:
-            audit_trail_data = [e.model_dump() for e in self._audit_trail.get_case_trail(case.case_id)]
+        audit_trail_data = (
+            [e.model_dump() for e in self._audit_trail.get_case_trail(case.case_id)] if self._audit_trail else []
+        )
 
         self._record_audit(
             AuditAction.DIAGNOSIS_FINALIZED,
@@ -474,7 +451,6 @@ class ControllerOrchestrator:
                 "clinical_confidence": clinical_confidence,
             },
         )
-
         logger.info(
             "diagnosis_completed",
             extra={
@@ -493,12 +469,12 @@ class ControllerOrchestrator:
             iterations=state.iteration + 1,
             time_seconds=elapsed,
             converged=state.is_converged,
-            agent_outputs=agent_traces,
+            agent_outputs=ctx.agent_traces,
             recommended_next_steps=next_steps,
             evaluation=None,
             safety_flags=safety_flags,
             audit_trail=audit_trail_data,
-            safety_violations=safety_violations,
+            safety_violations=ctx.safety_violations,
             clinical_confidence=clinical_confidence,
             requires_human_review=requires_review,
             phi_deidentified=case.phi_protected,

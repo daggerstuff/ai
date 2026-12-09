@@ -7,7 +7,7 @@ import pytest
 
 from ai.pkg_mera.platform.deep_rare.differential import DifferentialDiagnosisManager
 from ai.pkg_mera.platform.deep_rare.knowledge_base import RareDiseaseKnowledgeBase
-from ai.pkg_mera.platform.deep_rare.orchestrator import ControllerOrchestrator
+from ai.pkg_mera.platform.deep_rare.orchestrator import ControllerOrchestrator, OrchestratorConfig
 from ai.pkg_mera.platform.deep_rare.schema import (
     DiagnosisResult,
     Hypothesis,
@@ -25,7 +25,7 @@ def kb() -> RareDiseaseKnowledgeBase:
 
 @pytest.fixture
 def orchestrator(kb: RareDiseaseKnowledgeBase) -> ControllerOrchestrator:
-    return ControllerOrchestrator(kb=kb, max_iterations=5, convergence_window=3)
+    return ControllerOrchestrator(kb=kb, config=OrchestratorConfig(max_iterations=5, convergence_window=3))
 
 
 @pytest.fixture

@@ -106,6 +106,16 @@ _REFERENCE_RANGES: dict[str, tuple[float, float, str]] = {
 BROAD_DIFFERENTIAL_MIN = 5
 
 
+def _parse_numeric_interpretation(interpretation: str | None) -> float | None:
+    """Extract the first numeric token from a lab test interpretation string."""
+    for token in (interpretation or "").replace(",", "").split():
+        try:
+            return float(token)
+        except ValueError:
+            continue
+    return None
+
+
 def _check_reference_range(test: TestResult) -> tuple[bool, str | None]:
     """Check if a lab test value falls within reference range.
 
@@ -116,26 +126,16 @@ def _check_reference_range(test: TestResult) -> tuple[bool, str | None]:
 
     name_lower = test.test_name.lower()
     for ref_name, (low, high, unit) in _REFERENCE_RANGES.items():
-        if ref_name in name_lower:
-            try:
-                # Parse numeric value from interpretation field (no test_value on schema)
-                val_str = ""
-                for token in (test.interpretation or "").replace(",", "").split():
-                    try:
-                        val_str = str(float(token))
-                        break
-                    except ValueError:
-                        continue
-                if not val_str:
-                    return False, None
-                val = float(val_str)
-                if val < low:
-                    return True, f"Low: {val}{unit} (ref {low}-{high}{unit})"
-                if val > high:
-                    return True, f"High: {val}{unit} (ref {low}-{high}{unit})"
-                return False, f"Normal: {val}{unit} (ref {low}-{high}{unit})"
-            except ValueError, TypeError:
-                return False, None
+        if ref_name not in name_lower:
+            continue
+        val = _parse_numeric_interpretation(test.interpretation)
+        if val is None:
+            return False, None
+        if val < low:
+            return True, f"Low: {val}{unit} (ref {low}-{high}{unit})"
+        if val > high:
+            return True, f"High: {val}{unit} (ref {low}-{high}{unit})"
+        return False, f"Normal: {val}{unit} (ref {low}-{high}{unit})"
     return False, None
 
 
@@ -254,6 +254,60 @@ class TestInterpreter:
             reasoning=reasoning,
         )
 
+    def _match_genetic_criterion(self, test: TestResult, profile: DiseaseProfile) -> str | None:
+        name_lower = test.test_name.lower()
+        for gene in profile.gene_associations:
+            if gene.lower() not in name_lower:
+                continue
+            if test.status == "abnormal":
+                for crit in profile.diagnostic_criteria:
+                    if crit.test_type == "genetic" and gene.lower() in crit.name.lower():
+                        return crit.name
+            break
+        return None
+
+    def _match_laboratory_criterion(
+        self, test: TestResult, profile: DiseaseProfile, lr: float
+    ) -> tuple[float, str | None]:
+        criterion_met: str | None = None
+        name_lower = test.test_name.lower()
+        for crit in profile.diagnostic_criteria:
+            if crit.test_type == "laboratory" and crit.name.lower() in name_lower:
+                if test.status == "abnormal":
+                    criterion_met = crit.name
+                break
+
+        is_ref_abnormal, ref_note = _check_reference_range(test)
+        if ref_note and is_ref_abnormal and test.status != "abnormal":
+            lr = max(lr, 1.5)
+        return lr, criterion_met
+
+    def _match_imaging_criterion(self, test: TestResult, profile: DiseaseProfile) -> str | None:
+        if test.status != "abnormal":
+            return None
+        interp_lower = test.interpretation.lower()
+        for crit in profile.diagnostic_criteria:
+            if crit.test_type in ("imaging", "clinical"):
+                crit_words = crit.description.lower().split()[:2]
+                if any(kw in interp_lower for kw in crit_words):
+                    return crit.name
+        return None
+
+    def _match_clinical_criterion(self, test: TestResult, profile: DiseaseProfile) -> str | None:
+        for crit in profile.diagnostic_criteria:
+            if crit.test_type == test.test_type:
+                return crit.name if (test.status == "abnormal" and test.is_abnormal) else None
+        return None
+
+    def _lr_from_sens_spec(self, test: TestResult, default_lr: float) -> float:
+        if test.sensitivity is None or test.specificity is None:
+            return default_lr
+        if test.status == "abnormal" and (denom := 1.0 - test.specificity) > 0:
+            return test.sensitivity / denom
+        if test.status == "normal" and test.specificity > 0:
+            return (1.0 - test.sensitivity) / test.specificity
+        return default_lr
+
     def _interpret_single_test(
         self,
         test: TestResult,
@@ -264,74 +318,21 @@ class TestInterpreter:
         Returns (likelihood_ratio, criterion_met_name_or_None).
         Uses evidence-based LR table from published clinical literature.
         """
-        lr = 1.0  # Neutral likelihood ratio
+        test_type = test.test_type
+        lr_entry = _LIKELIHOOD_RATIOS.get(test_type, {}).get(test.status, (1.0, "very_low", "D"))
+        lr = lr_entry[0]
         criterion_met: str | None = None
 
-        # Get base LR from evidence table
-        test_type = test.test_type
-        lr_table = _LIKELIHOOD_RATIOS.get(test_type, {})
-        lr_entry = lr_table.get(test.status, (1.0, "very_low", "D"))
-        lr = lr_entry[0]
-
-        # Check genetic tests against gene associations
         if test_type == "genetic":
-            for gene in profile.gene_associations:
-                if gene.lower() in test.test_name.lower():
-                    if test.status == "abnormal":
-                        for crit in profile.diagnostic_criteria:
-                            if crit.test_type == "genetic" and gene.lower() in crit.name.lower():
-                                criterion_met = crit.name
-                                break
-                    break  # Only match first gene
-
-        # Check laboratory tests against diagnostic criteria
+            criterion_met = self._match_genetic_criterion(test, profile)
         elif test_type == "laboratory":
-            for crit in profile.diagnostic_criteria:
-                if crit.test_type == "laboratory" and crit.name.lower() in test.test_name.lower():
-                    if test.status == "abnormal":
-                        criterion_met = crit.name
-                    break
-
-            # Reference range checking for lab values
-            is_ref_abnormal, ref_note = _check_reference_range(test)
-            if ref_note and is_ref_abnormal and test.status != "abnormal":
-                # Test value is abnormal per reference range but status says normal
-                # Boost LR slightly to account for detected abnormality
-                lr = max(lr, 1.5)
-
-        # Check imaging tests
+            lr, criterion_met = self._match_laboratory_criterion(test, profile, lr)
         elif test_type == "imaging":
-            for crit in profile.diagnostic_criteria:
-                if crit.test_type in ("imaging", "clinical") and test.status == "abnormal":
-                    # Match on first 2 words of criteria description
-                    crit_words = crit.description.lower().split()[:2]
-                    if any(kw in test.interpretation.lower() for kw in crit_words):
-                        criterion_met = crit.name
-                        break
-
-        # Check clinical/pathology tests
+            criterion_met = self._match_imaging_criterion(test, profile)
         elif test_type in ("clinical", "pathology"):
-            for crit in profile.diagnostic_criteria:
-                if crit.test_type == test_type:
-                    if test.status == "abnormal" and test.is_abnormal:
-                        criterion_met = crit.name
-                    break
+            criterion_met = self._match_clinical_criterion(test, profile)
 
-        # Use test-specific sensitivity/specificity if available (from schema)
-        if test.sensitivity is not None and test.specificity is not None:
-            # Compute LR from sensitivity/specificity:
-            # LR+ = sensitivity / (1 - specificity)
-            # LR- = (1 - sensitivity) / specificity
-            if test.status == "abnormal":
-                denom = 1.0 - test.specificity
-                if denom > 0:
-                    lr = test.sensitivity / denom
-            elif test.status == "normal":
-                denom = test.specificity
-                if denom > 0:
-                    lr = (1.0 - test.sensitivity) / denom
-
-        return lr, criterion_met
+        return self._lr_from_sens_spec(test, lr), criterion_met
 
     def _recommend_tests(
         self,
