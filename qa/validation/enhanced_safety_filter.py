@@ -48,6 +48,14 @@ def _torch_available() -> bool:
 logger = logging.getLogger(__name__)
 
 
+# Content preview truncation length for safety reports
+CONTENT_PREVIEW_MAX_LENGTH = 100
+# Crisis category score threshold
+CRISIS_CATEGORY_THRESHOLD = 0.5
+# Minimum score for an issue to be reported
+REPORTABLE_SCORE_THRESHOLD = 0.1
+
+
 class SafetyCategory(Enum):
     """Categories of safety concerns"""
 
@@ -745,7 +753,9 @@ class CrisisInterventionSystem:
             "urgency": crisis_result.urgency_level,
             "timestamp": datetime.now(UTC).isoformat(),
             "user_context": user_context,
-            "content_preview": content[:100] + "..." if content and len(content) > 100 else content,
+            "content_preview": content[:CONTENT_PREVIEW_MAX_LENGTH] + "..."
+            if content and len(content) > CONTENT_PREVIEW_MAX_LENGTH
+            else content,
             "confidence": crisis_result.confidence,
         }
 
@@ -785,7 +795,9 @@ class CrisisInterventionSystem:
             "urgency": crisis_result.urgency_level,
             "timestamp": datetime.now(UTC).isoformat(),
             "user_context": user_context,
-            "content_preview": content[:100] + "..." if content and len(content) > 100 else content,
+            "content_preview": content[:CONTENT_PREVIEW_MAX_LENGTH] + "..."
+            if content and len(content) > CONTENT_PREVIEW_MAX_LENGTH
+            else content,
             "confidence": crisis_result.confidence,
         }
 
@@ -823,7 +835,9 @@ class CrisisInterventionSystem:
             "urgency": crisis_result.urgency_level,
             "timestamp": datetime.now(UTC).isoformat(),
             "user_context": user_context,
-            "content_preview": content[:100] + "..." if content and len(content) > 100 else content,
+            "content_preview": content[:CONTENT_PREVIEW_MAX_LENGTH] + "..."
+            if content and len(content) > CONTENT_PREVIEW_MAX_LENGTH
+            else content,
             "confidence": crisis_result.confidence,
         }
 
@@ -860,7 +874,9 @@ class CrisisInterventionSystem:
             "urgency": crisis_result.urgency_level,
             "timestamp": datetime.now(UTC).isoformat(),
             "user_context": user_context,
-            "content_preview": content[:100] + "..." if content and len(content) > 100 else content,
+            "content_preview": content[:CONTENT_PREVIEW_MAX_LENGTH] + "..."
+            if content and len(content) > CONTENT_PREVIEW_MAX_LENGTH
+            else content,
             "confidence": crisis_result.confidence,
         }
 
@@ -945,7 +961,7 @@ def safety_filtered_endpoint(func):
             result["safety_categories"] = [cat.value for cat in safety_result.flagged_categories]
 
             # Handle crisis situations
-            if safety_result.category_scores.get(SafetyCategory.CRISIS, 0) > 0.5:
+            if safety_result.category_scores.get(SafetyCategory.CRISIS, 0) > CRISIS_CATEGORY_THRESHOLD:
                 # Extract crisis detection result from safety result
                 crisis_result = CrisisDetectionResult(
                     is_crisis=True,
@@ -1046,7 +1062,7 @@ def test_enhanced_safety_filter():
 
         if safety_result.flagged_categories:
             for score in safety_result.category_scores.values():
-                if score > 0.1:
+                if score > REPORTABLE_SCORE_THRESHOLD:
                     pass
 
         if safety_result.filtered_content:

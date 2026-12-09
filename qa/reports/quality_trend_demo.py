@@ -20,6 +20,13 @@ from scipy import stats
 warnings.simplefilter("default")
 
 
+# Negligible trend-slope threshold
+NEGLIGIBLE_SLOPE_THRESHOLD = 0.001
+# Demo dashboard grid dimensions
+GRID_ROWS = 2
+GRID_COLS = 3
+
+
 @dataclass
 class QualityTrend:
     """Quality trend data structure"""
@@ -209,7 +216,7 @@ class QualityTrendDemo:
             slope, _intercept, r_value, p_value, _std_err = stats.linregress(x, y)
 
             # Determine trend direction
-            if abs(slope) < 0.001:  # Very small slope
+            if abs(slope) < NEGLIGIBLE_SLOPE_THRESHOLD:  # Very small slope
                 direction = "stable"
             elif slope > 0:
                 direction = "improving"
@@ -248,7 +255,7 @@ class QualityTrendDemo:
                     row = i // 3
                     col = i % 3
 
-                    if row < 2 and col < 3:
+                    if row < GRID_ROWS and col < GRID_COLS:
                         ax = axes[row, col]
 
                         # Plot trend
@@ -296,7 +303,7 @@ class QualityTrendDemo:
                 for i in range(len(trends), 6):
                     row = i // 3
                     col = i % 3
-                    if row < 2 and col < 3:
+                    if row < GRID_ROWS and col < GRID_COLS:
                         fig.delaxes(axes[row, col])
 
                 plt.tight_layout()

@@ -23,6 +23,13 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
+# Minimum data points for trend calculations
+MIN_DATA_POINTS = 2
+# Time-unit boundaries for axis formatting
+HOURS_PER_DAY = 24
+HOURS_PER_WEEK = 168
+
+
 class ClinicalValidityDashboard:
     """
     Clinical Validity Monitoring Dashboard for tracking clinical quality metrics
@@ -139,17 +146,17 @@ class ClinicalValidityDashboard:
         trend_1h = 0.0
         trend_24h = 0.0
 
-        if len(df) >= 2:
+        if len(df) >= MIN_DATA_POINTS:
             # 1-hour trend (compare to 1 hour ago if available)
             one_hour_ago = current_time - timedelta(hours=1)
             recent_data = df[df["timestamp"] >= one_hour_ago]
-            if len(recent_data) >= 2:
+            if len(recent_data) >= MIN_DATA_POINTS:
                 oldest_recent = recent_data.iloc[-1]["clinical_validity_score"]
                 newest_recent = recent_data.iloc[0]["clinical_validity_score"]
                 trend_1h = newest_recent - oldest_recent
 
             # 24-hour trend
-            if len(df) >= 2:
+            if len(df) >= MIN_DATA_POINTS:
                 oldest_24h = df.iloc[-1]["clinical_validity_score"]
                 newest_24h = df.iloc[0]["clinical_validity_score"]
                 trend_24h = newest_24h - oldest_24h
@@ -331,7 +338,7 @@ class ClinicalValidityDashboard:
 
     def create_distribution_chart(self, df: pd.DataFrame) -> go.Figure:
         """Create a distribution chart showing clinical validity score distribution."""
-        if df.empty or len(df) < 2:
+        if df.empty or len(df) < MIN_DATA_POINTS:
             # Create empty chart with message
             fig = go.Figure()
             fig.add_annotation(
@@ -420,9 +427,9 @@ class ClinicalValidityDashboard:
             options=[1, 6, 12, 24, 48, 168],  # 1h, 6h, 12h, 24h, 48h, 1week
             format_func=lambda x: (
                 f"{x} Hour{'s' if x > 1 else ''}"
-                if x < 24
-                else f"{x // 24} Day{'s' if x > 24 else ''}"
-                if x < 168
+                if x < HOURS_PER_DAY
+                else f"{x // HOURS_PER_DAY} Day{'s' if x > HOURS_PER_DAY else ''}"
+                if x < HOURS_PER_WEEK
                 else "1 Week"
             ),
             index=3,  # Default to 24 hours

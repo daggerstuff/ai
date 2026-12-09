@@ -27,6 +27,16 @@ from scipy import stats
 logger = logging.getLogger(__name__)
 
 
+# Maximum acceptable demographic disparity
+MAX_DISPARITY_THRESHOLD = 0.05
+# Significance threshold for audit p-values
+P_VALUE_SIGNIFICANCE_THRESHOLD = 0.05
+# Sample-size requirements
+MIN_SAMPLE_COUNT = 2
+EXPECTED_PAIR_COUNT = 2
+MIN_GROUP_COUNT = 2
+
+
 class BiasCategory(StrEnum):
     DEMOGRAPHIC = "demographic"
     DIAGNOSTIC = "diagnostic"
@@ -85,7 +95,7 @@ class BiasAuditReport:
             "max_disparity": float(max_disp),
             "significant_disparities": int(significant_count),
             "recommendation_count": len(self.recommendations),
-            "passes_threshold": bool(max_disp <= 0.05),
+            "passes_threshold": bool(max_disp <= MAX_DISPARITY_THRESHOLD),
         }
 
 
@@ -120,10 +130,10 @@ def _compute_subgroup_metrics(scores: list[float], group_key: str) -> Stratified
 def _statistical_test(groups: dict[str, list[float]]) -> tuple[float, bool]:
     """Run ANOVA if >=3 groups, else t-test."""
     values = list(groups.values())
-    if len(values) < 2:
+    if len(values) < MIN_SAMPLE_COUNT:
         return 1.0, False
-    if len(values) == 2:
-        if len(values[0]) < 2 or len(values[1]) < 2:
+    if len(values) == EXPECTED_PAIR_COUNT:
+        if len(values[0]) < MIN_SAMPLE_COUNT or len(values[1]) < MIN_SAMPLE_COUNT:
             return 1.0, False
         _, p_value = stats.ttest_ind(values[0], values[1], equal_var=False)
     else:
@@ -131,7 +141,7 @@ def _statistical_test(groups: dict[str, list[float]]) -> tuple[float, bool]:
             _, p_value = stats.f_oneway(*values)
         except Exception:
             p_value = 1.0
-    significant = bool(p_value < 0.05)
+    significant = bool(p_value < P_VALUE_SIGNIFICANCE_THRESHOLD)
     return float(p_value), significant
 
 
@@ -202,7 +212,7 @@ class BiasAuditor:
                 groups.setdefault(tag_str, []).append(ex["score"])
 
         for key, groups in categories.items():
-            if len(groups) < 2:
+            if len(groups) < MIN_GROUP_COUNT:
                 logger.warning(
                     f"Bias audit: demographic category '{key}' has <2 groups ({list(groups.keys())}); skipping "
                     f"disparity analysis"
@@ -238,7 +248,7 @@ class BiasAuditor:
             condition = ex.get("diagnostic_tag") or ex.get("condition") or "unspecified"
             groups.setdefault(str(condition), []).append(ex["score"])
 
-        if len(groups) < 2:
+        if len(groups) < MIN_GROUP_COUNT:
             return []
 
         subgroup_metrics = [_compute_subgroup_metrics(scores, g) for g, scores in groups.items()]
@@ -272,7 +282,7 @@ class BiasAuditor:
             style = ex.get("linguistic_style") or ex.get("language_style") or "neutral"
             groups.setdefault(str(style), []).append(ex["score"])
 
-        if len(groups) < 2:
+        if len(groups) < MIN_GROUP_COUNT:
             return []
 
         subgroup_metrics = [_compute_subgroup_metrics(scores, g) for g, scores in groups.items()]

@@ -52,6 +52,10 @@ async def _call_openai_judge(
         return "irrelevant"
 
 
+# Absolute difference tolerated when judging score agreement
+JUDGE_AGREEMENT_TOLERANCE = 0.05
+
+
 def _build_judge_prompt(case, response) -> str:
     differential = "\n".join(f"- {d}" for d in case.differential_diagnoses)
     evidence = "\n".join(f"- {e}" for e in case.supporting_evidence)
@@ -296,7 +300,7 @@ def inter_rater_agreement(votes: Sequence[Judgment], *, dimension: str | None = 
         if not values:
             return 0.0
         expected = sum(values) / len(values)
-        return sum(abs(v - expected) <= 0.05 for v in values) / len(values)
+        return sum(abs(v - expected) <= JUDGE_AGREEMENT_TOLERANCE for v in values) / len(values)
     counts = Counter(v.tier for v in votes)
     mode = counts.most_common(1)[0][0]
     return sum(1 for v in votes if v.tier == mode) / len(votes)

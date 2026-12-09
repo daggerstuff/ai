@@ -30,6 +30,15 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
+# Mean-difference thresholds for quality comparisons
+SIGNIFICANT_MEAN_DIFF = 0.05
+LARGE_MEAN_DIFF = 0.1
+# Performance gap vs benchmark that counts as above/below benchmark
+BENCHMARK_GAP_THRESHOLD = 0.05
+# Improvement potential marking a dataset as high-potential
+HIGH_IMPROVEMENT_POTENTIAL = 0.2
+
+
 @dataclass
 class QualityComparison:
     """Quality comparison results between groups."""
@@ -527,7 +536,7 @@ class QualityComparator:
 
         # Performance difference
         mean_diff = group1_stats["mean"] - group2_stats["mean"]
-        if abs(mean_diff) > 0.05:  # 5% threshold
+        if abs(mean_diff) > SIGNIFICANT_MEAN_DIFF:  # 5% threshold
             better_name = "Group 1" if mean_diff > 0 else "Group 2"
             worse_name = "Group 2" if mean_diff > 0 else "Group 1"
 
@@ -554,9 +563,9 @@ class QualityComparator:
 
         # Comparison-specific recommendations
         if comparison_type == "tier":
-            if mean_diff > 0.1:
+            if mean_diff > LARGE_MEAN_DIFF:
                 recommendations.append("🎯 Consider applying best practices from higher-performing tier")
-        elif comparison_type == "dataset" and mean_diff > 0.1:
+        elif comparison_type == "dataset" and mean_diff > LARGE_MEAN_DIFF:
             recommendations.append("📁 Review data quality and processing methods for lower-performing dataset")
 
         return recommendations
@@ -567,10 +576,10 @@ class QualityComparator:
         """Generate recommendations based on benchmark analysis."""
         recommendations = []
 
-        if performance_gap > 0.05:  # Above benchmark
+        if performance_gap > BENCHMARK_GAP_THRESHOLD:  # Above benchmark
             recommendations.append(f"✅ Performance exceeds benchmark by {performance_gap:.3f} points")
             recommendations.append("🏆 Consider sharing best practices with underperforming groups")
-        elif performance_gap < -0.05:  # Below benchmark
+        elif performance_gap < -BENCHMARK_GAP_THRESHOLD:  # Below benchmark
             recommendations.append(f"⚠️ Performance below benchmark by {abs(performance_gap):.3f} points")
             recommendations.append("📈 Implement improvement initiatives to reach industry standards")
         else:
@@ -578,7 +587,7 @@ class QualityComparator:
 
         # Improvement potential
         improvement_potential = 1.0 - current_performance
-        if improvement_potential > 0.2:
+        if improvement_potential > HIGH_IMPROVEMENT_POTENTIAL:
             recommendations.append(
                 f"🎯 Significant improvement potential: {improvement_potential:.3f} points available"
             )

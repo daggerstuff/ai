@@ -21,6 +21,10 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
+# Minimum conversations for meaningful improvement tracking
+MIN_CONVERSATIONS_FOR_ANALYSIS = 50
+
+
 class QualityImprovementTrackingLauncher:
     """
     Enterprise-grade launcher for quality improvement tracking system.
@@ -114,7 +118,7 @@ class QualityImprovementTrackingLauncher:
             result = cursor.fetchone()
             total_conversations, earliest_date, latest_date = result
 
-            if total_conversations < 50:
+            if total_conversations < MIN_CONVERSATIONS_FOR_ANALYSIS:
                 logger.error(f"❌ Insufficient data for improvement tracking: only {total_conversations} conversations")
                 logger.info("💡 Need at least 50 conversations with quality data for improvement tracking")
                 conn.close()

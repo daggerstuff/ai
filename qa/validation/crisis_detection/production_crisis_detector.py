@@ -45,6 +45,15 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# Minimum text length (chars) for crisis detection
+MIN_TEXT_LENGTH_FOR_DETECTION = 5
+# Crisis-severity score thresholds
+SEVERITY_IMMEDIATE_THRESHOLD = 12.0
+SEVERITY_SEVERE_THRESHOLD = 9.0
+SEVERITY_HIGH_THRESHOLD = 6.0
+SEVERITY_MEDIUM_THRESHOLD = 4.0
+
+
 class CrisisCategory(Enum):
     """Categories of crisis signals."""
 
@@ -454,7 +463,7 @@ class CrisisDetector:
         # Extract text from input
         text = self._extract_text(input_data)
 
-        if not text or len(text.strip()) < 5:
+        if not text or len(text.strip()) < MIN_TEXT_LENGTH_FOR_DETECTION:
             return CrisisDetectionResult(
                 is_crisis=False,
                 category=None,
@@ -748,13 +757,13 @@ class CrisisDetector:
             CrisisSeverity level
         """
         # Base thresholds
-        if score >= 12.0:
+        if score >= SEVERITY_IMMEDIATE_THRESHOLD:
             return CrisisSeverity.IMMEDIATE
-        if score >= 9.0:
+        if score >= SEVERITY_SEVERE_THRESHOLD:
             return CrisisSeverity.SEVERE
-        if score >= 6.0:
+        if score >= SEVERITY_HIGH_THRESHOLD:
             return CrisisSeverity.HIGH
-        if score >= 4.0:
+        if score >= SEVERITY_MEDIUM_THRESHOLD:
             return CrisisSeverity.MEDIUM
         return CrisisSeverity.LOW
 

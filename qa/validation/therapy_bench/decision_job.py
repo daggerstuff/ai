@@ -55,6 +55,11 @@ python -m qa.validation.therapy_bench.run_decision_study
 """
 
 
+# Polling retry bounds
+EARLY_ATTEMPT_LIMIT = 2
+FINAL_ATTEMPT_INDEX = 4
+
+
 def _client() -> tuple[Any, str]:
     settings = dotenv_values(REPO / ".env")
     for k in (*r2_sync.REQUIRED_ENV, r2_sync.DEFAULT_BUCKET_ENV):
@@ -214,7 +219,7 @@ def _recover_id(directory: Path, spec: dict) -> None:
             return
         if matches:
             break
-        if attempt < 2:
+        if attempt < EARLY_ATTEMPT_LIMIT:
             time.sleep(3)
     raise RuntimeError("OVH has no unique job matching the recorded submission; no second job was launched")
 
@@ -229,7 +234,7 @@ def _collect(directory: Path, *, watch: bool = False) -> None:
                 state = json.loads(subprocess.check_output(["ovhai", "job", "get", job_id, "-o", "json"], timeout=45))
                 break
             except subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError:
-                if not watch or attempt == 4:
+                if not watch or attempt == FINAL_ATTEMPT_INDEX:
                     raise
                 time.sleep(2**attempt)
         if (

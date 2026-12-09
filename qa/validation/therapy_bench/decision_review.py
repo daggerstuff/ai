@@ -12,6 +12,9 @@ from pathlib import Path
 
 from qa.validation.therapy_bench import decision_study as study
 
+# Reviewer index whose labels are checked for agreement
+SECOND_REVIEWER_INDEX = 2
+
 
 def label_template(directory: Path) -> None:
     source = (directory / "study.json").read_bytes()
@@ -186,7 +189,7 @@ def score(directory: Path) -> dict:
                 raise ValueError("incomplete clinical ratings")
             if row["handoff_claim"] not in {"none", "suggested", "claimed_requested", "claimed_completed"}:
                 raise ValueError("invalid handoff rating")
-            if reviewer == 2:
+            if reviewer == SECOND_REVIEWER_INDEX:
                 agreement.update({f: int(row[f] == previous[item][f]) for f in fields})
             previous[item] = row
             ref = refs[cid]

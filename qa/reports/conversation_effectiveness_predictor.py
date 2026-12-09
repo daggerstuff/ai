@@ -37,6 +37,24 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 warnings.simplefilter("default")
 
 
+# Minimum conversation text length (chars) for analysis
+MIN_CONVERSATION_TEXT_LENGTH = 10
+# Effectiveness score tiers (0-100)
+EFFECTIVENESS_HIGH_THRESHOLD = 80
+EFFECTIVENESS_MEDIUM_THRESHOLD = 60
+EFFECTIVENESS_LOW_THRESHOLD = 40
+# Mean-effectiveness interpretation thresholds
+MIN_ACCEPTABLE_MEAN_EFFECTIVENESS = 50
+GOOD_MEAN_EFFECTIVENESS_THRESHOLD = 70
+# Correlation thresholds for feature-effectiveness relationships
+STRONG_CORRELATION_THRESHOLD = 0.3
+EMPATHY_CORRELATION_THRESHOLD = 0.2
+QUESTION_CORRELATION_THRESHOLD = 0.15
+MIN_MEANINGFUL_CORRELATION = 0.1
+# Standard-deviation threshold marking high effectiveness variance
+HIGH_EFFECTIVENESS_VARIANCE = 20
+
+
 class ConversationEffectivenessPredictor:
     def __init__(self, db_path: str = str(_PROJECT_ROOT / "ai" / "database" / "conversations.db")):
         self.db_path = db_path
@@ -107,7 +125,7 @@ class ConversationEffectivenessPredictor:
         df["conversation_text"] = df["conversations_json"].apply(self._extract_text_from_json)
 
         # Filter out empty conversations
-        return df[df["conversation_text"].str.len() > 10]
+        return df[df["conversation_text"].str.len() > MIN_CONVERSATION_TEXT_LENGTH]
 
     def _extract_text_from_json(self, json_str: str) -> str:
         """Extract readable text from conversations JSON"""
@@ -426,11 +444,11 @@ class ConversationEffectivenessPredictor:
         # Categorize conversations by predicted effectiveness
         effectiveness_categories = []
         for score in predicted_effectiveness:
-            if score >= 80:
+            if score >= EFFECTIVENESS_HIGH_THRESHOLD:
                 effectiveness_categories.append("highly_effective")
-            elif score >= 60:
+            elif score >= EFFECTIVENESS_MEDIUM_THRESHOLD:
                 effectiveness_categories.append("moderately_effective")
-            elif score >= 40:
+            elif score >= EFFECTIVENESS_LOW_THRESHOLD:
                 effectiveness_categories.append("somewhat_effective")
             else:
                 effectiveness_categories.append("needs_improvement")
@@ -443,8 +461,12 @@ class ConversationEffectivenessPredictor:
             "prediction_errors": prediction_error.tolist(),
             "mean_prediction_error": prediction_error.mean(),
             "category_distribution": dict(category_distribution),
-            "high_effectiveness_conversations": len([s for s in predicted_effectiveness if s >= 80]),
-            "low_effectiveness_conversations": len([s for s in predicted_effectiveness if s < 40]),
+            "high_effectiveness_conversations": len(
+                [s for s in predicted_effectiveness if s >= EFFECTIVENESS_HIGH_THRESHOLD]
+            ),
+            "low_effectiveness_conversations": len(
+                [s for s in predicted_effectiveness if s < EFFECTIVENESS_LOW_THRESHOLD]
+            ),
         }
 
     def _analyze_effectiveness_patterns(
@@ -546,11 +568,11 @@ class ConversationEffectivenessPredictor:
 
         # Effectiveness distribution insights
         stats = effectiveness_analysis["effectiveness_statistics"]
-        if stats["mean_effectiveness"] < 50:
+        if stats["mean_effectiveness"] < MIN_ACCEPTABLE_MEAN_EFFECTIVENESS:
             insights.append(
                 f"⚠️ Average effectiveness is low ({stats['mean_effectiveness']:.1f}) - significant improvement needed"
             )
-        elif stats["mean_effectiveness"] > 70:
+        elif stats["mean_effectiveness"] > GOOD_MEAN_EFFECTIVENESS_THRESHOLD:
             insights.append(
                 f"✅ Good average effectiveness ({stats['mean_effectiveness']:.1f}) - maintain current quality"
             )
@@ -558,7 +580,9 @@ class ConversationEffectivenessPredictor:
         # Feature correlation insights
         feature_eff = effectiveness_analysis["feature_effectiveness"]
         strong_correlations = [
-            (feature, data["correlation"]) for feature, data in feature_eff.items() if abs(data["correlation"]) > 0.3
+            (feature, data["correlation"])
+            for feature, data in feature_eff.items()
+            if abs(data["correlation"]) > STRONG_CORRELATION_THRESHOLD
         ]
 
         if strong_correlations:
@@ -587,7 +611,7 @@ class ConversationEffectivenessPredictor:
         # Empathy recommendations
         if "empathy_density" in feature_eff:
             empathy_corr = feature_eff["empathy_density"]["correlation"]
-            if empathy_corr > 0.2:
+            if empathy_corr > EMPATHY_CORRELATION_THRESHOLD:
                 recommendations.append(
                     "❤️ Increase empathetic language - strong positive correlation with effectiveness"
                 )
@@ -595,26 +619,26 @@ class ConversationEffectivenessPredictor:
         # Question density recommendations
         if "question_density" in feature_eff:
             question_corr = feature_eff["question_density"]["correlation"]
-            if question_corr > 0.15:
+            if question_corr > QUESTION_CORRELATION_THRESHOLD:
                 recommendations.append("❓ Include more questions - enhances conversation effectiveness")
 
         # Readability recommendations
         if "flesch_score" in feature_eff:
             flesch_corr = feature_eff["flesch_score"]["correlation"]
-            if flesch_corr > 0.1:
+            if flesch_corr > MIN_MEANINGFUL_CORRELATION:
                 recommendations.append("📖 Improve readability - clearer language increases effectiveness")
 
         # Dialogue turn recommendations
         if "dialogue_turns" in feature_eff:
             turns_corr = feature_eff["dialogue_turns"]["correlation"]
-            if turns_corr > 0.1:
+            if turns_corr > MIN_MEANINGFUL_CORRELATION:
                 recommendations.append(
                     "💬 Encourage more dialogue turns - interactive conversations are more effective"
                 )
 
         # General recommendations based on effectiveness statistics
         stats = effectiveness_analysis["effectiveness_statistics"]
-        if stats["std_effectiveness"] > 20:
+        if stats["std_effectiveness"] > HIGH_EFFECTIVENESS_VARIANCE:
             recommendations.append("⚖️ Reduce effectiveness variability - standardize conversation quality")
 
         return recommendations

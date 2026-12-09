@@ -20,6 +20,15 @@ from scipy import stats
 warnings.simplefilter("default")
 
 
+# Sample-size requirements
+MIN_GROUP_SIZE_FOR_ANALYSIS = 10
+MIN_SAMPLE_COUNT = 5
+MIN_DATA_POINTS = 3
+# Significance and shape thresholds
+P_VALUE_THRESHOLD = 0.05
+SYMMETRIC_SKEWNESS_THRESHOLD = 0.5
+
+
 @dataclass
 class DistributionAnalysis:
     """Quality distribution analysis results"""
@@ -155,11 +164,11 @@ class QualityDistributionAnalyzer:
             grouped = df.groupby(category_col)
 
             for category_value, group in grouped:
-                if len(group) < 10:  # Skip small groups
+                if len(group) < MIN_GROUP_SIZE_FOR_ANALYSIS:  # Skip small groups
                     continue
 
                 values = group[metric_col].dropna().astype(float).tolist()
-                if not values or len(values) < 5:
+                if not values or len(values) < MIN_SAMPLE_COUNT:
                     continue
 
                 # Calculate statistics
@@ -220,14 +229,14 @@ class QualityDistributionAnalyzer:
         try:
             values_array = np.array(values, dtype=float)
 
-            if len(values_array) < 3:
+            if len(values_array) < MIN_DATA_POINTS:
                 return "insufficient_data"
 
             # Test for normality (limit sample size for shapiro test)
             test_values = values_array[: min(5000, len(values_array))]
             try:
                 _shapiro_stat, shapiro_p = stats.shapiro(test_values)
-                if shapiro_p > 0.05:
+                if shapiro_p > P_VALUE_THRESHOLD:
                     return "normal"
             except Exception:
                 pass
@@ -235,7 +244,7 @@ class QualityDistributionAnalyzer:
             # Check skewness for distribution type
             try:
                 skewness = stats.skew(values_array)
-                if abs(skewness) < 0.5:
+                if abs(skewness) < SYMMETRIC_SKEWNESS_THRESHOLD:
                     return "approximately_normal"
                 if skewness > 1:
                     return "right_skewed"

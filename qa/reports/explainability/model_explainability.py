@@ -22,6 +22,14 @@ from ai.tools.utilities.torch_proxy import torch
 logger = logging.getLogger(__name__)
 
 
+# Counterfactual and preview limits
+MAX_COUNTERFACTUALS = 3
+REFERENCE_PREVIEW_MAX_LENGTH = 100
+SAMPLE_PREVIEW_MAX_LENGTH = 50
+# Minimum feature importance to surface in explanations
+MIN_FEATURE_IMPORTANCE = 0.01
+
+
 class ExplanationType(Enum):
     """Types of model explanations"""
 
@@ -557,7 +565,7 @@ class ExplainabilityEngine:
                             )
 
                 # Stop if we have enough examples
-                if len(counterfactuals) >= 3:  # Limit for performance
+                if len(counterfactuals) >= MAX_COUNTERFACTUALS:  # Limit for performance
                     break
 
             except Exception as e:
@@ -631,7 +639,9 @@ class ExplainabilityEngine:
             similarities.append(
                 {
                     "reference_index": i,
-                    "reference_text_preview": ref_text[:100] + "..." if len(ref_text) > 100 else ref_text,
+                    "reference_text_preview": ref_text[:REFERENCE_PREVIEW_MAX_LENGTH] + "..."
+                    if len(ref_text) > REFERENCE_PREVIEW_MAX_LENGTH
+                    else ref_text,
                     "jaccard_similarity": jaccard_similarity,
                     "cosine_similarity": cosine_similarity,
                     "word_overlap": intersection,
@@ -709,7 +719,9 @@ class ExplainabilityEngine:
 
                         predictions.append(
                             {
-                                "text_preview": sample_text[:50] + "..." if len(sample_text) > 50 else sample_text,
+                                "text_preview": sample_text[:SAMPLE_PREVIEW_MAX_LENGTH] + "..."
+                                if len(sample_text) > SAMPLE_PREVIEW_MAX_LENGTH
+                                else sample_text,
                                 "predicted_class": predicted_class,
                                 "confidence": confidence,
                             }
@@ -772,7 +784,7 @@ class ExplainabilityEngine:
         # Return top features with their importance
         top_features = {}
         for i, importance in enumerate(avg_importance):
-            if importance > 0.01:  # Threshold for significance
+            if importance > MIN_FEATURE_IMPORTANCE:  # Threshold for significance
                 top_features[f"feature_{i}"] = round(importance, 4)
 
         # Sort by importance

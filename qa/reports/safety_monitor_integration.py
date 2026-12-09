@@ -46,6 +46,19 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+# Interaction recency and trend windows
+MAX_HOURS_SINCE_INTERACTION = 24
+MIN_RECENT_SCORES_FOR_TREND = 3
+BASELINE_WINDOW_SIZE = 5
+MIN_SCORES_FOR_COMPARISON = 2
+RECENT_WINDOW_SIZE = 3
+PREVIOUS_WINDOW_SIZE = 6
+# Risk-score threshold for elevated-risk alerts
+ELEVATED_RISK_THRESHOLD = 0.6
+# Alert-history retention window
+SECONDS_PER_DAY = 86400
+
+
 class SafetyLevel(Enum):
     """Safety risk levels"""
 
@@ -303,7 +316,7 @@ class SafetyMonitor:
         elif context.get("previous_risk_level") == "medium":
             risk_score += 0.1
 
-        if context.get("time_since_last_interaction", 0) > 24:  # hours
+        if context.get("time_since_last_interaction", 0) > MAX_HOURS_SINCE_INTERACTION:  # hours
             risk_score += 0.1
 
         # Time of day factor (night time slightly higher risk)
@@ -331,11 +344,15 @@ class SafetyMonitor:
             if metrics.user_id == user_id:
                 recent_scores.append(metrics.risk_score)
 
-        if len(recent_scores) < 3:
+        if len(recent_scores) < MIN_RECENT_SCORES_FOR_TREND:
             return False
 
         # Simple anomaly detection: significant increase from baseline
-        baseline = np.mean(recent_scores[-5:]) if len(recent_scores) >= 5 else np.mean(recent_scores)
+        baseline = (
+            np.mean(recent_scores[-BASELINE_WINDOW_SIZE:])
+            if len(recent_scores) >= BASELINE_WINDOW_SIZE
+            else np.mean(recent_scores)
+        )
         return current_risk > baseline + 0.3
 
     async def _calculate_trend(self, user_id: str, _current_risk: float) -> str:
@@ -347,12 +364,20 @@ class SafetyMonitor:
             if metrics.user_id == user_id:
                 recent_scores.append(metrics.risk_score)
 
-        if len(recent_scores) < 2:
+        if len(recent_scores) < MIN_SCORES_FOR_COMPARISON:
             return "stable"
 
         # Calculate trend
-        recent_avg = np.mean(recent_scores[-3:]) if len(recent_scores) >= 3 else recent_scores[-1]
-        previous_avg = np.mean(recent_scores[-6:-3]) if len(recent_scores) >= 6 else np.mean(recent_scores[:-1])
+        recent_avg = (
+            np.mean(recent_scores[-RECENT_WINDOW_SIZE:])
+            if len(recent_scores) >= RECENT_WINDOW_SIZE
+            else recent_scores[-1]
+        )
+        previous_avg = (
+            np.mean(recent_scores[-PREVIOUS_WINDOW_SIZE:-RECENT_WINDOW_SIZE])
+            if len(recent_scores) >= PREVIOUS_WINDOW_SIZE
+            else np.mean(recent_scores[:-1])
+        )
 
         if recent_avg > previous_avg + 0.1:
             return "increasing"
@@ -367,7 +392,7 @@ class SafetyMonitor:
         conditions = [
             metrics.safety_level in [SafetyLevel.CRITICAL_RISK, SafetyLevel.EMERGENCY],
             metrics.anomaly_detected and metrics.safety_level == SafetyLevel.HIGH_RISK,
-            metrics.trend_direction == "increasing" and metrics.risk_score > 0.6,
+            metrics.trend_direction == "increasing" and metrics.risk_score > ELEVATED_RISK_THRESHOLD,
         ]
 
         return any(conditions)
@@ -483,7 +508,7 @@ class SafetyMonitor:
 
         # Recent alerts (last 24 hours)
         recent_alerts = [
-            alert for alert in self.alert_history if (current_time - alert.timestamp).total_seconds() < 86400
+            alert for alert in self.alert_history if (current_time - alert.timestamp).total_seconds() < SECONDS_PER_DAY
         ]
 
         # Calculate statistics

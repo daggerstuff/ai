@@ -32,6 +32,14 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
+# Quality score tiers (0-1 scale)
+QUALITY_POOR_THRESHOLD = 0.5
+QUALITY_FAIR_THRESHOLD = 0.6
+QUALITY_GOOD_THRESHOLD = 0.7
+# Expected date-range length for analytics queries
+DATE_RANGE_EXPECTED_LENGTH = 2
+
+
 @dataclass
 class QualityAnalytics:
     """Quality analytics data structure."""
@@ -209,22 +217,22 @@ class QualityAnalyticsDashboard:
         recommendations = []
 
         # Overall quality assessment
-        if avg_quality < 0.6:
+        if avg_quality < QUALITY_FAIR_THRESHOLD:
             recommendations.append(
                 "🚨 Overall quality is below acceptable threshold (0.6). Immediate attention required."
             )
-        elif avg_quality < 0.7:
+        elif avg_quality < QUALITY_GOOD_THRESHOLD:
             recommendations.append("⚠️ Overall quality could be improved. Consider quality enhancement measures.")
         else:
             recommendations.append("✅ Overall quality is good. Continue monitoring for consistency.")
 
         # Tier-specific recommendations
         for tier, quality in tier_performance.items():
-            if quality < 0.5:
+            if quality < QUALITY_POOR_THRESHOLD:
                 recommendations.append(
                     f"🔴 Tier {tier} quality ({quality:.3f}) is critically low. Review data sources."
                 )
-            elif quality < 0.6:
+            elif quality < QUALITY_FAIR_THRESHOLD:
                 recommendations.append(f"🟡 Tier {tier} quality ({quality:.3f}) needs improvement.")
 
         # Component-specific analysis
@@ -239,7 +247,7 @@ class QualityAnalyticsDashboard:
         }
 
         lowest_component = min(component_scores.items(), key=lambda x: x[1])
-        if lowest_component[1] < 0.6:
+        if lowest_component[1] < QUALITY_FAIR_THRESHOLD:
             recommendations.append(
                 f"📊 Focus on improving {lowest_component[0].replace('_', ' ')} (score: {lowest_component[1]:.3f})"
             )
@@ -247,7 +255,7 @@ class QualityAnalyticsDashboard:
         # Dataset-specific recommendations
         dataset_quality = df.groupby("dataset_name")["overall_quality"].mean()
         worst_dataset = dataset_quality.idxmin()
-        if dataset_quality[worst_dataset] < 0.5:
+        if dataset_quality[worst_dataset] < QUALITY_POOR_THRESHOLD:
             recommendations.append(
                 f"📁 Dataset '{worst_dataset}' has poor quality ({dataset_quality[worst_dataset]:.3f}). Consider "
                 f"data cleaning."
@@ -473,7 +481,7 @@ class QualityAnalyticsDashboard:
             if "All" not in selected_tiers:
                 df = df[df["tier"].isin(selected_tiers)]
 
-            if len(date_range) == 2:
+            if len(date_range) == DATE_RANGE_EXPECTED_LENGTH:
                 start_date, end_date = date_range
                 df = df[(df["created_at"].dt.date >= start_date) & (df["created_at"].dt.date <= end_date)]
 
@@ -492,7 +500,9 @@ class QualityAnalyticsDashboard:
             st.metric(
                 "Average Quality",
                 f"{analytics.average_quality:.3f}",
-                delta=f"{analytics.average_quality - 0.6:.3f}" if analytics.average_quality > 0.6 else None,
+                delta=f"{analytics.average_quality - QUALITY_FAIR_THRESHOLD:.3f}"
+                if analytics.average_quality > QUALITY_FAIR_THRESHOLD
+                else None,
             )
 
         with col3:
@@ -547,7 +557,9 @@ class QualityAnalyticsDashboard:
                     "generated_at": datetime.now(UTC).isoformat(),
                     "filters_applied": {
                         "tiers": selected_tiers,
-                        "date_range": [str(d) for d in date_range] if len(date_range) == 2 else None,
+                        "date_range": [str(d) for d in date_range]
+                        if len(date_range) == DATE_RANGE_EXPECTED_LENGTH
+                        else None,
                         "quality_threshold": quality_threshold,
                     },
                 }
