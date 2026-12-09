@@ -81,6 +81,156 @@ class ProgressTracker:
         self.active_connections: set[str] = set()
         self.user_rooms: dict[str, str] = {}
 
+    def _handle_connect(self) -> None:
+        """Handle client connection."""
+        try:
+            user_id = get_jwt_identity()
+            getattr(g, "request_id", "unknown")
+
+            self.logger.info(f"WebSocket connection established for user {user_id}")
+
+            # Join user-specific room
+            user_room = f"user_{user_id}"
+            join_room(user_room)
+
+            # Track connection
+            self.active_connections.add(request.sid)
+            self.user_rooms[request.sid] = user_room
+
+            # Send connection confirmation
+            emit(
+                "connected",
+                {
+                    "success": True,
+                    "data": {
+                        "user_id": user_id,
+                        "connection_id": request.sid,
+                        "timestamp": datetime.now(UTC).isoformat(),
+                    },
+                },
+            )
+
+            # Send any pending progress updates
+            self._send_pending_updates(user_id)
+
+        except Exception as e:
+            self.logger.error(f"Error handling WebSocket connection: {e}")
+            emit("connection_error", {"success": False, "error": str(e)})
+
+    def _handle_disconnect(self) -> None:
+        """Handle client disconnection."""
+        try:
+            getattr(g, "request_id", "unknown")
+
+            self.logger.info(f"WebSocket connection closed for session {request.sid}")
+
+            # Remove from tracking
+            self.active_connections.discard(request.sid)
+            user_room = self.user_rooms.pop(request.sid, None)
+
+            if user_room:
+                leave_room(user_room)
+
+        except Exception as e:
+            self.logger.error(f"Error handling WebSocket disconnection: {e}")
+
+    def _handle_subscribe_progress(self, data: dict[str, Any]) -> None:
+        """Subscribe to progress updates for specific operations."""
+        try:
+            user_id = get_jwt_identity()
+            operation_id = data.get("operation_id")
+
+            if not operation_id:
+                raise ValidationError("operation_id is required")
+
+            # Join operation-specific room
+            operation_room = f"operation_{operation_id}"
+            join_room(operation_room)
+
+            self.logger.info(f"User {user_id} subscribed to progress for operation {operation_id}")
+
+            # Send current progress status
+            current_progress = self._get_current_progress(operation_id)
+
+            emit(
+                "progress_subscribed",
+                {
+                    "success": True,
+                    "data": {
+                        "operation_id": operation_id,
+                        "current_progress": current_progress,
+                        "timestamp": datetime.now(UTC).isoformat(),
+                    },
+                },
+            )
+
+        except ValidationError as e:
+            emit("subscription_error", {"success": False, "error": str(e)})
+        except Exception as e:
+            self.logger.error(f"Error handling progress subscription: {e}")
+            emit("subscription_error", {"success": False, "error": "Internal server error"})
+
+    def _handle_unsubscribe_progress(self, data: dict[str, Any]) -> None:
+        """Unsubscribe from progress updates."""
+        try:
+            user_id = get_jwt_identity()
+            operation_id = data.get("operation_id")
+
+            if not operation_id:
+                raise ValidationError("operation_id is required")
+
+            # Leave operation-specific room
+            operation_room = f"operation_{operation_id}"
+            leave_room(operation_room)
+
+            self.logger.info(f"User {user_id} unsubscribed from progress for operation {operation_id}")
+
+            emit(
+                "progress_unsubscribed",
+                {
+                    "success": True,
+                    "data": {"operation_id": operation_id, "timestamp": datetime.now(UTC).isoformat()},
+                },
+            )
+
+        except ValidationError as e:
+            emit("unsubscription_error", {"success": False, "error": str(e)})
+        except Exception as e:
+            self.logger.error(f"Error handling progress unsubscription: {e}")
+            emit("unsubscription_error", {"success": False, "error": "Internal server error"})
+
+    def _handle_cancel_operation(self, data: dict[str, Any]) -> None:
+        """Cancel an ongoing operation."""
+        try:
+            user_id = get_jwt_identity()
+            operation_id = data.get("operation_id")
+
+            if not operation_id:
+                raise ValidationError("operation_id is required")
+
+            # Verify operation ownership
+            if not self._verify_operation_ownership(operation_id, user_id):
+                raise ValidationError("Operation not found or access denied")
+
+            # Cancel operation
+            self.cancel_operation(operation_id, user_id)
+
+            self.logger.info(f"User {user_id} cancelled operation {operation_id}")
+
+            emit(
+                "operation_cancelled",
+                {
+                    "success": True,
+                    "data": {"operation_id": operation_id, "timestamp": datetime.now(UTC).isoformat()},
+                },
+            )
+
+        except ValidationError as e:
+            emit("cancellation_error", {"success": False, "error": str(e)})
+        except Exception as e:
+            self.logger.error(f"Error handling operation cancellation: {e}")
+            emit("cancellation_error", {"success": False, "error": "Internal server error"})
+
     def initialize_handlers(self):
         """Initialize WebSocket event handlers."""
         self.logger.info("Initializing WebSocket progress tracking handlers")
@@ -88,161 +238,26 @@ class ProgressTracker:
         @self.socketio.on("connect")
         @jwt_required()
         def handle_connect():
-            """Handle client connection."""
-            try:
-                user_id = get_jwt_identity()
-                getattr(g, "request_id", "unknown")
-
-                self.logger.info(f"WebSocket connection established for user {user_id}")
-
-                # Join user-specific room
-                user_room = f"user_{user_id}"
-                join_room(user_room)
-
-                # Track connection
-                self.active_connections.add(request.sid)
-                self.user_rooms[request.sid] = user_room
-
-                # Send connection confirmation
-                emit(
-                    "connected",
-                    {
-                        "success": True,
-                        "data": {
-                            "user_id": user_id,
-                            "connection_id": request.sid,
-                            "timestamp": datetime.now(UTC).isoformat(),
-                        },
-                    },
-                )
-
-                # Send any pending progress updates
-                self._send_pending_updates(user_id)
-
-            except Exception as e:
-                self.logger.error(f"Error handling WebSocket connection: {e}")
-                emit("connection_error", {"success": False, "error": str(e)})
+            self._handle_connect()
 
         @self.socketio.on("disconnect")
         def handle_disconnect():
-            """Handle client disconnection."""
-            try:
-                getattr(g, "request_id", "unknown")
-
-                self.logger.info(f"WebSocket connection closed for session {request.sid}")
-
-                # Remove from tracking
-                self.active_connections.discard(request.sid)
-                user_room = self.user_rooms.pop(request.sid, None)
-
-                if user_room:
-                    leave_room(user_room)
-
-            except Exception as e:
-                self.logger.error(f"Error handling WebSocket disconnection: {e}")
+            self._handle_disconnect()
 
         @self.socketio.on("subscribe_progress")
         @jwt_required()
         def handle_subscribe_progress(data):
-            """Subscribe to progress updates for specific operations."""
-            try:
-                user_id = get_jwt_identity()
-                operation_id = data.get("operation_id")
-
-                if not operation_id:
-                    raise ValidationError("operation_id is required")
-
-                # Join operation-specific room
-                operation_room = f"operation_{operation_id}"
-                join_room(operation_room)
-
-                self.logger.info(f"User {user_id} subscribed to progress for operation {operation_id}")
-
-                # Send current progress status
-                current_progress = self._get_current_progress(operation_id)
-
-                emit(
-                    "progress_subscribed",
-                    {
-                        "success": True,
-                        "data": {
-                            "operation_id": operation_id,
-                            "current_progress": current_progress,
-                            "timestamp": datetime.now(UTC).isoformat(),
-                        },
-                    },
-                )
-
-            except ValidationError as e:
-                emit("subscription_error", {"success": False, "error": str(e)})
-            except Exception as e:
-                self.logger.error(f"Error handling progress subscription: {e}")
-                emit("subscription_error", {"success": False, "error": "Internal server error"})
+            self._handle_subscribe_progress(data)
 
         @self.socketio.on("unsubscribe_progress")
         @jwt_required()
         def handle_unsubscribe_progress(data):
-            """Unsubscribe from progress updates."""
-            try:
-                user_id = get_jwt_identity()
-                operation_id = data.get("operation_id")
-
-                if not operation_id:
-                    raise ValidationError("operation_id is required")
-
-                # Leave operation-specific room
-                operation_room = f"operation_{operation_id}"
-                leave_room(operation_room)
-
-                self.logger.info(f"User {user_id} unsubscribed from progress for operation {operation_id}")
-
-                emit(
-                    "progress_unsubscribed",
-                    {
-                        "success": True,
-                        "data": {"operation_id": operation_id, "timestamp": datetime.now(UTC).isoformat()},
-                    },
-                )
-
-            except ValidationError as e:
-                emit("unsubscription_error", {"success": False, "error": str(e)})
-            except Exception as e:
-                self.logger.error(f"Error handling progress unsubscription: {e}")
-                emit("unsubscription_error", {"success": False, "error": "Internal server error"})
+            self._handle_unsubscribe_progress(data)
 
         @self.socketio.on("cancel_operation")
         @jwt_required()
         def handle_cancel_operation(data):
-            """Cancel an ongoing operation."""
-            try:
-                user_id = get_jwt_identity()
-                operation_id = data.get("operation_id")
-
-                if not operation_id:
-                    raise ValidationError("operation_id is required")
-
-                # Verify operation ownership
-                if not self._verify_operation_ownership(operation_id, user_id):
-                    raise ValidationError("Operation not found or access denied")
-
-                # Cancel operation
-                self.cancel_operation(operation_id, user_id)
-
-                self.logger.info(f"User {user_id} cancelled operation {operation_id}")
-
-                emit(
-                    "operation_cancelled",
-                    {
-                        "success": True,
-                        "data": {"operation_id": operation_id, "timestamp": datetime.now(UTC).isoformat()},
-                    },
-                )
-
-            except ValidationError as e:
-                emit("cancellation_error", {"success": False, "error": str(e)})
-            except Exception as e:
-                self.logger.error(f"Error handling operation cancellation: {e}")
-                emit("cancellation_error", {"success": False, "error": "Internal server error"})
+            self._handle_cancel_operation(data)
 
     def start_progress_tracking(self, operation_id: str, user_id: str, operation_type: str, total_steps: int = 1):
         """Start progress tracking for an operation."""

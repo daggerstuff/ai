@@ -25,8 +25,7 @@ class TechDeckBaseError(Exception):
         error_code: str,
         status_code: int = 500,
         details: dict[str, Any] | None = None,
-        request_id: str | None = None,
-        user_id: str | None = None,
+        **kwargs,
     ):
         """
         Initialize base error with comprehensive error information.
@@ -36,16 +35,16 @@ class TechDeckBaseError(Exception):
             error_code: Unique error code for identification
             status_code: HTTP status code
             details: Additional error details
-            request_id: Request ID for tracking
-            user_id: User ID for audit logging
+            request_id: Request ID for tracking (keyword arg)
+            user_id: User ID for audit logging (keyword arg)
         """
         super().__init__(message)
         self.message = message
         self.error_code = error_code
         self.status_code = status_code
         self.details = details or {}
-        self.request_id = request_id
-        self.user_id = user_id
+        self.request_id = kwargs.get("request_id")
+        self.user_id = kwargs.get("user_id")
         self.timestamp = datetime.now(UTC)
         self.error_id = self._generate_error_id()
 

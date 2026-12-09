@@ -345,6 +345,17 @@ def build_task_prompt(
     return "\n\n".join(prompt_parts)
 
 
+_RISK_QUERY_KEYWORDS = ("risk", "suicide", "self-harm", "hurt myself", "kill myself")
+_SYMPTOM_QUERY_KEYWORDS = ("symptom", "symptoms", "signs of", "do i have")
+_SEVERITY_QUERY_KEYWORDS = ("severity", "how severe", "scale of", "rate my")
+_EMPATHY_QUERY_KEYWORDS = ("empathy", "empathetic", "score this response")
+_CLINICAL_CONTEXT_TYPES = ("clinical", "support")
+
+
+def _contains_any(text: str, keywords: tuple[str, ...]) -> bool:
+    return any(keyword in text for keyword in keywords)
+
+
 def detect_task_type(query: str, context_type: str | None = None) -> str:
     """Heuristic task-type detection from query and context.
 
@@ -352,19 +363,20 @@ def detect_task_type(query: str, context_type: str | None = None) -> str:
     keywords must always route to risk assessment, not symptom classification.
     """
     q = query.lower()
-    # Risk detection MUST come first — safety-critical priority
-    if any(k in q for k in ["risk", "suicide", "self-harm", "hurt myself", "kill myself"]):
-        return MentalHealthTaskType.RISK_ASSESSMENT.value
-    if context_type == "crisis":
-        return MentalHealthTaskType.RISK_ASSESSMENT.value
-    if any(k in q for k in ["symptom", "symptoms", "signs of", "do i have"]):
-        return MentalHealthTaskType.SYMPTOM_CLASSIFICATION.value
-    if any(k in q for k in ["severity", "how severe", "scale of", "rate my"]):
-        return MentalHealthTaskType.SEVERITY_ESTIMATION.value
-    if any(k in q for k in ["empathy", "empathetic", "score this response"]):
-        return MentalHealthTaskType.EMPATHY_SCORING.value
-    if context_type in ["clinical", "support"]:
-        return MentalHealthTaskType.THERAPY_RESPONSE_GENERATION.value
+    rules = (
+        # Risk detection MUST come first — safety-critical priority
+        (lambda: _contains_any(q, _RISK_QUERY_KEYWORDS) or context_type == "crisis", MentalHealthTaskType.RISK_ASSESSMENT),
+        (lambda: _contains_any(q, _SYMPTOM_QUERY_KEYWORDS), MentalHealthTaskType.SYMPTOM_CLASSIFICATION),
+        (lambda: _contains_any(q, _SEVERITY_QUERY_KEYWORDS), MentalHealthTaskType.SEVERITY_ESTIMATION),
+        (lambda: _contains_any(q, _EMPATHY_QUERY_KEYWORDS), MentalHealthTaskType.EMPATHY_SCORING),
+        (
+            lambda: context_type in _CLINICAL_CONTEXT_TYPES,
+            MentalHealthTaskType.THERAPY_RESPONSE_GENERATION,
+        ),
+    )
+    for matches, task_type in rules:
+        if matches():
+            return task_type.value
     return MentalHealthTaskType.THERAPY_RESPONSE_GENERATION.value
 
 

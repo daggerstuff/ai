@@ -6,6 +6,7 @@ including usage metrics, performance tracking, and data insights.
 """
 
 import logging
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -482,12 +483,14 @@ def export_analytics():
         # Create export task
         export_task = _create_export_task(
             redis_client,
-            export_type,
-            metric_type,
-            start_date,
-            end_date,
-            filters,
-            options,
+            AnalyticsExportRequest(
+                export_type=export_type,
+                metric_type=metric_type,
+                start_date=start_date,
+                end_date=end_date,
+                filters=filters,
+                options=options,
+            ),
         )
 
         # Log export creation
@@ -777,6 +780,53 @@ def _get_pipeline_metrics(
         raise AnalyticsError(f"Failed to retrieve pipeline metrics: {e!s}") from e
 
 
+def _dataset_entry_metrics(ds: dict[str, Any], metric_type: str, start_date: datetime) -> dict[str, Any]:
+    """Placeholder per-dataset metrics for the requested metric type."""
+    if metric_type == "usage":
+        return {
+            "access_count": 150 + (hash(ds["id"]) % 100),
+            "last_accessed": (start_date + timedelta(days=hash(ds["id"]) % 30)).isoformat(),
+            "unique_users": 25 + (hash(ds["id"]) % 20),
+        }
+    if metric_type == "quality":
+        return {
+            "completeness_score": 0.95,
+            "accuracy_score": 0.88,
+            "consistency_score": 0.92,
+            "overall_quality": 0.91,
+        }
+    if metric_type == "storage":
+        return {
+            "size_mb": ds["size_mb"],
+            "record_count": ds["record_count"],
+            "growth_rate_mb_per_day": 5 + (hash(ds["id"]) % 10),
+            "compression_ratio": 0.7,
+        }
+    return {}
+
+
+def _dataset_summary(datasets: list[dict[str, Any]], metric_type: str) -> dict[str, Any]:
+    """Aggregate placeholder summary across dataset metric entries."""
+    if not datasets:
+        return {}
+    if metric_type == "usage":
+        return {
+            "total_accesses": sum(d["metrics"]["access_count"] for d in datasets),
+            "active_datasets": len(datasets),
+        }
+    if metric_type == "quality":
+        return {
+            "average_quality_score": sum(d["metrics"]["overall_quality"] for d in datasets) / len(datasets),
+            "datasets_analyzed": len(datasets),
+        }
+    if metric_type == "storage":
+        return {
+            "total_size_mb": sum(d["metrics"]["size_mb"] for d in datasets),
+            "total_records": sum(d["metrics"]["record_count"] for d in datasets),
+        }
+    return {}
+
+
 def _get_dataset_metrics(
     _redis_client: RedisClient,
     dataset_id: str | None,
@@ -815,63 +865,18 @@ def _get_dataset_metrics(
             if dataset_id and ds["id"] != dataset_id:
                 continue
 
-            if metric_type == "usage":
-                metrics = {
-                    "access_count": 150 + (hash(ds["id"]) % 100),
-                    "last_accessed": (start_date + timedelta(days=hash(ds["id"]) % 30)).isoformat(),
-                    "unique_users": 25 + (hash(ds["id"]) % 20),
-                }
-            elif metric_type == "quality":
-                metrics = {
-                    "completeness_score": 0.95,
-                    "accuracy_score": 0.88,
-                    "consistency_score": 0.92,
-                    "overall_quality": 0.91,
-                }
-            elif metric_type == "storage":
-                metrics = {
-                    "size_mb": ds["size_mb"],
-                    "record_count": ds["record_count"],
-                    "growth_rate_mb_per_day": 5 + (hash(ds["id"]) % 10),
-                    "compression_ratio": 0.7,
-                }
-            else:
-                metrics = {}
-
             datasets.append(
                 {
                     "dataset_id": ds["id"],
                     "name": ds["name"],
                     "metric_type": metric_type,
-                    "metrics": metrics,
+                    "metrics": _dataset_entry_metrics(ds, metric_type, start_date),
                     "last_updated": datetime.now(UTC).isoformat(),
                 }
             )
 
         # Calculate summary
-        if datasets:
-            if metric_type == "usage":
-                total_accesses = sum(d["metrics"]["access_count"] for d in datasets)
-                summary = {
-                    "total_accesses": total_accesses,
-                    "active_datasets": len(datasets),
-                }
-            elif metric_type == "quality":
-                avg_quality = sum(d["metrics"]["overall_quality"] for d in datasets) / len(datasets)
-                summary = {
-                    "average_quality_score": avg_quality,
-                    "datasets_analyzed": len(datasets),
-                }
-            elif metric_type == "storage":
-                total_size = sum(d["metrics"]["size_mb"] for d in datasets)
-                summary = {
-                    "total_size_mb": total_size,
-                    "total_records": sum(d["metrics"]["record_count"] for d in datasets),
-                }
-            else:
-                summary = {}
-        else:
-            summary = {}
+        summary = _dataset_summary(datasets, metric_type)
 
         # Calculate trends (placeholder)
         trends = {
@@ -970,30 +975,37 @@ def _get_real_time_metrics(_redis_client: RedisClient, metric_types: list[str]) 
         raise AnalyticsError(f"Failed to retrieve real-time metrics: {e!s}") from e
 
 
+@dataclass(frozen=True)
+class AnalyticsExportRequest:
+    """Parameters for an analytics export task."""
+
+    export_type: str
+    metric_type: str
+    start_date: datetime
+    end_date: datetime
+    filters: dict[str, Any]
+    options: dict[str, Any]
+
+
 def _create_export_task(
     redis_client: RedisClient,
-    export_type: str,
-    metric_type: str,
-    start_date: datetime,
-    end_date: datetime,
-    filters: dict[str, Any],
-    options: dict[str, Any],
+    request: AnalyticsExportRequest,
 ) -> dict[str, Any]:
     """Create an analytics export task."""
     try:
         # Generate task ID
-        task_id = f"export_{datetime.now(UTC).timestamp()}_{hash(str(filters)) % 10000}"
+        task_id = f"export_{datetime.now(UTC).timestamp()}_{hash(str(request.filters)) % 10000}"
 
         # Create export task
         export_task = {
             "task_id": task_id,
             "status": "queued",
-            "export_type": export_type,
-            "metric_type": metric_type,
-            "start_date": start_date.isoformat(),
-            "end_date": end_date.isoformat(),
-            "filters": filters,
-            "options": options,
+            "export_type": request.export_type,
+            "metric_type": request.metric_type,
+            "start_date": request.start_date.isoformat(),
+            "end_date": request.end_date.isoformat(),
+            "filters": request.filters,
+            "options": request.options,
             "progress": 0,
             "estimated_size": "2.5 MB",  # Placeholder
             "created_at": datetime.now(UTC).isoformat(),
