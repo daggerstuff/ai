@@ -34,6 +34,7 @@ from training.dual_judge import (
     SECONDARY_MODEL,
     SELF_CONSISTENCY_VARIANCE_MAX,
     CalibrationReport,
+    JudgeRequest,
     JudgeVerdict,
     _combine_part_verdicts,
     _offset_calibrated_kappa,
@@ -1131,11 +1132,15 @@ async def test_retry_returns_at_the_first_permanent_http_error(monkeypatch: pyte
     """A bad key or an unknown model answers identically, so the retry loop stops at it."""
     calls: list[int] = []
 
-    async def fake_call(_session: object, **_kwargs: object) -> JudgeVerdict:
+    async def fake_call(_session: object, _request: JudgeRequest) -> JudgeVerdict:
         calls.append(1)
         return JudgeVerdict(0.0, "http_401: bad token")
 
     monkeypatch.setattr(dual_judge_module, "_call_judge_model", fake_call)
-    verdict = await dual_judge_module._call_judge_with_retry(None, attempts=4)
+    verdict = await dual_judge_module._call_judge_with_retry(
+        None,
+        request=JudgeRequest(url="http://judge", model="m", candidate_content="c", reference_content="r"),
+        attempts=4,
+    )
     assert len(calls) == 1
     assert is_infra_failure(verdict)

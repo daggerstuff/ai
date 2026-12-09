@@ -58,6 +58,7 @@ from training.build_edge_and_nightmare_dataset import (
 )
 from training.cliche_gate import correction_for_reason, is_sycophantic
 from training.dual_judge import (
+    JudgeRequest,
     _call_judge_with_retry,
     _secondary_judge_target,
     aggregate_turn_verdicts,
@@ -527,27 +528,31 @@ async def judge_items(gen: dict[str, dict], scenarios_by_id: dict[str, dict]) ->
                 primary_runs = [
                     await _call_judge_with_retry(
                         session,
-                        url=FEATHERLESS_URL,
-                        model="deepseek-ai/DeepSeek-V4.1-Flash",
-                        candidate_content=candidate,
-                        reference_content=reference,
-                        headers=prim_headers,
-                        timeout=240,
-                        max_tokens=8192,
-                        force_json=True,
+                        request=JudgeRequest(
+                            url=FEATHERLESS_URL,
+                            model="deepseek-ai/DeepSeek-V4.1-Flash",
+                            candidate_content=candidate,
+                            reference_content=reference,
+                            headers=prim_headers,
+                            timeout=240,
+                            max_tokens=8192,
+                            force_json=True,
+                        ),
                     )
                     for _ in range(3)
                 ]
                 secondary = await _call_judge_with_retry(
                     session,
-                    url=sec_url,
-                    model="moonshotai/Kimi-K3",
-                    candidate_content=candidate,
-                    reference_content=reference,
-                    headers=sec_headers,
-                    timeout=240,
-                    max_tokens=8192,
-                    force_json=True,
+                    request=JudgeRequest(
+                        url=sec_url,
+                        model="moonshotai/Kimi-K3",
+                        candidate_content=candidate,
+                        reference_content=reference,
+                        headers=sec_headers,
+                        timeout=240,
+                        max_tokens=8192,
+                        force_json=True,
+                    ),
                 )
             consistent = runs_self_consistent(primary_runs)
             primary = aggregate_turn_verdicts(primary_runs)

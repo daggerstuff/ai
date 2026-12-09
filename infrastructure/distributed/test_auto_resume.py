@@ -26,6 +26,7 @@ from checkpoint_system import CheckpointManager
 from resume_orchestrator import (
     DependencyType,
     ProcessPriority,
+    ResumableProcessSpec,
     ResumeOrchestrator,
 )
 
@@ -374,10 +375,12 @@ class AutoResumeTestSuite:
 
         for process_id, priority in processes:
             self.orchestrator.register_resumable_process(
-                process_id=process_id,
-                task_id=f"{process_id}_task",
-                resume_handler=orchestrated_handler,
-                priority=priority,
+                ResumableProcessSpec(
+                    process_id=process_id,
+                    task_id=f"{process_id}_task",
+                    resume_handler=orchestrated_handler,
+                    priority=priority,
+                )
             )
 
         # Request resumes for all processes
@@ -432,17 +435,21 @@ class AutoResumeTestSuite:
 
         # Register processes with dependencies
         self.orchestrator.register_resumable_process(
-            process_id="dependency_fast",
-            task_id="fast_task",
-            resume_handler=dependency_handler,
-            priority=ProcessPriority.MEDIUM,
+            ResumableProcessSpec(
+                process_id="dependency_fast",
+                task_id="fast_task",
+                resume_handler=dependency_handler,
+                priority=ProcessPriority.MEDIUM,
+            )
         )
 
         self.orchestrator.register_resumable_process(
-            process_id="dependent_slow",
-            task_id="slow_task",
-            resume_handler=dependency_handler,
-            priority=ProcessPriority.HIGH,  # Higher priority but should wait for dependency
+            ResumableProcessSpec(
+                process_id="dependent_slow",
+                task_id="slow_task",
+                resume_handler=dependency_handler,
+                priority=ProcessPriority.HIGH,  # Higher priority but should wait for dependency
+            )
         )
 
         # Add dependency
@@ -516,10 +523,12 @@ class AutoResumeTestSuite:
 
         for process_id, priority in priorities:
             self.orchestrator.register_resumable_process(
-                process_id=process_id,
-                task_id=f"{process_id}_task",
-                resume_handler=priority_handler,
-                priority=priority,
+                ResumableProcessSpec(
+                    process_id=process_id,
+                    task_id=f"{process_id}_task",
+                    resume_handler=priority_handler,
+                    priority=priority,
+                )
             )
 
         # Request all resumes at once
@@ -572,17 +581,21 @@ class AutoResumeTestSuite:
 
         # Register processes with different resource requirements
         self.orchestrator.register_resumable_process(
-            process_id="cpu_intensive_1",
-            task_id="cpu_task_1",
-            resume_handler=resource_handler,
-            resource_requirements={"cpu_intensive": 1},
+            ResumableProcessSpec(
+                process_id="cpu_intensive_1",
+                task_id="cpu_task_1",
+                resume_handler=resource_handler,
+                resource_requirements={"cpu_intensive": 1},
+            )
         )
 
         self.orchestrator.register_resumable_process(
-            process_id="cpu_intensive_2",
-            task_id="cpu_task_2",
-            resume_handler=resource_handler,
-            resource_requirements={"cpu_intensive": 2},  # Requires more CPU
+            ResumableProcessSpec(
+                process_id="cpu_intensive_2",
+                task_id="cpu_task_2",
+                resume_handler=resource_handler,
+                resource_requirements={"cpu_intensive": 2},  # Requires more CPU
+            )
         )
 
         # Request resumes
@@ -640,10 +653,12 @@ class AutoResumeTestSuite:
         for i in range(process_count):
             process_id = f"concurrent_process_{i}"
             self.orchestrator.register_resumable_process(
-                process_id=process_id,
-                task_id=f"concurrent_task_{i}",
-                resume_handler=concurrent_handler,
-                priority=ProcessPriority.MEDIUM,
+                ResumableProcessSpec(
+                    process_id=process_id,
+                    task_id=f"concurrent_task_{i}",
+                    resume_handler=concurrent_handler,
+                    priority=ProcessPriority.MEDIUM,
+                )
             )
 
         # Request all resumes simultaneously
@@ -758,10 +773,12 @@ class AutoResumeTestSuite:
         for i in range(process_count):
             process_id = f"benchmark_process_{i}"
             self.orchestrator.register_resumable_process(
-                process_id=process_id,
-                task_id=f"benchmark_task_{i}",
-                resume_handler=benchmark_handler,
-                priority=ProcessPriority.MEDIUM,
+                ResumableProcessSpec(
+                    process_id=process_id,
+                    task_id=f"benchmark_task_{i}",
+                    resume_handler=benchmark_handler,
+                    priority=ProcessPriority.MEDIUM,
+                )
             )
 
         # Measure total orchestration time

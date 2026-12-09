@@ -49,6 +49,28 @@ class CheckpointStatus(Enum):
     ARCHIVED = "archived"
 
 
+def _json_scalar(obj: Any) -> Any:
+    """JSON fallback for enum/datetime values inside serialized metadata."""
+    if isinstance(obj, Enum):
+        return obj.value
+    if isinstance(obj, datetime):
+        return obj.isoformat()
+    raise TypeError(f"Object of type {obj.__class__.__name__} is not JSON serializable")
+
+
+@dataclass
+class CheckpointRequest:
+    """Parameters for creating a checkpoint."""
+
+    process_id: str
+    task_id: str
+    checkpoint_type: CheckpointType
+    data: Any
+    description: str = ""
+    tags: list[str] | None = None
+    ttl_hours: int = 24
+
+
 @dataclass
 class CheckpointMetadata:
     """Metadata for a checkpoint"""
@@ -221,7 +243,7 @@ class CheckpointStorage:
                         metadata.status.value,
                         str(file_path),
                         checksum,
-                        json.dumps(asdict(metadata)),
+                        json.dumps(asdict(metadata), default=_json_scalar),
                     ),
                 )
 
@@ -515,43 +537,38 @@ class CheckpointManager:
 
         # Create initial checkpoint
         self.create_checkpoint(
-            process_id=process_id,
-            task_id=task_id,
-            checkpoint_type=CheckpointType.PROCESSING_STATE,
-            data=state,
-            description=f"Initial state for {description}",
+            CheckpointRequest(
+                process_id=process_id,
+                task_id=task_id,
+                checkpoint_type=CheckpointType.PROCESSING_STATE,
+                data=state,
+                description=f"Initial state for {description}",
+            )
         )
 
         logger.info(f"Registered process {process_id} for task {task_id}")
         return state
 
-    def create_checkpoint(
-        self,
-        process_id: str,
-        task_id: str,
-        checkpoint_type: CheckpointType,
-        data: Any,
-        description: str = "",
-        tags: list[str] | None = None,
-        ttl_hours: int = 24,
-    ) -> str:
+    def create_checkpoint(self, request: CheckpointRequest) -> str:
         """Create a new checkpoint"""
 
-        checkpoint_id = f"{process_id}_{checkpoint_type.value}_{int(time.time())}_{uuid.uuid4().hex[:8]}"
+        checkpoint_id = (
+            f"{request.process_id}_{request.checkpoint_type.value}_{int(time.time())}_{uuid.uuid4().hex[:8]}"
+        )
 
         metadata = CheckpointMetadata(
             checkpoint_id=checkpoint_id,
-            checkpoint_type=checkpoint_type,
+            checkpoint_type=request.checkpoint_type,
             created_at=datetime.now(UTC),
-            process_id=process_id,
-            task_id=task_id,
-            description=description,
-            tags=tags or [],
-            ttl_hours=ttl_hours,
+            process_id=request.process_id,
+            task_id=request.task_id,
+            description=request.description,
+            tags=request.tags or [],
+            ttl_hours=request.ttl_hours,
         )
 
         try:
-            self.storage.save_checkpoint(metadata, data)
+            self.storage.save_checkpoint(metadata, request.data)
 
             # Trigger callbacks
             self._trigger_callbacks(checkpoint_id, "created", metadata)
@@ -587,11 +604,13 @@ class CheckpointManager:
             progress_delta = completed_steps - (state.metadata.get("last_checkpoint_step", 0))
             if progress_delta >= max(1, state.total_steps // 20):  # Checkpoint every 5% progress
                 self.create_checkpoint(
-                    process_id=process_id,
-                    task_id=state.task_id,
-                    checkpoint_type=CheckpointType.PROCESSING_STATE,
-                    data=state,
-                    description=f"Progress checkpoint at {state.progress_percentage:.1f}%",
+                    CheckpointRequest(
+                        process_id=process_id,
+                        task_id=state.task_id,
+                        checkpoint_type=CheckpointType.PROCESSING_STATE,
+                        data=state,
+                        description=f"Progress checkpoint at {state.progress_percentage:.1f}%",
+                    )
                 )
                 state.metadata["last_checkpoint_step"] = completed_steps
 
@@ -613,12 +632,14 @@ class CheckpointManager:
         checkpoint_data = {"state": state, "final_data": final_data}
 
         checkpoint_id = self.create_checkpoint(
-            process_id=process_id,
-            task_id=state.task_id,
-            checkpoint_type=CheckpointType.PROCESSING_STATE,
-            data=checkpoint_data,
-            description="Final completion checkpoint",
-            ttl_hours=168,  # Keep completion checkpoints for 1 week
+            CheckpointRequest(
+                process_id=process_id,
+                task_id=state.task_id,
+                checkpoint_type=CheckpointType.PROCESSING_STATE,
+                data=checkpoint_data,
+                description="Final completion checkpoint",
+                ttl_hours=168,  # Keep completion checkpoints for 1 week
+            )
         )
 
         # Mark older checkpoints as completed

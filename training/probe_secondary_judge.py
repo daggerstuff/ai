@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from training._parent_env_force import AI_ROOT
 from training.dual_judge import (
     SECONDARY_MODEL,
+    JudgeRequest,
     JudgeVerdict,
     _call_judge_model,
     _secondary_judge_target,
@@ -109,13 +110,15 @@ async def main() -> None:
                 *(
                     _call_judge_model(
                         session,
-                        url=sec_url,
-                        model=SECONDARY_MODEL,
-                        candidate_content=candidate,
-                        reference_content=reference,
-                        headers=sec_headers,
-                        timeout=180,
-                        max_tokens=2048,
+                        JudgeRequest(
+                            url=sec_url,
+                            model=SECONDARY_MODEL,
+                            candidate_content=candidate,
+                            reference_content=reference,
+                            headers=sec_headers,
+                            timeout=180,
+                            max_tokens=2048,
+                        ),
                     )
                     for _ in range(args.k)
                 )

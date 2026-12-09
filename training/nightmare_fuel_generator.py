@@ -47,7 +47,7 @@ import aiohttp
 import pandas as pd
 
 from training.cliche_gate import reject_reason_for_record
-from training.generation_backend import ModerateGuard, RateLimitError, chat_completion
+from training.generation_backend import CompletionTuning, ModerateGuard, RateLimitError, chat_completion
 from training.nightmare_judge_receipts import (
     Candidate,
     JudgeEvidenceError,
@@ -361,9 +361,11 @@ async def _chat_completion(
     return await chat_completion(
         session,
         messages,
-        temperature=temperature,
-        token_counter=token_counter,
-        max_retries=max_retries,
+        tuning=CompletionTuning(
+            temperature=temperature,
+            token_counter=token_counter,
+            max_retries=max_retries,
+        ),
     )
 
 

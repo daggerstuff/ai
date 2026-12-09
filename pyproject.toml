@@ -568,7 +568,6 @@ ignore = []
 ]
 "training/dual_judge.py" = [
     "T201",
-    "PLR0913",
     "PLR2004",
     "E501",
 ]
@@ -770,7 +769,6 @@ ignore = []
 "training/build_vera_mh_golden.py" = ["PLR0912", "PLR0915"]
 "training/clinical_validity_judge_async.py" = ["PLR0915"]
 "training/dedup_normalize.py" = ["PLR0912", "PLR0915"]
-"training/generation_backend.py" = ["PLR0913"]
 "training/grpo_trainer.py" = ["PLR0913", "PLR0917"]
 "training/launch/wandb_agent_tool_sft.py" = ["PLR0912", "PLR0913", "PLR0915", "PLR0917"]
 "training/launch/wandb_sft_g04.py" = ["PLR0912", "PLR0915"]
@@ -779,7 +777,6 @@ ignore = []
 "training/probe_arc_writer.py" = ["PLR0912", "PLR0915"]
 "training/prune_adapter.py" = ["PLR0913", "PLR0915", "PLR0917"]
 "training/reconstruct_missing_plans.py" = ["PLR0912", "PLR0913", "PLR0915", "PLR0917"]
-"training/reward_score.py" = ["PLR0913", "PLR0917"]
 "training/scripts/sprint8/hsdp_cp_trial.py" = ["PLR0912", "PLR0915"]
 "training/scripts/sprint8/megatron_trial.py" = ["PLR0912", "PLR0915"]
 "training/scripts/sprint8/moe_ep_trial.py" = ["PLR0913", "PLR0915"]
@@ -787,7 +784,6 @@ ignore = []
 "training/sdg_self_instruct.py" = ["PLR0912"]
 "training/test_backslide_ornith.py" = ["PLR0912"]
 "training/tiebreak_hr.py" = ["PLR0913", "PLR0917"]
-"training/training_optimizer.py" = ["PLR0913", "PLR0917"]
 "training/transcript_fetcher.py" = ["PLR0915"]
 "training/v7_integrity.py" = ["PLR0912"]
 "training/youtube_ingestion.py" = ["PLR0912", "PLR0915"]
@@ -842,8 +838,6 @@ ignore = []
 "infrastructure/deployment/production_launch_coordination.py" = ["PLR0913", "PLR0917"]
 # Checkpoint/resume registration APIs: param-object refactor deferred pending
 # migration of ~20 kwargs call sites in distributed tests.
-"infrastructure/distributed/checkpoint_system.py" = ["PLR0913", "PLR0917"]
-"infrastructure/distributed/resume_orchestrator.py" = ["PLR0913", "PLR0917"]
 "research/api.py" = ["PLR0913", "PLR0917"]
 # GitHub-repo adapter auto-detects heterogeneous JSON/CSV shapes; the
 # structure-dispatch function is a redesign, not a lint fix. Script entrypoint.

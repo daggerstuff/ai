@@ -61,6 +61,7 @@ sys.path.insert(0, str(AI_ROOT))
 from training.dual_judge import (
     ACCEPT_THRESHOLD,
     DUAL_CONSISTENCY_DIFF_MAX,
+    JudgeRequest,
     _call_judge_model,
     _judge_auth_header,
 )
@@ -190,12 +191,14 @@ async def _call_third_with_retry(
         attempts = attempt
         verdict = await _call_judge_model(
             session,
-            url=url,
-            model=model,
-            candidate_content=candidate,
-            reference_content=reference,
-            headers=headers,
-            force_json=True,
+            JudgeRequest(
+                url=url,
+                model=model,
+                candidate_content=candidate,
+                reference_content=reference,
+                headers=headers,
+                force_json=True,
+            ),
         )
         if not _is_infra_failure(verdict.reject_reason):
             return verdict, attempts

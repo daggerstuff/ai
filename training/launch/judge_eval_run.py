@@ -34,6 +34,7 @@ sys.path.insert(0, str(AI_ROOT))
 from training.dual_judge import (
     DIMENSIONS,
     DualJudgeResult,
+    JudgeTargets,
     is_infra_failure,
     judge_single,
 )
@@ -155,7 +156,15 @@ async def _judge_all(
     """
     timeout = aiohttp.ClientTimeout(total=timeout_total)
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        tasks = [judge_single(p.sft_response, p.client_turn, url=primary_url, session=session) for p in pairs]
+        tasks = [
+            judge_single(
+                p.sft_response,
+                p.client_turn,
+                targets=JudgeTargets(url=primary_url),
+                session=session,
+            )
+            for p in pairs
+        ]
         results: list[DualJudgeResult] = await asyncio.gather(*tasks)
     return results
 

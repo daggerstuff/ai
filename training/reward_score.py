@@ -42,31 +42,29 @@ def compute_reward(
     empathy_score: float,
     clinical_score: float = 0.0,
     safety_score: float = 1.0,
-    crisis_weight: float = 0.4,
-    empathy_weight: float = 0.6,
-    clinical_weight: float = 0.0,
-    safety_weight: float = 0.0,
+    *,
+    weights: RewardScoreCalculator | None = None,
 ) -> float:
-    weights = crisis_weight + empathy_weight + clinical_weight + safety_weight
-    if weights == 0:
+    calc = weights or RewardScoreCalculator()
+    total = calc.weighted_sum()
+    if total == 0:
         return 0.0
     return (
-        (crisis_score * crisis_weight)
-        + (empathy_score * empathy_weight)
-        + (clinical_score * clinical_weight)
-        + (safety_score * safety_weight)
-    ) / weights
+        (crisis_score * calc.crisis_weight)
+        + (empathy_score * calc.empathy_weight)
+        + (clinical_score * calc.clinical_weight)
+        + (safety_score * calc.safety_weight)
+    ) / total
 
 
 def filter_by_threshold(
     prompts: Sequence[str],
     responses: Sequence[str],
     threshold: float,
-    crisis_weight: float = 0.4,
-    empathy_weight: float = 0.6,
-    clinical_weight: float = 0.0,
-    safety_weight: float = 0.0,
+    *,
+    weights: RewardScoreCalculator | None = None,
 ) -> list[dict]:
+    calc = weights or RewardScoreCalculator()
     kept: list[dict] = []
     for prompt, response in zip(prompts, responses, strict=False):
         crisis_score = 1.0
@@ -76,10 +74,7 @@ def filter_by_threshold(
             empathy_score=0.0,
             clinical_score=clinical_score,
             safety_score=1.0,
-            crisis_weight=crisis_weight,
-            empathy_weight=empathy_weight,
-            clinical_weight=clinical_weight,
-            safety_weight=safety_weight,
+            weights=calc,
         )
         if composite >= threshold:
             kept.append({"prompt": prompt, "response": response, "composite_score": composite})
