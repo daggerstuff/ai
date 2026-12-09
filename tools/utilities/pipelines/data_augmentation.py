@@ -65,9 +65,13 @@ class SafetyGuardrails:
         candidate_lower = candidate.lower()
 
         # Preserve critical crisis-related expressions.
+        # Every entry in CRITICAL_KEYWORDS is a crisis-ideation phrase, so the
+        # audit message names that category: these strings flow into
+        # conversation metadata ("guardrail_rejections") that a human reviewer
+        # must triage without knowing which keywords are crisis terms.
         for keyword in self.CRITICAL_KEYWORDS:
             if keyword in original_lower and keyword not in candidate_lower:
-                issues.append(f"CRITICAL: lost safety phrase '{keyword}'")
+                issues.append(f"CRITICAL: lost crisis safety phrase '{keyword}'")
 
         if re.search(r"\b(harm\b|hurt\b|die\b)", candidate_lower) and not re.search(
             r"\b(safety\b|support\b|help\b|resource\b)", candidate_lower
