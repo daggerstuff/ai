@@ -687,7 +687,7 @@ ignore = []
 "ehr/**/*.py" = ["E501"]
 "evals/**/*.py" = ["ARG001", "ARG004", "E402", "E501", "PLR0911", "RUF012", "UP042"]
 "inference/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "E402", "E501", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW1508", "PLW1510", "PLW2901", "PT011", "PT019", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "TID252", "UP042"]
-"infrastructure/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "N818", "PLC0206", "PLC0415", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLW1510", "PLW2901", "PT019", "RUF012", "SIM102", "SIM108", "SIM115"]
+"infrastructure/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "N818", "PLC0206", "PLC0415", "PLW1510", "PLW2901", "PT019", "RUF012", "SIM102", "SIM108", "SIM115"]
 "memory/**/*.py" = ["E402", "N815", "PLC0415", "TID252"]
 "models/**/*.py" = ["ARG002", "ARG003", "N812", "PLC0415", "RET504", "RUF059", "SIM108", "T201"]
 "monitoring/**/*.py" = ["E501"]
@@ -724,6 +724,34 @@ ignore = []
 # (ScopedMemoryManager/CategoryScopedMemoryManager/ForesightCompatibleMemoryManager
 # protocols mirrored by inference-side implementations, and FastAPI route
 # handlers). Wide signatures are documented exceptions per M1 policy.
+# Unreferenced Postgres DAL module (superseded by MongoBaseRepository path);
+# pending removal rather than signature refactor.
+"infrastructure/database/dal/postgres_repository.py" = ["PLR0913", "PLR0917"]
+# QA validators and crisis detectors are rule-dispatch tables; splitting them
+# is a redesign, not a lint fix (same policy as safety/inference_safety_filter).
+"infrastructure/qa/enhanced_crisis_detector_v2.py" = ["PLR0912", "PLR0913", "PLR0917"]
+"infrastructure/qa/enhanced_crisis_detector_v2_fixed.py" = ["PLR0912"]
+"infrastructure/qa/improved_crisis_detector.py" = ["PLR0913", "PLR0917"]
+"infrastructure/qa/production_certification.py" = ["PLR0912"]
+"infrastructure/qa/safety_accuracy_validator.py" = ["PLR0915"]
+"infrastructure/qa/safety_accuracy_validator_simple.py" = ["PLR0913", "PLR0915", "PLR0917"]
+"infrastructure/qa/validation_quality_assurance/manual_review_system.py" = ["PLR0912", "PLR0913", "PLR0917"]
+# Modal entrypoint: @app.local_entrypoint signature is the framework contract.
+"infrastructure/deployment/modal_app.py" = ["PLR0912", "PLR0915"]
+# Script entrypoints and dispatch-heavy internals documented per M1 policy.
+"infrastructure/config/config_tracker.py" = ["PLR0912", "PLR0915"]
+"infrastructure/production/export_to_ready_packages.py" = ["PLR0913", "PLR0917"]
+"infrastructure/deployment/deployment_manager.py" = ["PLR0911", "PLR0912"]
+"infrastructure/database/conversation_search.py" = ["PLR0912"]
+"infrastructure/distributed/partial_result_recovery.py" = ["PLR0911", "PLR0913", "PLR0917"]
+"infrastructure/distributed/quality_validation_cache.py" = ["PLR0912"]
+# Launch-report aggregator: section params mirror the readiness checklist
+# structure; param-object refactor deferred.
+"infrastructure/deployment/production_launch_coordination.py" = ["PLR0913", "PLR0917"]
+# Checkpoint/resume registration APIs: param-object refactor deferred pending
+# migration of ~20 kwargs call sites in distributed tests.
+"infrastructure/distributed/checkpoint_system.py" = ["PLR0913", "PLR0917"]
+"infrastructure/distributed/resume_orchestrator.py" = ["PLR0913", "PLR0917"]
 "research/api.py" = ["PLR0913", "PLR0917"]
 "research/base.py" = ["B027", "PLR0913"]
 "research/local_foresight_document_service.py" = ["PLR0913"]
@@ -755,7 +783,7 @@ ignore = []
 "inference/api/techdeck_integration/routes/system.py" = ["A004"]
 "inference/api/techdeck_integration/services/pipeline_service.py" = ["A001"]
 "infrastructure/database/cms_connection_manager.py" = ['PLW0603', 'PLC0415']
-"infrastructure/export/multi_format.py" = ["A001", "A002"]
+"infrastructure/export/multi_format.py" = ["A001", "A002", "PLR0911"]
 "models/therapeutic_progress_tracker.py" = ['A002', 'T201']
 "pipelines/data_processing/academic/publishers/base_publisher.py" = ["A002"]
 "pipelines/data_processing/academic/publishers/cambridge_publisher.py" = ["A002"]
@@ -854,7 +882,7 @@ ignore = []
 "inference/api/techdeck_integration/communication/tests/conftest.py" = ["PLR2004"]
 "inference/api/techdeck_integration/communication/tests/run_tests.py" = ["PLR2004"]
 "inference/services/dream/consolidation.py" = ["PLC0415"]
-"infrastructure/qa/validate_phase3.py" = ["PLC0415"]
+"infrastructure/qa/validate_phase3.py" = ["PLC0415", "PLR0912", "PLR0915"]
 "models/artifacts/multimodal_fusion.py" = ["PLC0415"]
 "pipelines/data_processing/academic/metadata_extraction/metadata_extractor.py" = ["PLC0415"]
 "pipelines/data_processing/dataset_adapters/addiction_stories_adapter.py" = ["PLC0415"]
