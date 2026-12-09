@@ -342,21 +342,9 @@ class LettaPermissionHandler:
                 allowed=False, reason=f"Tool '{tool_name}' requires {tool.permission_level.value} permission level"
             )
 
-        # Check crisis context
-        crisis_context = await self._get_crisis_context(context)
-        if crisis_context != CrisisContext.NONE:
-            if not tool.allowed_in_crisis:
-                return PermissionResult(
-                    allowed=False,
-                    reason=f"Tool '{tool_name}' not allowed during crisis (context: {crisis_context.value})",
-                )
-
-            # Extra caution for high-severity crisis
-            if crisis_context in [CrisisContext.HIGH, CrisisContext.CRITICAL] and tool.risk_level in [
-                "medium",
-                "high",
-            ]:
-                return PermissionResult(allowed=False, reason=f"Tool '{tool_name}' blocked due to high crisis severity")
+        crisis_denial = await self._crisis_denial(tool_name, tool, context)
+        if crisis_denial is not None:
+            return crisis_denial
 
         # Apply PII filtering if enabled
         filtered_params = tool_params.copy()
@@ -368,24 +356,47 @@ class LettaPermissionHandler:
 
             filtered_params = filter_result.filtered
 
-        # Check if consent is required
-        if tool.requires_user_consent:
-            if not self._consent_callback:
-                logger.warning(f"Consent required for {tool_name} but no callback set")
-                return PermissionResult(allowed=False, reason="Consent required but no consent handler configured")
-
-            return PermissionResult(
-                allowed=False,  # Will be set by consent callback
-                reason="Waiting for user consent",
-                filtered_params=filtered_params,
-                requires_consent=True,
-                consent_message=tool.consent_message,
-            )
+        consent_result = self._consent_result(tool_name, tool, filtered_params)
+        if consent_result is not None:
+            return consent_result
 
         return PermissionResult(
             allowed=True,
             reason="Permission granted",
             filtered_params=filtered_params,
+        )
+
+    async def _crisis_denial(
+        self, tool_name: str, tool: Any, context: dict[str, Any] | None
+    ) -> PermissionResult | None:
+        crisis_context = await self._get_crisis_context(context)
+        if crisis_context == CrisisContext.NONE:
+            return None
+        if not tool.allowed_in_crisis:
+            return PermissionResult(
+                allowed=False,
+                reason=f"Tool '{tool_name}' not allowed during crisis (context: {crisis_context.value})",
+            )
+        # Extra caution for high-severity crisis
+        if crisis_context in [CrisisContext.HIGH, CrisisContext.CRITICAL] and tool.risk_level in [
+            "medium",
+            "high",
+        ]:
+            return PermissionResult(allowed=False, reason=f"Tool '{tool_name}' blocked due to high crisis severity")
+        return None
+
+    def _consent_result(self, tool_name: str, tool: Any, filtered_params: dict[str, Any]) -> PermissionResult | None:
+        if not tool.requires_user_consent:
+            return None
+        if not self._consent_callback:
+            logger.warning(f"Consent required for {tool_name} but no callback set")
+            return PermissionResult(allowed=False, reason="Consent required but no consent handler configured")
+        return PermissionResult(
+            allowed=False,  # Will be set by consent callback
+            reason="Waiting for user consent",
+            filtered_params=filtered_params,
+            requires_consent=True,
+            consent_message=tool.consent_message,
         )
 
     async def _get_crisis_context(self, context: dict[str, Any] | None) -> CrisisContext:

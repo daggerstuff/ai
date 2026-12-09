@@ -79,34 +79,24 @@ class TherapeuticConceptHierarchy:
     # Construction helpers
     # ------------------------------------------------------------------
 
-    def add_node(
-        self,
-        node_id: str,
-        name: str,
-        level: int,
-        parent_id: str | None = None,
-        specificity_weight: float = 0.5,
-        metadata: dict[str, Any] | None = None,
-    ) -> ConceptNode:
+    def add_node(self, node: ConceptNode) -> ConceptNode:
+        node_id = node.id
         if node_id in self._nodes:
             raise ValueError(f"Node {node_id} already exists")
-        if level not in self.LEVEL_NAMES:
-            raise ValueError(f"Invalid level {level}; must be one of {list(self.LEVEL_NAMES)}")
+        if node.level not in self.LEVEL_NAMES:
+            raise ValueError(f"Invalid level {node.level}; must be one of {list(self.LEVEL_NAMES)}")
+        parent_id = node.parent_id
         if parent_id is not None and parent_id not in self._nodes:
             raise ValueError(f"Parent {parent_id} does not exist")
-        if parent_id is not None and self._nodes[parent_id].level != level - 1:
-            raise ValueError(f"Parent {parent_id} is at level {self._nodes[parent_id].level}, expected {level - 1}")
-
-        node = ConceptNode(
-            id=node_id,
-            name=name,
-            level=level,
-            parent_id=parent_id,
-            specificity_weight=specificity_weight,
-            metadata=metadata or {},
-        )
+        if parent_id is not None and self._nodes[parent_id].level != node.level - 1:
+            raise ValueError(
+                f"Parent {parent_id} is at level {self._nodes[parent_id].level}, expected {node.level - 1}"
+            )
         self._nodes[node_id] = node
-        self._level_index[level].append(node_id)
+        self._level_index[node.level].append(node_id)
+
+        if node.metadata is None:
+            node.metadata = {}
 
         if parent_id is None:
             self._root_ids.append(node_id)
@@ -266,50 +256,53 @@ class TherapeuticConceptHierarchy:
             raise ValueError(f"Anchor {anchor_id} not found")
 
         negatives: list[tuple[str, str]] = []
-
-        if strategy in ("easy", "mixed"):
-            # Different top-level category
-            roots = [rid for rid in self._root_ids if rid != anchor_id]
-            if roots:
-                easy_pool = []
-                for rid in roots:
-                    easy_pool.extend(self.get_descendants(rid))
-                    easy_pool.append(self._nodes[rid])
-                easy_pool = [n for n in easy_pool if n.id != anchor_id]
-                if easy_pool:
-                    chosen = np.random.choice(len(easy_pool), size=min(k, len(easy_pool)), replace=False)
-                    for idx in chosen:
-                        negatives.append((easy_pool[idx].id, "easy"))
-
-        if strategy in ("medium", "mixed") and anchor.level >= 1:
-            # Same category (same root), different condition
-            root = self._get_root(anchor_id)
-            if root is not None:
-                medium_pool = [
-                    n
-                    for n in [*self.get_descendants(root.id), root]
-                    if n.level == 1 and n.id != anchor_id and self.lowest_common_ancestor_level(n.id, anchor_id) == 0
-                ]
-                if medium_pool:
-                    chosen = np.random.choice(len(medium_pool), size=min(k, len(medium_pool)), replace=False)
-                    for idx in chosen:
-                        negatives.append((medium_pool[idx].id, "medium"))
-
-        if strategy in ("hard", "mixed") and anchor.level >= MIN_ANCHOR_LEVEL:
-            # Same condition, different subtype
-            condition_ancestor = self._get_ancestor_at_level(anchor_id, 1)
-            if condition_ancestor is not None:
-                hard_pool = [
-                    n
-                    for n in [*self.get_descendants(condition_ancestor.id), condition_ancestor]
-                    if n.level == TARGET_CONCEPT_LEVEL and n.id != anchor_id
-                ]
-                if hard_pool:
-                    chosen = np.random.choice(len(hard_pool), size=min(k, len(hard_pool)), replace=False)
-                    for idx in chosen:
-                        negatives.append((hard_pool[idx].id, "hard"))
-
+        for tag, pool_fn in (
+            ("easy", lambda: self._easy_pool(anchor)),
+            ("medium", lambda: self._medium_pool(anchor)),
+            ("hard", lambda: self._hard_pool(anchor)),
+        ):
+            if strategy in (tag, "mixed"):
+                negatives.extend(self._sample(pool_fn(), k, tag))
         return negatives
+
+    def _easy_pool(self, anchor: ConceptNode) -> list[ConceptNode]:
+        roots = [rid for rid in self._root_ids if rid != anchor.id]
+        pool = []
+        for rid in roots:
+            pool.extend(self.get_descendants(rid))
+            pool.append(self._nodes[rid])
+        return [n for n in pool if n.id != anchor.id]
+
+    def _medium_pool(self, anchor: ConceptNode) -> list[ConceptNode]:
+        if anchor.level < 1:
+            return []
+        root = self._get_root(anchor.id)
+        if root is None:
+            return []
+        return [
+            n
+            for n in [*self.get_descendants(root.id), root]
+            if n.level == 1 and n.id != anchor.id and self.lowest_common_ancestor_level(n.id, anchor.id) == 0
+        ]
+
+    def _hard_pool(self, anchor: ConceptNode) -> list[ConceptNode]:
+        if anchor.level < MIN_ANCHOR_LEVEL:
+            return []
+        condition_ancestor = self._get_ancestor_at_level(anchor.id, 1)
+        if condition_ancestor is None:
+            return []
+        return [
+            n
+            for n in [*self.get_descendants(condition_ancestor.id), condition_ancestor]
+            if n.level == TARGET_CONCEPT_LEVEL and n.id != anchor.id
+        ]
+
+    @staticmethod
+    def _sample(pool: list[ConceptNode], k: int, tag: str) -> list[tuple[str, str]]:
+        if not pool:
+            return []
+        chosen = np.random.choice(len(pool), size=min(k, len(pool)), replace=False)
+        return [(pool[idx].id, tag) for idx in chosen]
 
     def _get_root(self, node_id: str) -> ConceptNode | None:
         path = self.path_to_root(node_id)
@@ -350,12 +343,14 @@ class TherapeuticConceptHierarchy:
         # First pass: create nodes without children linkage
         for ndata in data["nodes"].values():
             hierarchy.add_node(
-                node_id=ndata["id"],
-                name=ndata["name"],
-                level=ndata["level"],
-                parent_id=ndata.get("parent_id"),
-                specificity_weight=ndata.get("specificity_weight", 0.5),
-                metadata=ndata.get("metadata", {}),
+                ConceptNode(
+                    id=ndata["id"],
+                    name=ndata["name"],
+                    level=ndata["level"],
+                    parent_id=ndata.get("parent_id"),
+                    specificity_weight=ndata.get("specificity_weight", 0.5),
+                    metadata=ndata.get("metadata", {}),
+                )
             )
         return hierarchy
 
@@ -402,7 +397,7 @@ def build_default_therapeutic_hierarchy() -> TherapeuticConceptHierarchy:
         "cat_ocd": "Obsessive-Compulsive and Related Disorders",
     }
     for cid, cname in categories.items():
-        h.add_node(cid, cname, level=0, specificity_weight=0.1)
+        h.add_node(ConceptNode(id=cid, name=cname, level=0, specificity_weight=0.1))
 
     # Level 1: Conditions (100+)
     conditions: list[tuple[str, str, str, float]] = [
@@ -492,7 +487,7 @@ def build_default_therapeutic_hierarchy() -> TherapeuticConceptHierarchy:
     ]
 
     for cid, cname, parent, weight in conditions:
-        h.add_node(cid, cname, level=1, parent_id=parent, specificity_weight=weight)
+        h.add_node(ConceptNode(id=cid, name=cname, level=1, parent_id=parent, specificity_weight=weight))
 
     # Level 2: Subtypes / specifiers (sample for key conditions)
     subtypes: list[tuple[str, str, str, float]] = [
@@ -533,7 +528,7 @@ def build_default_therapeutic_hierarchy() -> TherapeuticConceptHierarchy:
     ]
 
     for sid, sname, parent, weight in subtypes:
-        h.add_node(sid, sname, level=2, parent_id=parent, specificity_weight=weight)
+        h.add_node(ConceptNode(id=sid, name=sname, level=2, parent_id=parent, specificity_weight=weight))
 
     # Level 2: Symptom clusters (directly under conditions for breadth)
     clusters: list[tuple[str, str, str, float]] = [
@@ -579,7 +574,7 @@ def build_default_therapeutic_hierarchy() -> TherapeuticConceptHierarchy:
     ]
 
     for cid, cname, parent, weight in clusters:
-        h.add_node(cid, cname, level=2, parent_id=parent, specificity_weight=weight)
+        h.add_node(ConceptNode(id=cid, name=cname, level=2, parent_id=parent, specificity_weight=weight))
 
     # Level 3: Individual symptoms (sample)
     symptoms: list[tuple[str, str, str, float]] = [
@@ -694,6 +689,6 @@ def build_default_therapeutic_hierarchy() -> TherapeuticConceptHierarchy:
     ]
 
     for sid, sname, parent, weight in symptoms:
-        h.add_node(sid, sname, level=3, parent_id=parent, specificity_weight=weight)
+        h.add_node(ConceptNode(id=sid, name=sname, level=3, parent_id=parent, specificity_weight=weight))
 
     return h

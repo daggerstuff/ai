@@ -9,6 +9,7 @@ Usage:
 import asyncio
 import logging
 import os
+from dataclasses import replace
 
 from .local_foresight_manager import LocalForesightMemoryManager
 from .nvidia_llm_callback import create_nvidia_callback
@@ -20,10 +21,7 @@ logger = logging.getLogger(__name__)
 
 async def create_reflection_subagent(
     model: str | None = None,
-    trigger: ReflectionTrigger = ReflectionTrigger.STEP_COUNT,
-    step_threshold: int = 10,
-    include_crisis_context: bool = True,
-    auto_consolidate: bool = False,
+    config: ReflectionConfig | None = None,
     memory_client: LocalReflectionMemoryClient | None = None,
 ) -> ReflectionSubagent:
     """
@@ -64,13 +62,7 @@ async def create_reflection_subagent(
     llm_callback = create_nvidia_callback(model=resolved_model)
 
     # Configure reflection
-    config = ReflectionConfig(
-        trigger=trigger,
-        step_threshold=step_threshold,
-        include_crisis_context=include_crisis_context,
-        auto_consolidate=auto_consolidate,
-        llm_model=resolved_model,
-    )
+    config = replace(config or ReflectionConfig(), llm_model=resolved_model)
 
     # Create subagent
     subagent = ReflectionSubagent(

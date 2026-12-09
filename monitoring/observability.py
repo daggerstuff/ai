@@ -65,6 +65,16 @@ class LogEntry:
 
 
 @dataclass
+class LogFields:
+    """Correlating identifiers attached to a log entry."""
+
+    user_id: str | None = None
+    request_id: str | None = None
+    model_name: str | None = None
+    trace_id: str | None = None
+
+
+@dataclass
 class Metric:
     """Individual metric data point"""
 
@@ -72,6 +82,15 @@ class Metric:
     value: float
     metric_type: MetricType
     timestamp: str
+    tags: dict[str, str] | None = None
+    unit: str | None = None
+    description: str | None = None
+
+
+@dataclass
+class MetricMetadata:
+    """Optional metadata attached to a recorded metric."""
+
     tags: dict[str, str] | None = None
     unit: str | None = None
     description: str | None = None
@@ -161,10 +180,7 @@ class Logger:
         level: LogLevel,
         message: str,
         context: dict[str, Any] | None = None,
-        user_id: str | None = None,
-        request_id: str | None = None,
-        model_name: str | None = None,
-        trace_id: str | None = None,
+        fields: LogFields | None = None,
         **extra_fields,
     ) -> LogEntry:
         """Log a structured message"""
@@ -180,10 +196,10 @@ class Logger:
             service=self.service_name,
             message=redacted_message,
             context=redacted_context,
-            user_id=user_id,
-            request_id=request_id,
-            model_name=model_name,
-            trace_id=trace_id,
+            user_id=fields.user_id if fields else None,
+            request_id=fields.request_id if fields else None,
+            model_name=fields.model_name if fields else None,
+            trace_id=fields.trace_id if fields else None,
             extra_fields=redacted_extra,
         )
 
@@ -229,9 +245,7 @@ class MetricsCollector:
         name: str,
         value: float,
         metric_type: MetricType,
-        tags: dict[str, str] | None = None,
-        unit: str | None = None,
-        description: str | None = None,
+        metadata: MetricMetadata | None = None,
     ) -> Metric:
         """Record a single metric point"""
         metric = Metric(
@@ -239,9 +253,9 @@ class MetricsCollector:
             value=value,
             metric_type=metric_type,
             timestamp=datetime.now(UTC).isoformat(),
-            tags=tags,
-            unit=unit,
-            description=description,
+            tags=metadata.tags if metadata else None,
+            unit=metadata.unit if metadata else None,
+            description=metadata.description if metadata else None,
         )
 
         self.metrics.append(metric)
@@ -254,15 +268,17 @@ class MetricsCollector:
             name=name,
             value=self.counters[name],
             metric_type=MetricType.THROUGHPUT,
-            tags=tags,
-            description=f"Counter: {name}",
+            metadata=MetricMetadata(tags=tags, description=f"Counter: {name}"),
         )
 
     def set_gauge(self, name: str, value: float, tags: dict[str, str] | None = None):
         """Set a gauge metric"""
         self.gauges[name] = value
         self.record_metric(
-            name=name, value=value, metric_type=MetricType.RESOURCE_USAGE, tags=tags, description=f"Gauge: {name}"
+            name=name,
+            value=value,
+            metric_type=MetricType.RESOURCE_USAGE,
+            metadata=MetricMetadata(tags=tags, description=f"Gauge: {name}"),
         )
 
     def record_histogram(self, name: str, value: float, tags: dict[str, str] | None = None):
@@ -279,9 +295,7 @@ class MetricsCollector:
             name=name,
             value=value,
             metric_type=MetricType.LATENCY,
-            tags=tags,
-            unit="milliseconds",
-            description=f"Histogram: {name}",
+            metadata=MetricMetadata(tags=tags, unit="milliseconds", description=f"Histogram: {name}"),
         )
 
     def get_system_metrics(self) -> dict[str, Any]:
@@ -368,6 +382,33 @@ class Tracer:
         return hashlib.sha256(f"{time.time()}{id(self)}".encode()).hexdigest()[:16]
 
 
+@dataclass
+class RequestLog:
+    """Payload for logging a complete request."""
+
+    request_id: str
+    user_id: str | None = None
+    model_name: str | None = None
+    input_data: dict | str | None = None
+    output_data: dict | str | None = None
+    processing_time_ms: float | None = None
+    status: str = "success"
+    error_message: str | None = None
+    trace_id: str | None = None
+
+
+@dataclass
+class InferenceRecord:
+    """Payload for logging a model inference."""
+
+    model_name: str
+    input_tokens: int
+    output_tokens: int
+    processing_time_ms: float
+    success: bool = True
+    error_type: str | None = None
+
+
 class ObservabilityManager:
     """Main observability manager coordinating logging, metrics, and tracing"""
 
@@ -378,70 +419,58 @@ class ObservabilityManager:
         self.tracer = Tracer()
         self.request_metrics = {}
 
-    def log_request(
-        self,
-        request_id: str,
-        user_id: str | None = None,
-        model_name: str | None = None,
-        _input_data: dict | str | None = None,
-        _output_data: dict | str | None = None,
-        processing_time_ms: float | None = None,
-        status: str = "success",
-        error_message: str | None = None,
-        trace_id: str | None = None,
-    ):
+    def log_request(self, request: RequestLog):
         """Log a complete request with all relevant information"""
+        fields = LogFields(
+            user_id=request.user_id,
+            request_id=request.request_id,
+            model_name=request.model_name,
+            trace_id=request.trace_id,
+        )
+
         # Record processing time
-        if processing_time_ms is not None:
-            self.metrics_collector.record_histogram("request_latency_ms", processing_time_ms)
+        if request.processing_time_ms is not None:
+            self.metrics_collector.record_histogram("request_latency_ms", request.processing_time_ms)
             self.metrics_collector.increment_counter("requests_processed")
 
         # Record error if applicable
-        if status == "error":
+        if request.status == "error":
             self.metrics_collector.increment_counter("request_errors")
             self.logger.error(
-                f"Request failed: {error_message or 'Unknown error'}",
-                user_id=user_id,
-                request_id=request_id,
-                model_name=model_name,
-                trace_id=trace_id,
+                f"Request failed: {request.error_message or 'Unknown error'}",
+                fields=fields,
             )
         else:
             self.logger.info(
-                f"Request processed successfully in {processing_time_ms:.2f}ms",
-                user_id=user_id,
-                request_id=request_id,
-                model_name=model_name,
-                trace_id=trace_id,
+                f"Request processed successfully in {request.processing_time_ms:.2f}ms",
+                fields=fields,
             )
 
-    def log_model_inference(
-        self,
-        model_name: str,
-        input_tokens: int,
-        output_tokens: int,
-        processing_time_ms: float,
-        success: bool = True,
-        error_type: str | None = None,
-    ):
+    def log_model_inference(self, record: InferenceRecord):
         """Log model inference metrics"""
         # Record inference metrics
-        self.metrics_collector.record_histogram("model_inference_latency_ms", processing_time_ms)
+        self.metrics_collector.record_histogram("model_inference_latency_ms", record.processing_time_ms)
         self.metrics_collector.record_metric(
-            "model_input_tokens", input_tokens, MetricType.MODEL_PERFORMANCE, tags={"model": model_name}
+            "model_input_tokens",
+            record.input_tokens,
+            MetricType.MODEL_PERFORMANCE,
+            metadata=MetricMetadata(tags={"model": record.model_name}),
         )
         self.metrics_collector.record_metric(
-            "model_output_tokens", output_tokens, MetricType.MODEL_PERFORMANCE, tags={"model": model_name}
+            "model_output_tokens",
+            record.output_tokens,
+            MetricType.MODEL_PERFORMANCE,
+            metadata=MetricMetadata(tags={"model": record.model_name}),
         )
 
         # Increment counters
         self.metrics_collector.increment_counter("model_inferences")
-        if success:
+        if record.success:
             self.metrics_collector.increment_counter("model_inferences_successful")
         else:
             self.metrics_collector.increment_counter("model_inferences_failed")
-            if error_type:
-                self.metrics_collector.increment_counter(f"model_inferences_error_{error_type}")
+            if record.error_type:
+                self.metrics_collector.increment_counter(f"model_inferences_error_{record.error_type}")
 
     def get_system_health(self) -> dict[str, Any]:
         """Get current system health metrics"""
@@ -654,8 +683,7 @@ def test_observability():
     # Test logging
     observability.logger.info(
         "Test log message with user context",
-        user_id="user_123",
-        model_name="therapy_model_v1",
+        fields=LogFields(user_id="user_123", model_name="therapy_model_v1"),
         extra_field="test_value",
     )
 
@@ -678,7 +706,9 @@ def test_observability():
 
     # Test model inference logging
     observability.log_model_inference(
-        model_name="therapy_model_v1", input_tokens=150, output_tokens=75, processing_time_ms=180.5, success=True
+        InferenceRecord(
+            model_name="therapy_model_v1", input_tokens=150, output_tokens=75, processing_time_ms=180.5, success=True
+        )
     )
 
 

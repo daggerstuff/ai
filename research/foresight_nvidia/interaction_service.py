@@ -5,6 +5,7 @@ Therapeutic interaction service for NVIDIA-backed agents using local memory.
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 
 from ai.research.local_foresight_manager import LocalForesightMemoryManager
 
@@ -14,6 +15,18 @@ from .memory_ingestion_config import MemoryCategory
 MAX_RESPONSE_SUMMARY_LENGTH = 500
 
 logger = logging.getLogger("foresight_nvidia.interactions")
+
+
+@dataclass(frozen=True)
+class InteractionRecord:
+    """One user/assistant turn to persist through the memory pipeline."""
+
+    user_id: str
+    query: str
+    response: str
+    session_id: str | None
+    provider_metadata: dict[str, str]
+    crisis_severity: str
 
 
 class NvidiaTherapeuticInteractionService:
@@ -39,31 +52,26 @@ class NvidiaTherapeuticInteractionService:
             return "treatment_progress"
         return "general"
 
-    def store_interaction(
-        self,
-        *,
-        user_id: str,
-        query: str,
-        response: str,
-        session_id: str | None,
-        provider_metadata: dict[str, str],
-        crisis_severity: str,
-    ) -> None:
-        filtered_query = self.filter_for_storage(f"User shared: {query}")
+    def store_interaction(self, record: InteractionRecord) -> None:
+        filtered_query = self.filter_for_storage(f"User shared: {record.query}")
         if filtered_query:
-            metadata: dict[str, object] = {"role": "user", **provider_metadata}
-            if session_id:
-                metadata["session_id"] = session_id
-            if crisis_severity != "none":
+            metadata: dict[str, object] = {"role": "user", **record.provider_metadata}
+            if record.session_id:
+                metadata["session_id"] = record.session_id
+            if record.crisis_severity != "none":
                 metadata["crisis_flag"] = True
-                metadata["crisis_severity"] = crisis_severity
+                metadata["crisis_severity"] = record.crisis_severity
                 metadata["category"] = MemoryCategory.CRISIS_CONTEXT.value
-            self.memory.add_memory(filtered_query, user_id=user_id, metadata=metadata)
+            self.memory.add_memory(filtered_query, user_id=record.user_id, metadata=metadata)
 
-        response_summary = response[:500] if len(response) > MAX_RESPONSE_SUMMARY_LENGTH else response
+        response_summary = (
+            record.response[:MAX_RESPONSE_SUMMARY_LENGTH]
+            if len(record.response) > MAX_RESPONSE_SUMMARY_LENGTH
+            else record.response
+        )
         filtered_response = self.filter_for_storage(f"Assistant provided: {response_summary}")
         if filtered_response:
-            metadata = {"role": "assistant", **provider_metadata}
-            if session_id:
-                metadata["session_id"] = session_id
-            self.memory.add_memory(filtered_response, user_id=user_id, metadata=metadata)
+            metadata = {"role": "assistant", **record.provider_metadata}
+            if record.session_id:
+                metadata["session_id"] = record.session_id
+            self.memory.add_memory(filtered_response, user_id=record.user_id, metadata=metadata)
