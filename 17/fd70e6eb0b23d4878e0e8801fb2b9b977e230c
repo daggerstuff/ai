@@ -1,0 +1,110 @@
+inference/api/complete_api_system.py
+  s_489abfc3bb66fa::t_544d8cbea864cb 28-37,380,434,467,489,492,528,530,564,567,580,586
+  s_489abfc3bb66fa::t_ee302872adde08 559-562
+inference/api/techdeck_integration/communication/event_bus.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 20-22,120,384
+pkg_mera/platform/deep_rare/evaluator.py
+  s_489abfc3bb66fa::t_a14cfaf9c42401 31
+  s_489abfc3bb66fa::t_053c18c2382f24 28-30,283
+inference/api/techdeck_integration/communication/performance_monitor.py
+  s_489abfc3bb66fa::t_32d0a5c89e15b8 21-29,243,247,321,462,555,557,569,611,643,647,682,823,845
+  s_489abfc3bb66fa::t_a14cfaf9c42401 418-420
+models/artifacts/multimodal_fusion.py
+  s_489abfc3bb66fa::t_b7719f0093698b 36-38,305
+inference/api/mcp_server/core/agent_manager.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 19-22,152
+inference/services/security/emotion_validator.py
+  s_489abfc3bb66fa::t_78eac525b23745 71-82,97,135,138,141,145-151,154
+inference/services/memory_adapter.py
+  s_489abfc3bb66fa::t_46e195779ca015 45-46,48,272
+  s_489abfc3bb66fa::t_8ac62039191c51 43-44,47
+inference/services/dream/consolidation.py
+  s_489abfc3bb66fa::t_8ac62039191c51 88-89
+  s_489abfc3bb66fa::t_46e195779ca015 87,571
+inference/api/techdeck_integration/integration/bias_detection.py
+  s_489abfc3bb66fa::t_bdcd4b4ab2165a 26-33,229,231,268,270,418
+models/therapeutic_progress_tracker.py
+  s_489abfc3bb66fa::t_b7719f0093698b 15-23,411,523,527,546,570,600-601
+  s_489abfc3bb66fa::t_a14cfaf9c42401 556-559
+models/artifacts/speech_recognition.py
+  s_489abfc3bb66fa::t_b7719f0093698b 49-51,255-257
+inference/api/techdeck_integration/communication/error_recovery.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 29-32,395
+inference/services/database.py
+  s_489abfc3bb66fa::t_8ac62039191c51 22-24,72
+inference/api/techdeck_integration/communication/bias_integration.py
+  s_489abfc3bb66fa::t_34ccd645b8a1d3 23-35,441,456,461,466,483,487,490,507,511,514,530-531
+inference/api/techdeck_integration/routes/validation.py
+  s_489abfc3bb66fa::t_58e37d8fb23bcf 26-34,405-406,545,550,559,564,573,578,606,621,687,903,929
+inference/api/techdeck_integration/integration/redis_client.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 19-21,98
+pkg_mera/platform/deep_rare/agents/symptom_analyzer.py
+  s_489abfc3bb66fa::t_a14cfaf9c42401 64
+  s_489abfc3bb66fa::t_053c18c2382f24 61-63,137
+pkg_mera/platform/deep_rare/agents/literature_matcher.py
+  s_489abfc3bb66fa::t_a14cfaf9c42401 204
+  s_489abfc3bb66fa::t_053c18c2382f24 200-203,267,298
+inference/api/ift_inference.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 29-32,279
+pkg_mera/platform/deep_rare/observability.py
+  s_489abfc3bb66fa::t_053c18c2382f24 50-54,574-575,672,674
+  s_489abfc3bb66fa::t_a14cfaf9c42401 55
+pkg_mera/platform/deep_rare/orchestrator.py
+  s_489abfc3bb66fa::t_053c18c2382f24 52-60,254,333,455,519
+  s_489abfc3bb66fa::t_a14cfaf9c42401 61,370-372,418-422
+inference/api/techdeck_integration/utils/file_handler.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 25-27,370
+pkg_mera/platform/deep_rare/agents/test_interpreter.py
+  s_489abfc3bb66fa::t_8ac62039191c51 106-108,237
+pkg_mera/platform/mental_ift_orchestrator.py
+  s_489abfc3bb66fa::t_620bc0f3895561 36-38,365
+inference/api/memory/memory_manager.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 23-26,162
+inference/services/security/bias_detector.py
+  s_489abfc3bb66fa::t_0e6b66f68dd8ca 42-46,264,266,268
+inference/api/techdeck_integration/communication/state_manager.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 27-30,792
+pkg_mera/platform/tests/test_mental_ift_orchestrator.py
+  s_489abfc3bb66fa::t_8ac62039191c51 7-9,23,58
+inference/services/security/crisis_detection.py
+  s_489abfc3bb66fa::t_0e6b66f68dd8ca 14-21,106,108,110,112
+inference/api/techdeck_integration/routes/system.py
+  s_489abfc3bb66fa::t_a14cfaf9c42401 755-757
+  s_489abfc3bb66fa::t_2caa3560c3198d 27-33,403
+inference/api/techdeck_integration/services/dataset_service.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 28-33,305,541,705
+inference/api/techdeck_integration/communication/graceful_degradation.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 21-25,395,397,581
+inference/api/techdeck_integration/services/pipeline_service.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 25-33,322,557,921,923,925,937,939
+inference/api/techdeck_integration/communication/progress_tracker.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 25-28,241
+inference/api/techdeck_integration/communication/pipeline_coordinator.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 31-35,154,236,306,724
+pkg_mera/platform/deep_rare/schema.py
+  s_489abfc3bb66fa::t_a14cfaf9c42401 134
+  s_489abfc3bb66fa::t_053c18c2382f24 130-133,362,559
+inference/api/techdeck_integration/routes/analytics.py
+  s_489abfc3bb66fa::t_a14cfaf9c42401 905-907,927-929,939-941
+  s_489abfc3bb66fa::t_2caa3560c3198d 25-33,376,952
+inference/api/techdeck_integration/routes/standardization.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 26-29,343
+inference/api/techdeck_integration/integration/pipeline_orchestrator.py
+  s_489abfc3bb66fa::t_2caa3560c3198d 25-27,633
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "17fd70e6eb0b23d4878e0e8801fb2b9b977e230c",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": null
+    }
+  }
+}

@@ -1,0 +1,39 @@
+qa/reports/conversation_complexity_analyzer.py
+  s_489abfc3bb66fa::t_1e21e8045d4956 22-43,353,413,528,568,570,577,579,586,588,593,595,617,623,628,630,635,640
+qa/reports/conversation_content_analyzer.py
+  s_489abfc3bb66fa::t_5feb39473e9e59 22-52,250,347,349,351,399-401,416-418,429-431,475,477,482,484,489,493,497
+qa/reports/conversation_diversity_coverage_analyzer.py
+  s_489abfc3bb66fa::t_5feb39473e9e59 37-67,131,378,380,382,467,589,673-675,703,708,713,722,729,743,748,758,770,799,814
+qa/reports/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_038631ec1379f3 35-70,146,245-246,319-320,390-391,464-465,532-533,630,651,656,661,668,694,700,706,745,898,913,920,1021,1023
+qa/reports/dataset_performance_impact_analyzer.py
+  s_489abfc3bb66fa::t_992218aa4a314f 39-63,294,297,300,426,496,514-515,568,619,621,623,782-784,819,833,968,991,1013,1028,1045,1085,1099,1132
+qa/reports/dataset_statistics_dashboard.py
+  s_489abfc3bb66fa::t_5feb39473e9e59 24-48,256,258,263,265,272,350,356,358,366,372,374,385,451,479,494,689,691,693
+qa/reports/quality_performance_optimizer.py
+  s_489abfc3bb66fa::t_1e21e8045d4956 20-39,234,236,238,242,244,248,253,255,259,263,346,348,366,371,392-393,436,438,465
+qa/reports/health_check.py
+  s_489abfc3bb66fa::t_040165d6f3b8d5 32-52,312,315,369,372,414,417,453,456,459,497,629,631,633,680
+qa/reports/quality_distribution_comparator.py
+  s_489abfc3bb66fa::t_040165d6f3b8d5 33-48,83,132,182,237,274,283,303,307,309,337,364,448,450,474,507,509,511
+qa/reports/quality_analytics_dashboard_v2.py
+  s_489abfc3bb66fa::t_1e21e8045d4956 41-59,217,432,464,518,522,527,540,545,550,559,561,572,579,591,595,961,1004
+qa/reports/quality_validation_analyzer.py
+  s_489abfc3bb66fa::t_040165d6f3b8d5 43-58,278,285,292,316,319,325,327,570-572,575,588,590,592,618,638
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3ffc520ca6a92e71616846d102e3ccf82b5f162b",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
