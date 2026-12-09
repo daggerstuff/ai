@@ -9,6 +9,7 @@ checkpointing, resume capability, and dry-run mode.
 import argparse
 import logging
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import ClassVar
 
@@ -29,6 +30,17 @@ from ai.pipelines.data_processing.journal.orchestrator.types import Orchestrator
 
 console = Console()
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class WorkflowOptions:
+    """Configuration options for executing a research workflow."""
+
+    target_sources: list[str] | None = None
+    search_keywords: dict[str, list[str]] | None = None
+    weekly_targets: dict[str, int] | None = None
+    start_phase: str = "discovery"
+    resume: bool = False
 
 
 class WorkflowExecutor:
@@ -54,13 +66,10 @@ class WorkflowExecutor:
     def execute_workflow(
         self,
         session_id: str | None = None,
-        target_sources: list[str] | None = None,
-        search_keywords: dict[str, list[str]] | None = None,
-        weekly_targets: dict[str, int] | None = None,
-        start_phase: str = "discovery",
-        resume: bool = False,
+        options: WorkflowOptions | None = None,
     ) -> dict:
         """Execute the complete research workflow."""
+        opts = options or WorkflowOptions()
         console.print("[bold blue]Starting Research Workflow[/bold blue]\n")
 
         # Initialize orchestrator with discovery service
@@ -72,7 +81,7 @@ class WorkflowExecutor:
         )
 
         # Load or create session
-        if resume and session_id:
+        if opts.resume and session_id:
             try:
                 console.print(f"[cyan]Resuming session: {session_id}[/cyan]")
                 session = orchestrator.load_session_state(session_id)
@@ -81,12 +90,22 @@ class WorkflowExecutor:
             except FileNotFoundError:
                 console.print("[yellow]Session not found, creating new session[/yellow]")
                 session = self._create_session(
-                    orchestrator, session_id, target_sources, search_keywords, weekly_targets
+                    orchestrator,
+                    session_id,
+                    opts.target_sources,
+                    opts.search_keywords,
+                    opts.weekly_targets,
                 )
-                current_phase = start_phase
+                current_phase = opts.start_phase
         else:
-            session = self._create_session(orchestrator, session_id, target_sources, search_keywords, weekly_targets)
-            current_phase = start_phase
+            session = self._create_session(
+                orchestrator,
+                session_id,
+                opts.target_sources,
+                opts.search_keywords,
+                opts.weekly_targets,
+            )
+            current_phase = opts.start_phase
 
         session_id = session.session_id
         console.print(f"[green]Session ID: {session_id}[/green]\n")
@@ -378,10 +397,12 @@ def main() -> None:
     try:
         result = executor.execute_workflow(
             session_id=args.session_id,
-            target_sources=args.target_sources,
-            search_keywords=search_keywords,
-            start_phase=args.start_phase,
-            resume=args.resume,
+            options=WorkflowOptions(
+                target_sources=args.target_sources,
+                search_keywords=search_keywords,
+                start_phase=args.start_phase,
+                resume=args.resume,
+            ),
         )
 
         console.print("\n[bold green]Workflow completed successfully![/bold green]")

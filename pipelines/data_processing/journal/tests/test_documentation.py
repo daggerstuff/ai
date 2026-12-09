@@ -16,7 +16,7 @@ from ai.pipelines.data_processing.journal.documentation.progress_visualization i
     ProgressVisualization,
 )
 from ai.pipelines.data_processing.journal.documentation.report_generator import ReportGenerator
-from ai.pipelines.data_processing.journal.documentation.research_logger import ResearchLogger
+from ai.pipelines.data_processing.journal.documentation.research_logger import ActivityRecord, ResearchLogger
 from ai.pipelines.data_processing.journal.documentation.tracking_updater import (
     TrackingDocumentUpdater,
 )
@@ -33,11 +33,13 @@ class TestResearchLogger:
         """Test logging an activity."""
         logger = ResearchLogger(log_directory=str(temp_log_dir))
         log_entry = logger.log_activity(
-            activity_type="search",
-            description="Searching for datasets",
-            outcome="success",
-            duration_minutes=5,
-            source_id="test-001",
+            ActivityRecord(
+                activity_type="search",
+                description="Searching for datasets",
+                outcome="success",
+                duration_minutes=5,
+                source_id="test-001",
+            )
         )
 
         assert log_entry.activity_type == "search"
@@ -51,9 +53,11 @@ class TestResearchLogger:
         logger = ResearchLogger(log_directory=str(temp_log_dir))
         with pytest.raises(ValueError, match="Invalid log entry"):
             logger.log_activity(
-                activity_type="invalid_activity",
-                description="Test",
-                outcome="success",
+                ActivityRecord(
+                    activity_type="invalid_activity",
+                    description="Test",
+                    outcome="success",
+                )
             )
 
     def test_get_session_logs(self, temp_log_dir):
@@ -62,14 +66,18 @@ class TestResearchLogger:
         session_id = "test-session-001"
 
         logger.log_activity(
-            activity_type="search",
-            description="Search 1",
-            session_id=session_id,
+            ActivityRecord(
+                activity_type="search",
+                description="Search 1",
+                session_id=session_id,
+            )
         )
         logger.log_activity(
-            activity_type="evaluation",
-            description="Evaluation 1",
-            session_id=session_id,
+            ActivityRecord(
+                activity_type="evaluation",
+                description="Evaluation 1",
+                session_id=session_id,
+            )
         )
 
         logs = logger.get_session_logs(session_id)
@@ -81,9 +89,9 @@ class TestResearchLogger:
         """Test querying logs by activity type."""
         logger = ResearchLogger(log_directory=str(temp_log_dir))
 
-        logger.log_activity(activity_type="search", description="Search 1")
-        logger.log_activity(activity_type="search", description="Search 2")
-        logger.log_activity(activity_type="evaluation", description="Evaluation 1")
+        logger.log_activity(ActivityRecord(activity_type="search", description="Search 1"))
+        logger.log_activity(ActivityRecord(activity_type="search", description="Search 2"))
+        logger.log_activity(ActivityRecord(activity_type="evaluation", description="Evaluation 1"))
 
         search_logs = logger.query_logs(activity_type="search")
         assert len(search_logs) == 2
@@ -94,19 +102,25 @@ class TestResearchLogger:
         logger = ResearchLogger(log_directory=str(temp_log_dir))
 
         logger.log_activity(
-            activity_type="search",
-            description="Search",
-            source_id="test-001",
+            ActivityRecord(
+                activity_type="search",
+                description="Search",
+                source_id="test-001",
+            )
         )
         logger.log_activity(
-            activity_type="evaluation",
-            description="Evaluation",
-            source_id="test-001",
+            ActivityRecord(
+                activity_type="evaluation",
+                description="Evaluation",
+                source_id="test-001",
+            )
         )
         logger.log_activity(
-            activity_type="search",
-            description="Search",
-            source_id="test-002",
+            ActivityRecord(
+                activity_type="search",
+                description="Search",
+                source_id="test-002",
+            )
         )
 
         logs = logger.query_logs(source_id="test-001")
@@ -123,8 +137,10 @@ class TestResearchLogger:
         # Log many activities to trigger rotation
         for i in range(100):
             logger.log_activity(
-                activity_type="search",
-                description=f"Search {i}",
+                ActivityRecord(
+                    activity_type="search",
+                    description=f"Search {i}",
+                )
             )
 
         # Rotation should have occurred
@@ -139,7 +155,7 @@ class TestResearchLogger:
             enable_archival=True,
         )
 
-        logger.log_activity(activity_type="search", description="Test")
+        logger.log_activity(ActivityRecord(activity_type="search", description="Test"))
         logger.archive_old_logs()
 
         # Check that archived directory exists

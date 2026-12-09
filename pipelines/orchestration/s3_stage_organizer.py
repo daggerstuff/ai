@@ -279,23 +279,26 @@ class GDriveWriter:
         self._counts.clear()
 
 
+@dataclass(frozen=True)
+class S3StageOrganizerConfig:
+    s3_prefix: str = "compiled_dataset/"
+    gdrive_remote: str = "gdrive:"
+    gdrive_base: str = "pixeldata/final_dataset/v5_stages/"
+    configs: dict[Stage, StageConfig] | None = None
+    seed: int = 42
+    chunk_size: int = 50000
+
+
 class S3StageOrganizer:
-    def __init__(
-        self,
-        s3_prefix: str = "compiled_dataset/",
-        gdrive_remote: str = "gdrive:",
-        gdrive_base: str = "pixeldata/final_dataset/v5_stages/",
-        configs: dict[Stage, StageConfig] | None = None,
-        seed: int = 42,
-        chunk_size: int = 50000,
-    ) -> None:
+    def __init__(self, config: S3StageOrganizerConfig | None = None) -> None:
+        cfg = config or S3StageOrganizerConfig()
         self.streamer = S3Streamer()
-        self.s3_prefix = s3_prefix
-        self.gdrive_remote = gdrive_remote
-        self.gdrive_base = gdrive_base
-        self.configs = configs or DEFAULT_STAGE_CONFIGS
-        self.seed = seed
-        self.chunk_size = chunk_size
+        self.s3_prefix = cfg.s3_prefix
+        self.gdrive_remote = cfg.gdrive_remote
+        self.gdrive_base = cfg.gdrive_base
+        self.configs = cfg.configs or DEFAULT_STAGE_CONFIGS
+        self.seed = cfg.seed
+        self.chunk_size = cfg.chunk_size
 
     def count_stages(self) -> tuple[dict[Stage, int], int]:
         """Pass 1: Count records per stage by streaming from S3."""
@@ -363,16 +366,8 @@ class S3StageOrganizer:
 
         logger.info(f"Generator for {target_stage.value}/{split_name} yielded {yielded} records")
 
-    def write_stages(self, stage_counts: dict[Stage, int], total: int) -> dict[Stage, dict[str, int]]:
-        """Pass 2: Use GDriveWriter with generators for each stage/split."""
-        del stage_counts
-        target_counts = {}
-        for stage, config in self.configs.items():
-            target_counts[stage] = int(total * config.target_percentage)
-
-        rng = random.Random(self.seed)
-
-        # Calculate split target counts
+    def _compute_targets(self, total: int) -> tuple[dict[Stage, int], dict[Stage, dict[str, int]]]:
+        target_counts = {stage: int(total * config.target_percentage) for stage, config in self.configs.items()}
         split_targets: dict[Stage, dict[str, int]] = {}
         for stage in Stage:
             tc = target_counts[stage]
@@ -381,80 +376,94 @@ class S3StageOrganizer:
                 "val": int(tc * 0.10),
                 "test": tc - int(tc * 0.80) - int(tc * 0.10),
             }
+        return target_counts, split_targets
 
-        actual_counts: dict[Stage, dict[str, int]] = {stage: {"train": 0, "val": 0, "test": 0} for stage in Stage}
+    def _write_stage_manifest(
+        self,
+        stage: Stage,
+        target: int,
+        manifest_writer: GDriveWriter,
+        rng: random.Random,
+    ) -> None:
+        config = self.configs[stage]
+        logger.info(f"  Writing manifest for {stage.value} (target: {target})")
+        for record in self._make_stage_generator(stage, target, rng):
+            manifest_writer.write(config.manifest_filename, record)
 
-        logger.info("Pass 2: Writing stage files to gdrive via rcat streaming")
-
-        # Create writers for each output file
-        manifest_writers = {
-            stage: GDriveWriter(self.gdrive_remote, self.gdrive_base, self.chunk_size) for stage in Stage
-        }
-        split_writers = {
-            (stage, split): GDriveWriter(self.gdrive_remote, self.gdrive_base, self.chunk_size)
-            for stage in Stage
-            for split in ["train", "val", "test"]
-        }
-
-        # For each stage, stream and write
-        for stage in Stage:
-            config = self.configs[stage]
-            target = target_counts[stage]
-
-            if target == 0:
-                logger.info(f"  {stage.value}: target 0, skipping")
+    def _write_stage_splits(
+        self,
+        stage: Stage,
+        split_target_map: dict[str, int],
+        split_writers: dict[tuple[Stage, str], GDriveWriter],
+        rng: random.Random,
+    ) -> None:
+        config = self.configs[stage]
+        for split_name in ("train", "val", "test"):
+            split_target = split_target_map[split_name]
+            if split_target == 0:
                 continue
+            logger.info(f"  Writing {split_name} split for {stage.value} (target: {split_target})")
+            for record in self._make_split_generator(stage, split_target, split_name, rng):
+                split_writers[(stage, split_name)].write(config.split_filename(split_name), record)
 
-            # Write main manifest
-            logger.info(f"  Writing manifest for {stage.value} (target: {target})")
-            for record in self._make_stage_generator(stage, target, rng):
-                manifest_writers[stage].write(config.manifest_filename, record)
-
-            # Write splits
-            for split_name in ["train", "val", "test"]:
-                split_target = split_targets[stage][split_name]
-                if split_target == 0:
-                    continue
-
-                logger.info(f"  Writing {split_name} split for {stage.value} (target: {split_target})")
-                for record in self._make_split_generator(stage, split_target, split_name, rng):
-                    split_writers[(stage, split_name)].write(config.split_filename(split_name), record)
-
-        # Close all writers (flushes and verifies)
-        logger.info("Closing writers and verifying uploads...")
-        for stage in Stage:
-            manifest_writers[stage].close_all()
-            for split_name in ["train", "val", "test"]:
-                split_writers[(stage, split_name)].close_all()
-
-        # Verify actual counts by re-streaming from gdrive
+    def _verify_written_counts(self) -> dict[Stage, dict[str, int]]:
+        actual_counts: dict[Stage, dict[str, int]] = {stage: {"train": 0, "val": 0, "test": 0} for stage in Stage}
         logger.info("Verifying written counts...")
         for stage in Stage:
             config = self.configs[stage]
-            for split_name in ["train", "val", "test"]:
+            for split_name in ("train", "val", "test"):
                 filename = config.split_filename(split_name)
                 try:
-                    # Use rclone cat to count
                     result = subprocess.run(
                         ["rclone", "cat", f"{self.gdrive_remote}{self.gdrive_base}{filename}"],
                         capture_output=True,
                         text=True,
                         check=True,
                     )
-                    count = sum(1 for _ in result.stdout.split("\n") if _.strip())
-                    actual_counts[stage][split_name] = count
+                    actual_counts[stage][split_name] = sum(1 for line in result.stdout.split("\n") if line.strip())
                 except Exception as e:
                     logger.warning(f"Could not verify {filename}: {e}")
                     actual_counts[stage][split_name] = 0
+        return actual_counts
+
+    def write_stages(self, stage_counts: dict[Stage, int], total: int) -> dict[Stage, dict[str, int]]:
+        """Pass 2: Use GDriveWriter with generators for each stage/split."""
+        del stage_counts
+        target_counts, split_targets = self._compute_targets(total)
+        rng = random.Random(self.seed)
+
+        logger.info("Pass 2: Writing stage files to gdrive via rcat streaming")
+        manifest_writers = {
+            stage: GDriveWriter(self.gdrive_remote, self.gdrive_base, self.chunk_size) for stage in Stage
+        }
+        split_writers = {
+            (stage, split): GDriveWriter(self.gdrive_remote, self.gdrive_base, self.chunk_size)
+            for stage in Stage
+            for split in ("train", "val", "test")
+        }
+
+        for stage in Stage:
+            target = target_counts[stage]
+            if target == 0:
+                logger.info(f"  {stage.value}: target 0, skipping")
+                continue
+            self._write_stage_manifest(stage, target, manifest_writers[stage], rng)
+            self._write_stage_splits(stage, split_targets[stage], split_writers, rng)
+
+        logger.info("Closing writers and verifying uploads...")
+        for stage in Stage:
+            manifest_writers[stage].close_all()
+            for split_name in ("train", "val", "test"):
+                split_writers[(stage, split_name)].close_all()
+
+        actual_counts = self._verify_written_counts()
 
         logger.info("Pass 2 complete")
         for stage in Stage:
-            config = self.configs[stage]
             written = sum(actual_counts[stage].values())
-            target = target_counts[stage]
             if written > 0:
                 logger.info(
-                    f"  {stage.value}: {written} written (target {target}) "
+                    f"  {stage.value}: {written} written (target {target_counts[stage]}) "
                     f"-> train={actual_counts[stage]['train']}, "
                     f"val={actual_counts[stage]['val']}, "
                     f"test={actual_counts[stage]['test']}"
@@ -528,11 +537,13 @@ def main() -> None:
     )
 
     organizer = S3StageOrganizer(
-        s3_prefix=args.s3_prefix,
-        gdrive_remote=args.gdrive_remote,
-        gdrive_base=args.gdrive_base,
-        seed=args.seed,
-        chunk_size=args.chunk_size,
+        S3StageOrganizerConfig(
+            s3_prefix=args.s3_prefix,
+            gdrive_remote=args.gdrive_remote,
+            gdrive_base=args.gdrive_base,
+            seed=args.seed,
+            chunk_size=args.chunk_size,
+        )
     )
     organizer.organize()
 

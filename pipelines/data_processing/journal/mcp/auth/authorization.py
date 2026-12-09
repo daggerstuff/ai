@@ -190,34 +190,17 @@ class RBAC(AuthorizationHandler):
         if not user:
             return False
 
-        # Check user's direct permissions first
         user_permissions = user.get("permissions", [])
-        if "*" in user_permissions:
-            return True
-        if permission in user_permissions:
+        if "*" in user_permissions or permission in user_permissions:
             return True
 
-        # Check role permissions
         role = self.get_user_role(user)
         role_permissions = self.get_role_permissions(role)
-
-        # Check for wildcard permission
-        if "*" in role_permissions:
+        if "*" in role_permissions or permission in role_permissions:
             return True
 
-        # Check for exact permission match
-        if permission in role_permissions:
-            return True
-
-        # Check for wildcard match (e.g., "sessions:*" matches "sessions:read")
         permission_parts = permission.split(":")
-        if len(permission_parts) == PERMISSION_PARTS:
-            resource, _action = permission_parts
-            wildcard_permission = f"{resource}:*"
-            if wildcard_permission in role_permissions:
-                return True
-
-        return False
+        return len(permission_parts) == PERMISSION_PARTS and f"{permission_parts[0]}:*" in role_permissions
 
     def get_tool_permission(self, tool_name: str) -> str | None:
         """

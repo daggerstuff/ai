@@ -8,12 +8,25 @@ archival, and structured log management.
 import json
 import logging
 import threading
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from ai.pipelines.data_processing.journal.models.dataset_models import ResearchLog
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class ActivityRecord:
+    """Parameters describing a research activity to log."""
+
+    activity_type: str
+    description: str
+    outcome: str = ""
+    duration_minutes: int = 0
+    source_id: str | None = None
+    session_id: str | None = None
 
 
 class ResearchLogger:
@@ -58,36 +71,23 @@ class ResearchLogger:
         self._session_logs: dict[str, list[ResearchLog]] = {}
         self._lock = threading.Lock()
 
-    def log_activity(
-        self,
-        activity_type: str,
-        description: str,
-        outcome: str = "",
-        duration_minutes: int = 0,
-        source_id: str | None = None,
-        session_id: str | None = None,
-    ) -> ResearchLog:
+    def log_activity(self, entry: ActivityRecord) -> ResearchLog:
         """
         Log a research activity.
 
         Args:
-            activity_type: Type of activity (must be in ResearchLog.ALLOWED_ACTIVITY_TYPES)
-            description: Description of the activity
-            outcome: Outcome of the activity
-            duration_minutes: Duration in minutes
-            source_id: Optional source ID associated with the activity
-            session_id: Optional session ID for grouping logs
+            entry: ActivityRecord describing the activity to log
 
         Returns:
             ResearchLog: The created log entry
         """
         log_entry = ResearchLog(
             timestamp=datetime.now(UTC),
-            activity_type=activity_type,
-            source_id=source_id,
-            description=description,
-            outcome=outcome,
-            duration_minutes=duration_minutes,
+            activity_type=entry.activity_type,
+            source_id=entry.source_id,
+            description=entry.description,
+            outcome=entry.outcome,
+            duration_minutes=entry.duration_minutes,
         )
 
         # Validate the log entry
@@ -97,21 +97,21 @@ class ResearchLogger:
 
         with self._lock:
             # Add to session logs if session_id provided
-            if session_id:
-                if session_id not in self._session_logs:
-                    self._session_logs[session_id] = []
-                self._session_logs[session_id].append(log_entry)
+            if entry.session_id:
+                if entry.session_id not in self._session_logs:
+                    self._session_logs[entry.session_id] = []
+                self._session_logs[entry.session_id].append(log_entry)
 
             # Write to file
-            self._write_log_entry(log_entry, session_id)
+            self._write_log_entry(log_entry, entry.session_id)
 
             # Check for rotation (only if log file exists)
             if self._current_log_file and self._current_log_file.exists():
                 self._check_rotation()
 
         logger.debug(
-            f"Logged activity: {activity_type} - {description[:50]}"
-            + (f" (session: {session_id})" if session_id else "")
+            f"Logged activity: {entry.activity_type} - {entry.description[:50]}"
+            + (f" (session: {entry.session_id})" if entry.session_id else "")
         )
 
         return log_entry

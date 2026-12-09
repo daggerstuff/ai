@@ -8,6 +8,96 @@ class ChatMLConverter:
             "authentic conversational style."
         )
 
+    @staticmethod
+    def _normalize_role(role: str, include_gpt: bool = False) -> str | None:
+        if role in {"client", "user", "human"}:
+            return "user"
+        assistant_roles = (
+            {"therapist", "assistant", "ai", "system", "gpt"}
+            if include_gpt
+            else {
+                "therapist",
+                "assistant",
+                "ai",
+                "system",
+            }
+        )
+        if role in assistant_roles:
+            return None if role == "system" else "assistant"
+        return "user"
+
+    def _convert_voice_training(self, raw: dict) -> list[dict]:
+        conv = raw.get("conversation", []) or raw.get("messages", [])
+        out: list[dict] = []
+        for turn in conv:
+            role = self._normalize_role(turn.get("role", "user"))
+            if role is None:
+                continue
+            out.append({"role": role, "content": turn.get("content", "")})
+        return out
+
+    @staticmethod
+    def _convert_psychology_knowledge(raw: dict, metadata: dict) -> list[dict]:
+        text = raw.get("text", "")
+        book_name = metadata.get("book_name", "Clinical Text")
+        return [
+            {
+                "role": "user",
+                "content": f"Please process and store this clinical knowledge from {book_name}:\n\n{text}",
+            },
+            {
+                "role": "assistant",
+                "content": "I have integrated this clinical knowledge and will apply it in therapeutic contexts.",
+            },
+        ]
+
+    @staticmethod
+    def _convert_reasoning(raw: dict) -> list[dict]:
+        if "Context" in raw and "Response" in raw:
+            return [
+                {"role": "user", "content": raw["Context"]},
+                {"role": "assistant", "content": raw["Response"]},
+            ]
+        if "text" in raw and isinstance(raw["text"], list):
+            return [{"role": turn.get("role", "user"), "content": turn.get("content", "")} for turn in raw["text"]]
+        return [
+            {"role": "user", "content": str(raw)},
+            {"role": "assistant", "content": "Acknowledged."},
+        ]
+
+    def _convert_fallback(self, raw: dict) -> list[dict]:
+        if "Context" in raw and "Response" in raw:
+            return [
+                {"role": "user", "content": str(raw["Context"])},
+                {"role": "assistant", "content": str(raw["Response"])},
+            ]
+        if "instruction" in raw and "output" in raw:
+            user_msg = raw["instruction"]
+            if raw.get("input"):
+                user_msg += "\n" + raw["input"]
+            return [
+                {"role": "user", "content": str(user_msg)},
+                {"role": "assistant", "content": str(raw["output"])},
+            ]
+        if "messages" in raw or "conversation" in raw or ("text" in raw and isinstance(raw["text"], list)):
+            conv = (
+                raw.get("messages", [])
+                or raw.get("conversation", [])
+                or (raw.get("text", []) if isinstance(raw.get("text"), list) else [])
+            )
+            out: list[dict] = []
+            for turn in conv:
+                role = self._normalize_role(turn.get("role", turn.get("from", "user")), include_gpt=True)
+                if role is None:
+                    continue
+                content = turn.get("content", turn.get("value", ""))
+                out.append({"role": role, "content": str(content)})
+            return out
+        return [
+            {"role": "user", "content": str(raw)},
+            {"role": "assistant", "content": "Acknowledged."},
+        ]
+
     def convert(self, extracted_record):
         """
         Takes an extracted record containing 'raw_data' and 'metadata',
@@ -15,112 +105,16 @@ class ChatMLConverter:
         """
         metadata = extracted_record.get("metadata", {})
         source_family = metadata.get("source_family", "unknown")
-
         raw = extracted_record.get("raw_data", {})
 
-        messages = []
-        # Always inject system prompt first
-        messages.append({"role": "system", "content": self.default_system_prompt})
-
+        messages = [{"role": "system", "content": self.default_system_prompt}]
         if source_family == "voice_training":
-            # Input format is usually {'conversation': [...]} or {'messages': [...]}
-            conv = raw.get("conversation", [])
-            if not conv:
-                conv = raw.get("messages", [])
-
-            for turn in conv:
-                role = turn.get("role", "user")
-                content = turn.get("content", "")
-
-                # Normalize roles
-                if role in ["client", "user", "human"]:
-                    normalized_role = "user"
-                elif role in ["therapist", "assistant", "ai", "system"]:
-                    # if they have an internal system prompt, we just make it assistant or user
-                    # wait, if it's 'system', we should skip it since we already prepended one,
-                    # or map it to user/assistant. We will skip it.
-                    if role == "system":
-                        continue
-                    normalized_role = "assistant"
-                else:
-                    normalized_role = "user"
-
-                messages.append({"role": normalized_role, "content": content})
-
+            messages.extend(self._convert_voice_training(raw))
         elif source_family == "psychology_knowledge":
-            # Input format is {'text': 'chunk of text'}
-            text = raw.get("text", "")
-            book_name = metadata.get("book_name", "Clinical Text")
-
-            messages.append(
-                {
-                    "role": "user",
-                    "content": f"Please process and store this clinical knowledge from {book_name}:\n\n{text}",
-                }
-            )
-            messages.append(
-                {
-                    "role": "assistant",
-                    "content": "I have integrated this clinical knowledge and will apply it in therapeutic contexts.",
-                }
-            )
-
+            messages.extend(self._convert_psychology_knowledge(raw, metadata))
         elif source_family == "reasoning_enhancement":
-            # Formats: {"Context": "...", "Response": "..."} or {"text": [{"role": "user", "content": "..."}, ...]}
-
-            if "Context" in raw and "Response" in raw:
-                messages.append({"role": "user", "content": raw["Context"]})
-                messages.append({"role": "assistant", "content": raw["Response"]})
-            elif "text" in raw and isinstance(raw["text"], list):
-                for turn in raw["text"]:
-                    role = turn.get("role", "user")
-                    content = turn.get("content", "")
-                    messages.append({"role": role, "content": content})
-            else:
-                # Generic fallback
-                messages.append({"role": "user", "content": str(raw)})
-                messages.append({"role": "assistant", "content": "Acknowledged."})
-
-        # Smart fallback for mental_health and personality sets
-
-        # 1. Look for 'Context' and 'Response'
-        elif "Context" in raw and "Response" in raw:
-            messages.append({"role": "user", "content": str(raw["Context"])})
-            messages.append({"role": "assistant", "content": str(raw["Response"])})
-
-        # 2. Look for 'instruction' and 'output' (Alpaca style)
-        elif "instruction" in raw and "output" in raw:
-            user_msg = raw["instruction"]
-            if raw.get("input"):
-                user_msg += "\n" + raw["input"]
-            messages.append({"role": "user", "content": str(user_msg)})
-            messages.append({"role": "assistant", "content": str(raw["output"])})
-
-        # 3. Look for 'messages' or 'conversation' or 'text' list
-        elif "messages" in raw or "conversation" in raw or ("text" in raw and isinstance(raw["text"], list)):
-            conv = (
-                raw.get("messages", [])
-                or raw.get("conversation", [])
-                or (raw.get("text", []) if isinstance(raw.get("text"), list) else [])
-            )
-            for turn in conv:
-                role = turn.get("role", turn.get("from", "user"))
-                content = turn.get("content", turn.get("value", ""))
-
-                if role in ["client", "user", "human"]:
-                    role = "user"
-                elif role in ["therapist", "assistant", "ai", "system", "gpt"]:
-                    if role == "system":
-                        continue
-                    role = "assistant"
-                else:
-                    role = "user"
-
-                messages.append({"role": role, "content": str(content)})
-
-        # 4. Total fallback stringification
+            messages.extend(self._convert_reasoning(raw))
         else:
-            messages.append({"role": "user", "content": str(raw)})
-            messages.append({"role": "assistant", "content": "Acknowledged."})
+            messages.extend(self._convert_fallback(raw))
 
         return {"messages": messages, "metadata": metadata}

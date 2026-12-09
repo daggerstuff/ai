@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
@@ -9,12 +10,25 @@ from ai.pipelines.data_processing.journal.models.dataset_models import (
     AcquiredDataset,
     DatasetEvaluation,
     DatasetSource,
+    EvaluationUpdate,
     IntegrationPlan,
     ResearchLog,
     ResearchProgress,
     ResearchSession,
 )
 from ai.pipelines.data_processing.journal.orchestrator.types import ProgressSnapshot, SessionState
+
+
+@dataclass
+class StubSessionBundle:
+    """Bundled session fixtures for fake orchestrator and service stubs."""
+
+    session: ResearchSession
+    sources: list[DatasetSource] = field(default_factory=list)
+    evaluations: list[DatasetEvaluation] = field(default_factory=list)
+    acquisitions: list[AcquiredDataset] = field(default_factory=list)
+    integration_plans: list[IntegrationPlan] = field(default_factory=list)
+    report: dict[str, Any] | None = None
 
 
 class AllowAllAuthorization(AuthorizationHandler):
@@ -40,22 +54,14 @@ class AllowAllAuthorization(AuthorizationHandler):
 class FakeOrchestrator:
     """Lightweight orchestrator stub for MCP integration and E2E tests."""
 
-    def __init__(
-        self,
-        session: ResearchSession,
-        sources: list[DatasetSource],
-        evaluations: list[DatasetEvaluation],
-        acquisitions: list[AcquiredDataset],
-        integration_plans: list[IntegrationPlan],
-        report: dict[str, Any] | None = None,
-    ) -> None:
-        self.session = session
+    def __init__(self, bundle: StubSessionBundle) -> None:
+        self.session = bundle.session
         self.state = SessionState(
-            sources=deepcopy(sources),
-            evaluations=deepcopy(evaluations),
+            sources=deepcopy(bundle.sources),
+            evaluations=deepcopy(bundle.evaluations),
             access_requests=[],
-            acquired_datasets=deepcopy(acquisitions),
-            integration_plans=deepcopy(integration_plans),
+            acquired_datasets=deepcopy(bundle.acquisitions),
+            integration_plans=deepcopy(bundle.integration_plans),
         )
         self.progress = ResearchProgress(
             sources_identified=len(self.state.sources),
@@ -85,9 +91,9 @@ class FakeOrchestrator:
             )
         ]
         self.error_log: list[dict[str, str]] = []
-        self.report = report or {
-            "report_id": f"report_{session.session_id}",
-            "session_id": session.session_id,
+        self.report = bundle.report or {
+            "report_id": f"report_{bundle.session.session_id}",
+            "session_id": bundle.session.session_id,
             "report_type": "summary_report",
             "format": "json",
             "generated_date": datetime.now(UTC).isoformat(),
@@ -161,28 +167,22 @@ class FakeOrchestrator:
 class FakeCommandHandlerService:
     """CommandHandlerService stub wired to the fake orchestrator."""
 
-    def __init__(
-        self,
-        session: ResearchSession,
-        sources: list[DatasetSource],
-        evaluations: list[DatasetEvaluation],
-        acquisitions: list[AcquiredDataset],
-        integration_plans: list[IntegrationPlan],
-        report: dict[str, Any] | None = None,
-    ) -> None:
-        self.session = deepcopy(session)
-        self.sources = [deepcopy(source) for source in sources]
-        self.evaluations = [deepcopy(evaluation) for evaluation in evaluations]
-        self.acquisitions = [deepcopy(acquisition) for acquisition in acquisitions]
-        self.integration_plans = [deepcopy(plan) for plan in integration_plans]
-        self.report = deepcopy(report) if report else None
+    def __init__(self, bundle: StubSessionBundle) -> None:
+        self.session = deepcopy(bundle.session)
+        self.sources = [deepcopy(source) for source in bundle.sources]
+        self.evaluations = [deepcopy(evaluation) for evaluation in bundle.evaluations]
+        self.acquisitions = [deepcopy(acquisition) for acquisition in bundle.acquisitions]
+        self.integration_plans = [deepcopy(plan) for plan in bundle.integration_plans]
+        self.report = deepcopy(bundle.report) if bundle.report else None
         self.orchestrator = FakeOrchestrator(
-            self.session,
-            self.sources,
-            self.evaluations,
-            self.acquisitions,
-            self.integration_plans,
-            report=self.report,
+            StubSessionBundle(
+                session=self.session,
+                sources=self.sources,
+                evaluations=self.evaluations,
+                acquisitions=self.acquisitions,
+                integration_plans=self.integration_plans,
+                report=self.report,
+            )
         )
         self._reports: dict[str, dict[str, Any]] = {}
         if self.orchestrator.report:
@@ -308,23 +308,19 @@ class FakeCommandHandlerService:
         self,
         session_id: str,
         evaluation_id: str,
-        therapeutic_relevance: int | None = None,
-        data_structure_quality: int | None = None,
-        training_integration: int | None = None,
-        ethical_accessibility: int | None = None,
-        priority_tier: str | None = None,
+        updates: EvaluationUpdate,
     ) -> DatasetEvaluation:
         evaluation = self.get_evaluation(session_id, evaluation_id)
-        if therapeutic_relevance is not None:
-            evaluation.therapeutic_relevance = therapeutic_relevance
-        if data_structure_quality is not None:
-            evaluation.data_structure_quality = data_structure_quality
-        if training_integration is not None:
-            evaluation.training_integration = training_integration
-        if ethical_accessibility is not None:
-            evaluation.ethical_accessibility = ethical_accessibility
-        if priority_tier is not None:
-            evaluation.priority_tier = priority_tier
+        if updates.therapeutic_relevance is not None:
+            evaluation.therapeutic_relevance = updates.therapeutic_relevance
+        if updates.data_structure_quality is not None:
+            evaluation.data_structure_quality = updates.data_structure_quality
+        if updates.training_integration is not None:
+            evaluation.training_integration = updates.training_integration
+        if updates.ethical_accessibility is not None:
+            evaluation.ethical_accessibility = updates.ethical_accessibility
+        if updates.priority_tier is not None:
+            evaluation.priority_tier = updates.priority_tier
         return evaluation
 
     # Acquisition --------------------------------------------------------

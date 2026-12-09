@@ -113,6 +113,46 @@ class DOAJClient:
             logger.error(f"Error searching DOAJ journals: {e}", exc_info=True)
             return []
 
+    @staticmethod
+    def _build_article_query(
+        journal_issn: str | None,
+        keywords: list[str] | None,
+        therapeutic_keywords: list[str] | None,
+    ) -> str:
+        query_parts = []
+        if journal_issn:
+            query_parts.append(f'issn:"{journal_issn}"')
+        for keyword in therapeutic_keywords or ():
+            query_parts.append(f'title:"{keyword}" OR abstract:"{keyword}"')
+        dataset_terms = (
+            "dataset",
+            "data availability",
+            "supplementary data",
+            "conversation",
+            "transcript",
+            "therapy session",
+        )
+        for term in dataset_terms:
+            query_parts.append(f'title:"{term}" OR abstract:"{term}"')
+        for keyword in keywords or ():
+            query_parts.append(f'title:"{keyword}" OR abstract:"{keyword}"')
+        return " AND ".join(query_parts) if query_parts else "*"
+
+    def _collect_article_results(
+        self,
+        articles: list[dict],
+        all_sources: list[DatasetSource],
+        max_results: int,
+    ) -> None:
+        for article in articles:
+            try:
+                if source := self._parse_article(article):
+                    all_sources.append(source)
+                    if len(all_sources) >= max_results:
+                        break
+            except Exception as e:
+                logger.warning(f"Error parsing DOAJ article: {e}")
+
     def search_articles(
         self,
         journal_issn: str | None = None,
@@ -132,37 +172,9 @@ class DOAJClient:
         Returns:
             List of DatasetSource objects
         """
-        all_sources = []
+        all_sources: list[DatasetSource] = []
         page = 1
-
-        # Build search query
-        query_parts = []
-
-        if journal_issn:
-            query_parts.append(f'issn:"{journal_issn}"')
-
-        # Add therapeutic keywords
-        if therapeutic_keywords:
-            for keyword in therapeutic_keywords:
-                query_parts.append(f'title:"{keyword}" OR abstract:"{keyword}"')
-
-        # Add dataset-related terms
-        dataset_terms = [
-            "dataset",
-            "data availability",
-            "supplementary data",
-            "conversation",
-            "transcript",
-            "therapy session",
-        ]
-        for term in dataset_terms:
-            query_parts.append(f'title:"{term}" OR abstract:"{term}"')
-
-        if keywords:
-            for keyword in keywords:
-                query_parts.append(f'title:"{keyword}" OR abstract:"{keyword}"')
-
-        query = " AND ".join(query_parts) if query_parts else "*"
+        query = self._build_article_query(journal_issn, keywords, therapeutic_keywords)
 
         try:
             while len(all_sources) < max_results:
@@ -174,30 +186,17 @@ class DOAJClient:
                     "page": page,
                 }
 
-                url = f"{self.base_url}/search/articles"
-                response = requests.get(url, params=params, timeout=30)
+                response = requests.get(f"{self.base_url}/search/articles", params=params, timeout=30)
                 response.raise_for_status()
                 data = response.json()
 
-                if "results" not in data or not data["results"]:
+                if not data.get("results"):
                     break
 
-                for article in data["results"]:
-                    try:
-                        source = self._parse_article(article)
-                        if source:
-                            all_sources.append(source)
-                            if len(all_sources) >= max_results:
-                                break
-                    except Exception as e:
-                        logger.warning(f"Error parsing DOAJ article: {e}")
-                        continue
-
-                # Check if there are more pages
+                self._collect_article_results(data["results"], all_sources, max_results)
                 total = data.get("total", 0)
                 if len(all_sources) >= total or len(all_sources) >= max_results:
                     break
-
                 page += 1
 
             logger.info(f"Found {len(all_sources)} articles from DOAJ")
@@ -207,64 +206,50 @@ class DOAJClient:
             logger.error(f"Error searching DOAJ articles: {e}", exc_info=True)
             return []
 
+    @staticmethod
+    def _extract_authors(author_list: list) -> list[str]:
+        authors = []
+        for author in author_list:
+            if isinstance(author, dict):
+                if name := author.get("name", ""):
+                    authors.append(name)
+            elif isinstance(author, str):
+                authors.append(author)
+        return authors
+
+    @staticmethod
+    def _extract_doi(identifier_list: list) -> str | None:
+        for identifier in identifier_list:
+            if isinstance(identifier, dict) and identifier.get("type") == "doi":
+                return identifier.get("id")
+        return None
+
+    @staticmethod
+    def _extract_fulltext_url(link_list: list) -> str:
+        for link in link_list:
+            if isinstance(link, dict) and link.get("type") == "fulltext":
+                return link.get("url", "https://doaj.org/")
+        return "https://doaj.org/"
+
     def _parse_article(self, article: dict) -> DatasetSource | None:
         """Parse a DOAJ article into a DatasetSource."""
         try:
             bibjson = article.get("bibjson", {})
             article_id = article.get("id", "")
 
-            # Extract title
             title = bibjson.get("title", "Untitled")
             if isinstance(title, list):
                 title = title[0] if title else "Untitled"
 
-            # Extract authors
-            authors = []
-            author_list = bibjson.get("author", [])
-            for author in author_list:
-                if isinstance(author, dict):
-                    name = author.get("name", "")
-                    if name:
-                        authors.append(name)
-                elif isinstance(author, str):
-                    authors.append(author)
-
-            # Extract publication date
+            authors = self._extract_authors(bibjson.get("author", []))
             pub_date = self._parse_date(bibjson)
+            doi = self._extract_doi(bibjson.get("identifier", []))
 
-            # Extract DOI
-            doi = None
-            identifier_list = bibjson.get("identifier", [])
-            for identifier in identifier_list:
-                if isinstance(identifier, dict) and identifier.get("type") == "doi":
-                    doi = identifier.get("id")
-                    break
-
-            # Extract abstract
-            abstract = ""
             abstract_list = bibjson.get("abstract", [])
-            if abstract_list:
-                abstract = abstract_list[0] if isinstance(abstract_list[0], str) else ""
-
-            # Extract keywords
-            keywords = []
-            keyword_list = bibjson.get("keywords", [])
-            for keyword in keyword_list:
-                if isinstance(keyword, str):
-                    keywords.append(keyword)
-
-            # Extract URL
-            link_list = bibjson.get("link", [])
-            url = "https://doaj.org/"
-            for link in link_list:
-                if isinstance(link, dict) and link.get("type") == "fulltext":
-                    url = link.get("url", url)
-                    break
-
-            # Check for data availability
+            abstract = abstract_list[0] if abstract_list and isinstance(abstract_list[0], str) else ""
+            keywords = [kw for kw in bibjson.get("keywords", []) if isinstance(kw, str)]
+            url = self._extract_fulltext_url(bibjson.get("link", []))
             data_availability = self._detect_data_availability(abstract, title)
-
-            # Generate source ID
             source_id = f"doaj_{article_id}" if article_id else f"doaj_{hash(title)}"
 
             return DatasetSource(

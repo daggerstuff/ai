@@ -48,6 +48,22 @@ class AuditEventType(Enum):
 
 
 @dataclass
+class AuditUser:
+    """User context for audit log entries."""
+
+    user_id: str = "unknown"
+    role: str = "unknown"
+
+
+@dataclass
+class AuditContext:
+    """Request/session context for audit log entries."""
+
+    request_id: str | None = None
+    session_id: str | None = None
+
+
+@dataclass
 class AuditEvent:
     """Represents an audit event."""
 
@@ -189,91 +205,84 @@ class AuditLogger:
 
     def log_authorization_denied(
         self,
-        user_id: str,
-        user_role: str,
+        user: AuditUser,
         resource: str,
         action: str,
         reason: str | None = None,
-        request_id: str | None = None,
+        context: AuditContext | None = None,
     ) -> None:
         """
         Log denied authorization.
 
         Args:
-            user_id: User identifier
-            user_role: User role
+            user: Authenticated user metadata
             resource: Resource identifier
             action: Action attempted
             reason: Optional denial reason
-            request_id: Optional request ID
+            context: Optional request/session context
         """
+        ctx = context or AuditContext()
         event = AuditEvent(
             event_type=AuditEventType.AUTHORIZATION_DENIED,
             timestamp=datetime.now(UTC).isoformat(),
-            user_id=user_id,
-            user_role=user_role,
+            user_id=user.user_id,
+            user_role=user.role,
             resource=resource,
             action=action,
             success=False,
             error_message=reason,
-            request_id=request_id,
+            request_id=ctx.request_id,
         )
         self._log_event(event)
 
     def log_tool_execution_start(
         self,
-        user_id: str,
-        user_role: str,
+        user: AuditUser,
         tool_name: str,
         tool_params: dict[str, Any] | None = None,
-        request_id: str | None = None,
-        session_id: str | None = None,
+        context: AuditContext | None = None,
     ) -> None:
         """
         Log tool execution start.
 
         Args:
-            user_id: User identifier
-            user_role: User role
+            user: Authenticated user metadata
             tool_name: Tool name
             tool_params: Optional tool parameters (may be sanitized)
-            request_id: Optional request ID
-            session_id: Optional session ID
+            context: Optional request/session context
         """
+        ctx = context or AuditContext()
         event = AuditEvent(
             event_type=AuditEventType.TOOL_EXECUTION_START,
             timestamp=datetime.now(UTC).isoformat(),
-            user_id=user_id,
-            user_role=user_role,
+            user_id=user.user_id,
+            user_role=user.role,
             resource=tool_name,
             action="execute",
             success=True,
             metadata={"tool_params": tool_params} if tool_params else None,
-            request_id=request_id,
-            session_id=session_id,
+            request_id=ctx.request_id,
+            session_id=ctx.session_id,
         )
         self._log_event(event)
 
     def log_tool_execution_success(
         self,
-        user_id: str,
-        user_role: str,
+        user: AuditUser,
         tool_name: str,
         execution_time_ms: float | None = None,
-        request_id: str | None = None,
-        session_id: str | None = None,
+        context: AuditContext | None = None,
     ) -> None:
         """
         Log successful tool execution.
 
         Args:
-            user_id: User identifier
-            user_role: User role
+            user: Authenticated user metadata
             tool_name: Tool name
             execution_time_ms: Optional execution time in milliseconds
-            request_id: Optional request ID
-            session_id: Optional session ID
+            context: Optional request/session context
         """
+        ctx = context or AuditContext()
         metadata = {}
         if execution_time_ms is not None:
             metadata["execution_time_ms"] = execution_time_ms
@@ -281,85 +290,80 @@ class AuditLogger:
         event = AuditEvent(
             event_type=AuditEventType.TOOL_EXECUTION_SUCCESS,
             timestamp=datetime.now(UTC).isoformat(),
-            user_id=user_id,
-            user_role=user_role,
+            user_id=user.user_id,
+            user_role=user.role,
             resource=tool_name,
             action="execute",
             success=True,
             metadata=metadata or None,
-            request_id=request_id,
-            session_id=session_id,
+            request_id=ctx.request_id,
+            session_id=ctx.session_id,
         )
         self._log_event(event)
 
     def log_tool_execution_failure(
         self,
-        user_id: str,
-        user_role: str,
+        user: AuditUser,
         tool_name: str,
         error_message: str,
-        request_id: str | None = None,
-        session_id: str | None = None,
+        context: AuditContext | None = None,
     ) -> None:
         """
         Log failed tool execution.
 
         Args:
-            user_id: User identifier
-            user_role: User role
+            user: Authenticated user metadata
             tool_name: Tool name
             error_message: Error message
-            request_id: Optional request ID
-            session_id: Optional session ID
+            context: Optional request/session context
         """
+        ctx = context or AuditContext()
         event = AuditEvent(
             event_type=AuditEventType.TOOL_EXECUTION_FAILURE,
             timestamp=datetime.now(UTC).isoformat(),
-            user_id=user_id,
-            user_role=user_role,
+            user_id=user.user_id,
+            user_role=user.role,
             resource=tool_name,
             action="execute",
             success=False,
             error_message=error_message,
-            request_id=request_id,
-            session_id=session_id,
+            request_id=ctx.request_id,
+            session_id=ctx.session_id,
         )
         self._log_event(event)
 
     def log_resource_access(
         self,
-        user_id: str,
-        user_role: str,
+        user: AuditUser,
         resource_uri: str,
+        *,
         success: bool = True,
         error_message: str | None = None,
-        request_id: str | None = None,
-        session_id: str | None = None,
+        context: AuditContext | None = None,
     ) -> None:
         """
         Log resource access.
 
         Args:
-            user_id: User identifier
-            user_role: User role
+            user: Authenticated user metadata
             resource_uri: Resource URI
             success: Whether access was successful
             error_message: Optional error message
-            request_id: Optional request ID
-            session_id: Optional session ID
+            context: Optional request/session context
         """
+        ctx = context or AuditContext()
         event_type = AuditEventType.RESOURCE_ACCESS if success else AuditEventType.RESOURCE_ACCESS_DENIED
         event = AuditEvent(
             event_type=event_type,
             timestamp=datetime.now(UTC).isoformat(),
-            user_id=user_id,
-            user_role=user_role,
+            user_id=user.user_id,
+            user_role=user.role,
             resource=resource_uri,
             action="read",
             success=success,
             error_message=error_message,
-            request_id=request_id,
-            session_id=session_id,
+            request_id=ctx.request_id,
+            session_id=ctx.session_id,
         )
         self._log_event(event)
 

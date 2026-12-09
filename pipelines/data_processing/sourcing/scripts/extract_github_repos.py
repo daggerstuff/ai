@@ -40,7 +40,7 @@ def load_repo_map(map_path: Path) -> list[dict]:
     return repos
 
 
-def main() -> None:
+def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Extract data from GitHub repos identified in the hackathon research map",
     )
@@ -50,8 +50,10 @@ def main() -> None:
     parser.add_argument("--repo", default=None, help="Process a specific repo by full_name")
     parser.add_argument("--dry-run", action="store_true", help="List repos without downloading")
     parser.add_argument("--list", action="store_true", help="List repos and exit")
-    args = parser.parse_args()
+    return parser.parse_args()
 
+
+def _select_repos(args: argparse.Namespace) -> list[dict]:
     map_path = Path(args.map)
     if not map_path.exists():
         print(f"Error: Map file not found: {map_path}", file=sys.stderr)
@@ -65,22 +67,105 @@ def main() -> None:
         if not repos:
             print(f"Repo '{args.repo}' not found in map.", file=sys.stderr)
             sys.exit(1)
-    else:
-        repos = repos[: args.top]
+        return repos
+    return repos[: args.top]
+
+
+def _print_repo_list(repos: list[dict]) -> None:
+    print(f"\n{'Score':>6}  {'Repo':<60} {'Categories':<30}")
+    print(f"{'─' * 6}  {'─' * 60} {'─' * 30}")
+    for r in repos:
+        cats = ", ".join(r.get("matched_categories", []))
+        print(f"{r.get('score', 0):>6.1f}  {r['full_name']:<60} {cats:<30}")
+
+
+def _print_dry_run(repos: list[dict]) -> None:
+    print(f"\nWould process {len(repos)} repos:")
+    for r in repos:
+        print(f"  [{r.get('score', 0):.1f}] {r['full_name']} ({r.get('size_kb', 0)} KB)")
+
+
+def _safe_dataset_name(full_name: str) -> str:
+    safe_name = full_name.replace("/", "_")
+    if not safe_name.isidentifier():
+        safe_name = "".join(c if c.isalnum() or c == "_" else "_" for c in safe_name)
+    return safe_name
+
+
+def _process_repo(
+    repo: dict,
+    output_dir: Path,
+    succeeded: list[tuple[str, int]],
+    failed: list[tuple[str, str]],
+    skipped: list[str],
+) -> None:
+    full_name = repo["full_name"]
+    branch = repo.get("default_branch", "main")
+    license_name = repo.get("license", "")
+    categories = repo.get("matched_categories", [])
+
+    print(f"--- [{repo.get('score', 0):.1f}] {full_name} ({repo.get('size_kb', 0)} KB) ---")
+    print(f"  Categories: {', '.join(categories)}")
+    print(f"  License: {license_name or 'none'} | Branch: {branch}")
+
+    try:
+        adapter = GitHubRepoAdapter(
+            _safe_dataset_name(full_name),
+            output_dir,
+            repo=RepoSpec(
+                full_name=full_name,
+                branch=branch,
+                license_name=license_name,
+                matched_categories=tuple(categories),
+            ),
+        )
+        result = adapter.run()
+        if result and result.exists():
+            with result.open(encoding="utf-8") as _f:
+                count = sum(1 for _ in _f)
+            if count > 0:
+                print(f"  OK: {count} records -> {result}")
+                succeeded.append((full_name, count))
+                print()
+                return
+            print("  SKIP: 0 records (no recognized data files)")
+        else:
+            print("  SKIP: no output")
+        skipped.append(full_name)
+    except Exception as e:
+        print(f"  FAIL: {e}")
+        failed.append((full_name, str(e)))
+        traceback.print_exc()
+    print()
+
+
+def _print_summary(
+    succeeded: list[tuple[str, int]],
+    skipped: list[str],
+    failed: list[tuple[str, str]],
+) -> None:
+    print(f"{'=' * 70}")
+    print(f"  Summary: {len(succeeded)} succeeded, {len(skipped)} skipped, {len(failed)} failed")
+    if succeeded:
+        print(f"  Total records extracted: {sum(c for _, c in succeeded)}")
+        for name, count in succeeded:
+            print(f"    {name}: {count} records")
+    if skipped:
+        print(f"  Skipped (no data found): {', '.join(skipped)}")
+    if failed:
+        print(f"  Failed: {', '.join(n for n, _ in failed)}")
+    print(f"{'=' * 70}")
+
+
+def main() -> None:
+    args = _parse_args()
+    repos = _select_repos(args)
 
     if args.list:
-        print(f"\n{'Score':>6}  {'Repo':<60} {'Categories':<30}")
-        print(f"{'─' * 6}  {'─' * 60} {'─' * 30}")
-        for r in repos:
-            cats = ", ".join(r.get("matched_categories", []))
-            print(f"{r.get('score', 0):>6.1f}  {r['full_name']:<60} {cats:<30}")
+        _print_repo_list(repos)
         return
-
     if args.dry_run:
-        print(f"\nWould process {len(repos)} repos:")
-        for r in repos:
-            size_kb = r.get("size_kb", 0)
-            print(f"  [{r.get('score', 0):.1f}] {r['full_name']} ({size_kb} KB)")
+        _print_dry_run(repos)
         return
 
     output_dir = Path(args.output_dir)
@@ -96,64 +181,9 @@ def main() -> None:
     skipped: list[str] = []
 
     for repo in repos:
-        full_name = repo["full_name"]
-        score = repo.get("score", 0)
-        branch = repo.get("default_branch", "main")
-        license_name = repo.get("license", "")
-        categories = repo.get("matched_categories", [])
-        size_kb = repo.get("size_kb", 0)
+        _process_repo(repo, output_dir, succeeded, failed, skipped)
 
-        print(f"--- [{score:.1f}] {full_name} ({size_kb} KB) ---")
-        print(f"  Categories: {', '.join(categories)}")
-        print(f"  License: {license_name or 'none'} | Branch: {branch}")
-
-        # Safe dataset name: owner_repo (sanitized)
-        safe_name = full_name.replace("/", "_")
-        if not safe_name.isidentifier():
-            safe_name = "".join(c if c.isalnum() or c == "_" else "_" for c in safe_name)
-
-        try:
-            adapter = GitHubRepoAdapter(
-                safe_name,
-                output_dir,
-                repo=RepoSpec(
-                    full_name=full_name,
-                    branch=branch,
-                    license_name=license_name,
-                    matched_categories=tuple(categories),
-                ),
-            )
-            result = adapter.run()
-            if result and result.exists():
-                with result.open(encoding="utf-8") as _f:
-                    count = sum(1 for _ in _f)
-                if count > 0:
-                    print(f"  OK: {count} records -> {result}")
-                    succeeded.append((full_name, count))
-                else:
-                    print("  SKIP: 0 records (no recognized data files)")
-                    skipped.append(full_name)
-            else:
-                print("  SKIP: no output")
-                skipped.append(full_name)
-        except Exception as e:
-            print(f"  FAIL: {e}")
-            failed.append((full_name, str(e)))
-            traceback.print_exc()
-        print()
-
-    print(f"{'=' * 70}")
-    print(f"  Summary: {len(succeeded)} succeeded, {len(skipped)} skipped, {len(failed)} failed")
-    if succeeded:
-        total_records = sum(c for _, c in succeeded)
-        print(f"  Total records extracted: {total_records}")
-        for name, count in succeeded:
-            print(f"    {name}: {count} records")
-    if skipped:
-        print(f"  Skipped (no data found): {', '.join(skipped)}")
-    if failed:
-        print(f"  Failed: {', '.join(n for n, _ in failed)}")
-    print(f"{'=' * 70}")
+    _print_summary(succeeded, skipped, failed)
 
 
 if __name__ == "__main__":

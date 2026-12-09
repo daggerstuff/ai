@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from pipelines.data_processing.processors.integrity_test import (
+    IntegrityConfig,
     IntegrityReport,
     IntegrityViolation,
     check_record,
@@ -107,14 +108,14 @@ class TestCheckRecord:
     def test_message_too_long_chars(self):
         record = _make_valid_record()
         record["messages"][1]["content"] = "x" * 20001
-        violations = check_record(record, 0, max_message_chars=20000)
+        violations = check_record(record, 0, IntegrityConfig(max_message_chars=20000))
         assert any(v.check == "token_limits" for v in violations)
 
     def test_message_exceeds_token_limit(self):
         record = _make_valid_record()
         # 5000 chars / 4 = 1250 tokens > 1000 limit
         record["messages"][1]["content"] = "x" * 5000
-        violations = check_record(record, 0, max_tokens_per_message=1000)
+        violations = check_record(record, 0, IntegrityConfig(max_tokens_per_message=1000))
         assert any(v.check == "token_limits" and "token" in v.message for v in violations)
 
     def test_conversation_exceeds_token_limit(self):
@@ -122,7 +123,7 @@ class TestCheckRecord:
         # Each message ~10000 chars → ~2500 tokens, total ~7500 > 5000
         for msg in record["messages"]:
             msg["content"] = "y" * 10000
-        violations = check_record(record, 0, max_tokens_per_conversation=5000)
+        violations = check_record(record, 0, IntegrityConfig(max_tokens_per_conversation=5000))
         assert any(v.check == "token_limits" and "Conversation" in v.message for v in violations)
 
     def test_mojibake_replacement_char(self):
@@ -153,7 +154,7 @@ class TestCheckRecord:
         record = _make_valid_record()
         del record["source"]
         del record["task_type"]
-        violations = check_record(record, 0, check_v7_metadata=False)
+        violations = check_record(record, 0, IntegrityConfig(check_v7_metadata=False))
         assert not any(v.check == "v7_metadata" for v in violations)
 
     def test_v7_metadata_is_warning_not_error(self):
@@ -174,7 +175,7 @@ class TestCheckRecord:
     def test_shard_file_in_violation(self):
         record = _make_valid_record()
         record["messages"] = "invalid"
-        violations = check_record(record, 0, shard_file="shard_0000.jsonl")
+        violations = check_record(record, 0, IntegrityConfig(shard_file="shard_0000.jsonl"))
         assert violations[0].shard_file == "shard_0000.jsonl"
 
 

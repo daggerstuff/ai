@@ -26,10 +26,12 @@ Usage from ai/ repo root:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import logging
 import sys
 from collections.abc import Iterator
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -52,6 +54,51 @@ logger = logging.getLogger(__name__)
 _MAX_LOGGED_ERRORS = 50
 
 
+def _iter_jsonl_records(input_path: Path) -> Iterator[dict[str, Any]]:
+    with input_path.open("r", encoding="utf-8") as fh:
+        for raw_line in fh:
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                raw = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            yield _normalize(raw, input_path)
+
+
+def _iter_json_records(input_path: Path) -> Iterator[dict[str, Any]]:
+    with input_path.open("r", encoding="utf-8") as fh:
+        try:
+            data = json.load(fh)
+        except json.JSONDecodeError:
+            return
+    if isinstance(data, list):
+        for item in data:
+            yield _normalize(item, input_path)
+    elif isinstance(data, dict):
+        yield _normalize(data, input_path)
+
+
+def _iter_csv_records(input_path: Path) -> Iterator[dict[str, Any]]:
+    with input_path.open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            yield {
+                "raw_data": dict(row),
+                "metadata": {
+                    "source_family": "mental_health_conversations",
+                    "file_key": str(input_path),
+                },
+            }
+
+
+_RECORD_ITERATORS = {
+    ".jsonl": _iter_jsonl_records,
+    ".json": _iter_json_records,
+    ".csv": _iter_csv_records,
+}
+
+
 def iter_raw_records(input_path: Path) -> Iterator[dict[str, Any]]:
     """
     Yield raw records from a path. Accepts:
@@ -62,48 +109,12 @@ def iter_raw_records(input_path: Path) -> Iterator[dict[str, Any]]:
     """
     if input_path.is_dir():
         for child in sorted(input_path.rglob("*")):
-            if child.is_file() and child.suffix.lower() in {".jsonl", ".json", ".csv"}:
+            if child.is_file() and child.suffix.lower() in _RECORD_ITERATORS:
                 yield from iter_raw_records(child)
         return
 
-    suffix = input_path.suffix.lower()
-    if suffix == ".jsonl":
-        with input_path.open("r", encoding="utf-8") as fh:
-            for raw_line in fh:
-                line = raw_line.strip()
-                if not line:
-                    continue
-                try:
-                    raw = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                yield _normalize(raw, input_path)
-    elif suffix == ".json":
-        with input_path.open("r", encoding="utf-8") as fh:
-            try:
-                data = json.load(fh)
-            except json.JSONDecodeError:
-                return
-        if isinstance(data, list):
-            for item in data:
-                yield _normalize(item, input_path)
-        elif isinstance(data, dict):
-            yield _normalize(data, input_path)
-    elif suffix == ".csv":
-        # Lightweight CSV handling: read with csv.DictReader, treat each row
-        # as a raw record. Real hackathon CSVs vary; this is a best-effort path.
-        import csv
-
-        with input_path.open("r", encoding="utf-8", newline="") as fh:
-            reader = csv.DictReader(fh)
-            for row in reader:
-                yield {
-                    "raw_data": dict(row),
-                    "metadata": {
-                        "source_family": "mental_health_conversations",
-                        "file_key": str(input_path),
-                    },
-                }
+    if reader := _RECORD_ITERATORS.get(input_path.suffix.lower()):
+        yield from reader(input_path)
 
 
 def _normalize(raw: Any, source: Path) -> dict[str, Any]:
@@ -132,10 +143,7 @@ def _normalize(raw: Any, source: Path) -> dict[str, Any]:
     }
 
 
-def run_pass(input_path: Path, out_dir: Path, shard_size: int = SHARD_SIZE) -> dict[str, Any]:
-    """
-    Execute the safety pass over input. Returns the aggregate report dict.
-    """
+def _prepare_output_dirs(out_dir: Path) -> tuple[Path, Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     clear_dir = out_dir / "clear"
     toxic_dir = out_dir / "toxic_review"
@@ -150,128 +158,131 @@ def run_pass(input_path: Path, out_dir: Path, shard_size: int = SHARD_SIZE) -> d
     clear_dir.mkdir(exist_ok=True)
     toxic_dir.mkdir(exist_ok=True)
     report_dir.mkdir(exist_ok=True)
+    return clear_dir, toxic_dir, report_dir
 
-    processor = HackathonSafetyProcessor()
-    converter = ChatMLConverter()
 
-    total_raw = 0
-    total_clear = 0
-    total_toxic = 0
-    total_pii_findings = 0
-    pii_by_type: dict[str, int] = {}
-    tox_by_category: dict[str, int] = {}
-    clinical_match_count = 0
-    sample_toxic_findings: list[dict[str, Any]] = []
+def _flush_shard(records: list[dict[str, Any]], shard_dir: Path, idx: int) -> int:
+    if not records:
+        return idx
+    path = shard_dir / f"shard_{idx:05d}.jsonl"
+    with path.open("w", encoding="utf-8") as fh:
+        for r in records:
+            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+    records.clear()
+    return idx + 1
 
-    dropped_convert = 0
-    dropped_process = 0
-    logged_errors = 0
 
-    clear_shard: list[dict[str, Any]] = []
-    toxic_shard: list[dict[str, Any]] = []
-    clear_idx = 0
-    toxic_idx = 0
+@dataclass
+class _SafetyPassState:
+    clear_dir: Path
+    toxic_dir: Path
+    shard_size: int
+    processor: HackathonSafetyProcessor = field(default_factory=HackathonSafetyProcessor)
+    converter: ChatMLConverter = field(default_factory=ChatMLConverter)
+    total_raw: int = 0
+    total_clear: int = 0
+    total_toxic: int = 0
+    total_pii_findings: int = 0
+    pii_by_type: dict[str, int] = field(default_factory=dict)
+    tox_by_category: dict[str, int] = field(default_factory=dict)
+    clinical_match_count: int = 0
+    sample_toxic_findings: list[dict[str, Any]] = field(default_factory=list)
+    dropped_convert: int = 0
+    dropped_process: int = 0
+    logged_errors: int = 0
+    clear_shard: list[dict[str, Any]] = field(default_factory=list)
+    toxic_shard: list[dict[str, Any]] = field(default_factory=list)
+    clear_idx: int = 0
+    toxic_idx: int = 0
 
-    def flush_clear() -> None:
-        nonlocal clear_shard, clear_idx
-        if not clear_shard:
-            return
-        path = clear_dir / f"shard_{clear_idx:05d}.jsonl"
-        with path.open("w", encoding="utf-8") as fh:
-            for r in clear_shard:
-                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-        clear_idx += 1
-        clear_shard = []
+    def _log_drop(self, stage: str, exc: Exception) -> None:
+        if self.logged_errors < _MAX_LOGGED_ERRORS:
+            logger.warning("dropping record %d: %s: %s", self.total_raw, stage, exc)
+            self.logged_errors += 1
 
-    def flush_toxic() -> None:
-        nonlocal toxic_shard, toxic_idx
-        if not toxic_shard:
-            return
-        path = toxic_dir / f"shard_{toxic_idx:05d}.jsonl"
-        with path.open("w", encoding="utf-8") as fh:
-            for r in toxic_shard:
-                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-        toxic_idx += 1
-        toxic_shard = []
+    def _record_stats(self, report: SafetyReport) -> None:
+        for pii_type, count in report.pii_counts.items():
+            self.pii_by_type[pii_type] = self.pii_by_type.get(pii_type, 0) + count
+            self.total_pii_findings += count
 
-    for raw_record in iter_raw_records(input_path):
-        total_raw += 1
+        for cat in report.toxicity_triggered_categories:
+            self.tox_by_category[cat] = self.tox_by_category.get(cat, 0) + 1
+        self.clinical_match_count += len(report.clinical_matches_summary)
+
+        if len(self.sample_toxic_findings) < MIN_SAMPLE_FINDINGS and report.toxicity_findings_summary:
+            remaining = MIN_SAMPLE_FINDINGS - len(self.sample_toxic_findings)
+            self.sample_toxic_findings.extend(report.toxicity_findings_summary[: min(3, remaining)])
+
+    def process_record(self, raw_record: dict[str, Any]) -> None:
+        self.total_raw += 1
         try:
-            chatml = converter.convert(raw_record)
+            chatml = self.converter.convert(raw_record)
         except Exception as exc:
-            dropped_convert += 1
-            if logged_errors < _MAX_LOGGED_ERRORS:
-                logger.warning(
-                    "dropping record %d: ChatML conversion failed: %s",
-                    total_raw,
-                    exc,
-                )
-                logged_errors += 1
-            continue
+            self.dropped_convert += 1
+            self._log_drop("ChatML conversion failed", exc)
+            return
 
         try:
-            result = processor.process(chatml)
+            result = self.processor.process(chatml)
         except Exception as exc:
-            dropped_process += 1
-            if logged_errors < _MAX_LOGGED_ERRORS:
-                logger.warning(
-                    "dropping record %d: safety processing failed: %s",
-                    total_raw,
-                    exc,
-                )
-                logged_errors += 1
-            continue
+            self.dropped_process += 1
+            self._log_drop("safety processing failed", exc)
+            return
+
         report: SafetyReport = result.report
         cleaned = result.cleaned_record
-
-        # Aggregate PII stats
-        for pii_type, count in report.pii_counts.items():
-            pii_by_type[pii_type] = pii_by_type.get(pii_type, 0) + count
-            total_pii_findings += count
-
-        # Aggregate toxicity stats
-        for cat in report.toxicity_triggered_categories:
-            tox_by_category[cat] = tox_by_category.get(cat, 0) + 1
-        clinical_match_count += len(report.clinical_matches_summary)
-
-        if len(sample_toxic_findings) < MIN_SAMPLE_FINDINGS and report.toxicity_findings_summary:
-            remaining = 50 - len(sample_toxic_findings)
-            sample_toxic_findings.extend(report.toxicity_findings_summary[: min(3, remaining)])
+        self._record_stats(report)
 
         if report.routed_to_toxic_review:
-            total_toxic += 1
-            toxic_shard.append(cleaned)
-            if len(toxic_shard) >= shard_size:
-                flush_toxic()
+            self.total_toxic += 1
+            self.toxic_shard.append(cleaned)
+            if len(self.toxic_shard) >= self.shard_size:
+                self.toxic_idx = _flush_shard(self.toxic_shard, self.toxic_dir, self.toxic_idx)
         else:
-            total_clear += 1
-            clear_shard.append(cleaned)
-            if len(clear_shard) >= shard_size:
-                flush_clear()
+            self.total_clear += 1
+            self.clear_shard.append(cleaned)
+            if len(self.clear_shard) >= self.shard_size:
+                self.clear_idx = _flush_shard(self.clear_shard, self.clear_dir, self.clear_idx)
 
-    flush_clear()
-    flush_toxic()
+    def flush_all(self) -> None:
+        self.clear_idx = _flush_shard(self.clear_shard, self.clear_dir, self.clear_idx)
+        self.toxic_idx = _flush_shard(self.toxic_shard, self.toxic_dir, self.toxic_idx)
 
-    aggregate = {
-        "input_path": str(input_path),
-        "out_dir": str(out_dir),
-        "totals": {
-            "raw_records": total_raw,
-            "clear_records": total_clear,
-            "routed_toxic_review": total_toxic,
-            "dropped_convert_errors": dropped_convert,
-            "dropped_process_errors": dropped_process,
-        },
-        "pii": {
-            "total_findings": total_pii_findings,
-            "by_type": pii_by_type,
-        },
-        "toxicity": {
-            "by_category": tox_by_category,
-            "clinical_matches_downgraded": clinical_match_count,
-            "sample_findings": sample_toxic_findings,
-        },
-    }
+    def build_aggregate(self, input_path: Path, out_dir: Path) -> dict[str, Any]:
+        return {
+            "input_path": str(input_path),
+            "out_dir": str(out_dir),
+            "totals": {
+                "raw_records": self.total_raw,
+                "clear_records": self.total_clear,
+                "routed_toxic_review": self.total_toxic,
+                "dropped_convert_errors": self.dropped_convert,
+                "dropped_process_errors": self.dropped_process,
+            },
+            "pii": {
+                "total_findings": self.total_pii_findings,
+                "by_type": self.pii_by_type,
+            },
+            "toxicity": {
+                "by_category": self.tox_by_category,
+                "clinical_matches_downgraded": self.clinical_match_count,
+                "sample_findings": self.sample_toxic_findings,
+            },
+        }
+
+
+def run_pass(input_path: Path, out_dir: Path, shard_size: int = SHARD_SIZE) -> dict[str, Any]:
+    """
+    Execute the safety pass over input. Returns the aggregate report dict.
+    """
+    clear_dir, toxic_dir, report_dir = _prepare_output_dirs(out_dir)
+    state = _SafetyPassState(clear_dir=clear_dir, toxic_dir=toxic_dir, shard_size=shard_size)
+
+    for raw_record in iter_raw_records(input_path):
+        state.process_record(raw_record)
+
+    state.flush_all()
+    aggregate = state.build_aggregate(input_path, out_dir)
 
     report_path = report_dir / "safety_report.json"
     with report_path.open("w", encoding="utf-8") as fh:

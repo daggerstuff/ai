@@ -371,6 +371,22 @@ class V7Deduplicator:
                 return True
         return False
 
+    def _resolve_existing_hash(
+        self,
+        record: dict,
+        content_hash: str,
+        stage_priority: int,
+        is_edge: bool,
+    ) -> tuple[bool, str | None]:
+        existing_stage = self._hash_map[content_hash][1]
+        if stage_priority > existing_stage:
+            self._hash_map[content_hash] = (record, stage_priority)
+            self.stats.stage_conflicts_resolved += 1
+            if is_edge:
+                self.stats.edge_cases_preserved += 1
+            return True, "replaced"
+        return False, "exact"
+
     def _evaluate(
         self,
         record: dict,
@@ -383,34 +399,21 @@ class V7Deduplicator:
         if is_edge:
             self._edge_case_hashes.add(content_hash)
             if content_hash in self._hash_map:
-                existing_stage = self._hash_map[content_hash][1]
-                if stage_priority > existing_stage:
-                    self._hash_map[content_hash] = (record, stage_priority)
-                    self.stats.stage_conflicts_resolved += 1
-                    self.stats.edge_cases_preserved += 1
-                    return True, "replaced"
-                return False, "exact"
+                return self._resolve_existing_hash(record, content_hash, stage_priority, is_edge=True)
             self._hash_map[content_hash] = (record, stage_priority)
             self.stats.edge_cases_preserved += 1
             return True, None
 
         if content_hash in self._hash_map:
-            existing_stage = self._hash_map[content_hash][1]
-            if stage_priority > existing_stage:
-                self._hash_map[content_hash] = (record, stage_priority)
-                self.stats.stage_conflicts_resolved += 1
-                return True, "replaced"
-            return False, "exact"
+            return self._resolve_existing_hash(record, content_hash, stage_priority, is_edge=False)
 
         if content_hash in self._edge_case_hashes:
             return False, "exact"
 
-        # Near-dedup check
         tokens = compute_token_set(text)
         if self._is_near_duplicate(tokens, content_hash):
             return False, "near"
 
-        # Passed all checks — keep this record
         self._hash_map[content_hash] = (record, stage_priority)
         self._token_sets.append((tokens, content_hash))
         return True, None

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ai.pipelines.data_processing.journal.integration.pipeline_integration_service import (
+    IntegrationOptions,
     PipelineIntegrationService,
 )
 from ai.pipelines.data_processing.journal.models.dataset_models import (
@@ -110,12 +111,14 @@ class BatchConverter:
                 conversion_result = self.integration_service.integrate_dataset(
                     dataset=dataset,
                     integration_plan=integration_plan,
-                    existing_dataset_path=existing_path_str,
-                    output_path=str(output_path),
-                    target_format=target_format,
-                    validate=True,
-                    merge=existing_path_str is not None,
-                    quality_check=True,
+                    options=IntegrationOptions(
+                        existing_dataset_path=existing_path_str,
+                        output_path=str(output_path),
+                        target_format=target_format,
+                        validate=True,
+                        merge=existing_path_str is not None,
+                        quality_check=True,
+                    ),
                 )
 
                 if conversion_result.get("success"):
@@ -213,12 +216,14 @@ class BatchConverter:
                 result = self.integration_service.integrate_dataset(
                     dataset=dataset,
                     integration_plan=integration_plan,
-                    existing_dataset_path=existing_path_str,
-                    output_path=str(output_path),
-                    target_format=target_format,
-                    validate=True,
-                    merge=existing_path_str is not None,
-                    quality_check=True,
+                    options=IntegrationOptions(
+                        existing_dataset_path=existing_path_str,
+                        output_path=str(output_path),
+                        target_format=target_format,
+                        validate=True,
+                        merge=existing_path_str is not None,
+                        quality_check=True,
+                    ),
                 )
 
                 if result.get("success"):

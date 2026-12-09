@@ -8,6 +8,7 @@ for therapeutic datasets.
 import logging
 import time
 from datetime import UTC, datetime
+from typing import Any
 
 import requests
 
@@ -39,6 +40,27 @@ class DryadClient:
             time.sleep(self.rate_limit_delay - time_since_last)
         self.last_request_time = time.time()
 
+    @staticmethod
+    def _extract_datasets_list(data: Any) -> list[dict]:
+        if isinstance(data, list):
+            return data
+        return data.get("results") or data.get("data") or []
+
+    def _collect_page_sources(
+        self,
+        datasets: list[dict],
+        all_sources: list[DatasetSource],
+        max_results: int,
+    ) -> None:
+        for dataset in datasets:
+            try:
+                if source := self._parse_dataset(dataset):
+                    all_sources.append(source)
+                    if len(all_sources) >= max_results:
+                        break
+            except Exception as e:
+                logger.warning(f"Error parsing Dryad dataset: {e}")
+
     def search(
         self,
         keywords: list[str],
@@ -54,12 +76,10 @@ class DryadClient:
         Returns:
             List of DatasetSource objects
         """
-        all_sources = []
+        all_sources: list[DatasetSource] = []
         page = 1
 
-        # Build search query
         query = " OR ".join([f'"{kw}"' for kw in keywords])
-        # Add therapeutic terms
         therapeutic_terms = ["therapy", "counseling", "psychotherapy", "mental health"]
         query += " OR " + " OR ".join([f'"{term}"' for term in therapeutic_terms])
 
@@ -73,38 +93,14 @@ class DryadClient:
                     "per_page": min(self.page_size, max_results - len(all_sources)),
                 }
 
-                url = f"{self.base_url}/datasets"
-                response = requests.get(url, params=params, timeout=30)
+                response = requests.get(f"{self.base_url}/datasets", params=params, timeout=30)
                 response.raise_for_status()
-                data = response.json()
-
-                if not isinstance(data, list):
-                    if "results" in data:
-                        datasets = data["results"]
-                    elif "data" in data:
-                        datasets = data["data"]
-                    else:
-                        datasets = []
-                else:
-                    datasets = data
-
+                datasets = self._extract_datasets_list(response.json())
                 if not datasets:
                     break
 
-                for dataset in datasets:
-                    try:
-                        source = self._parse_dataset(dataset)
-                        if source:
-                            all_sources.append(source)
-                            if len(all_sources) >= max_results:
-                                break
-                    except Exception as e:
-                        logger.warning(f"Error parsing Dryad dataset: {e}")
-                        continue
-
+                self._collect_page_sources(datasets, all_sources, max_results)
                 page += 1
-                if len(all_sources) >= max_results:
-                    break
 
             logger.info(f"Found {len(all_sources)} datasets from Dryad")
             return all_sources[:max_results]

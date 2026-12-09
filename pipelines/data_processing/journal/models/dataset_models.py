@@ -302,3 +302,14 @@ class ResearchSession:
         if self.current_phase not in self.VALID_PHASES:
             errors.append(f"current_phase must be one of {self.VALID_PHASES}")
         return errors
+
+
+@dataclass
+class EvaluationUpdate:
+    """Fields that can be updated on a dataset evaluation."""
+
+    therapeutic_relevance: int | None = None
+    data_structure_quality: int | None = None
+    training_integration: int | None = None
+    ethical_accessibility: int | None = None
+    priority_tier: str | None = None

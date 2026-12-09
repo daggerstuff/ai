@@ -12,7 +12,7 @@ from typing import Any
 
 from ai.pipelines.data_processing.research_system.models import DatasetSource
 
-from .base_client import APIError, BaseAPIClient
+from .base_client import APIError, BaseAPIClient, RequestOptions
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ class PubMedClient(BaseAPIClient):
         if self.email:
             request_params["email"] = self.email
 
-        return self._make_request(endpoint, request_params, use_cache=use_cache)
+        return self._make_request(endpoint, request_params, options=RequestOptions(use_cache=use_cache))
 
     def build_search_query(
         self,
@@ -243,6 +243,40 @@ class PubMedClient(BaseAPIClient):
 
         return articles
 
+    @staticmethod
+    def _extract_authors(article_node: ET.Element) -> list[str]:
+        authors = []
+        author_list = article_node.find("AuthorList")
+        if author_list is None:
+            return authors
+        for author in author_list.findall("Author"):
+            last_name = author.find("LastName")
+            fore_name = author.find("ForeName")
+            if last_name is not None and fore_name is not None:
+                authors.append(f"{fore_name.text} {last_name.text}")
+        return authors
+
+    @staticmethod
+    def _extract_doi(article_node: ET.Element) -> str | None:
+        for article_id in article_node.findall(".//ArticleId"):
+            if article_id.get("IdType") == "doi":
+                return article_id.text
+        return None
+
+    @staticmethod
+    def _extract_keywords(medline: ET.Element) -> list[str]:
+        keywords = []
+        keyword_list = medline.find("KeywordList")
+        if keyword_list is not None:
+            keywords.extend(kw.text for kw in keyword_list.findall(".//Keyword") if kw.text)
+        mesh_list = medline.find("MeshHeadingList")
+        if mesh_list is not None:
+            for mesh_heading in mesh_list.findall("MeshHeading"):
+                descriptor = mesh_heading.find("DescriptorName")
+                if descriptor is not None and descriptor.text:
+                    keywords.append(descriptor.text)
+        return keywords
+
     def _extract_article_data(self, article_elem: ET.Element) -> dict[str, Any] | None:
         """
         Extract article data from XML element.
@@ -257,74 +291,27 @@ class PubMedClient(BaseAPIClient):
         if medline is None:
             return None
 
-        # Extract PMID
         pmid_elem = medline.find("PMID")
         pmid = pmid_elem.text if pmid_elem is not None else None
-
         if not pmid:
             return None
 
-        # Extract article metadata
         article_node = medline.find("Article")
         if article_node is None:
             return None
 
-        # Title
         title_elem = article_node.find(".//ArticleTitle")
         title = title_elem.text if title_elem is not None else ""
-
-        # Abstract
-        abstract_parts = []
-        for abstract_text in article_node.findall(".//AbstractText"):
-            if abstract_text.text:
-                abstract_parts.append(abstract_text.text)
-        abstract = " ".join(abstract_parts)
-
-        # Authors
-        authors = []
-        author_list = article_node.find("AuthorList")
-        if author_list is not None:
-            for author in author_list.findall("Author"):
-                last_name = author.find("LastName")
-                fore_name = author.find("ForeName")
-                if last_name is not None and fore_name is not None:
-                    authors.append(f"{fore_name.text} {last_name.text}")
-
-        # Publication date
-        pub_date_elem = article_node.find(".//PubDate")
-        pub_date = self._parse_pub_date(pub_date_elem)
-
-        # DOI
-        doi = None
-        for article_id in article_node.findall(".//ArticleId"):
-            if article_id.get("IdType") == "doi":
-                doi = article_id.text
-                break
-
-        # Keywords
-        keywords = []
-        keyword_list = medline.find("KeywordList")
-        if keyword_list is not None:
-            for keyword in keyword_list.findall(".//Keyword"):
-                if keyword.text:
-                    keywords.append(keyword.text)
-
-        # MeSH terms
-        mesh_list = medline.find("MeshHeadingList")
-        if mesh_list is not None:
-            for mesh_heading in mesh_list.findall("MeshHeading"):
-                descriptor = mesh_heading.find("DescriptorName")
-                if descriptor is not None and descriptor.text:
-                    keywords.append(descriptor.text)
+        abstract = " ".join(part.text for part in article_node.findall(".//AbstractText") if part.text)
 
         return {
             "pmid": pmid,
             "title": title,
             "abstract": abstract,
-            "authors": authors,
-            "publication_date": pub_date,
-            "doi": doi,
-            "keywords": keywords,
+            "authors": self._extract_authors(article_node),
+            "publication_date": self._parse_pub_date(article_node.find(".//PubDate")),
+            "doi": self._extract_doi(article_node),
+            "keywords": self._extract_keywords(medline),
             "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
         }
 

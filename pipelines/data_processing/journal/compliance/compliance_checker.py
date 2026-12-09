@@ -12,6 +12,7 @@ from ai.pipelines.data_processing.journal.compliance.audit_logger import AuditLo
 from ai.pipelines.data_processing.journal.compliance.encryption_manager import EncryptionManager
 from ai.pipelines.data_processing.journal.compliance.hipaa_validator import (
     HIPAAComplianceResult,
+    HIPAAValidationContext,
     HIPAAValidator,
 )
 from ai.pipelines.data_processing.journal.compliance.license_checker import (
@@ -178,10 +179,12 @@ class ComplianceChecker:
             result.hipaa_compliance = self.hipaa_validator.validate_hipaa_compliance(
                 source_id=source.source_id,
                 dataset_description=f"{source.title} {source.abstract}",
-                metadata=metadata,
-                encryption_status=encryption_status,
-                access_control_status={"implemented": True},  # Assume access controls
-                audit_logging_status=audit_logging_status,
+                context=HIPAAValidationContext(
+                    metadata=metadata,
+                    encryption_status=encryption_status,
+                    access_control_status={"implemented": True},  # Assume access controls
+                    audit_logging_status=audit_logging_status,
+                ),
             )
 
             # Log HIPAA validation

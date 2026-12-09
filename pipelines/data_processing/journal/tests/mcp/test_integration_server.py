@@ -21,30 +21,20 @@ from ai.pipelines.data_processing.journal.tests.mcp._stubs import (
 @pytest.fixture
 def integration_server(
     monkeypatch,
-    sample_research_session,
-    sample_dataset_source,
-    sample_evaluation,
-    sample_acquired_dataset,
-    sample_integration_plan,
+    stub_session_bundle,
 ) -> tuple[MCPServer, FakeCommandHandlerService]:
     """Provide an MCPServer instance wired with the fake command handler service."""
-    report = {
-        "report_id": f"report_{sample_research_session.session_id}",
-        "session_id": sample_research_session.session_id,
+    session = stub_session_bundle.session
+    stub_session_bundle.report = {
+        "report_id": f"report_{session.session_id}",
+        "session_id": session.session_id,
         "report_type": "summary_report",
         "format": "json",
         "generated_date": datetime.now(UTC).isoformat(),
         "content": {"summary": "Test summary"},
         "file_path": None,
     }
-    fake_service = FakeCommandHandlerService(
-        session=sample_research_session,
-        sources=[sample_dataset_source],
-        evaluations=[sample_evaluation],
-        acquisitions=[sample_acquired_dataset],
-        integration_plans=[sample_integration_plan],
-        report=report,
-    )
+    fake_service = FakeCommandHandlerService(stub_session_bundle)
 
     monkeypatch.setattr(
         server_module,

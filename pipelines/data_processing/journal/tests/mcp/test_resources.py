@@ -1,4 +1,5 @@
 import json
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -21,26 +22,30 @@ from ai.pipelines.data_processing.journal.orchestrator.types import (
 )
 
 
+@dataclass
+class _OrchestratorData:
+    """Bundled state for _FakeOrchestrator."""
+
+    session_id: str
+    progress: ResearchProgress
+    history: list[ProgressSnapshot]
+    state: SessionState
+    activity_log: list[ResearchLog]
+    error_log: list[dict[str, Any]]
+    report: dict[str, Any]
+
+
 class _FakeOrchestrator:
     """Simple orchestrator stub for resource tests."""
 
-    def __init__(
-        self,
-        session_id: str,
-        progress: ResearchProgress,
-        history: list[ProgressSnapshot],
-        state: SessionState,
-        activity_log: list[ResearchLog],
-        error_log: list[dict[str, Any]],
-        report: dict[str, Any],
-    ) -> None:
-        self._session_id = session_id
-        self._progress = progress
-        self._history = history
-        self._state = state
-        self._activity_log = activity_log
-        self._error_log = error_log
-        self._report = report
+    def __init__(self, data: _OrchestratorData) -> None:
+        self._session_id = data.session_id
+        self._progress = data.progress
+        self._history = data.history
+        self._state = data.state
+        self._activity_log = data.activity_log
+        self._error_log = data.error_log
+        self._report = data.report
 
     def _ensure_session(self, session_id: str) -> None:
         if session_id != self._session_id:
@@ -110,13 +115,15 @@ def _build_orchestrator(
     report = progress_report or {"summary": "steady progress"}
 
     return _FakeOrchestrator(
-        session_id=session_id,
-        progress=progress,
-        history=history,
-        state=session_state,
-        activity_log=activity_log,
-        error_log=error_log,
-        report=report,
+        _OrchestratorData(
+            session_id=session_id,
+            progress=progress,
+            history=history,
+            state=session_state,
+            activity_log=activity_log,
+            error_log=error_log,
+            report=report,
+        )
     )
 
 

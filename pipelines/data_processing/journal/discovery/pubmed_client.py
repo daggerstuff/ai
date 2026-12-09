@@ -239,77 +239,56 @@ class PubMedClient:
 
         return sources
 
+    @staticmethod
+    def _find_first(article: ET.Element, *paths: str) -> ET.Element | None:
+        for path in paths:
+            if (elem := article.find(path)) is not None:
+                return elem
+        return None
+
+    @staticmethod
+    def _extract_article_authors(article: ET.Element) -> list[str]:
+        authors = []
+        for author in article.findall(".//Author"):
+            last_name = author.findtext("LastName", "")
+            first_name = author.findtext("ForeName", "")
+            if last_name or first_name:
+                authors.append(f"{first_name} {last_name}".strip())
+        return authors
+
+    @staticmethod
+    def _extract_url_and_source_id(article: ET.Element) -> tuple[str, str]:
+        pmc_id_elem = article.find(".//ArticleId[@IdType='pmc']")
+        if pmc_id_elem is not None:
+            pmc_id = pmc_id_elem.text
+            return f"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC{pmc_id}/", f"pubmed_{pmc_id}"
+
+        pmid_elem = article.find(".//ArticleId[@IdType='pubmed']")
+        if pmid_elem is not None:
+            pmid = pmid_elem.text
+            return f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/", f"pubmed_{pmid}"
+
+        return "https://www.ncbi.nlm.nih.gov/pmc/", "pubmed_unknown"
+
     def _parse_article(self, article: ET.Element) -> DatasetSource | None:
         """Parse a single article element into a DatasetSource."""
         try:
-            # Extract title
-            title_elem = article.find(".//ArticleTitle")
-            if title_elem is None:
-                title_elem = article.find(".//title-group/article-title")
+            title_elem = self._find_first(article, ".//ArticleTitle", ".//title-group/article-title")
             title = title_elem.text if title_elem is not None else "Untitled"
 
-            # Extract authors
-            authors = []
-            author_list = article.findall(".//Author")
-            for author in author_list:
-                last_name = author.findtext("LastName", "")
-                first_name = author.findtext("ForeName", "")
-                if last_name or first_name:
-                    authors.append(f"{first_name} {last_name}".strip())
-
-            # Extract publication date
-            pub_date_elem = article.find(".//PubDate")
-            if pub_date_elem is None:
-                pub_date_elem = article.find(".//article-meta/pub-date")
+            authors = self._extract_article_authors(article)
+            pub_date_elem = self._find_first(article, ".//PubDate", ".//article-meta/pub-date")
             pub_date = self._parse_date(pub_date_elem)
 
-            # Extract DOI
-            doi_elem = article.find(".//ArticleId[@IdType='doi']")
-            if doi_elem is None:
-                doi_elem = article.find(".//article-id[@pub-id-type='doi']")
+            doi_elem = self._find_first(article, ".//ArticleId[@IdType='doi']", ".//article-id[@pub-id-type='doi']")
             doi = doi_elem.text if doi_elem is not None else None
 
-            # Extract abstract
-            abstract_elem = article.find(".//Abstract/AbstractText")
-            if abstract_elem is None:
-                abstract_elem = article.find(".//abstract/p")
+            abstract_elem = self._find_first(article, ".//Abstract/AbstractText", ".//abstract/p")
             abstract = abstract_elem.text if abstract_elem is not None else ""
 
-            # Extract keywords
-            keywords = []
-            keyword_list = article.findall(".//Keyword")
-            for keyword in keyword_list:
-                if keyword.text:
-                    keywords.append(keyword.text)
-
-            # Extract URL (PMC link)
-            pmc_id_elem = article.find(".//ArticleId[@IdType='pmc']")
-            if pmc_id_elem is not None:
-                pmc_id = pmc_id_elem.text
-                url = f"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC{pmc_id}/"
-            else:
-                # Fallback to PubMed link
-                pmid_elem = article.find(".//ArticleId[@IdType='pubmed']")
-                if pmid_elem is not None:
-                    pmid = pmid_elem.text
-                    url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
-                else:
-                    url = "https://www.ncbi.nlm.nih.gov/pmc/"
-
-            # Check for data availability indicators
+            keywords = [kw.text for kw in article.findall(".//Keyword") if kw.text]
+            url, source_id = self._extract_url_and_source_id(article)
             data_availability = self._detect_data_availability(abstract, title)
-
-            # Generate source ID
-            source_id = (
-                f"pubmed"
-                f"_{
-                    pmc_id_elem.text
-                    if pmc_id_elem is not None
-                    else pmid_elem.text
-                    if pmid_elem is not None
-                    else ('unknown')
-                }"
-            )
 
             return DatasetSource(
                 source_id=source_id,

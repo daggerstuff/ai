@@ -11,6 +11,7 @@ import inspect
 import logging
 import uuid
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -26,6 +27,29 @@ logger = logging.getLogger(__name__)
 
 class OperationCancelledError(Exception):
     """Raised when an operation is cancelled."""
+
+
+@dataclass
+class AsyncExecutionRequest:
+    """Parameters for executing an async tool operation."""
+
+    operation_id: str
+    tool_name: str
+    tool_executor: Callable
+    params: dict[str, Any]
+    session_id: str | None = None
+    timeout: float | None = None
+    progress_callback: Callable[[ProgressUpdate], None] | None = None
+
+
+@dataclass
+class ProgressPayload:
+    """Progress update payload for an active async operation."""
+
+    status: ProgressStatus
+    progress_percent: float
+    message: str
+    metadata: dict[str, Any] | None = None
 
 
 class AsyncToolExecutor:
@@ -62,27 +86,12 @@ class AsyncToolExecutor:
         # Lock for thread-safe operations
         self._lock = asyncio.Lock()
 
-    async def execute_async(
-        self,
-        operation_id: str,
-        tool_name: str,
-        tool_executor: Callable,
-        params: dict[str, Any],
-        session_id: str | None = None,
-        timeout: float | None = None,
-        progress_callback: Callable[[ProgressUpdate], None] | None = None,
-    ) -> dict[str, Any]:
+    async def execute_async(self, request: AsyncExecutionRequest) -> dict[str, Any]:
         """
         Execute tool asynchronously with operation tracking.
 
         Args:
-            operation_id: Unique operation ID
-            tool_name: Name of tool being executed
-            tool_executor: Async function to execute the tool
-            params: Tool parameters
-            session_id: Optional session ID
-            timeout: Optional timeout in seconds (uses default if not provided)
-            progress_callback: Optional callback for progress updates
+            request: Async execution parameters and callbacks
 
         Returns:
             Tool execution result
@@ -91,8 +100,10 @@ class AsyncToolExecutor:
             MCPError: If execution fails or is cancelled
             OperationCancelledError: If operation is cancelled
         """
-        # Use provided timeout or default
-        timeout = timeout or self.default_timeout
+        operation_id = request.operation_id
+        tool_name = request.tool_name
+        session_id = request.session_id
+        timeout = request.timeout or self.default_timeout
 
         # Create cancellation flag
         cancellation_flag = asyncio.Event()
@@ -101,36 +112,25 @@ class AsyncToolExecutor:
             self._operation_metadata[operation_id] = {
                 "tool_name": tool_name,
                 "session_id": session_id,
-                "params": params,
+                "params": request.params,
                 "started_at": datetime.now(UTC),
                 "status": ProgressStatus.PENDING,
             }
 
         # Subscribe to progress updates if callback provided
-        if progress_callback:
-            await self.progress_streamer.subscribe(operation_id, progress_callback, session_id=session_id)
+        if request.progress_callback:
+            await self.progress_streamer.subscribe(operation_id, request.progress_callback, session_id=session_id)
 
         try:
             # Send initial progress update
             await self._send_progress_update(
                 operation_id,
                 session_id or "unknown",
-                ProgressStatus.RUNNING,
-                0.0,
-                f"Starting {tool_name}",
+                ProgressPayload(ProgressStatus.RUNNING, 0.0, f"Starting {tool_name}"),
             )
 
             # Create execution task
-            execution_task = asyncio.create_task(
-                self._execute_with_progress(
-                    operation_id,
-                    tool_name,
-                    tool_executor,
-                    params,
-                    session_id,
-                    cancellation_flag,
-                )
-            )
+            execution_task = asyncio.create_task(self._execute_with_progress(request, cancellation_flag))
 
             async with self._lock:
                 self._active_operations[operation_id] = execution_task
@@ -146,9 +146,7 @@ class AsyncToolExecutor:
                 await self._send_progress_update(
                     operation_id,
                     session_id or "unknown",
-                    ProgressStatus.COMPLETED,
-                    100.0,
-                    f"{tool_name} completed successfully",
+                    ProgressPayload(ProgressStatus.COMPLETED, 100.0, f"{tool_name} completed successfully"),
                 )
 
                 return result
@@ -166,9 +164,7 @@ class AsyncToolExecutor:
                 await self._send_progress_update(
                     operation_id,
                     session_id or "unknown",
-                    ProgressStatus.CANCELLED,
-                    0.0,
-                    f"{tool_name} was cancelled",
+                    ProgressPayload(ProgressStatus.CANCELLED, 0.0, f"{tool_name} was cancelled"),
                 )
                 raise MCPError(
                     MCPErrorCode.TOOL_EXECUTION_ERROR,
@@ -184,10 +180,12 @@ class AsyncToolExecutor:
             await self._send_progress_update(
                 operation_id,
                 session_id or "unknown",
-                ProgressStatus.FAILED,
-                0.0,
-                f"{tool_name} failed: {e!s}",
-                {"error": str(e), "error_type": type(e).__name__},
+                ProgressPayload(
+                    ProgressStatus.FAILED,
+                    0.0,
+                    f"{tool_name} failed: {e!s}",
+                    {"error": str(e), "error_type": type(e).__name__},
+                ),
             )
             logger.exception(f"Error executing async tool {tool_name}")
             raise MCPError(
@@ -201,27 +199,23 @@ class AsyncToolExecutor:
             async with self._lock:
                 self._active_operations.pop(operation_id, None)
                 self._cancellation_flags.pop(operation_id, None)
-                if progress_callback:
-                    await self.progress_streamer.unsubscribe(operation_id, progress_callback, session_id=session_id)
+                if request.progress_callback:
+                    await self.progress_streamer.unsubscribe(
+                        operation_id,
+                        request.progress_callback,
+                        session_id=session_id,
+                    )
 
     async def _execute_with_progress(
         self,
-        operation_id: str,
-        tool_name: str,
-        tool_executor: Callable,
-        params: dict[str, Any],
-        session_id: str | None,
+        request: AsyncExecutionRequest,
         cancellation_flag: asyncio.Event,
     ) -> dict[str, Any]:
         """
         Execute tool with progress tracking and cancellation support.
 
         Args:
-            operation_id: Operation ID
-            tool_name: Tool name
-            tool_executor: Tool executor function
-            params: Tool parameters
-            session_id: Optional session ID
+            request: Async execution parameters
             cancellation_flag: Cancellation flag
 
         Returns:
@@ -230,34 +224,34 @@ class AsyncToolExecutor:
         Raises:
             OperationCancelledError: If operation is cancelled
         """
+        operation_id = request.operation_id
+        tool_name = request.tool_name
+        tool_executor = request.tool_executor
+
         # Check for cancellation before starting
         if cancellation_flag.is_set():
             raise OperationCancelledError(f"Operation {operation_id} was cancelled")
 
-        # Execute tool
-        # If tool_executor accepts a progress_callback, pass it
-        # Otherwise, just call it directly
         try:
-            # Check if tool_executor accepts progress_callback parameter
-
             sig = inspect.signature(tool_executor)
             if "progress_callback" in sig.parameters:
-                # Create progress callback wrapper
+
                 async def progress_wrapper(progress: float, message: str = "") -> None:
                     if cancellation_flag.is_set():
                         raise OperationCancelledError(f"Operation {operation_id} was cancelled")
                     await self._send_progress_update(
                         operation_id,
-                        session_id or "unknown",
-                        ProgressStatus.RUNNING,
-                        progress,
-                        message or f"{tool_name} in progress",
+                        request.session_id or "unknown",
+                        ProgressPayload(
+                            ProgressStatus.RUNNING,
+                            progress,
+                            message or f"{tool_name} in progress",
+                        ),
                     )
 
-                result = await tool_executor(params, progress_callback=progress_wrapper)
+                result = await tool_executor(request.params, progress_callback=progress_wrapper)
             else:
-                # No progress callback support, execute directly
-                result = await tool_executor(params)
+                result = await tool_executor(request.params)
 
             # Check for cancellation after execution
             if cancellation_flag.is_set():
@@ -277,10 +271,7 @@ class AsyncToolExecutor:
         self,
         operation_id: str,
         session_id: str,
-        status: ProgressStatus,
-        progress_percent: float,
-        message: str,
-        metadata: dict[str, Any] | None = None,
+        payload: ProgressPayload,
     ) -> None:
         """
         Send progress update.
@@ -288,19 +279,16 @@ class AsyncToolExecutor:
         Args:
             operation_id: Operation ID
             session_id: Session ID
-            status: Progress status
-            progress_percent: Progress percentage (0-100)
-            message: Progress message
-            metadata: Optional metadata
+            payload: Progress status, percentage, message, and metadata
         """
         update = ProgressUpdate(
             operation_id=operation_id,
             session_id=session_id,
-            status=status,
-            progress_percent=progress_percent,
-            message=message,
+            status=payload.status,
+            progress_percent=payload.progress_percent,
+            message=payload.message,
             timestamp=datetime.now(UTC),
-            metadata=metadata or {},
+            metadata=payload.metadata or {},
         )
 
         await self.progress_streamer.broadcast_update(update)
@@ -308,7 +296,7 @@ class AsyncToolExecutor:
         # Update operation metadata
         async with self._lock:
             if operation_id in self._operation_metadata:
-                self._operation_metadata[operation_id]["status"] = status
+                self._operation_metadata[operation_id]["status"] = payload.status
                 self._operation_metadata[operation_id]["last_update"] = datetime.now(UTC)
 
     async def cancel_operation(self, operation_id: str) -> bool:

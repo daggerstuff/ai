@@ -405,7 +405,6 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
         description: str,
         outcome: str,
         source_id: str | None = None,
-        duration_minutes: int = 0,
     ) -> None:
         """Record a research activity entry for the session."""
         log_entry = ResearchLog(
@@ -414,7 +413,6 @@ class ResearchOrchestrator(WorkflowMixin, ProgressReportingMixin, RetryMixin):
             source_id=source_id,
             description=description,
             outcome=outcome,
-            duration_minutes=duration_minutes,
         )
 
         errors = log_entry.validate()

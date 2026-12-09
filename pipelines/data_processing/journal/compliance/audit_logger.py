@@ -36,6 +36,31 @@ class AuditEventType(Enum):
     SYSTEM_EVENT = "system_event"
 
 
+@dataclass(frozen=True)
+class AuditEventDetails:
+    """Context fields for an audit log event."""
+
+    source_id: str | None = None
+    user_id: str | None = None
+    action: str = ""
+    details: dict | None = None
+    outcome: str = ""
+    ip_address: str | None = None
+    user_agent: str | None = None
+
+
+@dataclass(frozen=True)
+class AuditLogQuery:
+    """Filter criteria for querying audit logs."""
+
+    source_id: str | None = None
+    event_type: AuditEventType | None = None
+    user_id: str | None = None
+    start_date: datetime | None = None
+    end_date: datetime | None = None
+    limit: int = 100
+
+
 @dataclass
 class AuditLogEntry:
     """Represents an audit log entry."""
@@ -104,40 +129,29 @@ class AuditLogger:
     def log_event(
         self,
         event_type: AuditEventType,
-        source_id: str | None = None,
-        user_id: str | None = None,
-        action: str = "",
-        details: dict | None = None,
-        outcome: str = "",
-        ip_address: str | None = None,
-        user_agent: str | None = None,
+        context: AuditEventDetails | None = None,
     ) -> AuditLogEntry:
         """
         Log an audit event.
 
         Args:
             event_type: Type of audit event
-            source_id: Optional dataset source ID
-            user_id: Optional user ID
-            action: Description of the action
-            details: Additional event details
-            outcome: Outcome of the action
-            ip_address: Optional IP address
-            user_agent: Optional user agent string
+            context: Optional event details and metadata
 
         Returns:
             AuditLogEntry that was created and logged
         """
+        ctx = context or AuditEventDetails()
         entry = AuditLogEntry(
             timestamp=datetime.now(UTC),
             event_type=event_type,
-            source_id=source_id,
-            user_id=user_id,
-            action=action,
-            details=details or {},
-            outcome=outcome,
-            ip_address=ip_address,
-            user_agent=user_agent,
+            source_id=ctx.source_id,
+            user_id=ctx.user_id,
+            action=ctx.action,
+            details=ctx.details or {},
+            outcome=ctx.outcome,
+            ip_address=ctx.ip_address,
+            user_agent=ctx.user_agent,
             previous_hash=self.last_hash if self.enable_hash_chain else None,
         )
 
@@ -153,7 +167,7 @@ class AuditLogger:
         if self.enable_hash_chain:
             self._update_hash_chain(entry)
 
-        logger.debug(f"Audit event logged: {event_type.value} - {action} - {outcome}")
+        logger.debug(f"Audit event logged: {event_type.value} - {ctx.action} - {ctx.outcome}")
 
         return entry
 
@@ -168,11 +182,15 @@ class AuditLogger:
         """Log dataset access event."""
         return self.log_event(
             event_type=AuditEventType.DATASET_ACCESS,
-            source_id=source_id,
-            user_id=user_id,
-            action=action,
-            outcome=outcome,
-            **kwargs,
+            context=AuditEventDetails(
+                source_id=source_id,
+                user_id=user_id,
+                action=action,
+                outcome=outcome,
+                details=kwargs.get("details"),
+                ip_address=kwargs.get("ip_address"),
+                user_agent=kwargs.get("user_agent"),
+            ),
         )
 
     def log_dataset_download(
@@ -185,11 +203,15 @@ class AuditLogger:
         """Log dataset download event."""
         return self.log_event(
             event_type=AuditEventType.DATASET_DOWNLOAD,
-            source_id=source_id,
-            user_id=user_id,
-            action="download",
-            outcome=outcome,
-            **kwargs,
+            context=AuditEventDetails(
+                source_id=source_id,
+                user_id=user_id,
+                action="download",
+                outcome=outcome,
+                details=kwargs.get("details"),
+                ip_address=kwargs.get("ip_address"),
+                user_agent=kwargs.get("user_agent"),
+            ),
         )
 
     def log_compliance_check(
@@ -211,36 +233,31 @@ class AuditLogger:
 
         return self.log_event(
             event_type=event_type,
-            source_id=source_id,
-            action=f"compliance_check_{check_type}",
-            outcome=outcome,
-            details=details or {},
-            **kwargs,
+            context=AuditEventDetails(
+                source_id=source_id,
+                action=f"compliance_check_{check_type}",
+                outcome=outcome,
+                details=details or {},
+                user_id=kwargs.get("user_id"),
+                ip_address=kwargs.get("ip_address"),
+                user_agent=kwargs.get("user_agent"),
+            ),
         )
 
     def query_logs(
         self,
-        source_id: str | None = None,
-        event_type: AuditEventType | None = None,
-        user_id: str | None = None,
-        start_date: datetime | None = None,
-        end_date: datetime | None = None,
-        limit: int = 100,
+        query: AuditLogQuery | None = None,
     ) -> list[AuditLogEntry]:
         """
         Query audit logs with filters.
 
         Args:
-            source_id: Filter by source ID
-            event_type: Filter by event type
-            user_id: Filter by user ID
-            start_date: Filter by start date
-            end_date: Filter by end date
-            limit: Maximum number of entries to return
+            query: Optional filter criteria for audit logs
 
         Returns:
             List of AuditLogEntry objects matching the filters
         """
+        q = query or AuditLogQuery()
         entries = []
 
         if not self.log_file.exists():
@@ -257,20 +274,20 @@ class AuditLogger:
                         entry = self._deserialize_entry(entry_data)
 
                         # Apply filters
-                        if source_id and entry.source_id != source_id:
+                        if q.source_id and entry.source_id != q.source_id:
                             continue
-                        if event_type and entry.event_type != event_type:
+                        if q.event_type and entry.event_type != q.event_type:
                             continue
-                        if user_id and entry.user_id != user_id:
+                        if q.user_id and entry.user_id != q.user_id:
                             continue
-                        if start_date and entry.timestamp < start_date:
+                        if q.start_date and entry.timestamp < q.start_date:
                             continue
-                        if end_date and entry.timestamp > end_date:
+                        if q.end_date and entry.timestamp > q.end_date:
                             continue
 
                         entries.append(entry)
 
-                        if len(entries) >= limit:
+                        if len(entries) >= q.limit:
                             break
 
                     except (json.JSONDecodeError, KeyError) as e:
