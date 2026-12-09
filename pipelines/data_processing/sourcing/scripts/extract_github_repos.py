@@ -24,7 +24,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from ai.pipelines.data_processing.dataset_adapters.github_repo_adapter import GitHubRepoAdapter
+from ai.pipelines.data_processing.dataset_adapters.github_repo_adapter import GitHubRepoAdapter, RepoSpec
 
 _DEFAULT_MAP = "ai/training/research/github_hackathon_map.json"
 _DEFAULT_OUTPUT = "ai/data/raw/github_extracted"
@@ -116,10 +116,12 @@ def main() -> None:
             adapter = GitHubRepoAdapter(
                 safe_name,
                 output_dir,
-                repo_full_name=full_name,
-                branch=branch,
-                license_name=license_name,
-                matched_categories=categories,
+                repo=RepoSpec(
+                    full_name=full_name,
+                    branch=branch,
+                    license_name=license_name,
+                    matched_categories=tuple(categories),
+                ),
             )
             result = adapter.run()
             if result and result.exists():

@@ -26,6 +26,7 @@ import json
 import os
 import re
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -473,6 +474,16 @@ def _json_to_chatml_records(
 
 
 @register_adapter("github_repo")
+@dataclass(frozen=True)
+class RepoSpec:
+    """GitHub repository coordinates for GitHubRepoAdapter."""
+
+    full_name: str = ""
+    branch: str = ""
+    license_name: str = ""
+    matched_categories: tuple[str, ...] = ()
+
+
 class GitHubRepoAdapter(BaseDatasetAdapter):
     """Flexible adapter for extracting data from arbitrary GitHub repos.
 
@@ -484,7 +495,7 @@ class GitHubRepoAdapter(BaseDatasetAdapter):
         adapter = GitHubRepoAdapter(
             "github_repo",
             output_dir,
-            repo_full_name="Karan-g-2003/deep-mental-health-voice",
+            repo=RepoSpec(full_name="Karan-g-2003/deep-mental-health-voice"),
         )
         adapter.run()
     """
@@ -494,17 +505,15 @@ class GitHubRepoAdapter(BaseDatasetAdapter):
         dataset_name: str,
         output_dir: str | Path,
         *,
-        repo_full_name: str = "",
-        branch: str = "",
-        license_name: str = "",
-        matched_categories: list[str] | None = None,
+        repo: RepoSpec | None = None,
     ) -> None:
         super().__init__(dataset_name, output_dir)
-        self.repo_full_name = repo_full_name
-        self.branch = branch or "main"
-        self.license = license_name
-        self.matched_categories = matched_categories or []
-        self._repo_url = f"https://github.com/{repo_full_name}" if repo_full_name else ""
+        spec = repo or RepoSpec()
+        self.repo_full_name = spec.full_name
+        self.branch = spec.branch or "main"
+        self.license = spec.license_name
+        self.matched_categories = list(spec.matched_categories)
+        self._repo_url = f"https://github.com/{spec.full_name}" if spec.full_name else ""
         self._file_list: list[dict[str, Any]] = []
         self._manifest: list[dict[str, Any]] = []
 

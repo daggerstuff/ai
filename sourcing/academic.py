@@ -801,16 +801,16 @@ class PubMedClient(AcademicAPIClient):
 
         # Detect study type from publication types
         type_str = " ".join(pub_types)
-        if "randomized" in type_str or "clinical trial" in type_str:
-            return StudyType.RCT
-        if "review" in type_str:
-            return StudyType.REVIEW
-        if "meta-analysis" in type_str:
-            return StudyType.META_ANALYSIS
-        if "case report" in type_str or "case study" in type_str:
-            return StudyType.CASE_STUDY
-        if "observational" in type_str:
-            return StudyType.OBSERVATIONAL
+        rules = (
+            (("randomized", "clinical trial"), StudyType.RCT),
+            (("review",), StudyType.REVIEW),
+            (("meta-analysis",), StudyType.META_ANALYSIS),
+            (("case report", "case study"), StudyType.CASE_STUDY),
+            (("observational",), StudyType.OBSERVATIONAL),
+        )
+        for needles, study_type in rules:
+            if any(needle in type_str for needle in needles):
+                return study_type
         return StudyType.UNKNOWN
 
     def _determine_access_status(self, pubmed_data: dict[str, Any]) -> AccessStatus:

@@ -24,6 +24,7 @@ import pytest
 
 from ai.pipelines.data_processing.dataset_adapters.github_repo_adapter import (
     GitHubRepoAdapter,
+    RepoSpec,
     _classify_csv,
     _find_column,
     _is_data_file,
@@ -125,8 +126,7 @@ def adapter(tmp_path: Path) -> GitHubRepoAdapter:
     return GitHubRepoAdapter(
         "test_repo",
         tmp_path,
-        repo_full_name="test-owner/test-repo",
-        branch="main",
+        repo=RepoSpec(full_name="test-owner/test-repo", branch="main"),
     )
 
 
