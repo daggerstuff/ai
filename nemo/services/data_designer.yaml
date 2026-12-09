@@ -1,117 +1,128 @@
 # NVIDIA NeMo Data Designer Service Configuration
 # This file defines the Data Designer microservice for synthetic dataset generation.
+#
+# A Docker Compose fragment: a top-level `services:` mapping, the same schema its
+# six siblings in this directory use (see auditor.yaml / safe_synthesizer.yaml).
+# Docker Compose requires a service entry to appear under `services:`; a flat bag
+# of keys contributes no services, so `data-designer` never existed in the stack.
+#
+# Original image reference, kept verbatim for traceability:
+#   nvcr.io/nvidia/nemo-microservices/data-designer:25.12
+# Registry and tag are interpolated per the sibling convention.
+# Alternative: nvcr.io/nvidia/nemo-microservices/data-designer:latest
 
-# Service definition for Docker Compose or Kubernetes deployment
-service:
-  name: data-designer
-  image: nvcr.io/nvidia/nemo-microservices/data-designer:25.12
-  tag: '25.12'
-  port: 8000
-  # Alternative: nvcr.io/nvidia/nemo-microservices/data-designer:latest
+services:
+  data-designer:
+    image: ${NEMO_MICROSERVICES_IMAGE_REGISTRY}/data-designer:${NEMO_MICROSERVICES_IMAGE_TAG}
+    profiles: [ data-designer, platform ]
+    ports:
+    - '8000'
+    networks:
+    - nmp
+    extra_hosts:
+    - "host.docker.internal:host-gateway"
+    configs:
+    - source: platform_config
+      target: /etc/nmp/config.yaml
+      gid: '1000'
+      uid: '1000'
+      mode: 444
+    environment:
+    - NVIDIA_API_KEY
+    - NEMO_MICROSERVICES_DATA_DESIGNER_JOB_IMAGE=${NEMO_MICROSERVICES_IMAGE_REGISTRY}/data-designer:${NEMO_MICROSERVICES_IMAGE_TAG}
+    - DATA_DESIGNER_HOST=0.0.0.0
+    - DATA_DESIGNER_PORT=8000
+    - NEMO_MICROSERVICES_DATA_DESIGNER_MODEL_PROVIDER_REGISTRY='{"providers":[{"name":"nim","endpoint":"https://integrate.api.nvidia.com/v1","provider_type":"openai","api_key":"NVIDIA_API_KEY"}],"default":"nim"}'
+    depends_on:
+      datastore:
+        condition: service_started
+      nmp-core:
+        condition: service_healthy
+    healthcheck:
+      test: [ 'CMD', 'python', '-c', "import urllib.request; assert urllib.request.urlopen('http://localhost:8000/health').status == 200" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# ---------------------------------------------------------------------------
+# Documentation only. The original file carried these Kubernetes / intent
+# blocks; Docker Compose has no equivalent field, so they are preserved here as
+# comments rather than dropped. `nmp` (nemo/docker-compose.yaml:99-101) is the
+# only network in the project — the previous `nmp-network` entry existed
+# nowhere else in the repo and has been removed.
+# ---------------------------------------------------------------------------
 
 # Volume configuration for persistent data storage
-volumes:
-  data-designer-data:
-    driver: local
-    # Configure size as needed: driver: local, driver_opts: ["type=tmpfs", "device=/tmp/data"]
-  data-designer-config:
-    driver: local
+#   data-designer-data    -> local, 10Gi, ReadWriteOnce
+#   data-designer-config  -> local, 1Gi,  ReadWriteOnce
+#   The sizes come from the original `pvc:` block, a Kubernetes-only concept.
+#   These names are intentionally NOT declared as top-level `volumes:` here:
+#   the original file never defined container mount targets, so no service
+#   references them, and Compose drops unreferenced volumes from the project.
+#   Wire them up (`volumes:` under the service plus a mount target) when the
+#   data-designer image's storage paths are known.
 
 # Build configuration (for custom builds or overrides)
-build:
-  # Docker context if building custom image
-  # context: ./docker/data-designer
-  # dockerfile: Dockerfile.data-designer
-
-  # Environment variables for build
-  # args:
-  #   NVIDIA_API_KEY: ${NVIDIA_API_KEY}
-
-# Network configuration
-networks:
-  - nmp-network
-  - nmp
+#   Docker context if building a custom image:
+#     context: ./docker/data-designer
+#     dockerfile: Dockerfile.data-designer
+#   Environment variables for build:
+#     args:
+#       NVIDIA_API_KEY: ${NVIDIA_API_KEY}
 
 # Resource requirements (for Kubernetes)
-resources:
-  requests:
-    memory: '2Gi'
-    cpu: '1'
-  limits:
-    memory: '4Gi'
-    cpu: '2'
-
-# Health check configuration
-healthcheck:
-  path: /health
-  interval: 30s
-  timeout: 10s
-  retries: 3
-  start_period: 40s
-
-# Environment variables
-environment:
-  - NVIDIA_API_KEY
-  - NEMO_MICROSERVICES_DATA_DESIGNER_JOB_IMAGE=${NEMO_MICROSERVICES_IMAGE_REGISTRY}/data-designer:${NEMO_MICROSERVICES_IMAGE_TAG}
-  - DATA_DESIGNER_HOST: 0.0.0.0
-  - DATA_DESIGNER_PORT: 8000
-  - NEMO_MICROSERVICES_DATA_DESIGNER_MODEL_PROVIDER_REGISTRY: '{"providers":[{"name":"nim","endpoint":"https://integrate.api.nvidia.com/v1","provider_type":"openai","api_key":"NVIDIA_API_KEY"}],"default":"nim"}'
-
-# Dependencies (services that must be running first)
-depends_on:
-  - datastore
-  - nmp-core
+#   requests:
+#     memory: '2Gi'
+#     cpu: '1'
+#   limits:
+#     memory: '4Gi'
+#     cpu: '2'
 
 # Persistent volume claims (for Kubernetes)
-pvc:
-  data:
-    size: 10Gi
-    access_modes:
-      - ReadWriteOnce
-  config:
-    size: 1Gi
-    access_modes:
-      - ReadWriteOnce
+#   data:
+#     size: 10Gi
+#     access_modes: [ ReadWriteOnce ]
+#   config:
+#     size: 1Gi
+#     access_modes: [ ReadWriteOnce ]
 
 # Ingress configuration (for Kubernetes production)
-ingress:
-  enabled: false
-  host: nemo-data-designer.your-cluster-domain.com
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
-  tls:
-    - secretName: nemo-data-designer-tls
-      hosts:
-        - nemo-data-designer.your-cluster-domain.com
+#   enabled: false
+#   host: nemo-data-designer.your-cluster-domain.com
+#   annotations:
+#     nginx.ingress.kubernetes.io/rewrite-target: /
+#   tls:
+#     - secretName: nemo-data-designer-tls
+#       hosts: [ nemo-data-designer.your-cluster-domain.com ]
+#   (The TLS secret `nemo-data-designer-tls` was named only here; the deleted
+#   Kubernetes manifest never mentioned TLS, so no TLS content is lost.)
 
 # API configuration
-api:
-  title: NVIDIA NeMo Data Designer
-  version: '25.12'
-  description: Generate synthetic therapeutic and bias-detection datasets
-  endpoint: /v1/data-designer
+#   title: NVIDIA NeMo Data Designer
+#   version: '25.12'
+#   description: Generate synthetic therapeutic and bias-detection datasets
+#   endpoint: /v1/data-designer
 
 # Integration with Pixelated Empathy
-integration:
-  bias_detection:
-    enabled: true
-    dataset_path: /workspace/synthetic_data/bias_detection
-  therapeutic_dataset:
-    enabled: true
-    dataset_path: /workspace/synthetic_data/therapeutic
-  dataset_pipeline:
-    enabled: true
-    prompt_corpus_path: /workspace/prompt_corpus
-    edge_cases_path: /workspace/edge_cases
-    stage_exports_path: /workspace/stage_exports
+#   bias_detection:
+#     enabled: true
+#     dataset_path: /workspace/synthetic_data/bias_detection
+#   therapeutic_dataset:
+#     enabled: true
+#     dataset_path: /workspace/synthetic_data/therapeutic
+#   dataset_pipeline:
+#     enabled: true
+#     prompt_corpus_path: /workspace/prompt_corpus
+#     edge_cases_path: /workspace/edge_cases
+#     stage_exports_path: /workspace/stage_exports
 
 # Development configuration
-development:
-  # Mount local directories for development
-  mount_prompt_corpus: true
-  mount_edge_cases: true
-  mount_stage_exports: true
-  # Source paths (relative to project root)
-  prompt_corpus_source: ./ai/dataset_pipeline/prompt_corpus
-  edge_cases_source: ./ai/pipelines/edge_case_pipeline_standalone/output
-  stage_exports_source: ./ai/training_data_consolidated/final
+#   Mount local directories for development:
+#     mount_prompt_corpus: true
+#     mount_edge_cases: true
+#     mount_stage_exports: true
+#   Source paths (relative to project root):
+#     prompt_corpus_source: ./ai/dataset_pipeline/prompt_corpus
+#     edge_cases_source: ./ai/pipelines/edge_case_pipeline_standalone/output
+#     stage_exports_source: ./ai/training_data_consolidated/final
