@@ -235,7 +235,7 @@ def test_build_unified_dataset_roundtrip(tmp_path: Path) -> None:
     out = tmp_path / "unified.jsonl"
     _make_selection_jsonl(sel, 6)
     _make_dialogue_jsonl(dia, 6)
-    stats = bus.build_unified_dataset(sel, dia, out, target_records=10, seed=42)
+    stats = bus.build_unified_dataset(sel, dia, out, config=bus.UnifiedBuildConfig(target_records=10, seed=42))
     assert stats.total == 10
     assert stats.selection + stats.dialogue == 10
     # Interleaving should give roughly 50/50 when both pools are full.
@@ -254,7 +254,7 @@ def test_build_unified_dataset_target_cap(tmp_path: Path) -> None:
     out = tmp_path / "unified.jsonl"
     _make_selection_jsonl(sel, 100)
     _make_dialogue_jsonl(dia, 100)
-    stats = bus.build_unified_dataset(sel, dia, out, target_records=10, seed=1)
+    stats = bus.build_unified_dataset(sel, dia, out, config=bus.UnifiedBuildConfig(target_records=10, seed=1))
     assert stats.total == 10
 
 
@@ -265,7 +265,7 @@ def test_build_unified_dataset_10k_ac(tmp_path: Path) -> None:
     out = tmp_path / "unified.jsonl"
     _make_selection_jsonl(sel, 6000)
     _make_dialogue_jsonl(dia, 6000)
-    stats = bus.build_unified_dataset(sel, dia, out, target_records=10_000, seed=7)
+    stats = bus.build_unified_dataset(sel, dia, out, config=bus.UnifiedBuildConfig(target_records=10_000, seed=7))
     assert stats.total == 10_000
     assert stats.selection + stats.dialogue == 10_000
 
@@ -277,8 +277,8 @@ def test_build_unified_dataset_seed_determinism(tmp_path: Path) -> None:
     out2 = tmp_path / "u2.jsonl"
     _make_selection_jsonl(sel, 20)
     _make_dialogue_jsonl(dia, 20)
-    s1 = bus.build_unified_dataset(sel, dia, out1, target_records=20, seed=99)
-    s2 = bus.build_unified_dataset(sel, dia, out2, target_records=20, seed=99)
+    s1 = bus.build_unified_dataset(sel, dia, out1, config=bus.UnifiedBuildConfig(target_records=20, seed=99))
+    s2 = bus.build_unified_dataset(sel, dia, out2, config=bus.UnifiedBuildConfig(target_records=20, seed=99))
     assert s1 == s2
     assert out1.read_bytes() == out2.read_bytes()
 
@@ -290,7 +290,7 @@ def test_build_unified_dataset_unequal_sources(tmp_path: Path) -> None:
     out = tmp_path / "unified.jsonl"
     _make_selection_jsonl(sel, 2)
     _make_dialogue_jsonl(dia, 20)
-    stats = bus.build_unified_dataset(sel, dia, out, target_records=10, seed=3)
+    stats = bus.build_unified_dataset(sel, dia, out, config=bus.UnifiedBuildConfig(target_records=10, seed=3))
     assert stats.total == 10
     assert stats.selection <= 2  # only 2 available
     # dialogue fills the rest
@@ -303,7 +303,7 @@ def test_build_unified_dataset_empty_sources(tmp_path: Path) -> None:
     out = tmp_path / "unified.jsonl"
     sel.touch()
     dia.touch()
-    stats = bus.build_unified_dataset(sel, dia, out, target_records=5, seed=1)
+    stats = bus.build_unified_dataset(sel, dia, out, config=bus.UnifiedBuildConfig(target_records=5, seed=1))
     assert stats.total == 0
     assert stats.selection == 0
     assert stats.dialogue == 0
@@ -316,7 +316,7 @@ def test_build_unified_dataset_rejects_zero_target(tmp_path: Path) -> None:
     sel.touch()
     dia.touch()
     with pytest.raises(ValueError, match="target_records must be >= 1"):
-        bus.build_unified_dataset(sel, dia, out, target_records=0)
+        bus.build_unified_dataset(sel, dia, out, config=bus.UnifiedBuildConfig(target_records=0))
 
 
 def test_build_unified_dataset_no_json_leakage_in_output(tmp_path: Path) -> None:
@@ -325,7 +325,7 @@ def test_build_unified_dataset_no_json_leakage_in_output(tmp_path: Path) -> None
     out = tmp_path / "unified.jsonl"
     _make_selection_jsonl(sel, 5)
     _make_dialogue_jsonl(dia, 5)
-    bus.build_unified_dataset(sel, dia, out, target_records=10, seed=1)
+    bus.build_unified_dataset(sel, dia, out, config=bus.UnifiedBuildConfig(target_records=10, seed=1))
     for line in out.read_text(encoding="utf-8").strip().split("\n"):
         rec = json.loads(line)
         for m in rec["messages"]:
@@ -341,7 +341,7 @@ def test_build_unified_dataset_drops_json_leakage_inputs(tmp_path: Path) -> None
     bad["messages"][1]["content"] = 'leaked {"persona": ...}'
     _write_jsonl(sel, [_valid_record(), bad])
     _make_dialogue_jsonl(dia, 4)
-    stats = bus.build_unified_dataset(sel, dia, out, target_records=4, seed=1)
+    stats = bus.build_unified_dataset(sel, dia, out, config=bus.UnifiedBuildConfig(target_records=4, seed=1))
     assert stats.total == 4
     # The leaked record should not appear
     for line in out.read_text(encoding="utf-8").strip().split("\n"):

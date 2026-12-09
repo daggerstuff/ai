@@ -60,6 +60,16 @@ class TraineeProfile:
     development_goals: list[str]
 
 
+@dataclass
+class TrainingSessionSpec:
+    """Session content parameters for ``create_training_session``."""
+
+    personality_type: ClientPersonality
+    difficulty_level: DifficultyLevel
+    learning_objectives: list[SessionObjective]
+    custom_profile: dict | None = None
+
+
 class PixelatedEmpathyPlatform:
     """Main platform orchestrating the complete therapeutic training experience"""
 
@@ -159,12 +169,13 @@ class PixelatedEmpathyPlatform:
         self,
         trainee_id: str,
         supervisor_id: str,
-        personality_type: ClientPersonality,
-        difficulty_level: DifficultyLevel,
-        learning_objectives: list[SessionObjective],
-        custom_profile: dict | None = None,
+        spec: TrainingSessionSpec,
     ) -> dict:
         """Create a new therapeutic training session"""
+        personality_type = spec.personality_type
+        difficulty_level = spec.difficulty_level
+        learning_objectives = spec.learning_objectives
+        custom_profile = spec.custom_profile
 
         logger.info(f"Creating training session: {personality_type.value} level {difficulty_level.value}")
 

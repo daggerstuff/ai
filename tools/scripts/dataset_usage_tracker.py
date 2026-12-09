@@ -39,11 +39,11 @@ class TrainingJobRecord:
     """Record of training job using a dataset."""
 
     job_id: str
-    timestamp: str
     stage: str
     model: str
     epochs: int
     status: str
+    timestamp: str = ""
 
 
 class DatasetUsageTracker:
@@ -127,40 +127,19 @@ class DatasetUsageTracker:
 
         self.save_analytics(dataset_name, analytics)
 
-    def record_training_job(
-        self,
-        dataset_name: str,
-        job_id: str,
-        stage: str,
-        model: str,
-        epochs: int,
-        status: str,
-    ) -> None:
+    def record_training_job(self, dataset_name: str, job: TrainingJobRecord) -> None:
         """
         Record a training job that used the dataset.
 
         Args:
             dataset_name: Name of the dataset
-            job_id: ID of the training job
-            stage: Training stage
-            model: Model name
-            epochs: Number of epochs
-            status: Job status (running, completed, failed)
+            job: Training job record (timestamp defaults to now when empty)
         """
         analytics = self.load_analytics(dataset_name)
 
-        job_record = asdict(
-            TrainingJobRecord(
-                job_id=job_id,
-                timestamp=datetime.now(UTC).isoformat() + "Z",
-                stage=stage,
-                model=model,
-                epochs=epochs,
-                status=status,
-            )
-        )
-
-        analytics["training_jobs"].append(job_record)
+        if not job.timestamp:
+            job.timestamp = datetime.now(UTC).isoformat() + "Z"
+        analytics["training_jobs"].append(asdict(job))
 
         # Keep only last 100 job records
         if len(analytics["training_jobs"]) > MAX_TRAINING_JOBS:
@@ -378,11 +357,13 @@ def main():
 
         tracker.record_training_job(
             args.dataset,
-            job_id="test-job-001",
-            stage="stage1",
-            model="test-model",
-            epochs=1,
-            status="completed",
+            TrainingJobRecord(
+                job_id="test-job-001",
+                stage="stage1",
+                model="test-model",
+                epochs=1,
+                status="completed",
+            ),
         )
 
 

@@ -65,6 +65,16 @@ class BookMetadata:
     raw_metadata: dict[str, Any] | None = None
 
 
+@dataclass(frozen=True)
+class PublisherRequestOptions:
+    """Query/body/timeout overrides for ``BasePublisher._make_request``."""
+
+    params: dict[str, Any] | None = None
+    data: dict[str, Any] | None = None
+    json: dict[str, Any] | None = None
+    timeout: int = 30
+
+
 @dataclass
 class BookContent:
     """Content of an academic book with metadata"""
@@ -313,10 +323,7 @@ class BasePublisher(abc.ABC):
         self,
         method: str,
         endpoint: str,
-        params: dict[str, Any] | None = None,
-        data: dict[str, Any] | None = None,
-        json: dict[str, Any] | None = None,
-        timeout: int = 30,
+        options: PublisherRequestOptions | None = None,
     ) -> dict[str, Any] | None:
         """
         Make an API request to the publisher's API
@@ -324,14 +331,12 @@ class BasePublisher(abc.ABC):
         Args:
             method: HTTP method (GET, POST, etc.)
             endpoint: API endpoint (relative to base_url)
-            params: Query parameters
-            data: Form data
-            json: JSON data
-            timeout: Request timeout in seconds
+            options: Query params, body, and timeout overrides
 
         Returns:
             Response JSON as dict if successful, None otherwise
         """
+        options = options or PublisherRequestOptions()
         url = f"{self.api_base_url.rstrip('/')}/{endpoint.lstrip('/')}"
 
         try:
@@ -339,10 +344,10 @@ class BasePublisher(abc.ABC):
                 method=method,
                 url=url,
                 headers=self._get_headers(),
-                params=params,
-                data=data,
-                json=json,
-                timeout=timeout,
+                params=options.params,
+                data=options.data,
+                json=options.json,
+                timeout=options.timeout,
             )
 
             response.raise_for_status()

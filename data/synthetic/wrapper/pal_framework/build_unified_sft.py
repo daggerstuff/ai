@@ -141,13 +141,21 @@ class UnifiedStats:
     dropped: int
 
 
+@dataclass(frozen=True)
+class UnifiedBuildConfig:
+    """Mixing knobs for ``build_unified_dataset``."""
+
+    target_records: int = DEFAULT_TARGET_RECORDS
+    seed: int | None = None
+    max_tokens: int = DEFAULT_MAX_TOKENS
+
+
 def build_unified_dataset(
     selection_path: Path,
     dialogue_path: Path,
     output_path: Path,
-    target_records: int = DEFAULT_TARGET_RECORDS,
-    seed: int | None = None,
-    max_tokens: int = DEFAULT_MAX_TOKENS,
+    *,
+    config: UnifiedBuildConfig | None = None,
 ) -> UnifiedStats:
     """Combine selection + dialogue JSONL into a unified mixed-task file.
 
@@ -157,6 +165,10 @@ def build_unified_dataset(
 
     Returns ``UnifiedStats`` so callers (CLI / tests) can assert mixing ratios.
     """
+    config = config or UnifiedBuildConfig()
+    target_records = config.target_records
+    seed = config.seed
+    max_tokens = config.max_tokens
     if target_records < 1:
         raise ValueError("target_records must be >= 1")
     selection = load_records(selection_path, TASK_SELECTION, max_tokens=max_tokens)
@@ -255,9 +267,11 @@ def main(argv: list[str] | None = None) -> int:
         args.selection_input,
         args.dialogue_input,
         args.output,
-        target_records=args.target_records,
-        seed=args.seed,
-        max_tokens=args.max_tokens,
+        config=UnifiedBuildConfig(
+            target_records=args.target_records,
+            seed=args.seed,
+            max_tokens=args.max_tokens,
+        ),
     )
     print(
         f"wrote {stats.total} records to {args.output} "
