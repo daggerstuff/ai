@@ -15,6 +15,18 @@ from ai.research.api import (
 from ai.research.emotion_classifier import EmotionClassifier
 from ai.research.importance_scorer import ImportanceScorer
 
+# HTTP status codes
+HTTP_OK = 200
+HTTP_CREATED = 201
+HTTP_NOT_FOUND = 404
+HTTP_NO_CONTENT = 204
+# Expected values
+EXPECTED_VALENCE = 0.8
+EXPECTED_RESULT_COUNT = 3
+PAGE_SIZE = 2
+EXPECTED_IMPORTANCE = 0.99
+EXPECTED_MEMORY_COUNT = 4
+
 # Shared store across all tests so each test can see data created by others
 _shared_store = MemoryStore()
 _shared_scorer = ImportanceScorer.from_env()
@@ -42,7 +54,7 @@ def client():
 
 def test_health_returns_ok(client: TestClient) -> None:
     response = client.get("/health")
-    assert response.status_code == 200
+    assert response.status_code == HTTP_OK
     data = response.json()
     assert data["status"] == "ok"
     assert "memory_count" in data
@@ -58,7 +70,7 @@ def test_create_memory_returns_201(client: TestClient) -> None:
         "/memories",
         json={"tenantId": "t1", "sessionId": "s1", "content": "Client expressed anxiety about test results"},
     )
-    assert response.status_code == 201
+    assert response.status_code == HTTP_CREATED
     block = response.json()
     assert block["id"].startswith("mem_")
     assert block["tenantId"] == "t1"
@@ -74,7 +86,7 @@ def test_create_memory_auto_classifies_fear(client: TestClient) -> None:
         "/memories",
         json={"tenantId": "t1", "sessionId": "s1", "content": "I feel really scared and anxious about my results"},
     )
-    assert response.status_code == 201
+    assert response.status_code == HTTP_CREATED
     block = response.json()
     assert "fear" in block["emotions"]["categories"]
 
@@ -84,7 +96,7 @@ def test_create_memory_crisis_flag(client: TestClient) -> None:
         "/memories",
         json={"tenantId": "t1", "sessionId": "s1", "content": "I want to hurt myself"},
     )
-    assert response.status_code == 201
+    assert response.status_code == HTTP_CREATED
     block = response.json()
     assert block["gating"]["crisisFlag"] is True
 
@@ -99,9 +111,9 @@ def test_create_memory_with_custom_emotions(client: TestClient) -> None:
             "emotions": {"valence": 0.8, "arousal": 0.6, "categories": ["joy"]},
         },
     )
-    assert response.status_code == 201
+    assert response.status_code == HTTP_CREATED
     block = response.json()
-    assert block["emotions"]["valence"] == 0.8
+    assert block["emotions"]["valence"] == EXPECTED_VALENCE
     assert block["emotions"]["categories"] == ["joy"]
 
 
@@ -116,13 +128,13 @@ def test_get_memory_returns_block(client: TestClient) -> None:
     mem_id = create_resp.json()["id"]
 
     response = client.get(f"/memories/{mem_id}?tenant_id=t1")
-    assert response.status_code == 200
+    assert response.status_code == HTTP_OK
     assert response.json()["id"] == mem_id
 
 
 def test_get_memory_not_found(client: TestClient) -> None:
     response = client.get("/memories/nonexistent?tenant_id=t1")
-    assert response.status_code == 404
+    assert response.status_code == HTTP_NOT_FOUND
 
 
 def test_get_memory_wrong_tenant(client: TestClient) -> None:
@@ -133,7 +145,7 @@ def test_get_memory_wrong_tenant(client: TestClient) -> None:
     mem_id = create_resp.json()["id"]
 
     response = client.get(f"/memories/{mem_id}?tenant_id=t2")
-    assert response.status_code == 404  # tenant isolation
+    assert response.status_code == HTTP_NOT_FOUND  # tenant isolation
 
 
 # ─── Search memories ──────────────────────────────────────────────────────────
@@ -147,9 +159,9 @@ def test_search_returns_memories(client: TestClient) -> None:
         )
 
     response = client.get("/memories?tenant_id=t1&limit=10")
-    assert response.status_code == 200
+    assert response.status_code == HTTP_OK
     results = response.json()
-    assert len(results) == 3
+    assert len(results) == EXPECTED_RESULT_COUNT
 
 
 def test_search_by_session_id(client: TestClient) -> None:
@@ -157,7 +169,7 @@ def test_search_by_session_id(client: TestClient) -> None:
     client.post("/memories", json={"tenantId": "t1", "sessionId": "s2", "content": "Session 2"})
 
     response = client.get("/memories?tenant_id=t1&session_id=s1")
-    assert response.status_code == 200
+    assert response.status_code == HTTP_OK
     results = response.json()
     assert len(results) == 1
     assert results[0]["sessionId"] == "s1"
@@ -175,7 +187,7 @@ def test_search_by_min_importance(client: TestClient) -> None:
     )
 
     response = client.get("/memories?tenant_id=t1&crisis_only=true")
-    assert response.status_code == 200
+    assert response.status_code == HTTP_OK
     results = response.json()
     assert all(r["gating"]["crisisFlag"] for r in results)
 
@@ -187,13 +199,13 @@ def test_search_pagination(client: TestClient) -> None:
     first_page = client.get("/memories?tenant_id=t1&limit=2&offset=0")
     second_page = client.get("/memories?tenant_id=t1&limit=2&offset=2")
 
-    assert len(first_page.json()) == 2
-    assert len(second_page.json()) == 2
+    assert len(first_page.json()) == PAGE_SIZE
+    assert len(second_page.json()) == PAGE_SIZE
 
 
 def test_search_empty_for_unknown_tenant(client: TestClient) -> None:
     response = client.get("/memories?tenant_id=unknown_tenant")
-    assert response.status_code == 200
+    assert response.status_code == HTTP_OK
     assert response.json() == []
 
 
@@ -212,7 +224,7 @@ def test_update_content_rescores(client: TestClient) -> None:
         f"/memories/{mem_id}?tenant_id=t1",
         json={"content": "I am terrified and in crisis about my health"},
     )
-    assert update_resp.status_code == 200
+    assert update_resp.status_code == HTTP_OK
     new_score = update_resp.json()["importance"]["raw"]
     assert new_score > old_score  # crisis content should score higher
 
@@ -225,8 +237,8 @@ def test_update_importance(client: TestClient) -> None:
     mem_id = create_resp.json()["id"]
 
     update_resp = client.patch(f"/memories/{mem_id}?tenant_id=t1", json={"importance": 0.99})
-    assert update_resp.status_code == 200
-    assert update_resp.json()["importance"]["raw"] == 0.99
+    assert update_resp.status_code == HTTP_OK
+    assert update_resp.json()["importance"]["raw"] == EXPECTED_IMPORTANCE
 
 
 # ─── Delete memory ─────────────────────────────────────────────────────────────
@@ -240,16 +252,16 @@ def test_delete_memory_returns_204(client: TestClient) -> None:
     mem_id = create_resp.json()["id"]
 
     response = client.delete(f"/memories/{mem_id}?tenant_id=t1")
-    assert response.status_code == 204
+    assert response.status_code == HTTP_NO_CONTENT
 
     # Verify gone
     get_resp = client.get(f"/memories/{mem_id}?tenant_id=t1")
-    assert get_resp.status_code == 404
+    assert get_resp.status_code == HTTP_NOT_FOUND
 
 
 def test_delete_memory_not_found(client: TestClient) -> None:
     response = client.delete("/memories/nonexistent?tenant_id=t1")
-    assert response.status_code == 404
+    assert response.status_code == HTTP_NOT_FOUND
 
 
 # ─── Score endpoint ──────────────────────────────────────────────────────────
@@ -263,7 +275,7 @@ def test_score_memory(client: TestClient) -> None:
     mem_id = create_resp.json()["id"]
 
     response = client.post("/memories/score?tenant_id=t1", json={"memory_id": mem_id})
-    assert response.status_code == 200
+    assert response.status_code == HTTP_OK
     data = response.json()
     assert data["id"] == mem_id
     assert "importance" in data
@@ -285,8 +297,8 @@ def test_score_with_context(client: TestClient) -> None:
         json={"memory_id": mem_id},
     )
 
-    assert no_ctx.status_code == 200
-    assert with_ctx.status_code == 200
+    assert no_ctx.status_code == HTTP_OK
+    assert with_ctx.status_code == HTTP_OK
     # With matching context, relevance component should be higher
     assert with_ctx.json()["components"]["relevance"] >= no_ctx.json()["components"]["relevance"]
 
@@ -308,18 +320,18 @@ def test_trajectory(client: TestClient) -> None:
         )
 
     response = client.get("/memories/trajectory/s_trajectory?tenant_id=t1")
-    assert response.status_code == 200
+    assert response.status_code == HTTP_OK
     data = response.json()
     assert data["sessionId"] == "s_trajectory"
-    assert data["memoryCount"] == 4
+    assert data["memoryCount"] == EXPECTED_MEMORY_COUNT
     assert data["trend"] in ("escalating", "volatile", "stable")
     assert isinstance(data["trajectory"], list)
-    assert len(data["trajectory"]) == 4
+    assert len(data["trajectory"]) == EXPECTED_MEMORY_COUNT
 
 
 def test_trajectory_empty_session(client: TestClient) -> None:
     response = client.get("/memories/trajectory/unknown_session?tenant_id=t1")
-    assert response.status_code == 200
+    assert response.status_code == HTTP_OK
     data = response.json()
     assert data["trend"] == "stable"
     assert data["memoryCount"] == 0

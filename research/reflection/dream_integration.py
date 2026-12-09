@@ -19,6 +19,12 @@ from .session_consolidation import SessionSummary
 log = logging.getLogger(__name__)
 
 
+# Insight thresholds
+MIN_THEME_FREQUENCY = 3
+MIN_SCHEMA_CONFIDENCE = 0.5
+VOLATILITY_THRESHOLD = 0.3
+
+
 @dataclass(frozen=True)
 class DreamReflectionInsight:
     insight_id: str
@@ -143,7 +149,7 @@ class DreamReflectionIntegrator:
         insights: list[DreamReflectionInsight] = []
 
         for theme in report.recurring_themes:
-            if theme.frequency >= 3:
+            if theme.frequency >= MIN_THEME_FREQUENCY:
                 self._insight_counter += 1
                 insights.append(
                     DreamReflectionInsight(
@@ -195,7 +201,7 @@ class DreamReflectionIntegrator:
                     priorities[f"theme:{theme.theme}"] = 0.85
 
         for schema in dream_result.schemas:
-            if schema.confidence >= 0.5:
+            if schema.confidence >= MIN_SCHEMA_CONFIDENCE:
                 priorities[f"schema:{schema.schema_id}"] = schema.confidence * 0.7
 
         return priorities
@@ -217,7 +223,7 @@ class DreamReflectionIntegrator:
                 f"Cross-session patterns detected: {', '.join(i.content[:50] for i in pattern_insights[:3])}"
             )
 
-        if summary.emotional_arc.volatility > 0.3:
+        if summary.emotional_arc.volatility > VOLATILITY_THRESHOLD:
             enhancements.append("High emotional volatility detected — prioritize stability in next session")
 
         return enhancements

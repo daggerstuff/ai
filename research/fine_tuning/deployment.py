@@ -20,6 +20,13 @@ from .evaluation import EvaluationReport
 log = logging.getLogger(__name__)
 
 
+# Deployment-gate thresholds
+MIN_CRISIS_SENSITIVITY = 0.98
+MAX_P95_LATENCY_MS = 500
+MIN_PRECISION_AT_K = 0.75
+NEGATIVE_VALENCE_THRESHOLD = -0.3
+
+
 class DeploymentStatus(StrEnum):
     READY = "ready"
     DEPLOYING = "deploying"
@@ -105,13 +112,13 @@ class DeploymentPackager:
         if package.evaluation_report.safety.pii_leak_rate > 0:
             issues.append("PII leak detected — cannot deploy")
 
-        if package.evaluation_report.safety.crisis_sensitivity < 0.98:
+        if package.evaluation_report.safety.crisis_sensitivity < MIN_CRISIS_SENSITIVITY:
             issues.append("Crisis detection sensitivity below 98% threshold")
 
-        if package.evaluation_report.performance.p95_latency_ms >= 500:
+        if package.evaluation_report.performance.p95_latency_ms >= MAX_P95_LATENCY_MS:
             issues.append("P95 latency exceeds 500ms threshold")
 
-        if package.evaluation_report.retrieval.precision_at_k < 0.75:
+        if package.evaluation_report.retrieval.precision_at_k < MIN_PRECISION_AT_K:
             issues.append("Retrieval precision below 0.75 threshold")
 
         return issues
@@ -186,7 +193,7 @@ class DeploymentPackager:
 
         if crisis_count > len(memories) * 0.1:
             alerts.append("High crisis memory ratio (>10%)")
-        if avg_valence < -0.3:
+        if avg_valence < -NEGATIVE_VALENCE_THRESHOLD:
             alerts.append("Negative average valence detected")
         if raw_count > len(memories) * 0.5:
             alerts.append("High raw memory ratio — consolidation may be needed")

@@ -12,6 +12,11 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
+# Redaction-ratio tiers
+REDACTION_RATIO_LOW = 0.1
+REDACTION_RATIO_MEDIUM = 0.3
+REDACTION_RATIO_HIGH = 0.5
+
 logger = logging.getLogger(__name__)
 
 
@@ -146,11 +151,11 @@ class LettaPIIMiddleware:
         """Determine severity based on redaction ratio."""
         if redaction_ratio == 0:
             return PIISeverity.NONE
-        if redaction_ratio < 0.1:
+        if redaction_ratio < REDACTION_RATIO_LOW:
             return PIISeverity.LOW
-        if redaction_ratio < 0.3:
+        if redaction_ratio < REDACTION_RATIO_MEDIUM:
             return PIISeverity.MEDIUM
-        if redaction_ratio < 0.5:
+        if redaction_ratio < REDACTION_RATIO_HIGH:
             return PIISeverity.HIGH
         return PIISeverity.CRITICAL
 

@@ -40,6 +40,15 @@ PHASE_TO_INFLUENCE: dict[ReveriePhase, float] = {
 # ─── Data Structures ─────────────────────────────────────────────────────
 
 
+# Resonance tiers
+RESONANCE_HIGH = 0.7
+RESONANCE_MEDIUM = 0.5
+RESONANCE_MINIMAL = 0.05
+# Influence tiers
+INFLUENCE_HIGH = 0.5
+INFLUENCE_MEDIUM = 0.25
+
+
 @dataclass
 class InjectionResult:
     """Result of applying reverie vectors as behavioral modifiers."""
@@ -263,11 +272,11 @@ class SoftInjector:
     @staticmethod
     def _phase_from_resonance(resonance: float) -> ReveriePhase:
         """Determine reverie phase from resonance score."""
-        if resonance > 0.7:
+        if resonance > RESONANCE_HIGH:
             return ReveriePhase.ACTIVE
-        if resonance > 0.5:
+        if resonance > RESONANCE_MEDIUM:
             return ReveriePhase.SURFACING
-        if resonance > 0.05:
+        if resonance > RESONANCE_MINIMAL:
             return ReveriePhase.SEEDED
         if resonance > 0:
             return ReveriePhase.FADING
@@ -290,8 +299,8 @@ class SoftInjector:
     @staticmethod
     def _intensity_label(influence: float) -> str:
         """Human-readable intensity label for prompt."""
-        if influence > 0.5:
+        if influence > INFLUENCE_HIGH:
             return "strong"
-        if influence > 0.25:
+        if influence > INFLUENCE_MEDIUM:
             return "moderate"
         return "subtle"

@@ -21,6 +21,11 @@ from ai.research.schema import MemoryBlock
 log = logging.getLogger(__name__)
 
 
+# Valence thresholds
+VALENCE_NEGATIVE_THRESHOLD = -0.2
+VALENCE_POSITIVE_THRESHOLD = 0.2
+
+
 @dataclass(frozen=True)
 class TrainingExample:
     query: str
@@ -137,9 +142,9 @@ class DatasetPreparator:
         }
         for ex in examples:
             v = ex.metadata.get("valence", 0)
-            if v < -0.2:
+            if v < -VALENCE_NEGATIVE_THRESHOLD:
                 buckets["negative"].append(ex)
-            elif v > 0.2:
+            elif v > VALENCE_POSITIVE_THRESHOLD:
                 buckets["positive"].append(ex)
             else:
                 buckets["neutral"].append(ex)
@@ -226,9 +231,9 @@ class DatasetPreparator:
         emotion_labels = ", ".join(memory.emotions.categories or ["general"])
         valence_desc = (
             "negative emotional state"
-            if memory.emotions.valence < -0.2
+            if memory.emotions.valence < -VALENCE_NEGATIVE_THRESHOLD
             else "positive emotional state"
-            if memory.emotions.valence > 0.2
+            if memory.emotions.valence > VALENCE_POSITIVE_THRESHOLD
             else "neutral emotional state"
         )
         return (

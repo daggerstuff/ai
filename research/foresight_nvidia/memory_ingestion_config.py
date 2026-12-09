@@ -16,6 +16,11 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import ClassVar
 
+# Ingestion bounds
+MIN_MEMORY_LENGTH = 100
+MAX_REDACTION_RATIO = 0.5
+MIN_SPECULATION_COUNT = 2
+
 
 class InferenceMode(StrEnum):
     """Memory inference modes from Foresight."""
@@ -122,7 +127,7 @@ class TherapeuticMemoryConfig:
         """Validate configuration after initialization."""
         if not 0.0 <= self.confidence_threshold <= 1.0:
             raise ValueError(f"confidence_threshold must be 0.0-1.0, got {self.confidence_threshold}")
-        if self.max_memory_length < 100:
+        if self.max_memory_length < MIN_MEMORY_LENGTH:
             raise ValueError(f"max_memory_length must be >= 100, got {self.max_memory_length}")
 
 
@@ -194,7 +199,7 @@ class PIIFilter:
         redaction_count = redacted.count("[REDACTED]")
         if redaction_count > 0:
             original_words = len(text.split())
-            if redaction_count / max(original_words, 1) > 0.5:
+            if redaction_count / max(original_words, 1) > MAX_REDACTION_RATIO:
                 return None
 
         return redacted
@@ -283,7 +288,7 @@ class SpeculationFilter:
         # Low confidence for speculative statements
         speculation_count = sum(1 for ind in cls.SPECULATION_INDICATORS if ind in text_lower)
 
-        if speculation_count >= 2:
+        if speculation_count >= MIN_SPECULATION_COUNT:
             return 0.5
         if speculation_count == 1:
             return 0.7

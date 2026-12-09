@@ -82,6 +82,14 @@ DEFAULT_VALIDATION = "validate the emotional experience without assuming its cau
 # ─── Helpers ──────────────────────────────────────────────────────────
 
 
+# Resonance-score tiers
+RESONANCE_HIGH = 0.7
+RESONANCE_MEDIUM = 0.6
+RESONANCE_LOW = 0.5
+# Schema-count minimum
+MIN_SCHEMA_COUNT = 3
+
+
 def _generate_reverie_id(source_memory_id: str, timestamp: int) -> str:
     hash_val = 0
     for c in source_memory_id:
@@ -98,7 +106,7 @@ def _derive_behavioral_nudge(categories: list[str], resonance_score: float) -> s
         return DEFAULT_NUDGE
     if len(nudges) == 1:
         return nudges[0]
-    if resonance_score > 0.6:
+    if resonance_score > RESONANCE_MEDIUM:
         return f"{nudges[0]}; {nudges[1]}"
     return f"gently {nudges[0]}"
 
@@ -120,7 +128,7 @@ def _derive_relational_pattern(
         return None
     theme = categories[0] if categories else "emotional"
     schema_count = len(schema_references)
-    if schema_count >= 3:
+    if schema_count >= MIN_SCHEMA_COUNT:
         return f"themes of {theme} recur across multiple consolidated schemas; likely a core pattern"
     if schema_count >= 1:
         return f"emerging {theme} pattern detected in consolidation; monitor for recurrence"
@@ -128,9 +136,9 @@ def _derive_relational_pattern(
 
 
 def _determine_initial_phase(resonance_score: float) -> ReveriePhase:
-    if resonance_score > 0.7:
+    if resonance_score > RESONANCE_HIGH:
         return ReveriePhase.ACTIVE
-    if resonance_score > 0.5:
+    if resonance_score > RESONANCE_LOW:
         return ReveriePhase.SURFACING
     return ReveriePhase.SEEDED
 
@@ -214,9 +222,9 @@ class LatentSurfacer:
         trigger_count = reverie.trigger_count + 1
         blended = reverie.resonance_score * 0.4 + new_resonance * 0.6
 
-        if blended > 0.7:
+        if blended > RESONANCE_HIGH:
             phase = ReveriePhase.ACTIVE
-        elif blended > 0.5:
+        elif blended > RESONANCE_LOW:
             phase = ReveriePhase.SURFACING
         elif blended > self.config.fading_threshold:
             phase = ReveriePhase.SEEDED
@@ -251,9 +259,9 @@ class LatentSurfacer:
 
         if decayed <= self.config.fading_threshold:
             phase = ReveriePhase.FADING
-        elif decayed > 0.7:
+        elif decayed > RESONANCE_HIGH:
             phase = ReveriePhase.ACTIVE
-        elif decayed > 0.5:
+        elif decayed > RESONANCE_LOW:
             phase = ReveriePhase.SURFACING
         else:
             phase = ReveriePhase.SEEDED

@@ -19,6 +19,10 @@ from ai.research.manager_factory import create_dream_manager
 # ---------------------------------------------------------------------------
 
 
+# Expected insight count
+EXPECTED_INSIGHT_COUNT = 3
+
+
 class TestDreamCycleRecord:
     def test_roundtrip_to_dict_and_back(self) -> None:
         record = DreamCycleRecord(
@@ -44,7 +48,7 @@ class TestDreamCycleRecord:
         assert restored.themes == ["anxiety", "coping"]
         assert restored.patterns == ["recurring_anxiety"]
         assert restored.emotional_tone == "anxious"
-        assert restored.insight_count == 3
+        assert restored.insight_count == EXPECTED_INSIGHT_COUNT
         assert restored.consolidated_memory_ids == ["mem-1", "mem-2"]
         assert restored.nrem_completed is True
         assert restored.rem_completed is True
