@@ -3,11 +3,10 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from .foresight_local_adapter import normalize_tags
-from .foresight_local_domain import NON_PRIVATE_VISIBILITY_TAGS, resolve_user_id_from_record
+from .foresight_local_domain import resolve_user_id_from_record
 from .local_foresight_db import LocalForesightDatabase
 from .local_foresight_document_store import LocalForesightDocumentStore
-from .local_foresight_queries import build_fts_query
+from .local_foresight_queries import MemoryScope, Page, TagFilter, build_fts_query
 from .local_foresight_query_executor import LocalForesightQueryExecutor
 
 
@@ -62,32 +61,10 @@ class LocalForesightRepository:
         self,
         bank_id: str,
         *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        category: str | None = None,
-        tags: list[str] | None = None,
-        limit: int = 100,
-        offset: int = 0,
+        scope: MemoryScope,
+        page: Page,
     ) -> list[dict[str, Any]]:
-        return self.documents.list_documents_for_scope(
-            bank_id,
-            user_id=user_id,
-            org_id=org_id,
-            project_id=project_id,
-            session_id=session_id,
-            agent_id=agent_id,
-            run_id=run_id,
-            include_shared=include_shared,
-            category=category,
-            tags=tags,
-            limit=limit,
-            offset=offset,
-        )
+        return self.documents.list_documents_for_scope(bank_id, scope=scope, page=page)
 
     def list_documents_for_user_by_category(
         self,
@@ -110,24 +87,9 @@ class LocalForesightRepository:
         self,
         bank_id: str,
         *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
+        scope: MemoryScope,
     ) -> dict[str, int]:
-        return self.documents.count_documents_by_category_for_scope(
-            bank_id,
-            user_id=user_id,
-            org_id=org_id,
-            project_id=project_id,
-            session_id=session_id,
-            agent_id=agent_id,
-            run_id=run_id,
-            include_shared=include_shared,
-        )
+        return self.documents.count_documents_by_category_for_scope(bank_id, scope=scope)
 
     def delete_document(
         self,
@@ -154,9 +116,7 @@ class LocalForesightRepository:
         bank_id: str,
         query: str,
         fetch_limit: int,
-        normalized_tags: list[str],
-        required_tags: list[str],
-        tags_match: str,
+        tag_filter: TagFilter,
     ) -> list[sqlite3.Row]:
         fts_query = build_fts_query(query)
         if fts_query:
@@ -165,9 +125,7 @@ class LocalForesightRepository:
                 bank_id=bank_id,
                 fts_query=fts_query,
                 fetch_limit=fetch_limit,
-                normalized_tags=normalized_tags,
-                required_tags=required_tags,
-                tags_match=tags_match,
+                tag_filter=tag_filter,
             )
             if rows:
                 return rows
@@ -177,9 +135,7 @@ class LocalForesightRepository:
             bank_id=bank_id,
             query=query,
             fetch_limit=fetch_limit,
-            normalized_tags=normalized_tags,
-            required_tags=required_tags,
-            tags_match=tags_match,
+            tag_filter=tag_filter,
         )
 
     def _recall_rows_via_fts(
@@ -189,9 +145,7 @@ class LocalForesightRepository:
         bank_id: str,
         fts_query: str,
         fetch_limit: int,
-        normalized_tags: list[str],
-        required_tags: list[str],
-        tags_match: str,
+        tag_filter: TagFilter,
     ) -> list[sqlite3.Row]:
         try:
             return LocalForesightQueryExecutor.execute_fts_query(
@@ -199,9 +153,7 @@ class LocalForesightRepository:
                 bank_id=bank_id,
                 fts_query=fts_query,
                 fetch_limit=fetch_limit,
-                tags=normalized_tags,
-                required_tags=required_tags,
-                tags_match=tags_match,
+                tag_filter=tag_filter,
             )
         except sqlite3.OperationalError:
             return []
@@ -213,18 +165,14 @@ class LocalForesightRepository:
         bank_id: str,
         query: str,
         fetch_limit: int,
-        normalized_tags: list[str],
-        required_tags: list[str],
-        tags_match: str,
+        tag_filter: TagFilter,
     ) -> list[sqlite3.Row]:
         return LocalForesightQueryExecutor.execute_like_query(
             conn,
             bank_id=bank_id,
             query=query,
             fetch_limit=fetch_limit,
-            tags=normalized_tags,
-            required_tags=required_tags,
-            tags_match=tags_match,
+            tag_filter=tag_filter,
         )
 
     def recall_documents(
@@ -233,21 +181,15 @@ class LocalForesightRepository:
         *,
         query: str,
         fetch_limit: int,
-        tags: list[str] | None = None,
-        required_tags: list[str] | None = None,
-        tags_match: str = "any",
+        tag_filter: TagFilter,
     ) -> list[dict[str, Any]]:
-        normalized_tags = normalize_tags(tags)
-        normalized_required_tags = normalize_tags(required_tags)
         with self.db.lease() as conn:
             rows = self._recall_rows(
                 conn,
                 bank_id=bank_id,
                 query=query,
                 fetch_limit=fetch_limit,
-                normalized_tags=normalized_tags,
-                required_tags=normalized_required_tags,
-                tags_match=tags_match,
+                tag_filter=tag_filter,
             )
 
         documents = []
@@ -261,32 +203,17 @@ class LocalForesightRepository:
         self,
         bank_id: str,
         *,
-        user_id: str,
+        scope: MemoryScope,
         query: str,
-        limit: int,
-        offset: int = 0,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
+        page: Page,
     ) -> list[dict[str, Any]]:
         with self.db.lease() as conn:
             rows = LocalForesightQueryExecutor.execute_scoped_search_query(
                 conn,
                 bank_id=bank_id,
-                user_id=user_id,
+                scope=scope,
                 query=query,
-                fetch_limit=limit,
-                offset=offset,
-                org_id=org_id,
-                project_id=project_id,
-                session_id=session_id,
-                agent_id=agent_id,
-                run_id=run_id,
-                include_shared=include_shared,
-                non_private_visibility_tags=list(NON_PRIVATE_VISIBILITY_TAGS),
+                page=page,
             )
 
         documents = []
