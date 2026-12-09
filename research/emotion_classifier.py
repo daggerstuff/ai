@@ -558,7 +558,7 @@ def _compute_trend(values: list[float], dominances: list[float]) -> str:
         return "volatile"
 
     # Escalating: rising arousal + falling valence
-    if valence_trend < -TREND_DECLINE_THRESHOLD and dominance_trend < -TREND_DECLINE_THRESHOLD:
+    if valence_trend < TREND_DECLINE_THRESHOLD and dominance_trend < TREND_DECLINE_THRESHOLD:
         return "escalating"
     # De-escalating: rising valence + rising dominance
     if valence_trend > TREND_IMPROVE_THRESHOLD and dominance_trend > TREND_IMPROVE_THRESHOLD:

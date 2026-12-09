@@ -166,7 +166,7 @@ class MemoryInventory:
         }
         for m in self._memories:
             v = m.emotions.valence
-            if v < -VALENCE_NEGATIVE_THRESHOLD:
+            if v < VALENCE_NEGATIVE_THRESHOLD:
                 buckets["negative"].append(m)
             elif v > VALENCE_POSITIVE_THRESHOLD:
                 buckets["positive"].append(m)
