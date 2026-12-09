@@ -61,6 +61,7 @@ ai/
 │   ├── reports/                # QA reports
 │   ├── validation/             # Validation (crisis_detection, diagnosis_arena, therapy_bench)
 │   └── testing/                # Test suites
+├── tests/                      # Root cross-cutting suites + fixtures (see note below)
 ├── annotation/                 # Annotation agents and API
 ├── prompts/                    # Prompt templates (agents, clinical, safety, system)
 ├── configs/                    # Config management (envs, models, monitoring, legacy)
@@ -78,6 +79,12 @@ ai/
 > `training.dpo_trainer`, etc.). They are importable library code, not runnable
 > scripts, and remain flat by design until a dedicated package split is done.
 
+> **Note on root `tests/`**: the cross-cutting suites that do not belong to
+> `training/` or `qa/` live here (`training/control_plane`, `dataset_pipeline`,
+> `safety`, `inference`, plus fixture CSV/JSON under `fixtures/clinical_scores`).
+> CI collects this tree alongside `training/tests/` and `qa/testing/` — see
+> "Python Test Suite" below for the full invocation.
+
 ## Quick Start
 
 ### Environment
@@ -92,6 +99,9 @@ uv sync
 ```bash
 uv run pytest
 ```
+
+That collects the whole workspace (a superset of CI, which runs the scoped
+paths listed under "Python Test Suite").
 
 ### Training
 
@@ -114,6 +124,32 @@ Run all training tests (excluding legacy book PDF converter tests):
 ```bash
 uv run pytest training/tests/ --ignore=training/tests/test_book_pdf_converter.py -q
 ```
+
+The CI unit-test step (`.github/workflows/ci.yml`, "Run unit tests") runs a
+wider invocation — the training suite plus the QA suite plus the root
+`tests/` tree, with coverage over the whole workspace. The book-PDF-converter
+ignore is redundant there: it is already declared in `pytest.ini` addopts.
+
+```bash
+uv run pytest training/tests/ qa/testing/ tests/training/ tests/pipelines/ tests/ \
+  --ignore=qa/testing/test_extraction_modules.py \
+  --ignore=qa/testing/test_receipt_persistence.py \
+  --ignore=qa/testing/test_receipts.py \
+  --ignore=qa/testing/test_vertical_fidelity_stack.py \
+  -v --cov=. --cov-report=lcov
+```
+
+The four `--ignore` flags on that command are also declared in the root
+`conftest.py` `collect_ignore` list, so they are enforced locally even when you
+invoke pytest directly. Everything else excluded from collection is declared in
+`pytest.ini` addopts (~46 entries, including
+`tests/test_defense_endpoint.py` and
+`tests/api_tests/test_api_comprehensive.py`, a live-server integration suite
+against endpoints that do not exist in this repo) — running the same command
+locally reproduces the CI set exactly. Note that `pytest.ini` addopts also
+ignore `training/tests/test_book_pdf_converter.py`, which is why the scoped
+commands in this README pass that `--ignore` explicitly: it keeps the
+training-only invocations below independent of the root config.
 
 These tests also need the `daggerstuff/docs` repository checked out as a
 **sibling** directory of this repository. From the repository root:
