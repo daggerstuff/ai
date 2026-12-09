@@ -17,6 +17,15 @@ def _format_payload(payload: Any) -> str:
     return json.dumps(payload, ensure_ascii=False)
 
 
+class LinearLookupError(RuntimeError):
+    """An existing-issue lookup could not be completed.
+
+    Creation is only safe once a lookup has confirmed that no matching issue
+    exists; a lookup that errored, timed out or returned a GraphQL error is
+    not evidence of absence, so the action is failed instead of created.
+    """
+
+
 class LinearBacklogDispatcher:
     """Write actionable Linear artifacts and optionally submit them via GraphQL."""
 
@@ -126,12 +135,15 @@ class LinearBacklogDispatcher:
         }
         payload = {"query": query["query"]}
         response = self._post_graphql(payload)
-        teams = response.get("data", {}).get("teams", {}).get("nodes", [])
+        data = response.get("data")
+        if response.get("errors") or not isinstance(data, dict):
+            raise LinearLookupError(f"team lookup failed: {response.get('errors') or 'no data returned'}")
+        teams = (data.get("teams") or {}).get("nodes") or []
         for team in teams:
             if team.get("key") == self.linear_team_key:
                 self._cached_team_id = team.get("id")
                 return self._cached_team_id
-        return None
+        raise LinearLookupError(f"no Linear team matches key {self.linear_team_key!r}")
 
     def _build_linear_issue_input(self, action: dict[str, Any]) -> dict[str, Any]:
         issue_input: dict[str, Any] = {
@@ -258,6 +270,8 @@ class LinearBacklogDispatcher:
             return None
         team_id = self.linear_team_id or self._fetch_team_id()
         if not team_id:
+            # No team is configured, so there is nothing to scope a lookup to;
+            # this deployment shape keeps its historical create behaviour.
             return None
         query = {
             "query": """
@@ -277,9 +291,17 @@ class LinearBacklogDispatcher:
         }
         try:
             response = self._post_graphql(query)
-        except Exception:
-            return None
-        nodes = ((response.get("data") or {}).get("issues") or {}).get("nodes") or []
+        except Exception as exc:
+            raise LinearLookupError(f"title lookup failed for {title!r}: {exc}") from exc
+        data = response.get("data")
+        if response.get("errors") or not isinstance(data, dict):
+            raise LinearLookupError(
+                f"title lookup failed for {title!r}: {response.get('errors') or 'no data returned'}"
+            )
+        issues = data.get("issues")
+        if not isinstance(issues, dict):
+            raise LinearLookupError(f"title lookup failed for {title!r}: issues missing from the response")
+        nodes = issues.get("nodes") or []
         if nodes and isinstance(nodes[0], dict):
             issue_id = nodes[0].get("id")
             if isinstance(issue_id, str) and issue_id:
@@ -411,7 +433,7 @@ class LinearBacklogDispatcher:
                     )
                     self._append_queue_record({**record, "payload": action})
                     result["failed"] += 1
-            except (urllib.error.URLError, OSError, ValueError, TypeError, KeyError) as exc:
+            except (LinearLookupError, urllib.error.URLError, OSError, ValueError, TypeError, KeyError) as exc:
                 record["status"] = "failed"
                 record["error"] = str(exc)
                 self._append_queue_record({**record, "payload": action})
