@@ -19,8 +19,8 @@ import sys
 import traceback
 from pathlib import Path
 
-import ai.sourcing.dataset_adapters as _adapters_pkg
-from ai.sourcing.dataset_adapters.adapter_factory import get_adapter, list_available_adapters
+import ai.pipelines.data_processing.dataset_adapters as _adapters_pkg
+from ai.pipelines.data_processing.dataset_adapters.adapter_factory import get_adapter, list_available_adapters
 
 
 def _register_adapters() -> None:

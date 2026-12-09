@@ -24,7 +24,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from ai.sourcing.dataset_adapters.github_repo_adapter import GitHubRepoAdapter, RepoSpec
+from ai.pipelines.data_processing.dataset_adapters.github_repo_adapter import GitHubRepoAdapter, RepoSpec
 
 _DEFAULT_MAP = "ai/training/research/github_hackathon_map.json"
 _DEFAULT_OUTPUT = "ai/data/raw/github_extracted"
