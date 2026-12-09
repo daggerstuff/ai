@@ -257,11 +257,21 @@ async def create_memory(
     store: StoreDep,
     scorer: ScorerDep,
     classifier: ClassifierDep,
-    emotions: MemoryEmotions | None = None,
-    gating: MemoryGating | None = None,
 ):
-    """Create a new memory block. Auto-computes importance and emotion classification."""
-    block = _build_memory_block(input_data, emotions, gating, scorer, classifier)
+    """Create a new memory block. Auto-computes importance and emotion classification.
+
+    `emotions` and `gating` are optional fields of `MemoryWriteInput`; declaring them
+    again at the endpoint level would make FastAPI build an embedded body wrapper
+    (`{"input_data": {...}}`) instead of accepting the flat payload, so the request
+    model stays the single source of the request body.
+    """
+    block = _build_memory_block(
+        input_data,
+        input_data.emotions,
+        input_data.gating,
+        scorer,
+        classifier,
+    )
     return store.put(block)
 
 
@@ -411,8 +421,10 @@ async def get_trajectory(
     if not results:
         return {
             "sessionId": session_id,
+            "memoryCount": 0,
             "trend": "stable",
             "crisisIndicators": [],
+            "maxIntensity": 0.0,
             "trajectory": [],
         }
 
