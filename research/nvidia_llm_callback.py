@@ -16,6 +16,22 @@ from openai import OpenAI
 
 logger = logging.getLogger(__name__)
 
+# Outbound LLM call budget. The OpenAI SDK defaults to a 600s read timeout with
+# 2 retries, so an unresponsive endpoint occupies the reflection subagent for
+# ~30 minutes before it even sees an exception. Reflection consolidation runs
+# headless with nothing waiting on a user, so the failure is invisible until the
+# memory consolidation job stalls. The prompts here are conversational
+# (max_tokens=4096) but still a single bounded round trip against a NIM/Gateway
+# completion endpoint: a healthy one answers in seconds, and a hung one must
+# raise so the caller can decide whether to skip this consolidation cycle.
+# The per-request `timeout` bounds a single attempt; `max_retries` is a
+# client-level setting, so it is applied in the client property below. Worst
+# case per logical call is therefore NVIDIA_LLM_MAX_RETRIES *
+# NVIDIA_LLM_TIMEOUT_SECONDS plus connect overhead (the SDK applies both the
+# connect and read timeouts per attempt).
+NVIDIA_LLM_TIMEOUT_SECONDS = 15.0
+NVIDIA_LLM_MAX_RETRIES = 1
+
 
 class NvidiaNIMCallback:
     """
@@ -56,6 +72,8 @@ class NvidiaNIMCallback:
             self._client = OpenAI(
                 api_key=self.api_key,
                 base_url=self.base_url,
+                timeout=NVIDIA_LLM_TIMEOUT_SECONDS,
+                max_retries=NVIDIA_LLM_MAX_RETRIES,
             )
         return self._client
 
@@ -75,6 +93,7 @@ class NvidiaNIMCallback:
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.7,
                 max_tokens=4096,
+                timeout=NVIDIA_LLM_TIMEOUT_SECONDS,
             )
             content = response.choices[0].message.content
             if isinstance(content, list):
