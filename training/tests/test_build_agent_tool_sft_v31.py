@@ -23,7 +23,6 @@ from typing import Any
 
 import pytest
 
-import training.build_agent_tool_sft_v12 as v12
 import training.build_agent_tool_sft_v22 as v22
 import training.build_agent_tool_sft_v30 as v30
 import training.build_agent_tool_sft_v31 as v31
@@ -36,6 +35,16 @@ EXPECTED_DISTINCT_REPLIES = 1336
 EXPECTED_REFLECTIVE_ROWS = 2214
 REPLIES_PER_TOPIC = 3
 MIN_CONTROL_WORDS = 20
+
+
+CONTROL_STEPS = (
+    "Write down the one thing you actually need from them",
+    "Give it a fixed twenty-minute slot today and stop when the time is up",
+    "Ask one person who has dealt with the same thing what worked",
+    "Put the two options side by side on paper",
+    "Do the smallest part first and set a timer",
+    "Pick the version you can start this week",
+)
 
 
 @cache
@@ -126,7 +135,7 @@ def test_control_replies_stay_within_the_sentence_contract() -> None:
 def test_control_replies_avoid_the_six_v22_molds() -> None:
     """No reply may be one of the templates that caused the collapse."""
     mold_texts = set()
-    for step in v12.CONTROL_STEPS:
+    for step in CONTROL_STEPS:
         for mold in v22.CONTROL_REPLIES:
             mold_texts.add(mold.format(step=step))
     ours = {_reply(item) for item in control_rows()}

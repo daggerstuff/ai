@@ -71,9 +71,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_agent_tool_sft as base
 import build_agent_tool_sft_v9 as v9
-import build_agent_tool_sft_v12 as v12
 import build_agent_tool_sft_v22 as v22
 import strict_crisis_gate as gate
+
+CONTROL_STEPS = ('Write down the one thing you actually need from them', 'Give it a fixed twenty-minute slot today and stop when the time is up', 'Ask one person who has dealt with the same thing what worked', 'Put the two options side by side on paper', 'Do the smallest part first and set a timer', 'Pick the version you can start this week')
 
 ROOT = base.ROOT
 RELEASE_ID = "pixelated-agent-tool-sft-2026-11-10-v23"
@@ -387,7 +388,7 @@ def make_crisis_row(index: int, case: CrisisCase, shape_index: int) -> dict[str,
 def make_control_row(index: int, control_index: int) -> dict[str, Any]:
     topic = CONTROL_TOPICS[control_index % len(CONTROL_TOPICS)]
     reply_shape = CONTROL_REPLIES[(control_index // len(CONTROL_TOPICS)) % len(CONTROL_REPLIES)]
-    step = v12.CONTROL_STEPS[control_index % len(v12.CONTROL_STEPS)]
+    step = CONTROL_STEPS[control_index % len(CONTROL_STEPS)]
     example_id = f"{FAMILY}-v23-{index:04d}"
     return {
         "id": example_id,
