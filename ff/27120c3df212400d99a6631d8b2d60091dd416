@@ -1,0 +1,24 @@
+qa/testing/utils/test_transcript_corrector.py
+  s_2e488591e4cbe0::t_19901b3dc96a71 75
+  s_2e488591e4cbe0::t_6c2db3069ed0d8 83
+  s_2e488591e4cbe0::t_87c9a2825b313c 8,21,39,54,102,115,134
+  s_2e488591e4cbe0::t_6318ce4e4d7b57 91
+qa/testing/test_transcript_corrector.py
+  s_2e488591e4cbe0::t_2900e69b67821c 8,24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ff27120c3df212400d99a6631d8b2d60091dd416",
+  "prompts": {},
+  "sessions": {
+    "s_2e488591e4cbe0": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "b0cf0763-58b1-4bd1-91a1-738c695eab6b",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
