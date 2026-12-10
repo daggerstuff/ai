@@ -600,7 +600,7 @@ class TestScoreConversations:
         assert details == []
 
     def test_scoring_skipped_when_scorer_unavailable(self, monkeypatch):
-        monkeypatch.setattr("scripts.extract_therapist_voice.SCORER_AVAILABLE", False)
+        monkeypatch.setattr("ai.tools.scripts.extract_therapist_voice.SCORER_AVAILABLE", False)
         conv = [{"messages": [{"role": "therapist", "content": "Test response"}]}]
         scores, details = score_conversations(conv)
         assert scores == []
