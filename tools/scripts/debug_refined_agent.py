@@ -8,7 +8,7 @@ import sys
 
 sys.path.append("/root/pixelated/ai/scripts")
 
-from refined_intelligent_agent import RefinedIntelligentAgent
+from ai.tools.scripts.refined_intelligent_agent import RefinedIntelligentAgent
 
 
 def debug_question_extraction():

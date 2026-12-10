@@ -24,8 +24,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).parent.parent.parent))
 
-from path_utils import get_unified_training_dir, get_workspace_root
-
+from ai.tools.scripts.path_utils import get_unified_training_dir, get_workspace_root
 from prompts.agents.intelligent_prompt_agent import MultiPatternAgent
 
 # Configure logging

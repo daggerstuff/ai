@@ -3,7 +3,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import boto3
-from path_utils import WORKSPACE_ROOT
+
+from ai.tools.scripts.path_utils import WORKSPACE_ROOT
 
 # --- Configuration ---
 BUCKET_NAME = "pixel-data"

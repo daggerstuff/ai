@@ -11,7 +11,8 @@ sys.path.append("/root/pixelated/ai/scripts")
 sys.path.append("/root/pixelated/ai/prompts/agents")
 
 from contextual_prompt_generator import ContextualPromptGenerator
-from lora_format_converter import LoRAFormatConverter
+
+from ai.tools.scripts.lora_format_converter import LoRAFormatConverter
 
 HIGH_QUALITY_THRESHOLD = 0.75
 

@@ -8,7 +8,7 @@ import json
 import subprocess
 import time
 
-from path_utils import get_unified_training_dir
+from ai.tools.scripts.path_utils import get_unified_training_dir
 
 
 def check_processing_status():
