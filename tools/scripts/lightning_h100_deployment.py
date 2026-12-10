@@ -15,7 +15,7 @@ import logging
 import shutil
 from pathlib import Path
 
-from path_utils import get_lightning_dir, get_unified_training_dir
+from ai.tools.scripts.path_utils import get_lightning_dir, get_unified_training_dir
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")

@@ -11,11 +11,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from path_utils import AI_DIR
+from ai.tools.scripts.path_utils import AI_DIR
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from rclone_dataset_accessor import (
+from ai.tools.scripts.rclone_dataset_accessor import (
     RcloneDatasetAccessor,
     list_files_in_directory,
 )

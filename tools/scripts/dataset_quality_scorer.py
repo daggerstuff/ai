@@ -10,8 +10,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, ClassVar
 
-from path_utils import AI_DIR
-from s3_client_helper import get_s3_client
+from ai.tools.scripts.path_utils import AI_DIR
+from ai.tools.scripts.s3_client_helper import get_s3_client
 
 # Dataset-freshness and size thresholds
 STALE_DATASET_DAYS = 365

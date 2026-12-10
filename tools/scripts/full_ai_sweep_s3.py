@@ -4,7 +4,8 @@ import time
 
 import boto3
 from dotenv import load_dotenv
-from path_utils import WORKSPACE_ROOT
+
+from ai.tools.scripts.path_utils import WORKSPACE_ROOT
 
 # --- Configuration ---
 BUCKET_NAME = "pixel-data"

@@ -11,8 +11,9 @@ import sys
 from pathlib import Path
 
 import psutil
-from lightning_h100_deployment import LightningH100Deployer
-from path_utils import get_lightning_dir, get_scripts_dir, get_unified_training_dir, get_workspace_root
+
+from ai.tools.scripts.lightning_h100_deployment import LightningH100Deployer
+from ai.tools.scripts.path_utils import get_lightning_dir, get_scripts_dir, get_unified_training_dir, get_workspace_root
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)

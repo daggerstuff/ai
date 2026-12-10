@@ -17,13 +17,13 @@ from datetime import UTC, datetime
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 
-from api_authentication import (
+from ai.tools.scripts.api_authentication import (
     AuthenticationSystem,
     AuthenticationTester,
     PermissionLevel,
     UserRole,
 )
-from security_test_framework import SecurityTestFramework
+from ai.tools.scripts.security_test_framework import SecurityTestFramework
 
 # Score thresholds
 PRODUCTION_READY_SCORE = 90

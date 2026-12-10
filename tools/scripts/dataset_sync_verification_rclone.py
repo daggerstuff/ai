@@ -11,13 +11,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from path_utils import AI_DIR
+from ai.tools.scripts.path_utils import AI_DIR
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 import subprocess
 
-from rclone_dataset_accessor import s3_path_to_rclone
+from ai.tools.scripts.rclone_dataset_accessor import s3_path_to_rclone
 
 _EXPECTED_PARTS = 2
 _REGISTRY_PARTS = 3

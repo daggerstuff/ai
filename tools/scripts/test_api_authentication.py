@@ -15,7 +15,7 @@ except ImportError:
     try:
         from tools.scripts.api_authentication import AuthenticationSystem
     except ImportError:
-        from api_authentication import AuthenticationSystem
+        from ai.tools.scripts.api_authentication import AuthenticationSystem
 
 
 class TestApiAuthentication:

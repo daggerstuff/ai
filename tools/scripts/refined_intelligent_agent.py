@@ -8,7 +8,7 @@ import sys
 
 sys.path.append("/root/pixelated/ai/scripts")
 
-from intelligent_qa_agent import IntelligentQAAgent
+from ai.tools.scripts.intelligent_qa_agent import IntelligentQAAgent
 
 # Utterance-length bands (words)
 MEDIUM_UTTERANCE_MIN_WORDS = 6

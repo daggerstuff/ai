@@ -18,16 +18,16 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from lightning_h100_deployment import LightningH100Deployer
+from ai.tools.scripts.lightning_h100_deployment import LightningH100Deployer
 
 # Import path utilities
-from path_utils import (
+from ai.tools.scripts.path_utils import (
     get_lightning_dir,
     get_scripts_dir,
     get_unified_training_dir,
     get_workspace_root,
 )
-from validate_deployment_readiness import DeploymentValidator
+from ai.tools.scripts.validate_deployment_readiness import DeploymentValidator
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")

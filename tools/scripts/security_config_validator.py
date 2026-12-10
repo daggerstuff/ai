@@ -4,7 +4,7 @@ Security Configuration Validator
 Validates security configurations for production readiness
 """
 
-from path_utils import AI_DIR
+from ai.tools.scripts.path_utils import AI_DIR
 
 
 def validate_security_configurations():

@@ -20,8 +20,8 @@ from datetime import UTC, datetime
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 
-from safety_monitoring_system import SafetyMonitoringSystem
-from safety_validation_system import SafetyValidationSystem
+from ai.tools.scripts.safety_monitoring_system import SafetyMonitoringSystem
+from ai.tools.scripts.safety_validation_system import SafetyValidationSystem
 
 # Input-preview truncation length
 INPUT_PREVIEW_LENGTH = 50

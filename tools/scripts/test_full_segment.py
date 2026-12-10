@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent))
 
-from smart_qa_agent import SmartQAAgent
+from ai.tools.scripts.smart_qa_agent import SmartQAAgent
 
 
 def test_with_full_text():
