@@ -1,0 +1,21 @@
+qa/testing/test_extraction_modules.py
+  s_225788657039b4::t_7cf6098a9d4cb5 603
+qa/testing/test_jit_scenario_injector.py
+  s_225788657039b4::t_7fb83093487f8d 108,119,136,146,157,168,176,186,198,211,223,264,274,285,289,314,318,336
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "04b3262e1cc65c9f248828df24612da25c27fd03",
+  "prompts": {},
+  "sessions": {
+    "s_225788657039b4": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "850dfac7-7b97-4e0e-8846-1e03ae682a63",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
