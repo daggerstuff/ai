@@ -1,0 +1,27 @@
+training/tests/test_adapter_target_roles.py
+  s_4f7e594b3c426b::t_61ec3bad36a3ee 70-71
+  s_4f7e594b3c426b::t_e64bc62ba5ed9c 20-21
+  s_4f7e594b3c426b::t_a56e9d40ccd86c 6,9
+  s_4f7e594b3c426b::t_ef90774c105b16 64-65
+  s_4f7e594b3c426b::t_9e784dd6cf18d9 36-37
+sourcing/scripts/download_all.py
+  s_4f7e594b3c426b::t_b4549aaa4f11ff 22-23
+sourcing/scripts/extract_github_repos.py
+  s_4f7e594b3c426b::t_d0725cddc83e70 27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "688b8ffa977a527c944e731ef55c03c659e1928c",
+  "prompts": {},
+  "sessions": {
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

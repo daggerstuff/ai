@@ -1,0 +1,123 @@
+qa/reports/quality_distribution_analyzer_fixed.py
+  s_4f7e594b3c426b::t_096dd8e4ed6a78 227-249,256-258
+qa/reports/launch_quality_comparison.py
+  s_4f7e594b3c426b::t_096dd8e4ed6a78 170-210,218,224-225,234
+  s_4f7e594b3c426b::t_ec59f3e009374a 15
+qa/reports/quality_trend_analyzer_fixed.py
+  s_4f7e594b3c426b::t_83e6afbc346e04 207,209,212,214,217,220-224
+  s_4f7e594b3c426b::t_459495d1c04c4b 208
+  s_4f7e594b3c426b::t_6e3e2668eb568e 210-211
+  s_4f7e594b3c426b::t_34cae803a8ce98 213
+  s_4f7e594b3c426b::t_99123149a81ec6 215-216
+  s_4f7e594b3c426b::t_d4f7df1c4ad64e 218-219
+qa/reports/topic_theme_analyzer.py
+  s_4f7e594b3c426b::t_83e6afbc346e04 232-250,254-256,260-263,266,268-278
+qa/reports/quality_anomaly_demo.py
+  s_4f7e594b3c426b::t_096dd8e4ed6a78 159,161,164,166-175,360-414,417,424-425,427-430
+  s_4f7e594b3c426b::t_321f12c23a0359 160
+  s_4f7e594b3c426b::t_208c012833cdd8 162-163
+  s_4f7e594b3c426b::t_b8d2ff21610ce7 165
+qa/reports/quality_distribution_analyzer.py
+  s_4f7e594b3c426b::t_096dd8e4ed6a78 260-278,283,286-290
+qa/reports/health_check.py
+  s_4f7e594b3c426b::t_6a0fd346d17cb3 602-612,614-618,630-631,646-658,660-671,674,676-685,690,708,771-855,874-883,888,891-893,897-899,901-903,906,911,914,917,923-926,930-933,940,946,951-954
+qa/reports/quality_performance_optimizer.py
+  s_4f7e594b3c426b::t_83e6afbc346e04 223-250,256-278
+qa/reports/linear_backlog_dispatcher.py
+  s_4f7e594b3c426b::t_b82e02e082b7ce 21,35-42,51,53,56-63,279-351
+  s_4f7e594b3c426b::t_bbf0066a386f85 22-24,32-34
+  s_4f7e594b3c426b::t_a3fa2dd2049a48 352-354
+qa/reports/quality_recommendation_system.py
+  s_4f7e594b3c426b::t_83e6afbc346e04 275-284
+qa/reports/dataset_statistics_dashboard.py
+  s_4f7e594b3c426b::t_6a0fd346d17cb3 427-452,454-511,513-515,519-520,522-527,529-534
+qa/reports/quality_improvement_demo.py
+  s_4f7e594b3c426b::t_83e6afbc346e04 182,184,187,189,192,195-198,205,208-223,227-287,289-295,297-299,303-304,307-310
+  s_4f7e594b3c426b::t_baa966d2071000 183
+  s_4f7e594b3c426b::t_29d40e533ad1db 185-186
+  s_4f7e594b3c426b::t_87c05fb22bad2e 188
+  s_4f7e594b3c426b::t_66402f7742f858 190-191
+  s_4f7e594b3c426b::t_2a58fd96382ab8 193-194
+qa/reports/quality_anomaly_detector.py
+  s_4f7e594b3c426b::t_096dd8e4ed6a78 257-261,267-275,277,279-286
+  s_4f7e594b3c426b::t_0ef9c71e6a4a57 276
+  s_4f7e594b3c426b::t_79c6aec0936b56 278
+qa/reports/quality_analytics_dashboard_v2.py
+  s_4f7e594b3c426b::t_096dd8e4ed6a78 498-569,577-578,580-582,589,837-838,881,883-884,927-936,939,942-947,952,960,964,966-967,977,999,1004-1016,1024-1031,1039-1040,1042-1043,1068,1096-1123
+  s_4f7e594b3c426b::t_804f3f1a5cd477 1124
+qa/reports/quality_trend_demo.py
+  s_4f7e594b3c426b::t_83e6afbc346e04 175,177,180,182,185,188-191
+  s_4f7e594b3c426b::t_7e79f9fcbc78d5 176
+  s_4f7e594b3c426b::t_30ae8d931366bc 178-179
+  s_4f7e594b3c426b::t_0b2005278e3e98 181
+  s_4f7e594b3c426b::t_c49612226ce003 183-184
+  s_4f7e594b3c426b::t_ea15d2dc06e767 186-187
+qa/reports/dataset_performance_impact_analyzer.py
+  s_4f7e594b3c426b::t_6a0fd346d17cb3 972-974,976-977,979-983,985,987-988,991-999,1002-1006,1008,1010,1012,1016,1018,1021-1025,1027,1030-1037,1044-1046,1048-1060,1066-1070,1072-1073,1075-1084,1086-1101
+qa/reports/tier_distribution_optimizer.py
+  s_4f7e594b3c426b::t_83e6afbc346e04 216-228,256-257,494-551,556,560-561,563-566
+qa/reports/api_monitor.py
+  s_4f7e594b3c426b::t_5ae41a788b390b 156-183,210,213-218,220-222,227-229,231,235-240,242,248-251,709-718,724-731
+qa/reports/conversation_quality_pattern_analyzer.py
+  s_4f7e594b3c426b::t_9bc8f9478c1178 20,73-85,240-248,741-742,744-753,756-761,765-781,784,791-794,796,798-799,803-807,809-810,812-815,818,820-821,823-827,829-840,850,852-856
+qa/reports/launch_quality_distribution_analysis.py
+  s_4f7e594b3c426b::t_d0f7821c0f3e69 13,30-42,205,207-208,222-224,240-242,248,253,260,281,339,344,349,358,368,409-417
+qa/reports/launch_quality_improvement_tracking.py
+  s_4f7e594b3c426b::t_b6050e83639099 13,29-42,186,188,199-206,214-216,469-470
+qa/testing/test_linear_backlog_dispatcher.py
+  s_4f7e594b3c426b::t_eedc83209da347 9,44,83,147,223-228,298-301,370
+qa/testing/test_quality_validation_analyzer_backlog_conversion.py
+  s_4f7e594b3c426b::t_fb64e832ad2892 7,79
+qa/validation/test_diagnosis_arena.py
+  s_4f7e594b3c426b::t_37b65e530b79ca 18,73-74,79,84,89,96-104,106,110-111,113-124,126-129,136,138,140,144-148,331,341,351,374-377,381-385,396-399,401,484-488,504,514,523-526,536,546-549,558,570-577,581,583-584,588-590,593,609-613,623-624,642,859,1044-1047
+qa/reports/alert_fatigue_prevention.py
+  s_4f7e594b3c426b::t_0db772dda03652 11,97-106,479-501,505,507,509,511,513,515-516,519-520,524-528
+qa/reports/clinical_validity_dashboard.py
+  s_4f7e594b3c426b::t_b0c43f1e7f8ab7 411-412,417,425,445,447,483-484,486-503,505-513,515-516,518-522,524-525,528-533,535
+qa/reports/monitoring_notification_bridge.py
+  s_4f7e594b3c426b::t_d92340e1dddf42 11,15,32-80,154,164-169,173,179-180,182-183,185-186,188-189,191-192,194-195,197-198,200-201,205,279-288,303-307,309-312,314-318,320-323,326,329,332-338,346-356,358-359,361,363,365,375-379,394,399
+qa/reports/quality_analytics_dashboard.py
+  s_4f7e594b3c426b::t_1267c5e0c4ffdc 431-432,443,446-454,458,464,466-467,472-473,475,477,481,483-493,495,500,503,541,546-566
+qa/reports/quality_comparison_system.py
+  s_4f7e594b3c426b::t_f5b52baabcca89 282-354,366,368-370
+qa/reports/quality_distribution_simple.py
+  s_4f7e594b3c426b::t_b21a848bcc68fd 160-191,200,203-208,210-216
+qa/reports/quality_trend_analyzer.py
+  s_4f7e594b3c426b::t_2cda81eb457d49 440-459,466-512,514-519,521-522,525
+qa/reports/quality_validation_analyzer.py
+  s_4f7e594b3c426b::t_9bbbabe150aff8 382-469,484-487
+qa/testing/test_api_index.py
+  s_4f7e594b3c426b::t_7af19e32a60aef 6,30-36,42,44,49,51,53,70,129
+qa/validation/crisis_detection/production_crisis_detector.py
+  s_42b15bcacaf8a1::t_80c700a55968d1 556-603,632-633,639-641,644
+qa/validation/diagnosis_arena/judge.py
+  s_4f7e594b3c426b::t_2d0fa341f0c168 120-129,132,142
+qa/validation/tests/test_decision_inference.py
+  s_4f7e594b3c426b::t_bebfcf069bd36a 16,45-48,92-99
+qa/validation/therapy_bench/decision_job.py
+  s_4f7e594b3c426b::t_55922d6f14d3e2 227-238,240,248,252-280,286
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6a189e2f8473fc2c5b2bcf9fc9c7d03512b2b9e7",
+  "prompts": {},
+  "sessions": {
+    "s_42b15bcacaf8a1": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "a0b96ed4-5771-4841-ae4f-d1ff2fbe77a0",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
