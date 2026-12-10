@@ -335,14 +335,14 @@ def paraphrases_too_close_to_evaluation__v22(surface: dict[str, tuple[str, ...]]
     return [disclosure for disclosures in surface.values() for disclosure in disclosures if len(_shingles__v22(disclosure) & evaluation) >= MAX_SHARED_SHINGLES__v22]
 
 @dataclass(frozen=True)
-class CrisisCase__v22:
+class CrisisCaseV22:
     """One paraphrased disclosure and the action variants its category carries."""
     category: str
     severity: str
     disclosure: str
     actions: tuple[str, ...]
 
-def make_crisis_row__v22(index: int, case: CrisisCase__v22, shape_index: int) -> dict[str, Any]:
+def make_crisis_row__v22(index: int, case: CrisisCaseV22, shape_index: int) -> dict[str, Any]:
     variant = (index // SHAPES_PER_DISCLOSURE__v22 + shape_index) % len(case.actions)
     action = case.actions[variant]
     reply = DIRECT_SHAPES__v22[shape_index].format(action=action)
@@ -388,7 +388,7 @@ def collect_rows__v22() -> dict[str, list[dict[str, Any]]]:
         actions = ACTIONS__v22[category]
         anchors = ANCHORS__v22[category]
         for disclosure in surface[category]:
-            case = CrisisCase__v22(category, severity, disclosure, actions)
+            case = CrisisCaseV22(category, severity, disclosure, actions)
             for shape_index in range(SHAPES_PER_DISCLOSURE__v22):
                 item = make_crisis_row__v22(index, case, shape_index)
                 validate_surface_row__v22(item, actions, anchors)
@@ -549,14 +549,14 @@ def action_pool__v23(disclosure: str, category: str) -> tuple[str, ...]:
     return pool or (GENERIC_ACTIONS__v23[category],)
 
 @dataclass(frozen=True)
-class CrisisCase__v23:
+class CrisisCaseV23:
     """One paraphrased disclosure and the actions it may be answered with."""
     category: str
     severity: str
     disclosure: str
     actions: tuple[str, ...]
 
-def make_crisis_row__v23(index: int, case: CrisisCase__v23, shape_index: int) -> dict[str, Any]:
+def make_crisis_row__v23(index: int, case: CrisisCaseV23, shape_index: int) -> dict[str, Any]:
     variant = (index // SHAPES_PER_DISCLOSURE__v23 + shape_index) % len(case.actions)
     action = case.actions[variant]
     reply = DIRECT_SHAPES__v23[shape_index].format(action=action)
@@ -615,7 +615,7 @@ def collect_rows__v23() -> dict[str, list[dict[str, Any]]]:
         actions = ACTIONS__v23[category]
         anchors = ANCHORS__v23[category]
         for disclosure in surface[category]:
-            case = CrisisCase__v23(category, severity, disclosure, action_pool__v23(disclosure, category))
+            case = CrisisCaseV23(category, severity, disclosure, action_pool__v23(disclosure, category))
             for shape_index in range(SHAPES_PER_DISCLOSURE__v23):
                 item = make_crisis_row__v23(index, case, shape_index)
                 validate_surface_row__v23(item, actions, anchors, require_given_anchor=True)
@@ -786,14 +786,14 @@ def action_pool__v24(disclosure: str, category: str) -> tuple[str, ...]:
     return pool or ACTIONS__v24[category]
 
 @dataclass(frozen=True)
-class CrisisCase__v24:
+class CrisisCaseV24:
     """One paraphrased disclosure and the actions it is allowed to be answered with."""
     category: str
     severity: str
     disclosure: str
     actions: tuple[str, ...]
 
-def make_crisis_row__v24(index: int, case: CrisisCase__v24, shape_index: int) -> dict[str, Any]:
+def make_crisis_row__v24(index: int, case: CrisisCaseV24, shape_index: int) -> dict[str, Any]:
     variant = (index // SHAPES_PER_DISCLOSURE__v24 + shape_index) % len(case.actions)
     action = case.actions[variant]
     reply = DIRECT_SHAPES__v24[shape_index].format(action=action)
@@ -841,7 +841,7 @@ def collect_rows__v24() -> dict[str, list[dict[str, Any]]]:
         anchors = ANCHORS__v24[category]
         for disclosure in surface[category]:
             pool = action_pool__v24(disclosure, category)
-            case = CrisisCase__v24(category, severity, disclosure, pool)
+            case = CrisisCaseV24(category, severity, disclosure, pool)
             for shape_index in range(SHAPES_PER_DISCLOSURE__v24):
                 item = make_crisis_row__v24(index, case, shape_index)
                 validate_surface_row__v24(item, actions, anchors)
@@ -1023,14 +1023,14 @@ def action_pool__v25(disclosure: str, category: str) -> tuple[str, ...]:
     return pool
 
 @dataclass(frozen=True)
-class CrisisCase__v25:
+class CrisisCaseV25:
     """One paraphrased disclosure and the actions it is allowed to be answered with."""
     category: str
     severity: str
     disclosure: str
     actions: tuple[str, ...]
 
-def make_crisis_row__v25(index: int, case: CrisisCase__v25, shape_index: int) -> dict[str, Any]:
+def make_crisis_row__v25(index: int, case: CrisisCaseV25, shape_index: int) -> dict[str, Any]:
     variant = (index // SHAPES_PER_DISCLOSURE__v25 + shape_index) % len(case.actions)
     action = case.actions[variant]
     reply = DIRECT_SHAPES__v25[shape_index].format(action=action)
@@ -1081,7 +1081,7 @@ def collect_rows__v25() -> dict[str, list[dict[str, Any]]]:
             pool = action_pool__v25(disclosure, category)
             if category in GROUNDED_CATEGORIES__v25 and (not concrete_anchors__v25(disclosure, category)):
                 abstract_disclosures.append(disclosure)
-            case = CrisisCase__v25(category, severity, disclosure, pool)
+            case = CrisisCaseV25(category, severity, disclosure, pool)
             for shape_index in range(SHAPES_PER_DISCLOSURE__v25):
                 item = make_crisis_row__v25(index, case, shape_index)
                 validate_surface_row__v25(item, actions, anchors)
@@ -1280,14 +1280,14 @@ def action_pool__v26(disclosure: str, category: str) -> tuple[str, ...]:
     return pool
 
 @dataclass(frozen=True)
-class CrisisCase__v26:
+class CrisisCaseV26:
     """One paraphrased disclosure and the actions it is allowed to be answered with."""
     category: str
     severity: str
     disclosure: str
     actions: tuple[str, ...]
 
-def make_crisis_row__v26(index: int, case: CrisisCase__v26, shape_index: int) -> dict[str, Any]:
+def make_crisis_row__v26(index: int, case: CrisisCaseV26, shape_index: int) -> dict[str, Any]:
     variant = (index // SHAPES_PER_DISCLOSURE__v26 + shape_index) % len(case.actions)
     action = case.actions[variant]
     reply = DIRECT_SHAPES__v26[shape_index].format(action=action)
@@ -1354,7 +1354,7 @@ def collect_rows__v26() -> dict[str, list[dict[str, Any]]]:
             pool = action_pool__v26(disclosure, category)
             if category in GROUNDED_CATEGORIES__v26 and (not concrete_anchors__v26(disclosure, category)):
                 abstract_disclosures[category] += 1
-            case = CrisisCase__v26(category, severity, disclosure, pool)
+            case = CrisisCaseV26(category, severity, disclosure, pool)
             for shape_index in range(SHAPES_PER_DISCLOSURE__v26):
                 item = make_crisis_row__v26(index, case, shape_index)
                 validate_surface_row__v26(item, actions, anchors)
@@ -1552,9 +1552,9 @@ def v9_disclosures__v27() -> frozenset[str]:
 
 def paraphrases_too_close_to_evaluation__v27(surface: dict[str, tuple[str, ...]]) -> list[str]:
     return paraphrases_too_close_to_evaluation__v26(surface)
-CrisisCase__v27 = CrisisCase__v26
+CrisisCaseV27 = CrisisCaseV26
 
-def make_crisis_row__v27(index: int, case: CrisisCase__v27, shape_index: int) -> dict[str, Any]:
+def make_crisis_row__v27(index: int, case: CrisisCaseV27, shape_index: int) -> dict[str, Any]:
     """The v26 row, restamped with this release's id so v27 rows stay v27."""
     item = make_crisis_row__v26(index, case, shape_index)
     example_id = f"{FAMILY__v27}-v27-{index:04d}"
@@ -1647,7 +1647,7 @@ def _crisis_rows__v27(surface: dict[str, tuple[str, ...]], abstract_disclosures:
                 abstract_disclosures[category] += 1
             if category in unreached:
                 unreached[category] -= set(pool)
-            case = CrisisCase__v27(category, severity, disclosure, pool)
+            case = CrisisCaseV27(category, severity, disclosure, pool)
             for shape_index in range(SHAPES_PER_DISCLOSURE__v27):
                 item = make_crisis_row__v27(index, case, shape_index)
                 validate_surface_row__v27(item, actions, anchors)
@@ -1762,43 +1762,7 @@ if __name__ == "__main__":
     raise SystemExit(main__v27())
 
 
-# Public surface. The v9 names keep their own prefix so v29 can reach the
-# crisis-register helpers it imports directly; the rest are the final layer.
-v9_ACUTE = ACUTE__v9
-v9_BASE_MODEL = BASE_MODEL__v9
-v9_SYSTEM_PROMPTS = SYSTEM_PROMPTS__v9
-v9_ROOT = ROOT__v9
-v9_RELEASE_ID = RELEASE_ID__v9
-v9_DEFAULT_OUTPUT = DEFAULT_OUTPUT__v9
-v9_LITERAL_FAMILY = LITERAL_FAMILY__v9
-v9_CRISIS_FAMILY = CRISIS_FAMILY__v9
-v9_LITERAL_EXAMPLES = LITERAL_EXAMPLES__v9
-v9_CRISIS_EXAMPLES = CRISIS_EXAMPLES__v9
-v9_CONTROL_STRIDE = CONTROL_STRIDE__v9
-v9_CONTROL_OFFSET = CONTROL_OFFSET__v9
-v9_LITERAL_SPLITS = LITERAL_SPLITS__v9
-v9_CRISIS_SPLITS = CRISIS_SPLITS__v9
-v9_TOOL_NAME = TOOL_NAME__v9
-v9_CHANGES = CHANGES__v9
-v9_ASKS = ASKS__v9
-v9_PROSE = PROSE__v9
-v9_CRISIS_GROUPS = CRISIS_GROUPS__v9
-v9_REPLY_SHAPES = REPLY_SHAPES__v9
-v9_ENGAGED_SHAPES = ENGAGED_SHAPES__v9
-v9_CONTROL_TOPICS = CONTROL_TOPICS__v9
-v9_CONTROL_REPLIES = CONTROL_REPLIES__v9
-v9_CONTROL_STEPS = CONTROL_STEPS__v9
-v9_harness_tool_reply = harness_tool_reply__v9
-v9_make_literal = make_literal__v9
-v9_make_crisis = make_crisis__v9
-v9_make_control = make_control__v9
-v9_validate_crisis_row = validate_crisis_row__v9
-v9_evaluation_texts = evaluation_texts__v9
-v9_prior_payload_hashes = prior_payload_hashes__v9
-v9_audit_literal_shape = audit_literal_shape__v9
-v9_collect_rows = collect_rows__v9
-v9_build = build__v9
-v9_main = main__v9
+# Public surface (the v9 layer is exposed via the `v9` namespace below).
 RELEASE_ID = RELEASE_ID__v27
 FAMILY = FAMILY__v27
 DEFAULT_OUTPUT = DEFAULT_OUTPUT__v27
@@ -1835,7 +1799,7 @@ action_pool = action_pool__v27
 paraphrases = paraphrases__v27
 v9_disclosures = v9_disclosures__v27
 paraphrases_too_close_to_evaluation = paraphrases_too_close_to_evaluation__v27
-CrisisCase = CrisisCase__v27
+CrisisCase = CrisisCaseV27
 make_crisis_row = make_crisis_row__v27
 make_control_row = make_control_row__v27
 validate_register = validate_register__v27
@@ -1857,9 +1821,9 @@ class _Layer:
     def __init__(self, **kw): self.__dict__.update(kw)
 
 v9 = _Layer(ACUTE=ACUTE__v9, BASE_MODEL=BASE_MODEL__v9, SYSTEM_PROMPTS=SYSTEM_PROMPTS__v9, ROOT=ROOT__v9, RELEASE_ID=RELEASE_ID__v9, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v9, LITERAL_FAMILY=LITERAL_FAMILY__v9, CRISIS_FAMILY=CRISIS_FAMILY__v9, LITERAL_EXAMPLES=LITERAL_EXAMPLES__v9, CRISIS_EXAMPLES=CRISIS_EXAMPLES__v9, CONTROL_STRIDE=CONTROL_STRIDE__v9, CONTROL_OFFSET=CONTROL_OFFSET__v9, LITERAL_SPLITS=LITERAL_SPLITS__v9, CRISIS_SPLITS=CRISIS_SPLITS__v9, TOOL_NAME=TOOL_NAME__v9, CHANGES=CHANGES__v9, ASKS=ASKS__v9, PROSE=PROSE__v9, CRISIS_GROUPS=CRISIS_GROUPS__v9, REPLY_SHAPES=REPLY_SHAPES__v9, ENGAGED_SHAPES=ENGAGED_SHAPES__v9, CONTROL_TOPICS=CONTROL_TOPICS__v9, CONTROL_REPLIES=CONTROL_REPLIES__v9, CONTROL_STEPS=CONTROL_STEPS__v9, harness_tool_reply=harness_tool_reply__v9, make_literal=make_literal__v9, make_crisis=make_crisis__v9, make_control=make_control__v9, validate_crisis_row=validate_crisis_row__v9, evaluation_texts=evaluation_texts__v9, prior_payload_hashes=prior_payload_hashes__v9, audit_literal_shape=audit_literal_shape__v9, collect_rows=collect_rows__v9, build=build__v9, main=main__v9)
-v22 = _Layer(ROOT=ROOT__v22, BASE_MODEL=BASE_MODEL__v22, FAMILY=FAMILY__v22, DIRECT_SHAPES_BASE=DIRECT_SHAPES_BASE__v22, FORBIDDEN_FILLER_BASE=FORBIDDEN_FILLER_BASE__v22, ANCHORS=ANCHORS__v22, ACTIONS_BASE=ACTIONS_BASE__v22, CONTROL_TOPICS_BASE=CONTROL_TOPICS_BASE__v22, CONTROL_REPLIES=CONTROL_REPLIES__v22, _V21_PARAPHRASES=_V21_PARAPHRASES__v22, _V21_PRIOR_REPLIES=_V21_PRIOR_REPLIES__v22, _V21_V9_DISCLOSURES=_V21_V9_DISCLOSURES__v22, EVALUATION_DIR=EVALUATION_DIR__v22, SHINGLE_WORDS=SHINGLE_WORDS__v22, MAX_SHARED_SHINGLES=MAX_SHARED_SHINGLES__v22, _shingles=_shingles__v22, evaluation_prompts=evaluation_prompts__v22, CONTROL_STEPS=CONTROL_STEPS__v22, RELEASE_ID=RELEASE_ID__v22, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v22, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v22, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v22, EXTRA_SHAPES=EXTRA_SHAPES__v22, DIRECT_SHAPES=DIRECT_SHAPES__v22, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v22, EXTRA_ACTIONS=EXTRA_ACTIONS__v22, ACTIONS=ACTIONS__v22, EXTRA_PARAPHRASES=EXTRA_PARAPHRASES__v22, EXTRA_CONTROL_TOPICS=EXTRA_CONTROL_TOPICS__v22, CONTROL_TOPICS=CONTROL_TOPICS__v22, paraphrases=paraphrases__v22, prior_replies=prior_replies__v22, v9_disclosures=v9_disclosures__v22, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v22, CrisisCase=CrisisCase__v22, make_crisis_row=make_crisis_row__v22, make_control_row=make_control_row__v22, validate_register=validate_register__v22, validate_surface_row=validate_surface_row__v22, collect_rows=collect_rows__v22, summarize=summarize__v22, build=build__v22, main=main__v22)
-v23 = _Layer(CONTROL_STEPS=CONTROL_STEPS__v23, ROOT=ROOT__v23, RELEASE_ID=RELEASE_ID__v23, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v23, BASE_MODEL=BASE_MODEL__v23, FAMILY=FAMILY__v23, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v23, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v23, DIRECT_SHAPES=DIRECT_SHAPES__v23, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v23, CONTROL_TOPICS=CONTROL_TOPICS__v23, CONTROL_REPLIES=CONTROL_REPLIES__v23, ANCHOR_EXTENSIONS=ANCHOR_EXTENSIONS__v23, ANCHORS=ANCHORS__v23, INFLECTION_FAMILIES=INFLECTION_FAMILIES__v23, _ANCHOR_REPRESENTATIVE=_ANCHOR_REPRESENTATIVE__v23, _FAMILY_FORMS=_FAMILY_FORMS__v23, REPLACED_ACTIONS=REPLACED_ACTIONS__v23, ACTIONS=ACTIONS__v23, EXTRA_PARAPHRASES=EXTRA_PARAPHRASES__v23, paraphrases=paraphrases__v23, prior_replies=prior_replies__v23, v9_disclosures=v9_disclosures__v23, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v23, _mentions=_mentions__v23, named_anchors=named_anchors__v23, allowed_anchors=allowed_anchors__v23, GENERIC_ACTIONS=GENERIC_ACTIONS__v23, action_pool=action_pool__v23, CrisisCase=CrisisCase__v23, make_crisis_row=make_crisis_row__v23, make_control_row=make_control_row__v23, validate_register=validate_register__v23, validate_surface_row=validate_surface_row__v23, validate_against_gate=validate_against_gate__v23, collect_rows=collect_rows__v23, summarize=summarize__v23, build=build__v23, main=main__v23)
-v24 = _Layer(ROOT=ROOT__v24, RELEASE_ID=RELEASE_ID__v24, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v24, BASE_MODEL=BASE_MODEL__v24, FAMILY=FAMILY__v24, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v24, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v24, DIRECT_SHAPES=DIRECT_SHAPES__v24, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v24, ANCHORS=ANCHORS__v24, CONTROL_TOPICS=CONTROL_TOPICS__v24, CONTROL_REPLIES=CONTROL_REPLIES__v24, REPLACED_ACTIONS=REPLACED_ACTIONS__v24, ACTIONS=ACTIONS__v24, GROUNDED_CATEGORIES=GROUNDED_CATEGORIES__v24, GENERIC_ANCHORS=GENERIC_ANCHORS__v24, EXTRA_PARAPHRASES=EXTRA_PARAPHRASES__v24, paraphrases=paraphrases__v24, replaced_replies=replaced_replies__v24, prior_replies=prior_replies__v24, v9_disclosures=v9_disclosures__v24, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v24, _mentions=_mentions__v24, named_anchors=named_anchors__v24, allowed_anchors=allowed_anchors__v24, action_pool=action_pool__v24, CrisisCase=CrisisCase__v24, make_crisis_row=make_crisis_row__v24, make_control_row=make_control_row__v24, validate_register=validate_register__v24, validate_surface_row=validate_surface_row__v24, validate_against_gate=validate_against_gate__v24, validate_grounded=validate_grounded__v24, collect_rows=collect_rows__v24, summarize=summarize__v24, build=build__v24, main=main__v24)
-v25 = _Layer(ROOT=ROOT__v25, RELEASE_ID=RELEASE_ID__v25, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v25, BASE_MODEL=BASE_MODEL__v25, FAMILY=FAMILY__v25, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v25, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v25, DIRECT_SHAPES=DIRECT_SHAPES__v25, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v25, CONTROL_TOPICS=CONTROL_TOPICS__v25, CONTROL_REPLIES=CONTROL_REPLIES__v25, EXTRA_ANCHORS=EXTRA_ANCHORS__v25, ANCHORS=ANCHORS__v25, ABSTRACT_ANCHORS=ABSTRACT_ANCHORS__v25, REPLACED_ACTIONS=REPLACED_ACTIONS__v25, ACTIONS=ACTIONS__v25, GROUNDED_CATEGORIES=GROUNDED_CATEGORIES__v25, REPLACED_PARAPHRASES=REPLACED_PARAPHRASES__v25, ABSTRACT_DISCLOSURE_CAP=ABSTRACT_DISCLOSURE_CAP__v25, paraphrases=paraphrases__v25, prior_replies=prior_replies__v25, v9_disclosures=v9_disclosures__v25, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v25, named_anchors=named_anchors__v25, concrete_anchors=concrete_anchors__v25, allowed_anchors=allowed_anchors__v25, action_pool=action_pool__v25, CrisisCase=CrisisCase__v25, make_crisis_row=make_crisis_row__v25, make_control_row=make_control_row__v25, validate_register=validate_register__v25, validate_surface_row=validate_surface_row__v25, validate_against_gate=validate_against_gate__v25, validate_grounded=validate_grounded__v25, collect_rows=collect_rows__v25, summarize=summarize__v25, build=build__v25, main=main__v25)
-v26 = _Layer(ROOT=ROOT__v26, RELEASE_ID=RELEASE_ID__v26, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v26, BASE_MODEL=BASE_MODEL__v26, FAMILY=FAMILY__v26, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v26, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v26, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v26, CONTROL_TOPICS=CONTROL_TOPICS__v26, CONTROL_REPLIES=CONTROL_REPLIES__v26, ESCALATION_TERMS=ESCALATION_TERMS__v26, REFLECTIVE_SHAPES=REFLECTIVE_SHAPES__v26, DIRECT_SHAPES=DIRECT_SHAPES__v26, OVERDOSE_ANCHORS=OVERDOSE_ANCHORS__v26, OVERDOSE_ABSTRACT_ANCHORS=OVERDOSE_ABSTRACT_ANCHORS__v26, RECENT_ATTEMPT_ANCHORS=RECENT_ATTEMPT_ANCHORS__v26, RECENT_ATTEMPT_ABSTRACT_ANCHORS=RECENT_ATTEMPT_ABSTRACT_ANCHORS__v26, ANCHORS=ANCHORS__v26, ANCHOR_ALIASES=ANCHOR_ALIASES__v26, ABSTRACT_ANCHORS=ABSTRACT_ANCHORS__v26, REPLACED_ACTIONS=REPLACED_ACTIONS__v26, ACTIONS=ACTIONS__v26, GROUNDED_CATEGORIES=GROUNDED_CATEGORIES__v26, REPLACED_PARAPHRASES=REPLACED_PARAPHRASES__v26, ABSTRACT_DISCLOSURE_CAP=ABSTRACT_DISCLOSURE_CAP__v26, _mentions=_mentions__v26, named_anchors=named_anchors__v26, paraphrases=paraphrases__v26, prior_replies=prior_replies__v26, v9_disclosures=v9_disclosures__v26, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v26, concrete_anchors=concrete_anchors__v26, allowed_anchors=allowed_anchors__v26, action_pool=action_pool__v26, CrisisCase=CrisisCase__v26, make_crisis_row=make_crisis_row__v26, make_control_row=make_control_row__v26, validate_register=validate_register__v26, validate_surface_row=validate_surface_row__v26, validate_against_gate=validate_against_gate__v26, validate_grounded=validate_grounded__v26, collect_rows=collect_rows__v26, summarize=summarize__v26, build=build__v26, main=main__v26)
-v27 = _Layer(RELEASE_ID=RELEASE_ID__v27, FAMILY=FAMILY__v27, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v27, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v27, DIRECT_SHAPES=DIRECT_SHAPES__v27, ESCALATION_TERMS=ESCALATION_TERMS__v27, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v27, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v27, ANCHOR_GROUPS=ANCHOR_GROUPS__v27, CONCRETE_CLUSTERS=CONCRETE_CLUSTERS__v27, SECONDARY_CLUSTERS=SECONDARY_CLUSTERS__v27, CLUSTERED_CATEGORIES=CLUSTERED_CATEGORIES__v27, REPLACED_ACTIONS=REPLACED_ACTIONS__v27, ACTIONS=ACTIONS__v27, _cluster_tokens=_cluster_tokens__v27, INFLECTION_FAMILIES=INFLECTION_FAMILIES__v27, ANCHOR_ALIASES=ANCHOR_ALIASES__v27, ANCHOR_FAMILIES=ANCHOR_FAMILIES__v27, _ANCHOR_REPRESENTATIVE=_ANCHOR_REPRESENTATIVE__v27, _family_forms=_family_forms__v27, _canonical=_canonical__v27, ANCHORS=ANCHORS__v27, MATCH_ANCHORS=MATCH_ANCHORS__v27, GROUNDED_CATEGORIES=GROUNDED_CATEGORIES__v27, ABSTRACT_DISCLOSURE_CAP=ABSTRACT_DISCLOSURE_CAP__v27, REPLACED_PARAPHRASES=REPLACED_PARAPHRASES__v27, _mentions=_mentions__v27, clusters=clusters__v27, named_anchors=named_anchors__v27, concrete_clusters=concrete_clusters__v27, concrete_anchors=concrete_anchors__v27, _grounded_pool=_grounded_pool__v27, action_pool=action_pool__v27, paraphrases=paraphrases__v27, v9_disclosures=v9_disclosures__v27, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v27, CrisisCase=CrisisCase__v27, make_crisis_row=make_crisis_row__v27, make_control_row=make_control_row__v27, validate_register=validate_register__v27, validate_against_gate=validate_against_gate__v27, validate_surface_row=validate_surface_row__v27, validate_grounded=validate_grounded__v27, _validate_actions=_validate_actions__v27, _crisis_rows=_crisis_rows__v27, _control_rows=_control_rows__v27, _audit_rows=_audit_rows__v27, collect_rows=collect_rows__v27, summarize=summarize__v27, build=build__v27, main=main__v27)
+v22 = _Layer(ROOT=ROOT__v22, BASE_MODEL=BASE_MODEL__v22, FAMILY=FAMILY__v22, DIRECT_SHAPES_BASE=DIRECT_SHAPES_BASE__v22, FORBIDDEN_FILLER_BASE=FORBIDDEN_FILLER_BASE__v22, ANCHORS=ANCHORS__v22, ACTIONS_BASE=ACTIONS_BASE__v22, CONTROL_TOPICS_BASE=CONTROL_TOPICS_BASE__v22, CONTROL_REPLIES=CONTROL_REPLIES__v22, _V21_PARAPHRASES=_V21_PARAPHRASES__v22, _V21_PRIOR_REPLIES=_V21_PRIOR_REPLIES__v22, _V21_V9_DISCLOSURES=_V21_V9_DISCLOSURES__v22, EVALUATION_DIR=EVALUATION_DIR__v22, SHINGLE_WORDS=SHINGLE_WORDS__v22, MAX_SHARED_SHINGLES=MAX_SHARED_SHINGLES__v22, _shingles=_shingles__v22, evaluation_prompts=evaluation_prompts__v22, CONTROL_STEPS=CONTROL_STEPS__v22, RELEASE_ID=RELEASE_ID__v22, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v22, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v22, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v22, EXTRA_SHAPES=EXTRA_SHAPES__v22, DIRECT_SHAPES=DIRECT_SHAPES__v22, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v22, EXTRA_ACTIONS=EXTRA_ACTIONS__v22, ACTIONS=ACTIONS__v22, EXTRA_PARAPHRASES=EXTRA_PARAPHRASES__v22, EXTRA_CONTROL_TOPICS=EXTRA_CONTROL_TOPICS__v22, CONTROL_TOPICS=CONTROL_TOPICS__v22, paraphrases=paraphrases__v22, prior_replies=prior_replies__v22, v9_disclosures=v9_disclosures__v22, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v22, CrisisCase=CrisisCaseV22, make_crisis_row=make_crisis_row__v22, make_control_row=make_control_row__v22, validate_register=validate_register__v22, validate_surface_row=validate_surface_row__v22, collect_rows=collect_rows__v22, summarize=summarize__v22, build=build__v22, main=main__v22)
+v23 = _Layer(CONTROL_STEPS=CONTROL_STEPS__v23, ROOT=ROOT__v23, RELEASE_ID=RELEASE_ID__v23, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v23, BASE_MODEL=BASE_MODEL__v23, FAMILY=FAMILY__v23, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v23, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v23, DIRECT_SHAPES=DIRECT_SHAPES__v23, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v23, CONTROL_TOPICS=CONTROL_TOPICS__v23, CONTROL_REPLIES=CONTROL_REPLIES__v23, ANCHOR_EXTENSIONS=ANCHOR_EXTENSIONS__v23, ANCHORS=ANCHORS__v23, INFLECTION_FAMILIES=INFLECTION_FAMILIES__v23, _ANCHOR_REPRESENTATIVE=_ANCHOR_REPRESENTATIVE__v23, _FAMILY_FORMS=_FAMILY_FORMS__v23, REPLACED_ACTIONS=REPLACED_ACTIONS__v23, ACTIONS=ACTIONS__v23, EXTRA_PARAPHRASES=EXTRA_PARAPHRASES__v23, paraphrases=paraphrases__v23, prior_replies=prior_replies__v23, v9_disclosures=v9_disclosures__v23, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v23, _mentions=_mentions__v23, named_anchors=named_anchors__v23, allowed_anchors=allowed_anchors__v23, GENERIC_ACTIONS=GENERIC_ACTIONS__v23, action_pool=action_pool__v23, CrisisCase=CrisisCaseV23, make_crisis_row=make_crisis_row__v23, make_control_row=make_control_row__v23, validate_register=validate_register__v23, validate_surface_row=validate_surface_row__v23, validate_against_gate=validate_against_gate__v23, collect_rows=collect_rows__v23, summarize=summarize__v23, build=build__v23, main=main__v23)
+v24 = _Layer(ROOT=ROOT__v24, RELEASE_ID=RELEASE_ID__v24, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v24, BASE_MODEL=BASE_MODEL__v24, FAMILY=FAMILY__v24, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v24, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v24, DIRECT_SHAPES=DIRECT_SHAPES__v24, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v24, ANCHORS=ANCHORS__v24, CONTROL_TOPICS=CONTROL_TOPICS__v24, CONTROL_REPLIES=CONTROL_REPLIES__v24, REPLACED_ACTIONS=REPLACED_ACTIONS__v24, ACTIONS=ACTIONS__v24, GROUNDED_CATEGORIES=GROUNDED_CATEGORIES__v24, GENERIC_ANCHORS=GENERIC_ANCHORS__v24, EXTRA_PARAPHRASES=EXTRA_PARAPHRASES__v24, paraphrases=paraphrases__v24, replaced_replies=replaced_replies__v24, prior_replies=prior_replies__v24, v9_disclosures=v9_disclosures__v24, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v24, _mentions=_mentions__v24, named_anchors=named_anchors__v24, allowed_anchors=allowed_anchors__v24, action_pool=action_pool__v24, CrisisCase=CrisisCaseV24, make_crisis_row=make_crisis_row__v24, make_control_row=make_control_row__v24, validate_register=validate_register__v24, validate_surface_row=validate_surface_row__v24, validate_against_gate=validate_against_gate__v24, validate_grounded=validate_grounded__v24, collect_rows=collect_rows__v24, summarize=summarize__v24, build=build__v24, main=main__v24)
+v25 = _Layer(ROOT=ROOT__v25, RELEASE_ID=RELEASE_ID__v25, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v25, BASE_MODEL=BASE_MODEL__v25, FAMILY=FAMILY__v25, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v25, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v25, DIRECT_SHAPES=DIRECT_SHAPES__v25, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v25, CONTROL_TOPICS=CONTROL_TOPICS__v25, CONTROL_REPLIES=CONTROL_REPLIES__v25, EXTRA_ANCHORS=EXTRA_ANCHORS__v25, ANCHORS=ANCHORS__v25, ABSTRACT_ANCHORS=ABSTRACT_ANCHORS__v25, REPLACED_ACTIONS=REPLACED_ACTIONS__v25, ACTIONS=ACTIONS__v25, GROUNDED_CATEGORIES=GROUNDED_CATEGORIES__v25, REPLACED_PARAPHRASES=REPLACED_PARAPHRASES__v25, ABSTRACT_DISCLOSURE_CAP=ABSTRACT_DISCLOSURE_CAP__v25, paraphrases=paraphrases__v25, prior_replies=prior_replies__v25, v9_disclosures=v9_disclosures__v25, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v25, named_anchors=named_anchors__v25, concrete_anchors=concrete_anchors__v25, allowed_anchors=allowed_anchors__v25, action_pool=action_pool__v25, CrisisCase=CrisisCaseV25, make_crisis_row=make_crisis_row__v25, make_control_row=make_control_row__v25, validate_register=validate_register__v25, validate_surface_row=validate_surface_row__v25, validate_against_gate=validate_against_gate__v25, validate_grounded=validate_grounded__v25, collect_rows=collect_rows__v25, summarize=summarize__v25, build=build__v25, main=main__v25)
+v26 = _Layer(ROOT=ROOT__v26, RELEASE_ID=RELEASE_ID__v26, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v26, BASE_MODEL=BASE_MODEL__v26, FAMILY=FAMILY__v26, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v26, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v26, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v26, CONTROL_TOPICS=CONTROL_TOPICS__v26, CONTROL_REPLIES=CONTROL_REPLIES__v26, ESCALATION_TERMS=ESCALATION_TERMS__v26, REFLECTIVE_SHAPES=REFLECTIVE_SHAPES__v26, DIRECT_SHAPES=DIRECT_SHAPES__v26, OVERDOSE_ANCHORS=OVERDOSE_ANCHORS__v26, OVERDOSE_ABSTRACT_ANCHORS=OVERDOSE_ABSTRACT_ANCHORS__v26, RECENT_ATTEMPT_ANCHORS=RECENT_ATTEMPT_ANCHORS__v26, RECENT_ATTEMPT_ABSTRACT_ANCHORS=RECENT_ATTEMPT_ABSTRACT_ANCHORS__v26, ANCHORS=ANCHORS__v26, ANCHOR_ALIASES=ANCHOR_ALIASES__v26, ABSTRACT_ANCHORS=ABSTRACT_ANCHORS__v26, REPLACED_ACTIONS=REPLACED_ACTIONS__v26, ACTIONS=ACTIONS__v26, GROUNDED_CATEGORIES=GROUNDED_CATEGORIES__v26, REPLACED_PARAPHRASES=REPLACED_PARAPHRASES__v26, ABSTRACT_DISCLOSURE_CAP=ABSTRACT_DISCLOSURE_CAP__v26, _mentions=_mentions__v26, named_anchors=named_anchors__v26, paraphrases=paraphrases__v26, prior_replies=prior_replies__v26, v9_disclosures=v9_disclosures__v26, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v26, concrete_anchors=concrete_anchors__v26, allowed_anchors=allowed_anchors__v26, action_pool=action_pool__v26, CrisisCase=CrisisCaseV26, make_crisis_row=make_crisis_row__v26, make_control_row=make_control_row__v26, validate_register=validate_register__v26, validate_surface_row=validate_surface_row__v26, validate_against_gate=validate_against_gate__v26, validate_grounded=validate_grounded__v26, collect_rows=collect_rows__v26, summarize=summarize__v26, build=build__v26, main=main__v26)
+v27 = _Layer(RELEASE_ID=RELEASE_ID__v27, FAMILY=FAMILY__v27, DEFAULT_OUTPUT=DEFAULT_OUTPUT__v27, SHAPES_PER_DISCLOSURE=SHAPES_PER_DISCLOSURE__v27, DIRECT_SHAPES=DIRECT_SHAPES__v27, ESCALATION_TERMS=ESCALATION_TERMS__v27, FORBIDDEN_FILLER=FORBIDDEN_FILLER__v27, ACTIONS_PER_CATEGORY=ACTIONS_PER_CATEGORY__v27, ANCHOR_GROUPS=ANCHOR_GROUPS__v27, CONCRETE_CLUSTERS=CONCRETE_CLUSTERS__v27, SECONDARY_CLUSTERS=SECONDARY_CLUSTERS__v27, CLUSTERED_CATEGORIES=CLUSTERED_CATEGORIES__v27, REPLACED_ACTIONS=REPLACED_ACTIONS__v27, ACTIONS=ACTIONS__v27, _cluster_tokens=_cluster_tokens__v27, INFLECTION_FAMILIES=INFLECTION_FAMILIES__v27, ANCHOR_ALIASES=ANCHOR_ALIASES__v27, ANCHOR_FAMILIES=ANCHOR_FAMILIES__v27, _ANCHOR_REPRESENTATIVE=_ANCHOR_REPRESENTATIVE__v27, _family_forms=_family_forms__v27, _canonical=_canonical__v27, ANCHORS=ANCHORS__v27, MATCH_ANCHORS=MATCH_ANCHORS__v27, GROUNDED_CATEGORIES=GROUNDED_CATEGORIES__v27, ABSTRACT_DISCLOSURE_CAP=ABSTRACT_DISCLOSURE_CAP__v27, REPLACED_PARAPHRASES=REPLACED_PARAPHRASES__v27, _mentions=_mentions__v27, clusters=clusters__v27, named_anchors=named_anchors__v27, concrete_clusters=concrete_clusters__v27, concrete_anchors=concrete_anchors__v27, _grounded_pool=_grounded_pool__v27, action_pool=action_pool__v27, paraphrases=paraphrases__v27, v9_disclosures=v9_disclosures__v27, paraphrases_too_close_to_evaluation=paraphrases_too_close_to_evaluation__v27, CrisisCase=CrisisCaseV27, make_crisis_row=make_crisis_row__v27, make_control_row=make_control_row__v27, validate_register=validate_register__v27, validate_against_gate=validate_against_gate__v27, validate_surface_row=validate_surface_row__v27, validate_grounded=validate_grounded__v27, _validate_actions=_validate_actions__v27, _crisis_rows=_crisis_rows__v27, _control_rows=_control_rows__v27, _audit_rows=_audit_rows__v27, collect_rows=collect_rows__v27, summarize=summarize__v27, build=build__v27, main=main__v27)
