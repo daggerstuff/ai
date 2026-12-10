@@ -490,9 +490,10 @@ def export(
     manifest_path: Path,
     out_dir: Path,
     config: ExportOptions | None = None,
+    **overrides: Any,
 ) -> Export:
     """Tokenize the selected train rows and write the datum file."""
-    cfg = config or ExportOptions()
+    cfg = replace(config or ExportOptions(), **overrides) if overrides else (config or ExportOptions())
     manifest_bytes = manifest_path.read_bytes()
     manifest = json.loads(manifest_bytes)
     train_path = Path(manifest["partitions"]["train"]["path"])
