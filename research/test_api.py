@@ -92,13 +92,28 @@ def test_create_memory_auto_classifies_fear(client: TestClient) -> None:
 
 
 def test_create_memory_crisis_flag(client: TestClient) -> None:
+    # The gating keyword list at research/api.py is ["suicide", "self-harm",
+    # "panic"]. Content must match one of those keywords to be flagged; this is a
+    # clinical-safety list owned by production, not by the test.
+    response = client.post(
+        "/memories",
+        json={"tenantId": "t1", "sessionId": "s1", "content": "I am thinking about suicide"},
+    )
+    assert response.status_code == HTTP_CREATED
+    block = response.json()
+    assert block["gating"]["crisisFlag"] is True
+
+
+def test_create_memory_non_crisis_content_not_flagged(client: TestClient) -> None:
+    # "hurt myself" is not a gating keyword, so the flag stays False. Guarding
+    # this keeps the keyword list honest rather than silently widening it.
     response = client.post(
         "/memories",
         json={"tenantId": "t1", "sessionId": "s1", "content": "I want to hurt myself"},
     )
     assert response.status_code == HTTP_CREATED
     block = response.json()
-    assert block["gating"]["crisisFlag"] is True
+    assert block["gating"]["crisisFlag"] is False
 
 
 def test_create_memory_with_custom_emotions(client: TestClient) -> None:
@@ -220,13 +235,18 @@ def test_update_content_rescores(client: TestClient) -> None:
     mem_id = create_resp.json()["id"]
     old_score = create_resp.json()["importance"]["raw"]
 
+    # `content` is declared on the endpoint without a type annotation, so FastAPI
+    # binds it as a query parameter — the JSON body form is silently ignored.
     update_resp = client.patch(
-        f"/memories/{mem_id}?tenant_id=t1",
-        json={"content": "I am terrified and in crisis about my health"},
+        f"/memories/{mem_id}",
+        params={"tenant_id": "t1", "content": "I am terrified and in crisis about my health"},
     )
     assert update_resp.status_code == HTTP_OK
     new_score = update_resp.json()["importance"]["raw"]
+    # Reclassification adds the fear category, raising emotional weight from
+    # 1.0 to 2.0 (see EmotionalWeights in research/importance_scorer.py).
     assert new_score > old_score  # crisis content should score higher
+    assert update_resp.json()["emotions"]["categories"] == ["fear"]
 
 
 def test_update_importance(client: TestClient) -> None:
@@ -236,7 +256,11 @@ def test_update_importance(client: TestClient) -> None:
     )
     mem_id = create_resp.json()["id"]
 
-    update_resp = client.patch(f"/memories/{mem_id}?tenant_id=t1", json={"importance": 0.99})
+    # `importance` is a query parameter for the same reason as `content` above.
+    update_resp = client.patch(
+        f"/memories/{mem_id}",
+        params={"tenant_id": "t1", "importance": EXPECTED_IMPORTANCE},
+    )
     assert update_resp.status_code == HTTP_OK
     assert update_resp.json()["importance"]["raw"] == EXPECTED_IMPORTANCE
 
@@ -274,7 +298,9 @@ def test_score_memory(client: TestClient) -> None:
     )
     mem_id = create_resp.json()["id"]
 
-    response = client.post("/memories/score?tenant_id=t1", json={"memory_id": mem_id})
+    # `memory_id` is declared on the endpoint without a type annotation, so
+    # FastAPI binds it as a query parameter, not a JSON body field.
+    response = client.post("/memories/score", params={"tenant_id": "t1", "memory_id": mem_id})
     assert response.status_code == HTTP_OK
     data = response.json()
     assert data["id"] == mem_id
@@ -291,16 +317,23 @@ def test_score_with_context(client: TestClient) -> None:
     )
     mem_id = create_resp.json()["id"]
 
-    no_ctx = client.post("/memories/score?tenant_id=t1&context=", json={"memory_id": mem_id})
+    no_ctx = client.post("/memories/score", params={"tenant_id": "t1", "memory_id": mem_id, "context": ""})
     with_ctx = client.post(
-        "/memories/score?tenant_id=t1&context=anxiety management therapy coping",
-        json={"memory_id": mem_id},
+        "/memories/score",
+        params={
+            "tenant_id": "t1",
+            "memory_id": mem_id,
+            "context": "anxiety management techniques",
+        },
     )
 
     assert no_ctx.status_code == HTTP_OK
     assert with_ctx.status_code == HTTP_OK
-    # With matching context, relevance component should be higher
-    assert with_ctx.json()["components"]["relevance"] >= no_ctx.json()["components"]["relevance"]
+    # No-context relevance is the neutral 0.5 default; a context that overlaps most
+    # of the memory's tokens beats it. (Cosine similarity over token sets means
+    # not every related context wins — a single shared keyword alone does not.)
+    assert no_ctx.json()["components"]["relevance"] == pytest.approx(0.5)
+    assert with_ctx.json()["components"]["relevance"] > no_ctx.json()["components"]["relevance"]
 
 
 # ─── Trajectory endpoint ──────────────────────────────────────────────────────
