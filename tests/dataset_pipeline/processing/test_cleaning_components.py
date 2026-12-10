@@ -57,6 +57,28 @@ class TestCleaningComponents(unittest.TestCase):
         assert "123-45-6789" not in redacted["content"][0]
         assert redacted["content"][1] == "Just a number 12345"
 
+    def test_pii_redaction_covers_whitespace_separated_phones(self):
+        """A phone split by tabs or newlines is still scrubbed before normalization."""
+        df = pd.DataFrame({"content": ["Call 555\t010\t9999", "Call 555\n010 9999"]})
+        redacted = redact_pii_in_text_fields(df, ["content"])
+        assert "[REDACTED-PHONE]" in redacted["content"][0]
+        assert "[REDACTED-PHONE]" in redacted["content"][1]
+
+    def test_pii_redaction_preserves_non_string_values(self):
+        """Object columns keep their dicts, lists and missing values."""
+        df = pd.DataFrame({"meta": [{"note": "a@b.com"}, ["a@b.com"], None, "a@b.com"]})
+        redacted = redact_pii_in_text_fields(df, ["meta"])
+        assert redacted["meta"][0] == {"note": "a@b.com"}
+        assert redacted["meta"][1] == ["a@b.com"]
+        assert redacted["meta"][2] is None
+        assert "[REDACTED-EMAIL]" in redacted["meta"][3]
+
+    def test_clean_redacts_whitespace_phone_before_normalizing(self):
+        """The end-to-end pipeline does not leak a tab-separated phone."""
+        df = pd.DataFrame({"text": ["Call 555\t010\t9999"], "notes": ["ok"]})
+        result = clean_and_deduplicate(df, config={"dedup_columns": ["text"]})
+        assert "[redacted-phone]" in result["text"][0]
+
     def test_pii_removal(self):
         """Test dropping of identified PII columns."""
         df = pd.DataFrame({"id": [1], "name": ["Alice"], "ssn": ["secret"]})

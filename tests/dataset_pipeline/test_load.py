@@ -20,6 +20,7 @@ from unittest import mock
 import pandas as pd
 import pytest
 
+from ai.tools.utilities.pipelines import ingestion
 from ai.tools.utilities.pipelines.ingestion import load
 
 
@@ -114,11 +115,14 @@ def test_partial_load_warns_and_skips(temp_data_dir):
     bad = temp_data_dir / "bad.json"
     bad.write_text("bad")
     config = {"mixed": str(temp_data_dir)}
-    # Patch logger to capture warnings
-    with mock.patch.object(load.logger, "warning") as warn_mock:
-        result = load.load_datasets(config)
-        assert "mixed" in result
-        assert any("Skipping file" in str(call) for call in warn_mock.call_args_list)
+    # The module-level `load` shim is a compatibility object; nothing in the
+    # implementation reads an attribute off it. The real logger seam is the
+    # `logger_override` parameter (see test_logger_override_and_custom_config),
+    # so inject the warning collector through the seam that is actually used.
+    warn_logger = mock.Mock()
+    result = load.load_datasets(config, logger_override=warn_logger)
+    assert "mixed" in result
+    assert any("Skipping file" in str(call) for call in warn_logger.warning.call_args_list)
 
 
 def test_logger_override_and_custom_config(temp_data_dir):
@@ -131,11 +135,13 @@ def test_logger_override_and_custom_config(temp_data_dir):
 
 
 def test_default_config_loads(monkeypatch):
-    # Patch _default_dataset_config to point to a temp dir with a valid file
+    # `load._default_dataset_config` is a copied reference, not the object the
+    # implementation reads; patching it cannot affect the call. Patch the
+    # module global the implementation actually resolves at call time instead.
     with tempfile.TemporaryDirectory() as d:
         file = Path(d) / "d.csv"
         make_csv(file, [{"a": 1}])
-        monkeypatch.setattr(load, "_default_dataset_config", lambda: {"d": str(file)})
+        monkeypatch.setattr(ingestion, "_default_dataset_config", lambda: {"d": str(file)})
         result = load.load_datasets()
         assert "d" in result
 

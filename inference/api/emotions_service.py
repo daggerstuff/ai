@@ -32,6 +32,19 @@ _safety_filter_state: dict[str, InferenceSafetyFilter | None] = {"filter": None}
 DEFAULT_EMOTION_MODEL = "z-ai/glm-5.3-flash"
 DEFAULT_EMOTION_BASE_URL = "https://integrate.api.nvidia.com/v1"
 
+# Outbound LLM call budget. The OpenAI SDK defaults to a 600s read timeout with
+# 2 retries, so one unresponsive endpoint occupies a portal worker for ~30
+# minutes. The emotions endpoint runs a bounded inference against a short,
+# structured-output prompt (max_tokens is capped at 1024): a healthy GLM/NVIDIA
+# endpoint answers in single-digit seconds, and a hung one must degrade to the
+# lexicon fallback rather than stall the request. The per-request `timeout`
+# bounds a single attempt; `max_retries` is a client-level setting, so it is
+# applied in `_client()` below. Worst case per logical call is therefore
+# EMOTION_LLM_MAX_RETRIES * EMOTION_LLM_TIMEOUT_SECONDS plus connect overhead
+# (the SDK applies both the connect and read timeouts per attempt).
+EMOTION_LLM_TIMEOUT_SECONDS = 15.0
+EMOTION_LLM_MAX_RETRIES = 1
+
 _client_cache: dict[str, Any] = {"client": None, "key": None}
 
 
@@ -112,7 +125,12 @@ class EmotionAnalyzer:
         cache_key = (self.api_key, self.base_url)
         if cached_client is not None and _client_cache["key"] == cache_key:
             return cached_client
-        client = OpenAI(api_key=self.api_key, base_url=self.base_url)
+        client = OpenAI(
+            api_key=self.api_key,
+            base_url=self.base_url,
+            timeout=EMOTION_LLM_TIMEOUT_SECONDS,
+            max_retries=EMOTION_LLM_MAX_RETRIES,
+        )
         _client_cache["client"] = client
         _client_cache["key"] = cache_key
         return client
@@ -188,6 +206,7 @@ class EmotionAnalyzer:
             ],
             temperature=0.0,
             max_tokens=1024,
+            timeout=EMOTION_LLM_TIMEOUT_SECONDS,
         )
         content = response.choices[0].message.content
         if not content:

@@ -48,6 +48,20 @@ DEFAULT_CANDIDATE_PERSONAS_ENV = "PAL_CANDIDATE_PERSONAS"
 PAL_SELECTOR_ENDPOINT_ENV = "PAL_SELECTOR_ENDPOINT"
 PAL_GENERATOR_ENDPOINT_ENV = "PAL_GENERATOR_ENDPOINT"
 
+# Outbound LLM call budget. The OpenAI SDK defaults to a 600s read timeout with
+# 2 retries, so an unresponsive OpenAI-compatible endpoint occupies a PAL
+# inference worker for ~30 minutes per stage. The PAL generator already wraps
+# every stage in its own latency budget (DEFAULT_LATENCY_BUDGET_SECONDS), but
+# that only fires after the client call returns: a hung read never does, so the
+# budget could not stop the hang. Both PAL prompts are short persona select /
+# generate calls that a healthy endpoint answers in seconds. The per-request
+# `timeout` bounds a single attempt; `max_retries` is a client-level setting, so
+# it is applied in each client constructor below. Worst case per logical call is
+# therefore PAL_LLM_MAX_RETRIES * PAL_LLM_TIMEOUT_SECONDS plus connect overhead
+# (the SDK applies both the connect and read timeouts per attempt).
+PAL_LLM_TIMEOUT_SECONDS = 15.0
+PAL_LLM_MAX_RETRIES = 1
+
 # ---------------------------------------------------------------------------
 # Pydantic models
 # ---------------------------------------------------------------------------
@@ -168,11 +182,19 @@ def _build_selector_client() -> Any:
         try:
             from openai import OpenAI  # type: ignore[import-untyped]
 
-            client = OpenAI(base_url=endpoint)
+            client = OpenAI(
+                base_url=endpoint,
+                timeout=PAL_LLM_TIMEOUT_SECONDS,
+                max_retries=PAL_LLM_MAX_RETRIES,
+            )
             model = os.environ.get("PAL_SELECTOR_MODEL", "gpt-4o-mini")
 
             def selector(messages: list[dict[str, str]]) -> str:
-                resp = client.chat.completions.create(model=model, messages=messages)  # type: ignore[arg-type]
+                resp = client.chat.completions.create(  # type: ignore[arg-type]
+                    model=model,
+                    messages=messages,
+                    timeout=PAL_LLM_TIMEOUT_SECONDS,
+                )
                 return resp.choices[0].message.content or "1"
 
             return selector
@@ -191,11 +213,19 @@ def _build_generator_client() -> Any:
         try:
             from openai import OpenAI  # type: ignore[import-untyped]
 
-            client = OpenAI(base_url=endpoint)
+            client = OpenAI(
+                base_url=endpoint,
+                timeout=PAL_LLM_TIMEOUT_SECONDS,
+                max_retries=PAL_LLM_MAX_RETRIES,
+            )
             model = os.environ.get("PAL_GENERATOR_MODEL", "gpt-4o-mini")
 
             def generator(messages: list[dict[str, str]]) -> str:
-                resp = client.chat.completions.create(model=model, messages=messages)  # type: ignore[arg-type]
+                resp = client.chat.completions.create(  # type: ignore[arg-type]
+                    model=model,
+                    messages=messages,
+                    timeout=PAL_LLM_TIMEOUT_SECONDS,
+                )
                 return resp.choices[0].message.content or ""
 
             return generator

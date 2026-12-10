@@ -32,10 +32,10 @@ BEAT_TYPES = {
 }
 
 
-def plan(**fields):
+def plan(arc_id, title, **fields):
     return {
-        "arc_id": fields["arc_id"],
-        "title": fields["title"],
+        "arc_id": arc_id,
+        "title": title,
         "seed": fields["seed"],
         "client": fields["client"],
         "sessions": fields["sessions"],

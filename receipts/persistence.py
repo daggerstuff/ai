@@ -210,9 +210,13 @@ class PersistentLedger(Ledger):
         super().append(receipt)
 
     def restore(self) -> int:
-        """Rebuild in-memory state from the store; returns restored count."""
-        self._receipts = []
-        self._leaves = []
+        """Rebuild in-memory state from the store; returns restored count.
+
+        The frontier is derived state and is cleared first: replaying stored
+        receipts into a populated frontier would fold the same leaves in twice
+        and return a root that no longer matches the retained envelopes.
+        """
+        self._clear()
         for receipt in self._store.load_all():
             super().append(receipt)
         return len(self._receipts)

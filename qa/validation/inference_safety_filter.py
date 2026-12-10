@@ -26,19 +26,23 @@ from ai.qa.validation.enhanced_safety_filter import (
     SafetyLevel,
 )
 
-# R1: Receipt emission
-try:
-    from ai.data.raw.receipt import Ledger, ReceiptEnvelope
-except ImportError:
-    ReceiptEnvelope = None  # type: ignore
-    Ledger = None  # type: ignore
+# R1: Receipt emission. The receipt ledger is a cryptographic audit path, not an
+# optional decoration: ai.receipts.receipt is a stdlib-only module that ships
+# with the package, so a missing import is a broken install rather than a
+# degraded mode. Importing it directly (no except branch, no None fallback)
+# means the module fails loudly at import time instead of silently emitting no
+# receipts for the whole process lifetime.
+from ai.receipts.receipt import Ledger, ReceiptEnvelope
 
 logger = logging.getLogger(__name__)
 
-# Module-level ledger for receipt chaining
-_receipt_ledger = None
-if Ledger is not None:
-    _receipt_ledger = Ledger()
+# Module-level ledger for receipt chaining. It retains every receipt envelope for
+# the process lifetime (the ledger's documented append-only contract, ~400 bytes
+# per turn); the Merkle root itself is computed incrementally, so emitting a
+# receipt costs O(log n) hashing rather than a full tree rebuild per request. A
+# deployment that needs the chain to outlive the process or to bound its memory
+# uses ai.receipts.persistence.
+_receipt_ledger = Ledger()
 
 
 class SafetyFilterMode(Enum):

@@ -52,9 +52,15 @@ class TestDataAugmentation(unittest.TestCase):
 
         assert text != augmented, "Noise injection should have changed the text in 10 attempts"
 
-        # Check for expected noise patterns if possible
+        # Check for expected noise patterns if possible. The expected set is
+        # derived from the augmenter's own declared patterns rather than
+        # hand-listed here: that list also contains "really", "I see" and
+        # "so", which are legitimate injections the previous hand-written
+        # subset did not recognise. Combined with the punctuation marks being
+        # appended on independent coin flips, the subset check failed
+        # intermittently on output the implementation had produced correctly.
         lowered = augmented.lower()
-        has_noise = any(noise in lowered for noise in ["um", "uh", "you know", "like", "therapyst"])
+        has_noise = any(noise.lower() in lowered for noise in self.augmenter._NOISE_PATTERNS)
         assert has_noise or any(punc in augmented for punc in ["...", "!", "?"])
 
     def test_safety_guardrails_preservation(self):

@@ -36,12 +36,15 @@ import numpy as np
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
+_LOG_DIR = _PROJECT_ROOT / "ai" / "logs"
+_LOG_DIR.mkdir(parents=True, exist_ok=True)
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler("logs/enterprise_validation.log"),
+        logging.FileHandler(_LOG_DIR / "enterprise_validation.log"),
         logging.StreamHandler(),
     ],
 )

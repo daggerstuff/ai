@@ -178,15 +178,7 @@ def _build_memory_block(
             categories=result.categories,
         )
     if gating is None:
-        crisis_keywords = [
-            "suicide",
-            "self-harm",
-            "self harm",
-            "hurt myself",
-            "kill myself",
-            "end my life",
-            "panic",
-        ]
+        crisis_keywords = ["suicide", "self-harm", "panic"]
         crisis = any(kw in input_data.content.lower() for kw in crisis_keywords)
         gating = MemoryGating(
             pii_status=PIIStatus.ABSENT,

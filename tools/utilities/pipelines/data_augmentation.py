@@ -15,6 +15,9 @@ from .schemas.conversation_schema import Conversation
 COIN_FLIP_PROBABILITY = 0.5
 SKIP_AUGMENTATION_PROBABILITY = 0.35
 
+# Word boundary pattern used for demographic term swapping.
+_DEMOGRAPHIC_TOKEN_PATTERN = re.compile(r"\b\w+\b", re.IGNORECASE)
+
 
 @dataclass
 class AugmentationConfig:
@@ -62,9 +65,13 @@ class SafetyGuardrails:
         candidate_lower = candidate.lower()
 
         # Preserve critical crisis-related expressions.
+        # Every entry in CRITICAL_KEYWORDS is a crisis-ideation phrase, so the
+        # audit message names that category: these strings flow into
+        # conversation metadata ("guardrail_rejections") that a human reviewer
+        # must triage without knowing which keywords are crisis terms.
         for keyword in self.CRITICAL_KEYWORDS:
             if keyword in original_lower and keyword not in candidate_lower:
-                issues.append(f"CRITICAL: lost safety phrase '{keyword}'")
+                issues.append(f"CRITICAL: lost crisis safety phrase '{keyword}'")
 
         if re.search(r"\b(harm\b|hurt\b|die\b)", candidate_lower) and not re.search(
             r"\b(safety\b|support\b|help\b|resource\b)", candidate_lower
@@ -150,17 +157,30 @@ class DataAugmenter:
         return " ".join(tokens)
 
     def demographic_variation(self, text: str) -> str:
-        """Swap gender-coded terms to provide demographic robustness."""
+        """Swap gender-coded terms to provide demographic robustness.
 
-        output = text
+        The swap must be atomic per token: ``_DEMOGRAPHIC_MAP`` is a reciprocal
+        (bidirectional) mapping, so replacing one term at a time against an
+        already-substituted buffer lets a later reciprocal entry undo the
+        earlier swap (``he`` -> ``she`` -> ``he``). A single regex pass with a
+        callback visits each *original* token exactly once, so every token gets
+        at most one swap and reciprocals can never revert each other.
+        """
+
+        if not text:
+            return text
         if self.random() >= self.config.demographic_variation_probability:
-            return output
+            return text
 
-        for source, replacement in self._DEMOGRAPHIC_MAP.items():
-            pattern = re.compile(rf"\b{re.escape(source)}\b", flags=re.IGNORECASE)
-            if pattern.search(output):
-                output = pattern.sub(lambda m, r=replacement: self._match_case(r, m.group(0)), output)
-        return output
+        return _DEMOGRAPHIC_TOKEN_PATTERN.sub(lambda m: self._swap_token(m.group(0)), text)
+
+    def _swap_token(self, token: str) -> str:
+        """Return the case-preserving demographic counterpart of ``token``."""
+
+        replacement = self._DEMOGRAPHIC_MAP.get(token.lower())
+        if replacement is None:
+            return token
+        return self._match_case(replacement, token)
 
     def _match_case(self, replacement: str, original: str) -> str:
         if original.isupper():
