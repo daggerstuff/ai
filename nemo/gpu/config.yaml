@@ -6,7 +6,6 @@ services:
     profiles:
       [
         platform,
-        customizer,
         evaluator,
         data-designer,
         safe-synthesizer,
