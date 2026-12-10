@@ -17,6 +17,7 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 RAW_DIR = Path("ai/data/raw")
 OUTPUT_DIR = Path("ai/data/raw/deduped")
@@ -30,7 +31,7 @@ def _normalize(text: str) -> str:
     return " ".join(text.lower().split())
 
 
-def _content_hash(record: dict) -> str:
+def _content_hash(record: dict[str, Any]) -> str:
     """Hash normalized user+assistant message content."""
     parts: list[str] = []
     for msg in record.get("messages", []):
@@ -58,8 +59,8 @@ def find_jsonl_files() -> list[tuple[str, Path]]:
 @dataclass
 class _DedupState:
     seen: dict[str, str] = field(default_factory=dict)
-    deduped: list[dict] = field(default_factory=list)
-    stats: dict[str, dict] = field(default_factory=lambda: defaultdict(lambda: {"total": 0, "unique": 0, "dups": 0}))
+    deduped: list[dict[str, Any]] = field(default_factory=list)
+    stats: dict[str, dict[str, Any]] = field(default_factory=lambda: defaultdict(lambda: {"total": 0, "unique": 0, "dups": 0}))
     internal_dups: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     cross_dups: dict[str, dict[str, int]] = field(default_factory=lambda: defaultdict(lambda: defaultdict(int)))
     total_input: int = 0
@@ -92,7 +93,7 @@ class _DedupState:
                 self.deduped.append(record)
 
 
-def _write_jsonl_records(path: Path, records: list[dict]) -> None:
+def _write_jsonl_records(path: Path, records: list[dict[str, Any]]) -> None:
     with path.open("w", encoding="utf-8") as f:
         for record in records:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -125,7 +126,7 @@ def _write_dup_report(state: _DedupState) -> Path:
     return dup_report_path
 
 
-def dedup() -> dict:
+def dedup() -> dict[str, Any]:
     """Run dedup across all datasets. Returns stats dict."""
     files = find_jsonl_files()
     if not files:
@@ -140,7 +141,7 @@ def dedup() -> dict:
     combined_path = OUTPUT_DIR / "all_deduped.jsonl"
     _write_jsonl_records(combined_path, state.deduped)
 
-    by_source: dict[str, list[dict]] = defaultdict(list)
+    by_source: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for record in state.deduped:
         by_source[record.get("source", "unknown")].append(record)
     for source, records in by_source.items():

@@ -346,7 +346,7 @@ def _smoke_test_moe_layer(cfg: MoEEPTrialConfig, torch_mod: Any) -> bool:
         f"[PIX-4352] MoE layer test: in={tuple(test_x.shape)} -> out={tuple(test_out.shape)} "
         f"aux_loss={float(test_aux):.4f} (residual preserved: {test_out.shape == test_x.shape})"
     )
-    return test_out.shape == test_x.shape
+    return bool(test_out.shape == test_x.shape)
 
 
 def _run_dense_baseline(cfg: MoEEPTrialConfig, torch_mod: Any) -> tuple[float, float]:

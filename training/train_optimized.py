@@ -40,7 +40,7 @@ except ImportError:  # pragma: no cover - run as a plain script
 # Shared with the callbacks in train_moe_h100, which read this same object.
 
 
-def _signal_handler(signum, frame):
+def _signal_handler(signum: int, frame: Any) -> None:
     del frame
     del signum
     _TrainState.shutdown_requested = True
@@ -50,7 +50,7 @@ signal.signal(signal.SIGTERM, _signal_handler)
 signal.signal(signal.SIGINT, _signal_handler)
 
 
-def analyze_dataset(dataset_path: str | None = None, s3_path: str | None = None):
+def analyze_dataset(dataset_path: str | None = None, s3_path: str | None = None) -> dict[str, Any]:
     """
     Analyze dataset to determine optimal training parameters.
 
@@ -100,7 +100,9 @@ def analyze_dataset(dataset_path: str | None = None, s3_path: str | None = None)
     }
 
 
-def _optimize_schedule(training_config: dict, dataset_info: dict):
+def _optimize_schedule(
+    training_config: dict[str, Any], dataset_info: dict[str, Any]
+) -> tuple[Any, Any, Any, float]:
     desired_epochs = training_config.get("num_train_epochs", 3)
     priority = training_config.get("optimization_priority", "balanced")
     max_hours = training_config.get("max_training_hours", 12.0)
@@ -132,11 +134,11 @@ def _optimize_schedule(training_config: dict, dataset_info: dict):
 
 
 def _build_optimized_trainer(
-    training_config: dict,
-    safety_config: dict,
-    dataset_info: dict,
+    training_config: dict[str, Any],
+    safety_config: dict[str, Any],
+    dataset_info: dict[str, Any],
     schedule: tuple[Any, Any, float],
-):
+) -> tuple[Any, Any, Any]:
     profile, training_args, max_hours = schedule
     base_model_name = training_config.get("base_model", "deepseek-ai/DeepSeek-V4-Pro")
     moe_config = MoEConfig(
@@ -167,10 +169,10 @@ def _build_optimized_trainer(
 
     dataset = Dataset.from_dict({"text": dataset_info["texts"]})
 
-    def tokenize_function(examples):
+    def tokenize_function(examples: dict[str, Any]) -> dict[str, Any]:
         result = tokenizer(examples["text"], truncation=True, padding="max_length", max_length=profile.max_length)
         result["labels"] = result["input_ids"].copy()
-        return result
+        return dict(result)
 
     tokenized_dataset = dataset.map(tokenize_function, batched=True, remove_columns=["text"], desc="Tokenizing")
     split_dataset = tokenized_dataset.train_test_split(test_size=0.1, seed=42)
@@ -185,7 +187,7 @@ def _build_optimized_trainer(
     return trainer, model, tokenizer
 
 
-def main():
+def main() -> None:
     _TrainState.training_start_time = datetime.now(UTC)
     wandb_run = None
 

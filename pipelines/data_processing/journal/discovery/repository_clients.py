@@ -41,14 +41,14 @@ class DryadClient:
         self.last_request_time = time.time()
 
     @staticmethod
-    def _extract_datasets_list(data: Any) -> list[dict]:
+    def _extract_datasets_list(data: Any) -> list[dict[str, Any]]:
         if isinstance(data, list):
             return data
         return data.get("results") or data.get("data") or []
 
     def _collect_page_sources(
         self,
-        datasets: list[dict],
+        datasets: list[dict[str, Any]],
         all_sources: list[DatasetSource],
         max_results: int,
     ) -> None:
@@ -109,7 +109,7 @@ class DryadClient:
             logger.error(f"Error searching Dryad: {e}", exc_info=True)
             return []
 
-    def _parse_dataset(self, dataset: dict) -> DatasetSource | None:
+    def _parse_dataset(self, dataset: dict[str, Any]) -> DatasetSource | None:
         """Parse a Dryad dataset into a DatasetSource."""
         try:
             # Extract basic info
@@ -170,7 +170,7 @@ class DryadClient:
             logger.warning(f"Error parsing Dryad dataset: {e}")
             return None
 
-    def _parse_date(self, dataset: dict) -> datetime:
+    def _parse_date(self, dataset: dict[str, Any]) -> datetime:
         """Parse publication date."""
         try:
             date_str = dataset.get("publicationDate") or dataset.get("datePublished")
@@ -275,7 +275,7 @@ class ZenodoClient:
             logger.error(f"Error searching Zenodo: {e}", exc_info=True)
             return []
 
-    def _parse_record(self, record: dict) -> DatasetSource | None:
+    def _parse_record(self, record: dict[str, Any]) -> DatasetSource | None:
         """Parse a Zenodo record into a DatasetSource."""
         try:
             metadata = record.get("metadata", {})
@@ -345,7 +345,7 @@ class ZenodoClient:
             logger.warning(f"Error parsing Zenodo record: {e}")
             return None
 
-    def _parse_date(self, metadata: dict) -> datetime:
+    def _parse_date(self, metadata: dict[str, Any]) -> datetime:
         """Parse publication date."""
         try:
             date_str = metadata.get("publication_date") or metadata.get("date")
@@ -465,7 +465,7 @@ class ClinicalTrialsClient:
             logger.error(f"Error searching ClinicalTrials.gov: {e}", exc_info=True)
             return []
 
-    def _parse_study(self, study: dict) -> DatasetSource | None:
+    def _parse_study(self, study: dict[str, Any]) -> DatasetSource | None:
         """Parse a ClinicalTrials.gov study into a DatasetSource."""
         try:
             protocol = study.get("protocolSection", {})
@@ -526,7 +526,7 @@ class ClinicalTrialsClient:
             logger.warning(f"Error parsing ClinicalTrials study: {e}")
             return None
 
-    def _parse_date(self, status: dict) -> datetime:
+    def _parse_date(self, status: dict[str, Any]) -> datetime:
         """Parse study completion date."""
         try:
             completion_date = status.get("completionDateStruct", {})

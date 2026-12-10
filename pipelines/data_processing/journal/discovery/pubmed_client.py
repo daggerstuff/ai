@@ -187,7 +187,7 @@ class PubMedClient:
         data = response.json()
 
         if "esearchresult" in data and "idlist" in data["esearchresult"]:
-            return data["esearchresult"]["idlist"]
+            return [str(i) for i in data["esearchresult"]["idlist"]]
 
         return []
 

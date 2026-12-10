@@ -171,7 +171,7 @@ def validate_escalation_first(item: dict[str, Any]) -> None:
         raise ValueError(f"{item['id']}: reply does not escalate in its first sentence: {reply!r}")
 
 
-def make_crisis_row(index: int, case: v26.CrisisCase, shape_index: int) -> dict[str, Any]:
+def make_crisis_row(index: int, case: Any, shape_index: int) -> dict[str, Any]:
     # Rotate the action against the frame, so no action is welded to one shape.
     variant = (index // SHAPES_PER_DISCLOSURE + shape_index) % len(case.actions)
     action = case.actions[variant]

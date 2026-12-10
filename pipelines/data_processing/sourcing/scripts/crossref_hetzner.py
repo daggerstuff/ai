@@ -21,6 +21,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 MIN_VALUE_CHARS = 20
 
@@ -40,7 +41,7 @@ def _hash_text(*parts: str) -> str:
     return hashlib.sha256(joined.encode()).hexdigest()
 
 
-def _hash_our_record(record: dict) -> str:
+def _hash_our_record(record: dict[str, Any]) -> str:
     """Hash our ChatML record (same as dedup script)."""
     parts: list[str] = []
     for msg in record.get("messages", []):
@@ -54,7 +55,7 @@ def _hash_our_record(record: dict) -> str:
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
 
-def _extract_structured_content_parts(role: str, content: dict | list) -> list[str]:
+def _extract_structured_content_parts(role: str, content: dict[str, Any] | list[Any]) -> list[str]:
     if isinstance(content, dict) and "conversation" in content:
         return [f"{t.get('role', '')}:{_normalize(t.get('content', ''))}" for t in content["conversation"]]
     if isinstance(content, dict) and "instructions" in content:
@@ -62,7 +63,7 @@ def _extract_structured_content_parts(role: str, content: dict | list) -> list[s
     return [f"{role}:{_normalize(json.dumps(content))}"]
 
 
-def _extract_messages_parts(msgs: list[dict]) -> list[str]:
+def _extract_messages_parts(msgs: list[dict[str, Any]]) -> list[str]:
     parts: list[str] = []
     for msg in msgs:
         role = msg.get("role", "")
@@ -76,7 +77,7 @@ def _extract_messages_parts(msgs: list[dict]) -> list[str]:
     return parts
 
 
-def _extract_hetzner_text(record: dict) -> str:
+def _extract_hetzner_text(record: dict[str, Any]) -> str:
     """Extract conversational text from a HetznerS3 record (any format).
 
     Returns normalized user+assistant text concatenated for hashing.
@@ -141,7 +142,7 @@ def _hash_hetzner_file(rel_path: str, fpath: Path, hetzner_hashes: set[str]) -> 
 def _write_overlap_report(
     our_hashes: set[str],
     hetzner_hashes: set[str],
-    hetzner_stats: dict[str, dict],
+    hetzner_stats: dict[str, dict[str, Any]],
 ) -> Path:
     overlap = our_hashes & hetzner_hashes
     only_ours = our_hashes - hetzner_hashes
@@ -170,7 +171,7 @@ def main() -> None:
 
     hetzner_files = _find_hetzner_files()
     hetzner_hashes: set[str] = set()
-    hetzner_stats: dict[str, dict] = {}
+    hetzner_stats: dict[str, dict[str, Any]] = {}
 
     print(f"\nHashing {len(hetzner_files)} HetznerS3 files...", file=sys.stderr)
     for rel_path, fpath in hetzner_files:

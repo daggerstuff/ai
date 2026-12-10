@@ -499,8 +499,8 @@ def _text_to_qa_pairs(
     return pairs
 
 
-def _enrich_llm_pairs(pairs: list[dict], title: str, ts: str) -> list[dict]:
-    enriched: list[dict] = []
+def _enrich_llm_pairs(pairs: list[dict[str, Any]], title: str, ts: str) -> list[dict[str, Any]]:
+    enriched: list[dict[str, Any]] = []
     meta = {
         "source_book": title,
         "source_type": "clinical_literature",
@@ -520,14 +520,14 @@ def _convert_book_llm(
     output_file: Path,
     text: str,
     max_chunks: int | None,
-) -> dict:
+) -> dict[str, Any]:
     title = book_path.stem
     chunks = _chunk_text(text, chunk_size=6000)
     if max_chunks:
         chunks = chunks[:max_chunks]
         logger.info(f"Limited to {max_chunks} chunks for testing.")
 
-    all_pairs: list[dict] = []
+    all_pairs: list[dict[str, Any]] = []
     max_workers = min(int(os.environ.get("LLM_WORKERS", "2")), len(chunks))
 
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
@@ -563,7 +563,7 @@ def convert_book(
     max_chunks: int | bool | None = None,
     is_dsm: bool = False,
     use_llm: bool = False,
-) -> dict:
+) -> dict[str, Any]:
     if isinstance(max_chunks, bool):
         is_dsm = max_chunks
         max_chunks = None
@@ -600,7 +600,7 @@ def convert_book(
     if max_chunks:
         pairs = pairs[:max_chunks]
 
-    all_pairs: list[dict] = []
+    all_pairs: list[dict[str, Any]] = []
     with open(output_file, "w", encoding="utf-8") as f:
         for pair in pairs:
             enriched_pair = {
@@ -682,7 +682,7 @@ def run_conversion(args: argparse.Namespace) -> None:
             f.write("\n")
         return
 
-    results: list[dict] = []
+    results: list[dict[str, Any]] = []
     total_pairs = 0
 
     for book_file in sorted(books_dir.rglob("*")):

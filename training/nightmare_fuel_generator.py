@@ -266,17 +266,17 @@ class GenerationState:
     total_rejected: int = 0
     current_category: str = "default"
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict) -> GenerationState:
+    def from_dict(cls, data: dict[str, Any]) -> GenerationState:
         known = {f.name for f in fields(cls)}
         filtered = {k: v for k, v in data.items() if k in known}
         return cls(**filtered)
 
 
-def fields(cls: type) -> list:
+def fields(cls: type) -> list[Any]:
     """Return dataclass field descriptors."""
     return list(cls.__dataclass_fields__.values())
 
@@ -310,7 +310,7 @@ class CheckpointManager:
         self.interval_seconds = max(0.0, interval_seconds)
         self._guard = guard
         self._lock = asyncio.Lock()
-        self._pending_records: list[dict] = []
+        self._pending_records: list[dict[str, Any]] = []
         self._records_since_flush = 0
         self._last_flush_time = time.monotonic()
         self.state = self._load_state(category)
@@ -333,12 +333,12 @@ class CheckpointManager:
         state.total_validated = recovered
         return state
 
-    def load_existing_records(self) -> list[dict]:
+    def load_existing_records(self) -> list[dict[str, Any]]:
         """Read all records from an existing checkpoint file."""
 
         if not self.records_path.exists():
             return []
-        records: list[dict] = []
+        records: list[dict[str, Any]] = []
         with self.records_path.open() as f:
             for raw_line in f:
                 line = raw_line.strip()
@@ -365,7 +365,7 @@ class CheckpointManager:
             return True
         return self.interval_seconds > 0 and (time.monotonic() - self._last_flush_time) >= self.interval_seconds
 
-    async def record_validated(self, record: dict) -> None:
+    async def record_validated(self, record: dict[str, Any]) -> None:
         """Account for one newly validated record and flush if the threshold is hit."""
         if self._guard is not None:
             self._guard.record()
@@ -387,7 +387,7 @@ class CheckpointManager:
         if self.should_flush():
             await self.flush()
 
-    async def flush(self, extra_records: list[dict] | None = None) -> None:
+    async def flush(self, extra_records: list[dict[str, Any]] | None = None) -> None:
         """Persist buffered pending records and refresh the state snapshot."""
 
         async with self._lock:
@@ -408,7 +408,7 @@ class CheckpointManager:
             os.replace(tmp_path, self.state_path)
             self._last_flush_time = time.monotonic()
 
-    async def finalize(self, extra_records: list[dict] | None = None) -> None:
+    async def finalize(self, extra_records: list[dict[str, Any]] | None = None) -> None:
         """Final flush at end of run, writing any remaining pending records."""
         await self.flush(extra_records=extra_records)
 
@@ -418,7 +418,7 @@ async def _chat_completion(
     messages: list[dict[str, str]],
     *,
     temperature: float,
-    token_counter: dict | None = None,
+    token_counter: dict[str, Any] | None = None,
     max_retries: int = 3,
 ) -> str:
     return await chat_completion(
@@ -520,7 +520,7 @@ async def generate_nightmare_scenario_async(
     session: aiohttp.ClientSession,
     *,
     spec: ScenarioSpec | None = None,
-    token_counter: dict | None = None,
+    token_counter: dict[str, Any] | None = None,
     **kwargs: Any,
 ) -> str:
     resolved = replace(spec, **kwargs) if spec is not None and kwargs else (spec or ScenarioSpec(**kwargs))
@@ -570,7 +570,7 @@ def generate_nightmare_scenario(
         return pool.submit(asyncio.run, _run()).result()
 
 
-def _parse_transcript(transcript: str, scenario: str) -> dict:
+def _parse_transcript(transcript: str, scenario: str) -> dict[str, Any]:
     """Split ``Role: content`` lines into turns, dropping bare speaker labels.
 
     An empty turn passes the length check in ``_generate_case`` and the cliché
@@ -607,8 +607,8 @@ async def simulate_therapy_session_async(
     scenario: str,
     *,
     unwinnable: bool = False,
-    token_counter: dict | None = None,
-) -> dict:
+    token_counter: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     print("Simulating Session...")
     base_prompt = (
         f"Based on this nightmare scenario: {scenario}\n\n"
@@ -665,8 +665,8 @@ async def _generate_case(
     semaphore: asyncio.Semaphore,
     task: _CaseTask,
     *,
-    token_counter: dict | None = None,
-) -> dict | None:
+    token_counter: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
     async with semaphore:
         label = "UNWINNABLE" if task.unwinnable else "HAUNTING"
         print(f"\n--- Generating Case {task.case_index + 1}/{task.total_cases} [{label}] ---")
@@ -746,7 +746,7 @@ async def _record_case_result(
     result: Any,
     resolved_skip_ids: set[str],
     checkpoint: CheckpointManager | None,
-    survivors: list[dict],
+    survivors: list[dict[str, Any]],
 ) -> None:
     if isinstance(result, RateLimitError):
         # Rate-limited cases are dropped; caller may retry later.
@@ -782,7 +782,7 @@ async def _run_generation_batch(
     semaphore: asyncio.Semaphore,
     batch_tasks: list[_CaseTask],
 ) -> tuple[list[Any], int, float]:
-    token_counter: dict = {}
+    token_counter: dict[str, Any] = {}
     batch_start = time.monotonic()
     tasks = [_generate_case(session, semaphore, task, token_counter=token_counter) for task in batch_tasks]
     results = await asyncio.gather(*tasks, return_exceptions=True)
@@ -797,7 +797,7 @@ async def generate_cases_async(
     checkpoint: CheckpointManager | None = None,
     skip_ids: set[str] | None = None,
     **kwargs: Any,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     cfg = replace(config, **kwargs) if config is not None and kwargs else (config or GenerationConfig(**kwargs))
     controller = BatchController(
         BatchConfig(
@@ -816,7 +816,7 @@ async def generate_cases_async(
     unwinnable_indices = _build_unwinnable_indices(cfg.num_cases, cfg.unwinnable_ratio)
 
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        survivors: list[dict] = []
+        survivors: list[dict[str, Any]] = []
         while remaining:
             batch_size = controller.current_batch_size
             batch_indices = remaining[:batch_size]
@@ -892,7 +892,7 @@ def _export_survivors(final_df: pd.DataFrame) -> None:
     )
 
 
-async def _run_clinical_gate_async(sessions: list[dict]) -> pd.DataFrame:
+async def _run_clinical_gate_async(sessions: list[dict[str, Any]]) -> pd.DataFrame:
     """Judge sessions directly via Cloudflare Workers AI — no DataFlow dependency.
 
     Uses the same ``_chat_completion`` path as generation. Accepts sessions
@@ -903,8 +903,8 @@ async def _run_clinical_gate_async(sessions: list[dict]) -> pd.DataFrame:
 
     timeout = aiohttp.ClientTimeout(total=120)
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        survivors: list[dict] = []
-        rejected_rows: list[dict] = []
+        survivors: list[dict[str, Any]] = []
+        rejected_rows: list[dict[str, Any]] = []
 
         for i, sess in enumerate(sessions):
             raw = sess.get("raw_content", "")
@@ -964,7 +964,7 @@ def _build_nemo_config_from_env():
     )
 
 
-async def _judge_cases_async(sessions: list[dict]) -> pd.DataFrame:
+async def _judge_cases_async(sessions: list[dict[str, Any]]) -> pd.DataFrame:
     """Judge candidates via AsyncJudgePipeline; returns DataFrame with 1-5 score.
 
     Score column preserves `_export_survivors`'s expected schema. Cases whose

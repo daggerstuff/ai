@@ -79,5 +79,5 @@ class LocalForesightMemoryQueryService:
             run_id=params.run_id,
             include_shared=params.include_shared,
             category=getattr(params, "category", None),
-            tags=tuple(params.tags) if getattr(params, "tags", None) is not None else None,
+            tags=tuple(getattr(params, "tags", None) or ()) or None,
         )

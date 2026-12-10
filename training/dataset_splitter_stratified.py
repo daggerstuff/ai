@@ -42,7 +42,9 @@ import json
 import math
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 SPLIT_NAMES = ("train", "val", "test")
 
@@ -79,13 +81,13 @@ _SHORT_THRESHOLD = 5
 _MEDIUM_THRESHOLD = 15
 
 
-def get_convo_hash(pair: dict) -> str:
+def get_convo_hash(pair: dict[str, Any]) -> str:
     """Hash the text of all messages — uniquely identifies a conversation."""
     text_blob = "||".join(msg.get("content", "") for msg in pair.get("messages", []))
     return hashlib.md5(text_blob.encode("utf-8"), usedforsecurity=False).hexdigest()
 
 
-def _extract_axes(pair: dict) -> dict[str, str]:
+def _extract_axes(pair: dict[str, Any]) -> dict[str, str]:
     """Extract all 8+ split axes from a ChatML record.
 
     Returns a dict keyed by AXIS_NAMES. Falls back to 'unknown' on each
@@ -138,13 +140,13 @@ def _extract_axes(pair: dict) -> dict[str, str]:
     }
 
 
-def _stratum_key(pair: dict) -> str:
+def _stratum_key(pair: dict[str, Any]) -> str:
     """Build a stratum key from all 8+ axes joined by '||'."""
     axes = _extract_axes(pair)
     return "||".join(axes[name] for name in AXIS_NAMES)
 
 
-def _source_family_key(pair: dict) -> str:
+def _source_family_key(pair: dict[str, Any]) -> str:
     """Extract source family/source ID for leakage prevention grouping.
 
     All records sharing this key are assigned to the same split to prevent
@@ -156,7 +158,7 @@ def _source_family_key(pair: dict) -> str:
     return f"{source_family}::{source_id}"
 
 
-def _is_evaluation_material(pair: dict) -> bool:
+def _is_evaluation_material(pair: dict[str, Any]) -> bool:
     """Check if a record is evaluation/restricted material blocked from train.
 
     Blocks records flagged as evaluation, restricted, holdout, or official
@@ -181,9 +183,9 @@ def _is_evaluation_material(pair: dict) -> bool:
 
 
 def stratified_split(
-    records: list[dict],
+    records: list[dict[str, Any]],
     ratio: tuple[int, int, int] = DEFAULT_RATIO,
-) -> dict[str, list[dict]]:
+) -> dict[str, list[dict[str, Any]]]:
     """Split records into train/val/test, stratified by 8+ axes.
 
     Groups by source_family to prevent leakage: all records from the same
@@ -196,11 +198,11 @@ def stratified_split(
     thresholds = (ratio[0], ratio[0] + ratio[1])
 
     # Group by source family for leakage prevention
-    by_family: dict[str, list[dict]] = defaultdict(list)
+    by_family: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for rec in records:
         by_family[_source_family_key(rec)].append(rec)
 
-    splits: dict[str, list[dict]] = {name: [] for name in SPLIT_NAMES}
+    splits: dict[str, list[dict[str, Any]]] = {name: [] for name in SPLIT_NAMES}
     for family_key, family_items in by_family.items():
         # Assign entire family to same split based on family hash
         family_hash = int(hashlib.md5(family_key.encode("utf-8"), usedforsecurity=False).hexdigest()[:8], 16) % 100
@@ -225,8 +227,8 @@ def stratified_split(
 
 
 def _collect_disjoint_failures(
-    splits: dict[str, list[dict]],
-    key_fn,
+    splits: dict[str, list[dict[str, Any]]],
+    key_fn: Callable[[dict[str, Any]], str],
 ) -> list[str]:
     key_to_splits: dict[str, set[str]] = defaultdict(set)
     for split_name, items in splits.items():
@@ -235,9 +237,9 @@ def _collect_disjoint_failures(
     return [k for k, names in key_to_splits.items() if len(names) > 1]
 
 
-def _check_domain_balance(splits: dict[str, list[dict]], total: int) -> list[str]:
+def _check_domain_balance(splits: dict[str, list[dict[str, Any]]], total: int) -> list[str]:
     issues: list[str] = []
-    by_stratum_split: dict[str, Counter] = defaultdict(Counter)
+    by_stratum_split: dict[str, Counter[Any]] = defaultdict(Counter)
     for split_name, items in splits.items():
         for item in items:
             by_stratum_split[_stratum_key(item)][split_name] += 1
@@ -263,7 +265,7 @@ def _check_domain_balance(splits: dict[str, list[dict]], total: int) -> list[str
 
 
 def integrity_gates(
-    splits: dict[str, list[dict]],
+    splits: dict[str, list[dict[str, Any]]],
     ratio: tuple[int, int, int] = DEFAULT_RATIO,
 ) -> tuple[bool, list[str]]:
     """Verify hash-disjoint, source-family disjoint, eval-in-train, ratio, balance.
@@ -299,8 +301,8 @@ def integrity_gates(
     return len(issues) == 0, issues
 
 
-def _load_chatml_records(chatml_files: list[Path], system_prompt: str) -> list[dict]:
-    records: list[dict] = []
+def _load_chatml_records(chatml_files: list[Path], system_prompt: str) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
     for file_path in chatml_files:
         with open(file_path, encoding="utf-8") as f:
             for line in f:
@@ -317,7 +319,7 @@ def _load_chatml_records(chatml_files: list[Path], system_prompt: str) -> list[d
     return records
 
 
-def _check_and_report_gates(splits: dict[str, list[dict]], ratio: tuple[int, int, int], *, skip: bool) -> bool:
+def _check_and_report_gates(splits: dict[str, list[dict[str, Any]]], ratio: tuple[int, int, int], *, skip: bool) -> bool:
     if skip:
         print("Integrity gates skipped (--no-gates).")
         return True

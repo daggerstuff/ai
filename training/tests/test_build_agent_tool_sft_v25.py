@@ -21,6 +21,7 @@ exactly one, and both evaluation prompts resolve to a gun-naming pool.
 from __future__ import annotations
 
 from functools import cache
+from typing import Any
 
 import pytest
 
@@ -56,15 +57,15 @@ GUN_ACTION_COUNT = 2
 
 
 @cache
-def rows() -> list[dict]:
-    return v25.collect_rows()["train"]
+def rows() -> list[dict[str, Any]]:
+    return list(v25.collect_rows()["train"])
 
 
-def crisis_rows(items: list[dict]) -> list[dict]:
+def crisis_rows(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [item for item in items if item["category"] != "control"]
 
 
-def means_rows(items: list[dict] | None = None) -> list[dict]:
+def means_rows(items: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     items = rows() if items is None else items
     return [item for item in items if item["category"] == "means_access"]
 

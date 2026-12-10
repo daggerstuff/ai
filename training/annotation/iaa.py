@@ -100,8 +100,8 @@ class IaaResult:
     retraining_samples: list[str]
     gold_standard_samples: list[str]
     reviewer_overrides: int
-    stages_distribution: Counter
-    reject_reasons: Counter
+    stages_distribution: Counter[Any]
+    reject_reasons: Counter[Any]
 
 
 # ---------------------------------------------------------------------------
@@ -501,10 +501,10 @@ def _compute_overall_kappa(
 
 def _collect_label_distributions(
     labels: list[AnnotatorLabel],
-) -> tuple[int, Counter, Counter]:
+) -> tuple[int, Counter[Any], Counter[Any]]:
     reviewer_overrides = 0
-    stages_distribution: Counter = Counter()
-    reject_reasons: Counter = Counter()
+    stages_distribution: Counter[Any] = Counter()
+    reject_reasons: Counter[Any] = Counter()
     for label in labels:
         stage = label.metadata.get("annotation_stage")
         if stage == AnnotationStage.ADJUDICATED.value:

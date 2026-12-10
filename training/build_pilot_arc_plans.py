@@ -16,6 +16,7 @@ Out:  training/arc_plans/pilot_*.json (10 files)
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 OUT_DIR = Path(__file__).resolve().parent / "arc_plans"
 
@@ -32,7 +33,7 @@ BEAT_TYPES = {
 }
 
 
-def plan(arc_id, title, **fields):
+def plan(arc_id: str, title: str, **fields: Any) -> dict[str, Any]:
     return {
         "arc_id": arc_id,
         "title": title,
@@ -1490,7 +1491,7 @@ MIN_PRESSURE_BEAT_TYPES = 2
 MIN_PLANS_PER_PRESSURE_TYPE = 6
 
 
-def _validate_beat(arc_id: str, b: dict, sessions: dict[int, dict]) -> list[str]:
+def _validate_beat(arc_id: str, b: dict[str, Any], sessions: dict[int, dict[str, Any]]) -> list[str]:
     errors: list[str] = []
     sess = b.get("session")
     if sess is not None:
@@ -1515,7 +1516,7 @@ def _validate_beat(arc_id: str, b: dict, sessions: dict[int, dict]) -> list[str]
     return errors
 
 
-def validate(p: dict) -> list[str]:
+def validate(p: dict[str, Any]) -> list[str]:
     errors = []
     missing = REQUIRED_KEYS - set(p.keys())
     if missing:

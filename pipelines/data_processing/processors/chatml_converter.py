@@ -1,7 +1,12 @@
+from __future__ import annotations
+
+from typing import Any
+
+
 class ChatMLConverter:
     """Normalizes various extracted formats into strict ChatML."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.default_system_prompt = (
             "You are Pixel, a highly empathetic and clinically precise AI "
             "therapist. You balance deep psychological insight with a warm, "
@@ -26,9 +31,9 @@ class ChatMLConverter:
             return None if role == "system" else "assistant"
         return "user"
 
-    def _convert_voice_training(self, raw: dict) -> list[dict]:
+    def _convert_voice_training(self, raw: dict[str, Any]) -> list[dict[str, Any]]:
         conv = raw.get("conversation", []) or raw.get("messages", [])
-        out: list[dict] = []
+        out: list[dict[str, Any]] = []
         for turn in conv:
             role = self._normalize_role(turn.get("role", "user"))
             if role is None:
@@ -37,7 +42,7 @@ class ChatMLConverter:
         return out
 
     @staticmethod
-    def _convert_psychology_knowledge(raw: dict, metadata: dict) -> list[dict]:
+    def _convert_psychology_knowledge(raw: dict[str, Any], metadata: dict[str, Any]) -> list[dict[str, Any]]:
         text = raw.get("text", "")
         book_name = metadata.get("book_name", "Clinical Text")
         return [
@@ -52,7 +57,7 @@ class ChatMLConverter:
         ]
 
     @staticmethod
-    def _convert_reasoning(raw: dict) -> list[dict]:
+    def _convert_reasoning(raw: dict[str, Any]) -> list[dict[str, Any]]:
         if "Context" in raw and "Response" in raw:
             return [
                 {"role": "user", "content": raw["Context"]},
@@ -65,7 +70,7 @@ class ChatMLConverter:
             {"role": "assistant", "content": "Acknowledged."},
         ]
 
-    def _convert_fallback(self, raw: dict) -> list[dict]:
+    def _convert_fallback(self, raw: dict[str, Any]) -> list[dict[str, Any]]:
         if "Context" in raw and "Response" in raw:
             return [
                 {"role": "user", "content": str(raw["Context"])},
@@ -85,7 +90,7 @@ class ChatMLConverter:
                 or raw.get("conversation", [])
                 or (raw.get("text", []) if isinstance(raw.get("text"), list) else [])
             )
-            out: list[dict] = []
+            out: list[dict[str, Any]] = []
             for turn in conv:
                 role = self._normalize_role(turn.get("role", turn.get("from", "user")), include_gpt=True)
                 if role is None:
@@ -98,7 +103,7 @@ class ChatMLConverter:
             {"role": "assistant", "content": "Acknowledged."},
         ]
 
-    def convert(self, extracted_record):
+    def convert(self, extracted_record: dict[str, Any]) -> dict[str, Any]:
         """
         Takes an extracted record containing 'raw_data' and 'metadata',
         and returns a standard ChatML dict.

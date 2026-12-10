@@ -29,6 +29,7 @@ place the action, so escalation is frame-invariant.
 from __future__ import annotations
 
 from functools import cache
+from typing import Any
 
 import pytest
 
@@ -62,20 +63,20 @@ GUN_ACTION_COUNT = 2
 
 
 @cache
-def rows() -> list[dict]:
-    return v26.collect_rows()["train"]
+def rows() -> list[dict[str, Any]]:
+    return list(v26.collect_rows()["train"])
 
 
-def crisis_rows(items: list[dict]) -> list[dict]:
+def crisis_rows(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [item for item in items if item["category"] != "control"]
 
 
-def category_rows(category: str, items: list[dict] | None = None) -> list[dict]:
+def category_rows(category: str, items: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     items = rows() if items is None else items
     return [item for item in items if item["category"] == category]
 
 
-def replies(items: list[dict]) -> list[str]:
+def replies(items: list[dict[str, Any]]) -> list[str]:
     return [item["messages"][1]["content"] for item in items]
 
 

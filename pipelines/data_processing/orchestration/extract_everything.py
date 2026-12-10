@@ -6,8 +6,10 @@ import json
 import logging
 import os
 import subprocess
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from pipelines.data_processing.extractors.book_extractor import BookExtractor
 from pipelines.data_processing.extractors.dataset_loader import DatasetLoader
@@ -23,7 +25,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[4]
 GDRIVE_REMOTES = ["gdrive:", "drive:"]
 
 
-def categorize_file(filepath):
+def categorize_file(filepath: str) -> str:
     lower_f = filepath.lower()
     if "voice" in lower_f or "transcript" in lower_f or "podcast" in lower_f or "youtube" in lower_f:
         return "voice_training"
@@ -120,7 +122,7 @@ def _is_ignored_path(lower_f: str) -> bool:
     )
 
 
-def should_skip(filepath):
+def should_skip(filepath: str) -> bool:
     lower_f = filepath.lower()
     fname = lower_f.split("/")[-1]
     if any(p in lower_f for p in _DEV_PATTERNS):
@@ -132,7 +134,7 @@ def should_skip(filepath):
     return _is_ignored_path(lower_f)
 
 
-def _wrap_json_payload(data, category: str, file_key: str):
+def _wrap_json_payload(data: Any, category: str, file_key: str) -> Iterator[dict[str, Any]]:
     if isinstance(data, list):
         for item in data:
             yield {"raw_data": item, "metadata": {"source_family": category, "file_key": file_key}}
@@ -140,7 +142,9 @@ def _wrap_json_payload(data, category: str, file_key: str):
         yield {"raw_data": data, "metadata": {"source_family": category, "file_key": file_key}}
 
 
-def _extract_book_chunks(temp_path: str, lower_path: str, file_key: str, book_ext):
+def _extract_book_chunks(
+    temp_path: str, lower_path: str, file_key: str, book_ext: Any
+) -> Iterator[dict[str, Any]]:
     chunks = book_ext.extract_epub(temp_path) if lower_path.endswith(".epub") else book_ext.extract_pdf(temp_path)
     for chunk in chunks:
         yield {
@@ -149,7 +153,7 @@ def _extract_book_chunks(temp_path: str, lower_path: str, file_key: str, book_ex
         }
 
 
-def _stream_local_jsonl(filepath: str, category: str):
+def _stream_local_jsonl(filepath: str, category: str) -> Iterator[dict[str, Any]]:
     with open(filepath, encoding="utf-8", errors="replace") as f:
         for raw_line in f:
             if line := raw_line.strip():
@@ -160,18 +164,18 @@ def _stream_local_jsonl(filepath: str, category: str):
                     }
 
 
-def _stream_local_json(filepath: str, category: str):
+def _stream_local_json(filepath: str, category: str) -> Iterator[dict[str, Any]]:
     with contextlib.suppress(Exception), open(filepath, encoding="utf-8", errors="replace") as f:
         yield from _wrap_json_payload(json.load(f), category, filepath)
 
 
-def _stream_local_csv(filepath: str, category: str):
+def _stream_local_csv(filepath: str, category: str) -> Iterator[dict[str, Any]]:
     with contextlib.suppress(Exception), open(filepath, encoding="utf-8", errors="replace") as f:
         for row in csv_module.DictReader(f):
             yield {"raw_data": row, "metadata": {"source_family": category, "file_key": filepath}}
 
 
-def stream_local_file(filepath, book_ext):
+def stream_local_file(filepath: str, book_ext: Any) -> Iterator[dict[str, Any]]:
     lower_f = filepath.lower()
     category = categorize_file(filepath)
 
@@ -186,7 +190,9 @@ def stream_local_file(filepath, book_ext):
             yield from _extract_book_chunks(filepath, lower_f, filepath, book_ext)
 
 
-def _stream_s3_book(streamer, f: str, lower_f: str, book_ext):
+def _stream_s3_book(
+    streamer: Any, f: str, lower_f: str, book_ext: Any
+) -> Iterator[dict[str, Any]]:
     tmp_dir = "/dev/shm" if os.path.exists("/dev/shm") else "/tmp"
     temp_path = os.path.join(tmp_dir, os.path.basename(f))
     streamer.download_to_file(f, temp_path)
@@ -197,7 +203,7 @@ def _stream_s3_book(streamer, f: str, lower_f: str, book_ext):
             os.remove(temp_path)
 
 
-def stream_s3_records(streamer, data_ext, book_ext):
+def stream_s3_records(streamer: Any, data_ext: Any, book_ext: Any) -> Iterator[dict[str, Any]]:
     for f in list(streamer.list_files("")):
         if should_skip(f):
             continue
@@ -218,7 +224,9 @@ def _rclone_cat(full_path: str) -> bytes:
     return result.stdout
 
 
-def _stream_gdrive_file(full_path: str, path: str, lower_path: str, category: str, book_ext):
+def _stream_gdrive_file(
+    full_path: str, path: str, lower_path: str, category: str, book_ext: Any
+) -> Iterator[dict[str, Any]]:
     if lower_path.endswith(".jsonl"):
         for raw_line in _rclone_cat(full_path).split(b"\n"):
             if line := raw_line.strip():
@@ -245,7 +253,7 @@ def _stream_gdrive_file(full_path: str, path: str, lower_path: str, category: st
                 os.remove(temp_path)
 
 
-def _stream_gdrive_remote(remote: str, book_ext):
+def _stream_gdrive_remote(remote: str, book_ext: Any) -> Iterator[dict[str, Any]]:
     result = subprocess.run(
         ["rclone", "lsjson", "--recursive", "--files-only", remote],
         capture_output=True,
@@ -322,7 +330,7 @@ def upload_shard(streamer, shard_records, shard_num, prefix=OUTPUT_PREFIX):
 @dataclass
 class _ExtractionState:
     streamer: S3Streamer
-    completed_files: set
+    completed_files: set[Any]
     shard_num: int
     converter: ChatMLConverter = field(default_factory=ChatMLConverter)
     quality: QualityFilter = field(default_factory=QualityFilter)
@@ -330,10 +338,10 @@ class _ExtractionState:
     total_raw: int = 0
     total_valid: int = 0
     total_routed_toxic: int = 0
-    current_shard: list = field(default_factory=list)
-    toxic_review_shard: list = field(default_factory=list)
+    current_shard: list[Any] = field(default_factory=list)
+    toxic_review_shard: list[Any] = field(default_factory=list)
 
-    def _flush_if_full(self, shard: list, prefix: str = OUTPUT_PREFIX) -> list:
+    def _flush_if_full(self, shard: list[Any], prefix: str = OUTPUT_PREFIX) -> list[Any]:
         if len(shard) < SHARD_SIZE:
             return shard
         upload_shard(self.streamer, shard, self.shard_num, prefix=prefix)
