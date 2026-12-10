@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .benchmarks import benchmark_slice_name
 from .builder import CorpusBuildConfig, CorpusBuilder, CorpusBuildResult
 from .synthesis import (
     DEFAULT_WAVE1_SEED_PACK_PATH,
@@ -729,10 +730,16 @@ def _variant_metrics(build_result: CorpusBuildResult) -> dict[str, Any]:
         entry for entry in simulation_entries if "Rubric:" in entry.prompt or "Rubric:" in entry.response
     ]
     clinician_hook_entries = [entry for entry in entries if isinstance(entry.attributes.get("clinician_review"), dict)]
+    # Same classifier the writer partitions benchmark artifacts with
+    # (writer._write_benchmark_partitions and build_benchmark_summary both read
+    # benchmark_slice_name), so a slice reported here cannot contradict the
+    # partition it actually landed in.  Off-lane entries classify as None and
+    # are dropped instead of counted, exactly as the writer never matches them
+    # against a slice name.
     benchmark_slices = Counter(
-        str(entry.attributes.get("benchmark_slice"))
+        slice_name
         for entry in entries
-        if entry.lane == "benchmark" and isinstance(entry.attributes.get("benchmark_slice"), str)
+        if (slice_name := benchmark_slice_name(entry)) is not None
     )
     wave1_simulation_entries = source_counts.get(_WAVE1_SOURCE_IDS["wave1_seed_simulation"], 0)
     wave1_evaluator_entries = source_counts.get(_WAVE1_SOURCE_IDS["wave1_seed_evaluator"], 0)
