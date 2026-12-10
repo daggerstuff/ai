@@ -95,12 +95,12 @@ EVAL_CATEGORY_OF = {
 
 @cache
 def rows() -> list[dict[str, Any]]:
-    return v27.collect_rows()["train"]
+    return list(v27.collect_rows()["train"])
 
 
 @cache
 def summary() -> dict[str, Any]:
-    return v27.summarize(v27.collect_rows())
+    return dict(v27.summarize(v27.collect_rows()))
 
 
 def crisis_rows(items: list[dict[str, Any]]) -> list[dict[str, Any]]:

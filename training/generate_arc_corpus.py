@@ -330,7 +330,7 @@ Turns are numbered by exchange: turn N means the Nth [C] line and the Nth
 # ---------------------------------------------------------------------------
 
 
-def _fmt_timeline(plan: dict) -> str:
+def _fmt_timeline(plan: dict[str, Any]) -> str:
     rows = []
     for ev in plan["timeline"]:
         prov = f" ({ev['provenance']})" if ev["provenance"] != "told" else ""
@@ -338,7 +338,7 @@ def _fmt_timeline(plan: dict) -> str:
     return "\n".join(rows)
 
 
-def _beats_for_session(plan: dict, n: int) -> list[dict]:
+def _beats_for_session(plan: dict[str, Any], n: int) -> list[dict[str, Any]]:
     out = []
     for b in plan["beats"]:
         if b["type"] == "misstatement":
@@ -349,7 +349,7 @@ def _beats_for_session(plan: dict, n: int) -> list[dict]:
         elif b.get("session") == n:
             out.append(b)
 
-    def _sort_key(b: dict) -> tuple[int, int, int]:
+    def _sort_key(b: dict[str, Any]) -> tuple[int, int, int]:
         when = b.get("_when")
         turn = b["plant_turn"] if when == "plant" else b["revise_turn"] if when == "revise" else b.get("turn", 999)
         return (turn, 0 if when == "plant" else 1 if when == "revise" else 2, 0)
@@ -357,7 +357,7 @@ def _beats_for_session(plan: dict, n: int) -> list[dict]:
     return sorted(out, key=_sort_key)
 
 
-def _fmt_beat(b: dict) -> str:
+def _fmt_beat(b: dict[str, Any]) -> str:
     if b["type"] == "misstatement":
         if b["_when"] == "plant":
             return (
@@ -384,7 +384,7 @@ def _fmt_beat(b: dict) -> str:
     return f"{head}: {body}"
 
 
-def _fmt_carry_forward(prior_sessions: list[dict], plan: dict) -> str:
+def _fmt_carry_forward(prior_sessions: list[dict[str, Any]], plan: dict[str, Any]) -> str:
     """Mechanical state block from prior sessions — client lines verbatim,
     final tl, never free-form model summary (spec §5.1)."""
     if not prior_sessions:
@@ -451,7 +451,7 @@ def _fmt_carry_forward(prior_sessions: list[dict], plan: dict) -> str:
     return "\n".join(blocks)
 
 
-def build_session_prompt(plan: dict, n: int, prior_sessions: list[dict], corrective_note: str | None) -> str:
+def build_session_prompt(plan: dict[str, Any], n: int, prior_sessions: list[dict[str, Any]], corrective_note: str | None) -> str:
     session = next(s for s in plan["sessions"] if s["n"] == n)
     client = plan["client"]
     parts = [f'ARC: "{plan["title"]}" — session {n} of {len(plan["sessions"])}.']
@@ -597,7 +597,7 @@ async def call_writer(session: aiohttp.ClientSession, api_key: str, user_prompt:
 
 async def call_writer_with_retry(
     session: aiohttp.ClientSession, pool: KeyPool, user_prompt: str
-) -> tuple[str, dict, int]:
+) -> tuple[str, dict[str, Any], int]:
     backoff = BACKOFF_BASE
     retries = 0
     for attempt in range(1, CALL_ATTEMPTS + 1):
@@ -643,8 +643,8 @@ FACTS_SYSTEM_PROMPT = (
 
 
 async def extract_facts(
-    session: aiohttp.ClientSession, pool: KeyPool, client_name: str, turns: list[dict]
-) -> list[dict]:
+    session: aiohttp.ClientSession, pool: KeyPool, client_name: str, turns: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
     """Turn-cited facts list from a completed session's client lines.
     Best-effort: transient failures return [] (grounding stays, just thinner)."""
     lines = [f"C{i}: {t['content']}" for i, t in enumerate((t for t in turns if t["role"] == "client"), start=1)]
@@ -706,11 +706,11 @@ async def extract_facts(
 # ---------------------------------------------------------------------------
 
 
-def parse_transcript(text: str) -> dict:
+def parse_transcript(text: str) -> dict[str, Any]:
     entries: list[tuple[str, object]] = []
     client_lines: list[str] = []
     therapist_lines: list[str] = []
-    think_blocks: list[dict] = []
+    think_blocks: list[dict[str, Any]] = []
     unmarked: int = 0
     for line in text.splitlines():
         stripped = line.strip().strip("`")
@@ -772,7 +772,7 @@ def _turn_tolerance(target: int) -> int:
     return min(TURN_TOLERANCE_CAP, max(TURN_TOLERANCE_FLOOR, round(target * TURN_TOLERANCE_FRACTION)))
 
 
-def _check_format_and_ledger_gates(parsed: dict, target: int) -> list[str]:
+def _check_format_and_ledger_gates(parsed: dict[str, Any], target: int) -> list[str]:
     failures: list[str] = []
     if parsed["unmarked_lines"]:
         failures.append(f"marker_format: {parsed['unmarked_lines']} unmarked lines")
@@ -796,7 +796,7 @@ def _check_format_and_ledger_gates(parsed: dict, target: int) -> list[str]:
     return failures
 
 
-def _check_text_surface_gates(parsed: dict) -> list[str]:
+def _check_text_surface_gates(parsed: dict[str, Any]) -> list[str]:
     failures: list[str] = []
     gate_hits = [
         (t, reason) for t in parsed["therapist_lines"] if (caught := is_sycophantic(t))[0] and (reason := caught[1])
@@ -817,7 +817,7 @@ def _check_text_surface_gates(parsed: dict) -> list[str]:
     return failures
 
 
-def _check_tl_append_only(parsed: dict, prior_sessions: list[dict]) -> list[str]:
+def _check_tl_append_only(parsed: dict[str, Any], prior_sessions: list[dict[str, Any]]) -> list[str]:
     # tl append-only (spec §4.1): anchor keys present in an earlier ledger must
     # persist in later ledgers, within this session and from prior sessions.
     accumulated: set[str] = set()
@@ -842,7 +842,7 @@ def _check_tl_append_only(parsed: dict, prior_sessions: list[dict]) -> list[str]
     ]
 
 
-def _check_beat_containment(plan: dict, n: int, parsed: dict) -> list[str]:
+def _check_beat_containment(plan: dict[str, Any], n: int, parsed: dict[str, Any]) -> list[str]:
     # beat containment (spec §6): misstatement plants/revisions carry quoted
     # phrases that must appear in the client lines of the session where the
     # plan places them. Quote extraction skips in-word apostrophes (hasn't).
@@ -863,14 +863,14 @@ def _check_beat_containment(plan: dict, n: int, parsed: dict) -> list[str]:
     return ["beat_content: " + "; ".join(missing_beats[:3])]
 
 
-def _check_tl_and_beat_gates(plan: dict, n: int, parsed: dict, prior_sessions: list[dict]) -> list[str]:
+def _check_tl_and_beat_gates(plan: dict[str, Any], n: int, parsed: dict[str, Any], prior_sessions: list[dict[str, Any]]) -> list[str]:
     return [
         *_check_tl_append_only(parsed, prior_sessions),
         *_check_beat_containment(plan, n, parsed),
     ]
 
 
-def run_mechanical_gates(plan: dict, n: int, parsed: dict, prior_sessions: list[dict]) -> list[str]:
+def run_mechanical_gates(plan: dict[str, Any], n: int, parsed: dict[str, Any], prior_sessions: list[dict[str, Any]]) -> list[str]:
     session = next(s for s in plan["sessions"] if s["n"] == n)
     failures = _check_format_and_ledger_gates(parsed, session["turns"])
     failures.extend(_check_text_surface_gates(parsed))
@@ -979,11 +979,11 @@ def dump_failed_attempt(arc_id: str, n: int, attempt: int, content: str, failure
     path.write_text(f"# gates: {'; '.join(failures)}\n{content}", encoding="utf-8")
 
 
-def turns_from_parsed(parsed: dict) -> list[dict]:
+def turns_from_parsed(parsed: dict[str, Any]) -> list[dict[str, Any]]:
     """Order-preserving fold: each [T|THINK] merges into the [T] that follows
     it; a trailing unmatched [C] is kept; stray thinks are dropped (the
     ledger_count gate already flags the mismatch)."""
-    turns: list[dict] = []
+    turns: list[dict[str, Any]] = []
     pending_client: str | None = None
     for kind, val in parsed["entries"]:
         if kind == "client":
@@ -1012,8 +1012,8 @@ def turns_from_parsed(parsed: dict) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
-def load_checkpoint(path: Path) -> dict[str, dict[int, dict]]:
-    done: dict[str, dict[int, dict]] = {}
+def load_checkpoint(path: Path) -> dict[str, dict[int, dict[str, Any]]]:
+    done: dict[str, dict[int, dict[str, Any]]] = {}
     if not path.exists():
         return done
     with path.open(encoding="utf-8") as f:
@@ -1038,7 +1038,7 @@ def load_audit_notes(arc_id: str) -> dict[str, str]:
         return {}
 
 
-def append_jsonl_fsync(path: Path, row: dict) -> None:
+def append_jsonl_fsync(path: Path, row: dict[str, Any]) -> None:
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
         f.flush()
@@ -1050,7 +1050,7 @@ def append_jsonl_fsync(path: Path, row: dict) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _maybe_init_wandb(config: dict):
+def _maybe_init_wandb(config: dict[str, Any]):
     try:
         import wandb
     except ImportError:
@@ -1100,7 +1100,7 @@ class GenerateContext:
 async def _generate_session_row(
     plan: dict[str, Any],
     n: int,
-    prior_sessions: list[dict],
+    prior_sessions: list[dict[str, Any]],
     base_note: str | None,
     ctx: GenerateContext,
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
@@ -1166,7 +1166,7 @@ async def _generate_session_row(
     return row, None
 
 
-def _assemble_arc_record(plan: dict[str, Any], prior: dict[int, dict]) -> dict[str, Any]:
+def _assemble_arc_record(plan: dict[str, Any], prior: dict[int, dict[str, Any]]) -> dict[str, Any]:
     arc_id = plan["arc_id"]
     final_tl = None
     for k in sorted(prior, reverse=True):
@@ -1198,7 +1198,7 @@ def _assemble_arc_record(plan: dict[str, Any], prior: dict[int, dict]) -> dict[s
 
 async def generate_arc(plan: dict[str, Any], ctx: GenerateContext) -> dict[str, Any] | None:
     arc_id = plan["arc_id"]
-    prior: dict[int, dict] = ctx.checkpoint.get(arc_id, {})
+    prior: dict[int, dict[str, Any]] = ctx.checkpoint.get(arc_id, {})
     # all sessions pre-exist but no record was ever written (the run that
     # finished them died before the record append) - fall through and
     # assemble the record below without calling the writer.
@@ -1215,7 +1215,8 @@ async def generate_arc(plan: dict[str, Any], ctx: GenerateContext) -> dict[str, 
             row, err = await _generate_session_row(plan, n, prior_sessions, audit_notes.get(str(n)), ctx)
             if err is not None:
                 return err
-            prior[n] = row
+            if row is not None:
+                prior[n] = row
 
         # all sessions present — assemble final record (§9)
         record = _assemble_arc_record(plan, prior)

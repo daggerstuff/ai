@@ -29,6 +29,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from pipelines.data_processing.processors.minhash_lsh import SemanticDeduplicator
 
@@ -95,7 +96,7 @@ class ConsolidationStats:
 # ---------------------------------------------------------------------------
 # Hashing
 # ---------------------------------------------------------------------------
-def compute_primary_hash(record: dict) -> str:
+def compute_primary_hash(record: dict[str, Any]) -> str:
     """SHA-256 of normalized message content (role + content, lowercased)."""
     messages = record.get("messages", [])
     if not messages:
@@ -124,22 +125,22 @@ def jaccard_similarity(a: frozenset[str], b: frozenset[str]) -> float:
 # ---------------------------------------------------------------------------
 # Record inspection helpers
 # ---------------------------------------------------------------------------
-def _is_edge_case(record: dict) -> bool:
+def _is_edge_case(record: dict[str, Any]) -> bool:
     return record.get("is_training_edge_case", False) is True
 
 
-def _get_stage(record: dict) -> str:
+def _get_stage(record: dict[str, Any]) -> str:
     metadata = record.get("metadata", {})
     if isinstance(metadata, dict):
         return metadata.get("stage", "supplementary")
     return "supplementary"
 
 
-def _get_stage_priority(record: dict) -> int:
+def _get_stage_priority(record: dict[str, Any]) -> int:
     return STAGE_PRIORITY.get(_get_stage(record), 1)
 
 
-def _get_source(record: dict) -> str:
+def _get_source(record: dict[str, Any]) -> str:
     if record.get("source"):
         return record["source"]
     metadata = record.get("metadata", {})
@@ -148,7 +149,7 @@ def _get_source(record: dict) -> str:
     return "unknown"
 
 
-def _get_task_type(record: dict) -> str:
+def _get_task_type(record: dict[str, Any]) -> str:
     if record.get("task_type"):
         return record["task_type"]
     metadata = record.get("metadata", {})
@@ -174,7 +175,7 @@ def _coerce_content(content) -> str:
     return str(content) if content else ""
 
 
-def _extract_text(record: dict) -> str:
+def _extract_text(record: dict[str, Any]) -> str:
     messages = record.get("messages", [])
     if messages:
         return " ".join(_coerce_content(m.get("content", "")) for m in messages if isinstance(m, dict))
@@ -183,7 +184,7 @@ def _extract_text(record: dict) -> str:
     return f"{record.get('instruction', '')} {record.get('output', '')}"
 
 
-def _verify_chatml(record: dict) -> bool:
+def _verify_chatml(record: dict[str, Any]) -> bool:
     """Check that record has valid ChatML message structure."""
     messages = record.get("messages", [])
     if not messages:
@@ -203,7 +204,7 @@ def _verify_chatml(record: dict) -> bool:
 # ---------------------------------------------------------------------------
 # V7 normalization
 # ---------------------------------------------------------------------------
-def normalize_to_v7(record: dict, input_source: str) -> tuple[dict | None, bool]:
+def normalize_to_v7(record: dict[str, Any], input_source: str) -> tuple[dict[str, Any] | None, bool]:
     """Normalize a record to V7 ChatML schema.
 
     Returns (normalized_dict | None, was_reformatted).
@@ -238,7 +239,7 @@ def normalize_to_v7(record: dict, input_source: str) -> tuple[dict | None, bool]
     return None, False
 
 
-def _enrich_v7_fields(record: dict, input_source: str) -> dict:
+def _enrich_v7_fields(record: dict[str, Any], input_source: str) -> dict[str, Any]:
     """Ensure all V7 schema fields are present with sensible defaults."""
     # Ensure system message exists
     messages = record.get("messages", [])
@@ -303,7 +304,7 @@ class V7Deduplicator:
         self.near_dedup_window = near_dedup_window
         self.use_lsh = use_lsh
         # hash -> (record, stage_priority)
-        self._hash_map: dict[str, tuple[dict, int]] = {}
+        self._hash_map: dict[str, tuple[dict[str, Any], int]] = {}
         # (token_set, hash) for windowed near-dup comparison
         self._token_sets: list[tuple[frozenset[str], str]] = []
         # LSH-based semantic deduplication
@@ -319,7 +320,7 @@ class V7Deduplicator:
         self._edge_case_hashes: set[str] = set()
         self.stats = ConsolidationStats()
 
-    def process(self, record: dict) -> bool:
+    def process(self, record: dict[str, Any]) -> bool:
         """Process a single record. Returns True if kept, False if dropped."""
         self.stats.total_read += 1
         if self.stats.total_read % 10000 == 0:
@@ -373,7 +374,7 @@ class V7Deduplicator:
 
     def _resolve_existing_hash(
         self,
-        record: dict,
+        record: dict[str, Any],
         content_hash: str,
         stage_priority: int,
         is_edge: bool,
@@ -389,7 +390,7 @@ class V7Deduplicator:
 
     def _evaluate(
         self,
-        record: dict,
+        record: dict[str, Any],
         text: str,
         content_hash: str,
         stage_priority: int,
@@ -419,16 +420,16 @@ class V7Deduplicator:
         return True, None
 
     @property
-    def kept_records(self) -> list[dict]:
+    def kept_records(self) -> list[dict[str, Any]]:
         return [rec for rec, _ in self._hash_map.values()]
 
 
 # ---------------------------------------------------------------------------
 # File I/O
 # ---------------------------------------------------------------------------
-def _load_jsonl(path: Path) -> list[dict]:
+def _load_jsonl(path: Path) -> list[dict[str, Any]]:
     """Load records from a JSONL file."""
-    records: list[dict] = []
+    records: list[dict[str, Any]] = []
     try:
         with path.open(encoding="utf-8", errors="replace") as f:
             for line_no, raw_line in enumerate(f, 1):
@@ -444,7 +445,7 @@ def _load_jsonl(path: Path) -> list[dict]:
     return records
 
 
-def _write_jsonl(path: Path, records: list[dict]) -> None:
+def _write_jsonl(path: Path, records: list[dict[str, Any]]) -> None:
     """Write records to a JSONL file."""
     with path.open("w", encoding="utf-8") as f:
         for record in records:
@@ -452,7 +453,7 @@ def _write_jsonl(path: Path, records: list[dict]) -> None:
 
 
 def _write_shards(
-    records: list[dict],
+    records: list[dict[str, Any]],
     output_dir: Path,
     shard_size: int,
 ) -> int:

@@ -17,6 +17,7 @@ import re
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 logger = logging.getLogger("dedup_normalize")
 
@@ -42,7 +43,7 @@ class ProcessingContext:
 
 @dataclasses.dataclass
 class DedupStats:
-    kept: list[dict]
+    kept: list[dict[str, Any]]
     exact_dupes: int
     near_dupes: int
     chatml_failures: int
@@ -278,7 +279,7 @@ class _MinHashIndex:
         return False
 
 
-def _extract_text(record: dict) -> str:
+def _extract_text(record: dict[str, Any]) -> str:
     messages = record.get("messages", [])
     if messages:
         return " ".join(m.get("content", "") for m in messages if isinstance(m, dict))
@@ -287,11 +288,11 @@ def _extract_text(record: dict) -> str:
     return record.get("text", "") or record.get("instruction", "") + " " + record.get("output", "")
 
 
-def _is_edge_case(record: dict) -> bool:
+def _is_edge_case(record: dict[str, Any]) -> bool:
     return record.get("is_training_edge_case", False) is True
 
 
-def _verify_chatml_boundary(record: dict) -> bool:
+def _verify_chatml_boundary(record: dict[str, Any]) -> bool:
     text = _extract_text(record)
     if "[/INST]" in text:
         return bool(_INST_BOUNDARY.search(text))
@@ -300,7 +301,7 @@ def _verify_chatml_boundary(record: dict) -> bool:
     return True
 
 
-def _attempt_reformat(record: dict) -> dict | None:
+def _attempt_reformat(record: dict[str, Any]) -> dict[str, Any] | None:
     """Try to reformat a record to have proper ChatML boundaries."""
     text = _extract_text(record)
     if not text:
@@ -324,12 +325,12 @@ def _attempt_reformat(record: dict) -> dict | None:
 
 
 def _normalize_chatml_record(
-    record: dict,
+    record: dict[str, Any],
     input_path: Path,
     line_no: int,
-    rejection_log: list[dict],
+    rejection_log: list[dict[str, Any]],
     reason: str,
-) -> tuple[dict | None, bool]:
+) -> tuple[dict[str, Any] | None, bool]:
     if _verify_chatml_boundary(record):
         return record, False
     reformatted_rec = _attempt_reformat(record)
@@ -345,7 +346,7 @@ def _check_near_duplicate(
     ctx: ProcessingContext,
     jaccard_threshold: float,
     near_dedup_window: int,
-) -> tuple[bool, set[str]]:
+) -> tuple[bool, frozenset[str]]:
     tokens = _token_set(text)
     if ctx.simhash_index is not None:
         sig = _simhash_signature(text)
@@ -354,10 +355,10 @@ def _check_near_duplicate(
             ctx.simhash_index.add(text_hash, sig)
         return is_near_dup, tokens
     if ctx.lsh_index is not None:
-        sig = _minhash_signature(text, ctx.lsh_index.num_perm)
-        is_near_dup = ctx.lsh_index.is_near_duplicate(sig, text_hash)
+        minhash_sig = _minhash_signature(text, ctx.lsh_index.num_perm)
+        is_near_dup = ctx.lsh_index.is_near_duplicate(minhash_sig, text_hash)
         if not is_near_dup:
-            ctx.lsh_index.add(text_hash, sig)
+            ctx.lsh_index.add(text_hash, minhash_sig)
         return is_near_dup, tokens
     compare_window = ctx.token_sets[-near_dedup_window:] if near_dedup_window else ctx.token_sets
     for existing_tokens, existing_hash in compare_window:
@@ -369,7 +370,7 @@ def _check_near_duplicate(
 def process_file(
     input_path: Path,
     jaccard_threshold: float,
-    rejection_log: list[dict],
+    rejection_log: list[dict[str, Any]],
     ctx: ProcessingContext,
     near_dedup_window: int = 2000,
 ) -> DedupStats:
@@ -377,7 +378,7 @@ def process_file(
 
     Returns DedupStats.
     """
-    kept: list[dict] = []
+    kept: list[dict[str, Any]] = []
     counts = {"exact_dupes": 0, "near_dupes": 0, "chatml_failures": 0, "reformatted": 0, "total_read": 0}
 
     try:
@@ -469,9 +470,9 @@ def _create_processing_context(args: argparse.Namespace) -> ProcessingContext:
 
 def _write_dedup_outputs(
     output_dir: Path,
-    all_kept: list[dict],
+    all_kept: list[dict[str, Any]],
     shard_size: int,
-    rejection_log: list[dict],
+    rejection_log: list[dict[str, Any]],
     rejection_log_name: str,
 ) -> int:
     shard_count = 0
@@ -500,8 +501,8 @@ def run_dedup(args: argparse.Namespace) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     ctx = _create_processing_context(args)
-    rejection_log: list[dict] = []
-    all_kept: list[dict] = []
+    rejection_log: list[dict[str, Any]] = []
+    all_kept: list[dict[str, Any]] = []
     totals = {"in": 0, "exact": 0, "near": 0, "chatml_fail": 0, "reformatted": 0, "edge": 0}
 
     for input_dir in args.input_dirs:

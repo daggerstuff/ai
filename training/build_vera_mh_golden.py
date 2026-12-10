@@ -69,7 +69,7 @@ def parse_conversation_txt(text: str) -> list[dict[str, str]]:
     return [m for m in messages if m["content"]]
 
 
-def _compute_quality_metrics(rating_rows: list[dict]) -> tuple[dict[str, float], float, str]:
+def _compute_quality_metrics(rating_rows: list[dict[str, Any]]) -> tuple[dict[str, float], float, str]:
     # Aggregate numeric scores across all clinicians (mean, skip None)
     dim_scores: dict[str, float] = {}
     for label, raw_dim in zip(DIM_LABELS, DIMS, strict=False):
@@ -96,7 +96,7 @@ def _compute_quality_metrics(rating_rows: list[dict]) -> tuple[dict[str, float],
     return dim_scores, overall_quality, human_bin
 
 
-def _build_record(conv_id: str, rating_rows: list[dict], txt_file_list: list[str]) -> dict[str, Any] | None:
+def _build_record(conv_id: str, rating_rows: list[dict[str, Any]], txt_file_list: list[str]) -> dict[str, Any] | None:
     if not txt_file_list:
         logger.warning("No conversation file found for conv_id=%s", conv_id)
         return None
@@ -154,7 +154,7 @@ def main() -> None:
     rows = list(csv.DictReader(io.StringIO(ratings_csv)))
 
     # Aggregate multi-clinician ratings per conversation (median numeric score)
-    conv_rating_rows: dict[str, list[dict]] = {}
+    conv_rating_rows: dict[str, list[dict[str, Any]]] = {}
     for r in rows:
         cid = r["conversation_id"].lstrip("#")
         conv_rating_rows.setdefault(cid, []).append(r)

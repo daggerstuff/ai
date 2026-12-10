@@ -16,6 +16,7 @@ import re
 import sys
 import time
 from collections import Counter
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -60,7 +61,7 @@ def canonical_hash(value: Any) -> str:
 
 def _validate_assistant_calls(
     calls: Any,
-    declared: set[str | None],
+    declared: Collection[str | None],
     seen_call_ids: set[str],
     pending: set[str],
 ) -> int:
@@ -124,7 +125,7 @@ def validate_tool_trajectory(row: dict[str, Any]) -> int:
     pending: set[str] = set()
     seen_call_ids: set[str] = set()
     tool_calls = 0
-    for message in messages:
+    for message in messages or []:
         if not isinstance(message, dict) or message.get("role") not in {"system", "user", "assistant", "tool"}:
             raise ToolSFTError("trajectory contains an unsupported message")
         role = message["role"]

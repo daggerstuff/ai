@@ -130,7 +130,7 @@ class CommandHandler:
                 search_keywords={},
                 session_id=session_id,
             )
-            return session.session_id
+            return str(session.session_id)
         return session_id
 
     def _evaluate_single_source(

@@ -1,6 +1,7 @@
 import json
 import os
 import random
+from typing import Any
 
 from pipelines.data_processing.extractors.book_extractor import BookExtractor
 from pipelines.data_processing.extractors.dataset_loader import DatasetLoader
@@ -10,7 +11,7 @@ from pipelines.data_processing.processors.chatml_converter import ChatMLConverte
 from pipelines.data_processing.processors.quality_filter import QualityFilter
 
 
-def load_ratios():
+def load_ratios() -> dict[str, Any]:
     config_path = os.path.join(os.path.dirname(__file__), "..", "configs", "dataset_ratios.json")
     with open(config_path) as f:
         return json.load(f)
@@ -35,7 +36,7 @@ def load_ratios():
 # ---------------------------------------------------------------------------
 
 # file_key prefix -> lineage (longest prefix wins)
-STAGE_LINEAGE_BY_PREFIX: dict[str, dict] = {
+STAGE_LINEAGE_BY_PREFIX: dict[str, dict[str, Any]] = {
     # Stage 1 — foundation
     # Directory prefix so all tier1_priority files (merged, priority_2/3,
     # unified, etc.) get stamped — the original single-file key missed the rest.
@@ -85,7 +86,7 @@ STAGE_LINEAGE_BY_PREFIX: dict[str, dict] = {
 }
 
 # source_family -> lineage (used when the extractor does not set file_key)
-STAGE_LINEAGE_BY_FAMILY: dict[str, dict] = {
+STAGE_LINEAGE_BY_FAMILY: dict[str, dict[str, Any]] = {
     "psychology_knowledge": {
         "source": "psychology_knowledge",
         "topic_tags": ["psychology", "education"],
@@ -105,7 +106,7 @@ STAGE_LINEAGE_BY_FAMILY: dict[str, dict] = {
 EDGE_CASE_SOURCES: frozenset[str] = frozenset({"edge_cases", "stress_test", "adversarial"})
 
 
-def _lineage_for(metadata: dict) -> dict | None:
+def _lineage_for(metadata: dict[str, Any]) -> dict | None:
     """Resolve lineage stamps from record provenance (no content heuristics).
 
     Order: longest file_key prefix match first (most specific), then
@@ -121,7 +122,7 @@ def _lineage_for(metadata: dict) -> dict | None:
     return STAGE_LINEAGE_BY_FAMILY.get(family)
 
 
-def _stamp_lineage(chatml: dict, metadata: dict) -> dict:
+def _stamp_lineage(chatml: dict[str, Any], metadata: dict) -> dict:
     """Attach source/topic_tags/therapeutic_modality lineage stamps to a ChatML record."""
     lineage = _lineage_for(metadata)
     if lineage is None:
@@ -139,10 +140,10 @@ def _stamp_lineage(chatml: dict, metadata: dict) -> dict:
 
 
 def _convert_and_stamp(
-    record: dict,
+    record: dict[str, Any],
     converter: ChatMLConverter,
     quality: QualityFilter,
-) -> dict | None:
+) -> dict[str, Any] | None:
     """Convert a raw record to ChatML, stamp lineage, and filter by quality.
 
     Returns the stamped chatml record if it passes quality filter, else None.
@@ -155,12 +156,12 @@ def _convert_and_stamp(
 
 
 def _sample_dataset(
-    dataset_buckets: dict[str, list[dict]],
+    dataset_buckets: dict[str, list[dict[str, Any]]],
     ratios: dict[str, float],
     target_size: int,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Sample each bucket to its target ratio and return shuffled final dataset."""
-    final_dataset: list[dict] = []
+    final_dataset: list[dict[str, Any]] = []
     for category, ratio in ratios.items():
         bucket_data = dataset_buckets.get(category, [])
         target_count = int(target_size * ratio)
@@ -172,7 +173,7 @@ def _sample_dataset(
     return final_dataset
 
 
-def main():
+def main() -> None:
     streamer = S3Streamer()
     voice_ext = VoiceExtractor(streamer)
     book_ext = BookExtractor(streamer)
@@ -189,7 +190,7 @@ def main():
 
 def _append_converted(
     records,
-    bucket: list[dict],
+    bucket: list[dict[str, Any]],
     converter: ChatMLConverter,
     quality: QualityFilter,
 ) -> None:
@@ -216,9 +217,9 @@ def _collect_buckets(
     data_ext: DatasetLoader,
     converter: ChatMLConverter,
     quality: QualityFilter,
-) -> dict[str, list[dict]]:
+) -> dict[str, list[dict[str, Any]]]:
     """Extract records from all sources into categorized buckets."""
-    buckets: dict[str, list[dict]] = {
+    buckets: dict[str, list[dict[str, Any]]] = {
         "psychology_knowledge": [],
         "voice_training": [],
         "mental_health_conversations": [],

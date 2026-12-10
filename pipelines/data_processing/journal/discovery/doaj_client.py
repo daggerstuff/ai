@@ -8,7 +8,7 @@ datasets from open access psychology journals.
 import logging
 import time
 from datetime import UTC, datetime
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import requests
 
@@ -140,7 +140,7 @@ class DOAJClient:
 
     def _collect_article_results(
         self,
-        articles: list[dict],
+        articles: list[dict[str, Any]],
         all_sources: list[DatasetSource],
         max_results: int,
     ) -> None:
@@ -207,7 +207,7 @@ class DOAJClient:
             return []
 
     @staticmethod
-    def _extract_authors(author_list: list) -> list[str]:
+    def _extract_authors(author_list: list[Any]) -> list[str]:
         authors = []
         for author in author_list:
             if isinstance(author, dict):
@@ -218,20 +218,20 @@ class DOAJClient:
         return authors
 
     @staticmethod
-    def _extract_doi(identifier_list: list) -> str | None:
+    def _extract_doi(identifier_list: list[Any]) -> str | None:
         for identifier in identifier_list:
             if isinstance(identifier, dict) and identifier.get("type") == "doi":
                 return identifier.get("id")
         return None
 
     @staticmethod
-    def _extract_fulltext_url(link_list: list) -> str:
+    def _extract_fulltext_url(link_list: list[Any]) -> str:
         for link in link_list:
             if isinstance(link, dict) and link.get("type") == "fulltext":
-                return link.get("url", "https://doaj.org/")
+                return str(link.get("url", "https://doaj.org/"))
         return "https://doaj.org/"
 
-    def _parse_article(self, article: dict) -> DatasetSource | None:
+    def _parse_article(self, article: dict[str, Any]) -> DatasetSource | None:
         """Parse a DOAJ article into a DatasetSource."""
         try:
             bibjson = article.get("bibjson", {})
@@ -272,7 +272,7 @@ class DOAJClient:
             logger.warning(f"Error parsing DOAJ article: {e}")
             return None
 
-    def _parse_date(self, bibjson: dict) -> datetime:
+    def _parse_date(self, bibjson: dict[str, Any]) -> datetime:
         """Parse publication date from DOAJ article."""
         try:
             # Try year field

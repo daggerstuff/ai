@@ -245,7 +245,7 @@ class PubMedClient(BaseAPIClient):
 
     @staticmethod
     def _extract_authors(article_node: ET.Element) -> list[str]:
-        authors = []
+        authors: list[str] = []
         author_list = article_node.find("AuthorList")
         if author_list is None:
             return authors
@@ -265,7 +265,7 @@ class PubMedClient(BaseAPIClient):
 
     @staticmethod
     def _extract_keywords(medline: ET.Element) -> list[str]:
-        keywords = []
+        keywords: list[str] = []
         keyword_list = medline.find("KeywordList")
         if keyword_list is not None:
             keywords.extend(kw.text for kw in keyword_list.findall(".//Keyword") if kw.text)
@@ -333,7 +333,7 @@ class PubMedClient(BaseAPIClient):
         day_elem = pub_date_elem.find("Day")
 
         try:
-            year = int(year_elem.text) if year_elem is not None else datetime.now(UTC).year
+            year = int(year_elem.text) if year_elem is not None and year_elem.text else datetime.now(UTC).year
 
             # Parse month (can be numeric or text)
             month = 1
@@ -358,14 +358,14 @@ class PubMedClient(BaseAPIClient):
                     }
                     month = month_names.get(month_elem.text[:3], 1)
 
-            day = int(day_elem.text) if day_elem is not None else 1
+            day = int(day_elem.text) if day_elem is not None and day_elem.text else 1
 
             return datetime(year, month, day, tzinfo=UTC)
 
         except ValueError, TypeError:
             return datetime.now(UTC)
 
-    def convert_to_dataset_source(self, article: dict) -> DatasetSource:
+    def convert_to_dataset_source(self, article: dict[str, Any]) -> DatasetSource:
         """
         Convert article dictionary to DatasetSource object.
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -17,9 +18,9 @@ import agent_tool_sft_chain as _chain
 _layer = _chain.v25
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> Any:
     return getattr(_layer, name)
 
 
-def __dir__():
+def __dir__() -> list[str]:
     return dir(_layer)

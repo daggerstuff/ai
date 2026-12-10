@@ -1139,13 +1139,13 @@ def v9_disclosures() -> frozenset[str]:
 
 
 def paraphrases_too_close_to_evaluation(surface: dict[str, tuple[str, ...]]) -> list[str]:
-    return v26.paraphrases_too_close_to_evaluation(surface)
+    return list(v26.paraphrases_too_close_to_evaluation(surface))
 
 
 CrisisCase = v26.CrisisCase
 
 
-def make_crisis_row(index: int, case: CrisisCase, shape_index: int) -> dict[str, Any]:
+def make_crisis_row(index: int, case: Any, shape_index: int) -> dict[str, Any]:
     """v26's row, stamped with this release's id, as v30 stamps the controls."""
     item = v26.make_crisis_row(index, case, shape_index)
     example_id = f"{FAMILY}-v29-{index:04d}"

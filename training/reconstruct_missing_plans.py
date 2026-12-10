@@ -1153,7 +1153,8 @@ def _canonize_single_beat(beat: Any, turns_map: dict[int, int]) -> None:
         return
     valid_ns = set(turns_map.keys())
     if sess_i not in valid_ns:
-        sess_i = min(valid_ns, key=lambda x: abs(x - sess_i))
+        base_session: int = sess_i
+        sess_i = min(valid_ns, key=lambda x: abs(x - base_session))
         beat["session"] = sess_i
     max_t = turns_map.get(sess_i, 24)
     beat["turn"] = _clamp(_safe_int(beat.get("turn"), 3), 1, max_t)
@@ -1929,7 +1930,7 @@ def _assemble_modeb_client(obj: dict[str, Any], problems: list[str]) -> dict[str
         age_iv = DEFAULT_CLIENT_AGE
         problems.append("client.age coerced default")
     client = {k: str(clt.get(k, "")).strip() for k in ("name", "occupation", "speech_style", "notes")}
-    client["age"] = age_iv
+    client["age"] = str(age_iv)
     for kk in ("name", "occupation", "speech_style", "notes"):
         if not client[kk]:
             problems.append(f"client.{kk} blank")

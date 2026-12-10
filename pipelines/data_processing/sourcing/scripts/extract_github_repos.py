@@ -23,6 +23,7 @@ import json
 import sys
 import traceback
 from pathlib import Path
+from typing import Any
 
 from ai.pipelines.data_processing.dataset_adapters.github_repo_adapter import GitHubRepoAdapter, RepoSpec
 
@@ -30,7 +31,7 @@ _DEFAULT_MAP = "ai/training/research/github_hackathon_map.json"
 _DEFAULT_OUTPUT = "ai/data/raw/github_extracted"
 
 
-def load_repo_map(map_path: Path) -> list[dict]:
+def load_repo_map(map_path: Path) -> list[dict[str, Any]]:
     """Load and return repos from the hackathon map, sorted by score."""
     with open(map_path, encoding="utf-8") as f:
         data = json.load(f)
@@ -53,7 +54,7 @@ def _parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _select_repos(args: argparse.Namespace) -> list[dict]:
+def _select_repos(args: argparse.Namespace) -> list[dict[str, Any]]:
     map_path = Path(args.map)
     if not map_path.exists():
         print(f"Error: Map file not found: {map_path}", file=sys.stderr)
@@ -71,7 +72,7 @@ def _select_repos(args: argparse.Namespace) -> list[dict]:
     return repos[: args.top]
 
 
-def _print_repo_list(repos: list[dict]) -> None:
+def _print_repo_list(repos: list[dict[str, Any]]) -> None:
     print(f"\n{'Score':>6}  {'Repo':<60} {'Categories':<30}")
     print(f"{'─' * 6}  {'─' * 60} {'─' * 30}")
     for r in repos:
@@ -79,7 +80,7 @@ def _print_repo_list(repos: list[dict]) -> None:
         print(f"{r.get('score', 0):>6.1f}  {r['full_name']:<60} {cats:<30}")
 
 
-def _print_dry_run(repos: list[dict]) -> None:
+def _print_dry_run(repos: list[dict[str, Any]]) -> None:
     print(f"\nWould process {len(repos)} repos:")
     for r in repos:
         print(f"  [{r.get('score', 0):.1f}] {r['full_name']} ({r.get('size_kb', 0)} KB)")
@@ -93,7 +94,7 @@ def _safe_dataset_name(full_name: str) -> str:
 
 
 def _process_repo(
-    repo: dict,
+    repo: dict[str, Any],
     output_dir: Path,
     succeeded: list[tuple[str, int]],
     failed: list[tuple[str, str]],

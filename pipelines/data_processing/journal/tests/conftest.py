@@ -9,6 +9,7 @@ import json
 import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 from unittest.mock import Mock
 from uuid import uuid4
 
@@ -359,7 +360,7 @@ def sample_json_dataset(tmp_path) -> Path:
 
 
 @pytest.fixture
-def mock_pubmed_response():
+def mock_pubmed_response() -> Any:
     """Mock PubMed API response."""
     return {
         "esearchresult": {

@@ -16,6 +16,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import aiohttp
 
@@ -149,10 +150,10 @@ async def call_writer(session: aiohttp.ClientSession, api_key: str, max_tokens: 
         return resp.status, await resp.json()
 
 
-def parse_transcript(text: str) -> dict:
+def parse_transcript(text: str) -> dict[str, Any]:
     client_lines: list[str] = []
     therapist_lines: list[str] = []
-    think_blocks: list[dict] = []
+    think_blocks: list[dict[str, Any]] = []
     other_lines = 0
     for line in text.splitlines():
         stripped = line.strip().strip("`")
@@ -184,8 +185,8 @@ def parse_transcript(text: str) -> dict:
     }
 
 
-async def _call_with_token_ladder(session: aiohttp.ClientSession, api_key: str) -> tuple[dict, int, float]:
-    body: dict = {}
+async def _call_with_token_ladder(session: aiohttp.ClientSession, api_key: str) -> tuple[dict[str, Any], int, float]:
+    body: dict[str, Any] = {}
     wall_s = 0.0
     error_detail = None
     for mt in MAX_TOKENS_LADDER:
@@ -201,7 +202,7 @@ async def _call_with_token_ladder(session: aiohttp.ClientSession, api_key: str) 
     raise SystemExit(f"All max_tokens values rejected. Last error: {error_detail}")
 
 
-def _extract_beat_excerpt(parsed: dict, needle: str) -> list[tuple[str, str]]:
+def _extract_beat_excerpt(parsed: dict[str, Any], needle: str) -> list[tuple[str, str]]:
     excerpt: list[tuple[str, str]] = []
     for i, c in enumerate(parsed["client_lines"]):
         if needle not in c.lower():
@@ -215,7 +216,7 @@ def _extract_beat_excerpt(parsed: dict, needle: str) -> list[tuple[str, str]]:
     return excerpt
 
 
-def _print_probe_summary(report: dict, parsed: dict, gate_hits: list[tuple[str, str]]) -> None:
+def _print_probe_summary(report: dict[str, Any], parsed: dict[str, Any], gate_hits: list[tuple[str, str]]) -> None:
     print("=== ARC WRITER PROBE ===")
     print(
         f"model={WRITER_MODEL} accepted_max_tokens={report['accepted_max_tokens']} "
