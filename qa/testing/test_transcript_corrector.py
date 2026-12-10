@@ -5,7 +5,7 @@ from ai.tools.utilities.transcript_corrector import TranscriptCorrector
 
 def test_transcript_corrector_empty():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", return_value=True),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=True),
         patch(
             "builtins.open",
             new_callable=mock_open,
@@ -21,7 +21,7 @@ def test_transcript_corrector_empty():
 
 def test_transcript_corrector_fillers():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", return_value=True),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=True),
         patch(
             "builtins.open",
             new_callable=mock_open,
