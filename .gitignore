@@ -372,7 +372,8 @@ journal_dataset_research/sessions/
 /nf_cache/
 
 # Coverage and test artifacts
-/coverage.lcov
+# Unanchored so nested snapshots (e.g. ops/coverage.lcov) are ignored too.
+coverage.lcov
 /coverage_reports/
 
 # NVIDIA DataDesigner vendor checkout (not a tracked submodule)
