@@ -1,0 +1,20 @@
+nemo/services/infrastructure.yaml
+  s_068fbb89e5581c::t_9dd86b9948d13c 8,47,103,127,154,189,214,364
+  s_068fbb89e5581c::t_b7be60e409af4f 234,244,301
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9be70a2ed06111996766a5616b96b32541f6b416",
+  "prompts": {},
+  "sessions": {
+    "s_068fbb89e5581c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "6f6a2abe-f11b-4f19-bad9-4858820181c5",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
