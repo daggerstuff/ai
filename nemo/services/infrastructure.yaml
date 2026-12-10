@@ -5,7 +5,7 @@ services:
 
   database-initializer:
     image: ${NEMO_MICROSERVICES_IMAGE_REGISTRY}/nmp-core:${NEMO_MICROSERVICES_IMAGE_TAG}
-    profiles: [ platform, core, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ platform, core, auditor, evaluator, data-designer, safe-synthesizer ]
     command:
     - 'infra'
     - '--quickstart'
@@ -44,7 +44,7 @@ services:
 
   nmp-core:
     image: ${NEMO_MICROSERVICES_IMAGE_REGISTRY}/nmp-core:${NEMO_MICROSERVICES_IMAGE_TAG}
-    profiles: [ platform, core, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ platform, core, auditor, evaluator, data-designer, safe-synthesizer ]
     restart: unless-stopped
     command:
     - 'infra'
@@ -100,7 +100,7 @@ services:
 
   docker:
     image: docker:28-dind
-    profiles: [ platform, core, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ platform, core, auditor, evaluator, data-designer, safe-synthesizer ]
     restart: unless-stopped
     cap_add:
     - SYS_ADMIN
@@ -124,7 +124,7 @@ services:
 
   fluentbit-config-init:
     image: busybox:latest
-    profiles: [ platform, core, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ platform, core, auditor, evaluator, data-designer, safe-synthesizer ]
     command: |
       sh -c "
         echo 'Copying FluentBit configuration files...'
@@ -151,7 +151,7 @@ services:
 
   fluentbit:
     image: fluent/fluent-bit:4.0.7
-    profiles: [ platform, core, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ platform, core, auditor, evaluator, data-designer, safe-synthesizer ]
     command:
     - -c
     - /fluent-bit/etc/fluent-bit.conf
@@ -186,7 +186,7 @@ services:
 
   entity-store:
     image: ${NEMO_MICROSERVICES_IMAGE_REGISTRY}/entity-store:${NEMO_MICROSERVICES_IMAGE_TAG}
-    profiles: [ platform, core, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ platform, core, auditor, evaluator, data-designer, safe-synthesizer ]
     restart: unless-stopped
     ports:
     - 8000
@@ -211,7 +211,7 @@ services:
 
   entity-store-initializer:
     image: ${NEMO_MICROSERVICES_IMAGE_REGISTRY}/entity-store:${NEMO_MICROSERVICES_IMAGE_TAG}
-    profiles: [ platform, core, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ platform, core, auditor, evaluator, data-designer, safe-synthesizer ]
     working_dir: /app/services/entity-store
     environment:
       POSTGRES_HOST: postgres
@@ -231,7 +231,7 @@ services:
 
   datastore-volume-permissions:
     image: busybox:latest
-    profiles: [ datastore, platform, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ datastore, platform, auditor, evaluator, data-designer, safe-synthesizer ]
     command: |
       sh -c "chown -R 1000:1000 /nds-data && chmod -R 755 /nds-data"
     volumes:
@@ -241,7 +241,7 @@ services:
 
   datastore:
     image: ${NEMO_MICROSERVICES_IMAGE_REGISTRY}/datastore:${NEMO_MICROSERVICES_IMAGE_TAG}
-    profiles: [ datastore, platform, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ datastore, platform, auditor, evaluator, data-designer, safe-synthesizer ]
     restart: always
     environment:
       GITEA_WORK_DIR: /nds-data/app
@@ -298,7 +298,7 @@ services:
 
   minio:
     image: quay.io/minio/minio:RELEASE.2024-11-07T00-52-20Z
-    profiles: [ datastore, platform, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ datastore, platform, auditor, evaluator, data-designer, safe-synthesizer ]
     restart: unless-stopped
     command: minio server /data --console-address ":9001"
     environment:
@@ -361,7 +361,7 @@ services:
   # can be replaced with a system Vault by setting NEMO_VAULT_ADDR/NEMO_VAULT_TOKEN.
   openbao:
     image: openbao/openbao:2.3.2
-    profiles: [ platform, core, auditor, customizer, evaluator, data-designer, safe-synthesizer ]
+    profiles: [ platform, core, auditor, evaluator, data-designer, safe-synthesizer ]
     ports:
     - '8200'
     deploy:
@@ -390,21 +390,17 @@ configs:
     content: |
       -- Create separate databases for each service
       CREATE DATABASE "entitystore" OWNER nmp;
-      CREATE DATABASE "customizer" OWNER nmp;
       CREATE DATABASE "evaluator" OWNER nmp;
       CREATE DATABASE "auditor" OWNER nmp;
       CREATE DATABASE "datastore" OWNER nmp;
-      CREATE DATABASE "guardrails" OWNER nmp;
       CREATE DATABASE "jobs" OWNER nmp;
       CREATE DATABASE "inference" OWNER nmp;
       CREATE DATABASE "intake" OWNER nmp;
 
       GRANT ALL PRIVILEGES ON DATABASE "entitystore" TO nmp;
-      GRANT ALL PRIVILEGES ON DATABASE "customizer" TO nmp;
       GRANT ALL PRIVILEGES ON DATABASE "evaluator" TO nmp;
       GRANT ALL PRIVILEGES ON DATABASE "auditor" TO nmp;
       GRANT ALL PRIVILEGES ON DATABASE "datastore" TO nmp;
-      GRANT ALL PRIVILEGES ON DATABASE "guardrails" TO nmp;
       GRANT ALL PRIVILEGES ON DATABASE "jobs" TO nmp;
       GRANT ALL PRIVILEGES ON DATABASE "inference" TO nmp;
       GRANT ALL PRIVILEGES ON DATABASE "intake" TO nmp;

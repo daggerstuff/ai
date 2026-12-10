@@ -71,16 +71,6 @@ configs:
             address: "${NEMO_VAULT_ADDR:-${VAULT_ADDR:-http://openbao:8200}}"
             token: "${NEMO_VAULT_TOKEN:-${VAULT_TOKEN:-openbao-dev-token}}"
 
-      inference_gateway:
-        host: "0.0.0.0"
-        port: 8000
-        refresh_model_cache_interval_sec: 3
-        secrets:
-          backend: vault
-          vault:
-            address: "${NEMO_VAULT_ADDR:-${VAULT_ADDR:-http://openbao:8200}}"
-            token: "${NEMO_VAULT_TOKEN:-${VAULT_TOKEN:-openbao-dev-token}}"
-
 include:
   # Platform infra
   - services/envoy.yaml
@@ -90,8 +80,6 @@ include:
   - services/data_designer.yaml
   - services/auditor.yaml
   - services/evaluator.yaml
-  - services/guardrails.yaml
-  - services/customizer.yaml
   - services/safe_synthesizer.yaml
   - services/intake.yaml
 

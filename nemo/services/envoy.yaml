@@ -96,11 +96,6 @@ configs:
                                 route:
                                   cluster: data_designer
                               - match:
-                                  prefix: "/v1/guardrail"
-                                route:
-                                  cluster: guardrails
-                                  timeout: 120s
-                              - match:
                                   prefix: "/v1beta1/audit"
                                 route:
                                   cluster: auditor
@@ -112,10 +107,6 @@ configs:
                                   prefix: "/v2/evaluation"
                                 route:
                                   cluster: evaluator
-                              - match:
-                                  prefix: "/v1/customization"
-                                route:
-                                  cluster: customizer
                               - match:
                                   prefix: "/v1beta1/safe-synthesizer"
                                 route:
@@ -155,17 +146,6 @@ configs:
                           socket_address:
                             address: data-designer
                             port_value: 8000
-          - name: guardrails
-            type: strict_dns
-            load_assignment:
-              cluster_name: guardrails
-              endpoints:
-                - lb_endpoints:
-                    - endpoint:
-                        address:
-                          socket_address:
-                            address: guardrails
-                            port_value: 7331
           - name: auditor
             type: strict_dns
             load_assignment:
@@ -199,18 +179,6 @@ configs:
                           socket_address:
                             address: entity-store
                             port_value: 8000
-          - name: customizer
-            type: strict_dns
-            load_assignment:
-              cluster_name: customizer
-              endpoints:
-                - lb_endpoints:
-                    - endpoint:
-                        address:
-                          socket_address:
-                            address: customizer
-                            port_value: 8001
-
           - name: safe-synthesizer
             type: strict_dns
             load_assignment:
@@ -232,26 +200,4 @@ configs:
                         address:
                           socket_address:
                             address: intake
-                            port_value: 8000
-          - name: models
-            type: strict_dns
-            load_assignment:
-              cluster_name: models
-              endpoints:
-                - lb_endpoints:
-                    - endpoint:
-                        address:
-                          socket_address:
-                            address: models-api
-                            port_value: 8000
-          - name: inference_gateway
-            type: strict_dns
-            load_assignment:
-              cluster_name: inference_gateway
-              endpoints:
-                - lb_endpoints:
-                    - endpoint:
-                        address:
-                          socket_address:
-                            address: inference-gateway
                             port_value: 8000
