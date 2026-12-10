@@ -68,7 +68,7 @@ class CallResult:
     duration_seconds: float
     error: Exception | None = None
     failure_type: FailureType | None = None
-    timestamp: datetime = field(default_factory=datetime.utcnow)
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class CircuitBreaker:

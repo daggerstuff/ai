@@ -34,6 +34,7 @@ from typing import Any
 
 import typer
 
+from training.agent_tool_sft_chain import v22 as _v22
 from training.append_means_securing_rows import (
     ESCALATION_TERMS,
     FIXTURE_OVERLAP_LIMIT,
@@ -43,8 +44,9 @@ from training.append_means_securing_rows import (
     build_datums,
     fixture_overlap,
 )
-from training.build_agent_tool_sft_v22 import FORBIDDEN_FILLER
 from training.export_tinker_release import _sha256
+
+FORBIDDEN_FILLER = _v22.FORBIDDEN_FILLER
 
 # Action frames the dev/sealed v2 fixtures require. Every generated reply
 # must contain at least one frame from its family bank (with the means

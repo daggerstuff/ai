@@ -213,50 +213,49 @@ class TierDistributionOptimizer:
         except Exception:
             return {}
 
+    @staticmethod
+    def _tier_label_characteristic(tier_name: str) -> str | None:
+        tier_lower = tier_name.lower()
+        for key, label in (
+            ("priority_1", "Highest priority content"),
+            ("priority_2", "Medium priority content"),
+            ("priority_3", "Standard priority content"),
+            ("specialized", "Specialized domain content"),
+        ):
+            if key in tier_lower:
+                return label
+        return None
+
     def _identify_tier_characteristics(self, tier_data: pd.DataFrame, tier_name: str) -> list[str]:
         """Identify characteristics of tier"""
         characteristics = []
-
         try:
-            # Volume characteristics
             if len(tier_data) > LARGE_TIER_DATASET_THRESHOLD:
                 characteristics.append("High volume tier")
             elif len(tier_data) < SMALL_TIER_DATASET_THRESHOLD:
                 characteristics.append("Low volume tier")
 
-            # Content characteristics
             avg_words = tier_data["word_count"].fillna(0).mean()
             if avg_words > LONG_CONVERSATION_AVG_WORDS:
                 characteristics.append("Rich content conversations")
             elif avg_words < SHORT_CONVERSATION_AVG_WORDS:
                 characteristics.append("Concise conversations")
 
-            # Dataset diversity
             unique_datasets = tier_data["dataset_source"].nunique()
             if unique_datasets > MIN_UNIQUE_DATASETS_FOR_DIVERSITY:
                 characteristics.append("Multi-dataset tier")
             elif unique_datasets == 1:
                 characteristics.append("Single-dataset tier")
 
-            # Processing characteristics
             processing_rate = len(tier_data[tier_data["processing_status"] == "processed"]) / len(tier_data)
             if processing_rate > EXCELLENT_PROCESSING_RATE:
                 characteristics.append("High processing success rate")
             elif processing_rate < MIN_PROCESSING_RATE:
                 characteristics.append("Processing challenges")
 
-            # Tier-specific characteristics
-            if "priority_1" in tier_name.lower():
-                characteristics.append("Highest priority content")
-            elif "priority_2" in tier_name.lower():
-                characteristics.append("Medium priority content")
-            elif "priority_3" in tier_name.lower():
-                characteristics.append("Standard priority content")
-            elif "specialized" in tier_name.lower():
-                characteristics.append("Specialized domain content")
-
+            if tier_label := self._tier_label_characteristic(tier_name):
+                characteristics.append(tier_label)
             return characteristics
-
         except Exception:
             return []
 
@@ -492,114 +491,87 @@ class TierDistributionOptimizer:
         except Exception:
             return {}
 
+    @staticmethod
+    def _plot_tier_distribution_comparison(ax, optimization: TierOptimization) -> None:
+        tiers = list(optimization.current_distribution.keys())
+        current_values = list(optimization.current_distribution.values())
+        optimal_values = [optimization.optimal_distribution.get(tier, 0) for tier in tiers]
+        x = np.arange(len(tiers))
+        width = 0.35
+        ax.bar(x - width / 2, current_values, width, label="Current", alpha=0.7)
+        ax.bar(x + width / 2, optimal_values, width, label="Optimal", alpha=0.7)
+        ax.set_title("Current vs Optimal Distribution")
+        ax.set_xlabel("Tiers")
+        ax.set_ylabel("Percentage")
+        ax.set_xticks(x)
+        ax.set_xticklabels([t.replace("_", " ").title() for t in tiers], rotation=45, ha="right")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
+    @staticmethod
+    def _plot_tier_quality_scores(ax, tier_analyses: dict[str, TierAnalysis]) -> None:
+        quality_scores = [analysis.quality_metrics.get("overall_quality", 0) for analysis in tier_analyses.values()]
+        tier_names = list(tier_analyses.keys())
+        bars = ax.bar(range(len(tier_names)), quality_scores, alpha=0.7, color="green")
+        ax.set_title("Quality Scores by Tier")
+        ax.set_xlabel("Tiers")
+        ax.set_ylabel("Quality Score")
+        ax.set_xticks(range(len(tier_names)))
+        ax.set_xticklabels([t.replace("_", " ").title() for t in tier_names], rotation=45, ha="right")
+        ax.grid(True, alpha=0.3)
+        for bar, score in zip(bars, quality_scores, strict=False):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                bar.get_height() + 0.01,
+                f"{score:.3f}",
+                ha="center",
+                va="bottom",
+            )
+
+    @staticmethod
+    def _plot_tier_volume_pie(ax, tier_analyses: dict[str, TierAnalysis]) -> None:
+        tier_names = list(tier_analyses.keys())
+        conversation_counts = [analysis.conversation_count for analysis in tier_analyses.values()]
+        ax.pie(conversation_counts, labels=[t.replace("_", " ").title() for t in tier_names], autopct="%1.1f%%")
+        ax.set_title("Conversation Volume Distribution")
+
+    @staticmethod
+    def _plot_tier_processing_efficiency(ax, tier_analyses: dict[str, TierAnalysis]) -> None:
+        tier_names = list(tier_analyses.keys())
+        processing_rates = [analysis.processing_efficiency for analysis in tier_analyses.values()]
+        ax.bar(range(len(tier_names)), processing_rates, alpha=0.7, color="orange")
+        ax.set_title("Processing Efficiency by Tier")
+        ax.set_xlabel("Tiers")
+        ax.set_ylabel("Processing Rate (%)")
+        ax.set_xticks(range(len(tier_names)))
+        ax.set_xticklabels([t.replace("_", " ").title() for t in tier_names], rotation=45, ha="right")
+        ax.axhline(y=90, color="red", linestyle="--", alpha=0.7, label="Target (90%)")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
     def create_tier_visualizations(
         self, tier_analyses: dict[str, TierAnalysis], optimization: TierOptimization
     ) -> dict[str, str]:
         """Create tier distribution visualizations"""
-
-        viz_files = {}
-
+        viz_files: dict[str, str] = {}
         try:
-            # Set style
             plt.style.use("default")
             sns.set_palette("husl")
+            _fig, axes = plt.subplots(2, 2, figsize=(16, 12))
+            plt.gcf().suptitle("Tier Distribution Analysis & Optimization", fontsize=16, fontweight="bold")
 
-            # Create tier analysis dashboard
-            fig, axes = plt.subplots(2, 2, figsize=(16, 12))
-            fig.suptitle(
-                "Tier Distribution Analysis & Optimization",
-                fontsize=16,
-                fontweight="bold",
-            )
-
-            # Current vs Optimal Distribution
-            ax = axes[0, 0]
-            tiers = list(optimization.current_distribution.keys())
-            current_values = list(optimization.current_distribution.values())
-            optimal_values = [optimization.optimal_distribution.get(tier, 0) for tier in tiers]
-
-            x = np.arange(len(tiers))
-            width = 0.35
-
-            ax.bar(x - width / 2, current_values, width, label="Current", alpha=0.7)
-            ax.bar(x + width / 2, optimal_values, width, label="Optimal", alpha=0.7)
-
-            ax.set_title("Current vs Optimal Distribution")
-            ax.set_xlabel("Tiers")
-            ax.set_ylabel("Percentage")
-            ax.set_xticks(x)
-            ax.set_xticklabels([t.replace("_", " ").title() for t in tiers], rotation=45, ha="right")
-            ax.legend()
-            ax.grid(True, alpha=0.3)
-
-            # Quality Metrics by Tier
-            ax = axes[0, 1]
-            quality_scores = [analysis.quality_metrics.get("overall_quality", 0) for analysis in tier_analyses.values()]
-            tier_names = list(tier_analyses.keys())
-
-            bars = ax.bar(range(len(tier_names)), quality_scores, alpha=0.7, color="green")
-            ax.set_title("Quality Scores by Tier")
-            ax.set_xlabel("Tiers")
-            ax.set_ylabel("Quality Score")
-            ax.set_xticks(range(len(tier_names)))
-            ax.set_xticklabels(
-                [t.replace("_", " ").title() for t in tier_names],
-                rotation=45,
-                ha="right",
-            )
-            ax.grid(True, alpha=0.3)
-
-            # Add value labels
-            for bar, score in zip(bars, quality_scores, strict=False):
-                height = bar.get_height()
-                ax.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    height + 0.01,
-                    f"{score:.3f}",
-                    ha="center",
-                    va="bottom",
-                )
-
-            # Conversation Volume by Tier
-            ax = axes[1, 0]
-            conversation_counts = [analysis.conversation_count for analysis in tier_analyses.values()]
-
-            ax.pie(
-                conversation_counts,
-                labels=[t.replace("_", " ").title() for t in tier_names],
-                autopct="%1.1f%%",
-            )
-            ax.set_title("Conversation Volume Distribution")
-
-            # Processing Efficiency by Tier
-            ax = axes[1, 1]
-            processing_rates = [analysis.processing_efficiency for analysis in tier_analyses.values()]
-
-            bars = ax.bar(range(len(tier_names)), processing_rates, alpha=0.7, color="orange")
-            ax.set_title("Processing Efficiency by Tier")
-            ax.set_xlabel("Tiers")
-            ax.set_ylabel("Processing Rate (%)")
-            ax.set_xticks(range(len(tier_names)))
-            ax.set_xticklabels(
-                [t.replace("_", " ").title() for t in tier_names],
-                rotation=45,
-                ha="right",
-            )
-            ax.axhline(y=90, color="red", linestyle="--", alpha=0.7, label="Target (90%)")
-            ax.legend()
-            ax.grid(True, alpha=0.3)
+            self._plot_tier_distribution_comparison(axes[0, 0], optimization)
+            self._plot_tier_quality_scores(axes[0, 1], tier_analyses)
+            self._plot_tier_volume_pie(axes[1, 0], tier_analyses)
+            self._plot_tier_processing_efficiency(axes[1, 1], tier_analyses)
 
             plt.tight_layout()
-
-            # Save dashboard
             dashboard_file = self.output_dir / "tier_distribution_dashboard.png"
             plt.savefig(dashboard_file, dpi=300, bbox_inches="tight")
             plt.close()
 
             viz_files["dashboard"] = str(dashboard_file)
-
             return viz_files
-
         except Exception:
             return {}
 

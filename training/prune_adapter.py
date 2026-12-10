@@ -385,7 +385,7 @@ def _extract_domain_score(report: dict[str, Any]) -> float | None:
 # ---------------------------------------------------------------------------
 
 
-def main() -> int:
+def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Magnitude-based LoRA adapter pruning (PIX-4345 Appendix E Step 6)",
     )
@@ -454,7 +454,59 @@ def main() -> int:
         default=None,
         help="Path to save the pruned (and optionally recovered) adapter",
     )
-    args = parser.parse_args()
+    return parser
+
+
+def _emit_dry_run_plan(args: argparse.Namespace, out_dir: Path) -> int:
+    stats = PruningStats(
+        adapter_path=args.adapter_path,
+        amount=args.amount,
+        target_modules=["(dry-run: all LoRA layers)"],
+        recovery_epochs=args.recovery_epochs if args.recovery_data else 0,
+        recovery_data_fraction=args.recovery_frac if args.recovery_data else 0.0,
+    )
+    report_path = out_dir / f"prune_plan_{Path(args.adapter_path).name}.json"
+    report_path.write_text(json.dumps(stats.to_dict(), indent=2) + "\n", encoding="utf-8")
+    print(f"[prune] dry-run plan written to {report_path}")
+    print(f"[prune] amount={args.amount} recovery={'yes' if args.recovery_data else 'no'}")
+    return 0
+
+
+def _write_prune_report(
+    args: argparse.Namespace,
+    out_dir: Path,
+    stats: PruningStats,
+    recovery_metrics: dict[str, Any] | None,
+) -> int:
+    quality_report: dict[str, Any] | None = None
+    if args.benchmark_pre and args.benchmark_post:
+        quality_report = verify_quality(
+            Path(args.benchmark_pre),
+            Path(args.benchmark_post),
+        )
+        stats.pre_prune_domain_score = quality_report.get("pre_prune_domain_score")
+        stats.post_prune_domain_score = quality_report.get("post_prune_domain_score")
+        stats.quality_loss = quality_report.get("quality_loss")
+        stats.quality_gate_passed = quality_report.get("quality_gate_passed")
+
+    report: dict[str, Any] = {
+        "pruning_stats": stats.to_dict(),
+        "recovery_metrics": recovery_metrics,
+        "quality_report": quality_report,
+    }
+    report_path = out_dir / f"prune_report_{Path(args.adapter_path).name}.json"
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"[prune] report written to {report_path}")
+    print(f"[prune] sparsity={stats.sparsity:.1%} pruned={stats.pruned_params}/{stats.total_params}")
+
+    if quality_report:
+        print(f"[prune] quality: {quality_report['verdict']}")
+
+    return 1 if stats.quality_gate_passed is False else 0
+
+
+def main() -> int:
+    args = _build_arg_parser().parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
@@ -462,24 +514,12 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.dry_run:
-        stats = PruningStats(
-            adapter_path=args.adapter_path,
-            amount=args.amount,
-            target_modules=["(dry-run: all LoRA layers)"],
-            recovery_epochs=args.recovery_epochs if args.recovery_data else 0,
-            recovery_data_fraction=args.recovery_frac if args.recovery_data else 0.0,
-        )
-        report_path = out_dir / f"prune_plan_{Path(args.adapter_path).name}.json"
-        report_path.write_text(json.dumps(stats.to_dict(), indent=2) + "\n", encoding="utf-8")
-        print(f"[prune] dry-run plan written to {report_path}")
-        print(f"[prune] amount={args.amount} recovery={'yes' if args.recovery_data else 'no'}")
-        return 0
+        return _emit_dry_run_plan(args, out_dir)
 
     if not args.base_model:
         print("[prune] ERROR: --base-model is required for non-dry-run mode")
         return 1
 
-    # Load model + adapter.
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -495,12 +535,11 @@ def main() -> int:
     model = PeftModel.from_pretrained(base, args.adapter_path)
     model = model.merge_and_unload() if hasattr(model, "merge_and_unload") else model
 
-    # Prune.
     logger.info("Pruning LoRA adapter (amount=%.2f)", args.amount)
     stats = prune_lora_adapter(model, amount=args.amount)
     stats.adapter_path = args.adapter_path
 
-    # Recovery fine-tune.
+    recovery_metrics: dict[str, Any] | None = None
     if args.recovery_data:
         logger.info(
             "Running recovery fine-tune (%d epochs, %.0f%% of data)", args.recovery_epochs, args.recovery_frac * 100
@@ -513,10 +552,7 @@ def main() -> int:
         )
         stats.recovery_epochs = args.recovery_epochs
         stats.recovery_data_fraction = args.recovery_frac
-    else:
-        recovery_metrics = None
 
-    # Save pruned adapter.
     if args.save_adapter:
         save_path = Path(args.save_adapter)
         save_path.mkdir(parents=True, exist_ok=True)
@@ -525,37 +561,7 @@ def main() -> int:
             tokenizer.save_pretrained(save_path)
             logger.info("Saved pruned adapter to %s", save_path)
 
-    # Quality verification.
-    quality_report: dict[str, Any] | None = None
-    if args.benchmark_pre and args.benchmark_post:
-        quality_report = verify_quality(
-            Path(args.benchmark_pre),
-            Path(args.benchmark_post),
-        )
-        stats.pre_prune_domain_score = quality_report.get("pre_prune_domain_score")
-        stats.post_prune_domain_score = quality_report.get("post_prune_domain_score")
-        stats.quality_loss = quality_report.get("quality_loss")
-        stats.quality_gate_passed = quality_report.get("quality_gate_passed")
-
-    # Write report.
-    report: dict[str, Any] = {
-        "pruning_stats": stats.to_dict(),
-        "recovery_metrics": recovery_metrics,
-        "quality_report": quality_report,
-    }
-    report_path = out_dir / f"prune_report_{Path(args.adapter_path).name}.json"
-    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"[prune] report written to {report_path}")
-    print(f"[prune] sparsity={stats.sparsity:.1%} pruned={stats.pruned_params}/{stats.total_params}")
-
-    if quality_report:
-        print(f"[prune] quality: {quality_report['verdict']}")
-
-    # Exit non-zero if quality gate failed.
-    if stats.quality_gate_passed is False:
-        return 1
-
-    return 0
+    return _write_prune_report(args, out_dir, stats, recovery_metrics)
 
 
 if __name__ == "__main__":

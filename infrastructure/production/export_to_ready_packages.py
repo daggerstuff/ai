@@ -512,13 +512,20 @@ class DatasetExporter:
             raise
 
 
+@dataclass(frozen=True)
+class DatasetExportOptions:
+    """Options for convenience dataset export."""
+
+    export_dir: str | Path | None = None
+    dataset_name: str | None = None
+    export_format: str = "jsonl"
+    validate: bool = True
+    compress: bool = False
+
+
 def export_dataset(
     source_path: str | Path,
-    export_dir: str | Path | None = None,
-    dataset_name: str | None = None,
-    export_format: str = "jsonl",
-    validate: bool = True,
-    compress: bool = False,
+    options: DatasetExportOptions | None = None,
     **kwargs,
 ) -> ExportResult:
     """
@@ -526,23 +533,20 @@ def export_dataset(
 
     Args:
         source_path: Path to source dataset file
-        export_dir: Export directory (default: ai/training/ready_packages/datasets)
-        dataset_name: Name for dataset (default: source file stem)
-        export_format: Export format (jsonl, json, parquet, csv)
-        validate: Whether to validate before export
-        compress: Whether to compress output
+        options: Export options bundle
         **kwargs: Additional ExportConfig options
 
     Returns:
         ExportResult
     """
+    opts = options or DatasetExportOptions()
     config = ExportConfig(
         source_path=source_path,
-        export_dir=export_dir or "ai/training/ready_packages/datasets",
-        dataset_name=dataset_name,
-        export_format=export_format,
-        validate_before_export=validate,
-        compress_output=compress,
+        export_dir=opts.export_dir or "ai/training/ready_packages/datasets",
+        dataset_name=opts.dataset_name,
+        export_format=opts.export_format,
+        validate_before_export=opts.validate,
+        compress_output=opts.compress,
         **kwargs,
     )
 
@@ -575,14 +579,14 @@ def export_batch(
     results = []
     export_dir_str = export_dir or "ai/training/ready_packages/datasets"
 
+    batch_options = DatasetExportOptions(export_dir=export_dir_str, export_format=export_format)
     if parallel and len(sources) > 1:
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             futures = {
                 executor.submit(
                     export_dataset,
                     source,
-                    export_dir=export_dir_str,
-                    export_format=export_format,
+                    options=batch_options,
                     **kwargs,
                 ): source
                 for source in sources
@@ -610,8 +614,7 @@ def export_batch(
             try:
                 result = export_dataset(
                     source,
-                    export_dir=export_dir_str,
-                    export_format=export_format,
+                    options=batch_options,
                     **kwargs,
                 )
                 results.append(result)
@@ -704,9 +707,11 @@ if __name__ == "__main__":
 
     result = export_dataset(
         source_path=source_file,
-        dataset_name=dataset_name,
-        export_format="jsonl",
-        validate=True,
+        options=DatasetExportOptions(
+            dataset_name=dataset_name,
+            export_format="jsonl",
+            validate=True,
+        ),
     )
 
     sys.exit(0 if result.success else 1)

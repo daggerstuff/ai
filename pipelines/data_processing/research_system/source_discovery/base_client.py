@@ -7,6 +7,7 @@ Provides common functionality for all repository and journal API clients.
 import hashlib
 import logging
 import time
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -20,6 +21,16 @@ HTTP_SERVER_ERROR_MAX = 600
 
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class RequestOptions:
+    """Options controlling HTTP method, caching, and retry attempt."""
+
+    method: str = "GET"
+    use_cache: bool = True
+    cache_ttl: int | None = None
+    attempt: int = 1
 
 
 class CacheEntry:
@@ -201,10 +212,7 @@ class BaseAPIClient:
         self,
         endpoint: str,
         params: dict[str, str] | None = None,
-        method: str = "GET",
-        use_cache: bool = True,
-        cache_ttl: int | None = None,
-        attempt: int = 1,
+        options: RequestOptions | None = None,
     ) -> requests.Response:
         """
         Make HTTP request with retry logic and caching.
@@ -212,10 +220,7 @@ class BaseAPIClient:
         Args:
             endpoint: API endpoint path
             params: Query parameters
-            method: HTTP method (GET, POST, etc.)
-            use_cache: Whether to use cache for this request
-            cache_ttl: Optional cache TTL override
-            attempt: Current attempt number
+            options: Optional HTTP method, cache, and attempt settings
 
         Returns:
             Response object
@@ -223,8 +228,10 @@ class BaseAPIClient:
         Raises:
             APIError: If all retry attempts fail
         """
+        opts = options or RequestOptions()
+
         # Check cache for GET requests
-        if method == "GET" and use_cache and self._cache:
+        if opts.method == "GET" and opts.use_cache and self._cache:
             cache_key = self._generate_cache_key(endpoint, params)
             cached_response = self._cache.get(cache_key)
 
@@ -241,20 +248,20 @@ class BaseAPIClient:
         timeout = self.retry_config.get("timeout_seconds", 30)
 
         try:
-            if method == "GET":
+            if opts.method == "GET":
                 response = self._session.get(url, params=params, timeout=timeout)
-            elif method == "POST":
+            elif opts.method == "POST":
                 response = self._session.post(url, json=params, timeout=timeout)
             else:
-                raise ValueError(f"Unsupported HTTP method: {method}")
+                raise ValueError(f"Unsupported HTTP method: {opts.method}")
 
             response.raise_for_status()
             self._stats["requests_made"] += 1
 
             # Cache successful GET responses
-            if method == "GET" and use_cache and self._cache:
+            if opts.method == "GET" and opts.use_cache and self._cache:
                 cache_key = self._generate_cache_key(endpoint, params)
-                self._cache.set(cache_key, response, cache_ttl)
+                self._cache.set(cache_key, response, opts.cache_ttl)
 
             return response
 
@@ -268,7 +275,7 @@ class BaseAPIClient:
 
             # Retry on server errors
             if e.response and HTTP_SERVER_ERROR_MIN <= e.response.status_code < HTTP_SERVER_ERROR_MAX:
-                return self._retry_request(endpoint, params, method, use_cache, cache_ttl, attempt, e)
+                return self._retry_request(endpoint, params, opts, e)
 
             # Client errors - don't retry
             self._stats["errors"] += 1
@@ -279,16 +286,13 @@ class BaseAPIClient:
             ) from e
 
         except requests.RequestException as e:
-            return self._retry_request(endpoint, params, method, use_cache, cache_ttl, attempt, e)
+            return self._retry_request(endpoint, params, opts, e)
 
     def _retry_request(
         self,
         endpoint: str,
         params: dict[str, str] | None,
-        method: str,
-        use_cache: bool,
-        cache_ttl: int | None,
-        attempt: int,
+        options: RequestOptions,
         error: Exception,
     ) -> requests.Response:
         """
@@ -297,10 +301,7 @@ class BaseAPIClient:
         Args:
             endpoint: API endpoint
             params: Query parameters
-            method: HTTP method
-            use_cache: Whether to use cache
-            cache_ttl: Cache TTL
-            attempt: Current attempt number
+            options: HTTP method, cache, and attempt settings
             error: Original error
 
         Returns:
@@ -311,16 +312,16 @@ class BaseAPIClient:
         """
         max_attempts = self.retry_config.get("max_attempts", 3)
 
-        if attempt < max_attempts:
+        if options.attempt < max_attempts:
             backoff = self.retry_config.get("backoff_factor", 2)
-            wait_time = backoff ** (attempt - 1)
+            wait_time = backoff ** (options.attempt - 1)
 
             logger.warning(
-                f"{self.service_name} request failed (attempt {attempt}/{max_attempts}): {error}. "
+                f"{self.service_name} request failed (attempt {options.attempt}/{max_attempts}): {error}. "
                 f"Retrying in {wait_time}s..."
             )
             time.sleep(wait_time)
-            return self._make_request(endpoint, params, method, use_cache, cache_ttl, attempt + 1)
+            return self._make_request(endpoint, params, replace(options, attempt=options.attempt + 1))
 
         self._stats["errors"] += 1
         logger.error(f"{self.service_name} request failed after {max_attempts} attempts: {error}")

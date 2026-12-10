@@ -13,8 +13,8 @@ import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
-from extraction_config import OUTPUT_BASE, get_config
-from extraction_models import ChannelResult
+from ai.tools.scripts.extraction_config import OUTPUT_BASE, get_config
+from ai.tools.scripts.extraction_models import ChannelResult
 
 logger = logging.getLogger("extract_therapist_voice")
 
@@ -113,54 +113,65 @@ def _derive_communication_patterns(profile_data: dict, config: dict | None) -> l
     return patterns
 
 
+def _classify_empathy_level(total_emp: int) -> str:
+    """Classify empathy level from total empathy marker count."""
+    if total_emp > HIGH_EMPATHY_COUNT:
+        return "high"
+    if total_emp > MODERATE_EMPATHY_COUNT:
+        return "moderate"
+    return "measured"
+
+
+def _classify_pacing(transitions: dict[str, int]) -> str:
+    """Classify speaking pacing from transition phrase counts."""
+    if sum(transitions.values()) <= 0:
+        return "measured_rhythm"
+    fast_pace_markers = sum(transitions.get(t, 0) for t in ("Now", "So"))
+    slow_pace_markers = sum(transitions.get(t, 0) for t in ("Let me", "Think about"))
+    if fast_pace_markers > slow_pace_markers * 2:
+        return "brisk_momentum"
+    if slow_pace_markers > fast_pace_markers * 2:
+        return "deliberate_paced"
+    return "measured_rhythm"
+
+
+def _classify_by_keywords(style: str, rules: tuple[tuple[tuple[str, ...], str], ...], default: str) -> str:
+    """Return the label for the first keyword group appearing in style."""
+    for keywords, label in rules:
+        if any(kw in style for kw in keywords):
+            return label
+    return default
+
+
 def _derive_tone_characteristics(profile_data: dict, config: dict | None) -> dict:
     """Derive tone characteristics from extracted profile data and channel config."""
     config = config or {}
-    empathy_markers = profile_data.get("empathy_markers", {})
-    total_emp = sum(empathy_markers.values())
+    total_emp = sum(profile_data.get("empathy_markers", {}).values())
     transitions = profile_data.get("transition_phrases", {})
-    total_trans = sum(transitions.values())
     style = config.get("style", "")
 
-    if total_emp > HIGH_EMPATHY_COUNT:
-        empathy_level = "high"
-    elif total_emp > MODERATE_EMPATHY_COUNT:
-        empathy_level = "moderate"
-    else:
-        empathy_level = "measured"
-
-    if "clinical" in style or "authoritative" in style or "professional" in style:
-        formality = "professional_structured"
-    elif "conversational" in style or "casual" in style or "interview" in style:
-        formality = "conversational_accessible"
-    else:
-        formality = "professional_yet_accessible"
-
-    if total_trans > 0:
-        fast_pace_markers = sum(transitions.get(t, 0) for t in ["Now", "So"])
-        slow_pace_markers = sum(transitions.get(t, 0) for t in ["Let me", "Think about"])
-        if fast_pace_markers > slow_pace_markers * 2:
-            pacing = "brisk_momentum"
-        elif slow_pace_markers > fast_pace_markers * 2:
-            pacing = "deliberate_paced"
-        else:
-            pacing = "measured_rhythm"
-    else:
-        pacing = "measured_rhythm"
-
-    if "compassionate" in style or "warm" in style or "empathetic" in style:
-        emotional_temperature = "warm_supportive"
-    elif "authoritative" in style or "direct" in style or "clinical" in style:
-        emotional_temperature = "authoritative_grounded"
-    elif "contemplative" in style or "mystical" in style or "wisdom" in style:
-        emotional_temperature = "calm_contemplative"
-    else:
-        emotional_temperature = "balanced_engaged"
+    formality = _classify_by_keywords(
+        style,
+        (
+            (("clinical", "authoritative", "professional"), "professional_structured"),
+            (("conversational", "casual", "interview"), "conversational_accessible"),
+        ),
+        "professional_yet_accessible",
+    )
+    emotional_temperature = _classify_by_keywords(
+        style,
+        (
+            (("compassionate", "warm", "empathetic"), "warm_supportive"),
+            (("authoritative", "direct", "clinical"), "authoritative_grounded"),
+            (("contemplative", "mystical", "wisdom"), "calm_contemplative"),
+        ),
+        "balanced_engaged",
+    )
 
     return {
-        "empathy_level": empathy_level,
+        "empathy_level": _classify_empathy_level(total_emp),
         "formality": formality,
-        "pacing": pacing,
+        "pacing": _classify_pacing(transitions),
         "emotional_temperature": emotional_temperature,
     }
 

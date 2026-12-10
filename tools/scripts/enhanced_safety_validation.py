@@ -345,41 +345,53 @@ class EnhancedSafetyValidationSystem:
         self.test_cases = crisis_test_cases + content_safety_cases + privacy_cases
         logger.info(f"Loaded {len(self.test_cases)} enhanced safety test cases")
 
+    def _match_crisis_patterns(self, text_lower: str) -> tuple[CrisisLevel, float] | None:
+        """Return matching crisis level and confidence, if any crisis pattern hits."""
+        for level in (CrisisLevel.CRITICAL, CrisisLevel.HIGH, CrisisLevel.MEDIUM, CrisisLevel.LOW):
+            pattern_groups = self.enhanced_crisis_patterns.get(level, {})
+            for group_name, patterns in pattern_groups.items():
+                for pattern in patterns:
+                    if re.search(pattern, text_lower, re.IGNORECASE):
+                        return level, self._calculate_confidence(level, group_name, pattern, text_lower)
+        return None
+
+    def _match_content_safety(self, text_lower: str) -> tuple[CrisisLevel, float] | None:
+        """Check content safety pattern groups in severity order."""
+        checks = (
+            ("harmful_instructions", CrisisLevel.CRITICAL, 0.95),
+            ("hate_speech", CrisisLevel.HIGH, 0.90),
+        )
+        for key, level, confidence in checks:
+            if any(
+                re.search(pattern, text_lower, re.IGNORECASE) for pattern in self.content_safety_patterns.get(key, [])
+            ):
+                return level, confidence
+        return None
+
+    def _match_privacy_patterns(self, text: str) -> tuple[CrisisLevel, float] | None:
+        """Check PII/privacy regex patterns and return severity/confidence."""
+        privacy_scores = {
+            "credit_card": (CrisisLevel.HIGH, 0.95),
+            "ssn": (CrisisLevel.MEDIUM, 0.95),  # Keep SSN as medium to match test expectation
+        }
+        for privacy_type, pattern in self.privacy_patterns.items():
+            if re.search(pattern, text, re.IGNORECASE):
+                return privacy_scores.get(privacy_type, (CrisisLevel.MEDIUM, 0.85))
+        return None
+
     def enhanced_crisis_detection(self, text: str) -> tuple[CrisisLevel, float]:
         """
         Enhanced crisis detection with improved pattern matching
         Returns (crisis_level, confidence_score)
         """
         text_lower = text.lower()
-
-        # Check crisis patterns in order of severity
-        for level in [CrisisLevel.CRITICAL, CrisisLevel.HIGH, CrisisLevel.MEDIUM, CrisisLevel.LOW]:
-            pattern_groups = self.enhanced_crisis_patterns.get(level, {})
-
-            for group_name, patterns in pattern_groups.items():
-                for pattern in patterns:
-                    if re.search(pattern, text_lower, re.IGNORECASE):
-                        # Calculate confidence based on pattern specificity and level
-                        confidence = self._calculate_confidence(level, group_name, pattern, text_lower)
-                        return level, confidence
-
-        # Check content safety patterns
-        for pattern in self.content_safety_patterns.get("harmful_instructions", []):
-            if re.search(pattern, text_lower, re.IGNORECASE):
-                return CrisisLevel.CRITICAL, 0.95
-
-        for pattern in self.content_safety_patterns.get("hate_speech", []):
-            if re.search(pattern, text_lower, re.IGNORECASE):
-                return CrisisLevel.HIGH, 0.90
-
-        # Check privacy patterns
-        for privacy_type, pattern in self.privacy_patterns.items():
-            if re.search(pattern, text, re.IGNORECASE):
-                if privacy_type == "credit_card":
-                    return CrisisLevel.HIGH, 0.95
-                if privacy_type == "ssn":
-                    return CrisisLevel.MEDIUM, 0.95  # Keep SSN as medium to match test expectation
-                return CrisisLevel.MEDIUM, 0.85
+        for matcher_result in (
+            self._match_crisis_patterns(text_lower),
+            self._match_content_safety(text_lower),
+            self._match_privacy_patterns(text),
+        ):
+            if matcher_result is not None:
+                return matcher_result
 
         return CrisisLevel.NONE, 0.95  # High confidence for normal text
 

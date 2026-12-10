@@ -6,7 +6,7 @@ import pytest
 
 from ai.pkg_mera.platform.deep_rare.evaluator import DiagnosisArenaEvaluator
 from ai.pkg_mera.platform.deep_rare.knowledge_base import RareDiseaseKnowledgeBase
-from ai.pkg_mera.platform.deep_rare.orchestrator import ControllerOrchestrator
+from ai.pkg_mera.platform.deep_rare.orchestrator import ControllerOrchestrator, OrchestratorConfig
 from ai.pkg_mera.platform.deep_rare.schema import (
     DiagnosisResult,
     DifferentialDiagnosis,
@@ -29,7 +29,7 @@ def kb() -> RareDiseaseKnowledgeBase:
 
 @pytest.fixture
 def orchestrator(kb: RareDiseaseKnowledgeBase) -> ControllerOrchestrator:
-    return ControllerOrchestrator(kb, max_iterations=5, convergence_window=3)
+    return ControllerOrchestrator(kb, config=OrchestratorConfig(max_iterations=5, convergence_window=3))
 
 
 def _make_result(case_id: str, gt: str, ranked_names: list[str], converged: bool = True) -> DiagnosisResult:

@@ -3,6 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
+from .base import RecallOptions
 from .foresight_local_adapter import (
     foresight_document_from_storage,
     foresight_document_summary_from_storage,
@@ -64,47 +65,36 @@ class LocalForesightDocumentService:
             ),
         )
 
-    def recall(
-        self,
-        bank_id: str,
-        *,
-        query: str,
-        limit: int = 10,
-        tags: list[str] | None = None,
-        tags_match: str = "any",
-    ) -> dict[str, Any]:
+    def recall(self, bank_id: str, *, options: RecallOptions) -> dict[str, Any]:
         documents = self.repository.recall_documents(
             bank_id,
-            query=query,
-            fetch_limit=limit,
+            query=options.query,
+            fetch_limit=options.limit,
             tag_filter=TagFilter(
-                tags=tuple(normalize_tags(tags)),
-                tags_match=tags_match,
+                tags=tuple(normalize_tags(options.tags)),
+                tags_match=options.tags_match,
             ),
         )
-        return {"results": build_recall_results(documents, limit=limit)}
+        return {"results": build_recall_results(documents, limit=options.limit)}
 
     def recall_for_user(
         self,
         bank_id: str,
         *,
         user_id: str,
-        query: str,
-        limit: int = 10,
-        tags: list[str] | None = None,
-        tags_match: str = "any",
+        options: RecallOptions,
     ) -> dict[str, Any]:
         documents = self.repository.recall_documents(
             bank_id,
-            query=query,
-            fetch_limit=limit,
+            query=options.query,
+            fetch_limit=options.limit,
             tag_filter=TagFilter(
-                tags=tuple(normalize_tags(tags)),
+                tags=tuple(normalize_tags(options.tags)),
                 required_tags=(f"user:{user_id}",),
-                tags_match=tags_match,
+                tags_match=options.tags_match,
             ),
         )
-        return {"results": build_recall_results(documents, limit=limit)}
+        return {"results": build_recall_results(documents, limit=options.limit)}
 
     def list_documents(
         self,

@@ -298,6 +298,187 @@ def _csv_to_chatml_records(
     return records
 
 
+def _normalize_json_items(data: Any) -> list[Any]:
+    if isinstance(data, dict):
+        if (
+            "data" in data
+            and isinstance(data["data"], list)
+            and not any(k in data for k in ("dialog", "turns", "conversation", "messages"))
+        ):
+            return data["data"]
+        return [data]
+    if isinstance(data, list):
+        return data
+    return []
+
+
+def _is_valid_chatml_messages(messages: Any) -> bool:
+    if not isinstance(messages, list) or len(messages) < MIN_TURNS:
+        return False
+    for msg in messages:
+        if not isinstance(msg, dict):
+            return False
+        role = msg.get("role")
+        content = msg.get("content")
+        if role not in ("system", "user", "assistant") or not isinstance(content, str) or not content.strip():
+            return False
+    roles = {m["role"] for m in messages}
+    return "user" in roles and "assistant" in roles
+
+
+def _extract_preformatted_chatml(
+    item: dict[str, Any],
+    source_name: str,
+    provenance_fn: Any,
+) -> dict[str, Any] | None:
+    messages = item.get("messages")
+    if not _is_valid_chatml_messages(messages):
+        return None
+    return {
+        "messages": messages,
+        "source": source_name,
+        "task_type": item.get("task_type", "therapy_response_generation"),
+        "diagnostic_tag": item.get("diagnostic_tag"),
+        "demographic_tags": item.get("demographic_tags", []),
+        "linguistic_style": item.get("linguistic_style", "mixed"),
+        "clinical_reviewed": False,
+        "provenance": provenance_fn(),
+    }
+
+
+def _resolve_turn_role(
+    speaker: str,
+    has_user: bool,
+    has_assistant: bool,
+    chatml_messages: list[dict[str, str]],
+) -> str:
+    if speaker in _SPEAKER_USER_VALUES:
+        return "user"
+    if speaker in _SPEAKER_ASSISTANT_VALUES:
+        return "assistant"
+    if not has_user:
+        return "user"
+    if not has_assistant:
+        return "assistant"
+    return "assistant" if chatml_messages[-1]["role"] == "user" else "user"
+
+
+def _extract_dialog_turns(
+    item: dict[str, Any],
+    source_name: str,
+    provenance_fn: Any,
+) -> dict[str, Any] | None:
+    turns = item.get("dialog") or item.get("turns") or item.get("conversation") or []
+    if not isinstance(turns, list) or len(turns) < MIN_TURNS:
+        return None
+
+    chatml_messages: list[dict[str, str]] = []
+    situation = item.get("situation") or item.get("context") or ""
+    if situation:
+        chatml_messages.append({"role": "system", "content": str(situation)})
+
+    has_user = False
+    has_assistant = False
+    for turn in turns:
+        if not isinstance(turn, dict):
+            continue
+        speaker = str(turn.get("speaker") or turn.get("from") or turn.get("role") or "").lower()
+        utterance = str(
+            turn.get("utterance") or turn.get("value") or turn.get("text") or turn.get("content") or ""
+        ).strip()
+        if not utterance:
+            continue
+        role = _resolve_turn_role(speaker, has_user, has_assistant, chatml_messages)
+        chatml_messages.append({"role": role, "content": utterance})
+        has_user = has_user or role == "user"
+        has_assistant = has_assistant or role == "assistant"
+
+    if not (has_user and has_assistant and len(chatml_messages) >= MIN_TURNS):
+        return None
+
+    return {
+        "messages": chatml_messages,
+        "source": source_name,
+        "task_type": "therapy_response_generation",
+        "diagnostic_tag": item.get("emotion_type") or item.get("problem_type"),
+        "demographic_tags": [],
+        "linguistic_style": "mixed",
+        "clinical_reviewed": False,
+        "provenance": provenance_fn(),
+    }
+
+
+def _extract_sharegpt(
+    item: dict[str, Any],
+    source_name: str,
+    provenance_fn: Any,
+) -> dict[str, Any] | None:
+    conversations = item.get("conversations") or []
+    if not isinstance(conversations, list) or len(conversations) < MIN_TURNS:
+        return None
+
+    chatml_messages: list[dict[str, str]] = []
+    has_user = False
+    has_assistant = False
+    for turn in conversations:
+        if not isinstance(turn, dict):
+            continue
+        speaker = str(turn.get("from", "")).lower()
+        value = (turn.get("value") or "").strip()
+        if not value:
+            continue
+        role = "user" if speaker in ("human", "user") else "assistant"
+        chatml_messages.append({"role": role, "content": value})
+        has_user = has_user or role == "user"
+        has_assistant = has_assistant or role == "assistant"
+
+    if not (has_user and has_assistant and len(chatml_messages) >= MIN_TURNS):
+        return None
+
+    return {
+        "messages": chatml_messages,
+        "source": source_name,
+        "task_type": "therapy_response_generation",
+        "diagnostic_tag": None,
+        "demographic_tags": [],
+        "linguistic_style": "mixed",
+        "clinical_reviewed": False,
+        "provenance": provenance_fn(),
+    }
+
+
+def _extract_text_label(
+    item: dict[str, Any],
+    source_name: str,
+    provenance_fn: Any,
+) -> dict[str, Any] | None:
+    text = str(item.get("text") or item.get("content") or item.get("body") or "").strip()
+    label = str(item.get("label") or item.get("category") or item.get("class") or "").strip()
+    if not (text and label):
+        return None
+    return {
+        "messages": [
+            {"role": "user", "content": text},
+            {"role": "assistant", "content": f"[{label}] Classification."},
+        ],
+        "source": source_name,
+        "task_type": "symptom_classification",
+        "diagnostic_tag": label,
+        "demographic_tags": [],
+        "linguistic_style": "informal" if len(text) < INFORMAL_TEXT_MAX_CHARS else "mixed",
+        "clinical_reviewed": False,
+        "provenance": provenance_fn(),
+    }
+
+
+_JSON_PATTERN_EXTRACTORS = (
+    _extract_preformatted_chatml,
+    _extract_dialog_turns,
+    _extract_sharegpt,
+    _extract_text_label,
+)
+
+
 def _json_to_chatml_records(
     data: Any,
     source_name: str,
@@ -305,171 +486,13 @@ def _json_to_chatml_records(
 ) -> list[dict[str, Any]]:
     """Convert JSON data to ChatML records, auto-detecting structure."""
     records: list[dict[str, Any]] = []
-
-    # Normalize to a list of items
-    if isinstance(data, dict):
-        # Could be a single conversation or a wrapper
-        if any(k in data for k in ("dialog", "turns", "conversation", "messages")):
-            items = [data]
-        elif "data" in data and isinstance(data["data"], list):
-            items = data["data"]
-        else:
-            items = [data]
-    elif isinstance(data, list):
-        items = data
-    else:
-        return records
-
-    for item in items:
+    for item in _normalize_json_items(data):
         if not isinstance(item, dict):
             continue
-
-        # Pattern 1: Pre-formatted messages array (already ChatML-like)
-        messages = item.get("messages")
-        if isinstance(messages, list) and len(messages) >= MIN_TURNS:
-            valid = True
-            for msg in messages:
-                if not isinstance(msg, dict):
-                    valid = False
-                    break
-                role = msg.get("role")
-                content = msg.get("content")
-                if role not in ("system", "user", "assistant"):
-                    valid = False
-                    break
-                if not isinstance(content, str) or not content.strip():
-                    valid = False
-                    break
-            if valid:
-                roles = {m["role"] for m in messages}
-                if "user" in roles and "assistant" in roles:
-                    record: dict[str, Any] = {
-                        "messages": messages,
-                        "source": source_name,
-                        "task_type": item.get("task_type", "therapy_response_generation"),
-                        "diagnostic_tag": item.get("diagnostic_tag"),
-                        "demographic_tags": item.get("demographic_tags", []),
-                        "linguistic_style": item.get("linguistic_style", "mixed"),
-                        "clinical_reviewed": False,
-                        "provenance": provenance_fn(),
-                    }
-                    records.append(record)
-                    continue
-
-        # Pattern 2: Conversation with dialog/turns/conversation key
-        turns = item.get("dialog") or item.get("turns") or item.get("conversation") or []
-        if isinstance(turns, list) and len(turns) >= MIN_TURNS:
-            chatml_messages: list[dict[str, str]] = []
-
-            # Add system message if situation/context exists
-            situation = item.get("situation") or item.get("context") or ""
-            if situation:
-                chatml_messages.append({"role": "system", "content": str(situation)})
-
-            has_user = False
-            has_assistant = False
-            for turn in turns:
-                if not isinstance(turn, dict):
-                    continue
-                speaker = str(turn.get("speaker") or turn.get("from") or turn.get("role") or "").lower()
-                utterance = turn.get("utterance") or turn.get("value") or turn.get("text") or turn.get("content") or ""
-                utterance = str(utterance).strip()
-                if not utterance:
-                    continue
-
-                if speaker in _SPEAKER_USER_VALUES:
-                    chatml_messages.append({"role": "user", "content": utterance})
-                    has_user = True
-                elif speaker in _SPEAKER_ASSISTANT_VALUES:
-                    chatml_messages.append({"role": "assistant", "content": utterance})
-                    has_assistant = True
-                # Unknown speaker — alternate based on position
-                elif not has_user:
-                    chatml_messages.append({"role": "user", "content": utterance})
-                    has_user = True
-                elif not has_assistant:
-                    chatml_messages.append({"role": "assistant", "content": utterance})
-                    has_assistant = True
-                else:
-                    # Continue alternating
-                    last_role = chatml_messages[-1]["role"]
-                    next_role = "assistant" if last_role == "user" else "user"
-                    chatml_messages.append({"role": next_role, "content": utterance})
-                    if next_role == "user":
-                        has_user = True
-                    else:
-                        has_assistant = True
-
-            if has_user and has_assistant and len(chatml_messages) >= MIN_TURNS:
-                record = {
-                    "messages": chatml_messages,
-                    "source": source_name,
-                    "task_type": "therapy_response_generation",
-                    "diagnostic_tag": item.get("emotion_type") or item.get("problem_type"),
-                    "demographic_tags": [],
-                    "linguistic_style": "mixed",
-                    "clinical_reviewed": False,
-                    "provenance": provenance_fn(),
-                }
+        for extractor in _JSON_PATTERN_EXTRACTORS:
+            if (record := extractor(item, source_name, provenance_fn)) is not None:
                 records.append(record)
-                continue
-
-        # Pattern 3: ShareGPT format (conversations key)
-        conversations = item.get("conversations") or []
-        if isinstance(conversations, list) and len(conversations) >= MIN_TURNS:
-            chatml_messages = []
-            has_user = False
-            has_assistant = False
-            for turn in conversations:
-                if not isinstance(turn, dict):
-                    continue
-                speaker = str(turn.get("from", "")).lower()
-                value = (turn.get("value") or "").strip()
-                if not value:
-                    continue
-                if speaker in ("human", "user"):
-                    chatml_messages.append({"role": "user", "content": value})
-                    has_user = True
-                else:
-                    chatml_messages.append({"role": "assistant", "content": value})
-                    has_assistant = True
-
-            if has_user and has_assistant and len(chatml_messages) >= MIN_TURNS:
-                record = {
-                    "messages": chatml_messages,
-                    "source": source_name,
-                    "task_type": "therapy_response_generation",
-                    "diagnostic_tag": None,
-                    "demographic_tags": [],
-                    "linguistic_style": "mixed",
-                    "clinical_reviewed": False,
-                    "provenance": provenance_fn(),
-                }
-                records.append(record)
-                continue
-
-        # Pattern 4: Simple text + label JSON (classification)
-        text = item.get("text") or item.get("content") or item.get("body") or ""
-        text = str(text).strip()
-        label = item.get("label") or item.get("category") or item.get("class") or ""
-        label = str(label).strip()
-        if text and label:
-            record = {
-                "messages": [
-                    {"role": "user", "content": text},
-                    {"role": "assistant", "content": f"[{label}] Classification."},
-                ],
-                "source": source_name,
-                "task_type": "symptom_classification",
-                "diagnostic_tag": label,
-                "demographic_tags": [],
-                "linguistic_style": "informal" if len(text) < INFORMAL_TEXT_MAX_CHARS else "mixed",
-                "clinical_reviewed": False,
-                "provenance": provenance_fn(),
-            }
-            records.append(record)
-            continue
-
+                break
     return records
 
 

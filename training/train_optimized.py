@@ -9,6 +9,7 @@ import json
 import signal
 import time
 from datetime import UTC, datetime
+from typing import Any
 
 import torch
 import wandb
@@ -99,57 +100,105 @@ def analyze_dataset(dataset_path: str | None = None, s3_path: str | None = None)
     }
 
 
+def _optimize_schedule(training_config: dict, dataset_info: dict):
+    desired_epochs = training_config.get("num_train_epochs", 3)
+    priority = training_config.get("optimization_priority", "balanced")
+    max_hours = training_config.get("max_training_hours", 12.0)
+
+    profile, estimate, training_args = optimize_for_dataset(
+        OptimizationRequest(
+            num_samples=dataset_info["num_samples"],
+            avg_tokens_per_sample=int(dataset_info["avg_tokens"]),
+            num_epochs=desired_epochs,
+            priority=priority,
+            max_hours=max_hours,
+        )
+    )
+
+    if not estimate.fits_in_window and estimate.recommended_adjustments:
+        adj = estimate.recommended_adjustments
+        if "new_num_epochs" in adj:
+            desired_epochs = adj["new_num_epochs"]
+            profile, estimate, training_args = optimize_for_dataset(
+                OptimizationRequest(
+                    num_samples=dataset_info["num_samples"],
+                    avg_tokens_per_sample=int(dataset_info["avg_tokens"]),
+                    num_epochs=desired_epochs,
+                    priority="fast",
+                    max_hours=max_hours,
+                )
+            )
+    return profile, estimate, training_args, max_hours
+
+
+def _build_optimized_trainer(
+    training_config: dict,
+    safety_config: dict,
+    dataset_info: dict,
+    schedule: tuple[Any, Any, float],
+):
+    profile, training_args, max_hours = schedule
+    base_model_name = training_config.get("base_model", "deepseek-ai/DeepSeek-V4-Pro")
+    moe_config = MoEConfig(
+        num_experts=4,
+        expert_domains=["psychology", "mental_health", "bias_detection", "general_therapeutic"],
+        lora_r=16,
+        lora_alpha=32,
+        lora_dropout=0.1,
+        max_position_embeddings=8192,
+        expert_capacity=2,
+        load_balancing_weight=0.01,
+    )
+    model = create_therapeutic_moe_model(base_model_name, moe_config=moe_config, device="auto")
+
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    wandb.log(
+        {
+            "model/total_parameters": total_params,
+            "model/trainable_parameters": trainable_params,
+            "model/trainable_percent": (trainable_params / total_params) * 100,
+        }
+    )
+
+    tokenizer = AutoTokenizer.from_pretrained(base_model_name)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    dataset = Dataset.from_dict({"text": dataset_info["texts"]})
+
+    def tokenize_function(examples):
+        result = tokenizer(examples["text"], truncation=True, padding="max_length", max_length=profile.max_length)
+        result["labels"] = result["input_ids"].copy()
+        return result
+
+    tokenized_dataset = dataset.map(tokenize_function, batched=True, remove_columns=["text"], desc="Tokenizing")
+    split_dataset = tokenized_dataset.train_test_split(test_size=0.1, seed=42)
+    trainer = Trainer(
+        model=model,
+        args=training_args,
+        train_dataset=split_dataset["train"],
+        eval_dataset=split_dataset["test"],
+        tokenizer=tokenizer,
+        callbacks=[TimeConstraintCallback(max_hours=max_hours), MoETrainingCallback(safety_config)],
+    )
+    return trainer, model, tokenizer
+
+
 def main():
     _TrainState.training_start_time = datetime.now(UTC)
     wandb_run = None
 
     try:
-        # Load configurations
         with open("training_config.json") as f:
             training_config = json.load(f)
-
         with open("safety_config.json") as f:
             safety_config = json.load(f)
 
-        # Analyze dataset (try S3 first, fallback to local)
         dataset_info = analyze_dataset()
+        profile, estimate, training_args, max_hours = _optimize_schedule(training_config, dataset_info)
 
-        # Optimize training parameters
-
-        desired_epochs = training_config.get("num_train_epochs", 3)
-        priority = training_config.get("optimization_priority", "balanced")
-        max_hours = training_config.get("max_training_hours", 12.0)
-
-        profile, estimate, training_args = optimize_for_dataset(
-            OptimizationRequest(
-                num_samples=dataset_info["num_samples"],
-                avg_tokens_per_sample=int(dataset_info["avg_tokens"]),
-                num_epochs=desired_epochs,
-                priority=priority,
-                max_hours=max_hours,
-            )
-        )
-
-        if not estimate.fits_in_window and estimate.recommended_adjustments:
-            adj = estimate.recommended_adjustments
-            if "new_num_epochs" in adj:
-                desired_epochs = adj["new_num_epochs"]
-
-                # Re-optimize with adjusted epochs
-                profile, estimate, training_args = optimize_for_dataset(
-                    OptimizationRequest(
-                        num_samples=dataset_info["num_samples"],
-                        avg_tokens_per_sample=int(dataset_info["avg_tokens"]),
-                        num_epochs=desired_epochs,
-                        priority="fast",
-                        max_hours=max_hours,
-                    )
-                )
-
-        # Setup WandB
         wandb_run = setup_wandb()
-
-        # Log optimization info
         wandb.log(
             {
                 "optimization/profile": profile.__class__.__name__,
@@ -163,80 +212,17 @@ def main():
             }
         )
 
-        # Check CUDA
         if not torch.cuda.is_available():
             return
 
-        # Create model
-        base_model_name = training_config.get("base_model", "deepseek-ai/DeepSeek-V4-Pro")
-
-        moe_config = MoEConfig(
-            num_experts=4,
-            expert_domains=["psychology", "mental_health", "bias_detection", "general_therapeutic"],
-            lora_r=16,
-            lora_alpha=32,
-            lora_dropout=0.1,
-            max_position_embeddings=8192,
-            expert_capacity=2,
-            load_balancing_weight=0.01,
+        trainer, model, tokenizer = _build_optimized_trainer(
+            training_config, safety_config, dataset_info, (profile, training_args, max_hours)
         )
 
-        model = create_therapeutic_moe_model(base_model_name, moe_config=moe_config, device="auto")
-
-        # Log model info
-        total_params = sum(p.numel() for p in model.parameters())
-        trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
-
-        wandb.log(
-            {
-                "model/total_parameters": total_params,
-                "model/trainable_parameters": trainable_params,
-                "model/trainable_percent": (trainable_params / total_params) * 100,
-            }
-        )
-
-        # Setup tokenizer
-        tokenizer = AutoTokenizer.from_pretrained(base_model_name)
-        if tokenizer.pad_token is None:
-            tokenizer.pad_token = tokenizer.eos_token
-
-        # Create dataset
-        dataset = Dataset.from_dict({"text": dataset_info["texts"]})
-
-        # Tokenize
-        def tokenize_function(examples):
-            result = tokenizer(examples["text"], truncation=True, padding="max_length", max_length=profile.max_length)
-            result["labels"] = result["input_ids"].copy()
-            return result
-
-        tokenized_dataset = dataset.map(tokenize_function, batched=True, remove_columns=["text"], desc="Tokenizing")
-
-        # Split train/eval
-        split_dataset = tokenized_dataset.train_test_split(test_size=0.1, seed=42)
-        train_dataset = split_dataset["train"]
-        eval_dataset = split_dataset["test"]
-
-        # Create trainer
-        trainer = Trainer(
-            model=model,
-            args=training_args,
-            train_dataset=train_dataset,
-            eval_dataset=eval_dataset,
-            tokenizer=tokenizer,
-            callbacks=[TimeConstraintCallback(max_hours=max_hours), MoETrainingCallback(safety_config)],
-        )
-
-        # Train
         if not _TrainState.shutdown_requested:
             wandb.log({"training/status": "started"})
-
-            # Start time tracking
             start_time = time.time()
-
-            # Train
             trainer.train()
-
-            # Calculate actual duration
             actual_duration = (time.time() - start_time) / 3600
 
             trainer.save_model()

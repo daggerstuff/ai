@@ -445,6 +445,116 @@ def validate_stage_slice(records: list[dict[str, Any]], stage_config: StageConfi
     return result
 
 
+def _resolve_source_path(source_path: str) -> Path | None:
+    """Resolve a source path directly or relative to package root / CWD."""
+    source = Path(source_path)
+    if source.exists():
+        return source
+    for base in (AI_PACKAGE_ROOT, Path.cwd()):
+        candidate = base / source_path
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _load_records_from_source(source: Path) -> list[dict[str, Any]] | None:
+    """Load records from a JSONL file, JSON file, or directory of JSON/JSONL files."""
+    if source.suffix == ".jsonl":
+        return load_jsonl_file(source)
+    if source.suffix == ".json":
+        return load_json_file(source)
+    if source.is_dir():
+        records: list[dict[str, Any]] = []
+        for f in source.glob("*.json*"):
+            if f.suffix in (".jsonl", ".json"):
+                records.extend(load_jsonl_file(f))
+        return records
+    return None
+
+
+def _collect_stage_records(
+    config: StageConfig,
+    stage_id: str,
+    stage_report: dict[str, Any],
+    report: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Load and normalize all source records configured for a stage."""
+    all_records: list[dict[str, Any]] = []
+    for source_path in config.source_files:
+        source = _resolve_source_path(source_path)
+        if source is None:
+            report["warnings"].append(f"Source not found: {source_path}")
+            stage_report["source_files"].append({"path": source_path, "status": "not_found", "records": 0})
+            continue
+
+        records = _load_records_from_source(source)
+        if records is None:
+            report["warnings"].append(f"Unknown file type: {source_path}")
+            continue
+
+        source_name = Path(source_path).stem
+        all_records.extend(normalize_record(record, source_name, stage_id) for record in records)
+        stage_report["source_files"].append({"path": source_path, "status": "processed", "records": len(records)})
+    return all_records
+
+
+@dataclass(frozen=True)
+class _StageReviewOptions:
+    """Optional clinical review routing settings for stage slicing."""
+
+    review_queue: Any | None = None
+    review_margin: float = 0.10
+
+
+def _validate_stage_records(
+    config: StageConfig,
+    all_records: list[dict[str, Any]],
+    report: dict[str, Any],
+    stage_report: dict[str, Any],
+    review_options: _StageReviewOptions,
+) -> None:
+    """Validate collected stage records and route borderline clinical validity items."""
+    stage_id = stage_report["stage_id"]
+    validation_result = validate_stage_slice(all_records, config)
+    report["validation_results"][stage_id] = {
+        "passed": validation_result.passed,
+        "metrics": validation_result.metrics,
+        "violations": validation_result.violations,
+        "warnings": validation_result.warnings,
+    }
+    if review_options.review_queue is not None:
+        review_items = route_low_clinical_validity_records_to_human_review(
+            records=all_records,
+            validation_result=validation_result,
+            stage_config=config,
+            review_queue=review_options.review_queue,
+            borderline_margin=review_options.review_margin,
+        )
+        if review_items:
+            report["warnings"].append(
+                f"Stage {stage_id} routed {len(review_items)} low-validity records for clinical review"
+            )
+            stage_report["clinical_review_item_count"] = len(review_items)
+    stage_report["validation_passed"] = validation_result.passed
+    if not validation_result.passed:
+        report["errors"].append(f"Stage {stage_id} failed validation: {validation_result.violations}")
+
+
+def _write_stage_records(
+    output_file: Path,
+    all_records: list[dict[str, Any]],
+    stage_report: dict[str, Any],
+) -> None:
+    """Write normalized stage records to output JSONL and record byte/count metrics."""
+    with open(output_file, "w", encoding="utf-8") as f:
+        for record in all_records:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    stage_report["records_processed"] = len(all_records)
+    stage_report["records_written"] = len(all_records)
+    if output_file.exists():
+        stage_report["size_bytes"] = output_file.stat().st_size
+
+
 def slice_datasets(
     output_dir: Path,
     dry_run: bool = False,
@@ -476,6 +586,7 @@ def slice_datasets(
     }
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    review_options = _StageReviewOptions(review_queue=review_queue, review_margin=review_margin)
 
     for stage_id, config in STAGE_CONFIGS.items():
         stage_report = {
@@ -489,100 +600,11 @@ def slice_datasets(
             "size_bytes": 0,
             "validation_passed": None,
         }
-
-        all_records = []
-
-        for source_path in config.source_files:
-            source = Path(source_path)
-            source_name = source.stem
-
-            # Check if source exists
-            if not source.exists():
-                # Try relative to the ai/ package root, then the caller's CWD
-                for base in (AI_PACKAGE_ROOT, Path.cwd()):
-                    candidate = base / source_path
-                    if candidate.exists():
-                        source = candidate
-                        break
-                if not source.exists():
-                    report["warnings"].append(f"Source not found: {source_path}")
-                    stage_report["source_files"].append(
-                        {
-                            "path": source_path,
-                            "status": "not_found",
-                            "records": 0,
-                        }
-                    )
-                    continue
-
-            # Load based on file type
-            if source.suffix == ".jsonl":
-                records = load_jsonl_file(source)
-            elif source.suffix == ".json":
-                records = load_json_file(source)
-            elif source.is_dir():
-                # Handle directory sources
-                records = []
-                for f in source.glob("*.json*"):
-                    if f.suffix in [".jsonl", ".json"]:
-                        records.extend(load_jsonl_file(f))
-            else:
-                report["warnings"].append(f"Unknown file type: {source_path}")
-                continue
-
-            # Normalize and collect records
-            for record in records:
-                normalized = normalize_record(record, source_name, stage_id)
-                all_records.append(normalized)
-
-            stage_report["source_files"].append(
-                {
-                    "path": source_path,
-                    "status": "processed",
-                    "records": len(records),
-                }
-            )
-
-        # Validate stage slice if enabled
+        all_records = _collect_stage_records(config, stage_id, stage_report, report)
         if validate and all_records:
-            validation_result = validate_stage_slice(all_records, config)
-            report["validation_results"][stage_id] = {
-                "passed": validation_result.passed,
-                "metrics": validation_result.metrics,
-                "violations": validation_result.violations,
-                "warnings": validation_result.warnings,
-            }
-            if review_queue is not None:
-                review_items = route_low_clinical_validity_records_to_human_review(
-                    records=all_records,
-                    validation_result=validation_result,
-                    stage_config=config,
-                    review_queue=review_queue,
-                    borderline_margin=review_margin,
-                )
-                if review_items:
-                    report["warnings"].append(
-                        f"Stage {stage_id} routed {len(review_items)} low-validity records for clinical review"
-                    )
-                    stage_report["clinical_review_item_count"] = len(review_items)
-            stage_report["validation_passed"] = validation_result.passed
-
-            if not validation_result.passed:
-                report["errors"].append(f"Stage {stage_id} failed validation: {validation_result.violations}")
-
-        # Write staged output
-        output_file = output_dir / config.output_file
+            _validate_stage_records(config, all_records, report, stage_report, review_options)
         if all_records and not dry_run:
-            with open(output_file, "w", encoding="utf-8") as f:
-                for record in all_records:
-                    f.write(json.dumps(record, ensure_ascii=False) + "\n")
-
-            stage_report["records_processed"] = len(all_records)
-            stage_report["records_written"] = len(all_records)
-
-            if output_file.exists():
-                stage_report["size_bytes"] = output_file.stat().st_size
-
+            _write_stage_records(output_dir / config.output_file, all_records, stage_report)
         report["stages"][stage_id] = stage_report
         report["total_records"] += stage_report["records_processed"]
         report["total_size_bytes"] += stage_report["size_bytes"]

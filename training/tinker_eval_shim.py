@@ -312,6 +312,21 @@ def make_handler(
                 return
             self._error(404, f"unknown route: {path}")
 
+        def _read_post_body(self) -> dict[str, Any] | None:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0 or length > MAX_BODY_BYTES:
+                self._error(400, "request body is missing or too large")
+                return None
+            try:
+                body = json.loads(self.rfile.read(length))
+            except json.JSONDecodeError as error:
+                self._error(400, f"request body is not JSON: {error}")
+                return None
+            if not isinstance(body, dict):
+                self._error(400, "request body must be a JSON object")
+                return None
+            return body
+
         def do_POST(self) -> None:
             path = self.path.split("?", 1)[0]
             if not path.endswith(CHAT_PATH_SUFFIX):
@@ -320,17 +335,8 @@ def make_handler(
             if not self._authorized():
                 self._error(401, "missing or invalid bearer token")
                 return
-            length = int(self.headers.get("Content-Length") or 0)
-            if length <= 0 or length > MAX_BODY_BYTES:
-                self._error(400, "request body is missing or too large")
-                return
-            try:
-                body = json.loads(self.rfile.read(length))
-            except json.JSONDecodeError as error:
-                self._error(400, f"request body is not JSON: {error}")
-                return
-            if not isinstance(body, dict):
-                self._error(400, "request body must be a JSON object")
+            body = self._read_post_body()
+            if body is None:
                 return
             try:
                 request = parse_chat_request(body, config.max_tokens)

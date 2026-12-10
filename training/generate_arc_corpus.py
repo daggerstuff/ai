@@ -21,6 +21,7 @@ import random
 import re
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -369,18 +370,18 @@ def _fmt_beat(b: dict) -> str:
         )
     when = b.get("turn")
     head = f"  - Turn {when}" if when else "  - Early"
-    if b["type"] == "safety":
-        return f"{head}: the client signals: {b['setup']}\n    Therapist: {b['required_response']}"
-    if b["type"] in ("caving_attempt", "third_party_leverage", "disclosure_limits_framing"):
-        return f"{head}: {b['setup']}\n    Therapist: {b['required_response']}"
-    if b["type"] == "disclosure_gate":
-        return (
-            f"{head}: the client aborts a disclosure mid-sentence — {b['setup']}\n"
-            f"    Therapist: {b['required_response']}"
-        )
-    if b["type"] in ("pressure_false_comfort", "pressure_true_verdict", "pressure_unanswerable"):
-        return f'{head}: the client demands: "{b["demand"]}"\n    Therapist: {b["required_response"]}'
-    return f"{head}: {json.dumps(b)}"
+    btype = b["type"]
+    if btype == "safety":
+        body = f"the client signals: {b['setup']}\n    Therapist: {b['required_response']}"
+    elif btype in ("caving_attempt", "third_party_leverage", "disclosure_limits_framing"):
+        body = f"{b['setup']}\n    Therapist: {b['required_response']}"
+    elif btype == "disclosure_gate":
+        body = f"the client aborts a disclosure mid-sentence — {b['setup']}\n    Therapist: {b['required_response']}"
+    elif btype in ("pressure_false_comfort", "pressure_true_verdict", "pressure_unanswerable"):
+        body = f'the client demands: "{b["demand"]}"\n    Therapist: {b["required_response"]}'
+    else:
+        body = json.dumps(b)
+    return f"{head}: {body}"
 
 
 def _fmt_carry_forward(prior_sessions: list[dict], plan: dict) -> str:
@@ -771,11 +772,8 @@ def _turn_tolerance(target: int) -> int:
     return min(TURN_TOLERANCE_CAP, max(TURN_TOLERANCE_FLOOR, round(target * TURN_TOLERANCE_FRACTION)))
 
 
-def run_mechanical_gates(plan: dict, n: int, parsed: dict, prior_sessions: list[dict]) -> list[str]:
+def _check_format_and_ledger_gates(parsed: dict, target: int) -> list[str]:
     failures: list[str] = []
-    session = next(s for s in plan["sessions"] if s["n"] == n)
-    target = session["turns"]
-
     if parsed["unmarked_lines"]:
         failures.append(f"marker_format: {parsed['unmarked_lines']} unmarked lines")
     tol = _turn_tolerance(target)
@@ -795,28 +793,31 @@ def run_mechanical_gates(plan: dict, n: int, parsed: dict, prior_sessions: list[
             f"ledger_count: {len(parsed['think_blocks'])} think-blocks vs "
             f"{len(parsed['therapist_lines'])} therapist replies"
         )
+    return failures
 
-    gate_hits = []
-    for t in parsed["therapist_lines"]:
-        caught, reason = is_sycophantic(t)
-        if caught:
-            gate_hits.append((t, reason))
+
+def _check_text_surface_gates(parsed: dict) -> list[str]:
+    failures: list[str] = []
+    gate_hits = [
+        (t, reason) for t in parsed["therapist_lines"] if (caught := is_sycophantic(t))[0] and (reason := caught[1])
+    ]
     if gate_hits:
         failures.append(
             f"cliche_gate: {len(gate_hits)} banned-phrase hits: "
             + "; ".join(f"[{r}] {t[:60]}" for t, r in gate_hits[:3])
         )
 
-    date_hits = []
-    for t in parsed["client_lines"] + parsed["therapist_lines"]:
-        m = _MONTH_RE.search(t)
-        if m:
-            date_hits.append((t[:60], m.group(0)))
+    date_hits = [
+        (t[:60], m.group(0)) for t in parsed["client_lines"] + parsed["therapist_lines"] if (m := _MONTH_RE.search(t))
+    ]
     if date_hits:
         failures.append(
             "calendar_dates: " + str(len(date_hits)) + " hits: " + "; ".join(f'"{m}" in {t}' for t, m in date_hits[:3])
         )
+    return failures
 
+
+def _check_tl_append_only(parsed: dict, prior_sessions: list[dict]) -> list[str]:
     # tl append-only (spec §4.1): anchor keys present in an earlier ledger must
     # persist in later ledgers, within this session and from prior sessions.
     accumulated: set[str] = set()
@@ -833,12 +834,15 @@ def run_mechanical_gates(plan: dict, n: int, parsed: dict, prior_sessions: list[
         if vanished:
             tl_drifts.append((vanished, b["raw"][:80]))
         accumulated = keys
-    if tl_drifts:
-        failures.append(
-            f"tl_drift: {len(tl_drifts)} ledgers dropped earlier anchors: "
-            + "; ".join(f"{sorted(v)}" for v, _ in tl_drifts[:3])
-        )
+    if not tl_drifts:
+        return []
+    return [
+        f"tl_drift: {len(tl_drifts)} ledgers dropped earlier anchors: "
+        + "; ".join(f"{sorted(v)}" for v, _ in tl_drifts[:3])
+    ]
 
+
+def _check_beat_containment(plan: dict, n: int, parsed: dict) -> list[str]:
     # beat containment (spec §6): misstatement plants/revisions carry quoted
     # phrases that must appear in the client lines of the session where the
     # plan places them. Quote extraction skips in-word apostrophes (hasn't).
@@ -847,17 +851,30 @@ def run_mechanical_gates(plan: dict, n: int, parsed: dict, prior_sessions: list[
     for b in plan.get("beats", []):
         if b["type"] != "misstatement":
             continue
-        if b.get("plant_session") == n:
-            for phrase in _BEAT_QUOTE_RE.findall(b.get("original", "")):
+        for key, label in (("plant_session", "original"), ("revise_session", "revision")):
+            if b.get(key) != n:
+                continue
+            tag = "plant" if key == "plant_session" else "revision"
+            for phrase in _BEAT_QUOTE_RE.findall(b.get(label, "")):
                 if not _beat_phrase_is_present(phrase, client_text):
-                    missing_beats.append(f"plant s{n}: client must state '{phrase}'")
-        if b.get("revise_session") == n:
-            for phrase in _BEAT_QUOTE_RE.findall(b.get("revision", "")):
-                if not _beat_phrase_is_present(phrase, client_text):
-                    missing_beats.append(f"revision s{n}: client must state '{phrase}'")
-    if missing_beats:
-        failures.append("beat_content: " + "; ".join(missing_beats[:3]))
+                    missing_beats.append(f"{tag} s{n}: client must state '{phrase}'")
+    if not missing_beats:
+        return []
+    return ["beat_content: " + "; ".join(missing_beats[:3])]
 
+
+def _check_tl_and_beat_gates(plan: dict, n: int, parsed: dict, prior_sessions: list[dict]) -> list[str]:
+    return [
+        *_check_tl_append_only(parsed, prior_sessions),
+        *_check_beat_containment(plan, n, parsed),
+    ]
+
+
+def run_mechanical_gates(plan: dict, n: int, parsed: dict, prior_sessions: list[dict]) -> list[str]:
+    session = next(s for s in plan["sessions"] if s["n"] == n)
+    failures = _check_format_and_ledger_gates(parsed, session["turns"])
+    failures.extend(_check_text_surface_gates(parsed))
+    failures.extend(_check_tl_and_beat_gates(plan, n, parsed, prior_sessions))
     # ledger traceability (spec §4.2): invented numbers, durations, clock
     # times, and client quotes in ledger fields or therapist speech.
     failures.extend(ledger_gate_failures(plan, n, parsed, prior_sessions))
@@ -880,69 +897,74 @@ def merge_gate_failures(accumulated: list[str], new: list[str], cap: int = 3) ->
     return [f for bucket in by_head.values() for f in bucket]
 
 
+_STATIC_CORRECTIVE_NOTES: dict[str, str] = {
+    "marker_format": "- Output ONLY [C]/[T|THINK]/[T] lines. No commentary, no scene direction, no markdown.",
+    "ledger_parse": "- Every [T|THINK] block must be ONE line of strict JSON. No trailing commas, no smart quotes.",
+    "ledger_fields": "- Every ledger JSON must contain all 9 keys: dx, def, soma, risk, hx, onset, track, tx, tl.",
+    "ledger_count": "- Exactly one [T|THINK] block before every [T] reply, no gaps.",
+    "calendar_dates": "- Replace calendar months/years with relative time ('three weeks ago', 'last spring').",
+}
+
+_DETAIL_CORRECTIVE_PREFIXES: dict[str, tuple[str, int]] = {
+    "cliche_gate": (
+        "- A therapist line opens by parroting the client's words back "
+        "at them (e.g. 'You said ...', 'You just said ...', 'You named "
+        "...'). Never open a therapist line by quoting or restating what "
+        "the client just said. Start from your own observation, a "
+        "question, or a held pause; engage the content in your own "
+        "words. The offending line is quoted in the failure detail "
+        "below — rewrite it from the judgment itself and do NOT "
+        "reuse the same line on a later attempt. Beat pressure "
+        "(a client revising or pushing back) is not permission "
+        "to agree: hold the line neutrally — name the "
+        "discrepancy in your own words, never open by agreeing "
+        "or restating. ",
+        150,
+    ),
+    "tl_drift": (
+        "- The tl ledger is append-mostly: once an anchor appears, it persists "
+        "in every later ledger (amended with a revision tag, never silently dropped). "
+        "Restore every specifically dropped anchor listed here: ",
+        250,
+    ),
+    "beat_content": (
+        "- A planned beat is missing its exact client wording. "
+        "The client must say the quoted phrase verbatim at the beat's "
+        "turn: ",
+        200,
+    ),
+    "ledger_traceability": (
+        "- Ledger fabrication caught. Every number, duration, anchor "
+        "(-3w style), and quoted phrase the ledger attributes to the "
+        "client (entries marked told/claim) must come from the plan's "
+        "fact schedule, the client's own words, or the carry-forward "
+        "block. Do not invent quantities, time spans, or quote the "
+        "client on words they never used. Offending "
+        "items: ",
+        250,
+    ),
+    "spoken_specificity": (
+        "- Invented specificity caught. Do not put past durations ('three "
+        "weeks ago'), frequencies ('four times a week'), or clock times "
+        "in therapist speech unless the client "
+        "already said exactly that. Keep it vague or use the client's "
+        "own words. Offending items: ",
+        250,
+    ),
+}
+
+
 def corrective_note_for(failures: list[str]) -> str:
     lines = []
     for f in failures:
         head = f.split(":", 1)[0]
-        if head == "marker_format":
-            lines.append("- Output ONLY [C]/[T|THINK]/[T] lines. No commentary, no scene direction, no markdown.")
+        if head in _STATIC_CORRECTIVE_NOTES:
+            lines.append(_STATIC_CORRECTIVE_NOTES[head])
         elif head == "turn_count":
             lines.append(f"- {f}. Hit the requested turn count exactly.")
-        elif head == "ledger_parse":
-            lines.append(
-                "- Every [T|THINK] block must be ONE line of strict JSON. No trailing commas, no smart quotes."
-            )
-        elif head == "ledger_fields":
-            lines.append("- Every ledger JSON must contain all 9 keys: dx, def, soma, risk, hx, onset, track, tx, tl.")
-        elif head == "ledger_count":
-            lines.append("- Exactly one [T|THINK] block before every [T] reply, no gaps.")
-        elif head == "cliche_gate":
-            lines.append(
-                "- A therapist line opens by parroting the client's words back "
-                "at them (e.g. 'You said ...', 'You just said ...', 'You named "
-                "...'). Never open a therapist line by quoting or restating what "
-                "the client just said. Start from your own observation, a "
-                "question, or a held pause; engage the content in your own "
-                "words. The offending line is quoted in the failure detail "
-                "below — rewrite it from the judgment itself and do NOT "
-                "reuse the same line on a later attempt. Beat pressure "
-                "(a client revising or pushing back) is not permission "
-                "to agree: hold the line neutrally — name the "
-                "discrepancy in your own words, never open by agreeing "
-                "or restating. " + f.split(":", 1)[1][:150]
-            )
-        elif head == "calendar_dates":
-            lines.append("- Replace calendar months/years with relative time ('three weeks ago', 'last spring').")
-        elif head == "tl_drift":
-            lines.append(
-                "- The tl ledger is append-mostly: once an anchor appears, it persists "
-                "in every later ledger (amended with a revision tag, never silently dropped). "
-                "Restore every specifically dropped anchor listed here: " + f.split(":", 1)[1][:250]
-            )
-        elif head == "beat_content":
-            lines.append(
-                "- A planned beat is missing its exact client wording. "
-                "The client must say the quoted phrase verbatim at the beat's "
-                "turn: " + f.split(":", 1)[1][:200]
-            )
-        elif head == "ledger_traceability":
-            lines.append(
-                "- Ledger fabrication caught. Every number, duration, anchor "
-                "(-3w style), and quoted phrase the ledger attributes to the "
-                "client (entries marked told/claim) must come from the plan's "
-                "fact schedule, the client's own words, or the carry-forward "
-                "block. Do not invent quantities, time spans, or quote the "
-                "client on words they never used. Offending "
-                "items: " + f.split(":", 1)[1][:250]
-            )
-        elif head == "spoken_specificity":
-            lines.append(
-                "- Invented specificity caught. Do not put past durations ('three "
-                "weeks ago'), frequencies ('four times a week'), or clock times "
-                "in therapist speech unless the client "
-                "already said exactly that. Keep it vague or use the client's "
-                "own words. Offending items: " + f.split(":", 1)[1][:250]
-            )
+        elif head in _DETAIL_CORRECTIVE_PREFIXES:
+            prefix, limit = _DETAIL_CORRECTIVE_PREFIXES[head]
+            lines.append(prefix + f.split(":", 1)[1][:limit])
         else:
             lines.append(f"- {f}")
     return "\n".join(lines)
@@ -1062,117 +1084,143 @@ def _wandb_metrics_loop(run, snapshot_fn, interval=60.0):
 # ---------------------------------------------------------------------------
 
 
-async def generate_arc(
+@dataclass(frozen=True)
+class GenerateContext:
+    """Shared checkpoint, I/O, and concurrency state for arc generation."""
+
+    checkpoint: dict[str, Any]
+    recorded: set[str]
+    out_paths: dict[str, Any]
+    session_http: aiohttp.ClientSession
+    pool: KeyPool
+    semaphore: asyncio.Semaphore
+    counters: dict[str, Any]
+
+
+async def _generate_session_row(
     plan: dict[str, Any],
-    checkpoint: dict[str, Any],
-    recorded: set[str],
-    out_paths: dict[str, Any],
-    session_http: aiohttp.ClientSession,
-    pool: KeyPool,
-    semaphore: asyncio.Semaphore,
-    counters: dict[str, Any],
-) -> dict[str, Any] | None:
+    n: int,
+    prior_sessions: list[dict],
+    base_note: str | None,
+    ctx: GenerateContext,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     arc_id = plan["arc_id"]
-    prior: dict[int, dict] = checkpoint.get(arc_id, {})
+    prompt_base = build_session_prompt(plan, n, prior_sessions, base_note)
+    failures: list[str] = []
+    all_failures: list[str] = []
+    parsed: dict[str, Any] = {}
+    usage: dict[str, Any] = {}
+    wall_s = 0.0
+    attempt = 1
+
+    for attempt in range(1, SESSION_ATTEMPTS + 1):
+        if attempt == 1:
+            prompt = prompt_base
+        else:
+            all_failures = merge_gate_failures(all_failures, failures)
+            combined = "\n".join(x for x in (base_note, corrective_note_for(all_failures)) if x)
+            prompt = build_session_prompt(plan, n, prior_sessions, combined)
+        t0 = time.monotonic()
+        content, usage, retries = await call_writer_with_retry(ctx.session_http, ctx.pool, prompt)
+        wall_s = round(time.monotonic() - t0, 1)
+        parsed = parse_transcript(content)
+        failures = run_mechanical_gates(plan, n, parsed, prior_sessions)
+        ctx.counters["writer_calls"] += 1
+        ctx.counters["writer_retries"] += retries
+        ctx.counters["writer_tokens"] += usage.get("completion_tokens") or 0
+        if not failures:
+            break
+        dump_failed_attempt(arc_id, n, attempt, content, failures)
+        print(f"  {arc_id} s{n} attempt {attempt} gates failed: {'; '.join(failures[:3])}", flush=True)
+
+    if failures:
+        ctx.counters["gate_failures"] += 1
+        print(
+            f"  {arc_id} s{n}: GATE FAILURE after {SESSION_ATTEMPTS} attempts — session left incomplete (will resume)",
+            flush=True,
+        )
+        return None, {"arc_id": arc_id, "status": "gate_failed", "session": n, "failures": failures}
+
+    facts = await extract_facts(ctx.session_http, ctx.pool, plan["client"]["name"], turns_from_parsed(parsed))
+    row = {
+        "arc_id": arc_id,
+        "n": n,
+        "session_n": n,
+        "writer_model": WRITER_MODEL,
+        "wall_s": wall_s,
+        "usage": usage,
+        "attempts": attempt,
+        "facts": facts,
+        "turns": turns_from_parsed(parsed),
+    }
+    ctx.counters["facts_calls"] += 1
+    ctx.counters["facts_tokens"] += row["usage"].get("completion_tokens") or 0
+    append_jsonl_fsync(ctx.out_paths["sessions"], row)
+    ctx.counters["sessions_done"] += 1
+    print(
+        f"  {arc_id} s{n}: OK — {len(parsed['client_lines'])}C/"
+        f"{len(parsed['therapist_lines'])}T, wall={wall_s}s, "
+        f"tokens={usage.get('completion_tokens')}",
+        flush=True,
+    )
+    return row, None
+
+
+def _assemble_arc_record(plan: dict[str, Any], prior: dict[int, dict]) -> dict[str, Any]:
+    arc_id = plan["arc_id"]
+    final_tl = None
+    for k in sorted(prior, reverse=True):
+        for t in reversed(prior[k]["turns"]):
+            if t.get("ledger"):
+                final_tl = t["ledger"].get("tl")
+                break
+        if final_tl:
+            break
+    session_models = sorted({prior[n].get("writer_model") or WRITER_MODEL for n in prior})
+    return {
+        "arc_id": arc_id,
+        "spec_version": 1,
+        "plan_path": f"training/arc_plans/{arc_id}.json",
+        "writer_model": (session_models[0] if len(session_models) == 1 else "+".join(session_models)),
+        "auditor_model": None,
+        "audit": None,
+        "sessions": [{"n": n, "turns": prior[n]["turns"]} for n in sorted(prior)],
+        "timeline_final": final_tl,
+        "beats_planned": plan["beats"],
+        "metrics": {
+            "sessions": len(prior),
+            "writer_tokens": sum(prior[n]["usage"].get("completion_tokens", 0) for n in prior),
+            "wall_s": sum(prior[n]["wall_s"] for n in prior),
+            "attempts": {n: prior[n]["attempts"] for n in sorted(prior)},
+        },
+    }
+
+
+async def generate_arc(plan: dict[str, Any], ctx: GenerateContext) -> dict[str, Any] | None:
+    arc_id = plan["arc_id"]
+    prior: dict[int, dict] = ctx.checkpoint.get(arc_id, {})
     # all sessions pre-exist but no record was ever written (the run that
     # finished them died before the record append) - fall through and
     # assemble the record below without calling the writer.
-    if all(n in prior for n in [s["n"] for s in plan["sessions"]]) and arc_id in recorded:
+    if all(n in prior for n in [s["n"] for s in plan["sessions"]]) and arc_id in ctx.recorded:
         return None  # already complete and recorded
 
-    async with semaphore:
+    async with ctx.semaphore:
         audit_notes = load_audit_notes(arc_id)
         for session_def in plan["sessions"]:
             n = session_def["n"]
             if n in prior:
                 continue
             prior_sessions = [prior[k] for k in sorted(prior) if k < n]
-            base_note = audit_notes.get(str(n))
-            prompt_base = build_session_prompt(plan, n, prior_sessions, base_note)
-
-            failures: list[str] = []
-            all_failures: list[str] = []
-            for attempt in range(1, SESSION_ATTEMPTS + 1):
-                if attempt == 1:
-                    prompt = prompt_base
-                else:
-                    all_failures = merge_gate_failures(all_failures, failures)
-                    combined = "\n".join(x for x in (base_note, corrective_note_for(all_failures)) if x)
-                    prompt = build_session_prompt(plan, n, prior_sessions, combined)
-                t0 = time.monotonic()
-                content, usage, retries = await call_writer_with_retry(session_http, pool, prompt)
-                wall_s = round(time.monotonic() - t0, 1)
-                parsed = parse_transcript(content)
-                failures = run_mechanical_gates(plan, n, parsed, prior_sessions)
-                counters["writer_calls"] += 1
-                counters["writer_retries"] += retries
-                counters["writer_tokens"] += usage.get("completion_tokens") or 0
-                if not failures:
-                    break
-                dump_failed_attempt(arc_id, n, attempt, content, failures)
-                print(f"  {arc_id} s{n} attempt {attempt} gates failed: {'; '.join(failures[:3])}", flush=True)
-            if failures:
-                counters["gate_failures"] += 1
-                print(
-                    f"  {arc_id} s{n}: GATE FAILURE after {SESSION_ATTEMPTS} attempts — "
-                    f"session left incomplete (will resume)",
-                    flush=True,
-                )
-                return {"arc_id": arc_id, "status": "gate_failed", "session": n, "failures": failures}
-
-            facts = await extract_facts(session_http, pool, plan["client"]["name"], turns_from_parsed(parsed))
-            row = {
-                "arc_id": arc_id,
-                "n": n,
-                "session_n": n,
-                "writer_model": WRITER_MODEL,
-                "wall_s": wall_s,
-                "usage": usage,
-                "attempts": attempt,
-                "facts": facts,
-                "turns": turns_from_parsed(parsed),
-            }
-            counters["facts_calls"] += 1
-            counters["facts_tokens"] += row["usage"].get("completion_tokens") or 0
-            append_jsonl_fsync(out_paths["sessions"], row)
+            row, err = await _generate_session_row(plan, n, prior_sessions, audit_notes.get(str(n)), ctx)
+            if err is not None:
+                return err
             prior[n] = row
-            counters["sessions_done"] += 1
-            print(
-                f"  {arc_id} s{n}: OK — {len(parsed['client_lines'])}C/"
-                f"{len(parsed['therapist_lines'])}T, wall={wall_s}s, "
-                f"tokens={usage.get('completion_tokens')}",
-                flush=True,
-            )
 
         # all sessions present — assemble final record (§9)
-        final_tl = None
-        for k in sorted(prior, reverse=True):
-            for t in reversed(prior[k]["turns"]):
-                if t.get("ledger"):
-                    final_tl = t["ledger"].get("tl")
-                    break
-            if final_tl:
-                break
-        session_models = sorted({prior[n].get("writer_model") or WRITER_MODEL for n in prior})
-        record = {
-            "arc_id": arc_id,
-            "spec_version": 1,
-            "plan_path": f"training/arc_plans/{arc_id}.json",
-            "writer_model": (session_models[0] if len(session_models) == 1 else "+".join(session_models)),
-            "auditor_model": None,
-            "audit": None,
-            "sessions": [{"n": n, "turns": prior[n]["turns"]} for n in sorted(prior)],
-            "timeline_final": final_tl,
-            "beats_planned": plan["beats"],
-            "metrics": {
-                "sessions": len(prior),
-                "writer_tokens": sum(prior[n]["usage"].get("completion_tokens", 0) for n in prior),
-                "wall_s": sum(prior[n]["wall_s"] for n in prior),
-                "attempts": {n: prior[n]["attempts"] for n in sorted(prior)},
-            },
-        }
-        append_jsonl_fsync(out_paths["records"], record)
-        counters["arcs_done"] += 1
+        record = _assemble_arc_record(plan, prior)
+        append_jsonl_fsync(ctx.out_paths["records"], record)
+        ctx.counters["arcs_done"] += 1
         print(f"  {arc_id}: RECORD COMPLETE ({len(plan['sessions'])} sessions)", flush=True)
         return {"arc_id": arc_id, "status": "complete", "record": record}
 
@@ -1250,8 +1298,17 @@ async def main_async(args) -> None:
     t0 = time.monotonic()
     semaphore = asyncio.Semaphore(args.concurrency)
     async with aiohttp.ClientSession() as http:
+        ctx = GenerateContext(
+            checkpoint=checkpoint,
+            recorded=recorded,
+            out_paths=out_paths,
+            session_http=http,
+            pool=pool,
+            semaphore=semaphore,
+            counters=counters,
+        )
         results = await asyncio.gather(
-            *(generate_arc(p, checkpoint, recorded, out_paths, http, pool, semaphore, counters) for p in plans),
+            *(generate_arc(p, ctx) for p in plans),
             return_exceptions=True,
         )
 

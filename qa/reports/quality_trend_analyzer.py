@@ -437,138 +437,94 @@ class QualityTrendAnalyzer:
 
         return tests
 
-    def create_trend_visualizations(self, trends: dict[str, QualityTrend], period: str = "weekly") -> dict[str, str]:
-        """Create trend visualizations"""
+    def _create_individual_trend_plot(self, name: str, trend: QualityTrend, period: str) -> str:
+        """Create and save an individual trend plot for a single metric."""
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
 
-        viz_files = {}
+        ax1.plot(trend.timestamps, trend.values, marker="o", linewidth=2, markersize=6)
+        ax1.set_title(f"{name.replace('_', ' ').title()} Trend Over Time", fontsize=14, fontweight="bold")
+        ax1.set_ylabel("Quality Score", fontsize=12)
+        ax1.grid(True, alpha=0.3)
 
-        try:
-            # Set style
-            plt.style.use("seaborn-v0_8")
-            sns.set_palette("husl")
+        x_numeric = np.arange(len(trend.values))
+        p = np.poly1d(np.polyfit(x_numeric, trend.values, 1))
+        ax1.plot(trend.timestamps, p(x_numeric), "--", alpha=0.8, color="red")
 
-            # Create individual metric plots
-            for name, trend in trends.items():
-                fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
+        ax2.hist(trend.values, bins=min(10, len(trend.values)), alpha=0.7, edgecolor="black")
+        ax2.set_title("Value Distribution", fontsize=12)
+        ax2.set_xlabel("Quality Score", fontsize=12)
+        ax2.set_ylabel("Frequency", fontsize=12)
+        ax2.grid(True, alpha=0.3)
 
-                # Time series plot
-                ax1.plot(
-                    trend.timestamps,
-                    trend.values,
-                    marker="o",
-                    linewidth=2,
-                    markersize=6,
-                )
-                ax1.set_title(
-                    f"{name.replace('_', ' ').title()} Trend Over Time",
-                    fontsize=14,
-                    fontweight="bold",
-                )
-                ax1.set_ylabel("Quality Score", fontsize=12)
-                ax1.grid(True, alpha=0.3)
-
-                # Add trend line
-                x_numeric = np.arange(len(trend.values))
-                z = np.polyfit(x_numeric, trend.values, 1)
-                p = np.poly1d(z)
-                ax1.plot(trend.timestamps, p(x_numeric), "--", alpha=0.8, color="red")
-
-                # Distribution plot
-                ax2.hist(
-                    trend.values,
-                    bins=min(10, len(trend.values)),
-                    alpha=0.7,
-                    edgecolor="black",
-                )
-                ax2.set_title("Value Distribution", fontsize=12)
-                ax2.set_xlabel("Quality Score", fontsize=12)
-                ax2.set_ylabel("Frequency", fontsize=12)
-                ax2.grid(True, alpha=0.3)
-
-                # Add statistics text
-                stats_text = f"""
+        stats_text = f"""
                 Trend: {trend.trend_direction}
                 Strength: {trend.trend_strength:.3f}
                 P-value: {trend.statistical_significance:.3f}
                 Mean: {np.mean(trend.values):.3f}
                 Std: {np.std(trend.values):.3f}
                 """
-                ax2.text(
-                    0.02,
-                    0.98,
-                    stats_text,
-                    transform=ax2.transAxes,
-                    verticalalignment="top",
-                    bbox={"boxstyle": "round", "facecolor": "wheat", "alpha": 0.5},
-                )
+        ax2.text(
+            0.02,
+            0.98,
+            stats_text,
+            transform=ax2.transAxes,
+            verticalalignment="top",
+            bbox={"boxstyle": "round", "facecolor": "wheat", "alpha": 0.5},
+        )
 
-                plt.tight_layout()
+        plt.tight_layout()
+        filepath = self.output_dir / f"trend_{name}_{period}.png"
+        plt.savefig(filepath, dpi=300, bbox_inches="tight")
+        plt.close()
+        return str(filepath)
 
-                # Save plot
-                filename = f"trend_{name}_{period}.png"
-                filepath = self.output_dir / filename
-                plt.savefig(filepath, dpi=300, bbox_inches="tight")
-                plt.close()
+    def _create_trend_summary_dashboard(self, trends: dict[str, QualityTrend], period: str) -> str:
+        """Create and save the multi-metric trend summary dashboard."""
+        fig, axes = plt.subplots(2, 2, figsize=(16, 12))
+        fig.suptitle(f"Quality Trends Dashboard - {period.title()} Analysis", fontsize=16, fontweight="bold")
 
-                viz_files[name] = str(filepath)
+        direction_counts = pd.Series([t.trend_direction for t in trends.values()]).value_counts()
+        axes[0, 0].pie(direction_counts.values, labels=direction_counts.index, autopct="%1.1f%%")
+        axes[0, 0].set_title("Trend Directions Distribution")
 
-            # Create summary dashboard
+        names = list(trends.keys())
+        axes[0, 1].barh(names, [t.trend_strength for t in trends.values()])
+        axes[0, 1].set_title("Trend Strengths (R²)")
+        axes[0, 1].set_xlabel("R² Value")
+
+        axes[1, 0].bar(names, [t.values[-1] if t.values else 0 for t in trends.values()])
+        axes[1, 0].set_title("Current Quality Scores")
+        axes[1, 0].set_ylabel("Quality Score")
+        axes[1, 0].tick_params(axis="x", rotation=45)
+
+        p_values = [t.statistical_significance for t in trends.values()]
+        colors = ["green" if p < P_VALUE_THRESHOLD else "red" for p in p_values]
+        axes[1, 1].bar(names, p_values, color=colors)
+        axes[1, 1].axhline(y=0.05, color="black", linestyle="--", alpha=0.7)
+        axes[1, 1].set_title("Statistical Significance (p-values)")
+        axes[1, 1].set_ylabel("P-value")
+        axes[1, 1].tick_params(axis="x", rotation=45)
+
+        plt.tight_layout()
+        dashboard_file = self.output_dir / f"trends_dashboard_{period}.png"
+        plt.savefig(dashboard_file, dpi=300, bbox_inches="tight")
+        plt.close()
+        return str(dashboard_file)
+
+    def create_trend_visualizations(self, trends: dict[str, QualityTrend], period: str = "weekly") -> dict[str, str]:
+        """Create trend visualizations"""
+        viz_files = {}
+        try:
+            plt.style.use("seaborn-v0_8")
+            sns.set_palette("husl")
+
+            for name, trend in trends.items():
+                viz_files[name] = self._create_individual_trend_plot(name, trend, period)
+
             if len(trends) > 1:
-                fig, axes = plt.subplots(2, 2, figsize=(16, 12))
-                fig.suptitle(
-                    f"Quality Trends Dashboard - {period.title()} Analysis",
-                    fontsize=16,
-                    fontweight="bold",
-                )
-
-                # Overall trends comparison
-                ax = axes[0, 0]
-                trend_directions = [t.trend_direction for t in trends.values()]
-                direction_counts = pd.Series(trend_directions).value_counts()
-                ax.pie(
-                    direction_counts.values,
-                    labels=direction_counts.index,
-                    autopct="%1.1f%%",
-                )
-                ax.set_title("Trend Directions Distribution")
-
-                # Trend strengths
-                ax = axes[0, 1]
-                strengths = [t.trend_strength for t in trends.values()]
-                names = list(trends.keys())
-                ax.barh(names, strengths)
-                ax.set_title("Trend Strengths (R²)")
-                ax.set_xlabel("R² Value")
-
-                # Current values
-                ax = axes[1, 0]
-                current_values = [t.values[-1] if t.values else 0 for t in trends.values()]
-                ax.bar(names, current_values)
-                ax.set_title("Current Quality Scores")
-                ax.set_ylabel("Quality Score")
-                ax.tick_params(axis="x", rotation=45)
-
-                # Statistical significance
-                ax = axes[1, 1]
-                p_values = [t.statistical_significance for t in trends.values()]
-                colors = ["green" if p < P_VALUE_THRESHOLD else "red" for p in p_values]
-                ax.bar(names, p_values, color=colors)
-                ax.axhline(y=0.05, color="black", linestyle="--", alpha=0.7)
-                ax.set_title("Statistical Significance (p-values)")
-                ax.set_ylabel("P-value")
-                ax.tick_params(axis="x", rotation=45)
-
-                plt.tight_layout()
-
-                # Save dashboard
-                dashboard_file = self.output_dir / f"trends_dashboard_{period}.png"
-                plt.savefig(dashboard_file, dpi=300, bbox_inches="tight")
-                plt.close()
-
-                viz_files["dashboard"] = str(dashboard_file)
+                viz_files["dashboard"] = self._create_trend_summary_dashboard(trends, period)
 
             return viz_files
-
         except Exception:
             return {}
 

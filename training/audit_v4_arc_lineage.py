@@ -12,6 +12,7 @@ import hashlib
 import json
 import shutil
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -62,8 +63,7 @@ def jsonl_bytes(rows: list[dict[str, Any]]) -> bytes:
     return b"".join((json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8") for row in rows)
 
 
-def main() -> None:
-    existed = OUTPUT.exists()
+def _prepare_snapshot(existed: bool) -> tuple[str, str]:
     if existed:
         if not SNAPSHOT.is_file() or not SIDECAR.is_file() or not REPORT.is_file():
             raise RuntimeError("existing audit output is incomplete; refusing to overwrite it")
@@ -78,23 +78,87 @@ def main() -> None:
     snapshot_hash = sha256(SNAPSHOT.read_bytes())
     if snapshot_hash != archive_before:
         raise RuntimeError("ARC snapshot differs from source archive bytes")
+    return archive_before, snapshot_hash
 
-    archive_records = read_jsonl(SNAPSHOT)
+
+def _index_archive(snapshot: Path) -> dict[tuple[str, str], list[tuple[dict[str, Any], dict[str, Any]]]]:
+    archive_records = read_jsonl(snapshot)
     archive_rows: dict[tuple[str, str], list[tuple[dict[str, Any], dict[str, Any]]]] = defaultdict(list)
     for arc in archive_records:
         for session in arc.get("sessions") or []:
             archive_rows[(str(arc.get("arc_id")), str(session.get("n")))].append((arc, session))
+    return archive_rows
 
-    release_rows = read_jsonl(ROWREFS)
-    if len(release_rows) != EXPECTED_ROWREF_COUNT:
-        raise RuntimeError(f"unexpected v4 rowref count: {len(release_rows)}")
 
+@dataclass(frozen=True)
+class _BindingContext:
+    release_rows: list[dict[str, Any]]
+    archive_rows: dict[tuple[str, str], list[tuple[dict[str, Any], dict[str, Any]]]]
+    snapshot_hash: str
+
+
+@dataclass(frozen=True)
+class _BindingResult:
+    output_rows: list[dict[str, Any]]
+    verdicts: Counter[str]
+    arc_ids: Counter[str]
+    candidate_messages_hashes: set[str]
+
+
+def _bind_candidate_row(
+    row_number: int,
+    raw: bytes,
+    candidate_record: dict[str, Any],
+    context: _BindingContext,
+) -> tuple[dict[str, Any], str, str, str]:
+    provenance = candidate_record.get("provenance") or {}
+    rowref = context.release_rows[row_number - 1]
+    row_hash = sha256(raw.rstrip(b"\n"))
+    if rowref.get("candidate_row_number_1based") != row_number or rowref.get("candidate_row_sha256") != row_hash:
+        raise RuntimeError(f"v4 candidate rowref mismatch at row {row_number}")
+
+    arc_id = str(provenance.get("arc_id"))
+    session_n = str(provenance.get("session_n"))
+    matches = context.archive_rows.get((arc_id, session_n), [])
+    if not matches:
+        raise RuntimeError(f"missing ARC source key at candidate row {row_number}")
+    if len(matches) != 1:
+        raise RuntimeError(f"ambiguous ARC source key at candidate row {row_number}")
+
+    arc, session = matches[0]
+    rendered_messages = _session_messages(session)
+    if candidate_record.get("messages") != rendered_messages:
+        raise RuntimeError(f"canonical message projection mismatch at candidate row {row_number}")
+    if candidate_record.get("source") != f"arc_corpus_{arc_id}":
+        raise RuntimeError(f"source label mismatch at candidate row {row_number}")
+
+    audit = arc.get("audit") or {}
+    verdict = str(audit.get("verdict") or "")
+    messages_hash = canonical_messages_hash(rendered_messages)
+    output_row = {
+        "release_id": "wandb-full-corpus-current-master-20261019-v4",
+        "candidate_row_number_1based": row_number,
+        "candidate_row_sha256": row_hash,
+        "messages_sha256": messages_hash,
+        "provisional_split": rowref["provisional_split"],
+        "source_label": candidate_record["source"],
+        "arc_id": arc_id,
+        "session_n": session_n,
+        "archive_sha256": context.snapshot_hash,
+        "archive_audit_verdict": verdict,
+        "writer_model": arc.get("writer_model"),
+        "auditor_model": arc.get("auditor_model"),
+        "plan_path": arc.get("plan_path"),
+        "spec_version": arc.get("spec_version"),
+        "binding": "exact_canonical_session_messages_and_arc_session_key",
+    }
+    return output_row, verdict, arc_id, messages_hash
+
+
+def _bind_candidate_rows(context: _BindingContext) -> _BindingResult:
     output_rows: list[dict[str, Any]] = []
     verdicts: Counter[str] = Counter()
     arc_ids: Counter[str] = Counter()
-    candidate_count = 0
-    exact_count = 0
-    missing = ambiguous = mismatched = 0
     candidate_messages_hashes: set[str] = set()
 
     with CANDIDATE.open("rb") as candidate_stream:
@@ -103,71 +167,26 @@ def main() -> None:
             provenance = candidate_record.get("provenance") or {}
             if provenance.get("type") != "arc_corpus":
                 continue
-            candidate_count += 1
-            rowref = release_rows[row_number - 1]
-            row_hash = sha256(raw.rstrip(b"\n"))
-            if (
-                rowref.get("candidate_row_number_1based") != row_number
-                or rowref.get("candidate_row_sha256") != row_hash
-            ):
-                raise RuntimeError(f"v4 candidate rowref mismatch at row {row_number}")
-
-            arc_id = str(provenance.get("arc_id"))
-            session_n = str(provenance.get("session_n"))
-            matches = archive_rows.get((arc_id, session_n), [])
-            if not matches:
-                missing += 1
-                raise RuntimeError(f"missing ARC source key at candidate row {row_number}")
-            if len(matches) != 1:
-                ambiguous += 1
-                raise RuntimeError(f"ambiguous ARC source key at candidate row {row_number}")
-
-            arc, session = matches[0]
-            rendered_messages = _session_messages(session)
-            if candidate_record.get("messages") != rendered_messages:
-                mismatched += 1
-                raise RuntimeError(f"canonical message projection mismatch at candidate row {row_number}")
-            if candidate_record.get("source") != f"arc_corpus_{arc_id}":
-                raise RuntimeError(f"source label mismatch at candidate row {row_number}")
-
-            audit = arc.get("audit") or {}
-            verdict = str(audit.get("verdict") or "")
+            output_row, verdict, arc_id, messages_hash = _bind_candidate_row(row_number, raw, candidate_record, context)
             verdicts[verdict] += 1
             arc_ids[arc_id] += 1
-            messages_hash = canonical_messages_hash(rendered_messages)
             candidate_messages_hashes.add(messages_hash)
-            exact_count += 1
-            output_rows.append(
-                {
-                    "release_id": "wandb-full-corpus-current-master-20261019-v4",
-                    "candidate_row_number_1based": row_number,
-                    "candidate_row_sha256": row_hash,
-                    "messages_sha256": messages_hash,
-                    "provisional_split": rowref["provisional_split"],
-                    "source_label": candidate_record["source"],
-                    "arc_id": arc_id,
-                    "session_n": session_n,
-                    "archive_sha256": snapshot_hash,
-                    "archive_audit_verdict": verdict,
-                    "writer_model": arc.get("writer_model"),
-                    "auditor_model": arc.get("auditor_model"),
-                    "plan_path": arc.get("plan_path"),
-                    "spec_version": arc.get("spec_version"),
-                    "binding": "exact_canonical_session_messages_and_arc_session_key",
-                }
-            )
+            output_rows.append(output_row)
+    return _BindingResult(
+        output_rows=output_rows,
+        verdicts=verdicts,
+        arc_ids=arc_ids,
+        candidate_messages_hashes=candidate_messages_hashes,
+    )
 
-    archive_after = sha256(ARCHIVE.read_bytes())
-    if archive_after != archive_before:
-        raise RuntimeError("ARC source archive changed while the audit was running")
-    if candidate_count != EXPECTED_ARC_COUNT or exact_count != EXPECTED_ARC_COUNT or missing or ambiguous or mismatched:
-        raise RuntimeError("unexpected ARC binding totals")
-    if verdicts != Counter({"accept": EXPECTED_ARC_COUNT}):
-        raise RuntimeError(f"unexpected machine audit verdict counts: {verdicts}")
-    if any(not row["writer_model"] or not row["auditor_model"] or not row["plan_path"] for row in output_rows):
-        raise RuntimeError("source archive metadata missing for one or more ARC rows")
 
-    report = {
+def _build_report(
+    archive_before: str,
+    snapshot_hash: str,
+    binding: _BindingResult,
+) -> dict[str, Any]:
+    exact_count = len(binding.output_rows)
+    return {
         "schema_version": 1,
         "release_id": "wandb-full-corpus-current-master-20261019-v4",
         "scope": (
@@ -182,17 +201,17 @@ def main() -> None:
         "private_archive_snapshot_path": str(SNAPSHOT.relative_to(ROOT)),
         "private_archive_snapshot_sha256": snapshot_hash,
         "private_rowref_sidecar_path": str(SIDECAR.relative_to(ROOT)),
-        "private_rowref_sidecar_sha256": sha256(jsonl_bytes(output_rows)),
-        "candidate_arc_rows": candidate_count,
+        "private_rowref_sidecar_sha256": sha256(jsonl_bytes(binding.output_rows)),
+        "candidate_arc_rows": exact_count,
         "unique_arc_session_keys": exact_count,
         "exact_canonical_message_matches": exact_count,
-        "missing_or_ambiguous_keys": missing + ambiguous,
-        "message_projection_mismatches": mismatched,
-        "machine_audit_verdict_counts": dict(verdicts),
-        "unique_arc_ids": len(arc_ids),
-        "split_counts": dict(Counter(row["provisional_split"] for row in output_rows)),
-        "candidate_row_sha256_unique_count": len({row["candidate_row_sha256"] for row in output_rows}),
-        "message_sha256_unique_count": len(candidate_messages_hashes),
+        "missing_or_ambiguous_keys": 0,
+        "message_projection_mismatches": 0,
+        "machine_audit_verdict_counts": dict(binding.verdicts),
+        "unique_arc_ids": len(binding.arc_ids),
+        "split_counts": dict(Counter(row["provisional_split"] for row in binding.output_rows)),
+        "candidate_row_sha256_unique_count": len({row["candidate_row_sha256"] for row in binding.output_rows}),
+        "message_sha256_unique_count": len(binding.candidate_messages_hashes),
         "source_label_checks": "all ARC candidate source labels equal arc_corpus_<arc_id>",
         "source_metadata_checks": "all bound archive entries have writer_model, auditor_model, and plan_path",
         "privacy_handling": (
@@ -205,7 +224,9 @@ def main() -> None:
             "Separate lane-2 human decisions are not transferred because they lack candidate content hashes.",
         ],
     }
-    expected_report = (json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def _write_or_verify_outputs(existed: bool, output_rows: list[dict[str, Any]], expected_report: bytes) -> None:
     if existed:
         if SIDECAR.read_bytes() != jsonl_bytes(output_rows):
             raise RuntimeError("existing private rowrefs differ from current reproducible binding")
@@ -218,6 +239,31 @@ def main() -> None:
         write_private_jsonl(SIDECAR, output_rows)
         REPORT.write_bytes(expected_report)
         REPORT.chmod(0o600)
+
+
+def main() -> None:
+    existed = OUTPUT.exists()
+    archive_before, snapshot_hash = _prepare_snapshot(existed)
+    archive_rows = _index_archive(SNAPSHOT)
+
+    release_rows = read_jsonl(ROWREFS)
+    if len(release_rows) != EXPECTED_ROWREF_COUNT:
+        raise RuntimeError(f"unexpected v4 rowref count: {len(release_rows)}")
+
+    binding = _bind_candidate_rows(_BindingContext(release_rows, archive_rows, snapshot_hash))
+
+    if sha256(ARCHIVE.read_bytes()) != archive_before:
+        raise RuntimeError("ARC source archive changed while the audit was running")
+    if len(binding.output_rows) != EXPECTED_ARC_COUNT:
+        raise RuntimeError("unexpected ARC binding totals")
+    if binding.verdicts != Counter({"accept": EXPECTED_ARC_COUNT}):
+        raise RuntimeError(f"unexpected machine audit verdict counts: {binding.verdicts}")
+    if any(not row["writer_model"] or not row["auditor_model"] or not row["plan_path"] for row in binding.output_rows):
+        raise RuntimeError("source archive metadata missing for one or more ARC rows")
+
+    report = _build_report(archive_before, snapshot_hash, binding)
+    expected_report = (json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    _write_or_verify_outputs(existed, binding.output_rows, expected_report)
     print(
         json.dumps(
             {

@@ -16,6 +16,8 @@ class TestInterpreterAgent:
     """Maps test findings to disease-specific diagnostic criteria,
     applies Bayesian updating, and requests additional tests when needed."""
 
+    __test__ = False
+
     def __init__(self, knowledge_base: Any) -> None:
         self._kb = knowledge_base
 

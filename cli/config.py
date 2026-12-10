@@ -12,7 +12,7 @@ from typing import Any, ClassVar
 
 import yaml
 from cryptography.fernet import Fernet
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from cli.exceptions import CLIConfigError
 
@@ -218,11 +218,7 @@ class CLIConfig(BaseModel):
     security: SecurityConfig = Field(default_factory=SecurityConfig)
     upload: UploadConfig = Field(default_factory=UploadConfig)
 
-    class Config:
-        """Pydantic configuration"""
-
-        validate_assignment = True
-        use_enum_values = True
+    model_config = ConfigDict(validate_assignment=True, use_enum_values=True)
 
     def __init__(self, config_file: Path | None = None, profile: str = "default"):
         """Initialize configuration with file and profile support"""

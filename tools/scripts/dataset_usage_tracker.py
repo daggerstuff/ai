@@ -221,6 +221,51 @@ class DatasetUsageTracker:
             "last_training_job": training_jobs[-1] if training_jobs else None,
         }
 
+    @staticmethod
+    def _collect_datasets(registry: dict[str, Any], limit: int | None) -> list[tuple[str, dict[str, Any]]]:
+        """Collect dataset entries across primary and secondary registry sections."""
+        datasets_to_update: list[tuple[str, dict[str, Any]]] = []
+        for category_name, category_data in registry.get("datasets", {}).items():
+            if isinstance(category_data, dict):
+                for dataset_name, dataset_entry in category_data.items():
+                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                        datasets_to_update.append((f"datasets.{category_name}.{dataset_name}", dataset_entry))
+
+        other_sections = (
+            "rlhf_alignment",
+            "emotion_recognition",
+            "advanced_reasoning",
+            "embeddings",
+            "edge_case_sources",
+            "voice_persona",
+            "supplementary",
+        )
+        for section_name in other_sections:
+            section_data = registry.get(section_name)
+            if isinstance(section_data, dict):
+                for dataset_name, dataset_entry in section_data.items():
+                    if isinstance(dataset_entry, dict) and "path" in dataset_entry:
+                        datasets_to_update.append((f"{section_name}.{dataset_name}", dataset_entry))
+
+        return datasets_to_update[:limit] if limit else datasets_to_update
+
+    @staticmethod
+    def _store_usage_metrics(
+        registry: dict[str, Any],
+        parts: list[str],
+        usage_analytics: dict[str, Any],
+        quality_metrics: dict[str, Any],
+    ) -> None:
+        """Persist usage analytics and freshness metrics into the registry entry."""
+        if len(parts) == EXPECTED_FULL_PATH_PARTS:
+            target = registry["datasets"][parts[1]][parts[2]]
+        elif len(parts) == EXPECTED_PARTIAL_PATH_PARTS:
+            target = registry[parts[0]][parts[1]]
+        else:
+            return
+        target["usage_analytics"] = usage_analytics
+        target["quality_metrics"] = quality_metrics
+
     def update_registry_usage_metrics(self, limit: int | None = None) -> dict[str, Any]:
         """
         Update usage metrics in registry for all datasets.
@@ -234,88 +279,27 @@ class DatasetUsageTracker:
         registry = self.load_registry()
         stats = {"total_updated": 0, "total_skipped": 0}
 
-        # Collect all datasets
-        datasets_to_update = []
-
-        if "datasets" in registry:
-            for category_name, category_data in registry["datasets"].items():
-                if isinstance(category_data, dict):
-                    for dataset_name, dataset_entry in category_data.items():
-                        if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                            datasets_to_update.append(
-                                (
-                                    f"datasets.{category_name}.{dataset_name}",
-                                    dataset_entry,
-                                )
-                            )
-
-        other_sections = [
-            "rlhf_alignment",
-            "emotion_recognition",
-            "advanced_reasoning",
-            "embeddings",
-            "edge_case_sources",
-            "voice_persona",
-            "supplementary",
-        ]
-
-        for section_name in other_sections:
-            if section_name in registry:
-                section_data = registry[section_name]
-                if isinstance(section_data, dict):
-                    for dataset_name, dataset_entry in section_data.items():
-                        if isinstance(dataset_entry, dict) and "path" in dataset_entry:
-                            datasets_to_update.append((f"{section_name}.{dataset_name}", dataset_entry))
-
-        if limit:
-            datasets_to_update = datasets_to_update[:limit]
-
-        # Update each dataset
-        for dataset_path_key, dataset_entry in datasets_to_update:
+        for dataset_path_key, dataset_entry in self._collect_datasets(registry, limit):
             try:
-                # Extract dataset name
                 parts = dataset_path_key.split(".")
-                dataset_name = parts[-1]
+                usage_summary = self.get_usage_summary(parts[-1])
+                freshness_days = self.calculate_data_freshness(dataset_entry.get("path", ""))
 
-                # Get usage summary
-                usage_summary = self.get_usage_summary(dataset_name)
-
-                # Calculate data freshness
-                dataset_path = dataset_entry.get("path", "")
-                freshness_days = self.calculate_data_freshness(dataset_path)
-
-                # Update usage_analytics in dataset entry
                 usage_analytics = {
                     "last_accessed": usage_summary["last_accessed"],
                     "access_count": usage_summary["total_accesses"],
                     "last_training_job": usage_summary["last_training_job"],
                     "training_jobs_used_in": usage_summary["total_training_jobs"],
                 }
-
-                # Update quality_metrics data_freshness
                 quality_metrics = dataset_entry.get("quality_metrics", {})
                 quality_metrics["data_freshness_days"] = freshness_days
 
-                # Update registry
-                if len(parts) == EXPECTED_FULL_PATH_PARTS:
-                    if "usage_analytics" not in registry["datasets"][parts[1]][parts[2]]:
-                        registry["datasets"][parts[1]][parts[2]]["usage_analytics"] = {}
-                    registry["datasets"][parts[1]][parts[2]]["usage_analytics"] = usage_analytics
-                    registry["datasets"][parts[1]][parts[2]]["quality_metrics"] = quality_metrics
-                elif len(parts) == EXPECTED_PARTIAL_PATH_PARTS:
-                    if "usage_analytics" not in registry[parts[0]][parts[1]]:
-                        registry[parts[0]][parts[1]]["usage_analytics"] = {}
-                    registry[parts[0]][parts[1]]["usage_analytics"] = usage_analytics
-                    registry[parts[0]][parts[1]]["quality_metrics"] = quality_metrics
-
+                self._store_usage_metrics(registry, parts, usage_analytics, quality_metrics)
                 stats["total_updated"] += 1
-
             except Exception:
                 stats["total_skipped"] += 1
 
-        # Save updated registry
         self.save_registry(registry)
-
         return stats
 
 

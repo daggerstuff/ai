@@ -5,6 +5,7 @@ This module provides comprehensive parameter validation for tools, resources, an
 """
 
 import re
+from dataclasses import dataclass
 from typing import Any
 
 from ai.pipelines.data_processing.journal.mcp.protocol import (
@@ -13,6 +14,26 @@ from ai.pipelines.data_processing.journal.mcp.protocol import (
 )
 
 logger = None  # Will be set when logging is needed
+
+
+@dataclass
+class StringValidationRules:
+    """Validation constraints for string parameters."""
+
+    min_length: int | None = None
+    max_length: int | None = None
+    pattern: str | None = None
+    allow_empty: bool = True
+
+
+@dataclass
+class ArrayValidationRules:
+    """Validation constraints for array parameters."""
+
+    min_items: int | None = None
+    max_items: int | None = None
+    item_type: type | None = None
+    unique: bool = False
 
 
 class ValidationError(MCPError):
@@ -105,10 +126,7 @@ class ParameterValidator:
     def validate_string(
         value: Any,
         field_name: str = "parameter",
-        min_length: int | None = None,
-        max_length: int | None = None,
-        pattern: str | None = None,
-        allow_empty: bool = True,
+        rules: StringValidationRules | None = None,
     ) -> None:
         """
         Validate string parameter.
@@ -116,45 +134,43 @@ class ParameterValidator:
         Args:
             value: Value to validate
             field_name: Field name for error messages
-            min_length: Minimum length
-            max_length: Maximum length
-            pattern: Optional regex pattern
-            allow_empty: Whether empty strings are allowed
+            rules: Optional string validation constraints
 
         Raises:
             ValidationError: If validation fails
         """
+        opts = rules or StringValidationRules()
         ParameterValidator.validate_type(value, str, field_name)
 
-        if not allow_empty and not value:
+        if not opts.allow_empty and not value:
             raise ValidationError(
                 f"{field_name} cannot be empty",
                 field=field_name,
                 value=value,
             )
 
-        if min_length is not None and len(value) < min_length:
+        if opts.min_length is not None and len(value) < opts.min_length:
             raise ValidationError(
-                f"{field_name} must be at least {min_length} characters",
+                f"{field_name} must be at least {opts.min_length} characters",
                 field=field_name,
                 value=value,
-                expected=f"min_length={min_length}",
+                expected=f"min_length={opts.min_length}",
             )
 
-        if max_length is not None and len(value) > max_length:
+        if opts.max_length is not None and len(value) > opts.max_length:
             raise ValidationError(
-                f"{field_name} must be at most {max_length} characters",
+                f"{field_name} must be at most {opts.max_length} characters",
                 field=field_name,
                 value=value,
-                expected=f"max_length={max_length}",
+                expected=f"max_length={opts.max_length}",
             )
 
-        if pattern and not re.match(pattern, value):
+        if opts.pattern and not re.match(opts.pattern, value):
             raise ValidationError(
-                f"{field_name} does not match required pattern: {pattern}",
+                f"{field_name} does not match required pattern: {opts.pattern}",
                 field=field_name,
                 value=value,
-                expected=f"pattern={pattern}",
+                expected=f"pattern={opts.pattern}",
             )
 
     @staticmethod
@@ -203,10 +219,7 @@ class ParameterValidator:
     def validate_array(
         value: Any,
         field_name: str = "parameter",
-        min_items: int | None = None,
-        max_items: int | None = None,
-        item_type: type | None = None,
-        unique: bool = False,
+        rules: ArrayValidationRules | None = None,
     ) -> None:
         """
         Validate array parameter.
@@ -214,45 +227,43 @@ class ParameterValidator:
         Args:
             value: Value to validate
             field_name: Field name for error messages
-            min_items: Minimum number of items
-            max_items: Maximum number of items
-            item_type: Expected type for array items
-            unique: If True, all items must be unique
+            rules: Optional array validation constraints
 
         Raises:
             ValidationError: If validation fails
         """
+        opts = rules or ArrayValidationRules()
         ParameterValidator.validate_type(value, list, field_name)
 
-        if min_items is not None and len(value) < min_items:
+        if opts.min_items is not None and len(value) < opts.min_items:
             raise ValidationError(
-                f"{field_name} must have at least {min_items} items",
+                f"{field_name} must have at least {opts.min_items} items",
                 field=field_name,
                 value=value,
-                expected=f"min_items={min_items}",
+                expected=f"min_items={opts.min_items}",
             )
 
-        if max_items is not None and len(value) > max_items:
+        if opts.max_items is not None and len(value) > opts.max_items:
             raise ValidationError(
-                f"{field_name} must have at most {max_items} items",
+                f"{field_name} must have at most {opts.max_items} items",
                 field=field_name,
                 value=value,
-                expected=f"max_items={max_items}",
+                expected=f"max_items={opts.max_items}",
             )
 
-        if item_type:
+        if opts.item_type:
             for i, item in enumerate(value):
                 try:
-                    ParameterValidator.validate_type(item, item_type, f"{field_name}[{i}]")
+                    ParameterValidator.validate_type(item, opts.item_type, f"{field_name}[{i}]")
                 except ValidationError as e:
                     raise ValidationError(
                         f"{field_name} item at index {i} is invalid: {e.message}",
                         field=f"{field_name}[{i}]",
                         value=item,
-                        expected=item_type.__name__,
+                        expected=opts.item_type.__name__,
                     ) from e
 
-        if unique and len(value) != len(set(value)):
+        if opts.unique and len(value) != len(set(value)):
             raise ValidationError(
                 f"{field_name} must contain unique items",
                 field=field_name,
@@ -385,10 +396,12 @@ class ParameterValidator:
             ParameterValidator.validate_string(
                 value,
                 field_name,
-                min_length=prop_schema.get("minLength"),
-                max_length=prop_schema.get("maxLength"),
-                pattern=prop_schema.get("pattern"),
-                allow_empty=prop_schema.get("allowEmpty", True),
+                StringValidationRules(
+                    min_length=prop_schema.get("minLength"),
+                    max_length=prop_schema.get("maxLength"),
+                    pattern=prop_schema.get("pattern"),
+                    allow_empty=prop_schema.get("allowEmpty", True),
+                ),
             )
         elif prop_type == "integer":
             ParameterValidator.validate_number(
@@ -425,10 +438,12 @@ class ParameterValidator:
             ParameterValidator.validate_array(
                 value,
                 field_name,
-                min_items=prop_schema.get("minItems"),
-                max_items=prop_schema.get("maxItems"),
-                item_type=item_type,
-                unique=prop_schema.get("uniqueItems", False),
+                ArrayValidationRules(
+                    min_items=prop_schema.get("minItems"),
+                    max_items=prop_schema.get("maxItems"),
+                    item_type=item_type,
+                    unique=prop_schema.get("uniqueItems", False),
+                ),
             )
         elif prop_type == "object":
             ParameterValidator.validate_object(

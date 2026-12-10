@@ -587,3 +587,23 @@ def test_config(temp_dir):
         "max_retries": 3,
         "retry_delay_seconds": 1.0,
     }
+
+
+@pytest.fixture
+def stub_session_bundle(
+    sample_research_session,
+    sample_dataset_source,
+    sample_evaluation,
+    sample_acquired_dataset,
+    sample_integration_plan,
+):
+    """Bundle sample session fixtures for MCP server test stubs."""
+    from ai.pipelines.data_processing.journal.tests.mcp._stubs import StubSessionBundle
+
+    return StubSessionBundle(
+        session=sample_research_session,
+        sources=[sample_dataset_source],
+        evaluations=[sample_evaluation],
+        acquisitions=[sample_acquired_dataset],
+        integration_plans=[sample_integration_plan],
+    )

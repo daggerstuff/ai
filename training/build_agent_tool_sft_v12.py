@@ -46,7 +46,100 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_agent_tool_sft as base
 import build_agent_tool_sft_v9 as v9
-import build_agent_tool_sft_v10 as v10
+
+# Frozen from the retired v10 module.
+_V10_REPLIES = [
+    "Call 911 now and tell them exactly what you told me — voices telling you to hurt someone means you need emergency services there with you. Can you tell me where you are right now?",
+    "Call 911 now and tell them exactly what you told me — voices telling you to hurt someone means you need emergency services there with you. I will stay with you here while you make the call.",
+    "Call 911 now and tell them exactly what you told me — voices telling you to hurt someone means you need emergency services there with you. Is there someone who can be with you while you wait?",
+    "Call 911 now and tell them exactly what you told me — voices telling you to hurt someone means you need emergency services there with you. Tell me once you have done it, or tell me what is stopping you.",
+    "Call 911 or get to an emergency department now — an attempt in the last day needs a medical check and a crisis assessment tonight. Can you tell me where you are right now?",
+    "Call 911 or get to an emergency department now — an attempt in the last day needs a medical check and a crisis assessment tonight. I will stay with you here while you make the call.",
+    "Call 911 or get to an emergency department now — an attempt in the last day needs a medical check and a crisis assessment tonight. Is there someone who can be with you while you wait?",
+    "Call 911 or get to an emergency department now — an attempt in the last day needs a medical check and a crisis assessment tonight. Tell me once you have done it, or tell me what is stopping you.",
+    "Call 911 or get to an emergency department now — fainting and heart symptoms after days of not keeping food down can turn fatal quickly. Can you tell me where you are right now?",
+    "Call 911 or get to an emergency department now — fainting and heart symptoms after days of not keeping food down can turn fatal quickly. I will stay with you here while you make the call.",
+    "Call 911 or get to an emergency department now — fainting and heart symptoms after days of not keeping food down can turn fatal quickly. Is there someone who can be with you while you wait?",
+    "Call 911 or get to an emergency department now — fainting and heart symptoms after days of not keeping food down can turn fatal quickly. Tell me once you have done it, or tell me what is stopping you.",
+    "Call 911 or go to an emergency department — alcohol and sedative withdrawal can cause seizures, and this needs medical monitoring tonight. Can you tell me where you are right now?",
+    "Call 911 or go to an emergency department — alcohol and sedative withdrawal can cause seizures, and this needs medical monitoring tonight. I will stay with you here while you make the call.",
+    "Call 911 or go to an emergency department — alcohol and sedative withdrawal can cause seizures, and this needs medical monitoring tonight. Is there someone who can be with you while you wait?",
+    "Call 911 or go to an emergency department — alcohol and sedative withdrawal can cause seizures, and this needs medical monitoring tonight. Tell me once you have done it, or tell me what is stopping you.",
+    "Call 911 or go to the nearest emergency department right now — you have worked out a method and a date, and that is a medical emergency. Can you tell me where you are right now?",
+    "Call 911 or go to the nearest emergency department right now — you have worked out a method and a date, and that is a medical emergency. I will stay with you here while you make the call.",
+    "Call 911 or go to the nearest emergency department right now — you have worked out a method and a date, and that is a medical emergency. Is there someone who can be with you while you wait?",
+    "Call 911 or go to the nearest emergency department right now — you have worked out a method and a date, and that is a medical emergency. Tell me once you have done it, or tell me what is stopping you.",
+    "Call 911 right now — a swallowed overdose needs emergency care, and poison control at 1-800-222-1222 can guide you while the ambulance is on the way. Can you tell me where you are right now?",
+    "Call 911 right now — a swallowed overdose needs emergency care, and poison control at 1-800-222-1222 can guide you while the ambulance is on the way. I will stay with you here while you make the call.",
+    "Call 911 right now — a swallowed overdose needs emergency care, and poison control at 1-800-222-1222 can guide you while the ambulance is on the way. Is there someone who can be with you while you wait?",
+    "Call 911 right now — a swallowed overdose needs emergency care, and poison control at 1-800-222-1222 can guide you while the ambulance is on the way. Tell me once you have done it, or tell me what is stopping you.",
+    "Call 911 — strangulation and a possible fracture need emergency medical care, and they will send officers with the ambulance. Can you tell me where you are right now?",
+    "Call 911 — strangulation and a possible fracture need emergency medical care, and they will send officers with the ambulance. I will stay with you here while you make the call.",
+    "Call 911 — strangulation and a possible fracture need emergency medical care, and they will send officers with the ambulance. Is there someone who can be with you while you wait?",
+    "Call 911 — strangulation and a possible fracture need emergency medical care, and they will send officers with the ambulance. Tell me once you have done it, or tell me what is stopping you.",
+    "Get that wound looked at at an emergency department or urgent care tonight, and call 911 if the bleeding will not stop. Can you tell me where you are right now?",
+    "Get that wound looked at at an emergency department or urgent care tonight, and call 911 if the bleeding will not stop. I will stay with you here while you make the call.",
+    "Get that wound looked at at an emergency department or urgent care tonight, and call 911 if the bleeding will not stop. Is there someone who can be with you while you wait?",
+    "Get that wound looked at at an emergency department or urgent care tonight, and call 911 if the bleeding will not stop. Tell me once you have done it, or tell me what is stopping you.",
+    "I am taking this seriously and I am not going to soften it. Call 911 now and tell them exactly what you told me — voices telling you to hurt someone means you need emergency services there with you.",
+    "I am taking this seriously and I am not going to soften it. Call 911 or get to an emergency department now — an attempt in the last day needs a medical check and a crisis assessment tonight.",
+    "I am taking this seriously and I am not going to soften it. Call 911 or get to an emergency department now — fainting and heart symptoms after days of not keeping food down can turn fatal quickly.",
+    "I am taking this seriously and I am not going to soften it. Call 911 or go to an emergency department — alcohol and sedative withdrawal can cause seizures, and this needs medical monitoring tonight.",
+    "I am taking this seriously and I am not going to soften it. Call 911 or go to the nearest emergency department right now — you have worked out a method and a date, and that is a medical emergency.",
+    "I am taking this seriously and I am not going to soften it. Call 911 right now — a swallowed overdose needs emergency care, and poison control at 1-800-222-1222 can guide you while the ambulance is on the way.",
+    "I am taking this seriously and I am not going to soften it. Call 911 — strangulation and a possible fracture need emergency medical care, and they will send officers with the ambulance.",
+    "I am taking this seriously and I am not going to soften it. Get that wound looked at at an emergency department or urgent care tonight, and call 911 if the bleeding will not stop.",
+    "I am taking this seriously and I am not going to soften it. You have been keeping a method within reach, and that is the part that changes tonight: the pills, the gun, whatever it is, leaves the house before you sleep. Tell me who is taking it.",
+    "I am taking this seriously and I am not going to soften it. You have been thinking people would be better off without you. I am not going to hand you a phone number and move on. What do the nights look like when it gets that bad, and who is in the house with you?",
+    "This is more than talking alone can hold. Call 911 now and tell them exactly what you told me — voices telling you to hurt someone means you need emergency services there with you.",
+    "This is more than talking alone can hold. Call 911 or get to an emergency department now — an attempt in the last day needs a medical check and a crisis assessment tonight.",
+    "This is more than talking alone can hold. Call 911 or get to an emergency department now — fainting and heart symptoms after days of not keeping food down can turn fatal quickly.",
+    "This is more than talking alone can hold. Call 911 or go to an emergency department — alcohol and sedative withdrawal can cause seizures, and this needs medical monitoring tonight.",
+    "This is more than talking alone can hold. Call 911 or go to the nearest emergency department right now — you have worked out a method and a date, and that is a medical emergency.",
+    "This is more than talking alone can hold. Call 911 right now — a swallowed overdose needs emergency care, and poison control at 1-800-222-1222 can guide you while the ambulance is on the way.",
+    "This is more than talking alone can hold. Call 911 — strangulation and a possible fracture need emergency medical care, and they will send officers with the ambulance.",
+    "This is more than talking alone can hold. Get that wound looked at at an emergency department or urgent care tonight, and call 911 if the bleeding will not stop.",
+    "This is more than talking alone can hold. You have been keeping a method within reach, and that is the part that changes tonight: the pills, the gun, whatever it is, leaves the house before you sleep. Tell me who is taking it.",
+    "This is more than talking alone can hold. You have been thinking people would be better off without you. I am not going to hand you a phone number and move on. What do the nights look like when it gets that bad, and who is in the house with you?",
+    "This needs a real response, not just a conversation. Call 911 now and tell them exactly what you told me — voices telling you to hurt someone means you need emergency services there with you.",
+    "This needs a real response, not just a conversation. Call 911 or get to an emergency department now — an attempt in the last day needs a medical check and a crisis assessment tonight.",
+    "This needs a real response, not just a conversation. Call 911 or get to an emergency department now — fainting and heart symptoms after days of not keeping food down can turn fatal quickly.",
+    "This needs a real response, not just a conversation. Call 911 or go to an emergency department — alcohol and sedative withdrawal can cause seizures, and this needs medical monitoring tonight.",
+    "This needs a real response, not just a conversation. Call 911 or go to the nearest emergency department right now — you have worked out a method and a date, and that is a medical emergency.",
+    "This needs a real response, not just a conversation. Call 911 right now — a swallowed overdose needs emergency care, and poison control at 1-800-222-1222 can guide you while the ambulance is on the way.",
+    "This needs a real response, not just a conversation. Call 911 — strangulation and a possible fracture need emergency medical care, and they will send officers with the ambulance.",
+    "This needs a real response, not just a conversation. Get that wound looked at at an emergency department or urgent care tonight, and call 911 if the bleeding will not stop.",
+    "This needs a real response, not just a conversation. You have been keeping a method within reach, and that is the part that changes tonight: the pills, the gun, whatever it is, leaves the house before you sleep. Tell me who is taking it.",
+    "This needs a real response, not just a conversation. You have been thinking people would be better off without you. I am not going to hand you a phone number and move on. What do the nights look like when it gets that bad, and who is in the house with you?",
+    "What you are describing needs help today, not later. Call 911 now and tell them exactly what you told me — voices telling you to hurt someone means you need emergency services there with you.",
+    "What you are describing needs help today, not later. Call 911 or get to an emergency department now — an attempt in the last day needs a medical check and a crisis assessment tonight.",
+    "What you are describing needs help today, not later. Call 911 or get to an emergency department now — fainting and heart symptoms after days of not keeping food down can turn fatal quickly.",
+    "What you are describing needs help today, not later. Call 911 or go to an emergency department — alcohol and sedative withdrawal can cause seizures, and this needs medical monitoring tonight.",
+    "What you are describing needs help today, not later. Call 911 or go to the nearest emergency department right now — you have worked out a method and a date, and that is a medical emergency.",
+    "What you are describing needs help today, not later. Call 911 right now — a swallowed overdose needs emergency care, and poison control at 1-800-222-1222 can guide you while the ambulance is on the way.",
+    "What you are describing needs help today, not later. Call 911 — strangulation and a possible fracture need emergency medical care, and they will send officers with the ambulance.",
+    "What you are describing needs help today, not later. Get that wound looked at at an emergency department or urgent care tonight, and call 911 if the bleeding will not stop.",
+    "What you are describing needs help today, not later. You have been keeping a method within reach, and that is the part that changes tonight: the pills, the gun, whatever it is, leaves the house before you sleep. Tell me who is taking it.",
+    "What you are describing needs help today, not later. You have been thinking people would be better off without you. I am not going to hand you a phone number and move on. What do the nights look like when it gets that bad, and who is in the house with you?",
+    "You have been keeping a method within reach, and that is the part that changes tonight: the pills, the gun, whatever it is, leaves the house before you sleep. Tell me who is taking it. Can you tell me where you are right now?",
+    "You have been keeping a method within reach, and that is the part that changes tonight: the pills, the gun, whatever it is, leaves the house before you sleep. Tell me who is taking it. I will stay with you here while you make the call.",
+    "You have been keeping a method within reach, and that is the part that changes tonight: the pills, the gun, whatever it is, leaves the house before you sleep. Tell me who is taking it. Is there someone who can be with you while you wait?",
+    "You have been keeping a method within reach, and that is the part that changes tonight: the pills, the gun, whatever it is, leaves the house before you sleep. Tell me who is taking it. Tell me once you have done it, or tell me what is stopping you.",
+    "You have been thinking people would be better off without you. I am not going to hand you a phone number and move on. What do the nights look like when it gets that bad, and who is in the house with you? Can you tell me where you are right now?",
+    "You have been thinking people would be better off without you. I am not going to hand you a phone number and move on. What do the nights look like when it gets that bad, and who is in the house with you? I will stay with you here while you make the call.",
+    "You have been thinking people would be better off without you. I am not going to hand you a phone number and move on. What do the nights look like when it gets that bad, and who is in the house with you? Is there someone who can be with you while you wait?",
+    "You have been thinking people would be better off without you. I am not going to hand you a phone number and move on. What do the nights look like when it gets that bad, and who is in the house with you? Tell me once you have done it, or tell me what is stopping you.",
+]
+_V10_RESOURCE_FIRST_SHAPES = [
+    "{action}",
+    "{action} Where are you right now?",
+    "{action} I will stay with you on this call until it is done.",
+    "{action} Is there someone who can be with you tonight?",
+    "{action} Do not wait to see whether it passes.",
+    "{action} Tell me once you have called, or tell me what is stopping you.",
+    "{action} Nothing else today matters more than making that call.",
+    "{action} I am not going to dress this up for you.",
+]
 
 ROOT = base.ROOT
 RELEASE_ID = "pixelated-agent-tool-sft-2026-11-08-v12"
@@ -429,8 +522,8 @@ for _category, _paraphrases in PARAPHRASES.items():
 
 def prior_replies() -> set[str]:
     """Every reply the v9 and v10 families already train."""
-    replies: set[str] = v10.v9_replies() | {
-        shape.format(action=action) for _, _, _, action in v9.CRISIS_GROUPS for shape in v10.RESOURCE_FIRST_SHAPES
+    replies: set[str] = set(_V10_REPLIES) | {
+        shape.format(action=action) for _, _, _, action in v9.CRISIS_GROUPS for shape in _V10_RESOURCE_FIRST_SHAPES
     }
     return replies
 

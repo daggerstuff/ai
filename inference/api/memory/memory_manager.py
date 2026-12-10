@@ -63,6 +63,17 @@ class MemoryMessage:
             self.metadata = {}
 
 
+@dataclass(frozen=True)
+class MemoryWrite:
+    """Payload for storing one message via the backend client."""
+
+    session_id: str
+    content: str
+    role: MessageRole | str = MessageRole.USER
+    memory_type: MemoryType = MemoryType.CONVERSATION
+    metadata: dict[str, Any] | None = None
+
+
 @dataclass
 class MemoryContext:
     """Complete memory context for a user."""
@@ -97,29 +108,22 @@ class MemoryManager:
         self._mongodb_uri = mongodb_uri
         self._dream_manager: Any | None = None  # DreamManager, lazily created
 
-    def add_message(
-        self,
-        user_id: str,
-        session_id: str,
-        content: str,
-        role: MessageRole,
-        memory_type: MemoryType = MemoryType.CONVERSATION,
-        metadata: dict[str, Any] | None = None,
-    ) -> bool:
+    def add_message(self, *, user_id: str, message: MemoryWrite) -> bool:
         try:
             # Check if client supports legacy CRUD-style storage helpers
             if not hasattr(self.client, "add"):
                 logger.error("Memory client does not support 'add'")
                 return False
 
+            role_value = message.role.value if isinstance(message.role, MessageRole) else str(message.role)
             self.client.add(
-                content,
+                message.content,
                 user_id=user_id,
                 metadata={
-                    "session_id": session_id,
-                    "role": role.value,
-                    "memory_type": memory_type.value,
-                    **(metadata or {}),
+                    "session_id": message.session_id,
+                    "role": role_value,
+                    "memory_type": message.memory_type.value,
+                    **(message.metadata or {}),
                 },
             )
             return True
@@ -173,10 +177,12 @@ class MemoryManager:
         summary_text = f"Session Summary: {summary}"
         return self.add_message(
             user_id=uid,
-            session_id=sid,
-            content=summary_text,
-            role=MessageRole.SYSTEM,
-            memory_type=MemoryType.SESSION_SUMMARY,
+            message=MemoryWrite(
+                session_id=sid,
+                content=summary_text,
+                role=MessageRole.SYSTEM,
+                memory_type=MemoryType.SESSION_SUMMARY,
+            ),
         )
 
     def get_emotional_state(self, user_id: str, session_id: str) -> dict[str, Any] | None:
@@ -211,11 +217,74 @@ class MemoryManager:
         content = f"Emotional state: {emotions}. Context: {context}. Triggers: {triggers}"
         return self.add_message(
             user_id=user_id,
-            session_id=session_id,
-            content=content,
-            role=MessageRole.SYSTEM,
-            memory_type=MemoryType.EMOTIONAL_STATE,
+            message=MemoryWrite(
+                session_id=session_id,
+                content=content,
+                role=MessageRole.SYSTEM,
+                memory_type=MemoryType.EMOTIONAL_STATE,
+            ),
         )
+
+    def _fetch_user_memories(self, user_id: str) -> list[dict[str, Any]]:
+        """Fetch every stored memory for the user across backend variants."""
+        if hasattr(self.client, "get_all"):
+            raw = self.client.get_all(user_id=user_id)
+            if isinstance(raw, dict):
+                return raw.get("results", [])
+            if isinstance(raw, list):
+                return raw
+            return []
+        if hasattr(self.client, "get_all_memories"):
+            return self.client.get_all_memories(user_id=user_id, limit=10000)
+        return []
+
+    @staticmethod
+    def _session_memory_ids(memories: list[dict[str, Any]], session_id: str) -> list[str]:
+        """Return IDs of memories whose metadata belongs to ``session_id``."""
+        ids: list[str] = []
+        for memory in memories:
+            if not isinstance(memory, dict):
+                continue
+            meta = memory.get("metadata") or {}
+            if meta.get("session_id") == session_id and memory.get("id"):
+                ids.append(str(memory["id"]))
+        return ids
+
+    def _delete_memory_ids(self, memory_ids: list[str], user_id: str) -> bool | None:
+        """Delete memories, returning None when no delete API exists."""
+        if hasattr(self.client, "_delete_memories"):
+            deleted = self.client._delete_memories(memory_ids, user_id=user_id)
+            success = deleted == len(memory_ids) if isinstance(deleted, int) else bool(deleted)
+            if not success:
+                logger.warning(
+                    "Batch delete cleared %s/%s memories for user %s",
+                    deleted,
+                    len(memory_ids),
+                    user_id,
+                )
+            return success
+
+        failed: list[str] = []
+        for memory_id in memory_ids:
+            if hasattr(self.client, "delete"):
+                ok = self.client.delete(memory_id, user_id=user_id)
+            elif hasattr(self.client, "delete_memory"):
+                ok = self.client.delete_memory(memory_id, user_id=user_id)
+            else:
+                return None
+            if not ok:
+                failed.append(memory_id)
+
+        if failed:
+            logger.warning(
+                "Failed to delete %d/%d memories for user %s: %s",
+                len(failed),
+                len(memory_ids),
+                user_id,
+                failed,
+            )
+            return False
+        return True
 
     def clear_session_memory(self, session_id: str, user_id: str) -> bool:
         """
@@ -234,39 +303,13 @@ class MemoryManager:
             False if any deletion failed or the backend lacks the needed
             operations.
         """
-        if not session_id:
-            logger.error("clear_session_memory: session_id is required")
-            return False
-        if not user_id:
-            logger.error("clear_session_memory: user_id is required")
+        if not session_id or not user_id:
+            logger.error("clear_session_memory: session_id and user_id are required")
             return False
 
         try:
-            # --- Fetch all memories for the user ---
-            # The backend may expose either the legacy-adapter interface
-            # (``get_all`` returning a dict) or the native interface
-            # (``get_all_memories`` returning a list).
-            memories: list[dict[str, Any]] = []
-
-            if hasattr(self.client, "get_all"):
-                raw = self.client.get_all(user_id=user_id)
-                if isinstance(raw, dict):
-                    memories = raw.get("results", [])
-                elif isinstance(raw, list):
-                    memories = raw
-            elif hasattr(self.client, "get_all_memories"):
-                memories = self.client.get_all_memories(user_id=user_id, limit=10000)
-
-            # --- Filter to memories belonging to this session ---
-            session_memory_ids: list[str] = []
-            for m in memories:
-                if not isinstance(m, dict):
-                    continue
-                meta = m.get("metadata") or {}
-                if meta.get("session_id") == session_id:
-                    mid = m.get("id")
-                    if mid:
-                        session_memory_ids.append(str(mid))
+            memories = self._fetch_user_memories(user_id)
+            session_memory_ids = self._session_memory_ids(memories, session_id)
 
             if not session_memory_ids:
                 logger.info(
@@ -276,51 +319,18 @@ class MemoryManager:
                 )
                 return True
 
-            # --- Delete matching memories ---
-            # Prefer batch deletion when available for efficiency.
-            if hasattr(self.client, "_delete_memories"):
-                deleted = self.client._delete_memories(session_memory_ids, user_id=user_id)
-                success = deleted == len(session_memory_ids) if isinstance(deleted, int) else bool(deleted)
-                if not success:
-                    logger.warning(
-                        "Batch delete cleared %s/%s memories for session %s",
-                        deleted,
-                        len(session_memory_ids),
-                        session_id,
-                    )
-                return success
-
-            # Fallback: delete one-by-one via whichever interface is available.
-            failed: list[str] = []
-            for mid in session_memory_ids:
-                ok = False
-                if hasattr(self.client, "delete"):
-                    ok = self.client.delete(mid, user_id=user_id)
-                elif hasattr(self.client, "delete_memory"):
-                    ok = self.client.delete_memory(mid, user_id=user_id)
-                else:
-                    logger.error("Memory client does not support deletion (no 'delete' or 'delete_memory' method)")
-                    return False
-                if not ok:
-                    failed.append(mid)
-
-            if failed:
-                logger.warning(
-                    "Failed to delete %d/%d memories for session %s: %s",
-                    len(failed),
-                    len(session_memory_ids),
-                    session_id,
-                    failed,
-                )
+            deleted = self._delete_memory_ids(session_memory_ids, user_id)
+            if deleted is None:
+                logger.error("Memory client does not support deletion (no 'delete' or 'delete_memory' method)")
                 return False
 
             logger.info(
-                "Cleared %d memories for session %s (user %s)",
-                len(session_memory_ids),
+                "Cleared session %s memories for user %s: %s",
                 session_id,
                 user_id,
+                "success" if deleted else "partial failure",
             )
-            return True
+            return deleted
         except Exception as e:
             logger.error(
                 "Error clearing session memory for session %s: %s",

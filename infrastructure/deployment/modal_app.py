@@ -133,6 +133,75 @@ class EvaluationRunner:
 # ============================================================================
 # Local Entrypoint (Run from your machine)
 # ============================================================================
+def _resolve_repo_path(path_str: str, script_dir: Path) -> Path:
+    path = Path(path_str)
+    return path if path.is_absolute() else script_dir / path_str
+
+
+def _load_prompts(prompts_path: Path) -> tuple[list[str], list[str]] | None:
+    try:
+        with open(prompts_path) as f:
+            data = json.load(f)
+    except Exception:
+        return None
+
+    if not isinstance(data, list) or not data:
+        return None
+
+    if isinstance(data[0], dict):
+        prompts = [p["prompt"] for p in data]
+        prompt_ids = [p.get("id", f"P{i}") for i, p in enumerate(data)]
+        return prompts, prompt_ids
+
+    return data, [f"P{i}" for i in range(len(data))]
+
+
+def _load_existing_results(output_path: Path, resume: bool) -> list[dict]:
+    if not (resume and output_path.exists()):
+        return []
+    try:
+        with open(output_path) as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+def _save_results_checkpoint(output_path: Path, results: list[dict]) -> None:
+    with open(output_path, "w") as f:
+        json.dump(results, f, indent=2)
+
+
+def _run_evaluation_batches(
+    remaining_prompts: list[str],
+    remaining_ids: list[str],
+    existing_results: list[dict],
+    output_path: Path,
+) -> bool:
+    batch_size = 8  # Smaller batches for better checkpointing
+    all_results = existing_results.copy()
+    has_errors = False
+    runner = EvaluationRunner()
+    total_batches = (len(remaining_prompts) - 1) // batch_size + 1
+
+    for batch_num, i in enumerate(range(0, len(remaining_prompts), batch_size), 1):
+        batch = remaining_prompts[i : i + batch_size]
+        batch_ids = remaining_ids[i : i + batch_size]
+
+        try:
+            results = runner.evaluate_batch.remote(batch)
+            for j, r in enumerate(results):
+                r["id"] = batch_ids[j]
+            all_results.extend(results)
+
+            if batch_num % CHECKPOINT_EVERY == 0 or batch_num == total_batches:
+                _save_results_checkpoint(output_path, all_results)
+        except Exception:
+            has_errors = True
+            _save_results_checkpoint(output_path, all_results)
+
+    return has_errors
+
+
 @app.local_entrypoint()
 def main(
     prompts_file: str = "ai/lab/evals/golden_questions.json",
@@ -148,93 +217,25 @@ def main(
         output_file: Path to save results
         resume: If True, resume from last checkpoint
     """
-
-    # Determine project root for relative paths
     script_dir = Path(__file__).resolve().parent.parent.parent  # ai/ -> pixelated/
+    prompts_path = _resolve_repo_path(prompts_file, script_dir)
+    output_path = _resolve_repo_path(output_file, script_dir)
 
-    prompts_path = Path(prompts_file)
-    if not prompts_path.is_absolute():
-        prompts_path = script_dir / prompts_file
-
-    output_path = Path(output_file)
-    if not output_path.is_absolute():
-        output_path = script_dir / output_file
-
-    # Load prompts
-
-    try:
-        with open(prompts_path) as f:
-            data = json.load(f)
-            if isinstance(data, list) and len(data) > 0:
-                # Support both ["prompt", ...] and [{"prompt": "...", ...}, ...] formats
-                if isinstance(data[0], dict):
-                    prompts = [p["prompt"] for p in data]
-                    prompt_ids = [p.get("id", f"P{i}") for i, p in enumerate(data)]
-                else:
-                    prompts = data
-                    prompt_ids = [f"P{i}" for i in range(len(prompts))]
-            else:
-                return
-    except Exception:
+    loaded = _load_prompts(prompts_path)
+    if loaded is None:
         return
+    prompts, prompt_ids = loaded
 
-    # Checkpoint/resume logic
-    existing_results = []
-    start_idx = 0
-
-    if resume and output_path.exists():
-        try:
-            with open(output_path) as f:
-                existing_results = json.load(f)
-            start_idx = len(existing_results)
-            len(prompts) - start_idx
-        except Exception:
-            existing_results = []
-
+    existing_results = _load_existing_results(output_path, resume)
+    start_idx = len(existing_results)
     if start_idx >= len(prompts):
         return
 
-    # Process in batches
-    batch_size = 8  # Smaller batches for better checkpointing
-    remaining_prompts = prompts[start_idx:]
-    remaining_ids = prompt_ids[start_idx:]
-
-    all_results = existing_results.copy()
-    has_errors = False
-    runner = EvaluationRunner()
-
-    total_batches = (len(remaining_prompts) - 1) // batch_size + 1
-
-    for batch_num, i in enumerate(range(0, len(remaining_prompts), batch_size), 1):
-        batch = remaining_prompts[i : i + batch_size]
-        batch_ids = remaining_ids[i : i + batch_size]
-        global_idx = start_idx + i
-
-        global_idx + 1
-        global_idx + len(batch)
-
-        try:
-            results = runner.evaluate_batch.remote(batch)
-            # Add prompt IDs to results
-            for j, r in enumerate(results):
-                r["id"] = batch_ids[j]
-            all_results.extend(results)
-
-            # Checkpoint after each batch
-            if batch_num % CHECKPOINT_EVERY == 0 or batch_num == total_batches:
-                with open(output_path, "w") as f:
-                    json.dump(all_results, f, indent=2)
-
-        except Exception:
-            has_errors = True
-            # Save what we have so far
-            with open(output_path, "w") as f:
-                json.dump(all_results, f, indent=2)
-
-    if has_errors:
-        pass
-    else:
-        pass
-
+    has_errors = _run_evaluation_batches(
+        prompts[start_idx:],
+        prompt_ids[start_idx:],
+        existing_results,
+        output_path,
+    )
     if has_errors:
         sys.exit(1)

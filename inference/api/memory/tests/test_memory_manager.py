@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from ai.inference.api.memory.memory_manager import MemoryManager, MessageRole
+from ai.inference.api.memory.memory_manager import MemoryManager, MemoryWrite, MessageRole
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -42,9 +42,11 @@ class TestMemoryManagerBasics:
     def test_add_message_success(self, memory_manager: MemoryManager):
         result = memory_manager.add_message(
             user_id="user-1",
-            session_id="session-1",
-            content="Hello",
-            role=MessageRole.USER,
+            message=MemoryWrite(
+                session_id="session-1",
+                content="Hello",
+                role=MessageRole.USER,
+            ),
         )
         assert result is True
         assert memory_manager.client.add.called
@@ -52,7 +54,13 @@ class TestMemoryManagerBasics:
     def test_add_message_fails_when_client_lacks_add(self, fake_client):
         del fake_client.add
         mm = MemoryManager(memory_client=fake_client)
-        assert mm.add_message(user_id="u", session_id="s", content="c", role="user") is False
+        assert (
+            mm.add_message(
+                user_id="u",
+                message=MemoryWrite(session_id="s", content="c", role="user"),
+            )
+            is False
+        )
 
     def test_get_conversation_history_empty(self, memory_manager: MemoryManager):
         history = memory_manager.get_conversation_history(

@@ -11,6 +11,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, ClassVar
 
+from ai.tools.utilities.pipelines.pipeline_observability import StageExecutionRecord
+
 
 @dataclass
 class PipelineStageResult:
@@ -108,12 +110,14 @@ class PipelineOrchestrator:
             )
             if self.metrics_collector is not None:
                 self.metrics_collector.record_stage_execution(
-                    stage_name=stage_name,
-                    duration_ms=duration_ms,
-                    input_size=input_size,
-                    output_size=output_size,
-                    status=status,
-                    error=message,
+                    StageExecutionRecord(
+                        stage_name=stage_name,
+                        duration_ms=duration_ms,
+                        input_size=input_size,
+                        output_size=output_size,
+                        status=status,
+                        error=message,
+                    )
                 )
             input_size = output_size
 

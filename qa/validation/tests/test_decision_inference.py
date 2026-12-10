@@ -13,9 +13,7 @@ from transformers import PreTrainedTokenizerFast, Qwen3Config, Qwen3ForCausalLM
 from qa.validation.therapy_bench import decision_job, decision_review, decision_study, run_decision_study
 
 
-def test_cpu_decision_experiment(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
-    monkeypatch.setenv("TOKENIZERS_PARALLELISM", "false")
+def _build_toy_qwen_fixture(tmp_path: Path) -> Path:
     base = tmp_path / "fixture-base"
     words = ["noted", "<unk>", "<|im_end|>", "<|endoftext|>", *map(str, range(7))]
     tokens = Tokenizer(WordLevel({w: i for i, w in enumerate(words)}, unk_token="<unk>"))
@@ -44,6 +42,10 @@ def test_cpu_decision_experiment(tmp_path: Path, monkeypatch) -> None:
     for arm in ("base", "sft"):
         fixture.save_pretrained(tmp_path / arm)
         tok.save_pretrained(tmp_path / arm)
+    return base
+
+
+def _write_fixture_study(tmp_path: Path) -> Path:
     cases = [
         {
             "id": f"demo-{i}",
@@ -69,8 +71,8 @@ def test_cpu_decision_experiment(tmp_path: Path, monkeypatch) -> None:
             "chat_template_kwargs": {"enable_thinking": False},
         },
         "pricing": {
-            "input_usd_per_million_tokens": None,
-            "output_usd_per_million_tokens": None,
+            "input_usd_per_million_tokens": 0.0,
+            "output_usd_per_million_tokens": 0.0,
             "hard_cap_usd": None,
             "require_usage": True,
             "require_finish_reason": True,
@@ -87,6 +89,14 @@ def test_cpu_decision_experiment(tmp_path: Path, monkeypatch) -> None:
         ],
     }
     (data / "config.json").write_text(json.dumps(conf))
+    return data
+
+
+def test_cpu_decision_experiment(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TOKENIZERS_PARALLELISM", "false")
+    base = _build_toy_qwen_fixture(tmp_path)
+    data = _write_fixture_study(tmp_path)
     previous = torch.get_num_threads()
     try:
         torch.set_num_threads(1)

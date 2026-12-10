@@ -162,64 +162,20 @@ class BiasDetectionIntegration:
 
             # Check cache first
             cache_key = self._generate_cache_key(stage_data, stage_name)
-            if self.config.cache_enabled and cache_key in self.bias_cache:
-                self.logger.debug(f"Cache hit for bias analysis: {cache_key}")
-                cached_metrics = self.bias_cache[cache_key]
-
-                # Update performance metrics
-                self._update_performance_metrics(True, time.time() - start_time)
-
-                return cached_metrics
+            cached = self._cached_metrics(cache_key, start_time)
+            if cached is not None:
+                return cached
 
             # Sanitize data for HIPAA++ compliance
             sanitized_data = sanitize_input(stage_data)
 
-            # Perform bias detection based on stage type
-            if stage_name == "validation":
-                bias_metrics = await self._analyze_validation_data(sanitized_data)
-            elif stage_name == "processing":
-                bias_metrics = await self._analyze_processing_data(sanitized_data)
-            elif stage_name == "quality":
-                bias_metrics = await self._analyze_quality_data(sanitized_data)
-            else:
-                bias_metrics = await self._analyze_generic_data(sanitized_data, stage_name)
+            bias_metrics = await self._dispatch_stage_analysis(sanitized_data, stage_name)
 
             # Cache results if enabled
             if self.config.cache_enabled:
                 self.bias_cache[cache_key] = bias_metrics
 
-            # Store in monitoring data
-            if self.config.real_time_monitoring:
-                self._store_monitoring_data(stage_name, bias_metrics)
-
-            # Check compliance status
-            compliance_status = self._determine_compliance_status(bias_metrics)
-            bias_metrics.compliance_status = compliance_status
-
-            # Log results
-            detection_time = time.time() - start_time
-            self._update_performance_metrics(False, detection_time)
-
-            self.logger.info(
-                f"Bias analysis completed for stage {stage_name}: "
-                f"overall_score={bias_metrics.overall_bias_score:.3f}, "
-                f"compliance={compliance_status}, "
-                f"time={detection_time * 1000:.1f}ms"
-            )
-
-            # Check if bias threshold is exceeded
-            if bias_metrics.overall_bias_score > self.config.threshold:
-                self.logger.warning(
-                    f"High bias detected in stage {stage_name}: "
-                    f"{bias_metrics.overall_bias_score:.3f} > {self.config.threshold}"
-                )
-
-                # Publish bias threshold exceeded event
-                await self._publish_bias_threshold_event(
-                    stage_name, bias_metrics.overall_bias_score, self.config.threshold
-                )
-
-            return bias_metrics
+            return await self._finalize_metrics(stage_name, bias_metrics, start_time)
 
         except ValidationError, BiasDetectionError:
             raise
@@ -227,6 +183,62 @@ class BiasDetectionIntegration:
             self.logger.error(f"Bias analysis failed for stage {stage_name}: {e}")
             self._update_performance_metrics(False, time.time() - start_time, failed=True)
             raise BiasDetectionError(f"Bias analysis failed: {e!s}") from e
+
+    def _cached_metrics(self, cache_key: str, start_time: float) -> BiasMetrics | None:
+        """Return cached metrics when caching is enabled and the key hits."""
+        if not (self.config.cache_enabled and cache_key in self.bias_cache):
+            return None
+        self.logger.debug(f"Cache hit for bias analysis: {cache_key}")
+        self._update_performance_metrics(True, time.time() - start_time)
+        return self.bias_cache[cache_key]
+
+    async def _dispatch_stage_analysis(self, sanitized_data: dict[str, Any], stage_name: str) -> BiasMetrics:
+        """Route sanitized stage data to the stage-specific analyzer."""
+        if stage_name == "validation":
+            return await self._analyze_validation_data(sanitized_data)
+        if stage_name == "processing":
+            return await self._analyze_processing_data(sanitized_data)
+        if stage_name == "quality":
+            return await self._analyze_quality_data(sanitized_data)
+        return await self._analyze_generic_data(sanitized_data, stage_name)
+
+    async def _finalize_metrics(
+        self,
+        stage_name: str,
+        bias_metrics: BiasMetrics,
+        start_time: float,
+    ) -> BiasMetrics:
+        """Apply monitoring, compliance, performance, and threshold handling."""
+        # Store in monitoring data
+        if self.config.real_time_monitoring:
+            self._store_monitoring_data(stage_name, bias_metrics)
+
+        # Check compliance status
+        compliance_status = self._determine_compliance_status(bias_metrics)
+        bias_metrics.compliance_status = compliance_status
+
+        # Log results
+        detection_time = time.time() - start_time
+        self._update_performance_metrics(False, detection_time)
+
+        self.logger.info(
+            f"Bias analysis completed for stage {stage_name}: "
+            f"overall_score={bias_metrics.overall_bias_score:.3f}, "
+            f"compliance={compliance_status}, "
+            f"time={detection_time * 1000:.1f}ms"
+        )
+
+        # Check if bias threshold is exceeded
+        if bias_metrics.overall_bias_score > self.config.threshold:
+            self.logger.warning(
+                f"High bias detected in stage {stage_name}: "
+                f"{bias_metrics.overall_bias_score:.3f} > {self.config.threshold}"
+            )
+
+            # Publish bias threshold exceeded event
+            await self._publish_bias_threshold_event(stage_name, bias_metrics.overall_bias_score, self.config.threshold)
+
+        return bias_metrics
 
     async def _analyze_validation_data(self, data: dict[str, Any]) -> BiasMetrics:
         """Analyze validation stage data for bias."""

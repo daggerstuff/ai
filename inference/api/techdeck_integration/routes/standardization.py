@@ -724,57 +724,78 @@ def _validate_against_schema(data: dict[str, Any], schema: dict[str, Any], optio
         }
 
 
+def _type_errors(field_name: str, field_value: Any, field_type: str, field_def: dict[str, Any]) -> list[str]:
+    """Validate the declared field type."""
+    if field_type == "string" and not isinstance(field_value, str):
+        return [f"Field '{field_name}' must be a string"]
+    if field_type == "integer" and not isinstance(field_value, int):
+        return [f"Field '{field_name}' must be an integer"]
+    if field_type == "date" and not _is_valid_date(field_value):
+        return [f"Field '{field_name}' must be a valid date"]
+    if field_type == "email" and not _is_valid_email(field_value):
+        return [f"Field '{field_name}' must be a valid email address"]
+    if field_type == "enum" and field_value not in field_def.get("values", []):
+        valid_values = ", ".join(field_def.get("values", []))
+        return [f"Field '{field_name}' must be one of: {valid_values}"]
+    return []
+
+
+def _string_constraint_errors(field_name: str, field_value: Any, field_def: dict[str, Any]) -> list[str]:
+    errors = []
+    max_length = field_def.get("max_length")
+    if max_length and len(field_value) > max_length:
+        errors.append(f"Field '{field_name}' must not exceed {max_length} characters")
+
+    pattern = field_def.get("pattern")
+    if pattern and not _matches_pattern(field_value, pattern):
+        errors.append(f"Field '{field_name}' does not match required pattern")
+    return errors
+
+
+def _integer_constraint_errors(field_name: str, field_value: Any, field_def: dict[str, Any]) -> list[str]:
+    errors = []
+    min_val = field_def.get("min")
+    max_val = field_def.get("max")
+    if min_val is not None and field_value < min_val:
+        errors.append(f"Field '{field_name}' must be at least {min_val}")
+    if max_val is not None and field_value > max_val:
+        errors.append(f"Field '{field_name}' must not exceed {max_val}")
+    return errors
+
+
+def _object_errors(field_name: str, field_value: Any, field_def: dict[str, Any]) -> list[str]:
+    """Recursively validate nested object fields."""
+    nested_fields = field_def.get("fields", [])
+    if not nested_fields:
+        return []
+    if not isinstance(field_value, dict):
+        return [f"Field '{field_name}' must be an object"]
+    nested_field_map = {f["name"]: f for f in nested_fields}
+    errors = []
+    for nested_name, nested_value in field_value.items():
+        if nested_name in nested_field_map:
+            nested_errors = _validate_field(nested_name, nested_value, nested_field_map[nested_name])
+            errors.extend([f"{field_name}.{err}" for err in nested_errors])
+    return errors
+
+
+def _constraint_errors(field_name: str, field_value: Any, field_type: str, field_def: dict[str, Any]) -> list[str]:
+    """Apply type-specific constraint checks."""
+    if field_type == "string":
+        return _string_constraint_errors(field_name, field_value, field_def)
+    if field_type == "integer":
+        return _integer_constraint_errors(field_name, field_value, field_def)
+    if field_type == "object":
+        return _object_errors(field_name, field_value, field_def)
+    return []
+
+
 def _validate_field(field_name: str, field_value: Any, field_def: dict[str, Any]) -> list[str]:
     """Validate a single field against its definition."""
-    errors = []
-    field_type = field_def.get("type", "string")
-
     try:
-        # Type validation
-        if field_type == "string" and not isinstance(field_value, str):
-            errors.append(f"Field '{field_name}' must be a string")
-        elif field_type == "integer" and not isinstance(field_value, int):
-            errors.append(f"Field '{field_name}' must be an integer")
-        elif field_type == "date" and not _is_valid_date(field_value):
-            errors.append(f"Field '{field_name}' must be a valid date")
-        elif field_type == "email" and not _is_valid_email(field_value):
-            errors.append(f"Field '{field_name}' must be a valid email address")
-        elif field_type == "enum" and field_value not in field_def.get("values", []):
-            valid_values = ", ".join(field_def.get("values", []))
-            errors.append(f"Field '{field_name}' must be one of: {valid_values}")
-
-        # Additional validations
-        if field_type == "string":
-            max_length = field_def.get("max_length")
-            if max_length and len(field_value) > max_length:
-                errors.append(f"Field '{field_name}' must not exceed {max_length} characters")
-
-            pattern = field_def.get("pattern")
-            if pattern and not _matches_pattern(field_value, pattern):
-                errors.append(f"Field '{field_name}' does not match required pattern")
-
-        elif field_type == "integer":
-            min_val = field_def.get("min")
-            max_val = field_def.get("max")
-            if min_val is not None and field_value < min_val:
-                errors.append(f"Field '{field_name}' must be at least {min_val}")
-            if max_val is not None and field_value > max_val:
-                errors.append(f"Field '{field_name}' must not exceed {max_val}")
-
-        elif field_type == "object":
-            # Recursively validate nested object
-            nested_fields = field_def.get("fields", [])
-            if nested_fields:
-                nested_field_map = {f["name"]: f for f in nested_fields}
-                if isinstance(field_value, dict):
-                    for nested_name, nested_value in field_value.items():
-                        if nested_name in nested_field_map:
-                            nested_errors = _validate_field(nested_name, nested_value, nested_field_map[nested_name])
-                            errors.extend([f"{field_name}.{err}" for err in nested_errors])
-                else:
-                    errors.append(f"Field '{field_name}' must be an object")
-
-        return errors
+        field_type = field_def.get("type", "string")
+        errors = _type_errors(field_name, field_value, field_type, field_def)
+        return errors + _constraint_errors(field_name, field_value, field_type, field_def)
 
     except Exception as e:
         logger.error(f"Error validating field {field_name}: {e}")

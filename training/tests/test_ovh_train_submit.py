@@ -98,13 +98,13 @@ def test_only_the_signed_bundle_is_uploaded_from_a_reused_stage(tmp_path: Path, 
     stage_dir = _stage_bundle(tmp_path)
     uploaded = _patch_r2(
         monkeypatch,
-        lambda kwargs: [f"{kwargs['prefix']}/{relative}" for relative in kwargs["include"]],
+        lambda kwargs: [f"{kwargs['prefix']}/{relative}" for relative in kwargs["options"].include],
     )
 
-    result = submit.submit(tag="v23-test", stage_dir=stage_dir, restage=False)
+    result = submit.submit(submit.SubmitRequest(tag="v23-test", stage_dir=stage_dir, restage=False))
 
-    assert uploaded[0][1]["include"] == submit.staged_files(stage_dir)
-    assert "data/stale-export.json" not in uploaded[0][1]["include"]
+    assert uploaded[0][1]["options"].include == submit.staged_files(stage_dir)
+    assert "data/stale-export.json" not in uploaded[0][1]["options"].include
     assert result["download_objects"] == len(submit.staged_files(stage_dir))
 
 
@@ -113,13 +113,13 @@ def test_an_upload_outside_the_signed_bundle_is_refused(tmp_path: Path, monkeypa
     _patch_r2(
         monkeypatch,
         lambda kwargs: [
-            *(f"{kwargs['prefix']}/{relative}" for relative in kwargs["include"]),
+            *(f"{kwargs['prefix']}/{relative}" for relative in kwargs["options"].include),
             f"{kwargs['prefix']}/data/stale-export.json",
         ],
     )
 
     with pytest.raises(RuntimeError, match="outside the signed bundle"):
-        submit.submit(tag="v23-test", stage_dir=stage_dir, restage=False)
+        submit.submit(submit.SubmitRequest(tag="v23-test", stage_dir=stage_dir, restage=False))
 
 
 def test_parse_overrides_reads_key_value_pairs() -> None:

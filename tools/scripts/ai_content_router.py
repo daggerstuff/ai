@@ -41,6 +41,59 @@ class AIContentRouter:
             },
         }
 
+    @staticmethod
+    def _score_rules(rules: list[tuple[bool, float]]) -> float:
+        """Sum weights for all matched scoring rules."""
+        return sum(weight for matched, weight in rules if matched)
+
+    def _score_content_formats(self, text: str, text_lower: str, sentences: list[str]) -> dict[str, float]:
+        """Compute format affinity scores for each supported content structure."""
+        has_dialogue_markers = any(marker in text for marker in [":", "Q:", "A:", "HOST:", "GUEST:"])
+        has_question_response = "?" in text and len(text.split("?")) > 1
+        has_teaching_flow = any(word in text_lower for word in ["first", "second", "next", "then", "finally"])
+        has_explanation_language = any(
+            phrase in text_lower for phrase in ["because", "the reason", "what happens", "this is why"]
+        )
+        has_narrative_elements = any(
+            phrase in text_lower for phrase in ["i remember", "there was", "i had a client", "for example"]
+        )
+        has_personal_experience = any(
+            phrase in text_lower for phrase in ["in my experience", "i've seen", "what i learned"]
+        )
+        has_direct_advice = any(
+            phrase in text_lower for phrase in ["you should", "try this", "i recommend", "what works"]
+        )
+        has_action_language = any(phrase in text_lower for phrase in ["do this", "start by", "practice", "the key is"])
+
+        format_rules = {
+            "interview_qa": [
+                (has_dialogue_markers, 0.4),
+                (has_question_response, 0.3),
+                (any(word in text_lower for word in ["asked", "question", "interviewer", "host"]), 0.3),
+            ],
+            "monologue_teaching": [
+                (has_teaching_flow, 0.3),
+                (has_explanation_language, 0.4),
+                (any(phrase in text_lower for phrase in ["let me explain", "what i want you to understand"]), 0.3),
+            ],
+            "story_narrative": [
+                (has_narrative_elements, 0.4),
+                (has_personal_experience, 0.3),
+                (any(word in text_lower for word in ["story", "example", "case", "client"]), 0.3),
+            ],
+            "explanation_educational": [
+                (has_explanation_language, 0.4),
+                (any(phrase in text_lower for phrase in ["definition", "means", "refers to", "is when"]), 0.3),
+                (len([s for s in sentences if "because" in s.lower()]) >= MIN_BECAUSE_CLAUSES, 0.3),
+            ],
+            "advice_practical": [
+                (has_direct_advice, 0.4),
+                (has_action_language, 0.3),
+                (any(phrase in text_lower for phrase in ["strategy", "approach", "technique", "method"]), 0.3),
+            ],
+        }
+        return {name: self._score_rules(rules) for name, rules in format_rules.items()}
+
     def analyze_content_structure(self, text: str, metadata: dict) -> dict:
         """AI-like analysis of content structure and context"""
         analysis = {
@@ -53,85 +106,8 @@ class AIContentRouter:
 
         text_lower = text.lower()
         sentences = [s.strip() for s in re.split(r"[.!?]+", text) if len(s.strip()) > MIN_SENTENCE_LENGTH]
+        format_scores = self._score_content_formats(text, text_lower, sentences)
 
-        # Analyze conversational structure
-        has_dialogue_markers = any(marker in text for marker in [":", "Q:", "A:", "HOST:", "GUEST:"])
-        has_question_response = "?" in text and len(text.split("?")) > 1
-
-        # Analyze teaching/explanation patterns
-        has_teaching_flow = any(word in text_lower for word in ["first", "second", "next", "then", "finally"])
-        has_explanation_language = any(
-            phrase in text_lower for phrase in ["because", "the reason", "what happens", "this is why"]
-        )
-
-        # Analyze narrative/story elements
-        has_narrative_elements = any(
-            phrase in text_lower for phrase in ["i remember", "there was", "i had a client", "for example"]
-        )
-        has_personal_experience = any(
-            phrase in text_lower for phrase in ["in my experience", "i've seen", "what i learned"]
-        )
-
-        # Analyze direct advice/guidance
-        has_direct_advice = any(
-            phrase in text_lower for phrase in ["you should", "try this", "i recommend", "what works"]
-        )
-        has_action_language = any(phrase in text_lower for phrase in ["do this", "start by", "practice", "the key is"])
-
-        # Score each format type
-        format_scores = {}
-
-        # Interview/Q&A format scoring
-        interview_score = 0
-        if has_dialogue_markers:
-            interview_score += 0.4
-        if has_question_response:
-            interview_score += 0.3
-        if any(word in text_lower for word in ["asked", "question", "interviewer", "host"]):
-            interview_score += 0.3
-        format_scores["interview_qa"] = interview_score
-
-        # Teaching/Educational format scoring
-        teaching_score = 0
-        if has_teaching_flow:
-            teaching_score += 0.3
-        if has_explanation_language:
-            teaching_score += 0.4
-        if any(phrase in text_lower for phrase in ["let me explain", "what i want you to understand"]):
-            teaching_score += 0.3
-        format_scores["monologue_teaching"] = teaching_score
-
-        # Story/Narrative format scoring
-        story_score = 0
-        if has_narrative_elements:
-            story_score += 0.4
-        if has_personal_experience:
-            story_score += 0.3
-        if any(word in text_lower for word in ["story", "example", "case", "client"]):
-            story_score += 0.3
-        format_scores["story_narrative"] = story_score
-
-        # Explanation/Educational format scoring
-        explanation_score = 0
-        if has_explanation_language:
-            explanation_score += 0.4
-        if any(phrase in text_lower for phrase in ["definition", "means", "refers to", "is when"]):
-            explanation_score += 0.3
-        if len([s for s in sentences if "because" in s.lower()]) >= MIN_BECAUSE_CLAUSES:
-            explanation_score += 0.3
-        format_scores["explanation_educational"] = explanation_score
-
-        # Advice/Practical format scoring
-        advice_score = 0
-        if has_direct_advice:
-            advice_score += 0.4
-        if has_action_language:
-            advice_score += 0.3
-        if any(phrase in text_lower for phrase in ["strategy", "approach", "technique", "method"]):
-            advice_score += 0.3
-        format_scores["advice_practical"] = advice_score
-
-        # Determine primary format
         if format_scores:
             primary_format = max(format_scores, key=format_scores.get)
             confidence = format_scores[primary_format]
@@ -145,25 +121,18 @@ class AIContentRouter:
 
     def determine_qa_strategy(self, format_type: str, text: str, _metadata: dict) -> str:
         """Determine optimal Q/A generation strategy based on format analysis"""
-
         if format_type == "interview_qa":
-            if "?" in text and len(text.split("?")) > 1:
-                return "extract_embedded_qa"
-            return "reconstruct_interview_question"
+            return (
+                "extract_embedded_qa" if "?" in text and len(text.split("?")) > 1 else "reconstruct_interview_question"
+            )
 
-        if format_type == "monologue_teaching":
-            return "create_learning_question"
-
-        if format_type == "story_narrative":
-            return "create_context_question"
-
-        if format_type == "explanation_educational":
-            return "create_understanding_question"
-
-        if format_type == "advice_practical":
-            return "create_guidance_question"
-
-        return "create_general_therapeutic_question"
+        strategy_map = {
+            "monologue_teaching": "create_learning_question",
+            "story_narrative": "create_context_question",
+            "explanation_educational": "create_understanding_question",
+            "advice_practical": "create_guidance_question",
+        }
+        return strategy_map.get(format_type, "create_general_therapeutic_question")
 
     def generate_reasoning(self, format_type: str, confidence: float, _text: str) -> str:
         """Generate human-readable reasoning for the classification"""
@@ -178,42 +147,38 @@ class AIContentRouter:
 
         return reasoning_map.get(format_type, f"General therapeutic content (confidence: {confidence:.2f})")
 
+    @staticmethod
+    def _reconstruct_interview_question(text: str) -> str | None:
+        """Reconstruct a likely interview question from topic keywords."""
+        text_lower = text.lower()
+        topic_questions = (
+            ("trauma", "Can you tell us about trauma and its impact on mental health?"),
+            ("narcissist", "What should people understand about narcissistic behavior?"),
+            ("therapy", "What's your perspective on finding effective therapy?"),
+        )
+        for keyword, question in topic_questions:
+            if keyword in text_lower:
+                return question
+        return None
+
     def generate_contextual_question(self, text: str, strategy: str, style: str) -> str:
         """Generate appropriate question based on strategy and content"""
-
         if strategy == "extract_embedded_qa":
-            # Extract actual question from interview format
             question_match = re.search(r"([^.!?]*\?)", text)
             if question_match:
                 return question_match.group(1).strip()
-
         elif strategy == "reconstruct_interview_question":
-            # Create question that would lead to this response in interview
-            if "trauma" in text.lower():
-                return "Can you tell us about trauma and its impact on mental health?"
-            if "narcissist" in text.lower():
-                return "What should people understand about narcissistic behavior?"
-            if "therapy" in text.lower():
-                return "What's your perspective on finding effective therapy?"
+            reconstructed = self._reconstruct_interview_question(text)
+            if reconstructed is not None:
+                return reconstructed
 
-        elif strategy == "create_learning_question":
-            # Create educational question for teaching content
-            return f"Can you teach me about this concept from a {style} perspective?"
-
-        elif strategy == "create_context_question":
-            # Create question that would prompt this story/example
-            return "Can you share an example that illustrates this?"
-
-        elif strategy == "create_understanding_question":
-            # Create question seeking explanation
-            return "Help me understand how this works."
-
-        elif strategy == "create_guidance_question":
-            # Create question seeking practical advice
-            return "What would you recommend in this situation?"
-
-        # Default fallback
-        return f"Can you share your insights on this from a {style} approach?"
+        strategy_templates = {
+            "create_learning_question": f"Can you teach me about this concept from a {style} perspective?",
+            "create_context_question": "Can you share an example that illustrates this?",
+            "create_understanding_question": "Help me understand how this works.",
+            "create_guidance_question": "What would you recommend in this situation?",
+        }
+        return strategy_templates.get(strategy, f"Can you share your insights on this from a {style} approach?")
 
     def process_segment(self, segment: dict) -> dict:
         """Process segment with AI-powered routing"""

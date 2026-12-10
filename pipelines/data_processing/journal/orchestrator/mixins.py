@@ -271,7 +271,6 @@ class WorkflowMixin(RetryMixin):
         description: str,
         outcome: str,
         source_id: str | None = None,
-        duration_minutes: int = 0,
     ) -> None:
         """Record a research activity entry. Implemented by the orchestrator."""
         raise NotImplementedError("log_activity must be implemented by the orchestrator")

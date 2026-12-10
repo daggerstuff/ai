@@ -42,7 +42,7 @@ async def test_api_key_auth_rejects_invalid_key() -> None:
 
 @pytest.mark.asyncio
 async def test_jwt_auth_valid_token() -> None:
-    secret = "top-secret"
+    secret = "test-hmac-secret-at-least-32-bytes-long"
     token = pyjwt.encode({"sub": "user-1", "email": "user@example.com"}, secret, algorithm="HS256")
 
     config = AuthConfig(
@@ -61,7 +61,7 @@ async def test_jwt_auth_valid_token() -> None:
 
 @pytest.mark.asyncio
 async def test_jwt_auth_missing_subject_raises() -> None:
-    secret = "top-secret"
+    secret = "test-hmac-secret-at-least-32-bytes-long"
     token = pyjwt.encode({"email": "user@example.com"}, secret, algorithm="HS256")
     config = AuthConfig(enabled=True, api_key_required=False, jwt_secret=secret)
     auth = JWTAuth(config)
@@ -74,7 +74,7 @@ async def test_jwt_auth_missing_subject_raises() -> None:
 
 @pytest.mark.asyncio
 async def test_composite_auth_falls_back_to_jwt() -> None:
-    secret = "top-secret"
+    secret = "test-hmac-secret-at-least-32-bytes-long"
     token = pyjwt.encode({"sub": "user-42"}, secret, algorithm="HS256")
     config = AuthConfig(
         enabled=True,

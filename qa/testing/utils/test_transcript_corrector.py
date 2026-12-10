@@ -5,7 +5,7 @@ from ai.tools.utilities.transcript_corrector import TranscriptCorrector
 
 def test_clean_structure_edge_cases():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", return_value=True),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=True),
         patch("builtins.open", new_callable=mock_open, read_data='{"common_misinterpretations": {"bad": "good"}}'),
     ):
         corrector = TranscriptCorrector("mock.json")
@@ -18,7 +18,7 @@ def test_clean_structure_edge_cases():
 
 def test_validate_term_coverage():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", return_value=True),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=True),
         patch(
             "builtins.open", new_callable=mock_open, read_data='{"cptsd_terms": ["trauma"], "medical_terms": ["brain"]}'
         ),
@@ -36,7 +36,7 @@ def test_validate_term_coverage():
 
 def test_apply_terminology_fixes_edge_cases():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", return_value=True),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=True),
         patch(
             "builtins.open",
             new_callable=mock_open,
@@ -51,7 +51,7 @@ def test_apply_terminology_fixes_edge_cases():
 
 def test_correct_transcript_with_punctuation_and_capitalization():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", return_value=True),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=True),
         patch("builtins.open", new_callable=mock_open, read_data="{}"),
     ):
         corrector = TranscriptCorrector("mock.json")
@@ -72,7 +72,7 @@ def test_correct_transcript_with_punctuation_and_capitalization():
 
 def test_missing_config_path_fallback():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", side_effect=[False, True]),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", side_effect=[False, True]),
         patch("builtins.open", new_callable=mock_open, read_data='{"cptsd_terms": ["trauma"]}'),
     ):
         corrector = TranscriptCorrector("mock.json")
@@ -80,7 +80,7 @@ def test_missing_config_path_fallback():
 
 
 def test_missing_config_path_fallback_both_missing():
-    with patch("tools.utilities.transcript_corrector.Path.exists", side_effect=[False, False]):
+    with patch("ai.tools.utilities.transcript_corrector.Path.exists", side_effect=[False, False]):
         corrector = TranscriptCorrector("mock.json")
         assert corrector.terms["cptsd_terms"] == []
         assert corrector.terms["medical_terms"] == []
@@ -88,7 +88,7 @@ def test_missing_config_path_fallback_both_missing():
 
 
 def test_load_terminology_not_found():
-    with patch("tools.utilities.transcript_corrector.Path.exists", return_value=False):
+    with patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=False):
         corrector = TranscriptCorrector("mock_missing.json")
         assert corrector.terms == {
             "cptsd_terms": [],
@@ -99,7 +99,7 @@ def test_load_terminology_not_found():
 
 def test_load_terminology_exception():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", return_value=True),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=True),
         patch("builtins.open", side_effect=Exception("Read error")),
     ):
         corrector = TranscriptCorrector("mock.json")
@@ -112,7 +112,7 @@ def test_load_terminology_exception():
 
 def test_contextual_correction_client_fallback():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", return_value=True),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=True),
         patch("builtins.open", new_callable=mock_open, read_data="{}"),
     ):
         corrector = TranscriptCorrector("mock.json")
@@ -131,7 +131,7 @@ def test_contextual_correction_client_fallback():
 
 def test_llm_contextual_correction_client():
     with (
-        patch("tools.utilities.transcript_corrector.Path.exists", return_value=True),
+        patch("ai.tools.utilities.transcript_corrector.Path.exists", return_value=True),
         patch("builtins.open", new_callable=mock_open, read_data="{}"),
     ):
 

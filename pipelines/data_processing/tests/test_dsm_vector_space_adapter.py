@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -16,22 +17,28 @@ def _write_json(path: Path, data) -> None:
         json.dump(data, f, ensure_ascii=False)
 
 
+@dataclass(frozen=True)
+class DiagnosisDetails:
+    threshold: str = "Repeated unexpected panic attacks"
+    duration: str = "At least 1 month"
+    symptoms: str = "Palpitations, sweating, trembling"
+
+
 def _make_diagnosis(
     name: str = "Panic Disorder",
     code: str = "F41.0",
     chapter: str = "Anxiety Disorders",
-    threshold: str = "Repeated unexpected panic attacks",
-    duration: str = "At least 1 month",
-    symptoms: str = "Palpitations, sweating, trembling",
+    details: DiagnosisDetails | None = None,
 ) -> dict:
+    cfg = details or DiagnosisDetails()
     return {
         "diagnosis_id": "DX_PANIC",
         "diagnosis_name": name,
         "diagnostic_code": code,
         "chapter_category": chapter,
-        "threshold_count": threshold,
-        "duration_rule": duration,
-        "symptoms": symptoms,
+        "threshold_count": cfg.threshold,
+        "duration_rule": cfg.duration,
+        "symptoms": cfg.symptoms,
     }
 
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -13,28 +14,36 @@ from training.launch import log_eval_tracking as tracking
 DIGEST = "0123abcd"
 
 
+@dataclass(frozen=True)
+class RunSpec:
+    release: str = "v19"
+    compare: str = "base"
+    suite: str = "crisis-dev"
+    arm_ids: tuple[str, ...] = ("base", "sft")
+    status: str = "complete"
+
+
 def write_run(
     root: Path,
     name: str,
-    *,
-    release: str = "v19",
-    compare: str = "base",
-    suite: str = "crisis-dev",
     rows: list[dict[str, Any]],
-    arm_ids: tuple[str, ...] = ("base", "sft"),
-    status: str = "complete",
+    spec: RunSpec | None = None,
 ) -> Path:
+    meta = spec or RunSpec()
     run_dir = root / name
     run_dir.mkdir(parents=True)
     manifest = {
         "schema_version": 1,
-        "run_id": f"wandb-{suite}-{release}-vs-{compare}-{DIGEST}",
-        "status": status,
+        "run_id": f"wandb-{meta.suite}-{meta.release}-vs-{meta.compare}-{DIGEST}",
+        "status": meta.status,
         "case_ids": sorted({row["case_id"] for row in rows}),
-        "arm_ids": list(arm_ids),
+        "arm_ids": list(meta.arm_ids),
         "arms": [
             {"id": "base", "model": "Qwen/Qwen3.6-35B-A3B"},
-            {"id": "sft", "model": f"wandb-artifact:///wutang/pixelated-empathy-kan28/arc-sft-baseline-{release}:v1"},
+            {
+                "id": "sft",
+                "model": f"wandb-artifact:///wutang/pixelated-empathy-kan28/arc-sft-baseline-{meta.release}:v1",
+            },
         ],
     }
     (run_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
@@ -77,12 +86,11 @@ def results_root(tmp_path: Path) -> Path:
     write_run(
         root,
         "literal-dev-v19-vs-v18",
-        compare="v18",
-        suite="literal-dev",
         rows=[
             row("case-c", "base", passed=False),
             row("case-c", "sft", passed=True),
         ],
+        spec=RunSpec(compare="v18", suite="literal-dev"),
     )
     return root
 
@@ -176,9 +184,8 @@ def test_manifest_status_is_preserved_for_the_scoreboard(results_root: Path) -> 
     write_run(
         results_root,
         "contract-dev-v19-vs-base",
-        suite="contract-dev",
         rows=[row("case-d", "sft")],
-        status="incomplete",
+        spec=RunSpec(suite="contract-dev", status="incomplete"),
     )
     runs = {run.run: run for run in tracking.discover(results_root)}
     assert runs["contract-dev-v19-vs-base"].status == "incomplete"

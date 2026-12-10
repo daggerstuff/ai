@@ -187,6 +187,29 @@ def main():
     streamer.write_jsonl("final_dataset/final_training_dataset.jsonl", final_dataset)
 
 
+def _append_converted(
+    records,
+    bucket: list[dict],
+    converter: ChatMLConverter,
+    quality: QualityFilter,
+) -> None:
+    for record in records:
+        if chatml := _convert_and_stamp(record, converter, quality):
+            bucket.append(chatml)
+
+
+_JSONL_BUCKET_SOURCES: tuple[tuple[str, str, str], ...] = (
+    ("archive/gdrive/tier1_priority/", "mental_health_conversations", "mental_health"),
+    ("datasets/training_v3/stage1_foundation/", "mental_health_conversations", "mental_health"),
+    ("datasets/training_v3/stage2_specialist_addiction/", "mental_health_conversations", "mental_health"),
+    ("datasets/training_v3/stage2_specialist_personality/", "mental_health_conversations", "mental_health"),
+    ("cot_reasoning/", "reasoning_enhancement", "cot"),
+    ("datasets/training_v3/stage4_voice_persona/", "personality_balancing", "synthetic_persona"),
+    ("datasets/consolidated/edge_cases/edge_case_output/", "edge_cases", "edge_case"),
+    ("archive/gdrive/tier3_edge_crisis/", "crisis_intervention", "crisis"),
+)
+
+
 def _collect_buckets(
     voice_ext: VoiceExtractor,
     book_ext: BookExtractor,
@@ -205,50 +228,11 @@ def _collect_buckets(
         "crisis_intervention": [],
     }
 
-    for record in voice_ext.extract_all():
-        chatml = _convert_and_stamp(record, converter, quality)
-        if chatml:
-            buckets["voice_training"].append(chatml)
+    _append_converted(voice_ext.extract_all(), buckets["voice_training"], converter, quality)
+    _append_converted(book_ext.extract_all(), buckets["psychology_knowledge"], converter, quality)
 
-    for record in book_ext.extract_all():
-        chatml = _convert_and_stamp(record, converter, quality)
-        if chatml:
-            buckets["psychology_knowledge"].append(chatml)
-
-    # Mental Health Conversations (tier1_priority dir + stage1 + stage2 dirs)
-    mh_prefixes = [
-        "archive/gdrive/tier1_priority/",
-        "datasets/training_v3/stage1_foundation/",
-        "datasets/training_v3/stage2_specialist_addiction/",
-        "datasets/training_v3/stage2_specialist_personality/",
-    ]
-    for prefix in mh_prefixes:
-        for record in data_ext.load_jsonl(prefix, "mental_health_conversations", "mental_health"):
-            chatml = _convert_and_stamp(record, converter, quality)
-            if chatml:
-                buckets["mental_health_conversations"].append(chatml)
-
-    for record in data_ext.load_jsonl("cot_reasoning/", "reasoning_enhancement", "cot"):
-        chatml = _convert_and_stamp(record, converter, quality)
-        if chatml:
-            buckets["reasoning_enhancement"].append(chatml)
-
-    for record in data_ext.load_jsonl(
-        "datasets/training_v3/stage4_voice_persona/", "personality_balancing", "synthetic_persona"
-    ):
-        chatml = _convert_and_stamp(record, converter, quality)
-        if chatml:
-            buckets["personality_balancing"].append(chatml)
-
-    for record in data_ext.load_jsonl("datasets/consolidated/edge_cases/edge_case_output/", "edge_cases", "edge_case"):
-        chatml = _convert_and_stamp(record, converter, quality)
-        if chatml:
-            buckets["edge_cases"].append(chatml)
-
-    for record in data_ext.load_jsonl("archive/gdrive/tier3_edge_crisis/", "crisis_intervention", "crisis"):
-        chatml = _convert_and_stamp(record, converter, quality)
-        if chatml:
-            buckets["crisis_intervention"].append(chatml)
+    for prefix, bucket_name, category in _JSONL_BUCKET_SOURCES:
+        _append_converted(data_ext.load_jsonl(prefix, bucket_name, category), buckets[bucket_name], converter, quality)
 
     return buckets
 

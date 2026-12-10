@@ -14,7 +14,7 @@ from typing import Any, ClassVar, NotRequired, TypedDict
 
 from ai.pipelines.data_processing.research_system.models import DatasetSource
 
-from .base_client import APIError, BaseAPIClient
+from .base_client import APIError, BaseAPIClient, RequestOptions
 
 logger = logging.getLogger(__name__)
 
@@ -292,7 +292,7 @@ class DOAJClient(BaseAPIClient):
         logger.info(f"Executing {operation_name}")
 
         try:
-            response = self._make_request(endpoint, params=query, method="POST")
+            response = self._make_request(endpoint, params=query, options=RequestOptions(method="POST"))
             data = response.json()
             results = data.get("results", [])
             logger.info(f"{operation_name} returned {len(results)} results")

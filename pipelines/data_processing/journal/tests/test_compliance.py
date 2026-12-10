@@ -12,8 +12,10 @@ from pathlib import Path
 import pytest
 
 from ai.pipelines.data_processing.journal.compliance.audit_logger import (
+    AuditEventDetails,
     AuditEventType,
     AuditLogger,
+    AuditLogQuery,
 )
 from ai.pipelines.data_processing.journal.compliance.compliance_checker import (
     ComplianceChecker,
@@ -23,6 +25,7 @@ from ai.pipelines.data_processing.journal.compliance.encryption_manager import (
 )
 from ai.pipelines.data_processing.journal.compliance.hipaa_validator import (
     HIPAAComplianceStatus,
+    HIPAAValidationContext,
     HIPAAValidator,
 )
 from ai.pipelines.data_processing.journal.compliance.license_checker import (
@@ -193,9 +196,11 @@ class TestHIPAAValidator:
         result = validator.validate_hipaa_compliance(
             source_id="test-3",
             dataset_description="Clinical trial data with patient information",
-            encryption_status={"at_rest": True, "in_transit": True},
-            access_control_status={"implemented": True},
-            audit_logging_status=True,
+            context=HIPAAValidationContext(
+                encryption_status={"at_rest": True, "in_transit": True},
+                access_control_status={"implemented": True},
+                audit_logging_status=True,
+            ),
         )
 
         assert result.contains_phi
@@ -213,10 +218,12 @@ class TestAuditLogger:
             logger = AuditLogger(log_directory=tmpdir, enable_hash_chain=True)
             entry = logger.log_event(
                 event_type=AuditEventType.DATASET_ACCESS,
-                source_id="test-1",
-                user_id="user-1",
-                action="access",
-                outcome="success",
+                context=AuditEventDetails(
+                    source_id="test-1",
+                    user_id="user-1",
+                    action="access",
+                    outcome="success",
+                ),
             )
 
             assert entry.source_id == "test-1"
@@ -243,16 +250,14 @@ class TestAuditLogger:
             logger = AuditLogger(log_directory=tmpdir)
             logger.log_event(
                 event_type=AuditEventType.DATASET_ACCESS,
-                source_id="test-1",
-                action="access",
+                context=AuditEventDetails(source_id="test-1", action="access"),
             )
             logger.log_event(
                 event_type=AuditEventType.DATASET_DOWNLOAD,
-                source_id="test-2",
-                action="download",
+                context=AuditEventDetails(source_id="test-2", action="download"),
             )
 
-            entries = logger.query_logs(source_id="test-1")
+            entries = logger.query_logs(AuditLogQuery(source_id="test-1"))
             assert len(entries) >= 1
             assert all(entry.source_id == "test-1" for entry in entries)
 
@@ -262,8 +267,7 @@ class TestAuditLogger:
             logger = AuditLogger(log_directory=tmpdir, enable_hash_chain=True)
             logger.log_event(
                 event_type=AuditEventType.DATASET_ACCESS,
-                source_id="test-1",
-                action="access",
+                context=AuditEventDetails(source_id="test-1", action="access"),
             )
 
             results = logger.verify_log_integrity()
@@ -371,7 +375,7 @@ class TestComplianceChecker:
 
             assert result.source_id == "test-2"
             # Verify audit logs were created
-            logs = audit_logger.query_logs(source_id="test-2")
+            logs = audit_logger.query_logs(AuditLogQuery(source_id="test-2"))
             assert len(logs) > 0
 
     def test_check_compliance_with_encryption(self):

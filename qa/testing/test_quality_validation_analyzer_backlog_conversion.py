@@ -4,7 +4,7 @@
 import json
 from pathlib import Path
 
-from ai.qa.reports.linear_backlog_dispatcher import LinearBacklogDispatcher
+from ai.qa.reports.linear_backlog_dispatcher import LinearBacklogDispatcher, LinearDispatcherConfig
 from ai.qa.reports.quality_validation_analyzer import QualityValidationAnalyzer, ValidationAnalysis
 
 
@@ -76,7 +76,7 @@ def test_quality_validation_report_includes_backlog_conversion(monkeypatch, tmp_
     analyzer.linear_artifact_dir = analyzer.output_dir / "linear_backlog_artifacts"
     analyzer.linear_dispatcher = LinearBacklogDispatcher(
         queue_path=str(analyzer.linear_artifact_dir / "linear_backlog_queue.jsonl"),
-        linear_api_key_env="LINEAR_API_KEY",
+        config=LinearDispatcherConfig(linear_api_key_env="LINEAR_API_KEY"),
     )
 
     analyses = {

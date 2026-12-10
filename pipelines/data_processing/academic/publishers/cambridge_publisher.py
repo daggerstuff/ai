@@ -174,58 +174,59 @@ class CambridgePublisher(BasePublisher):
             logger.error(f"Cambridge search error: {e}")
             return []
 
+    @staticmethod
+    def _extract_authors(creators: list[Any]) -> list[str]:
+        authors = []
+        for creator in creators:
+            if isinstance(creator, dict):
+                if name := creator.get("name", ""):
+                    authors.append(name)
+            elif isinstance(creator, str):
+                authors.append(creator)
+        return authors
+
+    @staticmethod
+    def _extract_year(pub_date: str) -> int:
+        if pub_date:
+            with contextlib.suppress(ValueError, IndexError):
+                return int(pub_date.split("-", maxsplit=1)[0])
+        return 0
+
+    @staticmethod
+    def _extract_identifiers(identifiers: list[Any]) -> tuple[str | None, str | None]:
+        isbn = None
+        doi = None
+        for identifier in identifiers:
+            if not isinstance(identifier, dict):
+                continue
+            id_type = identifier.get("type", "").lower()
+            id_value = identifier.get("value", "")
+            if "isbn" in id_type:
+                isbn = id_value
+            elif "doi" in id_type:
+                doi = id_value
+        return isbn, doi
+
+    @staticmethod
+    def _extract_keywords(subjects: list[Any]) -> list[str]:
+        keywords = []
+        for subject in subjects:
+            if isinstance(subject, dict):
+                keywords.append(subject.get("name", ""))
+            elif isinstance(subject, str):
+                keywords.append(subject)
+        return keywords
+
     def _parse_cambridge_record(self, record: dict[str, Any], _original_query: str) -> BookMetadata | None:
         """Parse a Cambridge API record into BookMetadata"""
         try:
-            # Extract basic info
             title = record.get("title", "Unknown Title")
-
-            # Extract authors
-            authors = []
-            creators = record.get("creators", [])
-            for creator in creators:
-                if isinstance(creator, dict):
-                    name = creator.get("name", "")
-                    if name:
-                        authors.append(name)
-                elif isinstance(creator, str):
-                    authors.append(creator)
-
-            # Extract publication info
-            pub_date = record.get("publishedDate", "")
-            pub_year = 0
-            if pub_date:
-                with contextlib.suppress(ValueError, IndexError):
-                    pub_year = int(pub_date.split("-")[0])
-
-            # Extract identifiers
-            isbn = None
-            doi = None
-
-            identifiers = record.get("identifiers", [])
-            for identifier in identifiers:
-                if isinstance(identifier, dict):
-                    id_type = identifier.get("type", "").lower()
-                    id_value = identifier.get("value", "")
-
-                    if "isbn" in id_type:
-                        isbn = id_value
-                    elif "doi" in id_type:
-                        doi = id_value
-
-            # Extract abstract
+            authors = self._extract_authors(record.get("creators", []))
+            pub_year = self._extract_year(record.get("publishedDate", ""))
+            isbn, doi = self._extract_identifiers(record.get("identifiers", []))
             abstract = record.get("abstract") or record.get("description")
+            keywords = self._extract_keywords(record.get("subjects", []))
 
-            # Extract subjects/keywords
-            subjects = record.get("subjects", [])
-            keywords = []
-            for subject in subjects:
-                if isinstance(subject, dict):
-                    keywords.append(subject.get("name", ""))
-                elif isinstance(subject, str):
-                    keywords.append(subject)
-
-            # Create metadata
             metadata = BookMetadata(
                 title=title,
                 authors=authors,
@@ -242,12 +243,9 @@ class CambridgePublisher(BasePublisher):
                 raw_metadata=record,
             )
 
-            # Assess therapeutic relevance
             relevance_score = self.assess_therapeutic_relevance(title=title, abstract=abstract or "", keywords=keywords)
-
             metadata.therapeutic_relevance_score = relevance_score
 
-            # Assign to stage based on relevance
             if relevance_score >= RELEVANCE_HIGH_MIN:
                 metadata.stage_assignment = "stage2_therapeutic_expertise"
             elif relevance_score >= RELEVANCE_MEDIUM_MIN:

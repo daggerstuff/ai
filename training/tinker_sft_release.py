@@ -133,20 +133,42 @@ def load_datums(dataset_dir: Path, limit: int | None = None) -> list[dict[str, A
     return rows
 
 
+@dataclass(frozen=True)
+class PlanConfig:
+    """Hyperparameter and sampling overrides for ``plan_run``."""
+
+    batch_size: int = BATCH_SIZE
+    rank: int = DEFAULT_RANK
+    seed: int = DEFAULT_SEED
+    limit: int | None = None
+
+
+@dataclass(frozen=True)
+class TrainOptions:
+    """Transport, logging, and checkpoint configuration for ``train``."""
+
+    service: Any | None = None
+    tinker: Any | None = None
+    run: Any | None = None
+    log: Any = print
+    save_every: int = 0
+    run_prefix: str = "tinker"
+    schema: str = RUN_SCHEMA
+    run_name: str | None = None
+
+
 def plan_run(
     dataset_dir: Path = DEFAULT_OUT_DIR,
     *,
     base_model: str | None = None,
-    batch_size: int = BATCH_SIZE,
-    rank: int = DEFAULT_RANK,
-    seed: int = DEFAULT_SEED,
-    limit: int | None = None,
+    config: PlanConfig | None = None,
 ) -> Plan:
     """Return the plan for this export, verifying the export against its record.
 
     ``base_model=None`` trusts the model named in the export record; passing a
     model explicitly only asserts it matches.
     """
+    cfg = config or PlanConfig()
     record_path = dataset_dir / RECORD_NAME
     if not record_path.exists():
         raise PlanError(f"{record_path} is missing; run export_tinker_release.py first")
@@ -159,19 +181,19 @@ def plan_run(
     if actual_sha != record.get("sha256"):
         raise PlanError(f"{datum_path} sha256 is {actual_sha}, the record says {record.get('sha256')}")
 
-    rows = load_datums(dataset_dir, limit)
+    rows = load_datums(dataset_dir, cfg.limit)
     if not rows:
         raise PlanError(f"{datum_path} has no datums")
-    if limit is None and len(rows) != record.get("datums"):
+    if cfg.limit is None and len(rows) != record.get("datums"):
         raise PlanError(f"{datum_path} has {len(rows)} datums, the record says {record.get('datums')}")
 
     trained = sum(sum(row["weights"]) for row in rows)
-    if limit is None and trained != record.get("counts", {}).get("trained_tokens"):
+    if cfg.limit is None and trained != record.get("counts", {}).get("trained_tokens"):
         raise PlanError(
             f"{datum_path} trains {trained} tokens, the record says {record.get('counts', {}).get('trained_tokens')}"
         )
 
-    steps = total_batch(len(rows), batch_size)
+    steps = total_batch(len(rows), cfg.batch_size)
     try:
         schedule = learning_rate_schedule(steps)
         degenerate = False
@@ -188,11 +210,11 @@ def plan_run(
         base_model=record_model or base_model or DEFAULT_BASE_MODEL,
         datums=len(rows),
         trained_tokens=trained,
-        batch_size=batch_size,
+        batch_size=cfg.batch_size,
         steps=steps,
         schedule=schedule,
-        rank=rank,
-        seed=seed,
+        rank=cfg.rank,
+        seed=cfg.seed,
         release_id=record.get("source_release_id"),
         recipe_degenerate=degenerate,
     )
@@ -278,23 +300,18 @@ def check_api(
 def train(
     plan: Plan,
     *,
-    service: Any | None = None,
-    tinker: Any | None = None,
-    run: Any | None = None,
-    log: Any = print,
-    save_every: int = 0,
-    run_prefix: str = "tinker",
-    schema: str = RUN_SCHEMA,
-    run_name: str | None = None,
+    options: TrainOptions | None = None,
 ) -> dict[str, Any]:
     """Run the plan against Tinker and return the run record.
 
-    ``run_prefix`` and ``schema`` name the run and stamp the record, so a
-    transport that reuses this loop (Fireworks) can label its own provenance
-    instead of inheriting Tinker's. ``run_name`` overrides the derived name
-    when the backend constrains checkpoint names.
+    ``options.run_prefix`` and ``options.schema`` name the run and stamp the
+    record, so a transport that reuses this loop (Fireworks) can label its own
+    provenance instead of inheriting Tinker's. ``options.run_name`` overrides
+    the derived name when the backend constrains checkpoint names.
     """
-    tinker = tinker or importlib.import_module("tinker")
+    opts = options or TrainOptions()
+    tinker = opts.tinker or importlib.import_module("tinker")
+    service = opts.service
     if service is None:
         service = tinker.ServiceClient(
             base_url=os.environ.get("TINKER_BASE_URL") or DEFAULT_BASE_URL,
@@ -302,7 +319,7 @@ def train(
         )
 
     rows = load_datums(plan.dataset_dir, plan.datums)
-    run_name = run_name or f"{run_prefix}-{plan.release_id or plan.dataset_dir.name}"
+    run_name = opts.run_name or f"{opts.run_prefix}-{plan.release_id or plan.dataset_dir.name}"
     client = service.create_lora_training_client(
         base_model=plan.base_model,
         rank=plan.rank,
@@ -321,22 +338,22 @@ def train(
         loss = _loss(result)
         if loss is not None:
             losses.append(loss)
-        log(
+        opts.log(
             f"step {step + 1}/{plan.steps} rows {len(batch)} "
             f"lr {learning_rate:.3g} loss {loss if loss is not None else 'n/a'}"
         )
-        if run is not None:
+        if opts.run is not None:
             scalars: dict[str, float] = {"train/step": float(step + 1), "train/lr": learning_rate}
             if loss is not None:
                 scalars["train/loss"] = loss
-            run.log(scalars)
-        if save_every and (step + 1) % save_every == 0 and step + 1 < plan.steps:
+            opts.run.log(scalars)
+        if opts.save_every and (step + 1) % opts.save_every == 0 and step + 1 < plan.steps:
             client.save_state(name=f"{run_name}-step{step + 1}").result()
 
     sampling = client.save_weights_for_sampler(name=run_name).result()
     state = client.save_state(name=f"{run_name}-final").result()
     record = {
-        "schema": schema,
+        "schema": opts.schema,
         "run_name": run_name,
         "plan": plan.to_dict(),
         "losses": losses,
@@ -344,9 +361,9 @@ def train(
         "sampling_path": getattr(sampling, "path", None),
         "state_path": getattr(state, "path", None),
     }
-    if run is not None:
-        run.config.update({"sampling_path": record["sampling_path"]})
-        run.finish()
+    if opts.run is not None:
+        opts.run.config.update({"sampling_path": record["sampling_path"]})
+        opts.run.finish()
     return record
 
 
@@ -356,6 +373,7 @@ def _wandb_run(plan: Plan, name: str) -> Any:
     if not api_key:
         return None
     import wandb
+
     from training.launch.log_eval_tracking import ENTITY, PROJECT
 
     return wandb.init(
@@ -400,10 +418,12 @@ def main(argv: list[str] | None = None) -> int:
     plan = plan_run(
         args.dataset_dir,
         base_model=args.base_model,
-        batch_size=args.batch_size,
-        rank=args.rank,
-        seed=args.seed,
-        limit=args.limit,
+        config=PlanConfig(
+            batch_size=args.batch_size,
+            rank=args.rank,
+            seed=args.seed,
+            limit=args.limit,
+        ),
     )
     print(json.dumps(plan.to_dict(), indent=2, sort_keys=True))
     if plan.recipe_degenerate:
@@ -419,7 +439,7 @@ def main(argv: list[str] | None = None) -> int:
     name = f"tinker-{plan.release_id or plan.dataset_dir.name}"
     run = None if args.no_wandb else _wandb_run(plan, name)
     try:
-        record = train(plan, run=run, save_every=args.save_every)
+        record = train(plan, options=TrainOptions(run=run, save_every=args.save_every))
     finally:
         if run is not None:
             run.finish()

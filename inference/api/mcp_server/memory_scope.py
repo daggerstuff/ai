@@ -60,28 +60,14 @@ def build_scope_metadata(
     return metadata
 
 
-def scope_from_kwargs(
-    *,
-    user_id: str,
-    org_id: str | None = None,
-    project_id: str | None = None,
-    agent_id: str | None = None,
-    run_id: str | None = None,
-    session_id: str | None = None,
-    visibility: str = "private",
-    include_shared: bool = True,
-) -> MemoryScope:
-    """Build canonical scope from common keyword args."""
-    return MemoryScope(
-        user_id=user_id,
-        org_id=org_id,
-        project_id=project_id,
-        agent_id=agent_id,
-        run_id=run_id,
-        session_id=session_id,
-        visibility=visibility,
-        include_shared=include_shared,
-    )
+def scope_from_kwargs(*, user_id: str, **fields: Any) -> MemoryScope:
+    """Build canonical scope from common keyword args.
+
+    ``fields`` mirrors the optional ``MemoryScope`` attributes
+    (``org_id``, ``project_id``, ``agent_id``, ``run_id``, ``session_id``,
+    ``visibility``, ``include_shared``).
+    """
+    return MemoryScope(user_id=user_id, **fields)
 
 
 def scope_input_schema_properties(

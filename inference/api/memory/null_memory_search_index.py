@@ -1,11 +1,22 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 
 from .null_memory_record import NullMemoryRecord
 
 _MAX_INDEXED_TOKENS_PER_RECORD = 128
 _MAX_INDEXED_TAGS_PER_RECORD = 32
+
+
+@dataclass(frozen=True)
+class NullSearchFilter:
+    """Candidate-matching criteria shared by index lookups."""
+
+    query_lower: str = ""
+    tags: tuple[str, ...] = ()
+    tags_match: str = "any"
+    query_match: str = "all"
 
 
 class NullMemorySearchIndex:
@@ -75,27 +86,24 @@ class NullMemorySearchIndex:
         *,
         user_id: str,
         record_ids: set[str],
-        query_lower: str,
-        tags: tuple[str, ...] = (),
-        tags_match: str = "any",
-        query_match: str = "all",
+        search: NullSearchFilter,
     ) -> tuple[str, ...]:
         candidates = set(record_ids)
 
-        query_tokens = tuple(token for token in query_lower.split() if token)
+        query_tokens = tuple(token for token in search.query_lower.split() if token)
         if query_tokens:
             token_ids = self._candidate_ids_for_terms(
                 index=self._tokens.get(user_id, {}),
                 terms=query_tokens,
-                match_mode=query_match,
+                match_mode=search.query_match,
             )
             candidates &= token_ids
 
-        if tags:
+        if search.tags:
             tag_ids = self._candidate_ids_for_terms(
                 index=self._tags.get(user_id, {}),
-                terms=tags,
-                match_mode=tags_match,
+                terms=search.tags,
+                match_mode=search.tags_match,
             )
             candidates &= tag_ids
 
@@ -106,18 +114,12 @@ class NullMemorySearchIndex:
         *,
         user_id: str,
         records: dict[str, NullMemoryRecord],
-        query_lower: str,
-        tags: tuple[str, ...] = (),
-        tags_match: str = "any",
-        query_match: str = "all",
+        search: NullSearchFilter,
     ) -> tuple[str, ...]:
         candidate_ids = self.candidate_ids(
             user_id=user_id,
             record_ids=set(records.keys()),
-            query_lower=query_lower,
-            tags=tags,
-            tags_match=tags_match,
-            query_match=query_match,
+            search=search,
         )
         return tuple(memory_id for memory_id in candidate_ids if memory_id in records)
 

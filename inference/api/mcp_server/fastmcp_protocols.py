@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any, Protocol, runtime_checkable
 
+from ai.research.base import MemoryScopeParams, ScopedMemoryQuery, ScopedSearchQuery
+
 
 @runtime_checkable
 class MemoryCreator(Protocol):
@@ -55,19 +57,7 @@ class ScopedMemoryCreator(MemoryCreator, Protocol):
 
 @runtime_checkable
 class ScopedMemorySearcher(Protocol):
-    def search_memories_scoped(
-        self,
-        *,
-        query: str,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        limit: int = 10,
-    ) -> list[dict[str, Any]]: ...
+    def search_memories_scoped(self, *, search: ScopedSearchQuery) -> list[dict[str, Any]]: ...
 
 
 @runtime_checkable
@@ -93,18 +83,7 @@ class LegacyMemorySearcher(Protocol):
 
 @runtime_checkable
 class ScopedMemoryLister(Protocol):
-    def get_all_memories_scoped(
-        self,
-        *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        limit: int = 100,
-    ) -> list[dict[str, Any]]: ...
+    def get_all_memories_scoped(self, *, query: ScopedMemoryQuery) -> list[dict[str, Any]]: ...
 
 
 @runtime_checkable
@@ -118,17 +97,7 @@ class BasicMemoryLister(Protocol):
 
 @runtime_checkable
 class ScopedMemoryCategoryCounter(Protocol):
-    def count_memories_by_category_scoped(
-        self,
-        *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-    ) -> dict[str, int]: ...
+    def count_memories_by_category_scoped(self, *, scope: MemoryScopeParams) -> dict[str, int]: ...
 
 
 @runtime_checkable

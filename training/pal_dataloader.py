@@ -81,6 +81,18 @@ def messages_to_text(messages: list[dict[str, str]]) -> str:
     return "".join(parts)
 
 
+def _is_valid_message_list(messages: Any) -> bool:
+    if not isinstance(messages, list) or not messages:
+        return False
+    return all(
+        isinstance(msg, dict)
+        and msg.get("role") in VALID_ROLES
+        and isinstance(msg.get("content"), str)
+        and bool(msg["content"])
+        for msg in messages
+    )
+
+
 def validate_pal_sft_record(record: Any) -> bool:
     """Return ``True`` if *record* matches the PAL SFT schema.
 
@@ -90,18 +102,7 @@ def validate_pal_sft_record(record: Any) -> bool:
     """
     if not isinstance(record, dict):
         return False
-    messages = record.get("messages")
-    if not isinstance(messages, list) or not messages:
-        return False
-    for msg in messages:
-        if not isinstance(msg, dict):
-            return False
-        if msg.get("role") not in VALID_ROLES:
-            return False
-        content = msg.get("content")
-        if not isinstance(content, str) or not content:
-            return False
-    return True
+    return _is_valid_message_list(record.get("messages"))
 
 
 def validate_pal_dpo_record(record: Any) -> bool:
@@ -110,19 +111,7 @@ def validate_pal_dpo_record(record: Any) -> bool:
         return False
     if not isinstance(record.get("prompt"), str) or not record["prompt"]:
         return False
-    for key in ("chosen", "rejected"):
-        turns = record.get(key)
-        if not isinstance(turns, list) or not turns:
-            return False
-        for msg in turns:
-            if not isinstance(msg, dict):
-                return False
-            if msg.get("role") not in VALID_ROLES:
-                return False
-            content = msg.get("content")
-            if not isinstance(content, str) or not content:
-                return False
-    return True
+    return all(_is_valid_message_list(record.get(key)) for key in ("chosen", "rejected"))
 
 
 def _iter_jsonl(path: Path) -> Iterable[dict[str, Any]]:

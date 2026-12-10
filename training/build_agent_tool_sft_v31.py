@@ -51,8 +51,10 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import build_agent_tool_sft_v9 as v9
-import build_agent_tool_sft_v22 as v22
+import agent_tool_sft_chain as _chain
+
+v9 = _chain.v9
+v22 = _chain.v22
 import build_agent_tool_sft_v29 as v29
 import build_agent_tool_sft_v30 as v30
 import strict_crisis_gate as gate

@@ -14,6 +14,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -364,37 +365,40 @@ class UnifiedMemoryAdapter:
 
         return results
 
+    @dataclass(frozen=True)
+    class MemoryListFilters:
+        """Optional filtering and pagination options for listing user memories."""
+
+        category: str | None = None
+        scope: MemoryScope | None = None
+        min_importance: float | None = None
+        limit: int = 50
+        offset: int = 0
+
     def list_user_memories(
         self,
         user_id: str,
         tenant_id: str = "default",
-        category: str | None = None,
-        scope: MemoryScope | None = None,
-        min_importance: float | None = None,
-        limit: int = 50,
-        offset: int = 0,
+        filters: MemoryListFilters | None = None,
     ) -> list[UnifiedMemory]:
         """
         List memories for a user with optional filters.
 
         Args:
-            user_id:        Target user.
-            tenant_id:      Tenant for hard isolation.
-            category:       Filter by category label (e.g. 'crisis', 'fact').
-            scope:          Filter by memory scope (session / arc / trait / fact).
-            min_importance: Only return memories with importance ≥ this value.
-            limit:          Maximum number of results.
-            offset:         Number of documents to skip (for pagination).
+            user_id:   Target user.
+            tenant_id: Tenant for hard isolation.
+            filters:   Optional category/scope/importance/pagination filters.
         """
+        opts = filters or self.MemoryListFilters()
         query: dict[str, Any] = {"userId": user_id, "tenantId": tenant_id}
-        if category:
-            query["category"] = category
-        if scope is not None:
-            query["scope"] = scope.value
-        if min_importance is not None:
-            query["importance"] = {"$gte": min_importance}
+        if opts.category:
+            query["category"] = opts.category
+        if opts.scope is not None:
+            query["scope"] = opts.scope.value
+        if opts.min_importance is not None:
+            query["importance"] = {"$gte": opts.min_importance}
 
-        cursor = self._collection().find(query).sort("createdAt", -1).skip(offset).limit(limit)
+        cursor = self._collection().find(query).sort("createdAt", -1).skip(opts.offset).limit(opts.limit)
 
         results = []
         for doc in cursor:

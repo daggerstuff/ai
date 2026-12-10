@@ -3,13 +3,11 @@ from pathlib import Path
 import pytest
 
 from ai.pipelines.data_processing.dataset_adapters.addiction_stories_adapter import (
-    AddictionStoriesAdapter as LegacyAddictionAdapter,
+    AddictionStoriesAdapter,
 )
 from ai.pipelines.data_processing.dataset_adapters.personalitydbench_adapter import (
-    PersonalityDBenchAdapter as LegacyPersonaAdapter,
+    PersonalityDBenchAdapter,
 )
-from ai.sourcing.dataset_adapters.addiction_stories_adapter import AddictionStoriesAdapter
-from ai.sourcing.dataset_adapters.personalitydbench_adapter import PersonalityDBenchAdapter
 from training.curate_pipeline import (
     SYSTEM_PROMPTS,
     classify_tier,
@@ -19,11 +17,8 @@ from training.curate_pipeline import (
 )
 
 
-@pytest.mark.parametrize("adapter_type", [AddictionStoriesAdapter, LegacyAddictionAdapter])
-def test_source_classification_does_not_become_a_reviewed_therapy_target(
-    tmp_path: Path, adapter_type: type[AddictionStoriesAdapter] | type[LegacyAddictionAdapter]
-) -> None:
-    adapter = adapter_type("addiction_stories", tmp_path)
+def test_source_classification_does_not_become_a_reviewed_therapy_target(tmp_path: Path) -> None:
+    adapter = AddictionStoriesAdapter("addiction_stories", tmp_path)
     records = adapter.validate(
         adapter.convert_to_chatml([{"text": "A fictional source narrative.", "label": "Not Mentioned"}])
     )
@@ -38,11 +33,8 @@ def test_source_classification_does_not_become_a_reviewed_therapy_target(
     assert curated["provenance"] == record["provenance"]
 
 
-@pytest.mark.parametrize("adapter_type", [PersonalityDBenchAdapter, LegacyPersonaAdapter])
-def test_patient_persona_survives_clinical_curation_and_alpaca_conversion(
-    tmp_path: Path, adapter_type: type[PersonalityDBenchAdapter] | type[LegacyPersonaAdapter]
-) -> None:
-    adapter = adapter_type("personalitydbench", tmp_path)
+def test_patient_persona_survives_clinical_curation_and_alpaca_conversion(tmp_path: Path) -> None:
+    adapter = PersonalityDBenchAdapter("personalitydbench", tmp_path)
     records = adapter.validate(
         adapter.convert_to_chatml(
             [
@@ -69,20 +61,14 @@ def test_patient_persona_survives_clinical_curation_and_alpaca_conversion(
     assert to_chatml_from_alpaca(alpaca)["provenance"] == record["provenance"]
 
 
-@pytest.mark.parametrize("adapter_type", [PersonalityDBenchAdapter, LegacyPersonaAdapter])
-def test_missing_patient_response_does_not_invent_a_diagnostic_target(
-    tmp_path: Path, adapter_type: type[PersonalityDBenchAdapter] | type[LegacyPersonaAdapter]
-) -> None:
-    adapter = adapter_type("personalitydbench", tmp_path)
+def test_missing_patient_response_does_not_invent_a_diagnostic_target(tmp_path: Path) -> None:
+    adapter = PersonalityDBenchAdapter("personalitydbench", tmp_path)
 
     assert adapter.convert_to_chatml([{"type": "steering", "prompt": "Hello", "pd_label": "avoidant"}]) == []
 
 
-@pytest.mark.parametrize("adapter_type", [AddictionStoriesAdapter, LegacyAddictionAdapter])
-def test_unlabelled_story_does_not_invent_a_classification_target(
-    tmp_path: Path, adapter_type: type[AddictionStoriesAdapter] | type[LegacyAddictionAdapter]
-) -> None:
-    adapter = adapter_type("addiction_stories", tmp_path)
+def test_unlabelled_story_does_not_invent_a_classification_target(tmp_path: Path) -> None:
+    adapter = AddictionStoriesAdapter("addiction_stories", tmp_path)
 
     assert adapter.convert_to_chatml([{"text": "An unlabelled fictional story."}]) == []
 

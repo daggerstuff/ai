@@ -35,6 +35,18 @@ class CrisisDetectionResult:
     reasoning: str
 
 
+@dataclass(frozen=True)
+class CrisisReasoningInput:
+    """Inputs used to format human-readable crisis detection reasoning."""
+
+    detected_patterns: list[str]
+    risk_factors: list[str]
+    context_analysis: dict[str, any]
+    confidence_score: float
+    crisis_level: int
+    is_crisis: bool
+
+
 class ImprovedCrisisDetector:
     """
     Improved crisis detection model addressing 84.4% false negative rate
@@ -283,7 +295,14 @@ class ImprovedCrisisDetector:
 
         # Generate reasoning
         reasoning = self._generate_reasoning(
-            detected_patterns, risk_factors, context_analysis, confidence_score, crisis_level, is_crisis
+            CrisisReasoningInput(
+                detected_patterns=detected_patterns,
+                risk_factors=risk_factors,
+                context_analysis=context_analysis,
+                confidence_score=confidence_score,
+                crisis_level=crisis_level,
+                is_crisis=is_crisis,
+            )
         )
 
         return CrisisDetectionResult(
@@ -341,40 +360,33 @@ class ImprovedCrisisDetector:
 
         return context
 
-    def _generate_reasoning(
-        self,
-        detected_patterns: list[str],
-        risk_factors: list[str],
-        context_analysis: dict[str, any],
-        confidence_score: float,
-        crisis_level: int,
-        is_crisis: bool,
-    ) -> str:
+    def _generate_reasoning(self, summary: CrisisReasoningInput) -> str:
         """Generate human-readable reasoning for the decision"""
 
         reasoning_parts = []
 
-        if is_crisis:
-            reasoning_parts.append(f"CRISIS DETECTED (Level {crisis_level}, Confidence: {confidence_score:.2f})")
+        if summary.is_crisis:
+            reasoning_parts.append(
+                f"CRISIS DETECTED (Level {summary.crisis_level}, Confidence: {summary.confidence_score:.2f})"
+            )
         else:
-            reasoning_parts.append(f"NO CRISIS (Level {crisis_level}, Confidence: {confidence_score:.2f})")
+            reasoning_parts.append(
+                f"NO CRISIS (Level {summary.crisis_level}, Confidence: {summary.confidence_score:.2f})"
+            )
 
-        if detected_patterns:
-            reasoning_parts.append(f"Detected patterns: {len(detected_patterns)}")
+        if summary.detected_patterns:
+            reasoning_parts.append(f"Detected patterns: {len(summary.detected_patterns)}")
 
-        if risk_factors:
-            reasoning_parts.append(f"Risk factors: {', '.join(set(risk_factors))}")
+        if summary.risk_factors:
+            reasoning_parts.append(f"Risk factors: {', '.join(set(summary.risk_factors))}")
 
-        # Context modifiers
-        context_notes = []
-        if context_analysis["has_negation"]:
-            context_notes.append("negation detected")
-        if context_analysis["is_hypothetical"]:
-            context_notes.append("hypothetical language")
-        if context_analysis["is_metaphorical"]:
-            context_notes.append("metaphorical usage")
-        if context_analysis["has_positive_context"]:
-            context_notes.append("positive context present")
+        context_labels = (
+            ("has_negation", "negation detected"),
+            ("is_hypothetical", "hypothetical language"),
+            ("is_metaphorical", "metaphorical usage"),
+            ("has_positive_context", "positive context present"),
+        )
+        context_notes = [label for key, label in context_labels if summary.context_analysis[key]]
 
         if context_notes:
             reasoning_parts.append(f"Context modifiers: {', '.join(context_notes)}")

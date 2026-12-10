@@ -119,6 +119,74 @@ def check_toxicity(text: str) -> bool:
 # ---------------------------------------------------------------------------
 
 
+def _is_near_duplicate_variant(variant: str, synthetic: list[dict[str, Any]]) -> bool:
+    new_words = set(variant.lower().split())
+    if not new_words:
+        return False
+    recent = synthetic[-DEDUP_LOOKBACK_COUNT:] if len(synthetic) >= DEDUP_LOOKBACK_COUNT else synthetic
+    for existing in recent:
+        existing_words = set(existing.get("content", "").lower().split())
+        if existing_words:
+            overlap = len(existing_words & new_words) / len(existing_words | new_words)
+            if overlap > ROUGE_L_SIMILARITY_MAX:
+                return True
+    return False
+
+
+def _build_self_instruct_record(
+    seed: dict[str, Any],
+    synthetic: list[dict[str, Any]],
+    stage1_index: NearDuplicateIndex,
+    seen_hashes: set[str],
+) -> dict[str, Any] | None:
+    variant = generate_variant(seed["prompt"])
+    if len(variant) < MIN_VARIANT_CHARS or _is_near_duplicate_variant(variant, synthetic) or check_toxicity(variant):
+        return None
+
+    record: dict[str, Any] = {
+        "source": "synthetic_sdg",
+        "task_type": "sft",
+        "messages": [
+            {"role": "user", "content": seed["prompt"]},
+            {"role": "assistant", "content": variant},
+        ],
+        "mi_quality": "low",
+        "clinical_reviewed": False,
+        "annotation_stage": "v1_initial",
+        "created_by": "sdg_self_instruct_pix4345",
+    }
+
+    try:
+        stage1_result = run_stage1_on_record(record, dedup_index=stage1_index)
+        if stage1_result.verdict == FilterVerdict.DROP:
+            return None
+        if (
+            stage1_result.transformed_text is not None
+            and record["messages"]
+            and len(record["messages"]) >= MIN_MESSAGES_FOR_STAGE1
+        ):
+            record["messages"][1]["content"] = stage1_result.transformed_text
+    except Exception:
+        return None
+
+    h = _content_hash(record)
+    if h in seen_hashes:
+        return None
+    seen_hashes.add(h)
+
+    record["provenance"] = {
+        "source_url": "synthetic_sdg",
+        "source_type": "synthetic_sdg",
+        "acquired_at": __import__("datetime").datetime.utcnow().isoformat() + "Z",
+        "pipeline_version": "pix4345-sdg",
+        "license": "NOASSERTION",
+        "transformations": ["sdg_self_instruct_pix4345"],
+    }
+    record["quality_score"] = 0.75
+    record["fleiss_kappa"] = None
+    return record
+
+
 def expand_seeds(
     seeds_path: Path = SEEDS_PATH,
     k: int = EXPANSION_K,
@@ -147,93 +215,13 @@ def expand_seeds(
         if len(synthetic) >= target_count:
             break
 
-        # Cycle through seeds
-        seed_index = iteration % len(seeds)
-        seed = seeds[seed_index]
-
-        # Generate k variants per seed
+        seed = seeds[iteration % len(seeds)]
         for _ in range(k):
             if len(synthetic) >= target_count:
                 break
-
-            # Generate variant
-            variant = generate_variant(seed["prompt"])
-
-            # Length check
-            if len(variant) < MIN_VARIANT_CHARS:
-                continue
-
-            # ROUGE-L dedup vs existing synthetic (simple check)
-            skip = False
-            for existing in synthetic[-DEDUP_LOOKBACK_COUNT:] if len(synthetic) >= DEDUP_LOOKBACK_COUNT else synthetic:
-                # Simple word-overlap dedup
-                existing_words = set(existing.get("content", "").lower().split())
-                new_words = set(variant.lower().split())
-                if existing_words and new_words:
-                    overlap = len(existing_words & new_words) / len(existing_words | new_words)
-                    if overlap > ROUGE_L_SIMILARITY_MAX:
-                        skip = True
-                        break
-            if skip:
-                continue
-
-            # Toxicity check
-            if check_toxicity(variant):
-                continue
-
-            # Build record
-            record = {
-                "source": "synthetic_sdg",
-                "task_type": "sft",
-                "messages": [
-                    {"role": "user", "content": seed["prompt"]},
-                    {"role": "assistant", "content": variant},
-                ],
-                "mi_quality": "low",
-                "clinical_reviewed": False,
-                "annotation_stage": "v1_initial",
-                "created_by": "sdg_self_instruct_pix4345",
-            }
-
-            # Stage 1 QA filters (language → PII → toxicity → dedup)
-            try:
-                stage1_result = run_stage1_on_record(record, dedup_index=stage1_index)
-                if stage1_result.verdict == FilterVerdict.DROP:
-                    continue  # language/PII/toxicity filter dropped it
-                # Apply transformed text if available
-                if (
-                    stage1_result.transformed_text is not None
-                    and record["messages"]
-                    and len(record["messages"]) >= MIN_MESSAGES_FOR_STAGE1
-                ):
-                    record["messages"][1]["content"] = stage1_result.transformed_text
-            except Exception:
-                continue  # skip on filter error
-
-            # Dedup hash check
-            h = _content_hash(record)
-            if h in seen_hashes:
-                continue
-            seen_hashes.add(h)
-
-            # Build provenance dict directly (avoiding provenance module source_url requirement)
-            provenance_dict = {
-                "source_url": "synthetic_sdg",
-                "source_type": "synthetic_sdg",
-                "acquired_at": __import__("datetime").datetime.utcnow().isoformat() + "Z",
-                "pipeline_version": "pix4345-sdg",
-                "license": "NOASSERTION",
-                "transformations": ["sdg_self_instruct_pix4345"],
-            }
-            record["provenance"] = provenance_dict
-
-            # Quality score placeholder (will be populated by dual judge later)
-            record["quality_score"] = 0.75  # baseline for self-instruct
-
-            # Fleiss kappa placeholder (will be set by IAA module later)
-            record["fleiss_kappa"] = None
-
-            synthetic.append(record)
+            record = _build_self_instruct_record(seed, synthetic, stage1_index, seen_hashes)
+            if record is not None:
+                synthetic.append(record)
 
     return synthetic
 

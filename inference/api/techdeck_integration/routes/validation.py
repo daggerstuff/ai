@@ -358,6 +358,35 @@ def schema_validation():
         raise ValidationError(f"Failed to perform schema validation: {e!s}") from e
 
 
+def _validate_batch_item(item: Any, validation_type: str, options: dict[str, Any]) -> Any:
+    """Dispatch one item to the requested validation routine."""
+    if validation_type == "quality":
+        return _perform_quality_checks(item, ["completeness", "consistency"], None, options)
+    if validation_type == "bias":
+        return _perform_bias_detection(item, {}, "demographic", options)
+    if validation_type == "schema":
+        # Schema validation requires schema_id, use default
+        return _validate_against_schema(item, {"fields": []}, True, options)
+    raise ValidationError(f"Unsupported validation type: {validation_type}")
+
+
+def _batch_validate_items(items: list[Any], validation_type: str, options: dict[str, Any]) -> list[dict[str, Any]]:
+    """Validate items in batches, collecting per-item results."""
+    results: list[dict[str, Any]] = []
+    batch_size = 50
+
+    for i in range(0, len(items), batch_size):
+        for offset, item in enumerate(items[i : i + batch_size]):
+            item_index = i + offset
+            try:
+                result = _validate_batch_item(item, validation_type, options)
+                results.append({"success": True, "data": result, "item_index": item_index})
+            except Exception as e:
+                results.append({"success": False, "error": str(e), "item_index": item_index})
+
+    return results
+
+
 @validation_bp.route("/batch-validate", methods=["POST"])
 @require_auth
 def batch_validate():
@@ -411,37 +440,7 @@ def batch_validate():
 
         request_logger.info(f"Batch validating {len(items)} items with type: {validation_type}")
 
-        # Process items in batches for performance
-        results = []
-        batch_size = 50
-
-        for i in range(0, len(items), batch_size):
-            batch = items[i : i + batch_size]
-            batch_results = []
-
-            for item in batch:
-                try:
-                    if validation_type == "quality":
-                        result = _perform_quality_checks(item, ["completeness", "consistency"], None, options)
-                    elif validation_type == "bias":
-                        result = _perform_bias_detection(item, {}, "demographic", options)
-                    elif validation_type == "schema":
-                        # Schema validation requires schema_id, use default
-                        result = _validate_against_schema(item, {"fields": []}, True, options)
-                    else:
-                        raise ValidationError(f"Unsupported validation type: {validation_type}")
-
-                    batch_results.append(
-                        {
-                            "success": True,
-                            "data": result,
-                            "item_index": i + batch_results.index({"success": True, "data": result}),
-                        }
-                    )
-                except Exception as e:
-                    batch_results.append({"success": False, "error": str(e), "item_index": i + len(batch_results)})
-
-            results.extend(batch_results)
+        results = _batch_validate_items(items, validation_type, options)
 
         # Calculate success rate
         successful = sum(1 for r in results if r["success"])

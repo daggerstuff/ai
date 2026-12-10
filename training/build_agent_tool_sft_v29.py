@@ -69,22 +69,20 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import build_agent_tool_sft_v9 as v9
+import agent_tool_sft_chain as _chain
+
+v9 = _chain.v9
 
 # The script runs as a file (`python training/build_agent_tool_sft_v28.py`), so it imports its
 # sibling by bare name; mypy can only type that sibling through the package path. Same module,
 # one import per audience.
-if TYPE_CHECKING:
-    import training.build_agent_tool_sft_v26 as v26
-    import training.build_agent_tool_sft_v27 as v27
-else:
-    import build_agent_tool_sft_v26 as v26
-    import build_agent_tool_sft_v27 as v27
+v26 = _chain.v26
+v27 = _chain.v27
 
 RELEASE_ID = "pixelated-agent-tool-sft-2026-11-10-v29"
 FAMILY = v26.FAMILY

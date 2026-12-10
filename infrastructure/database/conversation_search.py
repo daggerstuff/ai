@@ -360,15 +360,56 @@ class ConversationSearchEngine:
                 filters_applied=query.filters,
             )
 
+    _FILTER_CLAUSES: tuple[tuple[str, str], ...] = (
+        ("dataset_source", "c.dataset_source = ?"),
+        ("tier", "c.tier = ?"),
+        ("processing_status", "c.processing_status = ?"),
+        ("min_quality", "q.overall_quality >= ?"),
+        ("max_quality", "q.overall_quality <= ?"),
+        ("min_word_count", "c.word_count >= ?"),
+    )
+
+    def _build_filter_clauses(self, filters: dict[str, Any] | None) -> tuple[list[str], list[Any]]:
+        """Build SQL WHERE fragments and parameters from query filters."""
+        if not filters:
+            return [], []
+
+        where_clauses: list[str] = []
+        params: list[Any] = []
+        for key, clause in self._FILTER_CLAUSES:
+            if key in filters:
+                where_clauses.append(clause)
+                params.append(filters[key])
+
+        tag_list = filters.get("tags")
+        if isinstance(tag_list, list):
+            placeholders = ",".join(["?" for _ in tag_list])
+            where_clauses.append(f"""
+                        c.conversation_id IN (
+                            SELECT conversation_id FROM conversation_tags
+                            WHERE tag_value IN ({placeholders})
+                        )
+                    """)
+            params.extend(tag_list)
+
+        return where_clauses, params
+
+    @staticmethod
+    def _build_order_clause(query: SearchQuery) -> str:
+        """Build SQL ORDER BY clause for a search query."""
+        order_by_map = {
+            "date": f" ORDER BY c.created_at {query.sort_order.upper()}",
+            "quality": f" ORDER BY q.overall_quality {query.sort_order.upper()}",
+        }
+        if query.sort_by in order_by_map:
+            return order_by_map[query.sort_by]
+        return " ORDER BY rank" if query.text else ""
+
     def _build_search_query(self, query: SearchQuery) -> tuple[str, list[Any]]:
         """Build SQL search query with filters."""
+        params: list[Any] = []
 
-        params = []
-        where_clauses = []
-
-        # Base query with FTS search
         if query.text:
-            # Use FTS5 for full-text search
             base_sql = """
                 SELECT
                     c.conversation_id,
@@ -392,7 +433,6 @@ class ConversationSearchEngine:
             """
             params.append(self._prepare_fts_query(query.text))
         else:
-            # Regular query without FTS
             base_sql = """
                 SELECT
                     c.conversation_id,
@@ -414,59 +454,12 @@ class ConversationSearchEngine:
                 WHERE 1=1
             """
 
-        # Add filters
-        if query.filters:
-            if "dataset_source" in query.filters:
-                where_clauses.append("c.dataset_source = ?")
-                params.append(query.filters["dataset_source"])
-
-            if "tier" in query.filters:
-                where_clauses.append("c.tier = ?")
-                params.append(query.filters["tier"])
-
-            if "processing_status" in query.filters:
-                where_clauses.append("c.processing_status = ?")
-                params.append(query.filters["processing_status"])
-
-            if "min_quality" in query.filters:
-                where_clauses.append("q.overall_quality >= ?")
-                params.append(query.filters["min_quality"])
-
-            if "max_quality" in query.filters:
-                where_clauses.append("q.overall_quality <= ?")
-                params.append(query.filters["max_quality"])
-
-            if "min_word_count" in query.filters:
-                where_clauses.append("c.word_count >= ?")
-                params.append(query.filters["min_word_count"])
-
-            if "tags" in query.filters:
-                tag_list = query.filters["tags"]
-                if isinstance(tag_list, list):
-                    placeholders = ",".join(["?" for _ in tag_list])
-                    where_clauses.append(f"""
-                        c.conversation_id IN (
-                            SELECT conversation_id FROM conversation_tags
-                            WHERE tag_value IN ({placeholders})
-                        )
-                    """)
-                    params.extend(tag_list)
-
-        # Combine where clauses
+        where_clauses, filter_params = self._build_filter_clauses(query.filters)
         if where_clauses:
-            if query.text:
-                base_sql += " AND " + " AND ".join(where_clauses)
-            else:
-                base_sql += " AND " + " AND ".join(where_clauses)
+            base_sql += " AND " + " AND ".join(where_clauses)
+            params.extend(filter_params)
 
-        # Add ordering (will be overridden by Python sorting for complex ranking)
-        if query.sort_by == "date":
-            base_sql += f" ORDER BY c.created_at {query.sort_order.upper()}"
-        elif query.sort_by == "quality":
-            base_sql += f" ORDER BY q.overall_quality {query.sort_order.upper()}"
-        elif query.text:
-            base_sql += " ORDER BY rank"
-
+        base_sql += self._build_order_clause(query)
         return base_sql, params
 
     def _prepare_fts_query(self, text: str) -> str:

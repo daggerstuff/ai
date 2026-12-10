@@ -10,6 +10,7 @@ import argparse
 import logging
 import sqlite3
 import sys
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -24,6 +25,19 @@ logger = logging.getLogger(__name__)
 
 # Minimum conversations for meaningful distribution analysis
 MIN_CONVERSATIONS_FOR_ANALYSIS = 30
+
+
+@dataclass(frozen=True)
+class DistributionAnalysisOptions:
+    """Options controlling quality distribution analysis and launch."""
+
+    days_back: int = 90
+    include_visualizations: bool = True
+    include_comparisons: bool = True
+    output_format: str = "both"
+    tier_filter: list | None = None
+    dataset_filter: list | None = None
+    skip_validation: bool = False
 
 
 class QualityDistributionAnalysisLauncher:
@@ -188,17 +202,10 @@ class QualityDistributionAnalysisLauncher:
         logger.info("✅ Distribution analysis files validated")
         return True
 
-    def run_distribution_analysis(
-        self,
-        days_back: int = 90,
-        include_visualizations: bool = True,
-        include_comparisons: bool = True,
-        output_format: str = "both",
-        tier_filter: list | None = None,
-        dataset_filter: list | None = None,
-    ) -> dict:
+    def run_distribution_analysis(self, options: DistributionAnalysisOptions | None = None) -> dict:
         """Run comprehensive distribution analysis."""
-        logger.info(f"📊 Running distribution analysis ({days_back} days back)...")
+        opts = options or DistributionAnalysisOptions()
+        logger.info(f"📊 Running distribution analysis ({opts.days_back} days back)...")
 
         try:
             # Import distribution analysis components
@@ -212,9 +219,9 @@ class QualityDistributionAnalysisLauncher:
             # Load quality data
             logger.info("📊 Loading quality data...")
             df = analyzer.load_quality_data(
-                days_back=days_back,
-                tier_filter=tier_filter,
-                dataset_filter=dataset_filter,
+                days_back=opts.days_back,
+                tier_filter=opts.tier_filter,
+                dataset_filter=opts.dataset_filter,
             )
 
             if df.empty:
@@ -230,27 +237,27 @@ class QualityDistributionAnalysisLauncher:
             # Generate comprehensive report
             logger.info("📋 Generating comprehensive distribution report...")
             report = reporter.generate_comprehensive_report(
-                days_back=days_back,
-                include_visualizations=include_visualizations,
-                include_comparisons=include_comparisons,
+                days_back=opts.days_back,
+                include_visualizations=opts.include_visualizations,
+                include_comparisons=opts.include_comparisons,
             )
 
             # Save reports
             saved_files = []
 
-            if output_format in ["json", "both"]:
+            if opts.output_format in ["json", "both"]:
                 json_path = reporter.save_report(report, format="json")
                 saved_files.append(json_path)
                 logger.info(f"📄 JSON report saved: {json_path}")
 
-            if output_format in ["html", "both"]:
+            if opts.output_format in ["html", "both"]:
                 html_path = reporter.save_report(report, format="html")
                 saved_files.append(html_path)
                 logger.info(f"📄 HTML report saved: {html_path}")
 
             # Generate visualizations if requested
             visualization_files = []
-            if include_visualizations:
+            if opts.include_visualizations:
                 logger.info("📊 Generating distribution visualizations...")
                 try:
                     visualizations = reporter.create_distribution_visualizations(report)
@@ -271,7 +278,7 @@ class QualityDistributionAnalysisLauncher:
             # Create summary
             summary = {
                 "success": True,
-                "analysis_period": f"{days_back}_days",
+                "analysis_period": f"{opts.days_back}_days",
                 "total_conversations": overall_analysis.sample_size,
                 "distribution_type": overall_analysis.distribution_type,
                 "mean_quality": overall_analysis.statistics.mean,
@@ -329,31 +336,17 @@ class QualityDistributionAnalysisLauncher:
         for _i, _item in enumerate(summary["action_items"][:5], 1):
             pass
 
-    def launch(
-        self,
-        days_back: int = 90,
-        include_visualizations: bool = True,
-        include_comparisons: bool = True,
-        output_format: str = "both",
-        tier_filter: list | None = None,
-        dataset_filter: list | None = None,
-        skip_validation: bool = False,
-    ) -> bool:
+    def launch(self, options: DistributionAnalysisOptions | None = None) -> bool:
         """
         Complete launch sequence for quality distribution analysis.
 
         Args:
-            days_back: Number of days to analyze
-            include_visualizations: Generate distribution visualizations
-            include_comparisons: Include comparative analysis
-            output_format: Output format ('json', 'html', 'both')
-            tier_filter: List of tiers to include
-            dataset_filter: List of datasets to include
-            skip_validation: Skip pre-analysis validation
+            options: Configuration options for the distribution analysis run.
 
         Returns:
             bool: True if analysis successful, False otherwise
         """
+        opts = options or DistributionAnalysisOptions()
         logger.info("🎯 Starting Quality Distribution Analysis Launch Sequence...")
 
         # Step 1: Check dependencies
@@ -362,7 +355,7 @@ class QualityDistributionAnalysisLauncher:
             return False
 
         # Step 2: Validate database (unless skipped)
-        if not skip_validation and not self.validate_database():
+        if not opts.skip_validation and not self.validate_database():
             logger.error("❌ Launch aborted: Database validation failed")
             return False
 
@@ -372,14 +365,7 @@ class QualityDistributionAnalysisLauncher:
             return False
 
         # Step 4: Run distribution analysis
-        summary = self.run_distribution_analysis(
-            days_back=days_back,
-            include_visualizations=include_visualizations,
-            include_comparisons=include_comparisons,
-            output_format=output_format,
-            tier_filter=tier_filter,
-            dataset_filter=dataset_filter,
-        )
+        summary = self.run_distribution_analysis(opts)
 
         # Step 5: Display results
         self.display_analysis_summary(summary)
@@ -420,13 +406,15 @@ def main():
 
     launcher = QualityDistributionAnalysisLauncher()
     success = launcher.launch(
-        days_back=args.days_back,
-        include_visualizations=not args.no_visualizations,
-        include_comparisons=not args.no_comparisons,
-        output_format=args.format,
-        tier_filter=args.tiers,
-        dataset_filter=args.datasets,
-        skip_validation=args.skip_validation,
+        DistributionAnalysisOptions(
+            days_back=args.days_back,
+            include_visualizations=not args.no_visualizations,
+            include_comparisons=not args.no_comparisons,
+            output_format=args.format,
+            tier_filter=args.tiers,
+            dataset_filter=args.datasets,
+            skip_validation=args.skip_validation,
+        )
     )
 
     if not success:

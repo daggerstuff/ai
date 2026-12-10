@@ -541,6 +541,26 @@ class DeploymentManager:
         self._save_config()
         return True
 
+    @staticmethod
+    def _evaluate_metric_criteria(criteria: dict[str, Any], metrics: dict[str, float]) -> list[str]:
+        """Evaluate deployment metrics against a criteria mapping."""
+        violations: list[str] = []
+        for metric_name, threshold in criteria.items():
+            if metric_name not in metrics:
+                continue
+            actual_value = metrics[metric_name]
+            if isinstance(threshold, dict):
+                min_val = threshold.get("min", float("-inf"))
+                max_val = threshold.get("max", float("inf"))
+                if not (min_val <= actual_value <= max_val):
+                    violations.append(f"{metric_name}: {actual_value} not in range [{min_val}, {max_val}]")
+            elif "error" in metric_name.lower() or "latency" in metric_name.lower():
+                if actual_value > threshold:
+                    violations.append(f"{metric_name}: {actual_value} > {threshold}")
+            elif actual_value < threshold:
+                violations.append(f"{metric_name}: {actual_value} < {threshold}")
+        return violations
+
     def evaluate_deployment(self, deployment_id: str, metrics: dict[str, float]) -> dict[str, Any]:
         """Evaluate deployment based on metrics"""
         if deployment_id not in self.deployments:
@@ -549,7 +569,6 @@ class DeploymentManager:
 
         deployment = self.deployments[deployment_id]
 
-        # Record metrics
         metrics_record = {
             "timestamp": datetime.now(UTC).isoformat(),
             "metrics": metrics,
@@ -558,43 +577,8 @@ class DeploymentManager:
         deployment.metrics_history.append(metrics_record)
         deployment.last_updated = datetime.now(UTC).isoformat()
 
-        # Check success criteria
-        success_violations = []
-        rollback_triggers = []
-
-        # Check success criteria
-        for metric_name, threshold in deployment.config.success_criteria.items():
-            if metric_name in metrics:
-                actual_value = metrics[metric_name]
-                if isinstance(threshold, dict):
-                    # Handle range thresholds
-                    min_val = threshold.get("min", float("-inf"))
-                    max_val = threshold.get("max", float("inf"))
-                    if not (min_val <= actual_value <= max_val):
-                        success_violations.append(f"{metric_name}: {actual_value} not in range [{min_val}, {max_val}]")
-                # Handle simple threshold (assuming lower is better for error rates, higher is better for others)
-                elif "error" in metric_name.lower() or "latency" in metric_name.lower():
-                    if actual_value > threshold:
-                        success_violations.append(f"{metric_name}: {actual_value} > {threshold}")
-                elif actual_value < threshold:
-                    success_violations.append(f"{metric_name}: {actual_value} < {threshold}")
-
-        # Check rollback criteria
-        for metric_name, threshold in deployment.config.rollback_criteria.items():
-            if metric_name in metrics:
-                actual_value = metrics[metric_name]
-                if isinstance(threshold, dict):
-                    # Handle range thresholds
-                    min_val = threshold.get("min", float("-inf"))
-                    max_val = threshold.get("max", float("inf"))
-                    if not (min_val <= actual_value <= max_val):
-                        rollback_triggers.append(f"{metric_name}: {actual_value} not in range [{min_val}, {max_val}]")
-                # Handle simple threshold
-                elif "error" in metric_name.lower() or "latency" in metric_name.lower():
-                    if actual_value > threshold:
-                        rollback_triggers.append(f"{metric_name}: {actual_value} > {threshold}")
-                elif actual_value < threshold:
-                    rollback_triggers.append(f"{metric_name}: {actual_value} < {threshold}")
+        success_violations = self._evaluate_metric_criteria(deployment.config.success_criteria, metrics)
+        rollback_triggers = self._evaluate_metric_criteria(deployment.config.rollback_criteria, metrics)
 
         evaluation_result = {
             "deployment_id": deployment_id,
@@ -607,7 +591,6 @@ class DeploymentManager:
             "should_pause": len(success_violations) > 0 and len(rollback_triggers) == 0,
         }
 
-        # Trigger alerts if needed
         if rollback_triggers:
             self._trigger_alert(deployment, "rollback_triggered", rollback_triggers)
         elif success_violations:
@@ -716,43 +699,34 @@ class DeploymentManager:
         # No matching rule, return current version
         return "current"
 
+    @staticmethod
+    def _evaluate_threshold_comparison(condition: str, value: float) -> bool:
+        """Evaluate a simple `<` or `>` threshold expression against a value."""
+        if "<" in condition:
+            _, threshold_str = condition.split("<")
+            return value < float(threshold_str.strip())
+        if ">" in condition:
+            _, threshold_str = condition.split(">")
+            return value > float(threshold_str.strip())
+        return False
+
     def _evaluate_condition(self, condition: str, context: dict[str, Any]) -> bool:
         """Evaluate a routing condition against request context"""
-        # This is a simplified condition evaluator
-        # In practice, you'd want a more robust expression evaluator
-
         try:
-            # Handle common conditions
-            if condition == "true":
-                return True
-            if condition == "false":
-                return False
+            literal_map = {"true": True, "false": False}
+            if condition in literal_map:
+                return literal_map[condition]
 
-            # Handle user_id_hash conditions
             if "user_id_hash" in condition:
                 user_id = context.get("user_id", "")
-                if user_id:
-                    # Simple hash-based routing
-                    user_hash = int(hashlib.md5(user_id.encode(), usedforsecurity=False).hexdigest(), 16) % 1000000
-                    user_hash_normalized = user_hash / 1000000.0
+                if not user_id:
+                    return False
+                user_hash = int(hashlib.md5(user_id.encode(), usedforsecurity=False).hexdigest(), 16) % 1000000
+                return self._evaluate_threshold_comparison(condition, user_hash / 1000000.0)
 
-                    # Parse comparison (e.g., "user_id_hash < 0.1")
-                    if "<" in condition:
-                        _, threshold_str = condition.split("<")
-                        threshold = float(threshold_str.strip())
-                        return user_hash_normalized < threshold
-                    if ">" in condition:
-                        _, threshold_str = condition.split(">")
-                        threshold = float(threshold_str.strip())
-                        return user_hash_normalized > threshold
-
-            # Handle random sampling conditions
             if "random_sampling" in condition and "<" in condition:
-                _, threshold_str = condition.split("<")
-                threshold = float(threshold_str.strip())
-                return random.random() < threshold
+                return self._evaluate_threshold_comparison(condition, random.random())
 
-            # Default to false for unrecognized conditions
             return False
 
         except Exception as e:

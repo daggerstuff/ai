@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -16,24 +17,30 @@ def _write_jsonl(path: Path, rows: list[dict]) -> None:
         f.writelines(json.dumps(row) + "\n" for row in rows)
 
 
+@dataclass(frozen=True)
+class RowOpts:
+    situation: str = "I went shopping today."
+    emotion: str = "joyful"
+    behavior: str = "I'm in a positive mood, please congratulate me."
+
+
 def _make_row(
     idx: int = 1,
     chat_history: list[str] | None = None,
     sys_response: str = "I understand how you feel.",
-    situation: str = "I went shopping today.",
-    emotion: str = "joyful",
-    behavior: str = "I'm in a positive mood, please congratulate me.",
+    opts: RowOpts | None = None,
 ) -> dict:
+    cfg = opts or RowOpts()
     if chat_history is None:
         chat_history = ["I had a great day!"]
     return {
         "id": idx,
         "chat_history": str(chat_history),
         "sys_response": sys_response,
-        "situation": situation,
-        "emotion": emotion,
+        "situation": cfg.situation,
+        "emotion": cfg.emotion,
         "question or not": "[None]",
-        "behavior": behavior,
+        "behavior": cfg.behavior,
     }
 
 
@@ -99,12 +106,12 @@ class TestEmpathAdapter:
         assert len(records) == 0
 
     def test_emotion_in_system(self, adapter):
-        row = _make_row(1, ["I feel angry"], "I hear you.", emotion="angry")
+        row = _make_row(1, ["I feel angry"], "I hear you.", opts=RowOpts(emotion="angry"))
         records = adapter.convert_to_chatml([row])
         assert "angry" in records[0]["messages"][0]["content"]
 
     def test_behavior_none_handled(self, adapter):
-        row = _make_row(1, ["Hi"], "Hello!", behavior="[None]")
+        row = _make_row(1, ["Hi"], "Hello!", opts=RowOpts(behavior="[None]"))
         records = adapter.convert_to_chatml([row])
         assert "Behavioral framing" not in records[0]["messages"][0]["content"]
 

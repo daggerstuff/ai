@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from clinical_standards_validator import ClinicalStandardsValidator
-from manual_review_system import ManualReviewSystem
+from manual_review_system import ManualReviewSystem, ReviewSubmission
 from quality_assurance_workflows import QualityAssuranceWorkflow
 
 # Import all QA system components
@@ -175,11 +175,13 @@ class QAIntegrationTestSuite(unittest.TestCase):
         }
 
         review_id = review_system.submit_review(
-            assignment_id=assignment.assignment_id,
-            reviewer_id=assignment.reviewer_id,
-            criteria_scores=criteria_scores,
-            comments="Test review submission",
-            approval_status="approved",
+            ReviewSubmission(
+                assignment_id=assignment.assignment_id,
+                reviewer_id=assignment.reviewer_id,
+                criteria_scores=criteria_scores,
+                comments="Test review submission",
+                approval_status="approved",
+            )
         )
 
         assert review_id is not None

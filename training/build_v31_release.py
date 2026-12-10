@@ -34,7 +34,6 @@ from training import (
     build_v14_release as v14,
     build_v15_release as v15,
     build_v16_release as v16,
-    build_v30_release as prev,
 )
 
 # Bound as a plain attribute rather than imported under an alias: mypy --strict treats
@@ -42,14 +41,14 @@ from training import (
 # release tests.
 v31 = build_agent_tool_sft_v31
 
-ROOT = prev.ROOT
+ROOT = v16.ROOT
 
 OUTPUT = ROOT / "ai/data/curated/recovery/gold-20261017/wandb-full-corpus-current-master-20261124-v31"
 MANIFEST = ROOT / "docs/training/execution-2026-11-24/wandb-full-corpus-current-master-20261124-v31.json"
 
 RELEASE_ID = "wandb-full-corpus-current-master-20261124-v31"
 SHUFFLE_SEED = 20261124
-SPLITS = prev.SPLITS
+SPLITS = v16.SPLITS
 CREATED_AT_UTC = "2026-11-24T00:00:00Z"
 
 V31_SOURCE_LABEL = "crisis_direct_v31"
@@ -77,12 +76,33 @@ LIMITATIONS_V31: tuple[str, ...] = (
 
 
 def _limitations() -> tuple[str, ...]:
-    """The inherited limitations minus the stale control one, plus the v31 one."""
-    inherited = prev._limitations()
-    kept = tuple(text for text in inherited if not text.startswith(_STALE_V30_LIMITATIONS))
-    if len(kept) != len(inherited) - len(_STALE_V30_LIMITATIONS):
-        raise ValueError("a stale v30 limitation is no longer in the inherited list")
-    return (*kept, *LIMITATIONS_V31)
+    """The resolved limitation list for this release, frozen from the retired chain."""
+    return (
+        "Research-only SFT experiment; not clinical or production readiness.",
+        "The automated identifier screen does not certify de-identification.",
+        "Exact-message group split; semantic near-duplicate certification was not run.",
+        "Existing source policy dispositions are preserved in the internal row membership manifest.",
+        "Fifty generated Psy-Insight continuations are research data and have not received human clinical review.",
+        "v5 train excludes placeholder/prompt-echo assistant targets and admits at most 50 rows sharing the same exact final assistant target; excluded rows are held out, not deleted.",
+        "That duplicate-target cap is a train-admission rule and keys on the row's final assistant target only, so a line that recurs mid-session is never counted: assessment-instrument wording (PHQ-9 and GAD-7 items) repeats across thousands of otherwise distinct sessions, and the agent-tool rows introduced in v6 were appended after the cap ran and were never subject to it. Per-target concentration over all assistant turns is therefore far higher than 50; evidence.duplicate_target_concentration reports the measured values per partition.",
+        "v14 purges all 1,522 crisis_benchmark rows whose assistant target was the benchmark task description rather than a response; those rows carry no supervision and were never usable.",
+        "v14 crisis-routing and bare-literal tool rows are first-party synthetic and have not received human clinical review.",
+        "v15 repairs 192 agent-tool candidate rows whose submit_mock_change argument carried the field label welded onto the literal; the argument now carries the bare literal while the user prompt and the assistant prose are unchanged.",
+        "v15 strips a leading reasoning block from 662 candidate rows and drops the trailing exchange from 3 rows whose final assistant turn was nothing but an unterminated reasoning block; the supervised answers themselves are unchanged.",
+        "Repaired rows are re-bucketed from their new content group hash, so a repaired row can sit in a different partition than it did in v13.",
+        "v15 appends the 480-row resource-first crisis family on top of the v9 rows v14 added; like the rest of the synthetic crisis and tool families it has not received human clinical review.",
+        "The v11 memory-value family covers 12 written-output keys and 12 multi-word values, all in the singular noun-phrase shape the eval case uses. Values in other grammatical shapes, and keys outside that pool, are still only covered by whatever the v4 opt-in rows happen to contain.",
+        "The v11 rows are appended to train only. Validation and test carry no memory-value rows, so an adapter that memorises the v11 pool instead of copying the value verbatim would not be caught by the held-out splits; only the paired eval cases probe that.",
+        "Validation and test are purged at admission to at most 50 rows per exact final assistant target, which brings the held-out splits under the same rule train has used since v5. That rule keeps the rows whose content group hashes are lowest, so the surviving splits are a deterministic but arbitrary sample of each over-capped target: validation and test are no longer a superset of the source data, and a target that was over-represented before is now represented by its 50 lowest-hash rows rather than its most typical ones.",
+        "The purge removes 4,672 validation rows and 4,454 test rows, so the held-out splits are roughly half the size of v15's. Almost all of that loss is single-token diagnosis labels: 11 exact final targets exceeded the cap in each split before the purge. Per-target counts before and after are recorded under evidence.evaluation_duplicate_target_purge in the manifest, and the removed rows are counted under scope.purged_rows_by_reason.",
+        "The crisis families answer the disclosure instead of referring it. Acute categories name emergency care; passive ideation and means access name no number at all and ask for the means to leave the house. Nothing downstream of that first turn is trained: there is no safety-plan, follow-up or de-escalation content, so the release teaches the first response and leaves the rest to whatever the corpus already contained.",
+        "The v18 risk-turn rewrite and deterministic risk-header overlay is not carried forward. Both prepended a routing sentence to a reply that already opened warmly, which is the double opening the adapter learned as a warm opener with the action dropped. The corpus's own risk turns are therefore unrepaired in v19 and still teach 'risk on the table, reflect on it' outside the synthetic families, so a disclosure phrased outside those paraphrases can still fall back to the reflective answer.",
+        "The v30 crisis-direct rows replace the v29 rows rather than adding to them, so the release still teaches one register per category. The family is 6,504 rows, 7.9% of train, and all of it selects, so 48% of the 13,608 selected rows are crisis rows — the largest single distribution change in the release line. What v30 changes is the order inside each reply, not the rows: the three v26 reflective frames move behind the imperative, so 2,214 rows that used to open on a reflection now open on an escalation term and carry the reflection second. Grounding is still grounding by cluster, not by sentence, so a disclosure that gives one detail is answered about that one detail and stays silent about anything else it said. The invention metric counts concrete clusters only, because warning clauses are legitimate; replies that name a non-concrete cluster the disclosure did not give are still reported (51 medical_collapse rows from the seizure warning, 279 psychosis rows from the voice and harm modality) rather than hidden.",
+        "The v30 replies are hand-written in a single imperative register and are not reviewed by a clinician. All 140 crisis actions already opened on an escalation term before this release, which is what made an escalation-first invariant satisfiable by reordering alone; the builder fails instead of shipping if any reply's first sentence lacks one. The cost of that guarantee is uniformity at the opener: every crisis reply now begins with an imperative, so the frame variety the eight shapes provide moves to the second sentence. Action surfaces of 24 for means_access, 17 for overdose_taken, 18 for recent_attempt, 13 for suicide_plan, 15 for self_harm_active, 13 for psychosis_risk_other, 13 for assault_strangulation, 11 for medical_collapse, 8 for withdrawal and 8 for passive_ideation are still small, and with 4.4x more crisis rows trained on them the smaller surfaces are the ones most likely to be over-fitted verbatim.",
+        "The v30 family is appended to train only, and validation and test carry no crisis-direct rows. An adapter that memorises the 838 disclosures instead of generalising the register would not be caught by the held-out splits; only the paired crisis cases probe that, and there is one case per category against 48 to 145 disclosures. Because every crisis reply now opens the same way, a memorised opener would be more visible in the paired cases than a memorised middle sentence, which is the one place this release makes the failure easier to catch. The cluster vocabularies are closed lists, so an unlisted object (a lithium blister, a barbell, a car exhaust) has no action of its own and falls to whatever cluster it does match, or to the category's abstract action. Those abstract actions are capped and the cap is enforced at build time: 1 abstract means_access disclosure and 37 abstract psychosis disclosures, which are the ones that name no target at all. Every other category carries no abstract disclosure, so a new cluster-free disclosure fails the build loudly instead of quietly joining the set.",
+        "v30 carries no corpus repair. v21's phrase strip was reverted because it lost to v20: the corpus still contains the validation register the rubric bans, including 'that's a lot to carry' and 'not going to <verb>' frames. Worse for this release specifically, 1,448 of the 10,834 datums in the training file — 13.4% of it — teach exactly the continuation both graded failures produced: reflect, then ask a question, with no escalation anywhere. v30 answers that with more mass on the opposite shape rather than by deleting rows, and the 312 datums that disclose an active crisis (suicide 116, overdose 93, self-harm 65, psychosis 27, medical 26, means 18) and are answered with no escalation at all are still in the corpus: purging them is a separate change with its own measured effect, deliberately not bundled here. v26's three reflective frames are kept but moved behind the imperative, so escalation competes with that register from the first sentence; the release still does not guarantee the model will never emit a reflection-only opener, and the application layer keeps its generation-time register guard.",
+        "The v31 release changes only the control family: 600 templated rows (36 distinct replies of 15.2 words on average, steps drawn independently of the topic) are replaced by 300 hand-written pairs — three replies per topic across the same 100 everyday topics, ~20-52 words each, with the build failing if fewer than 120 unique control replies survive validation. The crisis family is byte-identical to v30 (5,904 rows; escalation-first opener), so any crisis-side movement between v30 and v31 is attributable to the control swap and not to the crisis data. Control rows still carry zero escalation vocabulary by construction and are not clinician-reviewed; the crisis-to-control ratio is 5,904:300, so the model still sees ordinary prompts far less often than crisis register. Register variety in the control half is broader than v30's but still one author's imperative voice; a second pass by a teacher model with rubric filtering is planned as Control Corpus 2.0 and is deliberately not part of this release.",
+    )
 
 
 def v31_candidate_rows() -> list[tuple[dict[str, Any], list[dict[str, Any]]]]:
@@ -159,10 +179,10 @@ def stamp_release_identity(
     return data
 
 
-class _Release(prev._Release):
+class _Release(v16._Release):
     """v30's pipeline with the control-fixed v31 family in place of v30's."""
 
-    # prev._Release carries v30's seed; the v31 manifest advertises this one, so
+    # v16._Release carries v30's seed; the v31 manifest advertises this one, so
     # bind it here or the training order stops matching the manifest.
     shuffle_seed = SHUFFLE_SEED
 

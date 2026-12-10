@@ -2,20 +2,12 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
+from ai.research.base import MemoryScopeParams
+
 
 @runtime_checkable
 class MemoryCategoryCounter(Protocol):
-    def count_memories_by_category_scoped(
-        self,
-        *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-    ) -> dict[str, int]: ...
+    def count_memories_by_category_scoped(self, *, scope: MemoryScopeParams) -> dict[str, int]: ...
 
 
 @runtime_checkable

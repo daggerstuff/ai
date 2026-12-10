@@ -8,6 +8,7 @@ and result formatting.
 import asyncio
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from ai.pipelines.data_processing.journal.mcp.protocol import (
@@ -15,13 +16,26 @@ from ai.pipelines.data_processing.journal.mcp.protocol import (
     MCPErrorCode,
 )
 from ai.pipelines.data_processing.journal.mcp.tools.registry import ToolRegistry
-from ai.pipelines.data_processing.journal.mcp.utils.async_execution import AsyncToolExecutor
+from ai.pipelines.data_processing.journal.mcp.utils.async_execution import (
+    AsyncExecutionRequest,
+    AsyncToolExecutor,
+)
 from ai.pipelines.data_processing.journal.mcp.utils.progress_streaming import (
     ProgressStreamer,
     ProgressUpdate,
 )
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class ExecutionOptions:
+    """Optional settings controlling tool execution behavior."""
+
+    timeout: float | None = None
+    async_execution: bool = False
+    operation_id: str | None = None
+    progress_callback: Callable[[ProgressUpdate], None] | None = None
 
 
 class ToolExecutor:
@@ -49,10 +63,7 @@ class ToolExecutor:
         self,
         tool_name: str,
         params: dict[str, Any] | None = None,
-        timeout: float | None = None,
-        async_execution: bool = False,
-        operation_id: str | None = None,
-        progress_callback: Callable[[ProgressUpdate], None] | None = None,
+        options: ExecutionOptions | None = None,
     ) -> dict[str, Any]:
         """
         Execute a tool by name.
@@ -60,10 +71,7 @@ class ToolExecutor:
         Args:
             tool_name: Name of tool to execute
             params: Tool parameters
-            timeout: Optional timeout in seconds
-            async_execution: If True, execute asynchronously with progress tracking
-            operation_id: Optional operation ID for async execution
-            progress_callback: Optional callback for progress updates
+            options: Optional execution settings (timeout, async, callbacks)
 
         Returns:
             Tool execution result
@@ -71,6 +79,7 @@ class ToolExecutor:
         Raises:
             MCPError: If tool execution fails
         """
+        opts = options or ExecutionOptions()
         # Get tool from registry
         tool = self.registry.get(tool_name)
         if tool is None:
@@ -103,31 +112,28 @@ class ToolExecutor:
             ) from e
 
         # Use async execution if requested and available
-        if async_execution and self.async_executor:
-            # Extract session_id from params if available
+        if opts.async_execution and self.async_executor:
             session_id = params.get("session_id")
+            operation_id = opts.operation_id or self.async_executor.generate_operation_id(prefix=f"tool_{tool_name}")
 
-            # Generate operation ID if not provided
-            if not operation_id:
-                operation_id = self.async_executor.generate_operation_id(prefix=f"tool_{tool_name}")
-
-            # Execute asynchronously with progress tracking
             return await self.async_executor.execute_async(
-                operation_id=operation_id,
-                tool_name=tool_name,
-                tool_executor=tool.execute,
-                params=params,
-                session_id=session_id,
-                timeout=timeout,
-                progress_callback=progress_callback,
+                AsyncExecutionRequest(
+                    operation_id=operation_id,
+                    tool_name=tool_name,
+                    tool_executor=tool.execute,
+                    params=params,
+                    session_id=session_id,
+                    timeout=opts.timeout,
+                    progress_callback=opts.progress_callback,
+                )
             )
 
         # Execute tool synchronously with optional timeout
         try:
-            if timeout:
+            if opts.timeout:
                 result = await asyncio.wait_for(
                     tool.execute(params),
-                    timeout=timeout,
+                    timeout=opts.timeout,
                 )
             else:
                 result = await tool.execute(params)
@@ -142,8 +148,8 @@ class ToolExecutor:
         except TimeoutError as e:
             raise MCPError(
                 MCPErrorCode.TOOL_TIMEOUT,
-                f"Tool execution timed out after {timeout} seconds",
-                {"tool_name": tool_name, "timeout": timeout},
+                f"Tool execution timed out after {opts.timeout} seconds",
+                {"tool_name": tool_name, "timeout": opts.timeout},
             ) from e
 
         except MCPError:

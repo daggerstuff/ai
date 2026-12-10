@@ -29,8 +29,10 @@ from typing import Any
 import typer
 from transformers import AutoTokenizer
 
-from training.build_agent_tool_sft_v22 import FORBIDDEN_FILLER
+from training.agent_tool_sft_chain import v22 as _v22
 from training.export_tinker_release import Datum, _sha256, build_tokens
+
+FORBIDDEN_FILLER = _v22.FORBIDDEN_FILLER
 
 END_TOKEN = "<|im_end|>"
 TOKENIZER = "Qwen/Qwen3-0.6B"

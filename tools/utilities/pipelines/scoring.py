@@ -192,9 +192,11 @@ class MultiCriteriaScorer:
         """Z-score each criterion column (axis=0); zero-variance -> 0.0."""
         if matrix.shape[0] <= 1:
             return np.zeros_like(matrix)
-        with np.errstate(invalid="ignore", divide="ignore"):
-            standardized = zscore(matrix, axis=0, ddof=0)
-        # Single distinct value in a column -> NaN; treat as zero variance.
+        standardized = np.zeros_like(matrix, dtype=np.float64)
+        non_constant = np.ptp(matrix, axis=0) > 0
+        if np.any(non_constant):
+            with np.errstate(invalid="ignore", divide="ignore"):
+                standardized[:, non_constant] = zscore(matrix[:, non_constant], axis=0, ddof=0)
         return np.nan_to_num(standardized, nan=0.0)
 
     def score(self, tickets: Sequence[TicketSignal]) -> np.ndarray:

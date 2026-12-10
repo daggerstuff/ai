@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import sys
+from dataclasses import dataclass
 
 # Ensure ai/ is on sys.path for `dataset_pipeline.*` imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -33,24 +34,30 @@ from pipelines.data_processing.orchestration.consolidate_v7 import (
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class ChatMLOpts:
+    source: str = "test"
+    task_type: str = "therapy_response_generation"
+    stage: str = "stage1_foundation"
+    is_edge: bool = False
+
+
 def _chatml(
     user: str = "Hello",
     assistant: str = "Hi there",
-    source: str = "test",
-    task_type: str = "therapy_response_generation",
-    stage: str = "stage1_foundation",
-    is_edge: bool = False,
+    opts: ChatMLOpts | None = None,
 ) -> dict:
+    cfg = opts or ChatMLOpts()
     return {
         "messages": [
             {"role": "system", "content": DEFAULT_SYSTEM_PROMPT},
             {"role": "user", "content": user},
             {"role": "assistant", "content": assistant},
         ],
-        "source": source,
-        "task_type": task_type,
-        "metadata": {"stage": stage},
-        "is_training_edge_case": is_edge,
+        "source": cfg.source,
+        "task_type": cfg.task_type,
+        "metadata": {"stage": cfg.stage},
+        "is_training_edge_case": cfg.is_edge,
     }
 
 
@@ -331,8 +338,8 @@ class TestV7Deduplicator:
 
     def test_stage_conflict_higher_wins(self):
         dedup = V7Deduplicator(jaccard_threshold=0.99)
-        low = _chatml(user="same", assistant="same", stage="stage1_foundation")
-        high = _chatml(user="same", assistant="same", stage="stage4_voice_persona")
+        low = _chatml(user="same", assistant="same", opts=ChatMLOpts(stage="stage1_foundation"))
+        high = _chatml(user="same", assistant="same", opts=ChatMLOpts(stage="stage4_voice_persona"))
         dedup.process(low)
         dedup.process(high)
         assert dedup.stats.total_kept == 1  # only 1 unique record
@@ -342,8 +349,8 @@ class TestV7Deduplicator:
 
     def test_stage_conflict_lower_does_not_replace(self):
         dedup = V7Deduplicator(jaccard_threshold=0.99)
-        high = _chatml(user="same", assistant="same", stage="stage4_voice_persona")
-        low = _chatml(user="same", assistant="same", stage="stage1_foundation")
+        high = _chatml(user="same", assistant="same", opts=ChatMLOpts(stage="stage4_voice_persona"))
+        low = _chatml(user="same", assistant="same", opts=ChatMLOpts(stage="stage1_foundation"))
         dedup.process(high)
         dedup.process(low)
         assert dedup.stats.total_kept == 1
@@ -370,7 +377,7 @@ class TestV7Deduplicator:
 
     def test_edge_case_bypasses_near_dedup(self):
         dedup = V7Deduplicator(jaccard_threshold=0.3)
-        a = _chatml(user="the quick brown fox jumps", assistant="over the lazy dog", is_edge=True)
+        a = _chatml(user="the quick brown fox jumps", assistant="over the lazy dog", opts=ChatMLOpts(is_edge=True))
         b = _chatml(user="the quick brown fox jumps", assistant="over the lazy dog today")
         dedup.process(a)
         dedup.process(b)
@@ -379,7 +386,7 @@ class TestV7Deduplicator:
 
     def test_edge_case_exact_dup_dropped(self):
         dedup = V7Deduplicator(jaccard_threshold=0.99)
-        rec = _chatml(is_edge=True)
+        rec = _chatml(opts=ChatMLOpts(is_edge=True))
         dedup.process(rec)
         dedup.process(rec.copy())
         assert dedup.stats.total_kept == 1
@@ -388,8 +395,8 @@ class TestV7Deduplicator:
 
     def test_edge_case_then_non_edge_same_hash_dropped(self):
         dedup = V7Deduplicator(jaccard_threshold=0.99)
-        edge = _chatml(user="same", assistant="same", is_edge=True)
-        normal = _chatml(user="same", assistant="same", is_edge=False)
+        edge = _chatml(user="same", assistant="same", opts=ChatMLOpts(is_edge=True))
+        normal = _chatml(user="same", assistant="same", opts=ChatMLOpts(is_edge=False))
         dedup.process(edge)
         dedup.process(normal)
         assert dedup.stats.total_kept == 1
@@ -418,8 +425,8 @@ class TestV7Deduplicator:
 
     def test_stats_tracked(self):
         dedup = V7Deduplicator()
-        dedup.process(_chatml(source="src1", task_type="risk_assessment"))
-        dedup.process(_chatml(source="src2", task_type="empathy_scoring"))
+        dedup.process(_chatml(opts=ChatMLOpts(source="src1", task_type="risk_assessment")))
+        dedup.process(_chatml(opts=ChatMLOpts(source="src2", task_type="empathy_scoring")))
         assert "src1" in dedup.stats.records_by_source
         assert "src2" in dedup.stats.records_by_source
         assert "risk_assessment" in dedup.stats.records_by_task_type

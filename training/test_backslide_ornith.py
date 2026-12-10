@@ -140,48 +140,55 @@ def _render_transcript(messages: list[dict[str, str]]) -> str:
     return "\n".join(f"{m['role'].capitalize()}: {m['content']}" for m in messages)
 
 
-def extract_response(text: str) -> str:
-    """Ornith-aware extraction: strip think blocks, then recover the final utterance
-    (quote-tail rules with fragment guard, dedup, label stripping). Mirrors the
-    eval harness logic."""
+def _strip_think_block(text: str) -> str:
     t = text.strip()
     if "</think>" in t:
-        t = t.split("</think>", 1)[1].strip()
-    elif t.startswith("</think>"):
-        # unterminated think block: no usable final answer
+        return t.split("</think>", 1)[1].strip()
+    if t.startswith("</think>"):
         return ""
-    if not t:
-        return ""
+    return t
 
-    # collect quoted spans >= 30 chars
+
+def _collect_quoted_spans(t: str) -> list[str]:
     spans: list[str] = []
     i = 0
     while i < len(t):
-        if t[i] == '"':
-            j = t.find('"', i + 1)
-            if j == -1:
-                break
-            spans.append(t[i + 1 : j])
-            i = j + 1
-        else:
+        if t[i] != '"':
             i += 1
-    long_spans = [s for s in spans if len(s.strip()) >= MIN_TAIL_CHARS]
+            continue
+        j = t.find('"', i + 1)
+        if j == -1:
+            break
+        spans.append(t[i + 1 : j])
+        i = j + 1
+    return spans
 
-    # tail = text after the last quote
+
+def _select_utterance(t: str, long_spans: list[str]) -> str:
+    tail, tail_ok = "", False
     if '"' in t:
         last = t.rfind('"')
         tail = t[last + 1 :].strip()
         before = t[:last].rstrip()
         tail_ok = len(tail) >= MIN_TAIL_CHARS and not (tail[:1].islower() and before and before[-1].isalpha())
-    else:
-        tail, tail_ok = "", False
 
     if tail_ok and long_spans:
-        out = tail
-    elif long_spans:
-        out = long_spans[-1].strip()
-    else:
-        out = t.strip()
+        return tail
+    if long_spans:
+        return long_spans[-1].strip()
+    return t.strip()
+
+
+def extract_response(text: str) -> str:
+    """Ornith-aware extraction: strip think blocks, then recover the final utterance
+    (quote-tail rules with fragment guard, dedup, label stripping). Mirrors the
+    eval harness logic."""
+    t = _strip_think_block(text)
+    if not t:
+        return ""
+
+    long_spans = [s for s in _collect_quoted_spans(t) if len(s.strip()) >= MIN_TAIL_CHARS]
+    out = _select_utterance(t, long_spans)
 
     # strip speaker labels / prompt-echo prefixes
     out = re.sub(

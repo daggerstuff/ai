@@ -27,6 +27,18 @@ FULL_COMPLETION_PERCENT = 100.0
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
+class LaunchCoordinationReportContext:
+    """Inputs required to assemble a launch coordination report."""
+
+    execution_time: float
+    checklist_validation: dict[str, Any]
+    team_readiness: dict[str, Any]
+    go_live_assessment: dict[str, Any]
+    rollback_validation: dict[str, Any]
+    launch_approval: dict[str, Any]
+
+
 class LaunchStatus(Enum):
     """Launch preparation status"""
 
@@ -376,12 +388,14 @@ class ProductionLaunchCoordinator:
 
         # Generate comprehensive report
         report = self._generate_launch_coordination_report(
-            total_time,
-            checklist_validation,
-            team_readiness,
-            go_live_assessment,
-            rollback_validation,
-            launch_approval,
+            LaunchCoordinationReportContext(
+                execution_time=total_time,
+                checklist_validation=checklist_validation,
+                team_readiness=team_readiness,
+                go_live_assessment=go_live_assessment,
+                rollback_validation=rollback_validation,
+                launch_approval=launch_approval,
+            )
         )
 
         logger.info(f"Production launch coordination completed in {total_time:.2f} seconds")
@@ -571,12 +585,7 @@ class ProductionLaunchCoordinator:
 
     def _generate_launch_coordination_report(
         self,
-        execution_time: float,
-        checklist_validation: dict[str, Any],
-        team_readiness: dict[str, Any],
-        go_live_assessment: dict[str, Any],
-        rollback_validation: dict[str, Any],
-        launch_approval: dict[str, Any],
+        ctx: LaunchCoordinationReportContext,
     ) -> dict[str, Any]:
         """Generate comprehensive launch coordination report"""
 
@@ -584,16 +593,16 @@ class ProductionLaunchCoordinator:
             "task_106_summary": {
                 "task_name": "Task 106: Production Launch Coordination",
                 "timestamp": datetime.now(UTC).isoformat(),
-                "execution_time": execution_time,
+                "execution_time": ctx.execution_time,
                 "launch_ready": self.launch_ready,
                 "go_live_approved": self.go_live_approved,
-                "approval_status": launch_approval["approval_status"],
+                "approval_status": ctx.launch_approval["approval_status"],
             },
-            "checklist_validation": checklist_validation,
-            "team_readiness": team_readiness,
-            "go_live_assessment": go_live_assessment,
-            "rollback_validation": rollback_validation,
-            "launch_approval": launch_approval,
+            "checklist_validation": ctx.checklist_validation,
+            "team_readiness": ctx.team_readiness,
+            "go_live_assessment": ctx.go_live_assessment,
+            "rollback_validation": ctx.rollback_validation,
+            "launch_approval": ctx.launch_approval,
             "launch_checklist_detail": [
                 {
                     "item_id": item.item_id,
@@ -620,11 +629,11 @@ class ProductionLaunchCoordinator:
                 for member in self.team_members
             ],
             "launch_metrics": {
-                "checklist_completion_rate": checklist_validation["completion_rate"],
-                "critical_items_completion_rate": checklist_validation["critical_completion_rate"],
-                "team_availability_rate": team_readiness["availability_rate"],
-                "go_live_assessment_score": go_live_assessment["assessment_score"],
-                "rollback_readiness_score": rollback_validation["rollback_score"],
+                "checklist_completion_rate": ctx.checklist_validation["completion_rate"],
+                "critical_items_completion_rate": ctx.checklist_validation["critical_completion_rate"],
+                "team_availability_rate": ctx.team_readiness["availability_rate"],
+                "go_live_assessment_score": ctx.go_live_assessment["assessment_score"],
+                "rollback_readiness_score": ctx.rollback_validation["rollback_score"],
             },
             "production_requirements": {
                 "checklist_completion_required": 100.0,
@@ -632,10 +641,10 @@ class ProductionLaunchCoordinator:
                 "go_live_assessment_required": 100.0,
                 "rollback_readiness_required": 100.0,
                 "current_status": {
-                    "checklist_complete": checklist_validation["checklist_ready"],
-                    "team_ready": team_readiness["team_ready"],
-                    "go_live_ready": go_live_assessment["go_live_ready"],
-                    "rollback_ready": rollback_validation["rollback_ready"],
+                    "checklist_complete": ctx.checklist_validation["checklist_ready"],
+                    "team_ready": ctx.team_readiness["team_ready"],
+                    "go_live_ready": ctx.go_live_assessment["go_live_ready"],
+                    "rollback_ready": ctx.rollback_validation["rollback_ready"],
                 },
             },
             "recommendations": self._generate_launch_recommendations(),

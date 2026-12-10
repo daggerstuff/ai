@@ -290,6 +290,17 @@ class PrivacyVerifier:
             return AnonymizationQuality.POOR
         return AnonymizationQuality.NONE
 
+    _HIGH_RISK_PII_MAP: ClassVar[dict[AnonymizationQuality, PrivacyRiskLevel]] = {
+        AnonymizationQuality.NONE: PrivacyRiskLevel.CRITICAL,
+        AnonymizationQuality.POOR: PrivacyRiskLevel.HIGH,
+        AnonymizationQuality.ADEQUATE: PrivacyRiskLevel.MEDIUM,
+    }
+    _MEDIUM_RISK_PII_MAP: ClassVar[dict[AnonymizationQuality, PrivacyRiskLevel]] = {
+        AnonymizationQuality.NONE: PrivacyRiskLevel.HIGH,
+        AnonymizationQuality.POOR: PrivacyRiskLevel.HIGH,
+        AnonymizationQuality.ADEQUATE: PrivacyRiskLevel.MEDIUM,
+    }
+
     def _assess_re_identification_risk(
         self,
         _text: str,
@@ -298,37 +309,18 @@ class PrivacyVerifier:
     ) -> PrivacyRiskLevel:
         """Assess re-identification risk."""
         if not pii_types:
-            if anonymization_quality in [
-                AnonymizationQuality.EXCELLENT,
-                AnonymizationQuality.GOOD,
-            ]:
+            if anonymization_quality in {AnonymizationQuality.EXCELLENT, AnonymizationQuality.GOOD}:
                 return PrivacyRiskLevel.LOW
             return PrivacyRiskLevel.MEDIUM
 
-        # High-risk PII types
         high_risk_types = {"ssn", "credit_card", "medical_id", "email", "address"}
         if high_risk_types.intersection(pii_types):
-            if anonymization_quality == AnonymizationQuality.NONE:
-                return PrivacyRiskLevel.CRITICAL
-            if anonymization_quality == AnonymizationQuality.POOR:
-                return PrivacyRiskLevel.HIGH
-            if anonymization_quality == AnonymizationQuality.ADEQUATE:
-                return PrivacyRiskLevel.MEDIUM
-            return PrivacyRiskLevel.LOW
+            return self._HIGH_RISK_PII_MAP.get(anonymization_quality, PrivacyRiskLevel.LOW)
 
-        # Medium-risk PII types
         medium_risk_types = {"phone", "name", "dates"}
         if medium_risk_types.intersection(pii_types):
-            if anonymization_quality in [
-                AnonymizationQuality.NONE,
-                AnonymizationQuality.POOR,
-            ]:
-                return PrivacyRiskLevel.HIGH
-            if anonymization_quality == AnonymizationQuality.ADEQUATE:
-                return PrivacyRiskLevel.MEDIUM
-            return PrivacyRiskLevel.LOW
+            return self._MEDIUM_RISK_PII_MAP.get(anonymization_quality, PrivacyRiskLevel.LOW)
 
-        # Low-risk or unknown
         return PrivacyRiskLevel.MEDIUM
 
     def _generate_privacy_issues(

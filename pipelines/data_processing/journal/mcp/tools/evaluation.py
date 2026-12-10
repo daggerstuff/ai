@@ -12,7 +12,10 @@ from ai.pipelines.data_processing.journal.api.services.command_handler_service i
 )
 from ai.pipelines.data_processing.journal.mcp.protocol import MCPError, MCPErrorCode
 from ai.pipelines.data_processing.journal.mcp.tools.base import MCPTool
-from ai.pipelines.data_processing.journal.models.dataset_models import DatasetEvaluation
+from ai.pipelines.data_processing.journal.models.dataset_models import (
+    DatasetEvaluation,
+    EvaluationUpdate,
+)
 
 SCORE_SCALE_MIN = 1
 SCORE_SCALE_MAX = 10
@@ -470,11 +473,13 @@ class UpdateEvaluationTool(MCPTool):
             evaluation = self.service.update_evaluation(
                 session_id=session_id,
                 evaluation_id=evaluation_id,
-                therapeutic_relevance=therapeutic_relevance,
-                data_structure_quality=data_structure_quality,
-                training_integration=training_integration,
-                ethical_accessibility=ethical_accessibility,
-                priority_tier=priority_tier,
+                updates=EvaluationUpdate(
+                    therapeutic_relevance=therapeutic_relevance,
+                    data_structure_quality=data_structure_quality,
+                    training_integration=training_integration,
+                    ethical_accessibility=ethical_accessibility,
+                    priority_tier=priority_tier,
+                ),
             )
 
             # Convert evaluation to dict

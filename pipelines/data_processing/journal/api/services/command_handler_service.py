@@ -18,6 +18,7 @@ from ai.pipelines.data_processing.journal.models.dataset_models import (
     AcquiredDataset,
     DatasetEvaluation,
     DatasetSource,
+    EvaluationUpdate,
     IntegrationPlan,
     ResearchSession,
 )
@@ -355,27 +356,23 @@ class CommandHandlerService:
         self,
         session_id: str,
         evaluation_id: str,
-        therapeutic_relevance: int | None = None,
-        data_structure_quality: int | None = None,
-        training_integration: int | None = None,
-        ethical_accessibility: int | None = None,
-        priority_tier: str | None = None,
+        updates: EvaluationUpdate,
     ) -> DatasetEvaluation:
         """Update evaluation scores."""
         orchestrator = self.orchestrator
         orchestrator.load_session_state(session_id)
         evaluation = self.get_evaluation(session_id, evaluation_id)
 
-        if therapeutic_relevance is not None:
-            evaluation.therapeutic_relevance = therapeutic_relevance
-        if data_structure_quality is not None:
-            evaluation.data_structure_quality = data_structure_quality
-        if training_integration is not None:
-            evaluation.training_integration = training_integration
-        if ethical_accessibility is not None:
-            evaluation.ethical_accessibility = ethical_accessibility
-        if priority_tier is not None:
-            evaluation.priority_tier = priority_tier
+        if updates.therapeutic_relevance is not None:
+            evaluation.therapeutic_relevance = updates.therapeutic_relevance
+        if updates.data_structure_quality is not None:
+            evaluation.data_structure_quality = updates.data_structure_quality
+        if updates.training_integration is not None:
+            evaluation.training_integration = updates.training_integration
+        if updates.ethical_accessibility is not None:
+            evaluation.ethical_accessibility = updates.ethical_accessibility
+        if updates.priority_tier is not None:
+            evaluation.priority_tier = updates.priority_tier
 
         # Recalculate overall score
         evaluation.overall_score = (

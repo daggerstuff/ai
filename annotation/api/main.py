@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
 import uvicorn
@@ -26,10 +27,21 @@ from .schemas import (
 
 logger = logging.getLogger(__name__)
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Initialize database on startup."""
+    logger.info("Starting annotation API")
+    init_db()
+    logger.info(f"Database initialized at {DATABASE_URL}")
+    yield
+
+
 app = FastAPI(
     title="Annotation Queue API",
     description="API for managing clinical validity annotation queue",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 # Add CORS middleware
@@ -40,15 +52,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-# Initialize database on startup
-@app.on_event("startup")
-def startup_event():
-    """Initialize database on startup."""
-    logger.info("Starting annotation API")
-    init_db()
-    logger.info(f"Database initialized at {DATABASE_URL}")
 
 
 @app.get("/health", response_model=HealthResponse)

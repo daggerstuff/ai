@@ -54,96 +54,55 @@ class EmergencyBackupSystem:
             "backup_completed": datetime.now(UTC).isoformat(),
         }
 
+    def _backup_subdirectory(self, backup_path: Path, subdir_name: str, label: str) -> list[dict]:
+        """Copy a source subdirectory into backup_path and compute per-file manifests."""
+        source_subdir = self.source_dir / subdir_name
+        if not source_subdir.exists():
+            return []
+
+        logger.info(f"Backing up {label}...")
+        target_subdir = backup_path / subdir_name
+        shutil.copytree(source_subdir, target_subdir)
+
+        entries = []
+        for file_path in target_subdir.rglob("*"):
+            if file_path.is_file():
+                entries.append(
+                    {
+                        "path": str(file_path.relative_to(backup_path)),
+                        "size_bytes": file_path.stat().st_size,
+                        "checksum": self.calculate_checksum(file_path),
+                        "backup_time": datetime.now(UTC).isoformat(),
+                    }
+                )
+        return entries
+
     def backup_processed_conversations(self) -> bool:
         """Backup all processed conversation data."""
         logger.info(f"Starting emergency backup: {self.backup_name}")
 
         try:
-            # Create backup subdirectory
             backup_path = self.backup_dir / self.backup_name
             backup_path.mkdir(exist_ok=True)
 
-            backed_up_files = []
+            backed_up_files: list[dict] = []
+            for subdir_name, label in (
+                ("processed", "processed conversation data"),
+                ("batch_processing", "batch processing data"),
+                ("psychology", "psychology knowledge base"),
+            ):
+                backed_up_files.extend(self._backup_subdirectory(backup_path, subdir_name, label))
 
-            # Backup processed data
-            processed_dir = self.source_dir / "processed"
-            if processed_dir.exists():
-                logger.info("Backing up processed conversation data...")
-                processed_backup = backup_path / "processed"
-                shutil.copytree(processed_dir, processed_backup)
-
-                # Calculate checksums for processed files
-                for file_path in processed_backup.rglob("*"):
-                    if file_path.is_file():
-                        checksum = self.calculate_checksum(file_path)
-                        relative_path = file_path.relative_to(backup_path)
-                        backed_up_files.append(
-                            {
-                                "path": str(relative_path),
-                                "size_bytes": file_path.stat().st_size,
-                                "checksum": checksum,
-                                "backup_time": datetime.now(UTC).isoformat(),
-                            }
-                        )
-
-            # Backup batch processing data
-            batch_dir = self.source_dir / "batch_processing"
-            if batch_dir.exists():
-                logger.info("Backing up batch processing data...")
-                batch_backup = backup_path / "batch_processing"
-                shutil.copytree(batch_dir, batch_backup)
-
-                # Calculate checksums for batch files
-                for file_path in batch_backup.rglob("*"):
-                    if file_path.is_file():
-                        checksum = self.calculate_checksum(file_path)
-                        relative_path = file_path.relative_to(backup_path)
-                        backed_up_files.append(
-                            {
-                                "path": str(relative_path),
-                                "size_bytes": file_path.stat().st_size,
-                                "checksum": checksum,
-                                "backup_time": datetime.now(UTC).isoformat(),
-                            }
-                        )
-
-            # Backup psychology knowledge base
-            psychology_dir = self.source_dir / "psychology"
-            if psychology_dir.exists():
-                logger.info("Backing up psychology knowledge base...")
-                psychology_backup = backup_path / "psychology"
-                shutil.copytree(psychology_dir, psychology_backup)
-
-                # Calculate checksums for psychology files
-                for file_path in psychology_backup.rglob("*"):
-                    if file_path.is_file():
-                        checksum = self.calculate_checksum(file_path)
-                        relative_path = file_path.relative_to(backup_path)
-                        backed_up_files.append(
-                            {
-                                "path": str(relative_path),
-                                "size_bytes": file_path.stat().st_size,
-                                "checksum": checksum,
-                                "backup_time": datetime.now(UTC).isoformat(),
-                            }
-                        )
-
-            # Create manifest
             manifest = self.create_manifest(backed_up_files)
-            manifest_path = backup_path / "backup_manifest.json"
-            with open(manifest_path, "w") as f:
+            with open(backup_path / "backup_manifest.json", "w") as f:
                 json.dump(manifest, f, indent=2)
 
-            # Create compressed archive
             logger.info("Creating compressed backup archive...")
             archive_path = self.backup_dir / f"{self.backup_name}.tar.gz"
             with tarfile.open(archive_path, "w:gz") as tar:
                 tar.add(backup_path, arcname=self.backup_name)
 
-            # Calculate archive checksum
             archive_checksum = self.calculate_checksum(archive_path)
-
-            # Create archive manifest
             archive_manifest = {
                 "archive_name": f"{self.backup_name}.tar.gz",
                 "archive_path": str(archive_path),
@@ -152,12 +111,9 @@ class EmergencyBackupSystem:
                 "created": datetime.now(UTC).isoformat(),
                 "contains": manifest,
             }
-
-            archive_manifest_path = self.backup_dir / f"{self.backup_name}_archive_manifest.json"
-            with open(archive_manifest_path, "w") as f:
+            with open(self.backup_dir / f"{self.backup_name}_archive_manifest.json", "w") as f:
                 json.dump(archive_manifest, f, indent=2)
 
-            # Clean up uncompressed backup
             shutil.rmtree(backup_path)
 
             logger.info("Emergency backup completed successfully!")

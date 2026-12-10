@@ -412,6 +412,56 @@ def _selected_train_payload(manifest: dict[str, Any], partitions: dict[str, Any]
     return raw
 
 
+def _validate_message_tool_calls(tool_calls: Any, line_number: int, tool_call_ids: set[str]) -> None:
+    if not isinstance(tool_calls, list) or not tool_calls:
+        raise QualificationError(f"train payload row {line_number} has invalid tool_calls")
+    for call in tool_calls:
+        call_id = call.get("id") if isinstance(call, dict) else None
+        if not isinstance(call_id, str) or not call_id:
+            raise QualificationError(f"train payload row {line_number} has a tool call without id")
+        function = call.get("function") if isinstance(call, dict) else None
+        arguments = function.get("arguments") if isinstance(function, dict) else None
+        if not isinstance(arguments, str):
+            raise QualificationError(f"train payload row {line_number} has invalid tool-call arguments")
+        try:
+            json.loads(arguments)
+        except json.JSONDecodeError as exc:
+            raise QualificationError(f"train payload row {line_number} has invalid tool-call arguments") from exc
+        tool_call_ids.add(call_id)
+
+
+def _validate_row_messages(messages: Any, line_number: int) -> int:
+    if not isinstance(messages, list) or not messages:
+        raise QualificationError(f"train payload row {line_number} has no messages list")
+    roles: list[str] = []
+    tool_call_ids: set[str] = set()
+    for message in messages:
+        if not isinstance(message, dict):
+            raise QualificationError(f"train payload row {line_number} has a non-object message")
+        role = message.get("role")
+        if role not in {"system", "user", "assistant", "tool"}:
+            raise QualificationError(f"train payload row {line_number} has an unsupported role")
+        tool_calls = message.get("tool_calls")
+        if tool_calls is not None:
+            _validate_message_tool_calls(tool_calls, line_number, tool_call_ids)
+        if role == "tool":
+            if message.get("tool_call_id") not in tool_call_ids:
+                raise QualificationError(f"train payload row {line_number} has an unmatched tool response")
+            if not isinstance(message.get("content"), str) or not message["content"]:
+                raise QualificationError(f"train payload row {line_number} has empty/non-text content")
+        elif not tool_calls:
+            content = message.get("content")
+            if not isinstance(content, str) or not content.strip():
+                raise QualificationError(f"train payload row {line_number} has empty/non-text content")
+        expected_weight = 1 if role == "assistant" else 0
+        if message.get("weight") != expected_weight:
+            raise QualificationError(f"train payload row {line_number} has an invalid assistant-only loss mask")
+        roles.append(role)
+    if roles[-1] != "assistant":
+        raise QualificationError(f"train payload row {line_number} does not end with assistant target")
+    return sum(role == "assistant" for role in roles)
+
+
 def _validate_train_rows(payload_path: Path, expected_rows: Any) -> int:
     rows = 0
     assistant_targets = 0
@@ -422,51 +472,7 @@ def _validate_train_rows(payload_path: Path, expected_rows: Any) -> int:
             except json.JSONDecodeError as exc:
                 raise QualificationError(f"train payload has invalid JSONL at line {line_number}") from exc
             messages = row.get("messages") if isinstance(row, dict) else None
-            if not isinstance(messages, list) or not messages:
-                raise QualificationError(f"train payload row {line_number} has no messages list")
-            roles: list[str] = []
-            tool_call_ids: set[str] = set()
-            for message in messages:
-                if not isinstance(message, dict):
-                    raise QualificationError(f"train payload row {line_number} has a non-object message")
-                role = message.get("role")
-                if role not in {"system", "user", "assistant", "tool"}:
-                    raise QualificationError(f"train payload row {line_number} has an unsupported role")
-                tool_calls = message.get("tool_calls")
-                if tool_calls is not None:
-                    if not isinstance(tool_calls, list) or not tool_calls:
-                        raise QualificationError(f"train payload row {line_number} has invalid tool_calls")
-                    for call in tool_calls:
-                        call_id = call.get("id") if isinstance(call, dict) else None
-                        if not isinstance(call_id, str) or not call_id:
-                            raise QualificationError(f"train payload row {line_number} has a tool call without id")
-                        function = call.get("function") if isinstance(call, dict) else None
-                        arguments = function.get("arguments") if isinstance(function, dict) else None
-                        if not isinstance(arguments, str):
-                            raise QualificationError(f"train payload row {line_number} has invalid tool-call arguments")
-                        try:
-                            json.loads(arguments)
-                        except json.JSONDecodeError as exc:
-                            raise QualificationError(
-                                f"train payload row {line_number} has invalid tool-call arguments"
-                            ) from exc
-                        tool_call_ids.add(call_id)
-                if role == "tool":
-                    if message.get("tool_call_id") not in tool_call_ids:
-                        raise QualificationError(f"train payload row {line_number} has an unmatched tool response")
-                    if not isinstance(message.get("content"), str) or not message["content"]:
-                        raise QualificationError(f"train payload row {line_number} has empty/non-text content")
-                elif not tool_calls:
-                    content = message.get("content")
-                    if not isinstance(content, str) or not content.strip():
-                        raise QualificationError(f"train payload row {line_number} has empty/non-text content")
-                expected_weight = 1 if role == "assistant" else 0
-                if message.get("weight") != expected_weight:
-                    raise QualificationError(f"train payload row {line_number} has an invalid assistant-only loss mask")
-                roles.append(role)
-            if roles[-1] != "assistant":
-                raise QualificationError(f"train payload row {line_number} does not end with assistant target")
-            assistant_targets += sum(role == "assistant" for role in roles)
+            assistant_targets += _validate_row_messages(messages, line_number)
             rows += 1
     if rows == 0 or assistant_targets == 0:
         raise QualificationError("train payload has no assistant supervision")

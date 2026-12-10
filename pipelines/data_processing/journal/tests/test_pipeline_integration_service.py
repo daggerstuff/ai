@@ -9,6 +9,7 @@ import json
 import pytest
 
 from ai.pipelines.data_processing.journal.integration.pipeline_integration_service import (
+    IntegrationOptions,
     PipelineIntegrationService,
 )
 from ai.pipelines.data_processing.journal.integration.pipeline_integrator import (
@@ -169,8 +170,8 @@ class TestDatasetMerger:
 
         output_path = temp_dir / "merged.jsonl"
         result = merger.merge_datasets(
-            dataset1_path=str(dataset1),
-            dataset2_path=str(dataset2),
+            new_dataset_path=str(dataset1),
+            existing_dataset_path=str(dataset2),
             output_path=str(output_path),
         )
 
@@ -287,11 +288,13 @@ class TestPipelineIntegrationService:
         result = service.integrate_dataset(
             dataset=sample_acquired_dataset,
             integration_plan=sample_integration_plan,
-            output_path=str(output_path),
-            target_format="chatml",
-            validate=True,
-            merge=False,
-            quality_check=True,
+            options=IntegrationOptions(
+                output_path=str(output_path),
+                target_format="chatml",
+                validate=True,
+                merge=False,
+                quality_check=True,
+            ),
         )
 
         assert result["success"]
@@ -319,12 +322,14 @@ class TestPipelineIntegrationService:
         result = service.integrate_dataset(
             dataset=sample_acquired_dataset,
             integration_plan=sample_integration_plan,
-            existing_dataset_path=str(existing_dataset),
-            output_path=str(output_path),
-            target_format="chatml",
-            validate=True,
-            merge=True,
-            quality_check=True,
+            options=IntegrationOptions(
+                existing_dataset_path=str(existing_dataset),
+                output_path=str(output_path),
+                target_format="chatml",
+                validate=True,
+                merge=True,
+                quality_check=True,
+            ),
         )
 
         assert result["success"]
@@ -346,10 +351,12 @@ class TestPipelineIntegrationService:
         result = service.integrate_dataset(
             dataset=sample_acquired_dataset,
             integration_plan=sample_integration_plan,
-            output_path=str(output_path),
-            validate=True,
-            merge=False,
-            quality_check=False,
+            options=IntegrationOptions(
+                output_path=str(output_path),
+                validate=True,
+                merge=False,
+                quality_check=False,
+            ),
         )
 
         # Should handle validation failure gracefully

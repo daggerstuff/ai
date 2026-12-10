@@ -168,9 +168,18 @@ class MetadataParser:
 
         return datetime.now(UTC)
 
+    @staticmethod
+    def _extract_doi_from_identifier(identifier: Any) -> str | None:
+        if isinstance(identifier, list):
+            for ident in identifier:
+                if isinstance(ident, dict) and ident.get("type") == "doi":
+                    return ident.get("id") or ident.get("value")
+        elif isinstance(identifier, dict) and identifier.get("type") == "doi":
+            return identifier.get("id") or identifier.get("value")
+        return None
+
     def _extract_doi(self, data: dict[str, Any]) -> str | None:
         """Extract DOI from metadata."""
-        # Try common DOI fields
         if "doi" in data:
             doi = data["doi"]
             if isinstance(doi, str):
@@ -178,21 +187,13 @@ class MetadataParser:
             if isinstance(doi, dict):
                 return doi.get("id") or doi.get("value")
 
-        # Try identifier lists
         if "identifier" in data:
-            identifier = data["identifier"]
-            if isinstance(identifier, list):
-                for ident in identifier:
-                    if isinstance(ident, dict) and ident.get("type") == "doi":
-                        return ident.get("id") or ident.get("value")
-            elif isinstance(identifier, dict) and identifier.get("type") == "doi":
-                return identifier.get("id") or identifier.get("value")
+            if ident_doi := self._extract_doi_from_identifier(data["identifier"]):
+                return ident_doi
 
-        # Try nested structures
-        if "metadata" in data:
-            return self._extract_doi(data["metadata"])
-        if "bibjson" in data:
-            return self._extract_doi(data["bibjson"])
+        for nested_key in ("metadata", "bibjson"):
+            if nested_key in data:
+                return self._extract_doi(data[nested_key])
 
         return None
 
@@ -280,56 +281,46 @@ class MetadataParser:
 
         return list(dict.fromkeys(keywords))  # Remove duplicates
 
+    @staticmethod
+    def _availability_from_metadata(data: dict[str, Any]) -> str | None:
+        availability = data.get("dataAvailability") or data.get("data_availability", "")
+        if not isinstance(availability, str) or not availability:
+            return None
+        availability_lower = availability.lower()
+        for token, status in (
+            ("available", "available"),
+            ("upon request", "upon_request"),
+            ("upon_request", "upon_request"),
+            ("restricted", "restricted"),
+        ):
+            if token in availability_lower:
+                return status
+        return None
+
     def _detect_data_availability(self, data: dict[str, Any], abstract: str, title: str) -> str:
         """Detect data availability from metadata and text."""
-        text = (abstract + " " + title).lower()
-
-        # Check metadata fields
         if "dataAvailability" in data or "data_availability" in data:
-            availability = data.get("dataAvailability") or data.get("data_availability", "")
-            if isinstance(availability, str):
-                availability_lower = availability.lower()
-                if "available" in availability_lower:
-                    return "available"
-                if "upon request" in availability_lower or "upon_request" in availability_lower:
-                    return "upon_request"
-                if "restricted" in availability_lower:
-                    return "restricted"
+            if meta_status := self._availability_from_metadata(data):
+                return meta_status
 
-        # Check text for indicators
-        if any(
-            phrase in text
-            for phrase in [
-                "data available",
-                "dataset available",
-                "supplementary data",
-                "data repository",
-                "data deposited",
-            ]
-        ):
-            return "available"
-
-        if any(
-            phrase in text
-            for phrase in [
-                "data upon request",
-                "data available upon request",
-                "contact author",
-                "data available from",
-            ]
-        ):
-            return "upon_request"
-
-        if any(
-            phrase in text
-            for phrase in [
-                "restricted access",
-                "data not available",
-                "confidential",
-                "proprietary",
-            ]
-        ):
-            return "restricted"
+        text = (abstract + " " + title).lower()
+        phrase_groups = (
+            (
+                "available",
+                ("data available", "dataset available", "supplementary data", "data repository", "data deposited"),
+            ),
+            (
+                "upon_request",
+                ("data upon request", "data available upon request", "contact author", "data available from"),
+            ),
+            (
+                "restricted",
+                ("restricted access", "data not available", "confidential", "proprietary"),
+            ),
+        )
+        for status, phrases in phrase_groups:
+            if any(phrase in text for phrase in phrases):
+                return status
 
         return "unknown"
 

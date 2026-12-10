@@ -9,6 +9,7 @@ from typing import Any, ClassVar
 from fastapi import HTTPException
 
 from ai.inference.api.mcp_server.memory_auth import (
+    SignedRequestEnvelope,
     authorize_memory_access,
     configured_actor_policies,
     configured_actor_tokens,
@@ -54,65 +55,53 @@ def get_recent_memories(manager: Any, user_id: str, limit: int) -> list[dict[str
 def authorize_tool_access(
     *,
     tool_name: str,
-    actor_id: str,
     user_id: str,
-    timestamp: str,
-    nonce: str,
-    signature: str,
+    auth: ParsedAuthContext,
     payload: dict[str, Any],
 ):
     """Authorize MCP tool invocations with the shared actor-policy model."""
     request_body = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return authorize_memory_access(
-        actor_id=actor_id,
+        actor_id=auth.actor_id,
         user_id=user_id,
-        request_method="MCP",
-        request_target=f"mcp://pixelated-memory/{tool_name}",
-        request_body=request_body,
-        timestamp=timestamp,
-        nonce=nonce,
-        signature=signature,
+        envelope=SignedRequestEnvelope(
+            method="MCP",
+            target=f"mcp://pixelated-memory/{tool_name}",
+            body=request_body,
+            timestamp=auth.timestamp,
+            nonce=auth.nonce,
+            signature=auth.signature,
+        ),
     )
 
 
 def authorized_tool_context(
     *,
     tool_name: str,
-    actor_id: str,
     user_id: str,
-    timestamp: str,
-    nonce: str,
-    signature: str,
+    auth: ParsedAuthContext,
+    scope: MemoryScope,
     payload: dict[str, Any],
-    org_id: str | None = None,
-    project_id: str | None = None,
-    agent_id: str | None = None,
-    run_id: str | None = None,
-    session_id: str | None = None,
-    include_shared: bool = True,
-    visibility: str = "private",
 ) -> AuthorizedToolContext:
     authorize_tool_access(
         tool_name=tool_name,
-        actor_id=actor_id,
         user_id=user_id,
-        timestamp=timestamp,
-        nonce=nonce,
-        signature=signature,
+        auth=auth,
         payload=payload,
     )
-    return AuthorizedToolContext(
-        manager=get_manager(),
-        scope=scope_from_kwargs(
-            user_id=user_id,
-            org_id=org_id,
-            project_id=project_id,
-            agent_id=agent_id,
-            run_id=run_id,
-            session_id=session_id,
-            include_shared=include_shared,
-            visibility=visibility,
-        ),
+    return AuthorizedToolContext(manager=get_manager(), scope=scope)
+
+
+def _scope_from_parsed(scope: ParsedScopeContext, *, user_id: str) -> MemoryScope:
+    return scope_from_kwargs(
+        user_id=user_id,
+        org_id=scope.org_id,
+        project_id=scope.project_id,
+        agent_id=scope.agent_id,
+        run_id=scope.run_id,
+        session_id=scope.session_id,
+        include_shared=scope.include_shared,
+        visibility=scope.visibility or "private",
     )
 
 
@@ -123,23 +112,13 @@ def authorized_tool_context_from_parts(
     auth: ParsedAuthContext,
     scope: ParsedScopeContext,
     payload: dict[str, Any],
-    visibility_default: str = "private",
 ) -> AuthorizedToolContext:
     return authorized_tool_context(
         tool_name=tool_name,
-        actor_id=auth.actor_id,
         user_id=user_id,
-        timestamp=auth.timestamp,
-        nonce=auth.nonce,
-        signature=auth.signature,
+        auth=auth,
+        scope=_scope_from_parsed(scope, user_id=user_id),
         payload=payload,
-        org_id=scope.org_id,
-        project_id=scope.project_id,
-        agent_id=scope.agent_id,
-        run_id=scope.run_id,
-        session_id=scope.session_id,
-        include_shared=scope.include_shared,
-        visibility=scope.visibility or visibility_default,
     )
 
 
@@ -190,7 +169,6 @@ def stdio_trusted_tool_context(
     *,
     user_id: str | None,
     scope_context: str | None = None,
-    visibility_default: str = "private",
 ) -> AuthorizedToolContext:
     """Create an AuthorizedToolContext without HMAC auth for stdio-trusted callers.
 
@@ -218,16 +196,7 @@ def stdio_trusted_tool_context(
     scope = parse_scope_context(scope_context)
     return AuthorizedToolContext(
         manager=get_manager(),
-        scope=scope_from_kwargs(
-            user_id=resolved_user,
-            org_id=scope.org_id,
-            project_id=scope.project_id,
-            agent_id=scope.agent_id,
-            run_id=scope.run_id,
-            session_id=scope.session_id,
-            include_shared=scope.include_shared,
-            visibility=scope.visibility or visibility_default,
-        ),
+        scope=_scope_from_parsed(scope, user_id=resolved_user),
     )
 
 
@@ -238,14 +207,12 @@ def authorized_tool_context_from_json(
     auth_context: str | None,
     scope_context: str | None,
     payload: dict[str, Any],
-    visibility_default: str = "private",
 ) -> AuthorizedToolContext:
     if not auth_context:
         if _stdio_trust_enabled():
             return stdio_trusted_tool_context(
                 user_id=user_id,
                 scope_context=scope_context,
-                visibility_default=visibility_default,
             )
         raise HTTPException(
             status_code=401,
@@ -259,5 +226,4 @@ def authorized_tool_context_from_json(
         auth=auth,
         scope=scope,
         payload=payload,
-        visibility_default=visibility_default,
     )

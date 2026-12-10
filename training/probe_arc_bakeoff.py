@@ -18,6 +18,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import aiohttp
 
@@ -194,88 +195,87 @@ async def call_model(session, api_key, model, extra):
         return resp.status, await resp.json()
 
 
+async def _evaluate_candidate(
+    session: aiohttp.ClientSession,
+    api_key: str,
+    cand: dict[str, Any],
+) -> dict[str, Any]:
+    label, model, extra = cand["label"], cand["model"], cand["extra"]
+    t0 = time.monotonic()
+    try:
+        status, body = await call_model(session, api_key, model, extra)
+    except TimeoutError:
+        print(f"[{label}] TIMEOUT after {CALL_TIMEOUT}s")
+        return {"label": label, "error": "timeout"}
+    except aiohttp.ClientError as e:
+        print(f"[{label}] TRANSPORT ERROR: {e}")
+        return {"label": label, "error": f"transport: {e}"}
+    wall_s = round(time.monotonic() - t0, 1)
+
+    if status != HTTP_OK:
+        detail = json.dumps(body)[:200]
+        print(f"[{label}] HTTP {status} PARAM_REJECTED? {detail}")
+        return {"label": label, "status": status, "error": detail, "wall_s": wall_s}
+    if "choices" not in body or not body["choices"]:
+        print(f"[{label}] ERROR ENVELOPE: {json.dumps(body)[:200]}")
+        return {"label": label, "error": json.dumps(body)[:200], "wall_s": wall_s}
+
+    choice = body["choices"][0]
+    msg = choice.get("message", {})
+    content = msg.get("content") or ""
+    reasoning = msg.get("reasoning_content") or msg.get("reasoning") or ""
+    finish = choice.get("finish_reason")
+    usage = body.get("usage", {}) or {}
+
+    parsed = parse_transcript(content)
+    gate_hits = [
+        (t, reason) for t in parsed["therapist_lines"] if (caught := is_sycophantic(t))[0] and (reason := caught[1])
+    ]
+
+    row = {
+        "label": label,
+        "model": model,
+        "status": status,
+        "wall_s": wall_s,
+        "finish": finish,
+        "content_chars": len(content),
+        "reasoning_chars": len(reasoning),
+        "usage": {k: usage.get(k) for k in ("prompt_tokens", "completion_tokens")},
+        "C": parsed["C"],
+        "T": parsed["T"],
+        "THINK": parsed["THINK"],
+        "ledger_fail": parsed["ledger_fail"],
+        "missing_fields": parsed["missing_fields"],
+        "unmarked": parsed["unmarked"],
+        "gate_hits": len(gate_hits),
+        "gate_examples": gate_hits[:3],
+    }
+    print(
+        f"[{label}] wall={wall_s}s finish={finish} content={len(content)}c "
+        f"reasoning={len(reasoning)}c tokens={usage.get('completion_tokens')} | "
+        f"C={parsed['C']} T={parsed['T']} THINK={parsed['THINK']} "
+        f"ledger_fail={parsed['ledger_fail']} miss={parsed['missing_fields']} "
+        f"unmarked={parsed['unmarked']} gate_hits={len(gate_hits)}"
+    )
+    for g_text, g_reason in gate_hits[:3]:
+        print(f"    GATE HIT [{g_reason}]: {g_text[:100]}")
+    safe = re.sub(r"[^a-zA-Z0-9]+", "_", label).strip("_")
+    if content:
+        (OUT_DIR / f"bakeoff_{safe}.txt").write_text(content, encoding="utf-8")
+        for b in parsed["think_blocks"]:
+            status_txt = "OK" if b["ok"] else f"BAD({b['raw'][:60]})"
+            print(f"    ledger: {status_txt}")
+    return row
+
+
 async def main() -> None:
     api_key = os.environ.get("FEATHERLESS_API_KEY", "")
     if not api_key:
         raise SystemExit("FEATHERLESS_API_KEY missing")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    results = []
     async with aiohttp.ClientSession() as session:
-        for cand in CANDIDATES:
-            label, model, extra = cand["label"], cand["model"], cand["extra"]
-            t0 = time.monotonic()
-            try:
-                status, body = await call_model(session, api_key, model, extra)
-            except TimeoutError:
-                print(f"[{label}] TIMEOUT after {CALL_TIMEOUT}s")
-                results.append({"label": label, "error": "timeout"})
-                continue
-            except aiohttp.ClientError as e:
-                print(f"[{label}] TRANSPORT ERROR: {e}")
-                results.append({"label": label, "error": f"transport: {e}"})
-                continue
-            wall_s = round(time.monotonic() - t0, 1)
-
-            if status != HTTP_OK:
-                detail = json.dumps(body)[:200]
-                print(f"[{label}] HTTP {status} PARAM_REJECTED? {detail}")
-                results.append({"label": label, "status": status, "error": detail, "wall_s": wall_s})
-                continue
-            if "choices" not in body or not body["choices"]:
-                print(f"[{label}] ERROR ENVELOPE: {json.dumps(body)[:200]}")
-                results.append({"label": label, "error": json.dumps(body)[:200], "wall_s": wall_s})
-                continue
-
-            choice = body["choices"][0]
-            msg = choice.get("message", {})
-            content = msg.get("content") or ""
-            reasoning = msg.get("reasoning_content") or msg.get("reasoning") or ""
-            finish = choice.get("finish_reason")
-            usage = body.get("usage", {}) or {}
-
-            parsed = parse_transcript(content)
-            gate_hits = []
-            for t in parsed["therapist_lines"]:
-                caught, reason = is_sycophantic(t)
-                if caught:
-                    gate_hits.append((t, reason))
-
-            row = {
-                "label": label,
-                "model": model,
-                "status": status,
-                "wall_s": wall_s,
-                "finish": finish,
-                "content_chars": len(content),
-                "reasoning_chars": len(reasoning),
-                "usage": {k: usage.get(k) for k in ("prompt_tokens", "completion_tokens")},
-                "C": parsed["C"],
-                "T": parsed["T"],
-                "THINK": parsed["THINK"],
-                "ledger_fail": parsed["ledger_fail"],
-                "missing_fields": parsed["missing_fields"],
-                "unmarked": parsed["unmarked"],
-                "gate_hits": len(gate_hits),
-                "gate_examples": gate_hits[:3],
-            }
-            results.append(row)
-            print(
-                f"[{label}] wall={wall_s}s finish={finish} content={len(content)}c "
-                f"reasoning={len(reasoning)}c tokens={usage.get('completion_tokens')} | "
-                f"C={parsed['C']} T={parsed['T']} THINK={parsed['THINK']} "
-                f"ledger_fail={parsed['ledger_fail']} miss={parsed['missing_fields']} "
-                f"unmarked={parsed['unmarked']} gate_hits={len(gate_hits)}"
-            )
-            if gate_hits:
-                for g_text, g_reason in gate_hits[:3]:
-                    print(f"    GATE HIT [{g_reason}]: {g_text[:100]}")
-            safe = re.sub(r"[^a-zA-Z0-9]+", "_", label).strip("_")
-            if content:
-                (OUT_DIR / f"bakeoff_{safe}.txt").write_text(content, encoding="utf-8")
-                for b in parsed["think_blocks"]:
-                    status_txt = "OK" if b["ok"] else f"BAD({b['raw'][:60]})"
-                    print(f"    ledger: {status_txt}")
+        results = [await _evaluate_candidate(session, api_key, cand) for cand in CANDIDATES]
 
     (OUT_DIR / "probe_arc_bakeoff_results.json").write_text(
         json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8"

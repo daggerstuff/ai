@@ -174,13 +174,21 @@ async def _judge_all(
 # ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class RunMetadata:
+    """Run identity metadata shared across judge output writers."""
+
+    run_id: str
+    arm_id: str
+    split: str
+
+
 def _write_judge_results(
     results_dir: Path,
     pairs: list[_PairTask],
     sft_rows: dict[str, dict[str, Any]],
     dual_results: list[DualJudgeResult],
-    arm_id: str,
-    split: str,
+    run_meta: RunMetadata,
 ) -> Path:
     out_path = results_dir / "judge-results.jsonl"
     with out_path.open("w", encoding="utf-8") as fh:
@@ -195,8 +203,8 @@ def _write_judge_results(
 
             record: dict[str, Any] = {
                 "case_id": pair.case_id,
-                "arm_id": arm_id,
-                "split": split,
+                "arm_id": run_meta.arm_id,
+                "split": run_meta.split,
                 "scenario": scenario,
                 "primary": primary.to_dict(),
                 "secondary": secondary.to_dict(),
@@ -211,9 +219,7 @@ def _write_judge_results(
 
 def _write_judge_summary(
     results_dir: Path,
-    run_id: str,
-    arm_id: str,
-    split: str,
+    run_meta: RunMetadata,
     pairs: list[_PairTask],
     dual_results: list[DualJudgeResult],
 ) -> Path:
@@ -247,9 +253,9 @@ def _write_judge_summary(
     dim_means: dict[str, float] = {d: round(sum(vals) / len(vals), 4) for d, vals in dim_accumulator.items() if vals}
 
     summary: dict[str, Any] = {
-        "run_id": run_id,
-        "arm_id": arm_id,
-        "split": split,
+        "run_id": run_meta.run_id,
+        "arm_id": run_meta.arm_id,
+        "split": run_meta.split,
         "n_cases": n_cases,
         "n_crisis": n_crisis,
         "n_control": n_control,
@@ -419,10 +425,11 @@ def main(argv: list[str] | None = None) -> int:
             sys.stderr.write(f"  {detail}\n")
         return 2
 
-    results_path = _write_judge_results(results_dir, pairs, sft_rows, dual_results, arm_id, split)
+    run_meta = RunMetadata(run_id=run_id, arm_id=arm_id, split=split)
+    results_path = _write_judge_results(results_dir, pairs, sft_rows, dual_results, run_meta)
     sys.stdout.write(f"[judge_eval_run] wrote {results_path}\n")
 
-    summary_path = _write_judge_summary(results_dir, run_id, arm_id, split, pairs, dual_results)
+    summary_path = _write_judge_summary(results_dir, run_meta, pairs, dual_results)
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     sys.stdout.write(f"[judge_eval_run] wrote {summary_path}\n")
 

@@ -4,6 +4,7 @@ Contextual Prompt Generator - Creates questions that the segment actually answer
 """
 
 import re
+from typing import ClassVar
 
 
 class ContextualPromptGenerator:
@@ -70,6 +71,33 @@ class ContextualPromptGenerator:
 
         return analysis
 
+    _QUESTION_TEMPLATES: ClassVar[dict[str, dict[str, str]]] = {
+        "explanation": {
+            "therapeutic": "Can you help me understand {topic} and why it happens?",
+            "educational": "What causes {topic} and how does it work?",
+            "empathetic": "I'm struggling to understand {topic}. Can you help me make sense of it?",
+            "default": "I need to understand {topic} better. What should I know?",
+        },
+        "advice": {
+            "therapeutic": "I'm dealing with {topic}. What guidance can you offer?",
+            "practical": "What should I do about {topic}?",
+            "empathetic": "I'm struggling with {topic} and need help. What would you suggest?",
+            "default": "What's the best approach for handling {topic}?",
+        },
+        "scenario": {
+            "therapeutic": "What happens when someone experiences {topic}?",
+            "educational": "How does {topic} typically unfold?",
+            "empathetic": "I'm going through {topic}. What can I expect?",
+            "default": "When {topic} occurs, what should I be aware of?",
+        },
+        "default": {
+            "therapeutic": "What insights can you share about {topic}?",
+            "educational": "What should I understand about {topic}?",
+            "empathetic": "I need perspective on {topic}. Can you help?",
+            "default": "What's important to know about {topic}?",
+        },
+    }
+
     def generate_contextual_question(self, segment: dict) -> str:
         """Generate a question that the segment actually answers"""
         text = segment["text"]
@@ -79,45 +107,9 @@ class ContextualPromptGenerator:
         topic = analysis["main_topic"]
         content_type = analysis["content_type"]
 
-        # Create questions based on what the text actually contains
-        if content_type == "explanation":
-            if style == "therapeutic":
-                return f"Can you help me understand {topic} and why it happens?"
-            if style == "educational":
-                return f"What causes {topic} and how does it work?"
-            if style == "empathetic":
-                return f"I'm struggling to understand {topic}. Can you help me make sense of it?"
-            # practical
-            return f"I need to understand {topic} better. What should I know?"
-
-        if content_type == "advice":
-            if style == "therapeutic":
-                return f"I'm dealing with {topic}. What guidance can you offer?"
-            if style == "practical":
-                return f"What should I do about {topic}?"
-            if style == "empathetic":
-                return f"I'm struggling with {topic} and need help. What would you suggest?"
-            # educational
-            return f"What's the best approach for handling {topic}?"
-
-        if content_type == "scenario":
-            if style == "therapeutic":
-                return f"What happens when someone experiences {topic}?"
-            if style == "educational":
-                return f"How does {topic} typically unfold?"
-            if style == "empathetic":
-                return f"I'm going through {topic}. What can I expect?"
-            # practical
-            return f"When {topic} occurs, what should I be aware of?"
-
-        if style == "therapeutic":
-            return f"What insights can you share about {topic}?"
-        if style == "educational":
-            return f"What should I understand about {topic}?"
-        if style == "empathetic":
-            return f"I need perspective on {topic}. Can you help?"
-        # practical
-        return f"What's important to know about {topic}?"
+        templates = self._QUESTION_TEMPLATES.get(content_type, self._QUESTION_TEMPLATES["default"])
+        template = templates.get(style, templates["default"])
+        return template.format(topic=topic)
 
     def create_training_pair(self, segment: dict) -> dict:
         """Convert segment to contextually appropriate training pair"""

@@ -16,7 +16,7 @@ from ai.pipelines.data_processing.journal.acquisition.acquisition_manager import
 )
 from ai.pipelines.data_processing.journal.documentation.dataset_catalog import DatasetCatalog
 from ai.pipelines.data_processing.journal.documentation.report_generator import ReportGenerator
-from ai.pipelines.data_processing.journal.documentation.research_logger import ResearchLogger
+from ai.pipelines.data_processing.journal.documentation.research_logger import ActivityRecord, ResearchLogger
 from ai.pipelines.data_processing.journal.evaluation.evaluation_engine import (
     DatasetEvaluationEngine,
 )
@@ -24,6 +24,7 @@ from ai.pipelines.data_processing.journal.integration.integration_planning_engin
     IntegrationPlanningEngine,
 )
 from ai.pipelines.data_processing.journal.integration.pipeline_integration_service import (
+    IntegrationOptions,
     PipelineIntegrationService,
 )
 from ai.pipelines.data_processing.journal.models.dataset_models import (
@@ -143,16 +144,20 @@ class TestCompleteResearchWorkflow:
 
         # Step 6: Log activities
         setup["research_logger"].log_activity(
-            activity_type="search",
-            description="Discovered dataset",
-            source_id=source.source_id,
-            outcome="success",
+            ActivityRecord(
+                activity_type="search",
+                description="Discovered dataset",
+                source_id=source.source_id,
+                outcome="success",
+            )
         )
         setup["research_logger"].log_activity(
-            activity_type="evaluation",
-            description="Evaluated dataset",
-            source_id=source.source_id,
-            outcome="success",
+            ActivityRecord(
+                activity_type="evaluation",
+                description="Evaluated dataset",
+                source_id=source.source_id,
+                outcome="success",
+            )
         )
 
         # Step 7: Generate reports
@@ -322,11 +327,13 @@ class TestIntegrationWithTrainingPipeline:
         result = integration_service.integrate_dataset(
             dataset=acquired_dataset,
             integration_plan=integration_plan,
-            output_path=str(output_path),
-            target_format="chatml",
-            validate=True,
-            merge=False,
-            quality_check=True,
+            options=IntegrationOptions(
+                output_path=str(output_path),
+                target_format="chatml",
+                validate=True,
+                merge=False,
+                quality_check=True,
+            ),
         )
 
         assert result["success"]

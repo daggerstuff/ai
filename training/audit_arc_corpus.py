@@ -24,6 +24,7 @@ import os
 import re
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -360,19 +361,26 @@ def append_jsonl_fsync(path: Path, row: dict) -> None:
 # ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class AuditContext:
+    """Shared state and I/O handles for an arc audit pass."""
+
+    http: aiohttp.ClientSession
+    pool: KeyPool
+    semaphore: asyncio.Semaphore
+    paths: dict[str, Path]
+    counters: dict[str, int]
+    prior_verdicts: dict[str, list[str]]
+    arc_status: dict[str, str]
+
+
 async def audit_arc(
-    http: aiohttp.ClientSession,
     record: dict,
     plan: dict,
-    pool: KeyPool,
-    semaphore: asyncio.Semaphore,
-    paths: dict,
-    counters: dict,
-    prior_verdicts: dict[str, list[str]],
-    arc_status: dict[str, str],
+    ctx: AuditContext,
 ) -> None:
     arc_id = record["arc_id"]
-    async with semaphore:
+    async with ctx.semaphore:
         user_prompt = (
             f"ARC PLAN BEATS (required responses):\n{render_beats(plan)}\n\n"
             f"TRANSCRIPT:\n{render_transcript(record)}\n\n"
@@ -380,16 +388,16 @@ async def audit_arc(
         )
         t0 = time.monotonic()
         try:
-            verdict = await call_auditor(http, pool, user_prompt)
+            verdict = await call_auditor(ctx.http, ctx.pool, user_prompt)
         except (TransientAuditError, RuntimeError) as e:
-            counters["audit_errors"] += 1
-            arc_status[arc_id] = "error"
+            ctx.counters["audit_errors"] += 1
+            ctx.arc_status[arc_id] = "error"
             print(f"  {arc_id}: AUDIT ERROR {e}", flush=True)
             append_jsonl_fsync(
-                paths["results"],
+                ctx.paths["results"],
                 {
                     "arc_id": arc_id,
-                    "attempt": len(prior_verdicts.get(arc_id, [])) + 1,
+                    "attempt": len(ctx.prior_verdicts.get(arc_id, [])) + 1,
                     "verdict": "error",
                     "error": str(e),
                     "wall_s": round(time.monotonic() - t0, 1),
@@ -397,28 +405,28 @@ async def audit_arc(
             )
             return
         wall_s = round(time.monotonic() - t0, 1)
-        history = prior_verdicts.setdefault(arc_id, [])
-        counters["audited"] += 1
+        history = ctx.prior_verdicts.setdefault(arc_id, [])
+        ctx.counters["audited"] += 1
         if verdict["verdict"] == "accept":
-            counters["accepted"] += 1
-            arc_status[arc_id] = "accept"
+            ctx.counters["accepted"] += 1
+            ctx.arc_status[arc_id] = "accept"
             delete_audit_note(arc_id)
             record["auditor_model"] = AUDITOR_MODEL
             record["audit"] = {"verdict": "accept", "revisions": len(history), "flags_final": []}
             append_jsonl_fsync(
-                paths["results"],
+                ctx.paths["results"],
                 {"arc_id": arc_id, "attempt": len(history) + 1, "verdict": "accept", "flags": [], "wall_s": wall_s},
             )
             print(f"  {arc_id}: ACCEPT (revisions so far: {len(history)})", flush=True)
             return
         if verdict["verdict"] == "fail" or len(history) + 1 >= MAX_AUDIT_ROUNDS:
-            counters["hr_queue"] += 1
-            arc_status[arc_id] = "hr"
+            ctx.counters["hr_queue"] += 1
+            ctx.arc_status[arc_id] = "hr"
             delete_audit_note(arc_id)
             record["auditor_model"] = AUDITOR_MODEL
             record["audit"] = {"verdict": "hr", "revisions": len(history) + 1, "flags_final": verdict["flags"]}
             append_jsonl_fsync(
-                paths["hr_queue"],
+                ctx.paths["hr_queue"],
                 {
                     "arc_id": arc_id,
                     "attempt": len(history) + 1,
@@ -427,7 +435,7 @@ async def audit_arc(
                 },
             )
             append_jsonl_fsync(
-                paths["results"],
+                ctx.paths["results"],
                 {
                     "arc_id": arc_id,
                     "attempt": len(history) + 1,
@@ -439,16 +447,16 @@ async def audit_arc(
             print(f"  {arc_id}: HR QUEUE ({verdict['verdict']}, flags={len(verdict['flags'])})", flush=True)
             return
         # revise — first occurrence
-        counters["revised"] += 1
-        arc_status[arc_id] = "revise"
+        ctx.counters["revised"] += 1
+        ctx.arc_status[arc_id] = "revise"
         history.append(verdict["verdict"])
         flagged_sessions = {f["session"] for f in verdict["flags"] if f.get("session")}
         if not flagged_sessions:
             flagged_sessions = {s["n"] for s in record["sessions"]}
-        dropped = drop_sessions(paths["checkpoint"], arc_id, flagged_sessions)
+        dropped = drop_sessions(ctx.paths["checkpoint"], arc_id, flagged_sessions)
         write_audit_note(arc_id, verdict["flags"], plan)
         append_jsonl_fsync(
-            paths["results"],
+            ctx.paths["results"],
             {
                 "arc_id": arc_id,
                 "attempt": len(history),
@@ -465,6 +473,49 @@ async def audit_arc(
         )
         for f in verdict["flags"][:6]:
             print(f"    s{f.get('session')} t{f.get('turn')} [{f['category']}] {f['note'][:100]}", flush=True)
+
+
+def _filter_target_records(records: list[dict], args: argparse.Namespace) -> list[dict]:
+    if args.arcs:
+        wanted = {a.strip() for a in args.arcs.split(",")}
+        records = [r for r in records if r["arc_id"] in wanted]
+    if args.limit:
+        records = records[: args.limit]
+    if not args.reaudit:
+        records = [r for r in records if (r.get("audit") or {}).get("verdict") not in ("accept", "hr")]
+    return records
+
+
+def _load_prior_verdicts(results_path: Path) -> dict[str, list[str]]:
+    prior_verdicts: dict[str, list[str]] = {}
+    if results_path.exists():
+        for row in load_records(results_path):
+            if row["verdict"] == "revise":
+                prior_verdicts.setdefault(row["arc_id"], []).append(row["verdict"])
+    return prior_verdicts
+
+
+def _persist_audit_mutations(records_path: Path, records: list[dict], arc_status: dict[str, str]) -> None:
+    # persist record mutations: accept/hr keep their audit verdict; revise arcs
+    # drop out of the records file (generator re-emits after revision); arcs not
+    # part of this run are preserved untouched.
+    current = load_records(records_path)
+    by_arc = {r["arc_id"]: r for r in records}
+    # Last-wins dedupe by arc_id: the generator appends records, so regen can
+    # leave stale rows alongside fresh ones for the same arc.
+    latest: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+    for row in current:
+        arc_id = row["arc_id"]
+        if arc_id not in latest:
+            order.append(arc_id)
+        latest[arc_id] = by_arc.get(arc_id, row)
+    final_rows = [
+        latest[arc_id]
+        for arc_id in order
+        if not (arc_id in by_arc and arc_status.get(arc_id) == "revise")
+    ]
+    rewrite_jsonl(records_path, final_rows)
 
 
 async def main_async(args) -> None:
@@ -484,28 +535,16 @@ async def main_async(args) -> None:
     hr_path = OUT_DIR / "human_review_queue.jsonl"
     paths = {"records": records_path, "checkpoint": checkpoint_path, "results": results_path, "hr_queue": hr_path}
 
-    records = load_records(records_path)
-    if args.arcs:
-        wanted = {a.strip() for a in args.arcs.split(",")}
-        records = [r for r in records if r["arc_id"] in wanted]
-    if args.limit:
-        records = records[: args.limit]
-    if not args.reaudit:
-        records = [r for r in records if (r.get("audit") or {}).get("verdict") not in ("accept", "hr")]
+    records = _filter_target_records(load_records(records_path), args)
     if not records:
         print("no unaudited arc records — nothing to do", flush=True)
         return
 
-    prior_verdicts: dict[str, list[str]] = {}
-    if results_path.exists():
-        for row in load_records(results_path):
-            if row["verdict"] == "revise":
-                prior_verdicts.setdefault(row["arc_id"], []).append(row["verdict"])
-
-    plans = {}
-    for r in records:
-        plan_path = _TRAIN_DIR / r["plan_path"].replace("training/", "")
-        plans[r["arc_id"]] = json.loads(plan_path.read_text(encoding="utf-8"))
+    prior_verdicts = _load_prior_verdicts(results_path)
+    plans = {
+        r["arc_id"]: json.loads((_TRAIN_DIR / r["plan_path"].replace("training/", "")).read_text(encoding="utf-8"))
+        for r in records
+    }
 
     counters = {"audited": 0, "accepted": 0, "revised": 0, "hr_queue": 0, "audit_errors": 0}
     arc_status: dict[str, str] = {}
@@ -517,36 +556,23 @@ async def main_async(args) -> None:
 
     semaphore = asyncio.Semaphore(args.concurrency)
     async with aiohttp.ClientSession() as http:
+        ctx = AuditContext(
+            http=http,
+            pool=pool,
+            semaphore=semaphore,
+            paths=paths,
+            counters=counters,
+            prior_verdicts=prior_verdicts,
+            arc_status=arc_status,
+        )
         t0 = time.monotonic()
         await asyncio.gather(
-            *(
-                audit_arc(http, r, plans[r["arc_id"]], pool, semaphore, paths, counters, prior_verdicts, arc_status)
-                for r in records
-            ),
+            *(audit_arc(r, plans[r["arc_id"]], ctx) for r in records),
             return_exceptions=False,
         )
         wall = round(time.monotonic() - t0, 1)
 
-    # persist record mutations: accept/hr keep their audit verdict; revise arcs
-    # drop out of the records file (generator re-emits after revision); arcs not
-    # part of this run are preserved untouched.
-    current = load_records(records_path)
-    by_arc = {r["arc_id"]: r for r in records}
-    # Last-wins dedupe by arc_id: the generator appends records, so regen can
-    # leave stale rows alongside fresh ones for the same arc.
-    latest: dict[str, dict[str, Any]] = {}
-    order: list[str] = []
-    for row in current:
-        arc_id = row["arc_id"]
-        if arc_id not in latest:
-            order.append(arc_id)
-        latest[arc_id] = by_arc.get(arc_id, row)
-    final_rows = []
-    for arc_id in order:
-        if arc_id in by_arc and arc_status.get(arc_id) == "revise":
-            continue
-        final_rows.append(latest[arc_id])
-    rewrite_jsonl(records_path, final_rows)
+    _persist_audit_mutations(records_path, records, arc_status)
 
     print(
         f"\nDONE in {wall}s — audited={counters['audited']} accepted={counters['accepted']} "

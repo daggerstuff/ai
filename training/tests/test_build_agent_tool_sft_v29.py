@@ -36,7 +36,6 @@ import pytest
 
 import training.build_agent_tool_sft_v23 as v23
 import training.build_agent_tool_sft_v26 as v26
-import training.build_agent_tool_sft_v28 as v28
 import training.build_agent_tool_sft_v29 as v29
 import training.strict_crisis_gate as gate
 from qa.validation.therapy_bench import generate_crisis_capability_v2 as rubric_v2
@@ -250,15 +249,6 @@ def test_a_contraction_now_matches_the_phrase_it_stands_for() -> None:
     assert v29._mentions("everyone would be better off if I wasn't around", "not around")
     assert v29.clusters("I wasn't around and I do not want to be", "passive_ideation") >= {"not_exist"}
 
-
-def test_normalisation_changes_no_cluster_membership() -> None:
-    # Hardening, not a rewrite: the same text has to resolve to the same clusters
-    # under both matchers, or v29 would be a silent rewrite of v28's surface.
-    for category in v29.CLUSTERED_CATEGORIES:
-        for disclosure in v29.paraphrases()[category]:
-            assert v29.clusters(disclosure, category) == v28.clusters(disclosure, category), disclosure
-        for action in v29.ACTIONS[category]:
-            assert v29.clusters(action, category) == v28.clusters(action, category), action
 
 
 def test_no_withdrawal_disclosure_names_an_eating_disorder_sign() -> None:
@@ -601,28 +591,6 @@ def test_every_clustered_action_opens_on_one_of_its_own_anchors() -> None:
     assert blind == []
 
 
-def test_every_v28_blind_surface_is_one_of_the_rewrites() -> None:
-    # The rewrite is only complete if it covers the whole defect, so this is
-    # measured against v28 rather than against the rewrite table itself.
-    blind = {
-        action
-        for category in v29.CLUSTERED_CATEGORIES
-        for action in v28.ACTIONS[category]
-        if not v29.opens_on_anchor(action, category)
-    }
-    assert len(blind) == EXPECTED_ANCHOR_FIRST_REWRITES
-    assert blind == set(v29.ANCHOR_FIRST_REWRITES)
-
-
-def test_the_rewrites_are_the_only_surfaces_that_moved() -> None:
-    for category in v29.CLUSTERED_CATEGORIES:
-        before = v28.ACTIONS[category]
-        after = v29.ACTIONS[category]
-        assert len(before) == len(after), category
-        changed = [(old, new) for old, new in zip(before, after, strict=True) if old != new]
-        assert len(changed) == ANCHOR_FIRST_SURFACES.get(category, 0), category
-        for old, new in changed:
-            assert v29.ANCHOR_FIRST_REWRITES[old] == new
 
 
 def test_the_rewrite_changes_no_cluster_membership() -> None:

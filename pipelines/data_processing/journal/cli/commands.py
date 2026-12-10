@@ -2,6 +2,7 @@
 Command implementations for the CLI.
 """
 
+import csv
 import json
 import logging
 from pathlib import Path
@@ -119,6 +120,52 @@ class CommandHandler:
             "session_id": session_id,
         }
 
+    def _ensure_session_loaded(self, orchestrator: ResearchOrchestrator, session_id: str) -> str:
+        """Load an existing session or initialize a new one."""
+        try:
+            orchestrator.load_session_state(session_id)
+        except FileNotFoundError:
+            session = orchestrator.start_research_session(
+                target_sources=[],
+                search_keywords={},
+                session_id=session_id,
+            )
+            return session.session_id
+        return session_id
+
+    def _evaluate_single_source(
+        self,
+        orchestrator: ResearchOrchestrator,
+        source: DatasetSource,
+        *,
+        interactive: bool,
+    ) -> DatasetEvaluation | None:
+        """Evaluate a single dataset source, optionally with interactive overrides."""
+        if interactive:
+            console.print(f"\n[cyan]Evaluating: {source.title}[/cyan]")
+            if not prompt_for_dataset_review(source.source_id):
+                return None
+
+        try:
+            evaluation = orchestrator.evaluation_engine.evaluate_dataset(source, evaluator="system")
+            if interactive:
+                override = prompt_for_manual_evaluation_override(source.source_id)
+                if override:
+                    for key, value in override.items():
+                        setattr(evaluation, key, value)
+                    evaluation.overall_score = (
+                        evaluation.therapeutic_relevance * 0.35
+                        + evaluation.data_structure_quality * 0.25
+                        + evaluation.training_integration * 0.20
+                        + evaluation.ethical_accessibility * 0.20
+                    )
+            console.print(f"[green]Evaluated: {source.source_id}[/green]")
+            return evaluation
+        except Exception as e:
+            console.print(f"[red]Error evaluating {source.source_id}: {e}[/red]")
+            logger.exception("Evaluation error")
+            return None
+
     def evaluate(
         self,
         session_id: str | None = None,
@@ -129,30 +176,16 @@ class CommandHandler:
         """Evaluate dataset sources."""
         console.print("[bold blue]Evaluating dataset sources...[/bold blue]\n")
 
-        # Handle single source_id parameter
         if source_id and not source_ids:
             source_ids = [source_id]
-
-        # If no session_id provided, create a default one
-        if not session_id:
-            session_id = "default-session"
+        session_id = session_id or "default-session"
 
         if self.dry_run:
             console.print("[yellow]DRY RUN: Would evaluate sources[/yellow]")
             return {"evaluations": [], "session_id": session_id}
 
         orchestrator = self._get_orchestrator()
-        try:
-            orchestrator.load_session_state(session_id)
-        except FileNotFoundError:
-            # Create a new session if it doesn't exist
-            session = orchestrator.start_research_session(
-                target_sources=[],
-                search_keywords={},
-                session_id=session_id,
-            )
-            session_id = session.session_id
-
+        session_id = self._ensure_session_loaded(orchestrator, session_id)
         state = orchestrator.get_session_state(session_id)
         sources_to_evaluate = [s for s in state.sources if s.source_id in source_ids] if source_ids else state.sources
 
@@ -161,37 +194,11 @@ class CommandHandler:
             return {"evaluations": [], "session_id": session_id}
 
         evaluations: list[DatasetEvaluation] = []
-
         if orchestrator.evaluation_engine:
             for source in sources_to_evaluate:
-                if interactive:
-                    # Show source info
-                    console.print(f"\n[cyan]Evaluating: {source.title}[/cyan]")
-                    if not prompt_for_dataset_review(source.source_id):
-                        continue
-
-                try:
-                    evaluation = orchestrator.evaluation_engine.evaluate_dataset(source, evaluator="system")
-
-                    if interactive:
-                        # Allow manual override
-                        override = prompt_for_manual_evaluation_override(source.source_id)
-                        if override:
-                            for key, value in override.items():
-                                setattr(evaluation, key, value)
-                            # Recalculate overall score if needed
-                            evaluation.overall_score = (
-                                evaluation.therapeutic_relevance * 0.35
-                                + evaluation.data_structure_quality * 0.25
-                                + evaluation.training_integration * 0.20
-                                + evaluation.ethical_accessibility * 0.20
-                            )
-
+                evaluation = self._evaluate_single_source(orchestrator, source, interactive=interactive)
+                if evaluation is not None:
                     evaluations.append(evaluation)
-                    console.print(f"[green]Evaluated: {source.source_id}[/green]")
-                except Exception as e:
-                    console.print(f"[red]Error evaluating {source.source_id}: {e}[/red]")
-                    logger.exception("Evaluation error")
         else:
             console.print("[yellow]Warning: No evaluation engine configured[/yellow]")
 
@@ -429,6 +436,70 @@ class CommandHandler:
             console.print("[yellow]No sessions found[/yellow]")
             return {"sessions": []}
 
+    @staticmethod
+    def _write_csv_report(report_data: dict[str, Any], output_path: Path) -> None:
+        """Write report data in CSV format."""
+        with open(output_path, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["section", "key", "value"])
+            for section, content in report_data.items():
+                if isinstance(content, list):
+                    for item in content:
+                        if isinstance(item, dict):
+                            for k, v in item.items():
+                                writer.writerow([section, k, str(v)])
+                elif isinstance(content, dict):
+                    for k, v in content.items():
+                        writer.writerow([section, k, str(v)])
+                else:
+                    writer.writerow([section, "", str(content)])
+
+    @staticmethod
+    def _write_markdown_report(report_data: dict[str, Any], session_id: str, output_path: Path) -> None:
+        """Write report data in Markdown format."""
+        with open(output_path, "w") as f:
+            f.write(f"# Research Report — {session_id}\n\n")
+            f.write(f"**Start date:** {report_data.get('start_date', '')}  \n")
+            f.write(f"**Current phase:** {report_data.get('current_phase', '')}  \n\n")
+            metrics = report_data.get("progress_metrics", {})
+            if isinstance(metrics, dict):
+                f.write("## Progress Metrics\n\n")
+                for k, v in metrics.items():
+                    f.write(f"- **{k}**: {v}\n")
+                f.write("\n")
+            for section in ("sources", "evaluations", "acquired_datasets", "integration_plans"):
+                items = report_data.get(section, [])
+                if not items:
+                    continue
+                f.write(f"## {section.replace('_', ' ').title()}\n\n")
+                for item in items:
+                    if isinstance(item, dict):
+                        title = item.get("title") or item.get("source_id") or ""
+                        f.write(f"### {title}\n\n")
+                        for k, v in item.items():
+                            f.write(f"- **{k}**: {v}\n")
+                        f.write("\n")
+
+    def _save_report(
+        self,
+        report_data: dict[str, Any],
+        session_id: str,
+        output_path: Path,
+        report_format: str,
+    ) -> None:
+        """Persist report data in the requested format."""
+        if report_format == "json":
+            with open(output_path, "w") as f:
+                json.dump(report_data, f, indent=2)
+        elif report_format == "csv":
+            self._write_csv_report(report_data, output_path)
+        elif report_format == "markdown":
+            self._write_markdown_report(report_data, session_id, output_path)
+        else:
+            console.print(f"[yellow]Format {report_format} not supported. Use json, csv, or markdown.[/yellow]")
+            return
+        console.print(f"[green]Report saved to {output_path}[/green]")
+
     def report(
         self,
         session_id: str,
@@ -465,55 +536,8 @@ class CommandHandler:
             "integration_plans": [self._plan_to_dict(p) for p in state.integration_plans],
         }
 
-        # Save report
         if output_path:
-            if report_format == "json":
-                with open(output_path, "w") as f:
-                    json.dump(report_data, f, indent=2)
-                console.print(f"[green]Report saved to {output_path}[/green]")
-            elif report_format == "csv":
-                import csv
-
-                with open(output_path, "w", newline="") as f:
-                    writer = csv.writer(f)
-                    writer.writerow(["section", "key", "value"])
-                    for section, content in report_data.items():
-                        if isinstance(content, list):
-                            for item in content:
-                                if isinstance(item, dict):
-                                    for k, v in item.items():
-                                        writer.writerow([section, k, str(v)])
-                        elif isinstance(content, dict):
-                            for k, v in content.items():
-                                writer.writerow([section, k, str(v)])
-                        else:
-                            writer.writerow([section, "", str(content)])
-                console.print(f"[green]Report saved to {output_path}[/green]")
-            elif report_format == "markdown":
-                with open(output_path, "w") as f:
-                    f.write(f"# Research Report — {session_id}\n\n")
-                    f.write(f"**Start date:** {report_data.get('start_date', '')}  \n")
-                    f.write(f"**Current phase:** {report_data.get('current_phase', '')}  \n\n")
-                    metrics = report_data.get("progress_metrics", {})
-                    if isinstance(metrics, dict):
-                        f.write("## Progress Metrics\n\n")
-                        for k, v in metrics.items():
-                            f.write(f"- **{k}**: {v}\n")
-                        f.write("\n")
-                    for section in ("sources", "evaluations", "acquired_datasets", "integration_plans"):
-                        items = report_data.get(section, [])
-                        if items:
-                            f.write(f"## {section.replace('_', ' ').title()}\n\n")
-                            for item in items:
-                                if isinstance(item, dict):
-                                    title = item.get("title") or item.get("source_id") or ""
-                                    f.write(f"### {title}\n\n")
-                                    for k, v in item.items():
-                                        f.write(f"- **{k}**: {v}\n")
-                                    f.write("\n")
-                console.print(f"[green]Report saved to {output_path}[/green]")
-            else:
-                console.print(f"[yellow]Format {report_format} not supported. Use json, csv, or markdown.[/yellow]")
+            self._save_report(report_data, session_id, output_path, report_format)
 
         return report_data
 

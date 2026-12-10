@@ -384,39 +384,113 @@ def create_h100_training_args(settings: H100TrainSettings | None = None) -> Trai
     )
 
 
+def _resolve_nemotron_teacher(training_config: dict[str, Any]) -> tuple[str | None, int]:
+    nemotron_cfg = training_config.get("nemotron_teacher", {})
+    if not isinstance(nemotron_cfg, dict) or not nemotron_cfg.get("enabled"):
+        return None, 0
+    s3_path = nemotron_cfg.get("s3_path")
+    max_samples = int(nemotron_cfg.get("max_samples", 0))
+    if not s3_path:
+        return None, 0
+    return s3_path, max_samples
+
+
+def _build_moe_trainer(
+    training_config: dict[str, Any],
+    safety_config: dict[str, Any],
+    dataset: Any,
+) -> tuple[Any, Any, Any]:
+    base_model_name = training_config.get("base_model", "deepseek-ai/DeepSeek-V4-Pro")
+    moe_config = MoEConfig(
+        num_experts=4,
+        expert_domains=[
+            "psychology",
+            "mental_health",
+            "bias_detection",
+            "general_therapeutic",
+        ],
+        lora_r=16,
+        lora_alpha=32,
+        lora_dropout=0.1,
+        max_position_embeddings=8192,
+        expert_capacity=2,
+        load_balancing_weight=0.01,
+    )
+    model = create_therapeutic_moe_model(base_model_name, moe_config=moe_config, device="auto")
+
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    wandb.log(
+        {
+            "model/total_parameters": total_params,
+            "model/trainable_parameters": trainable_params,
+            "model/trainable_percent": (trainable_params / total_params) * 100,
+            "model/num_experts": moe_config.num_experts,
+            "model/lora_rank": moe_config.lora_r,
+            "model/context_length": moe_config.max_position_embeddings,
+        }
+    )
+
+    tokenizer = AutoTokenizer.from_pretrained(base_model_name)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    def tokenize_function(examples):
+        result = tokenizer(
+            examples["text"],
+            truncation=True,
+            padding="max_length",
+            max_length=2048,  # Use 2048 for training, model supports 8192
+        )
+        result["labels"] = result["input_ids"].copy()
+        return result
+
+    tokenized_dataset = dataset.map(tokenize_function, batched=True, remove_columns=["text"], desc="Tokenizing")
+    if len(tokenized_dataset) == 0:
+        raise ValueError("Empty dataset after tokenization!")
+
+    split_dataset = tokenized_dataset.train_test_split(test_size=0.1, seed=42)
+    training_args = create_h100_training_args(
+        H100TrainSettings(
+            output_dir="./therapeutic_moe_model",
+            num_train_epochs=training_config.get("num_train_epochs", 3),
+            per_device_train_batch_size=training_config.get("per_device_train_batch_size", 4),
+            gradient_accumulation_steps=training_config.get("gradient_accumulation_steps", 8),
+            learning_rate=training_config.get("learning_rate", 3e-4),
+            warmup_steps=training_config.get("warmup_steps", 1000),
+        )
+    )
+    trainer = Trainer(
+        model=model,
+        args=training_args,
+        train_dataset=split_dataset["train"],
+        eval_dataset=split_dataset["test"],
+        tokenizer=tokenizer,
+        callbacks=[
+            TimeConstraintCallback(max_hours=MAX_TRAINING_HOURS),
+            MoETrainingCallback(safety_config),
+        ],
+    )
+    return trainer, model, tokenizer
+
+
 def main():
     _TrainState.training_start_time = datetime.now(UTC)
     wandb_run = None
 
     try:
-        # Setup WandB
         wandb_run = setup_wandb()
 
-        # Load configurations
         with open("training_config.json") as f:
             training_config = json.load(f)
-
         with open("safety_config.json") as f:
             safety_config = json.load(f)
 
-        # Optional Nemotron teacher config (for generic reasoning warmup/distillation)
-        nemotron_cfg = training_config.get("nemotron_teacher", {})
-        nemotron_teacher_s3_path = None
-        nemotron_teacher_max_samples = 0
-
-        if isinstance(nemotron_cfg, dict) and nemotron_cfg.get("enabled"):
-            nemotron_teacher_s3_path = nemotron_cfg.get("s3_path")
-            nemotron_teacher_max_samples = int(nemotron_cfg.get("max_samples", 0))
-            if not nemotron_teacher_s3_path:
-                nemotron_teacher_s3_path = None
-                nemotron_teacher_max_samples = 0
-
-        # Load dataset (optionally augmented with Nemotron teacher SFT examples)
+        s3_path, max_samples = _resolve_nemotron_teacher(training_config)
         dataset, texts = load_training_data(
-            nemotron_teacher_s3_path=nemotron_teacher_s3_path,
-            nemotron_teacher_max_samples=nemotron_teacher_max_samples,
+            nemotron_teacher_s3_path=s3_path,
+            nemotron_teacher_max_samples=max_samples,
         )
-
         wandb.log(
             {
                 "dataset/total_conversations": len(texts),
@@ -424,118 +498,18 @@ def main():
             }
         )
 
-        # Setup model
-        base_model_name = training_config.get("base_model", "deepseek-ai/DeepSeek-V4-Pro")
-        device_available = torch.cuda.is_available()
-
-        if not device_available:
+        if not torch.cuda.is_available():
             return
 
-        # Create MoE configuration
-        moe_config = MoEConfig(
-            num_experts=4,
-            expert_domains=[
-                "psychology",
-                "mental_health",
-                "bias_detection",
-                "general_therapeutic",
-            ],
-            lora_r=16,
-            lora_alpha=32,
-            lora_dropout=0.1,
-            max_position_embeddings=8192,
-            expert_capacity=2,
-            load_balancing_weight=0.01,
-        )
+        trainer, model, tokenizer = _build_moe_trainer(training_config, safety_config, dataset)
 
-        # Create therapeutic MoE model
-        model = create_therapeutic_moe_model(base_model_name, moe_config=moe_config, device="auto")
-
-        # Log model info
-        total_params = sum(p.numel() for p in model.parameters())
-        trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
-
-        wandb.log(
-            {
-                "model/total_parameters": total_params,
-                "model/trainable_parameters": trainable_params,
-                "model/trainable_percent": (trainable_params / total_params) * 100,
-                "model/num_experts": moe_config.num_experts,
-                "model/lora_rank": moe_config.lora_r,
-                "model/context_length": moe_config.max_position_embeddings,
-            }
-        )
-
-        (trainable_params / total_params) * 100
-
-        # Setup tokenizer
-        tokenizer = AutoTokenizer.from_pretrained(base_model_name)
-        if tokenizer.pad_token is None:
-            tokenizer.pad_token = tokenizer.eos_token
-
-        # Tokenize dataset
-        def tokenize_function(examples):
-            result = tokenizer(
-                examples["text"],
-                truncation=True,
-                padding="max_length",
-                max_length=2048,  # Use 2048 for training, model supports 8192
-            )
-            result["labels"] = result["input_ids"].copy()
-            return result
-
-        tokenized_dataset = dataset.map(tokenize_function, batched=True, remove_columns=["text"], desc="Tokenizing")
-
-        if len(tokenized_dataset) == 0:
-            raise ValueError("Empty dataset after tokenization!")
-
-        # Split into train/eval
-        split_dataset = tokenized_dataset.train_test_split(test_size=0.1, seed=42)
-        train_dataset = split_dataset["train"]
-        eval_dataset = split_dataset["test"]
-
-        # Create H100-optimized training arguments
-        training_args = create_h100_training_args(
-            H100TrainSettings(
-                output_dir="./therapeutic_moe_model",
-                num_train_epochs=training_config.get("num_train_epochs", 3),
-                per_device_train_batch_size=training_config.get("per_device_train_batch_size", 4),
-                gradient_accumulation_steps=training_config.get("gradient_accumulation_steps", 8),
-                learning_rate=training_config.get("learning_rate", 3e-4),
-                warmup_steps=training_config.get("warmup_steps", 1000),
-            )
-        )
-
-        # Create trainer with callbacks
-        trainer = Trainer(
-            model=model,
-            args=training_args,
-            train_dataset=train_dataset,
-            eval_dataset=eval_dataset,
-            tokenizer=tokenizer,
-            callbacks=[
-                TimeConstraintCallback(max_hours=MAX_TRAINING_HOURS),
-                MoETrainingCallback(safety_config),
-            ],
-        )
-
-        # Train
         if not _TrainState.shutdown_requested:
             wandb.log({"training/status": "started"})
-
-            (training_args.per_device_train_batch_size * training_args.gradient_accumulation_steps)
-
             trainer.train()
-
             trainer.save_model()
-            tokenizer.save_pretrained(training_args.output_dir)
-
-            # Save MoE-specific components
-            model.save_pretrained(training_args.output_dir)
-
+            tokenizer.save_pretrained(trainer.args.output_dir)
+            model.save_pretrained(trainer.args.output_dir)
             wandb.log({"training/status": "completed"})
-
-            (datetime.now(UTC) - _TrainState.training_start_time).total_seconds() / 3600
 
     except KeyboardInterrupt:
         if wandb_run:

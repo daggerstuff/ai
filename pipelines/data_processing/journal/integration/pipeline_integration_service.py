@@ -12,6 +12,7 @@ into the training pipeline.
 """
 
 import logging
+from dataclasses import dataclass
 
 from ai.pipelines.data_processing.journal.integration.integration_planning_engine import (
     IntegrationPlanningEngine,
@@ -28,6 +29,18 @@ from ai.pipelines.data_processing.journal.models.dataset_models import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class IntegrationOptions:
+    """Configuration options for integrating a dataset into the training pipeline."""
+
+    existing_dataset_path: str | None = None
+    output_path: str = "integrated_dataset.jsonl"
+    target_format: str = "chatml"
+    validate: bool = True
+    merge: bool = True
+    quality_check: bool = True
 
 
 class PipelineIntegrationService:
@@ -50,12 +63,7 @@ class PipelineIntegrationService:
         self,
         dataset: AcquiredDataset,
         integration_plan: IntegrationPlan,
-        existing_dataset_path: str | None = None,
-        output_path: str = "integrated_dataset.jsonl",
-        target_format: str = "chatml",
-        validate: bool = True,
-        merge: bool = True,
-        quality_check: bool = True,
+        options: IntegrationOptions | None = None,
     ) -> dict:
         """
         Complete integration workflow for a dataset.
@@ -63,21 +71,17 @@ class PipelineIntegrationService:
         Args:
             dataset: The acquired dataset to integrate
             integration_plan: The integration plan for the dataset
-            existing_dataset_path: Path to existing dataset for merging (optional)
-            output_path: Path to save integrated dataset
-            target_format: Target format ("chatml" or "conversation_record")
-            validate: Whether to validate the converted dataset
-            merge: Whether to merge with existing dataset
-            quality_check: Whether to perform quality checks
+            options: Optional integration configuration
 
         Returns:
             Dictionary with integration results and statistics
         """
+        opts = options or IntegrationOptions()
         logger.info(f"Starting integration workflow for dataset: {dataset.source_id}")
 
         results = {
             "source_id": dataset.source_id,
-            "target_format": target_format,
+            "target_format": opts.target_format,
             "conversion": None,
             "validation": None,
             "merge": None,
@@ -91,8 +95,8 @@ class PipelineIntegrationService:
             conversion_result = self.format_converter.convert_dataset(
                 dataset=dataset,
                 integration_plan=integration_plan,
-                output_path=output_path,
-                target_format=target_format,
+                output_path=opts.output_path,
+                target_format=opts.target_format,
             )
             results["conversion"] = {
                 "success": conversion_result.success,
@@ -107,11 +111,11 @@ class PipelineIntegrationService:
                 return results
 
             # Step 2: Validate converted dataset
-            if validate:
+            if opts.validate:
                 logger.info("Step 2: Validating converted dataset")
                 validation_result = self.schema_validator.validate_dataset(
-                    dataset_path=output_path,
-                    target_format=target_format,
+                    dataset_path=opts.output_path,
+                    target_format=opts.target_format,
                 )
                 results["validation"] = {
                     "valid": validation_result.valid,
@@ -125,14 +129,14 @@ class PipelineIntegrationService:
                     logger.warning(f"Validation failed: {validation_result.records_failed} records failed")
 
             # Step 3: Merge with existing dataset
-            merged_path = output_path
-            if merge and existing_dataset_path:
+            merged_path = opts.output_path
+            if opts.merge and opts.existing_dataset_path:
                 logger.info("Step 3: Merging with existing dataset")
                 merge_result = self.dataset_merger.merge_datasets(
-                    new_dataset_path=output_path,
-                    existing_dataset_path=existing_dataset_path,
-                    output_path=f"{output_path}.merged",
-                    target_format=target_format,
+                    new_dataset_path=opts.output_path,
+                    existing_dataset_path=opts.existing_dataset_path,
+                    output_path=f"{opts.output_path}.merged",
+                    target_format=opts.target_format,
                 )
                 results["merge"] = {
                     "success": merge_result.success,
@@ -142,17 +146,17 @@ class PipelineIntegrationService:
                     "errors": merge_result.errors,
                     "warnings": merge_result.warnings,
                 }
-                merged_path = f"{output_path}.merged"
+                merged_path = f"{opts.output_path}.merged"
 
                 if not merge_result.success:
                     logger.warning("Merge had errors, but continuing with integration")
 
             # Step 4: Quality check
-            if quality_check:
+            if opts.quality_check:
                 logger.info("Step 4: Performing quality checks")
                 quality_result = self.quality_checker.check_quality(
                     dataset_path=merged_path,
-                    target_format=target_format,
+                    target_format=opts.target_format,
                 )
                 results["quality_check"] = {
                     "passed": quality_result.passed,
@@ -178,8 +182,8 @@ class PipelineIntegrationService:
             results["success"] = (
                 conversion_result.success
                 and conversion_result.records_converted > 0
-                and (not validate or results["validation"]["valid"])
-                and (not merge or not existing_dataset_path or results.get("merge", {}).get("success", True))
+                and (not opts.validate or results["validation"]["valid"])
+                and (not opts.merge or not opts.existing_dataset_path or results.get("merge", {}).get("success", True))
                 # Quality check failures are warnings, not blockers if conversion succeeded
                 # (not quality_check or results["quality_check"]["passed"])
             )

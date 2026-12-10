@@ -39,7 +39,10 @@ from ai.pipelines.data_processing.journal.mcp.tools.acquisition import (
     GetAcquisitionTool,
     UpdateAcquisitionTool,
 )
-from ai.pipelines.data_processing.journal.mcp.tools.executor import ToolExecutor
+from ai.pipelines.data_processing.journal.mcp.tools.executor import (
+    ExecutionOptions,
+    ToolExecutor,
+)
 from ai.pipelines.data_processing.journal.mcp.tools.registry import ToolRegistry
 from ai.pipelines.data_processing.journal.mcp.utils.progress_streaming import ProgressStreamer
 
@@ -88,6 +91,8 @@ from ai.pipelines.data_processing.journal.mcp.tools.sessions import (
     UpdateSessionTool,
 )
 from ai.pipelines.data_processing.journal.mcp.utils.audit_logging import (
+    AuditContext,
+    AuditUser,
     create_audit_logger,
 )
 from ai.pipelines.data_processing.journal.mcp.utils.error_handling import MCPErrorHandler
@@ -404,6 +409,115 @@ class MCPServer:
         # Notifications don't return responses
         return MCPResponse.success(None, request_id=None)
 
+    def _audit_user(self) -> AuditUser | None:
+        if not self.current_user:
+            return None
+        return AuditUser(
+            user_id=self.current_user.get("user_id", "unknown"),
+            role=self.current_user.get("role", "unknown"),
+        )
+
+    @staticmethod
+    def _audit_context(request: MCPRequest, session_id: str | None = None) -> AuditContext:
+        return AuditContext(
+            request_id=str(request.id) if request.id else None,
+            session_id=session_id,
+        )
+
+    async def _authorize_and_audit(
+        self,
+        request: MCPRequest,
+        resource: str,
+        action: str,
+    ) -> MCPResponse | None:
+        audit_user = self._audit_user()
+        request_id_str = str(request.id) if request.id else None
+        try:
+            await self.authorization_handler.require_authorization(
+                self.current_user or {},
+                resource,
+                action,
+            )
+            if audit_user:
+                self.audit_logger.log_authorization_granted(
+                    user_id=audit_user.user_id,
+                    user_role=audit_user.role,
+                    resource=resource,
+                    action=action,
+                    request_id=request_id_str,
+                )
+            return None
+        except MCPError as e:
+            if audit_user:
+                self.audit_logger.log_authorization_denied(
+                    user=audit_user,
+                    resource=resource,
+                    action=action,
+                    reason=e.message,
+                    context=AuditContext(request_id=request_id_str),
+                )
+            return MCPResponse.error(e.code, e.message, e.data, request_id=request.id)
+
+    @staticmethod
+    def _format_tool_result(result: Any) -> dict[str, Any]:
+        if isinstance(result, dict) and "content" in result:
+            return result
+        text = json.dumps(result, indent=2) if isinstance(result, (dict, list)) else str(result)
+        return {"content": [{"type": "text", "text": text}]}
+
+    async def _execute_tool_call(self, request: MCPRequest, params: dict[str, Any]) -> MCPResponse:
+        tool_name = params.get("name")
+        if not tool_name:
+            return MCPResponse.error(
+                JSONRPCErrorCode.INVALID_PARAMS,
+                "Missing required parameter: name",
+                request_id=request.id,
+            )
+
+        auth_error = await self._authorize_and_audit(request, tool_name, "execute")
+        if auth_error is not None:
+            return auth_error
+
+        tool_params = params.get("arguments", {})
+        timeout = params.get("timeout")
+        session_id = tool_params.get("session_id") if isinstance(tool_params, dict) else None
+        audit_user = self._audit_user()
+        audit_ctx = self._audit_context(request, session_id=session_id)
+
+        if audit_user:
+            self.audit_logger.log_tool_execution_start(
+                user=audit_user,
+                tool_name=tool_name,
+                tool_params=tool_params,
+                context=audit_ctx,
+            )
+
+        try:
+            start_time = time.time()
+            result = await self.tool_executor.execute_tool(
+                tool_name,
+                tool_params,
+                options=ExecutionOptions(timeout=timeout),
+            )
+            execution_time_ms = (time.time() - start_time) * 1000
+            if audit_user:
+                self.audit_logger.log_tool_execution_success(
+                    user=audit_user,
+                    tool_name=tool_name,
+                    execution_time_ms=execution_time_ms,
+                    context=audit_ctx,
+                )
+            return MCPResponse.success(self._format_tool_result(result), request_id=request.id)
+        except MCPError as e:
+            if audit_user:
+                self.audit_logger.log_tool_execution_failure(
+                    user=audit_user,
+                    tool_name=tool_name,
+                    error_message=e.message,
+                    context=audit_ctx,
+                )
+            return MCPResponse.error(e.code, e.message, e.data, request_id=request.id)
+
     async def _handle_tool_request(self, request: MCPRequest) -> MCPResponse:
         """
         Handle tool request.
@@ -419,133 +533,15 @@ class MCPServer:
 
         try:
             if method == "tools/list":
-                # List all available tools
                 tools = self.tool_executor.list_tools()
                 return MCPResponse.success({"tools": tools}, request_id=request.id)
-
             if method == "tools/call":
-                # Execute a tool
-                tool_name = params.get("name")
-                if not tool_name:
-                    return MCPResponse.error(
-                        JSONRPCErrorCode.INVALID_PARAMS,
-                        "Missing required parameter: name",
-                        request_id=request.id,
-                    )
-
-                # Check authorization for tool execution
-                try:
-                    await self.authorization_handler.require_authorization(
-                        self.current_user or {},
-                        tool_name,
-                        "execute",
-                    )
-                    # Log authorization granted
-                    if self.current_user:
-                        self.audit_logger.log_authorization_granted(
-                            user_id=self.current_user.get("user_id", "unknown"),
-                            user_role=self.current_user.get("role", "unknown"),
-                            resource=tool_name,
-                            action="execute",
-                            request_id=str(request.id) if request.id else None,
-                        )
-                except MCPError as e:
-                    # Log authorization denied
-                    if self.current_user:
-                        self.audit_logger.log_authorization_denied(
-                            user_id=self.current_user.get("user_id", "unknown"),
-                            user_role=self.current_user.get("role", "unknown"),
-                            resource=tool_name,
-                            action="execute",
-                            reason=e.message,
-                            request_id=str(request.id) if request.id else None,
-                        )
-                    return MCPResponse.error(
-                        e.code,
-                        e.message,
-                        e.data,
-                        request_id=request.id,
-                    )
-
-                tool_params = params.get("arguments", {})
-                timeout = params.get("timeout")
-
-                # Extract session_id from tool_params for audit logging
-                session_id = tool_params.get("session_id") if isinstance(tool_params, dict) else None
-
-                # Log tool execution start
-                if self.current_user:
-                    self.audit_logger.log_tool_execution_start(
-                        user_id=self.current_user.get("user_id", "unknown"),
-                        user_role=self.current_user.get("role", "unknown"),
-                        tool_name=tool_name,
-                        tool_params=tool_params,
-                        request_id=str(request.id) if request.id else None,
-                        session_id=session_id,
-                    )
-
-                try:
-                    start_time = time.time()
-                    result = await self.tool_executor.execute_tool(
-                        tool_name,
-                        tool_params,
-                        timeout=timeout,
-                    )
-                    execution_time_ms = (time.time() - start_time) * 1000
-
-                    # Log tool execution success
-                    if self.current_user:
-                        self.audit_logger.log_tool_execution_success(
-                            user_id=self.current_user.get("user_id", "unknown"),
-                            user_role=self.current_user.get("role", "unknown"),
-                            tool_name=tool_name,
-                            execution_time_ms=execution_time_ms,
-                            request_id=str(request.id) if request.id else None,
-                            session_id=session_id,
-                        )
-                    # Format result according to MCP protocol
-                    # Result should be a dict with content array
-                    if isinstance(result, dict) and "content" in result:
-                        # Already formatted
-                        formatted_result = result
-                    else:
-                        # Format as text content
-                        formatted_result = {
-                            "content": [
-                                {
-                                    "type": "text",
-                                    "text": json.dumps(result, indent=2)
-                                    if isinstance(result, (dict, list))
-                                    else str(result),
-                                }
-                            ]
-                        }
-                    return MCPResponse.success(formatted_result, request_id=request.id)
-                except MCPError as e:
-                    # Log tool execution failure
-                    if self.current_user:
-                        self.audit_logger.log_tool_execution_failure(
-                            user_id=self.current_user.get("user_id", "unknown"),
-                            user_role=self.current_user.get("role", "unknown"),
-                            tool_name=tool_name,
-                            error_message=e.message,
-                            request_id=str(request.id) if request.id else None,
-                            session_id=session_id,
-                        )
-                    return MCPResponse.error(
-                        e.code,
-                        e.message,
-                        e.data,
-                        request_id=request.id,
-                    )
-
-            else:
-                return MCPResponse.error(
-                    JSONRPCErrorCode.METHOD_NOT_FOUND,
-                    f"Unknown tool method: {method}",
-                    request_id=request.id,
-                )
-
+                return await self._execute_tool_call(request, params)
+            return MCPResponse.error(
+                JSONRPCErrorCode.METHOD_NOT_FOUND,
+                f"Unknown tool method: {method}",
+                request_id=request.id,
+            )
         except Exception as e:
             logger.exception(f"Error handling tool request: {method}")
             error_response = MCPErrorHandler.format_error_response(
@@ -558,6 +554,111 @@ class MCPServer:
                 request_id=error_response.get("id"),
                 jsonrpc=error_response.get("jsonrpc", "2.0"),
             )
+
+    def _find_matching_resource(self, uri: str) -> Any | None:
+        for registered_resource in self.resources.list_resources():
+            if registered_resource.validate_uri(uri):
+                return registered_resource
+        return None
+
+    @staticmethod
+    def _validate_resource_params(
+        resource: Any,
+        read_params: dict[str, Any],
+        request: MCPRequest,
+    ) -> MCPResponse | None:
+        if not (hasattr(resource, "validate_parameters") and read_params):
+            return None
+        try:
+            resource.validate_parameters(read_params)
+            return None
+        except Exception as e:
+            from ai.pipelines.data_processing.journal.mcp.utils.validation import ValidationError
+
+            if isinstance(e, ValidationError):
+                return MCPResponse.error(e.code, e.message, e.data, request_id=request.id)
+            return MCPResponse.error(
+                MCPErrorCode.RESOURCE_NOT_FOUND,
+                f"Invalid resource parameters: {e!s}",
+                request_id=request.id,
+            )
+
+    async def _execute_resource_read(
+        self,
+        request: MCPRequest,
+        resource: Any,
+        uri: str,
+        read_params: dict[str, Any],
+    ) -> MCPResponse:
+        extracted_session_id = resource.extract_session_id(uri) if hasattr(resource, "extract_session_id") else None
+        session_id = (read_params.get("session_id") if read_params else None) or extracted_session_id
+        audit_user = self._audit_user()
+        audit_ctx = self._audit_context(request, session_id=session_id)
+
+        try:
+            result = await resource.read(read_params or None)
+            if audit_user:
+                self.audit_logger.log_resource_access(
+                    user=audit_user,
+                    resource_uri=uri,
+                    success=True,
+                    context=audit_ctx,
+                )
+            return MCPResponse.success(result, request_id=request.id)
+        except MCPError as e:
+            if audit_user:
+                self.audit_logger.log_resource_access(
+                    user=audit_user,
+                    resource_uri=uri,
+                    success=False,
+                    error_message=e.message,
+                    context=audit_ctx,
+                )
+            return MCPResponse.error(e.code, e.message, e.data, request_id=request.id)
+        except Exception as e:
+            error_response = MCPErrorHandler.handle_error(
+                e,
+                request_id=request.id,
+                context={"method": request.method, "uri": uri},
+                include_traceback=self.config.debug,
+            )
+            return MCPResponse(
+                error=error_response.get("error"),
+                request_id=error_response.get("id"),
+                jsonrpc=error_response.get("jsonrpc", "2.0"),
+            )
+
+    async def _read_resource_call(self, request: MCPRequest, params: dict[str, Any]) -> MCPResponse:
+        uri = params.get("uri")
+        if not uri:
+            return MCPResponse.error(
+                JSONRPCErrorCode.INVALID_PARAMS,
+                "Missing required parameter: uri",
+                request_id=request.id,
+            )
+
+        auth_error = await self._authorize_and_audit(request, uri, "read")
+        if auth_error is not None:
+            return auth_error
+
+        resource = self._find_matching_resource(uri)
+        if not resource:
+            return MCPResponse.error(
+                MCPErrorCode.RESOURCE_NOT_FOUND,
+                f"Resource not found: {uri}",
+                request_id=request.id,
+            )
+
+        read_params = params.get("params", {})
+        extracted_session_id = resource.extract_session_id(uri) if hasattr(resource, "extract_session_id") else None
+        if extracted_session_id:
+            read_params["session_id"] = extracted_session_id
+
+        validation_error = self._validate_resource_params(resource, read_params, request)
+        if validation_error is not None:
+            return validation_error
+
+        return await self._execute_resource_read(request, resource, uri, read_params)
 
     async def _handle_resource_request(self, request: MCPRequest) -> MCPResponse:
         """
@@ -574,162 +675,75 @@ class MCPServer:
 
         try:
             if method == "resources/list":
-                # List all available resources
                 resources = self.resources.get_resource_schemas()
                 return MCPResponse.success({"resources": resources}, request_id=request.id)
-
             if method == "resources/read":
-                # Read a resource
-                uri = params.get("uri")
-                if not uri:
-                    return MCPResponse.error(
-                        JSONRPCErrorCode.INVALID_PARAMS,
-                        "Missing required parameter: uri",
-                        request_id=request.id,
-                    )
-
-                # Check authorization for resource access
-                try:
-                    await self.authorization_handler.require_authorization(
-                        self.current_user or {},
-                        uri,
-                        "read",
-                    )
-                    # Log authorization granted
-                    if self.current_user:
-                        self.audit_logger.log_authorization_granted(
-                            user_id=self.current_user.get("user_id", "unknown"),
-                            user_role=self.current_user.get("role", "unknown"),
-                            resource=uri,
-                            action="read",
-                            request_id=str(request.id) if request.id else None,
-                        )
-                except MCPError as e:
-                    # Log authorization denied
-                    if self.current_user:
-                        self.audit_logger.log_authorization_denied(
-                            user_id=self.current_user.get("user_id", "unknown"),
-                            user_role=self.current_user.get("role", "unknown"),
-                            resource=uri,
-                            action="read",
-                            reason=e.message,
-                            request_id=str(request.id) if request.id else None,
-                        )
-                    return MCPResponse.error(
-                        e.code,
-                        e.message,
-                        e.data,
-                        request_id=request.id,
-                    )
-
-                # Find resource by URI pattern
-                resource = None
-                for registered_resource in self.resources.list_resources():
-                    if registered_resource.validate_uri(uri):
-                        resource = registered_resource
-                        break
-
-                if not resource:
-                    return MCPResponse.error(
-                        MCPErrorCode.RESOURCE_NOT_FOUND,
-                        f"Resource not found: {uri}",
-                        request_id=request.id,
-                    )
-
-                # Extract parameters from URI if needed
-                read_params = params.get("params", {})
-
-                # If resource has extract_session_id method, try to extract session_id from URI
-                if hasattr(resource, "extract_session_id"):
-                    session_id = resource.extract_session_id(uri)
-                    if session_id:
-                        read_params["session_id"] = session_id
-
-                # Validate resource parameters if resource has validation
-                if hasattr(resource, "validate_parameters") and read_params:
-                    try:
-                        resource.validate_parameters(read_params)
-                    except Exception as e:
-                        from ai.pipelines.data_processing.journal.mcp.utils.validation import (
-                            ValidationError,
-                        )
-
-                        if isinstance(e, ValidationError):
-                            return MCPResponse.error(
-                                e.code,
-                                e.message,
-                                e.data,
-                                request_id=request.id,
-                            )
-                        return MCPResponse.error(
-                            MCPErrorCode.RESOURCE_NOT_FOUND,
-                            f"Invalid resource parameters: {e!s}",
-                            request_id=request.id,
-                        )
-
-                # Extract session_id from URI or params for audit logging
-                session_id = read_params.get("session_id") if read_params else None
-                if not session_id and hasattr(resource, "extract_session_id"):
-                    session_id = resource.extract_session_id(uri)
-
-                # Read resource content
-                try:
-                    result = await resource.read(read_params or None)
-                    # Log successful resource access
-                    if self.current_user:
-                        self.audit_logger.log_resource_access(
-                            user_id=self.current_user.get("user_id", "unknown"),
-                            user_role=self.current_user.get("role", "unknown"),
-                            resource_uri=uri,
-                            success=True,
-                            request_id=str(request.id) if request.id else None,
-                            session_id=session_id,
-                        )
-                    return MCPResponse.success(result, request_id=request.id)
-                except MCPError as e:
-                    # Log failed resource access
-                    if self.current_user:
-                        self.audit_logger.log_resource_access(
-                            user_id=self.current_user.get("user_id", "unknown"),
-                            user_role=self.current_user.get("role", "unknown"),
-                            resource_uri=uri,
-                            success=False,
-                            error_message=e.message,
-                            request_id=str(request.id) if request.id else None,
-                            session_id=session_id,
-                        )
-                    return MCPResponse.error(
-                        e.code,
-                        e.message,
-                        e.data,
-                        request_id=request.id,
-                    )
-                except Exception as e:
-                    # Handle unexpected errors in resource access
-                    error_response = MCPErrorHandler.handle_error(
-                        e,
-                        request_id=request.id,
-                        context={"method": method, "uri": uri},
-                        include_traceback=self.config.debug,
-                    )
-                    return MCPResponse(
-                        error=error_response.get("error"),
-                        request_id=error_response.get("id"),
-                        jsonrpc=error_response.get("jsonrpc", "2.0"),
-                    )
-
-            else:
-                return MCPResponse.error(
-                    JSONRPCErrorCode.METHOD_NOT_FOUND,
-                    f"Unknown resource method: {method}",
-                    request_id=request.id,
-                )
-
+                return await self._read_resource_call(request, params)
+            return MCPResponse.error(
+                JSONRPCErrorCode.METHOD_NOT_FOUND,
+                f"Unknown resource method: {method}",
+                request_id=request.id,
+            )
         except Exception as e:
             logger.exception(f"Error handling resource request: {method}")
             error_response = MCPErrorHandler.format_error_response(
                 e,
                 request_id=request.id,
+                include_traceback=self.config.debug,
+            )
+            return MCPResponse(
+                error=error_response.get("error"),
+                request_id=error_response.get("id"),
+                jsonrpc=error_response.get("jsonrpc", "2.0"),
+            )
+
+    def _get_prompt_response(self, request: MCPRequest, params: dict[str, Any]) -> MCPResponse:
+        prompt_name = params.get("name")
+        if not prompt_name:
+            return MCPResponse.error(
+                JSONRPCErrorCode.INVALID_PARAMS,
+                "Missing required parameter: name",
+                request_id=request.id,
+            )
+
+        prompt = self.prompts.get(prompt_name)
+        if not prompt:
+            return MCPResponse.error(
+                MCPErrorCode.RESOURCE_NOT_FOUND,
+                f"Prompt not found: {prompt_name}",
+                request_id=request.id,
+            )
+
+        prompt_args = params.get("arguments", {})
+        try:
+            prompt.validate_arguments(prompt_args)
+        except Exception as e:
+            from ai.pipelines.data_processing.journal.mcp.utils.validation import ValidationError
+
+            if isinstance(e, ValidationError):
+                return MCPResponse.error(e.code, e.message, e.data, request_id=request.id)
+            return MCPResponse.error(
+                JSONRPCErrorCode.INVALID_PARAMS,
+                f"Invalid prompt arguments: {e!s}",
+                request_id=request.id,
+            )
+
+        try:
+            rendered_prompt = prompt.render(prompt_args)
+            return MCPResponse.success(
+                {
+                    "name": prompt.name,
+                    "description": prompt.description,
+                    "arguments": prompt.arguments,
+                    "messages": [{"role": "user", "content": {"type": "text", "text": rendered_prompt}}],
+                },
+                request_id=request.id,
+            )
+        except Exception as e:
+            error_response = MCPErrorHandler.handle_error(
+                e,
+                request_id=request.id,
+                context={"method": request.method, "prompt_name": prompt_name},
                 include_traceback=self.config.debug,
             )
             return MCPResponse(
@@ -753,93 +767,15 @@ class MCPServer:
 
         try:
             if method == "prompts/list":
-                # List all available prompts
                 prompts = self.prompts.get_prompt_schemas()
                 return MCPResponse.success({"prompts": prompts}, request_id=request.id)
-
             if method == "prompts/get":
-                # Get a specific prompt
-                prompt_name = params.get("name")
-                if not prompt_name:
-                    return MCPResponse.error(
-                        JSONRPCErrorCode.INVALID_PARAMS,
-                        "Missing required parameter: name",
-                        request_id=request.id,
-                    )
-
-                prompt = self.prompts.get(prompt_name)
-                if not prompt:
-                    return MCPResponse.error(
-                        MCPErrorCode.RESOURCE_NOT_FOUND,
-                        f"Prompt not found: {prompt_name}",
-                        request_id=request.id,
-                    )
-
-                # Get prompt arguments
-                prompt_args = params.get("arguments", {})
-
-                # Validate prompt arguments
-                try:
-                    prompt.validate_arguments(prompt_args)
-                except Exception as e:
-                    from ai.pipelines.data_processing.journal.mcp.utils.validation import (
-                        ValidationError,
-                    )
-
-                    if isinstance(e, ValidationError):
-                        return MCPResponse.error(
-                            e.code,
-                            e.message,
-                            e.data,
-                            request_id=request.id,
-                        )
-                    return MCPResponse.error(
-                        JSONRPCErrorCode.INVALID_PARAMS,
-                        f"Invalid prompt arguments: {e!s}",
-                        request_id=request.id,
-                    )
-
-                # Render prompt with arguments
-                try:
-                    rendered_prompt = prompt.render(prompt_args)
-                    return MCPResponse.success(
-                        {
-                            "name": prompt.name,
-                            "description": prompt.description,
-                            "arguments": prompt.arguments,
-                            "messages": [
-                                {
-                                    "role": "user",
-                                    "content": {
-                                        "type": "text",
-                                        "text": rendered_prompt,
-                                    },
-                                }
-                            ],
-                        },
-                        request_id=request.id,
-                    )
-                except Exception as e:
-                    # Handle unexpected errors in prompt rendering
-                    error_response = MCPErrorHandler.handle_error(
-                        e,
-                        request_id=request.id,
-                        context={"method": method, "prompt_name": prompt_name},
-                        include_traceback=self.config.debug,
-                    )
-                    return MCPResponse(
-                        error=error_response.get("error"),
-                        request_id=error_response.get("id"),
-                        jsonrpc=error_response.get("jsonrpc", "2.0"),
-                    )
-
-            else:
-                return MCPResponse.error(
-                    JSONRPCErrorCode.METHOD_NOT_FOUND,
-                    f"Unknown prompt method: {method}",
-                    request_id=request.id,
-                )
-
+                return self._get_prompt_response(request, params)
+            return MCPResponse.error(
+                JSONRPCErrorCode.METHOD_NOT_FOUND,
+                f"Unknown prompt method: {method}",
+                request_id=request.id,
+            )
         except Exception as e:
             logger.exception(f"Error handling prompt request: {method}")
             error_response = MCPErrorHandler.format_error_response(

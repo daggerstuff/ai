@@ -40,6 +40,18 @@ _REPLAY_PROTECTION = ReplayProtectionStore()
 
 
 @dataclass(frozen=True)
+class SignedRequestEnvelope:
+    """Signature material for one inbound memory request."""
+
+    method: str
+    target: str
+    body: bytes
+    timestamp: str | None = None
+    nonce: str | None = None
+    signature: str | None = None
+
+
+@dataclass(frozen=True)
 class MemoryActorPolicy:
     allow_any_user: bool = False
     allowed_users: frozenset[str] = frozenset()
@@ -133,14 +145,13 @@ def _canonical_request(
     *,
     actor_id: str,
     user_id: str,
-    method: str,
-    target: str,
-    body: bytes,
-    timestamp: str,
-    nonce: str,
+    envelope: SignedRequestEnvelope,
 ) -> str:
-    body_hash = hashlib.sha256(body).hexdigest()
-    return f"{actor_id}\n{user_id}\n{method.upper()}\n{target}\n{body_hash}\n{timestamp}\n{nonce}"
+    body_hash = hashlib.sha256(envelope.body).hexdigest()
+    return (
+        f"{actor_id}\n{user_id}\n{envelope.method.upper()}\n{envelope.target}\n"
+        f"{body_hash}\n{envelope.timestamp}\n{envelope.nonce}"
+    )
 
 
 def _actor_tokens_from_json(raw_json: str | None) -> dict[str, str]:
@@ -382,12 +393,7 @@ def _authorize_signed_request(
     user_id: str | None,
     actor_tokens: Mapping[str, str],
     actor_policies: Mapping[str, MemoryActorPolicy],
-    request_method: str,
-    request_target: str,
-    request_body: bytes,
-    timestamp: str | None,
-    nonce: str | None,
-    signature: str | None,
+    envelope: SignedRequestEnvelope,
 ) -> MemoryAccessContext:
     value = (actor_id or "").strip()
     if not value:
@@ -396,20 +402,22 @@ def _authorize_signed_request(
     expected_secret = _actor_secret_for(value, actor_tokens)
     if not expected_secret:
         raise HTTPException(status_code=403, detail="Unknown memory actor")
-    nonce_value = _required_header(nonce, "X-Memory-Nonce")
-    signature_value = _required_header(signature, "X-Memory-Signature")
-    timestamp_value, timestamp_epoch = _parse_request_timestamp(timestamp)
+    nonce_value = _required_header(envelope.nonce, "X-Memory-Nonce")
+    signature_value = _required_header(envelope.signature, "X-Memory-Signature")
+    timestamp_value, timestamp_epoch = _parse_request_timestamp(envelope.timestamp)
     now_epoch = time()
     if abs(now_epoch - timestamp_epoch) > _MAX_CLOCK_SKEW_SECONDS:
         raise HTTPException(status_code=401, detail="Signed memory request timestamp is outside the allowed window")
     canonical = _canonical_request(
         actor_id=value,
         user_id=user_scope,
-        method=request_method,
-        target=request_target,
-        body=request_body,
-        timestamp=timestamp_value,
-        nonce=nonce_value,
+        envelope=SignedRequestEnvelope(
+            method=envelope.method,
+            target=envelope.target,
+            body=envelope.body,
+            timestamp=timestamp_value,
+            nonce=nonce_value,
+        ),
     )
     expected_signature = hmac.new(
         expected_secret.encode("utf-8"),
@@ -435,12 +443,7 @@ def authorize_memory_access(
     *,
     actor_id: str | None,
     user_id: str | None,
-    request_method: str,
-    request_target: str,
-    request_body: bytes,
-    timestamp: str | None,
-    nonce: str | None,
-    signature: str | None,
+    envelope: SignedRequestEnvelope,
     authorization: str | None = None,
 ) -> MemoryAccessContext:
     actor_tokens = configured_actor_tokens()
@@ -460,12 +463,7 @@ def authorize_memory_access(
         user_id=user_id,
         actor_tokens=actor_tokens,
         actor_policies=actor_policies,
-        request_method=request_method,
-        request_target=request_target,
-        request_body=request_body,
-        timestamp=timestamp,
-        nonce=nonce,
-        signature=signature,
+        envelope=envelope,
     )
 
 

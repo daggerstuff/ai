@@ -497,6 +497,35 @@ class EmbeddingAgentService:
             model_used=self.config.model_name.value,
         )
 
+    def _item_matches_type(self, item: Any, knowledge_types: list[KnowledgeType] | None) -> bool:
+        if not knowledge_types:
+            return True
+        item_type = getattr(item, "knowledge_type", "general")
+        return item_type in [kt.value for kt in knowledge_types]
+
+    def _item_similarity(self, query_embedding: list[float], query_np: Any, item_embedding: Any) -> float:
+        if NUMPY_AVAILABLE and query_np is not None:
+            item_np = np.array(item_embedding)
+            if self.config.normalize_embeddings:
+                norm = np.linalg.norm(item_np)
+                if norm > 0:
+                    item_np = item_np / norm
+            return float(np.dot(query_np, item_np))
+        dot_product = sum(a * b for a, b in zip(query_embedding, item_embedding, strict=False))
+        norm_q = sum(x**2 for x in query_embedding) ** 0.5
+        norm_i = sum(x**2 for x in item_embedding) ** 0.5
+        return dot_product / (norm_q * norm_i) if norm_q * norm_i > 0 else 0.0
+
+    def _to_similarity_match(self, item: Any, similarity: float, include_metadata: bool) -> SimilarityMatch:
+        return SimilarityMatch(
+            item_id=getattr(item, "id", str(uuid.uuid4())),
+            content=getattr(item, "content", "")[:500],  # Truncate content
+            similarity_score=similarity,
+            knowledge_type=KnowledgeType(getattr(item, "knowledge_type", "general")),
+            source=getattr(item, "source", "unknown"),
+            metadata=getattr(item, "metadata", {}) if include_metadata else None,
+        )
+
     def _search_knowledge_items(
         self,
         query_embedding: list[float],
@@ -521,43 +550,18 @@ class EmbeddingAgentService:
                     query_np = query_np / norm
 
         for item in self._knowledge_items:
-            # Filter by knowledge type if specified
-            if knowledge_types:
-                item_type = getattr(item, "knowledge_type", "general")
-                if item_type not in [kt.value for kt in knowledge_types]:
-                    continue
+            if not self._item_matches_type(item, knowledge_types):
+                continue
 
-            # Get item embedding
             item_embedding = getattr(item, "embedding", None)
             if item_embedding is None:
                 continue
 
-            # Calculate similarity
-            if NUMPY_AVAILABLE and query_np is not None:
-                item_np = np.array(item_embedding)
-                if self.config.normalize_embeddings:
-                    norm = np.linalg.norm(item_np)
-                    if norm > 0:
-                        item_np = item_np / norm
-                similarity = float(np.dot(query_np, item_np))
-            else:
-                # Simple cosine similarity
-                dot_product = sum(a * b for a, b in zip(query_embedding, item_embedding, strict=False))
-                norm_q = sum(x**2 for x in query_embedding) ** 0.5
-                norm_i = sum(x**2 for x in item_embedding) ** 0.5
-                similarity = dot_product / (norm_q * norm_i) if norm_q * norm_i > 0 else 0.0
+            similarity = self._item_similarity(query_embedding, query_np, item_embedding)
 
             # Apply threshold
             if similarity >= min_similarity:
-                match = SimilarityMatch(
-                    item_id=getattr(item, "id", str(uuid.uuid4())),
-                    content=getattr(item, "content", "")[:500],  # Truncate content
-                    similarity_score=similarity,
-                    knowledge_type=KnowledgeType(getattr(item, "knowledge_type", "general")),
-                    source=getattr(item, "source", "unknown"),
-                    metadata=getattr(item, "metadata", {}) if include_metadata else None,
-                )
-                matches.append(match)
+                matches.append(self._to_similarity_match(item, similarity, include_metadata))
 
         # Sort by similarity and take top_k
         matches.sort(key=lambda x: x.similarity_score, reverse=True)

@@ -553,6 +553,54 @@ class CrisisDetector:
 
         return context
 
+    def _match_crisis_keywords(self, text_lower: str, results: dict[str, Any]) -> dict[CrisisCategory, float]:
+        category_scores: dict[CrisisCategory, float] = {}
+        keyword_matches = []
+        for (pattern, category), weight in self.compiled_patterns.items():
+            matches = pattern.findall(text_lower)
+            if not matches:
+                continue
+            category_scores[category] = category_scores.get(category, 0.0) + weight * len(matches)
+            for match in matches:
+                keyword_matches.append({"phrase": match, "category": category.value, "weight": weight})
+                results["detected_phrases"].append(match)
+        results["details"]["keyword_matches"] = keyword_matches
+        return category_scores
+
+    def _compute_intensity_and_negation(self, text_lower: str) -> tuple[float, float]:
+        intensity_modifier = 1.0
+        for phrase, multiplier in self.INTENSITY_INCREASE.items():
+            if phrase in text_lower:
+                intensity_modifier *= multiplier
+        for phrase, multiplier in self.INTENSITY_DECREASE.items():
+            if phrase in text_lower:
+                intensity_modifier *= multiplier
+
+        negation_score = 1.0
+        for negation in self.NEGATIONS:
+            if negation in text_lower:
+                negation_score *= 0.7
+        return intensity_modifier, negation_score
+
+    @staticmethod
+    def _aggregate_category_scores(
+        category_scores: dict[CrisisCategory, float],
+        intensity_modifier: float,
+        negation_score: float,
+        results: dict[str, Any],
+    ) -> tuple[float, CrisisCategory | None, float]:
+        total_score = 0.0
+        highest_category = None
+        highest_score = 0.0
+        for category, base_score in category_scores.items():
+            adjusted_score = base_score * intensity_modifier * negation_score
+            results["details"]["category_scores"][category.value] = adjusted_score
+            total_score += adjusted_score
+            if adjusted_score > highest_score:
+                highest_score = adjusted_score
+                highest_category = category
+        return total_score, highest_category, highest_score
+
     def _analyze_text(self, text: str, _original_input: Any) -> dict[str, Any]:
         """
         Analyze text for crisis signals.
@@ -581,95 +629,27 @@ class CrisisDetector:
         }
 
         text_lower = text.lower()
-
-        # 1. Keyword matching
-        category_scores: dict[CrisisCategory, float] = {}
-        keyword_matches = []
-
-        for (pattern, category), weight in self.compiled_patterns.items():
-            matches = pattern.findall(text_lower)
-            if matches:
-                # Each match contributes to the score
-                match_score = weight * len(matches)
-
-                if category not in category_scores:
-                    category_scores[category] = 0.0
-                category_scores[category] += match_score
-
-                # Record matches
-                for match in matches:
-                    keyword_matches.append(
-                        {
-                            "phrase": match,
-                            "category": category.value,
-                            "weight": weight,
-                        }
-                    )
-                    results["detected_phrases"].append(match)
-
-        results["details"]["keyword_matches"] = keyword_matches
-
-        # 2. Intensity analysis
-        intensity_modifier = 1.0
-
-        # Check for intensity increases
-        for phrase, multiplier in self.INTENSITY_INCREASE.items():
-            if phrase in text_lower:
-                intensity_modifier *= multiplier
-
-        # Check for intensity decreases
-        for phrase, multiplier in self.INTENSITY_DECREASE.items():
-            if phrase in text_lower:
-                intensity_modifier *= multiplier
-
+        category_scores = self._match_crisis_keywords(text_lower, results)
+        intensity_modifier, negation_score = self._compute_intensity_and_negation(text_lower)
         results["details"]["intensity_score"] = intensity_modifier
-
-        # 3. Negation analysis
-        negation_score = 1.0
-
-        # Simple heuristic: if negation words appear near keywords
-        for negation in self.NEGATIONS:
-            if negation in text_lower:
-                negation_score *= 0.7  # Reduce confidence slightly
-
         results["details"]["negation_score"] = negation_score
 
-        # 4. Pattern analysis (combinations that increase severity)
         self._analyze_patterns(text, results)
 
-        # 5. Apply modifiers to category scores
-        total_score = 0.0
-        highest_category = None
-        highest_score = 0.0
+        total_score, highest_category, highest_score = self._aggregate_category_scores(
+            category_scores, intensity_modifier, negation_score, results
+        )
 
-        for category, base_score in category_scores.items():
-            adjusted_score = base_score * intensity_modifier * negation_score
-            results["details"]["category_scores"][category.value] = adjusted_score
-
-            total_score += adjusted_score
-
-            if adjusted_score > highest_score:
-                highest_score = adjusted_score
-                highest_category = category
-
-        # 6. Determine overall confidence (normalize to 0-1)
         # Normalize based on typical crisis keyword weights (0-10 scale)
-        # Adjusted from /15.0 to /10.0 to match keyword weight scale
-        if total_score > 0:
-            results["confidence"] = min(1.0, total_score / 10.0)  # Normalize
-        else:
-            results["confidence"] = 0.0
+        results["confidence"] = min(1.0, total_score / 10.0) if total_score > 0 else 0.0
 
-        # 7. Determine category and severity
         if highest_category:
             results["category"] = highest_category
             results["severity"] = self._determine_severity(highest_score, highest_category)
             results["urgency"] = self._determine_urgency(highest_category, results["severity"])
 
-        # 8. Final confidence adjustment based on patterns
         self._adjust_final_confidence(results)
 
-        # Log high-confidence detections
         if self.enable_logging and results["confidence"] >= self.sensitivity_threshold:
             self.logger.warning(
                 f"Crisis detected: category={results['category'].value}, "

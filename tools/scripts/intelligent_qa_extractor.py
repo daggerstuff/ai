@@ -44,13 +44,9 @@ class IntelligentQAExtractor:
 
         return None
 
-    def create_contextual_question(self, text: str, style: str) -> str:
-        """Create a contextual question based on what the text actually discusses"""
-
-        # Analyze the content to understand what it's explaining
-        text_lower = text.lower()
-
-        # Find the main subject being discussed
+    @staticmethod
+    def _match_topic_question(text_lower: str, style: str) -> str | None:
+        """Match specific therapeutic topics and return a tailored question."""
         if re.search(r"narcissist.*manipulat", text_lower):
             if style == "therapeutic":
                 return "Why do narcissists become manipulative, and what drives this behavior?"
@@ -61,40 +57,43 @@ class IntelligentQAExtractor:
                 return "How can someone find proper trauma therapy, and what should they look for?"
             return "What should I know about finding trauma-informed therapy?"
 
-        if re.search(r"shame.*acknowledg", text_lower):
-            return "What happens when someone has unacknowledged shame?"
+        simple_topic_patterns = (
+            (r"shame.*acknowledg", "What happens when someone has unacknowledged shame?"),
+            (r"crisis.*training", "What should someone do when they're in crisis?"),
+            (r"heal.*core", "What's the difference between treating symptoms and healing at the core?"),
+        )
+        for pattern, question in simple_topic_patterns:
+            if re.search(pattern, text_lower):
+                return question
+        return None
 
-        if re.search(r"crisis.*training", text_lower):
-            return "What should someone do when they're in crisis?"
-
-        if re.search(r"heal.*core", text_lower):
-            return "What's the difference between treating symptoms and healing at the core?"
-
-        # Look for explanatory content
+    @staticmethod
+    def _match_structural_question(text: str, text_lower: str) -> str | None:
+        """Match explanatory, process, or advice structure in text."""
         if re.search(r"because.*reason", text_lower):
-            # Extract what's being explained
             sentences = re.split(r"[.!?]+", text)
             first_sentence = sentences[0].strip() if sentences else ""
             if len(first_sentence) > FIRST_SENTENCE_WORD_LIMIT:
                 return f"Can you explain why {first_sentence.lower()}?"
-
-        # Look for process descriptions
         elif re.search(r"when.*happens|the process", text_lower):
             return "Can you walk me through how this process works?"
-
-        # Look for advice/recommendations
         elif re.search(r"you should|try|recommend", text_lower):
             return "What would you recommend in this situation?"
+        return None
 
-        # Default contextual questions based on style
-        if style == "therapeutic":
-            return "Can you help me understand this from a therapeutic perspective?"
-        if style == "educational":
-            return "Can you explain this concept to me?"
-        if style == "empathetic":
-            return "I'm struggling with this. Can you help me understand?"
-        # practical
-        return "What should I know about this?"
+    def create_contextual_question(self, text: str, style: str) -> str:
+        """Create a contextual question based on what the text actually discusses"""
+        text_lower = text.lower()
+        matched = self._match_topic_question(text_lower, style) or self._match_structural_question(text, text_lower)
+        if matched is not None:
+            return matched
+
+        style_defaults = {
+            "therapeutic": "Can you help me understand this from a therapeutic perspective?",
+            "educational": "Can you explain this concept to me?",
+            "empathetic": "I'm struggling with this. Can you help me understand?",
+        }
+        return style_defaults.get(style, "What should I know about this?")
 
     def process_segment(self, segment: dict) -> dict:
         """Process segment to create proper Q/A pair"""

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ai.inference.api.mcp_server.memory_scope import MemoryScope
+from ai.research.base import MemoryScopeParams, ScopedMemoryQuery, ScopedSearchQuery
 from ai.research.local_memory_adapter import normalize_tags
 
 from .null_memory_cache import NullMemoryCategoryCountCache
@@ -10,6 +12,18 @@ from .scoped_memory_records import (
     scoped_category_counts_from_records,
     scoped_memories_from_records,
 )
+
+
+def _scope_from_params(params: MemoryScopeParams) -> MemoryScope:
+    return MemoryScope(
+        user_id=params.user_id,
+        org_id=params.org_id,
+        project_id=params.project_id,
+        agent_id=params.agent_id,
+        run_id=params.run_id,
+        session_id=params.session_id,
+        include_shared=params.include_shared,
+    )
 
 
 class NullMemoryQueryService:
@@ -23,24 +37,12 @@ class NullMemoryQueryService:
         self,
         *,
         records: list[dict[str, Any]],
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
+        scope: MemoryScope,
         limit: int | None = None,
     ) -> list[dict[str, Any]]:
         return scoped_memories_from_records(
             records=records,
-            user_id=user_id,
-            org_id=org_id,
-            project_id=project_id,
-            session_id=session_id,
-            agent_id=agent_id,
-            run_id=run_id,
-            include_shared=include_shared,
+            scope=scope,
             limit=limit,
         )
 
@@ -101,153 +103,77 @@ class NullMemoryQueryService:
             tags_match=tags_match,
         )[:limit]
 
-    def get_all_memories_scoped(
+    def _filter_by_category_and_tags(
         self,
+        records: list[dict[str, Any]],
         *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        limit: int = 100,
-        offset: int = 0,
-        category: str | None = None,
-        tags: list[str] | None = None,
+        category: str | None,
+        tags: list[str] | None,
     ) -> list[dict[str, Any]]:
-        records = self.store.list_records(user_id=user_id)
-        if category or tags:
-            filtered: list[dict[str, Any]] = []
-            for record in records:
-                metadata = record.get("metadata") or {}
-                if category and metadata.get("category") != category:
+        if not category and not tags:
+            return records
+        filtered: list[dict[str, Any]] = []
+        for record in records:
+            metadata = record.get("metadata") or {}
+            if category and metadata.get("category") != category:
+                continue
+            if tags:
+                record_tags = normalize_tags(metadata.get("tags") or [])
+                if not set(tags).issubset(set(record_tags)):
                     continue
-                if tags:
-                    record_tags = normalize_tags(metadata.get("tags") or [])
-                    if not set(tags).issubset(set(record_tags)):
-                        continue
-                filtered.append(record)
-            records = filtered
+            filtered.append(record)
+        return filtered
+
+    def get_all_memories_scoped(self, *, query: ScopedMemoryQuery) -> list[dict[str, Any]]:
+        records = self.store.list_records(user_id=query.user_id)
+        records = self._filter_by_category_and_tags(records, category=query.category, tags=query.tags)
         scoped = self.scoped_memories(
             records=records,
-            user_id=user_id,
-            org_id=org_id,
-            project_id=project_id,
-            session_id=session_id,
-            agent_id=agent_id,
-            run_id=run_id,
-            include_shared=include_shared,
-            limit=None if limit is None else (offset + limit),
+            scope=_scope_from_params(query),
+            limit=query.offset + query.limit,
         )
-        return scoped[offset : offset + limit]
+        return scoped[query.offset : query.offset + query.limit]
 
-    def search_memories_scoped(
-        self,
-        *,
-        query: str,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-        limit: int = 10,
-        offset: int = 0,
-        category: str | None = None,
-        tags: list[str] | None = None,
-    ) -> list[dict[str, Any]]:
-        records = self.store.search_records(query=query, user_id=user_id)
-        if category or tags:
-            filtered: list[dict[str, Any]] = []
-            for record in records:
-                metadata = record.get("metadata") or {}
-                if category and metadata.get("category") != category:
-                    continue
-                if tags:
-                    record_tags = normalize_tags(metadata.get("tags") or [])
-                    if not set(tags).issubset(set(record_tags)):
-                        continue
-                filtered.append(record)
-            records = filtered
+    def search_memories_scoped(self, *, search: ScopedSearchQuery) -> list[dict[str, Any]]:
+        records = self.store.search_records(query=search.text, user_id=search.user_id)
+        records = self._filter_by_category_and_tags(records, category=search.category, tags=search.tags)
         scoped = self.scoped_memories(
             records=records,
-            user_id=user_id,
-            org_id=org_id,
-            project_id=project_id,
-            session_id=session_id,
-            agent_id=agent_id,
-            run_id=run_id,
-            include_shared=include_shared,
-            limit=None if limit is None else (offset + limit),
+            scope=_scope_from_params(search),
+            limit=search.offset + search.limit,
         )
-        return scoped[offset : offset + limit]
+        return scoped[search.offset : search.offset + search.limit]
 
-    def count_records_by_category(
-        self,
-        *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-    ) -> dict[str, int]:
+    def count_records_by_category(self, *, scope: MemoryScopeParams) -> dict[str, int]:
         cache_key = (
-            self.store.user_revision(user_id),
-            user_id,
-            org_id,
-            project_id,
-            session_id,
-            agent_id,
-            run_id,
-            include_shared,
+            self.store.user_revision(scope.user_id),
+            scope.user_id,
+            scope.org_id,
+            scope.project_id,
+            scope.session_id,
+            scope.agent_id,
+            scope.run_id,
+            scope.include_shared,
         )
         cached = self._category_count_cache.get(cache_key)
         if cached is not None:
             return cached
         if (
-            org_id is None
-            and project_id is None
-            and session_id is None
-            and agent_id is None
-            and run_id is None
-            and include_shared
+            scope.org_id is None
+            and scope.project_id is None
+            and scope.session_id is None
+            and scope.agent_id is None
+            and scope.run_id is None
+            and scope.include_shared
         ):
-            categories = self.store.get_category_counts(user_id=user_id)
+            categories = self.store.get_category_counts(user_id=scope.user_id)
         else:
             categories = scoped_category_counts_from_records(
-                records=self.store.list_records(user_id=user_id),
-                user_id=user_id,
-                org_id=org_id,
-                project_id=project_id,
-                session_id=session_id,
-                agent_id=agent_id,
-                run_id=run_id,
-                include_shared=include_shared,
+                records=self.store.list_records(user_id=scope.user_id),
+                scope=_scope_from_params(scope),
             )
         self._category_count_cache.put(cache_key, value=categories)
         return categories
 
-    def count_memories_by_category_scoped(
-        self,
-        *,
-        user_id: str,
-        org_id: str | None = None,
-        project_id: str | None = None,
-        session_id: str | None = None,
-        agent_id: str | None = None,
-        run_id: str | None = None,
-        include_shared: bool = True,
-    ) -> dict[str, int]:
-        return self.count_records_by_category(
-            user_id=user_id,
-            org_id=org_id,
-            project_id=project_id,
-            session_id=session_id,
-            agent_id=agent_id,
-            run_id=run_id,
-            include_shared=include_shared,
-        )
+    def count_memories_by_category_scoped(self, *, scope: MemoryScopeParams) -> dict[str, int]:
+        return self.count_records_by_category(scope=scope)

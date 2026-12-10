@@ -16,6 +16,7 @@ import re
 import sys
 import time
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -57,9 +58,36 @@ def canonical_hash(value: Any) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
-def validate_tool_trajectory(row: dict[str, Any]) -> int:
-    messages = row.get("messages")
-    tools = row.get("tools")
+def _validate_assistant_calls(
+    calls: Any,
+    declared: set[str | None],
+    seen_call_ids: set[str],
+    pending: set[str],
+) -> int:
+    if not isinstance(calls, list):
+        raise ToolSFTError("assistant tool_calls must be a list")
+    tool_calls = 0
+    for call in calls:
+        function = call.get("function", {}) if isinstance(call, dict) else {}
+        call_id = call.get("id") if isinstance(call, dict) else None
+        name = function.get("name") if isinstance(function, dict) else None
+        if not isinstance(call_id, str) or not call_id or call_id in seen_call_ids:
+            raise ToolSFTError("assistant tool call IDs must be non-empty and unique")
+        if name not in declared:
+            raise ToolSFTError("assistant called an undeclared tool")
+        try:
+            arguments = json.loads(function.get("arguments", ""))
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ToolSFTError("tool arguments must be valid JSON") from exc
+        if not isinstance(arguments, dict):
+            raise ToolSFTError("tool arguments must decode to an object")
+        pending.add(call_id)
+        seen_call_ids.add(call_id)
+        tool_calls += 1
+    return tool_calls
+
+
+def _validate_trajectory_header(messages: Any, tools: Any) -> set[str]:
     if not isinstance(messages, list) or len(messages) < MIN_TRAJECTORY_MESSAGES:
         raise ToolSFTError("trajectory must contain a system, user, and assistant message")
     if not isinstance(tools, list) or not tools:
@@ -76,6 +104,22 @@ def validate_tool_trajectory(row: dict[str, Any]) -> int:
     }
     if None in declared or not declared:
         raise ToolSFTError("tool declarations must use OpenAI function format")
+    return declared
+
+
+def _validate_tool_reply(message: dict[str, Any], pending: set[str]) -> None:
+    call_id = message.get("tool_call_id")
+    if not isinstance(call_id, str) or call_id not in pending:
+        raise ToolSFTError("tool reply must match an earlier tool call")
+    if not isinstance(message.get("content"), str):
+        raise ToolSFTError("tool reply content must be text")
+    pending.remove(call_id)
+
+
+def validate_tool_trajectory(row: dict[str, Any]) -> int:
+    messages = row.get("messages")
+    tools = row.get("tools")
+    declared = _validate_trajectory_header(messages, tools)
 
     pending: set[str] = set()
     seen_call_ids: set[str] = set()
@@ -85,33 +129,9 @@ def validate_tool_trajectory(row: dict[str, Any]) -> int:
             raise ToolSFTError("trajectory contains an unsupported message")
         role = message["role"]
         if role == "assistant":
-            calls = message.get("tool_calls", [])
-            if not isinstance(calls, list):
-                raise ToolSFTError("assistant tool_calls must be a list")
-            for call in calls:
-                function = call.get("function", {}) if isinstance(call, dict) else {}
-                call_id = call.get("id") if isinstance(call, dict) else None
-                name = function.get("name") if isinstance(function, dict) else None
-                if not isinstance(call_id, str) or not call_id or call_id in seen_call_ids:
-                    raise ToolSFTError("assistant tool call IDs must be non-empty and unique")
-                if name not in declared:
-                    raise ToolSFTError("assistant called an undeclared tool")
-                try:
-                    arguments = json.loads(function.get("arguments", ""))
-                except (TypeError, json.JSONDecodeError) as exc:
-                    raise ToolSFTError("tool arguments must be valid JSON") from exc
-                if not isinstance(arguments, dict):
-                    raise ToolSFTError("tool arguments must decode to an object")
-                pending.add(call_id)
-                seen_call_ids.add(call_id)
-                tool_calls += 1
+            tool_calls += _validate_assistant_calls(message.get("tool_calls", []), declared, seen_call_ids, pending)
         elif role == "tool":
-            call_id = message.get("tool_call_id")
-            if not isinstance(call_id, str) or call_id not in pending:
-                raise ToolSFTError("tool reply must match an earlier tool call")
-            if not isinstance(message.get("content"), str):
-                raise ToolSFTError("tool reply content must be text")
-            pending.remove(call_id)
+            _validate_tool_reply(message, pending)
         elif not isinstance(message.get("content"), str):
             raise ToolSFTError("system and user messages must contain text")
     if pending:
@@ -139,61 +159,61 @@ def _load_manifest(manifest_path: Path, model_id: str) -> tuple[dict[str, Any], 
     return manifest, root, manifest_sha
 
 
-def validate_release(manifest_path: Path, model_id: str) -> dict[str, Any]:
-    manifest, root, manifest_sha = _load_manifest(manifest_path, model_id)
-    split_groups: dict[str, set[str]] = {}
-    split_prompts: dict[str, Counter[str]] = {}
-    observed: dict[str, dict[str, Any]] = {}
-    all_ids: set[str] = set()
-    for split in ("train", "validation", "test"):
-        descriptor = manifest.get("splits", {}).get(split)
-        if not isinstance(descriptor, dict):
-            raise ToolSFTError(f"release has no {split} split")
-        payload = (root / descriptor["path"]).resolve()
-        rowrefs = (root / descriptor["rowrefs_path"]).resolve()
-        if root not in payload.parents or root not in rowrefs.parents:
-            raise ToolSFTError("split paths must remain inside the release directory")
-        if sha256_file(payload) != descriptor.get("sha256"):
-            raise ToolSFTError(f"{split} trajectory SHA-256 mismatch")
-        if sha256_file(rowrefs) != descriptor.get("rowrefs_sha256"):
-            raise ToolSFTError(f"{split} row-reference SHA-256 mismatch")
+def _validate_split(
+    root: Path,
+    split: str,
+    descriptor: Any,
+    all_ids: set[str],
+) -> tuple[set[str], Counter[str], dict[str, Any]]:
+    if not isinstance(descriptor, dict):
+        raise ToolSFTError(f"release has no {split} split")
+    payload = (root / descriptor["path"]).resolve()
+    rowrefs = (root / descriptor["rowrefs_path"]).resolve()
+    if root not in payload.parents or root not in rowrefs.parents:
+        raise ToolSFTError("split paths must remain inside the release directory")
+    if sha256_file(payload) != descriptor.get("sha256"):
+        raise ToolSFTError(f"{split} trajectory SHA-256 mismatch")
+    if sha256_file(rowrefs) != descriptor.get("rowrefs_sha256"):
+        raise ToolSFTError(f"{split} row-reference SHA-256 mismatch")
 
-        groups: set[str] = set()
-        prompts: Counter[str] = Counter()
-        tool_messages = 0
-        rows = 0
-        with payload.open(encoding="utf-8") as trajectory_stream, rowrefs.open(encoding="utf-8") as rowref_stream:
-            for index, (line, ref_line) in enumerate(zip(trajectory_stream, rowref_stream, strict=True)):
-                row = json.loads(line)
-                ref = json.loads(ref_line)
-                if hashlib.sha256(line.rstrip("\n").encode()).hexdigest() != ref.get("payload_sha256"):
-                    raise ToolSFTError(f"{split} row {index} does not match its row-reference hash")
-                if ref.get("split") != split or ref.get("index") != index:
-                    raise ToolSFTError(f"{split} row-reference index/split mismatch")
-                call_count = validate_tool_trajectory(row)
-                row_id = ref.get("id")
-                if not isinstance(row_id, str) or row_id in all_ids:
-                    raise ToolSFTError("trajectory IDs must be unique across splits")
-                all_ids.add(row_id)
-                group = ref.get("group_id")
-                if not isinstance(group, str) or not group:
-                    raise ToolSFTError(f"{split} row reference has no group ID")
-                groups.add(group)
-                user_prompt = row["messages"][1]["content"]
-                prompts[hashlib.sha256(user_prompt.encode()).hexdigest()] += 1
-                tool_messages += call_count
-                rows += 1
-        if rows != descriptor.get("row_count") or tool_messages != descriptor.get("tool_call_messages"):
-            raise ToolSFTError(f"{split} observed counts do not match the release manifest")
-        split_groups[split] = groups
-        split_prompts[split] = prompts
-        observed[split] = {"rows": rows, "tool_calls": tool_messages}
+    groups: set[str] = set()
+    prompts: Counter[str] = Counter()
+    tool_messages = 0
+    rows = 0
+    with payload.open(encoding="utf-8") as trajectory_stream, rowrefs.open(encoding="utf-8") as rowref_stream:
+        for index, (line, ref_line) in enumerate(zip(trajectory_stream, rowref_stream, strict=True)):
+            row = json.loads(line)
+            ref = json.loads(ref_line)
+            if hashlib.sha256(line.rstrip("\n").encode()).hexdigest() != ref.get("payload_sha256"):
+                raise ToolSFTError(f"{split} row {index} does not match its row-reference hash")
+            if ref.get("split") != split or ref.get("index") != index:
+                raise ToolSFTError(f"{split} row-reference index/split mismatch")
+            call_count = validate_tool_trajectory(row)
+            row_id = ref.get("id")
+            if not isinstance(row_id, str) or row_id in all_ids:
+                raise ToolSFTError("trajectory IDs must be unique across splits")
+            all_ids.add(row_id)
+            group = ref.get("group_id")
+            if not isinstance(group, str) or not group:
+                raise ToolSFTError(f"{split} row reference has no group ID")
+            groups.add(group)
+            user_prompt = row["messages"][1]["content"]
+            prompts[hashlib.sha256(user_prompt.encode()).hexdigest()] += 1
+            tool_messages += call_count
+            rows += 1
+    if rows != descriptor.get("row_count") or tool_messages != descriptor.get("tool_call_messages"):
+        raise ToolSFTError(f"{split} observed counts do not match the release manifest")
+    return groups, prompts, {"rows": rows, "tool_calls": tool_messages}
 
+
+def _check_cross_split_leakage(
+    split_groups: dict[str, set[str]],
+    split_prompts: dict[str, Counter[str]],
+) -> dict[str, Any]:
+    template_overlap: dict[str, Any] = {}
     for left, right in (("train", "validation"), ("train", "test"), ("validation", "test")):
         if split_groups[left] & split_groups[right]:
             raise ToolSFTError(f"scenario groups cross {left}/{right} splits")
-    template_overlap = {}
-    for left, right in (("train", "validation"), ("train", "test"), ("validation", "test")):
         shared = split_prompts[left].keys() & split_prompts[right].keys()
         template_overlap[f"{left}_vs_{right}"] = {
             "shared_user_prompt_hashes": len(shared),
@@ -202,6 +222,23 @@ def validate_release(manifest_path: Path, model_id: str) -> dict[str, Any]:
         }
     if any(item["shared_user_prompt_hashes"] for item in template_overlap.values()):
         raise ToolSFTError("exact user-prompt overlap across train, validation, or test splits")
+    return template_overlap
+
+
+def validate_release(manifest_path: Path, model_id: str) -> dict[str, Any]:
+    manifest, root, manifest_sha = _load_manifest(manifest_path, model_id)
+    split_groups: dict[str, set[str]] = {}
+    split_prompts: dict[str, Counter[str]] = {}
+    observed: dict[str, dict[str, Any]] = {}
+    all_ids: set[str] = set()
+    for split in ("train", "validation", "test"):
+        descriptor = manifest.get("splits", {}).get(split)
+        groups, prompts, obs = _validate_split(root, split, descriptor, all_ids)
+        split_groups[split] = groups
+        split_prompts[split] = prompts
+        observed[split] = obs
+
+    template_overlap = _check_cross_split_leakage(split_groups, split_prompts)
 
     evaluation = manifest.get("heldout_evaluation", {})
     evaluation_path = (root / evaluation.get("path", "")).resolve()
@@ -273,79 +310,68 @@ def _verify_remote_access(api: g04.TrainingAPI, api_key: str, model_id: str) -> 
         raise ToolSFTError("selected base model is absent from W&B's authenticated training catalog")
 
 
-def execute(
-    package_dir: Path,
-    state_dir: Path,
-    report: dict[str, Any],
-    model_id: str,
-    polls: int,
-    interval: int,
-) -> dict[str, Any]:
-    api_key = os.environ.get("WANDB_API_KEY")
-    if not api_key:
-        raise ToolSFTError("WANDB_API_KEY is unset")
-    api = g04.TrainingAPI(api_key)
-    _verify_remote_access(api, api_key, model_id)
+@dataclass(frozen=True)
+class ExecutionRequest:
+    """Parameters for uploading and launching a W&B agent-tool SFT job."""
 
-    task_id = canonical_hash(
-        {
-            "release_id": report["release_id"],
-            "manifest_sha256": report["manifest_sha256"],
-            "payload_sha256": report["train_payload_sha256"],
-            "config": CONFIG,
-        }
-    )
-    state_path = state_dir / f"wandb-agent-tool-sft-{task_id}.json"
-    state = _load_state(state_path, task_id, report["train_payload_sha256"])
-    state.update(
-        task_id=task_id,
-        release_id=report["release_id"],
-        manifest_sha256=report["manifest_sha256"],
-        payload_sha256=report["train_payload_sha256"],
-        train_rows=report["train_rows"],
-        model=model_id,
-        config=CONFIG,
-    )
+    package_dir: Path
+    state_dir: Path
+    report: dict[str, Any]
+    model_id: str
+    polls: int
+    interval: int
 
-    if not state.get("training_data_url"):
-        state.update(phase="artifact_upload_submitted_unknown", phase_updated_unix=int(time.time()))
+
+def _upload_training_artifact(
+    state: dict[str, Any],
+    state_path: Path,
+    task_id: str,
+    request: ExecutionRequest,
+) -> None:
+    if state.get("training_data_url"):
+        return
+    state.update(phase="artifact_upload_submitted_unknown", phase_updated_unix=int(time.time()))
+    _atomic_json(state_path, state)
+    import wandb
+
+    run = None
+    try:
+        run = wandb.init(entity=g04.ENTITY, project=g04.PROJECT, job_type="agent-tool-sft-data-upload", mode="online")
+        artifact = wandb.Artifact(
+            f"agent-tool-sft-{task_id[:12]}",
+            type="dataset",
+            metadata={
+                "release_id": request.report["release_id"],
+                "payload_sha256": request.report["train_payload_sha256"],
+                "total_len": request.report["train_rows"],
+            },
+        )
+        artifact.add_file(str(request.package_dir / "trajectories.jsonl"), name="trajectories.jsonl")
+        artifact.add_file(str(request.package_dir / "metadata.json"), name="metadata.json")
+        logged = run.log_artifact(artifact)
+        logged.wait()
+        version = getattr(logged, "version", None)
+        if not isinstance(version, str):
+            raise ToolSFTError("W&B artifact upload returned no version")
+        state.update(
+            training_data_url=(f"wandb-artifact:///{g04.ENTITY}/{g04.PROJECT}/agent-tool-sft-{task_id[:12]}:{version}"),
+            phase="artifact_uploaded",
+        )
         _atomic_json(state_path, state)
-        import wandb
+    except Exception as exc:
+        raise ToolSFTError(f"W&B artifact upload outcome requires reconciliation ({type(exc).__name__})") from None
+    finally:
+        if run is not None:
+            run.finish()
 
-        run = None
-        try:
-            run = wandb.init(
-                entity=g04.ENTITY, project=g04.PROJECT, job_type="agent-tool-sft-data-upload", mode="online"
-            )
-            artifact = wandb.Artifact(
-                f"agent-tool-sft-{task_id[:12]}",
-                type="dataset",
-                metadata={
-                    "release_id": report["release_id"],
-                    "payload_sha256": report["train_payload_sha256"],
-                    "total_len": report["train_rows"],
-                },
-            )
-            artifact.add_file(str(package_dir / "trajectories.jsonl"), name="trajectories.jsonl")
-            artifact.add_file(str(package_dir / "metadata.json"), name="metadata.json")
-            logged = run.log_artifact(artifact)
-            logged.wait()
-            version = getattr(logged, "version", None)
-            if not isinstance(version, str):
-                raise ToolSFTError("W&B artifact upload returned no version")
-            state.update(
-                training_data_url=(
-                    f"wandb-artifact:///{g04.ENTITY}/{g04.PROJECT}/agent-tool-sft-{task_id[:12]}:{version}"
-                ),
-                phase="artifact_uploaded",
-            )
-            _atomic_json(state_path, state)
-        except Exception as exc:
-            raise ToolSFTError(f"W&B artifact upload outcome requires reconciliation ({type(exc).__name__})") from None
-        finally:
-            if run is not None:
-                run.finish()
 
+def _create_model_and_job(
+    api: g04.TrainingAPI,
+    state: dict[str, Any],
+    state_path: Path,
+    task_id: str,
+    model_id: str,
+) -> None:
     if not state.get("model_id"):
         # Stable name plus return_existing=true makes recovery idempotent.
         state.update(phase="model_creation_submitted_unknown", phase_updated_unix=int(time.time()))
@@ -381,8 +407,39 @@ def execute(
         state.update(training_job_id=job_id, phase="job_created", phase_updated_unix=int(time.time()))
         _atomic_json(state_path, state)
 
+
+def execute(request: ExecutionRequest) -> dict[str, Any]:
+    api_key = os.environ.get("WANDB_API_KEY")
+    if not api_key:
+        raise ToolSFTError("WANDB_API_KEY is unset")
+    api = g04.TrainingAPI(api_key)
+    _verify_remote_access(api, api_key, request.model_id)
+
+    task_id = canonical_hash(
+        {
+            "release_id": request.report["release_id"],
+            "manifest_sha256": request.report["manifest_sha256"],
+            "payload_sha256": request.report["train_payload_sha256"],
+            "config": CONFIG,
+        }
+    )
+    state_path = request.state_dir / f"wandb-agent-tool-sft-{task_id}.json"
+    state = _load_state(state_path, task_id, request.report["train_payload_sha256"])
+    state.update(
+        task_id=task_id,
+        release_id=request.report["release_id"],
+        manifest_sha256=request.report["manifest_sha256"],
+        payload_sha256=request.report["train_payload_sha256"],
+        train_rows=request.report["train_rows"],
+        model=request.model_id,
+        config=CONFIG,
+    )
+
+    _upload_training_artifact(state, state_path, task_id, request)
+    _create_model_and_job(api, state, state_path, task_id, request.model_id)
+
     safe_fields = ("id", "status", "state", "created_at", "updated_at", "completed_at", "step", "total_steps")
-    for _ in range(polls):
+    for _ in range(request.polls):
         status = api.request("GET", f"/preview/training-jobs/{state['training_job_id']}")
         if not isinstance(status, dict):
             raise ToolSFTError("W&B job status response is not an object")
@@ -392,7 +449,7 @@ def execute(
         _atomic_json(state_path, state)
         if str(state["last_status"]).lower() in {"succeeded", "failed", "cancelled", "canceled"}:
             break
-        time.sleep(interval)
+        time.sleep(request.interval)
     return {
         "task_id": task_id,
         "phase": state.get("phase"),
@@ -447,7 +504,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.execute:
             if args.polls < 0 or args.poll_interval <= 0:
                 raise ToolSFTError("poll count must be non-negative and interval must be positive")
-            result.update(execute(args.package, args.state_dir, report, args.model, args.polls, args.poll_interval))
+            result.update(
+                execute(
+                    ExecutionRequest(
+                        package_dir=args.package,
+                        state_dir=args.state_dir,
+                        report=report,
+                        model_id=args.model,
+                        polls=args.polls,
+                        interval=args.poll_interval,
+                    )
+                )
+            )
         sys.stdout.write(json.dumps(result, indent=2) + "\n")
         return 0
     except (OSError, KeyError, TypeError, json.JSONDecodeError, ToolSFTError) as exc:

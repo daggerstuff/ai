@@ -13,6 +13,7 @@ import logging
 import re
 from dataclasses import dataclass
 from enum import Enum
+from typing import ClassVar
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -353,6 +354,43 @@ class MultiPatternAgent:
 
         return analysis
 
+    _TOPIC_STYLE_PROMPTS: ClassVar[list[tuple[tuple[str, ...], dict[str, str]]]] = [
+        (
+            ("trauma", "hurt"),
+            {
+                "therapeutic": "I'm struggling with trauma and healing. Can you help me understand what's happening?",
+                "practical": "What specific steps can I take to heal from trauma?",
+                "empathetic": "I'm really struggling with past trauma and feeling alone. Can you help?",
+                "default": "Can you explain how trauma affects someone and the healing process?",
+            },
+        ),
+        (
+            ("narcissist", "manipulation"),
+            {
+                "therapeutic": "I think I'm dealing with a narcissist. Can you help me understand this?",
+                "practical": "What should I do if I'm in a relationship with a narcissist?",
+                "empathetic": "I feel so confused and hurt by narcissistic abuse. Can you help me?",
+                "default": "Can you explain narcissistic behavior and how it affects relationships?",
+            },
+        ),
+        (
+            ("relationship", "family", "parent"),
+            {
+                "therapeutic": "I'm having relationship difficulties. Can you help me work through this?",
+                "practical": "What can I do to improve my relationships?",
+                "empathetic": "I'm struggling in my relationships and need support.",
+                "default": "Can you explain healthy relationship dynamics?",
+            },
+        ),
+    ]
+
+    _DEFAULT_STYLE_PROMPTS: ClassVar[dict[str, str]] = {
+        "therapeutic": "I'm working through some emotional challenges. Can you offer guidance?",
+        "practical": "What practical steps can I take to improve my mental health?",
+        "empathetic": "I'm struggling emotionally and need someone to understand.",
+        "educational": "Can you help me understand mental health and healing better?",
+    }
+
     def generate_contextual_prompt(self, segment: dict, analysis: dict) -> str:
         """Generate contextually appropriate prompt based on analysis"""
 
@@ -366,52 +404,13 @@ class MultiPatternAgent:
 
         # Fallback: Generate style-appropriate question based on content analysis
         style = segment.get("style", "therapeutic")
-        text = segment["text"]
+        text_lower = segment["text"].lower()
 
-        # Extract actual topics from the text
-        topics = self._extract_actual_topics(text)
-        topics[0] if topics else "this situation"
+        for keywords, style_map in self._TOPIC_STYLE_PROMPTS:
+            if any(word in text_lower for word in keywords):
+                return style_map.get(style, style_map["default"])
 
-        # Generate contextual question based on what the text actually discusses
-        if "trauma" in text.lower() or "hurt" in text.lower():
-            if style == "therapeutic":
-                return "I'm struggling with trauma and healing. Can you help me understand what's happening?"
-            if style == "practical":
-                return "What specific steps can I take to heal from trauma?"
-            if style == "empathetic":
-                return "I'm really struggling with past trauma and feeling alone. Can you help?"
-            # educational
-            return "Can you explain how trauma affects someone and the healing process?"
-
-        if "narcissist" in text.lower() or "manipulation" in text.lower():
-            if style == "therapeutic":
-                return "I think I'm dealing with a narcissist. Can you help me understand this?"
-            if style == "practical":
-                return "What should I do if I'm in a relationship with a narcissist?"
-            if style == "empathetic":
-                return "I feel so confused and hurt by narcissistic abuse. Can you help me?"
-            # educational
-            return "Can you explain narcissistic behavior and how it affects relationships?"
-
-        if any(word in text.lower() for word in ["relationship", "family", "parent"]):
-            if style == "therapeutic":
-                return "I'm having relationship difficulties. Can you help me work through this?"
-            if style == "practical":
-                return "What can I do to improve my relationships?"
-            if style == "empathetic":
-                return "I'm struggling in my relationships and need support."
-            # educational
-            return "Can you explain healthy relationship dynamics?"
-
-        # Generic fallback based on style
-        style_defaults = {
-            "therapeutic": "I'm working through some emotional challenges. Can you offer guidance?",
-            "practical": "What practical steps can I take to improve my mental health?",
-            "empathetic": "I'm struggling emotionally and need someone to understand.",
-            "educational": "Can you help me understand mental health and healing better?",
-        }
-
-        return style_defaults.get(style, style_defaults["therapeutic"])
+        return self._DEFAULT_STYLE_PROMPTS.get(style, self._DEFAULT_STYLE_PROMPTS["therapeutic"])
 
     def _extract_actual_topics(self, text: str) -> list[str]:
         """Extract topics that the text actually discusses (not generic keywords)"""

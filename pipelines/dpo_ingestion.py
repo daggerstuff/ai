@@ -21,40 +21,42 @@ from datasets import load_dataset
 MIN_MESSAGES = 2
 
 
+def _first_non_empty(record: dict[str, Any], keys: tuple[str, ...]) -> str | None:
+    for key in keys:
+        if record.get(key):
+            return str(record[key])
+    return None
+
+
+def _extract_from_messages(record: dict[str, Any]) -> tuple[str | None, str | None]:
+    prompt: str | None = None
+    chosen: str | None = None
+    messages = record.get("messages")
+    if not isinstance(messages, list) or len(messages) < MIN_MESSAGES:
+        return prompt, chosen
+    for msg in messages:
+        role = msg.get("role")
+        if role == "user":
+            prompt = msg.get("content", "")
+        elif role == "assistant" and not chosen:
+            chosen = msg.get("content", "")
+    return prompt, chosen
+
+
 def normalize_schema(record: dict[str, Any]) -> dict[str, str] | None:
     """
     Normalize different dataset schemas to standard format:
     {prompt: str, chosen: str, rejected: str}
     """
-    prompt = None
-    chosen = None
-    rejected = None
+    prompt = _first_non_empty(record, ("prompt", "question", "input", "instruction"))
+    chosen = _first_non_empty(record, ("chosen", "response_a", "preferred", "accepted", "output"))
+    rejected = _first_non_empty(record, ("rejected", "response_b", "dispreferred", "rejected_response"))
 
-    # Try common field names
-    for key in ["prompt", "question", "input", "instruction"]:
-        if record.get(key):
-            prompt = str(record[key])
-            break
-
-    for key in ["chosen", "response_a", "preferred", "accepted", "output"]:
-        if record.get(key):
-            chosen = str(record[key])
-            break
-
-    for key in ["rejected", "response_b", "dispreferred", "rejected_response"]:
-        if record.get(key):
-            rejected = str(record[key])
-            break
-
-    # Handle nested structures
-    if not prompt and "messages" in record:
-        messages = record["messages"]
-        if isinstance(messages, list) and len(messages) >= MIN_MESSAGES:
-            for msg in messages:
-                if msg.get("role") == "user":
-                    prompt = msg.get("content", "")
-                elif msg.get("role") == "assistant" and not chosen:
-                    chosen = msg.get("content", "")
+    if not prompt:
+        msg_prompt, msg_chosen = _extract_from_messages(record)
+        prompt = msg_prompt
+        if not chosen and msg_chosen:
+            chosen = msg_chosen
 
     if not chosen and "chosen_response" in record:
         chosen = str(record["chosen_response"])

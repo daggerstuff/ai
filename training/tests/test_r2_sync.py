@@ -85,7 +85,7 @@ def test_upload_dir_mirrors_the_tree_and_skips_bytecode(tmp_path: Path) -> None:
     (run / "__pycache__" / "results.cpython-314.pyc").write_bytes(b"\x00")
     s3 = FakeS3()
 
-    keys = r2_sync.upload_dir(run, bucket="training", prefix="evals/v22/tag/run", s3_client=s3)
+    keys = r2_sync.upload_dir(run, bucket="training", prefix="evals/v22/tag/run", options=r2_sync.UploadOptions(s3_client=s3))
 
     assert keys == ["evals/v22/tag/run/manifest.json", "evals/v22/tag/run/results.jsonl"]
     types = {put["Key"]: put["ContentType"] for put in s3.puts}
@@ -107,8 +107,7 @@ def test_upload_dir_include_restricts_the_mirror_to_the_signed_bundle(tmp_path: 
         stage,
         bucket="training",
         prefix="inputs/v23/tag",
-        s3_client=s3,
-        include=["code/run_ovh.py", "data/tinker-dataset.json"],
+        options=r2_sync.UploadOptions(s3_client=s3, include=["code/run_ovh.py", "data/tinker-dataset.json"]),
     )
 
     assert keys == ["inputs/v23/tag/code/run_ovh.py", "inputs/v23/tag/data/tinker-dataset.json"]
@@ -123,7 +122,9 @@ def test_skip_unchanged_leaves_an_identical_object_alone_and_sends_the_rest(tmp_
     prefix = "evals/v22/tag/run"
     s3 = FakeS3({f"{prefix}/results.jsonl": b'{"a": 1}\n'})
 
-    keys = r2_sync.upload_dir(run, bucket="training", prefix=prefix, s3_client=s3, skip_unchanged=True)
+    keys = r2_sync.upload_dir(
+        run, bucket="training", prefix=prefix, options=r2_sync.UploadOptions(s3_client=s3, skip_unchanged=True)
+    )
 
     assert keys == [f"{prefix}/manifest.json"]
     assert [put["Key"] for put in s3.puts] == [f"{prefix}/manifest.json"]
@@ -141,7 +142,12 @@ def test_skip_unchanged_uploads_a_same_size_file_whose_bytes_changed(tmp_path: P
     key = "evals/v22/tag/run/adapter.bin"
     s3 = FakeS3({key: b"stale weights"})  # same length, different bytes
 
-    keys = r2_sync.upload_dir(run, bucket="training", prefix="evals/v22/tag/run", s3_client=s3, skip_unchanged=True)
+    keys = r2_sync.upload_dir(
+        run,
+        bucket="training",
+        prefix="evals/v22/tag/run",
+        options=r2_sync.UploadOptions(s3_client=s3, skip_unchanged=True),
+    )
 
     assert keys == [key]
     assert s3.puts[0]["Body"] == b"fresh weights"
@@ -160,7 +166,12 @@ def test_skip_unchanged_reuploads_an_object_with_a_multipart_etag(tmp_path: Path
     part_digest = hashlib.md5(b"part", usedforsecurity=False).hexdigest()
     s3 = FakeS3({key: b"fresh weights"}, etags={key: f'"{part_digest}-2"'})
 
-    keys = r2_sync.upload_dir(run, bucket="training", prefix="evals/v22/tag/run", s3_client=s3, skip_unchanged=True)
+    keys = r2_sync.upload_dir(
+        run,
+        bucket="training",
+        prefix="evals/v22/tag/run",
+        options=r2_sync.UploadOptions(s3_client=s3, skip_unchanged=True),
+    )
 
     assert keys == [key]
 

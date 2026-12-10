@@ -107,71 +107,75 @@ async def list_tools() -> list[Tool]:
     ]
 
 
+def _call_add_memory(client: Any, arguments: Any) -> list[TextContent]:
+    scope = _scope_from_arguments(arguments)
+    memory_id = client.add_memory(
+        arguments["content"],
+        user_id=arguments["user_id"],
+        metadata=build_scope_metadata(
+            scope=scope,
+            incoming_metadata={},
+            category=arguments.get("category"),
+        ),
+        category=arguments.get("category"),
+    )
+    return [
+        TextContent(
+            type="text",
+            text=f"✅ Memory stored successfully (ID: {memory_id})",
+        )
+    ]
+
+
+def _call_search_memory(client: Any, arguments: Any) -> list[TextContent]:
+    scope = _scope_from_arguments(arguments)
+    limit = arguments.get("limit", 10)
+    memories = search_with_overfetch(
+        manager=client,
+        query=arguments["query"],
+        user_id=arguments["user_id"],
+        requested_limit=limit,
+        scope=scope,
+    )
+    if not memories:
+        return [TextContent(type="text", text="No memories found matching your query.")]
+    text = f"Found {len(memories)} memories:\n\n"
+    for i, mem in enumerate(memories, 1):
+        content = mem.get("memory", mem.get("content", "N/A"))
+        text += f"{i}. {content}\n"
+    return [TextContent(type="text", text=text)]
+
+
+def _call_get_all_memories(client: Any, arguments: Any) -> list[TextContent]:
+    scope = _scope_from_arguments(arguments)
+    result = client.get_all_memories(user_id=arguments["user_id"])
+    memories = result.get("results", []) if isinstance(result, dict) else result
+    memories = filter_memories_by_scope(scope=scope, memories=memories or [])
+    if not memories:
+        return [TextContent(type="text", text="No memories stored for this user.")]
+    text = f"Total memories: {len(memories)}\n\n"
+    for i, mem in enumerate(memories, 1):
+        content = mem.get("memory", mem.get("content", "N/A"))
+        text += f"{i}. {content}\n"
+    return [TextContent(type="text", text=text)]
+
+
+_TOOL_HANDLERS = {
+    "add_memory": _call_add_memory,
+    "search_memory": _call_search_memory,
+    "get_all_memories": _call_get_all_memories,
+}
+
+
 @app.call_tool()
 async def call_tool(name: str, arguments: Any) -> list[TextContent]:
     """Handle tool calls."""
     client = get_memory_client()
-
-    try:
-        if name == "add_memory":
-            scope = _scope_from_arguments(arguments)
-            memory_id = client.add_memory(
-                arguments["content"],
-                user_id=arguments["user_id"],
-                metadata=build_scope_metadata(
-                    scope=scope,
-                    incoming_metadata={},
-                    category=arguments.get("category"),
-                ),
-                category=arguments.get("category"),
-            )
-
-            return [
-                TextContent(
-                    type="text",
-                    text=f"✅ Memory stored successfully (ID: {memory_id})",
-                )
-            ]
-
-        if name == "search_memory":
-            scope = _scope_from_arguments(arguments)
-            limit = arguments.get("limit", 10)
-            memories = search_with_overfetch(
-                manager=client,
-                query=arguments["query"],
-                user_id=arguments["user_id"],
-                requested_limit=limit,
-                scope=scope,
-            )
-
-            if not memories:
-                return [TextContent(type="text", text="No memories found matching your query.")]
-
-            text = f"Found {len(memories)} memories:\n\n"
-            for i, mem in enumerate(memories, 1):
-                content = mem.get("memory", mem.get("content", "N/A"))
-                text += f"{i}. {content}\n"
-
-            return [TextContent(type="text", text=text)]
-
-        if name == "get_all_memories":
-            scope = _scope_from_arguments(arguments)
-            result = client.get_all_memories(user_id=arguments["user_id"])
-            memories = result.get("results", []) if isinstance(result, dict) else result
-            memories = filter_memories_by_scope(scope=scope, memories=memories or [])
-
-            if not memories:
-                return [TextContent(type="text", text="No memories stored for this user.")]
-
-            text = f"Total memories: {len(memories)}\n\n"
-            for i, mem in enumerate(memories, 1):
-                content = mem.get("memory", mem.get("content", "N/A"))
-                text += f"{i}. {content}\n"
-
-            return [TextContent(type="text", text=text)]
-
+    handler = _TOOL_HANDLERS.get(name)
+    if handler is None:
         return [TextContent(type="text", text=f"❌ Unknown tool: {name}")]
-
+    try:
+        return handler(client, arguments)
     except Exception as e:
         logger.error(f"Error in {name}: {e}")
         return [TextContent(type="text", text="❌ An internal error occurred while processing the tool call.")]

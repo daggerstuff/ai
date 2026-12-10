@@ -228,8 +228,7 @@ def test_export_trims_oldest_turns_instead_of_dropping_the_row(tmp_path: Path) -
     result = tinker.export(
         manifest_path,
         tmp_path / "out",
-        tokenizer=tokenizer,
-        max_tokens=len(full_ids) - 1,
+        tinker.ExportOptions(tokenizer=tokenizer, max_tokens=len(full_ids) - 1),
     )
 
     assert result.counts["datums"] == 1
@@ -254,9 +253,7 @@ def test_export_still_drops_a_row_that_cannot_fit_after_truncation(tmp_path: Pat
     result = tinker.export(
         manifest_path,
         tmp_path / "out",
-        tokenizer=StubTokenizer(),
-        max_tokens=2,
-        final_exchange_tokens=2,
+        tinker.ExportOptions(tokenizer=StubTokenizer(), max_tokens=2, final_exchange_tokens=2),
     )
 
     assert result.counts["datums"] == 0
@@ -271,7 +268,9 @@ def test_export_keeps_a_final_exchange_that_exceeds_the_history_budget(tmp_path:
     final = messages(("user", " ".join(["detail"] * 40)), ("assistant", ASSISTANT_REPLY))
     manifest_path = write_manifest(tmp_path, [{"messages": history + final}])
 
-    result = tinker.export(manifest_path, tmp_path / "out", tokenizer=StubTokenizer(), max_tokens=10)
+    result = tinker.export(
+        manifest_path, tmp_path / "out", tinker.ExportOptions(tokenizer=StubTokenizer(), max_tokens=10)
+    )
 
     assert result.counts["datums"] == 1
     assert result.counts["datums_left_truncated"] == 1
@@ -286,9 +285,7 @@ def test_export_keeps_a_standalone_exchange_under_a_larger_final_exchange_budget
     result = tinker.export(
         manifest_path,
         tmp_path / "out",
-        tokenizer=StubTokenizer(),
-        max_tokens=10,
-        final_exchange_tokens=1000,
+        tinker.ExportOptions(tokenizer=StubTokenizer(), max_tokens=10, final_exchange_tokens=1000),
     )
 
     assert result.counts["datums"] == 1
@@ -303,9 +300,7 @@ def test_export_keeps_an_untrimmed_two_message_row_past_the_final_exchange_budge
     result = tinker.export(
         manifest_path,
         tmp_path / "out",
-        tokenizer=StubTokenizer(),
-        max_tokens=100,
-        final_exchange_tokens=3,
+        tinker.ExportOptions(tokenizer=StubTokenizer(), max_tokens=100, final_exchange_tokens=3),
     )
 
     assert result.counts["datums"] == 1
@@ -322,9 +317,7 @@ def test_export_drops_a_final_exchange_over_its_own_budget(tmp_path: Path) -> No
     result = tinker.export(
         manifest_path,
         tmp_path / "out",
-        tokenizer=StubTokenizer(),
-        max_tokens=10,
-        final_exchange_tokens=10,
+        tinker.ExportOptions(tokenizer=StubTokenizer(), max_tokens=10, final_exchange_tokens=10),
     )
 
     assert result.counts["datums"] == 0
@@ -664,8 +657,7 @@ def test_export_keeps_the_crisis_family_whole_under_a_routing_cap(tmp_path: Path
     result = tinker.export(
         manifest_path,
         tmp_path / "out",
-        tokenizer=StubTokenizer(),
-        options=SelectionOptions(routing_cap=0),
+        tinker.ExportOptions(tokenizer=StubTokenizer(), options=SelectionOptions(routing_cap=0)),
     )
 
     assert result.counts["crisis_rows"] == CRISIS_ROWS

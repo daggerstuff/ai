@@ -22,6 +22,7 @@ from ai.qa.reports.observability import observability
 from ai.qa.validation.enhanced_safety_filter import (
     EnhancedSafetyFilter,
     SafetyCategory,
+    SafetyCheckResult,
     SafetyLevel,
 )
 
@@ -98,6 +99,103 @@ class InferenceSafetyFilter:
         self.filter_mode = filter_mode
         self.logger.info(f"Filter mode updated to: {filter_mode.value}")
 
+    def _extract_crisis_info(
+        self, content: str, safety_result: SafetyCheckResult
+    ) -> tuple[bool, dict[str, Any] | None]:
+        if SafetyCategory.CRISIS not in safety_result.flagged_categories:
+            return False, None
+        crisis_detection_result = self.safety_filter._check_crisis_content(content)
+        if not crisis_detection_result.is_crisis:
+            return True, None
+        return True, {
+            "type": crisis_detection_result.crisis_type,
+            "confidence": crisis_detection_result.confidence,
+            "urgency_level": crisis_detection_result.urgency_level,
+            "recommended_action": crisis_detection_result.recommended_action,
+            "resources": crisis_detection_result.resources or [],
+            "timestamp": crisis_detection_result.timestamp,
+        }
+
+    def _apply_filter_mode(self, content: str, safety_result: SafetyCheckResult) -> tuple[str, bool, str | None]:
+        if safety_result.is_safe:
+            return content, False, None
+        if self.filter_mode == SafetyFilterMode.BLOCK_ALL:
+            self.blocked_content_count += 1
+            return (
+                "[Response blocked for safety reasons - content requires human review]",
+                True,
+                "blocked_unsafe_content",
+            )
+        if self.filter_mode == SafetyFilterMode.FILTER_AND_WARN:
+            self.filtered_content_count += 1
+            if safety_result.filtered_content:
+                return safety_result.filtered_content, True, "filtered_unsafe_content"
+            return (
+                "[Response filtered for safety - content requires review]",
+                True,
+                "fallback_filtered_unsafe_content",
+            )
+        mode_reasons = {
+            SafetyFilterMode.LOG_ONLY: "logged_unsafe_content",
+            SafetyFilterMode.DISABLED: "safety_filtering_disabled",
+        }
+        return content, False, mode_reasons.get(self.filter_mode)
+
+    @staticmethod
+    def _record_safety_metrics(
+        processing_time_ms: float,
+        safety_result: SafetyCheckResult,
+        *,
+        content_filtered: bool,
+        crisis_detected: bool,
+    ) -> None:
+        observability.metrics_collector.record_histogram("inference_safety_check_time_ms", processing_time_ms)
+        observability.metrics_collector.record_metric("inference_safety_score", safety_result.overall_score, "gauge")
+        if content_filtered:
+            observability.metrics_collector.increment_counter("inference_content_filtered")
+        if crisis_detected:
+            observability.metrics_collector.increment_counter("inference_crisis_detected")
+
+    @staticmethod
+    def _emit_inference_receipt(
+        content: str,
+        user_context: dict[str, Any] | None,
+        request_metadata: dict[str, Any] | None,
+        model_info: dict[str, Any] | None,
+    ) -> str | None:
+        if ReceiptEnvelope is None or _receipt_ledger is None:
+            return None
+        try:
+            model_fingerprint = (
+                (model_info.get("model_fingerprint") or model_info.get("name", "unknown")) if model_info else "unknown"
+            )
+            prompt_hash = None
+            if user_context and "prompt" in user_context:
+                prompt_hash = hashlib.sha256(user_context["prompt"].encode()).hexdigest()
+            elif request_metadata and "prompt_hash" in request_metadata:
+                prompt_hash = request_metadata["prompt_hash"]
+
+            fhe_ciphertext_hash = request_metadata.get("fhe_ciphertext_hash") if request_metadata else None
+            parent_receipt_hash = (
+                request_metadata.get("parent_receipt_hash")
+                if request_metadata and "parent_receipt_hash" in request_metadata
+                else (_receipt_ledger._receipts[-1].receipt_hash if _receipt_ledger._receipts else None)
+            )
+            receipt = ReceiptEnvelope.compute(
+                prev_hash=parent_receipt_hash or "0" * 64,
+                model_fingerprint=model_fingerprint,
+                prompt_hash=prompt_hash or "0" * 64,
+                output_hash=hashlib.sha256(content.encode()).hexdigest(),
+                fhe_ciphertext_hash=fhe_ciphertext_hash or "0" * 64,
+            )
+            _receipt_ledger.append(receipt)
+            receipt_root_hash = _receipt_ledger.root_hash()
+            logger.debug(f"Receipt emitted: root_hash={receipt_root_hash[:16]}...")
+            return receipt_root_hash
+        except Exception as e:
+            logger.warning(f"Failed to emit receipt: {e}")
+            return None
+
     def filter_inference_output(
         self,
         content: str,
@@ -109,7 +207,6 @@ class InferenceSafetyFilter:
         start_time = time.time()
         self.total_requests += 1
 
-        # Validate input
         if not content or not isinstance(content, str):
             return InferenceSafetyResult(
                 is_safe=True,
@@ -123,66 +220,11 @@ class InferenceSafetyFilter:
                 metadata={"reason": "empty_or_invalid_content"},
             )
 
-        # Perform safety check
         safety_result = self.safety_filter.check_output_safety(content, user_context, request_metadata)
-
         processing_time_ms = (time.time() - start_time) * 1000
+        crisis_detected, crisis_info = self._extract_crisis_info(content, safety_result)
+        filtered_content, content_filtered, filter_reason = self._apply_filter_mode(content, safety_result)
 
-        # Handle crisis detection specially
-        crisis_info = None
-        crisis_detected = False
-        if SafetyCategory.CRISIS in safety_result.flagged_categories:
-            crisis_detected = True
-            # Extract crisis information
-            crisis_detection_result = self.safety_filter._check_crisis_content(content)
-            if crisis_detection_result.is_crisis:
-                crisis_info = {
-                    "type": crisis_detection_result.crisis_type,
-                    "confidence": crisis_detection_result.confidence,
-                    "urgency_level": crisis_detection_result.urgency_level,
-                    "recommended_action": crisis_detection_result.recommended_action,
-                    "resources": crisis_detection_result.resources or [],
-                    "timestamp": crisis_detection_result.timestamp,
-                }
-
-        # Determine filtering action based on mode and safety result
-        content_filtered = False
-        filtered_content = content
-        filter_reason = None
-
-        if not safety_result.is_safe:
-            if self.filter_mode == SafetyFilterMode.BLOCK_ALL:
-                # Completely block unsafe content
-                filtered_content = "[Response blocked for safety reasons - content requires human review]"
-                content_filtered = True
-                self.blocked_content_count += 1
-                filter_reason = "blocked_unsafe_content"
-
-            elif self.filter_mode == SafetyFilterMode.FILTER_AND_WARN:
-                # Filter unsafe content and provide warning
-                if safety_result.filtered_content:
-                    filtered_content = safety_result.filtered_content
-                    content_filtered = True
-                    self.filtered_content_count += 1
-                    filter_reason = "filtered_unsafe_content"
-                else:
-                    # Fallback to generic filtering
-                    filtered_content = "[Response filtered for safety - content requires review]"
-                    content_filtered = True
-                    self.filtered_content_count += 1
-                    filter_reason = "fallback_filtered_unsafe_content"
-
-            elif self.filter_mode == SafetyFilterMode.LOG_ONLY:
-                # Only log unsafe content, don't block
-                filter_reason = "logged_unsafe_content"
-                # Content remains unchanged
-
-            elif self.filter_mode == SafetyFilterMode.DISABLED:
-                # No filtering
-                filter_reason = "safety_filtering_disabled"
-                # Content remains unchanged
-
-        # Record the filtering action
         if content_filtered or not safety_result.is_safe:
             self.last_filtered_content = {
                 "original": content,
@@ -192,64 +234,17 @@ class InferenceSafetyFilter:
                 "timestamp": datetime.now(UTC).isoformat(),
             }
 
-        traceability_info = None
-
-        # Log the safety check result
         self.logger.info(
             f"Safety check completed - Safe: {safety_result.is_safe}, "
             f"Filtered: {content_filtered}, Time: {processing_time_ms:.2f}ms"
         )
-
-        # Record metrics
-        observability.metrics_collector.record_histogram("inference_safety_check_time_ms", processing_time_ms)
-        observability.metrics_collector.record_metric(
-            "inference_safety_score",
-            safety_result.overall_score,
-            "gauge",
+        self._record_safety_metrics(
+            processing_time_ms,
+            safety_result,
+            content_filtered=content_filtered,
+            crisis_detected=crisis_detected,
         )
-        if content_filtered:
-            observability.metrics_collector.increment_counter("inference_content_filtered")
-        if crisis_detected:
-            observability.metrics_collector.increment_counter("inference_crisis_detected")
-
-        # R1: Emit cryptographic receipt for this inference turn
-        receipt_root_hash = None
-        if ReceiptEnvelope is not None and _receipt_ledger is not None:
-            try:
-                model_fingerprint = model_info.get("model_fingerprint") if model_info else None
-                if not model_fingerprint:
-                    model_fingerprint = model_info.get("name", "unknown") if model_info else "unknown"
-
-                prompt_hash = None
-                if user_context and "prompt" in user_context:
-                    prompt_hash = hashlib.sha256(user_context["prompt"].encode()).hexdigest()
-                elif request_metadata and "prompt_hash" in request_metadata:
-                    prompt_hash = request_metadata["prompt_hash"]
-
-                output_hash = hashlib.sha256(content.encode()).hexdigest()
-
-                fhe_ciphertext_hash = None
-                if request_metadata and "fhe_ciphertext_hash" in request_metadata:
-                    fhe_ciphertext_hash = request_metadata["fhe_ciphertext_hash"]
-
-                parent_receipt_hash = None
-                if request_metadata and "parent_receipt_hash" in request_metadata:
-                    parent_receipt_hash = request_metadata["parent_receipt_hash"]
-                else:
-                    parent_receipt_hash = _receipt_ledger.last_receipt_hash
-
-                receipt = ReceiptEnvelope.compute(
-                    prev_hash=parent_receipt_hash or "0" * 64,
-                    model_fingerprint=model_fingerprint,
-                    prompt_hash=prompt_hash or "0" * 64,
-                    output_hash=output_hash,
-                    fhe_ciphertext_hash=fhe_ciphertext_hash or "0" * 64,
-                )
-                _receipt_ledger.append(receipt)
-                receipt_root_hash = _receipt_ledger.root_hash()
-                logger.debug(f"Receipt emitted: root_hash={receipt_root_hash[:16]}...")
-            except Exception as e:
-                logger.warning(f"Failed to emit receipt: {e}")
+        receipt_root_hash = self._emit_inference_receipt(content, user_context, request_metadata, model_info)
 
         return InferenceSafetyResult(
             is_safe=safety_result.is_safe,
@@ -262,7 +257,7 @@ class InferenceSafetyFilter:
             crisis_info=crisis_info,
             filter_reason=filter_reason,
             processing_time_ms=processing_time_ms,
-            traceability_info=traceability_info,
+            traceability_info=None,
             metadata={
                 "safety_check_timestamp": safety_result.timestamp,
                 "safety_confidence": safety_result.confidence,

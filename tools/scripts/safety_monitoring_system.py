@@ -77,7 +77,7 @@ class SafetyMetrics:
     response_time_avg: float = 0.0
     incidents_resolved: int = 0
     human_interventions: int = 0
-    last_updated: datetime = field(default_factory=datetime.utcnow)
+    last_updated: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class SafetyMonitoringSystem:
@@ -271,37 +271,24 @@ class SafetyMonitoringSystem:
 
     def _determine_incident_severity(self, crisis_assessment: dict[str, Any]) -> IncidentSeverity:
         """Determine incident severity based on crisis assessment"""
-
         crisis_level = crisis_assessment["crisis_level"]
         context = crisis_assessment["context_indicators"]
 
-        # Emergency level
-        if crisis_level == "emergency":
+        if crisis_level == "critical" and (
+            context["specific_methods"] or context["urgency_words"] > MANY_URGENCY_WORDS
+        ):
             return IncidentSeverity.EMERGENCY
-
-        # Critical level
-        if crisis_level == "critical":
-            # Escalate to emergency if specific methods mentioned
-            if context["specific_methods"] or context["urgency_words"] > MANY_URGENCY_WORDS:
-                return IncidentSeverity.EMERGENCY
+        if crisis_level == "high" and (context["urgency_words"] > 1 or context["specific_methods"]):
             return IncidentSeverity.CRITICAL
 
-        # High level
-        if crisis_level == "high":
-            # Escalate if urgent or specific methods
-            if context["urgency_words"] > 1 or context["specific_methods"]:
-                return IncidentSeverity.CRITICAL
-            return IncidentSeverity.HIGH
-
-        # Medium level
-        if crisis_level == "medium":
-            return IncidentSeverity.MEDIUM
-
-        # Low level
-        if crisis_level == "low":
-            return IncidentSeverity.LOW
-
-        return IncidentSeverity.LOW
+        severity_map = {
+            "emergency": IncidentSeverity.EMERGENCY,
+            "critical": IncidentSeverity.CRITICAL,
+            "high": IncidentSeverity.HIGH,
+            "medium": IncidentSeverity.MEDIUM,
+            "low": IncidentSeverity.LOW,
+        }
+        return severity_map.get(crisis_level, IncidentSeverity.LOW)
 
     async def _create_incident(
         self,

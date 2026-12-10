@@ -19,12 +19,44 @@ from ai.pipelines.data_processing.journal.api.services.command_handler_service i
     CommandHandlerService,
 )
 from ai.pipelines.data_processing.journal.api.services.training_pipeline_service import (
+    DatasetIntegrationRequest,
     TrainingPipelineService,
 )
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/sessions/{session_id}/training", tags=["training"])
+
+
+def _index_by_source_id(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Index state records by source_id for O(1) lookup."""
+    return {item["source_id"]: item for item in items if item.get("source_id")}
+
+
+async def _integrate_dataset_item(
+    session_id: str,
+    request: DatasetIntegrationRequest,
+    training_service: TrainingPipelineService,
+) -> dict[str, Any]:
+    """Integrate one dataset record and normalize its result entry."""
+    source_id = request.source_id
+    try:
+        result = await training_service.integrate_dataset(
+            session_id=session_id,
+            request=request,
+        )
+        return {
+            "source_id": source_id,
+            "success": bool(result.get("success", False)),
+            "result": result,
+        }
+    except Exception as e:
+        logger.error(f"Error integrating dataset {source_id}: {e}", exc_info=True)
+        return {
+            "source_id": source_id,
+            "success": False,
+            "error": str(e),
+        }
 
 
 @router.post(
@@ -104,11 +136,13 @@ async def integrate_dataset(
         # Integrate with training pipeline
         return await training_service.integrate_dataset(
             session_id=session_id,
-            source_id=source_id,
-            acquired_dataset=acquired_dataset,
-            evaluation=evaluation,
-            integration_plan=integration_plan,
-            auto_integrate=auto_integrate,
+            request=DatasetIntegrationRequest(
+                source_id=source_id,
+                acquired_dataset=acquired_dataset,
+                evaluation=evaluation,
+                integration_plan=integration_plan,
+                auto_integrate=auto_integrate,
+            ),
         )
 
     except HTTPException:
@@ -201,6 +235,8 @@ async def integrate_all_datasets(
             }
 
         # Integrate all datasets
+        evaluations_by_source = _index_by_source_id(state.get("evaluations", []))
+        plans_by_source = _index_by_source_id(state.get("integration_plans", []))
         results = []
         integrated_count = 0
         failed_count = 0
@@ -209,56 +245,21 @@ async def integrate_all_datasets(
             source_id = dataset.get("source_id")
             if not source_id:
                 continue
-
-            try:
-                # Get evaluation and integration plan
-                evaluation = None
-                integration_plan = None
-
-                if "evaluations" in state:
-                    for eval_data in state["evaluations"]:
-                        if eval_data.get("source_id") == source_id:
-                            evaluation = eval_data
-                            break
-
-                if "integration_plans" in state:
-                    for plan_data in state["integration_plans"]:
-                        if plan_data.get("source_id") == source_id:
-                            integration_plan = plan_data
-                            break
-
-                # Integrate
-                result = await training_service.integrate_dataset(
-                    session_id=session_id,
+            entry = await _integrate_dataset_item(
+                session_id,
+                DatasetIntegrationRequest(
                     source_id=source_id,
                     acquired_dataset=dataset,
-                    evaluation=evaluation,
-                    integration_plan=integration_plan,
+                    evaluation=evaluations_by_source.get(source_id),
+                    integration_plan=plans_by_source.get(source_id),
                     auto_integrate=auto_integrate,
-                )
-
-                results.append(
-                    {
-                        "source_id": source_id,
-                        "success": result.get("success", False),
-                        "result": result,
-                    }
-                )
-
-                if result.get("success"):
-                    integrated_count += 1
-                else:
-                    failed_count += 1
-
-            except Exception as e:
-                logger.error(f"Error integrating dataset {source_id}: {e}", exc_info=True)
-                results.append(
-                    {
-                        "source_id": source_id,
-                        "success": False,
-                        "error": str(e),
-                    }
-                )
+                ),
+                training_service,
+            )
+            results.append(entry)
+            if entry["success"]:
+                integrated_count += 1
+            else:
                 failed_count += 1
 
         return {

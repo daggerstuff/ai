@@ -208,76 +208,84 @@ class IntegrationPlanningEngine:
             logger.error(f"Error analyzing CSV structure: {e}")
             raise
 
+    def _load_json_sample_records(
+        self,
+        file_path: str,
+        format_type: str,
+        quality_issues: list[str],
+    ) -> list[Any]:
+        """Load up to MAX_SAMPLE_ROWS sample records from a JSON or JSONL file."""
+        sample_records: list[Any] = []
+        if format_type == "jsonl":
+            with open(file_path, encoding="utf-8") as f:
+                for i, line in enumerate(f):
+                    if i >= MAX_SAMPLE_ROWS:
+                        break
+                    try:
+                        sample_records.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        quality_issues.append(f"Invalid JSON on line {i + 1}")
+            return sample_records
+
+        with open(file_path, encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, list):
+            return data[:MAX_SAMPLE_ROWS]
+        if isinstance(data, dict):
+            return [data]
+        raise ValueError("Unsupported JSON structure")
+
+    def _analyze_field_stats(
+        self,
+        sample_records: list[Any],
+        field: str,
+        quality_issues: list[str],
+    ) -> tuple[str, dict[str, Any]] | None:
+        """Compute type and distribution statistics for a single field."""
+        values = [self._get_nested_value(record, field) for record in sample_records]
+        values = [v for v in values if v is not None]
+        if not values:
+            return None
+
+        first_type = type(values[0]).__name__
+        type_counts: dict[str, int] = {}
+        for v in values:
+            t = type(v).__name__
+            type_counts[t] = type_counts.get(t, 0) + 1
+
+        if len(type_counts) > 1:
+            quality_issues.append(f"Field '{field}' has inconsistent types: {type_counts}")
+
+        null_count = len(sample_records) - len(values)
+        if isinstance(values[0], (int, float)):
+            distribution = {"min": min(values), "max": max(values), "null_count": null_count}
+        else:
+            distribution = {"unique_count": len({str(v) for v in values}), "null_count": null_count}
+
+        return first_type, distribution
+
     def _analyze_json_structure(self, file_path: str, format_type: str) -> DatasetStructure:
         """Analyze JSON/JSONL file structure."""
         try:
-            schema = {}
-            field_types = {}
-            field_distributions = {}
-            quality_issues = []
-            nested_structures = []
-            sample_records = []
+            field_types: dict[str, str] = {}
+            field_distributions: dict[str, dict[str, Any]] = {}
+            quality_issues: list[str] = []
+            nested_structures: list[str] = []
 
-            if format_type == "jsonl":
-                # Read first 1000 lines
-                with open(file_path, encoding="utf-8") as f:
-                    for i, line in enumerate(f):
-                        if i >= MAX_SAMPLE_ROWS:
-                            break
-                        try:
-                            record = json.loads(line)
-                            sample_records.append(record)
-                        except json.JSONDecodeError:
-                            quality_issues.append(f"Invalid JSON on line {i + 1}")
-            else:
-                # Read entire JSON file (could be array or object)
-                with open(file_path, encoding="utf-8") as f:
-                    data = json.load(f)
-                    if isinstance(data, list):
-                        sample_records = data[:1000]
-                    elif isinstance(data, dict):
-                        sample_records = [data]
-                    else:
-                        raise ValueError("Unsupported JSON structure")
-
+            sample_records = self._load_json_sample_records(file_path, format_type, quality_issues)
             if not sample_records:
                 raise ValueError("No valid records found in JSON file")
 
-            # Analyze structure from sample records
-            all_fields = set()
+            all_fields: set[str] = set()
             for record in sample_records:
                 all_fields.update(self._extract_fields(record, nested_structures))
 
             for field in all_fields:
-                values = [self._get_nested_value(record, field) for record in sample_records]
-                values = [v for v in values if v is not None]
-
-                if values:
-                    # Determine type
-                    first_type = type(values[0]).__name__
-                    field_types[field] = first_type
-
-                    # Check for type consistency
-                    type_counts = {}
-                    for v in values:
-                        t = type(v).__name__
-                        type_counts[t] = type_counts.get(t, 0) + 1
-
-                    if len(type_counts) > 1:
-                        quality_issues.append(f"Field '{field}' has inconsistent types: {type_counts}")
-
-                    # Store distribution
-                    if isinstance(values[0], (int, float)):
-                        field_distributions[field] = {
-                            "min": min(values),
-                            "max": max(values),
-                            "null_count": len(sample_records) - len(values),
-                        }
-                    else:
-                        field_distributions[field] = {
-                            "unique_count": len({str(v) for v in values}),
-                            "null_count": len(sample_records) - len(values),
-                        }
+                stats = self._analyze_field_stats(sample_records, field, quality_issues)
+                if stats is not None:
+                    field_type, distribution = stats
+                    field_types[field] = field_type
+                    field_distributions[field] = distribution
 
             schema = {field: field_types.get(field, "unknown") for field in all_fields}
 

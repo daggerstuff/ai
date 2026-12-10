@@ -85,6 +85,39 @@ class ComprehensiveDatasetProcessor:
             return "empathetic"
         return "practical"
 
+    def _extract_assistant_segments(self, conversations: list[dict], source_name: str, file_name: str) -> list[dict]:
+        """Extract qualifying assistant messages from conversations into segment dicts."""
+        segments = []
+        for conv in conversations:
+            for msg in conv.get("messages", []):
+                content = msg.get("content", "")
+                if msg.get("role") == "assistant" and len(content) > MIN_ASSISTANT_CONTENT_LENGTH:
+                    segments.append(
+                        {
+                            "text": content,
+                            "style": self.classify_style(content),
+                            "confidence": 1.0,
+                            "quality": 0.7,
+                            "source": source_name,
+                            "file": file_name,
+                        }
+                    )
+        return segments
+
+    def _write_training_pairs(self, segments: list[dict], output_file: Path) -> int:
+        """Convert segments to training pairs, write them to output_file, and return count."""
+        training_pairs = []
+        for segment in segments:
+            try:
+                training_pairs.append(self.generator.create_training_pair(segment))
+            except Exception:
+                pass
+
+        if training_pairs:
+            with open(output_file, "w", encoding="utf-8") as f:
+                json.dump(training_pairs, f, indent=2, ensure_ascii=False)
+        return len(training_pairs)
+
     def process_raw_conversations(self):
         """Process raw conversation datasets from pixelated-training"""
         raw_dir = Path("/root/pixelated/ai/lightning/pixelated-training/processed")
@@ -93,16 +126,11 @@ class ComprehensiveDatasetProcessor:
 
         total_segments = 0
 
-        # Process filtered datasets
         filtered_dir = raw_dir / "filtered_datasets"
         if filtered_dir.exists():
             for dataset_file in filtered_dir.glob("*.json"):
                 with open(dataset_file, encoding="utf-8") as f:
                     data = json.load(f)
-
-                segments = []
-
-                # Handle different dataset structures
                 if "filtered_conversations" in data:
                     conversations = data["filtered_conversations"]
                 elif isinstance(data, list):
@@ -110,78 +138,19 @@ class ComprehensiveDatasetProcessor:
                 else:
                     conversations = [data]
 
-                # Extract segments from conversations
-                for conv in conversations:
-                    if "messages" in conv:
-                        for msg in conv["messages"]:
-                            if (
-                                msg.get("role") == "assistant"
-                                and len(msg.get("content", "")) > MIN_ASSISTANT_CONTENT_LENGTH
-                            ):
-                                segment = {
-                                    "text": msg["content"],
-                                    "style": self.classify_style(msg["content"]),
-                                    "confidence": 1.0,
-                                    "quality": 0.7,
-                                    "source": "pixelated_training",
-                                    "file": dataset_file.name,
-                                }
-                                segments.append(segment)
+                segments = self._extract_assistant_segments(conversations, "pixelated_training", dataset_file.name)
+                total_segments += self._write_training_pairs(segments, output_dir / f"raw_{dataset_file.name}")
 
-                # Convert to training pairs
-                training_pairs = []
-                for segment in segments:
-                    try:
-                        training_pair = self.generator.create_training_pair(segment)
-                        training_pairs.append(training_pair)
-                        total_segments += 1
-                    except Exception:
-                        pass
-
-                if training_pairs:
-                    output_file = output_dir / f"raw_{dataset_file.name}"
-                    with open(output_file, "w", encoding="utf-8") as f:
-                        json.dump(training_pairs, f, indent=2, ensure_ascii=False)
-
-        # Process natural conversations
         natural_file = raw_dir / "natural_conversations" / "natural_multi_turn_conversations.json"
         if natural_file.exists():
             with open(natural_file, encoding="utf-8") as f:
                 data = json.load(f)
-
-            segments = []
-            conversations = data.get("natural_conversations", [])
-
-            for conv in conversations:
-                if "messages" in conv:
-                    for msg in conv["messages"]:
-                        if (
-                            msg.get("role") == "assistant"
-                            and len(msg.get("content", "")) > MIN_ASSISTANT_CONTENT_LENGTH
-                        ):
-                            segment = {
-                                "text": msg["content"],
-                                "style": self.classify_style(msg["content"]),
-                                "confidence": 1.0,
-                                "quality": 0.7,
-                                "source": "natural_conversations",
-                                "file": "natural_multi_turn_conversations.json",
-                            }
-                            segments.append(segment)
-
-            training_pairs = []
-            for segment in segments:
-                try:
-                    training_pair = self.generator.create_training_pair(segment)
-                    training_pairs.append(training_pair)
-                    total_segments += 1
-                except Exception:
-                    pass
-
-            if training_pairs:
-                output_file = output_dir / "raw_natural_conversations.json"
-                with open(output_file, "w", encoding="utf-8") as f:
-                    json.dump(training_pairs, f, indent=2, ensure_ascii=False)
+            segments = self._extract_assistant_segments(
+                data.get("natural_conversations", []),
+                "natural_conversations",
+                "natural_multi_turn_conversations.json",
+            )
+            total_segments += self._write_training_pairs(segments, output_dir / "raw_natural_conversations.json")
 
         return total_segments
 

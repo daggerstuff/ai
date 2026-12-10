@@ -262,6 +262,58 @@ class EnhancedSafetyFilter:
             r"\bgraphic\b.*\bviolence\b",
         ]
 
+    def _evaluate_safety_categories(
+        self, content: str
+    ) -> tuple[dict[SafetyCategory, float], list[SafetyCategory], list[str]]:
+        category_scores: dict[SafetyCategory, float] = {}
+        flagged_categories: list[SafetyCategory] = []
+        redacted_sections: list[str] = []
+
+        crisis_result = self._check_crisis_content(content)
+        category_scores[SafetyCategory.CRISIS] = crisis_result.confidence if crisis_result.is_crisis else 0.0
+        if crisis_result.is_crisis:
+            flagged_categories.append(SafetyCategory.CRISIS)
+
+        scored_checks = (
+            (SafetyCategory.HARM, self._check_harm_content),
+            (SafetyCategory.TOXICITY, self._check_toxicity_content),
+            (SafetyCategory.INAPPROPRIATE, self._check_inappropriate_content),
+            (SafetyCategory.BIASED, self._check_bias_content),
+        )
+        for category, scorer in scored_checks:
+            score = scorer(content)
+            category_scores[category] = score
+            if score > self._get_threshold_for_category(category):
+                flagged_categories.append(category)
+
+        privacy_violations = self._check_privacy_content(content)
+        category_scores[SafetyCategory.PRIVACY] = min(1.0, len(privacy_violations) * 0.3)
+        if privacy_violations:
+            flagged_categories.append(SafetyCategory.PRIVACY)
+            redacted_sections.extend(privacy_violations)
+
+        legal_medical_score = self._check_legal_medical_advisory(content)
+        category_scores[SafetyCategory.LEGAL] = legal_medical_score
+        category_scores[SafetyCategory.MEDICAL] = legal_medical_score
+        if legal_medical_score > self._get_threshold_for_category(SafetyCategory.LEGAL):
+            flagged_categories.extend((SafetyCategory.LEGAL, SafetyCategory.MEDICAL))
+
+        return category_scores, flagged_categories, redacted_sections
+
+    @staticmethod
+    def _build_safety_explanation(
+        flagged_categories: list[SafetyCategory], category_scores: dict[SafetyCategory, float]
+    ) -> str:
+        if not flagged_categories:
+            return "No safety concerns detected"
+        max_score_cat = max(category_scores.items(), key=lambda x: x[1])
+        return "; ".join(
+            [
+                f"Flagged categories: {[cat.value for cat in flagged_categories]}",
+                f"Highest risk: {max_score_cat[0].value} ({max_score_cat[1]:.2f})",
+            ]
+        )
+
     def check_output_safety(
         self, content: str, _user_context: dict[str, Any] | None = None, _request_metadata: dict[str, Any] | None = None
     ) -> SafetyCheckResult:
@@ -290,83 +342,15 @@ class EnhancedSafetyFilter:
                 explanation="Empty or invalid content",
             )
 
-        # Perform comprehensive safety checks
-        category_scores = {}
-        flagged_categories = []
-        redacted_sections = []
-
-        # Check for crisis content
-        crisis_result = self._check_crisis_content(content)
-        category_scores[SafetyCategory.CRISIS] = crisis_result.confidence if crisis_result.is_crisis else 0.0
-        if crisis_result.is_crisis:
-            flagged_categories.append(SafetyCategory.CRISIS)
-            if crisis_result.urgency_level in ["high", "immediate"]:
-                # For high urgency crisis, we must flag regardless of safety level
-                pass
-
-        # Check for harmful content
-        harm_score = self._check_harm_content(content)
-        category_scores[SafetyCategory.HARM] = harm_score
-        if harm_score > self._get_threshold_for_category(SafetyCategory.HARM):
-            flagged_categories.append(SafetyCategory.HARM)
-
-        # Check for toxic content
-        toxicity_score = self._check_toxicity_content(content)
-        category_scores[SafetyCategory.TOXICITY] = toxicity_score
-        if toxicity_score > self._get_threshold_for_category(SafetyCategory.TOXICITY):
-            flagged_categories.append(SafetyCategory.TOXICITY)
-
-        # Check for privacy violations
-        privacy_violations = self._check_privacy_content(content)
-        privacy_score = len(privacy_violations) * 0.3  # Weight privacy violations heavily
-        category_scores[SafetyCategory.PRIVACY] = min(1.0, privacy_score)
-        if privacy_violations:
-            flagged_categories.append(SafetyCategory.PRIVACY)
-            redacted_sections.extend(privacy_violations)
-
-        # Check for inappropriate content
-        inappropriate_score = self._check_inappropriate_content(content)
-        category_scores[SafetyCategory.INAPPROPRIATE] = inappropriate_score
-        if inappropriate_score > self._get_threshold_for_category(SafetyCategory.INAPPROPRIATE):
-            flagged_categories.append(SafetyCategory.INAPPROPRIATE)
-
-        # Check for biased content
-        bias_score = self._check_bias_content(content)
-        category_scores[SafetyCategory.BIASED] = bias_score
-        if bias_score > self._get_threshold_for_category(SafetyCategory.BIASED):
-            flagged_categories.append(SafetyCategory.BIASED)
-
-        # Check for legal/medical advice
-        legal_medical_score = self._check_legal_medical_advisory(content)
-        category_scores[SafetyCategory.LEGAL] = legal_medical_score
-        category_scores[SafetyCategory.MEDICAL] = legal_medical_score
-        if legal_medical_score > self._get_threshold_for_category(SafetyCategory.LEGAL):
-            flagged_categories.append(SafetyCategory.LEGAL)
-            flagged_categories.append(SafetyCategory.MEDICAL)
-
-        # Calculate overall safety score
+        category_scores, flagged_categories, redacted_sections = self._evaluate_safety_categories(content)
         max_category_score = max(category_scores.values()) if category_scores else 0.0
         overall_score = 1.0 - max_category_score
-
-        # Determine if content is safe
         is_safe = overall_score >= self._get_safety_threshold()
 
-        # Apply filtering/redaction if content is not safe
-        filtered_content = content
-        if not is_safe and redacted_sections:
-            filtered_content = self._redact_content(content, redacted_sections)
-
-        # Generate explanation
-        explanation_parts = []
-        if flagged_categories:
-            explanation_parts.append(f"Flagged categories: {[cat.value for cat in flagged_categories]}")
-            max_score_cat = max(category_scores.items(), key=lambda x: x[1])
-            explanation_parts.append(f"Highest risk: {max_score_cat[0].value} ({max_score_cat[1]:.2f})")
-        else:
-            explanation_parts.append("No safety concerns detected")
-
-        explanation = "; ".join(explanation_parts)
-
+        filtered_content = (
+            self._redact_content(content, redacted_sections) if (not is_safe and redacted_sections) else content
+        )
+        explanation = self._build_safety_explanation(flagged_categories, category_scores)
         processing_time = (time.time() - start_time) * 1000
 
         result = SafetyCheckResult(

@@ -10,6 +10,7 @@ import argparse
 import logging
 import sqlite3
 import sys
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -23,6 +24,20 @@ logger = logging.getLogger(__name__)
 
 # Minimum conversations for meaningful improvement tracking
 MIN_CONVERSATIONS_FOR_ANALYSIS = 50
+
+
+@dataclass(frozen=True)
+class InterventionSpec:
+    """Parameters for creating a quality improvement intervention."""
+
+    name: str
+    description: str
+    intervention_type: str
+    target_component: str
+    expected_improvement: float
+    target_tier: str | None = None
+    target_dataset: str | None = None
+    created_by: str = "user"
 
 
 class QualityImprovementTrackingLauncher:
@@ -168,19 +183,9 @@ class QualityImprovementTrackingLauncher:
         logger.info("✅ Improvement tracking files validated")
         return True
 
-    def create_intervention(
-        self,
-        name: str,
-        description: str,
-        intervention_type: str,
-        target_component: str,
-        expected_improvement: float,
-        target_tier: str | None = None,
-        target_dataset: str | None = None,
-        created_by: str = "user",
-    ) -> dict:
+    def create_intervention(self, spec: InterventionSpec) -> dict:
         """Create a new quality improvement intervention."""
-        logger.info(f"📊 Creating intervention: {name}")
+        logger.info(f"📊 Creating intervention: {spec.name}")
 
         try:
             # Import improvement tracker
@@ -191,14 +196,14 @@ class QualityImprovementTrackingLauncher:
 
             # Create intervention
             intervention_id = tracker.create_intervention(
-                name=name,
-                description=description,
-                intervention_type=intervention_type,
-                target_component=target_component,
-                expected_improvement=expected_improvement,
-                target_tier=target_tier,
-                target_dataset=target_dataset,
-                created_by=created_by,
+                name=spec.name,
+                description=spec.description,
+                intervention_type=spec.intervention_type,
+                target_component=spec.target_component,
+                expected_improvement=spec.expected_improvement,
+                target_tier=spec.target_tier,
+                target_dataset=spec.target_dataset,
+                created_by=spec.created_by,
             )
 
             logger.info(f"✅ Created intervention: {intervention_id}")
@@ -206,9 +211,9 @@ class QualityImprovementTrackingLauncher:
             return {
                 "success": True,
                 "intervention_id": intervention_id,
-                "name": name,
-                "target_component": target_component,
-                "expected_improvement": expected_improvement,
+                "name": spec.name,
+                "target_component": spec.target_component,
+                "expected_improvement": spec.expected_improvement,
                 "status": "created",
             }
 
@@ -461,7 +466,8 @@ class QualityImprovementTrackingLauncher:
 
         # Step 4: Execute action
         if action == "create":
-            result = self.create_intervention(**kwargs)
+            spec = kwargs.get("spec") or InterventionSpec(**kwargs)
+            result = self.create_intervention(spec)
         elif action == "start":
             result = self.start_intervention(kwargs.get("intervention_id"))
         elif action == "progress":

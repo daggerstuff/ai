@@ -217,6 +217,84 @@ def _append_chunk(
     )
 
 
+def _trailing_overlap_sentences(seg_sentences: list[str], segment_overlap: int) -> tuple[list[str], int]:
+    overlap_sentences: list[str] = []
+    overlap_words = 0
+    for s in reversed(seg_sentences):
+        sw = _word_count(s)
+        if overlap_words + sw > segment_overlap:
+            break
+        overlap_sentences.insert(0, s)
+        overlap_words += sw
+    return overlap_sentences, overlap_words
+
+
+def _segment_long_paragraph(
+    paragraph: str,
+    chunks: list[dict[str, Any]],
+    global_word_offset: int,
+    *,
+    chunk_words: int,
+    segment_overlap: int,
+) -> int:
+    para_words = _word_count(paragraph)
+    sentences = _split_sentences(paragraph)
+    if len(sentences) <= 1:
+        for sub_chunk in _word_chunks(
+            paragraph,
+            chunk_words=chunk_words,
+            overlap_words=segment_overlap,
+        ):
+            sub_chunk["chunk_index"] = len(chunks) + 1
+            sub_chunk["chunk_start_word"] = global_word_offset + sub_chunk["chunk_start_word"]
+            sub_chunk["pairing_strategy"] = SEGMENT_CHUNK
+            chunks.append(sub_chunk)
+        return global_word_offset + para_words
+
+    seg_sentences: list[str] = []
+    seg_words = 0
+    for sentence in sentences:
+        s_words = _word_count(sentence)
+        if s_words == 0:
+            continue
+        if seg_words + s_words > chunk_words and seg_sentences:
+            _append_chunk(
+                chunks,
+                text=" ".join(seg_sentences),
+                pairing_strategy=SEGMENT_CHUNK,
+                chunk_start_word=global_word_offset,
+            )
+            global_word_offset += seg_words
+            overlap_sentences, overlap_words = _trailing_overlap_sentences(seg_sentences, segment_overlap)
+            seg_sentences = [*overlap_sentences, sentence]
+            seg_words = overlap_words + s_words
+        else:
+            seg_sentences.append(sentence)
+            seg_words += s_words
+
+    if seg_sentences:
+        _append_chunk(
+            chunks,
+            text=" ".join(seg_sentences),
+            pairing_strategy=SEGMENT_CHUNK,
+            chunk_start_word=global_word_offset,
+        )
+        global_word_offset += seg_words
+    return global_word_offset
+
+
+def _rescue_trailing_chunk(chunks: list[dict[str, Any]]) -> None:
+    if len(chunks) < MIN_CHUNKS_FOR_RESCUE:
+        return
+    last_chunk = chunks[-1]
+    if last_chunk["chunk_word_count"] < MIN_COMBINED_CHUNK:
+        prev_chunk = chunks[-2]
+        merged_text = f"{prev_chunk['text']}\n{last_chunk['text']}"
+        prev_chunk["text"] = merged_text
+        prev_chunk["chunk_word_count"] = _word_count(merged_text)
+        chunks.pop()
+
+
 def _hybrid_chunks(
     text: str,
     *,
@@ -269,94 +347,32 @@ def _hybrid_chunks(
         if para_words == 0:
             continue
 
-        # Long paragraph -> segment using sentence boundaries
         if para_words > LONG_PARA_THRESHOLD:
             _flush_buffer()
-            sentences = _split_sentences(paragraph)
-            if len(sentences) <= 1:
-                # No sentence boundaries: word-level fallback
-                for sub_chunk in _word_chunks(
-                    paragraph,
-                    chunk_words=chunk_words,
-                    overlap_words=segment_overlap,
-                ):
-                    sub_chunk["chunk_index"] = len(chunks) + 1
-                    sub_chunk["chunk_start_word"] = global_word_offset + sub_chunk["chunk_start_word"]
-                    sub_chunk["pairing_strategy"] = SEGMENT_CHUNK
-                    chunks.append(sub_chunk)
-                global_word_offset += para_words
-                continue
-
-            seg_sentences: list[str] = []
-            seg_words = 0
-            for sentence in sentences:
-                s_words = _word_count(sentence)
-                if s_words == 0:
-                    continue
-                if seg_words + s_words > chunk_words and seg_sentences:
-                    _append_chunk(
-                        chunks,
-                        text=" ".join(seg_sentences),
-                        pairing_strategy=SEGMENT_CHUNK,
-                        chunk_start_word=global_word_offset,
-                    )
-                    global_word_offset += seg_words
-                    # Overlap: keep last sentences for context
-                    overlap_sentences = []
-                    overlap_words = 0
-                    for s in reversed(seg_sentences):
-                        sw = _word_count(s)
-                        if overlap_words + sw > segment_overlap:
-                            break
-                        overlap_sentences.insert(0, s)
-                        overlap_words += sw
-                    seg_sentences = [*overlap_sentences, sentence]
-                    seg_words = overlap_words + s_words
-                else:
-                    seg_sentences.append(sentence)
-                    seg_words += s_words
-
-            if seg_sentences:
-                _append_chunk(
-                    chunks,
-                    text=" ".join(seg_sentences),
-                    pairing_strategy=SEGMENT_CHUNK,
-                    chunk_start_word=global_word_offset,
-                )
-                global_word_offset += seg_words
-            continue
-
-        # Short paragraph -> buffer for multi-paragraph combining
-        if para_words <= SHORT_PARA_THRESHOLD:
+            global_word_offset = _segment_long_paragraph(
+                paragraph,
+                chunks,
+                global_word_offset,
+                chunk_words=chunk_words,
+                segment_overlap=segment_overlap,
+            )
+        elif para_words <= SHORT_PARA_THRESHOLD:
             short_buffer.append(paragraph)
             buffer_words += para_words
             if buffer_words >= chunk_words:
                 _flush_buffer()
-            continue
+        else:
+            _flush_buffer()
+            _append_chunk(
+                chunks,
+                text=paragraph,
+                pairing_strategy=SEMANTIC_CHUNK,
+                chunk_start_word=global_word_offset,
+            )
+            global_word_offset += para_words
 
-        # Medium paragraph (130-450 words) -> single paragraph chunk
-        _flush_buffer()
-        _append_chunk(
-            chunks,
-            text=paragraph,
-            pairing_strategy=SEMANTIC_CHUNK,
-            chunk_start_word=global_word_offset,
-        )
-        global_word_offset += para_words
-
-    # Flush any remaining buffer
     _flush_buffer()
-
-    # Rescue: if last chunk is too small, merge with previous
-    if len(chunks) >= MIN_CHUNKS_FOR_RESCUE:
-        last_chunk = chunks[-1]
-        if last_chunk["chunk_word_count"] < MIN_COMBINED_CHUNK:
-            prev_chunk = chunks[-2]
-            merged_text = f"{prev_chunk['text']}\n{last_chunk['text']}"
-            prev_chunk["text"] = merged_text
-            prev_chunk["chunk_word_count"] = _word_count(merged_text)
-            chunks.pop()
-
+    _rescue_trailing_chunk(chunks)
     return chunks
 
 

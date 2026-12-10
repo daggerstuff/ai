@@ -10,6 +10,18 @@ _TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
 
 
 @dataclass(frozen=True)
+class NullMemoryDraft:
+    """Raw fields needed to materialize a NullMemoryRecord."""
+
+    memory_id: str
+    content: str
+    user_id: str
+    created_at: str
+    metadata: dict[str, Any] | None = None
+    updated_at: str | None = None
+
+
+@dataclass(frozen=True)
 class NullMemoryRecord:
     id: str
     content: str
@@ -22,23 +34,14 @@ class NullMemoryRecord:
     updated_at: str | None = None
 
     @classmethod
-    def create(
-        cls,
-        *,
-        memory_id: str,
-        content: str,
-        user_id: str,
-        metadata: dict[str, Any] | None,
-        created_at: str,
-        updated_at: str | None = None,
-    ) -> NullMemoryRecord:
-        prepared = cls._prepare(content=content, metadata=metadata or {})
+    def create(cls, *, draft: NullMemoryDraft) -> NullMemoryRecord:
+        prepared = cls._prepare(content=draft.content, metadata=draft.metadata or {})
         return cls(
-            id=memory_id,
+            id=draft.memory_id,
             **prepared,
-            user_id=user_id,
-            created_at=created_at,
-            updated_at=updated_at,
+            user_id=draft.user_id,
+            created_at=draft.created_at,
+            updated_at=draft.updated_at,
         )
 
     @property

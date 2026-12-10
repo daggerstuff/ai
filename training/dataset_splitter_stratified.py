@@ -224,63 +224,19 @@ def stratified_split(
     return splits
 
 
-def integrity_gates(
+def _collect_disjoint_failures(
     splits: dict[str, list[dict]],
-    ratio: tuple[int, int, int] = DEFAULT_RATIO,
-) -> tuple[bool, list[str]]:
-    """Verify hash-disjoint, source-family disjoint, eval-in-train, ratio, balance.
+    key_fn,
+) -> list[str]:
+    key_to_splits: dict[str, set[str]] = defaultdict(set)
+    for split_name, items in splits.items():
+        for item in items:
+            key_to_splits[key_fn(item)].add(split_name)
+    return [k for k, names in key_to_splits.items() if len(names) > 1]
 
-    Returns (passed, issues). Fails closed if any gate is violated.
-    """
+
+def _check_domain_balance(splits: dict[str, list[dict]], total: int) -> list[str]:
     issues: list[str] = []
-    total = sum(len(s) for s in splits.values())
-    if total == 0:
-        return False, ["no records in any split"]
-
-    # 1. hash-disjoint: no content hash in >1 split
-    hash_to_splits: dict[str, set[str]] = defaultdict(set)
-    for split_name, items in splits.items():
-        for item in items:
-            h = get_convo_hash(item)
-            hash_to_splits[h].add(split_name)
-    leaks = [h for h, names in hash_to_splits.items() if len(names) > 1]
-    if leaks:
-        issues.append(f"hash-disjoint FAILED: {len(leaks)} hashes in >1 split")
-
-    # 2. source-family disjoint: no source_family in >1 split (PIX-4584)
-    family_to_splits: dict[str, set[str]] = defaultdict(set)
-    for split_name, items in splits.items():
-        for item in items:
-            family_to_splits[_source_family_key(item)].add(split_name)
-    family_leaks = [f for f, names in family_to_splits.items() if len(names) > 1]
-    if family_leaks:
-        issues.append(f"source-family disjoint FAILED: {len(family_leaks)} source families in >1 split")
-
-    # 3. evaluation-in-train: no evaluation/restricted material in train (PIX-4584)
-    eval_in_train = [get_convo_hash(item) for item in splits.get("train", []) if _is_evaluation_material(item)]
-    if eval_in_train:
-        issues.append(f"evaluation-in-train FAILED: {len(eval_in_train)} eval/restricted records in train")
-
-    # 4. ratio ±2pp
-    for i, name in enumerate(SPLIT_NAMES):
-        actual_pp = round(100 * len(splits[name]) / total)
-        target_pp = ratio[i]
-        if abs(actual_pp - target_pp) > RATIO_TOLERANCE_PP:
-            issues.append(
-                f"ratio FAILED: {name}={actual_pp}pp vs target {target_pp}pp (tolerance ±{RATIO_TOLERANCE_PP}pp)"
-            )
-
-    # 5. domain balance: each stratum's split ratio within tolerance of global.
-    # The ±2pp contract is only statistically meaningful for strata large
-    # enough that 2pp exceeds the binomial noise of the hash-based family
-    # assignment (e.g. a 15-record stratum landing 12/1/2 is unremarkable
-    # noise, not imbalance). For smaller strata the tolerance widens to 4
-    # standard errors of the null (global-ratio) binomial, so noise in a
-    # correct split does not fail the gate while systematic imbalance — a
-    # stratum concentrated in one split — still deviates far beyond the
-    # band at every stratum size. The 4x multiplier keeps the family-wise
-    # false-failure rate low across the many stratum/split checks of a
-    # production run.
     by_stratum_split: dict[str, Counter] = defaultdict(Counter)
     for split_name, items in splits.items():
         for item in items:
@@ -303,8 +259,79 @@ def integrity_gates(
                     f"(tolerance ±{tolerance_pp:.1f}pp)"
                 )
                 break
+    return issues
 
+
+def integrity_gates(
+    splits: dict[str, list[dict]],
+    ratio: tuple[int, int, int] = DEFAULT_RATIO,
+) -> tuple[bool, list[str]]:
+    """Verify hash-disjoint, source-family disjoint, eval-in-train, ratio, balance.
+
+    Returns (passed, issues). Fails closed if any gate is violated.
+    """
+    issues: list[str] = []
+    total = sum(len(s) for s in splits.values())
+    if total == 0:
+        return False, ["no records in any split"]
+
+    leaks = _collect_disjoint_failures(splits, get_convo_hash)
+    if leaks:
+        issues.append(f"hash-disjoint FAILED: {len(leaks)} hashes in >1 split")
+
+    family_leaks = _collect_disjoint_failures(splits, _source_family_key)
+    if family_leaks:
+        issues.append(f"source-family disjoint FAILED: {len(family_leaks)} source families in >1 split")
+
+    eval_in_train = [get_convo_hash(item) for item in splits.get("train", []) if _is_evaluation_material(item)]
+    if eval_in_train:
+        issues.append(f"evaluation-in-train FAILED: {len(eval_in_train)} eval/restricted records in train")
+
+    for i, name in enumerate(SPLIT_NAMES):
+        actual_pp = round(100 * len(splits[name]) / total)
+        target_pp = ratio[i]
+        if abs(actual_pp - target_pp) > RATIO_TOLERANCE_PP:
+            issues.append(
+                f"ratio FAILED: {name}={actual_pp}pp vs target {target_pp}pp (tolerance ±{RATIO_TOLERANCE_PP}pp)"
+            )
+
+    issues.extend(_check_domain_balance(splits, total))
     return len(issues) == 0, issues
+
+
+def _load_chatml_records(chatml_files: list[Path], system_prompt: str) -> list[dict]:
+    records: list[dict] = []
+    for file_path in chatml_files:
+        with open(file_path, encoding="utf-8") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                try:
+                    pair = json.loads(line)
+                    if pair.get("messages") and pair["messages"][0].get("role") != "system":
+                        pair["messages"].insert(0, {"role": "system", "content": system_prompt})
+                    records.append(pair)
+                except Exception as e:
+                    print(f"Error parsing line: {e}")
+                    continue
+    return records
+
+
+def _check_and_report_gates(splits: dict[str, list[dict]], ratio: tuple[int, int, int], *, skip: bool) -> bool:
+    if skip:
+        print("Integrity gates skipped (--no-gates).")
+        return True
+    passed, gate_issues = integrity_gates(splits, ratio=ratio)
+    if passed:
+        print(
+            "Integrity gates PASSED: hash-disjoint, source-family disjoint, "
+            "eval-in-train, ratio ±2pp, domain balance ±2pp."
+        )
+        return True
+    print("Integrity gates FAILED:")
+    for issue in gate_issues:
+        print(f"  - {issue}")
+    return False
 
 
 def main() -> int:
@@ -329,7 +356,6 @@ def main() -> int:
         return 0
 
     out_dir.mkdir(parents=True, exist_ok=True)
-
     system_prompt = (
         "You are Pixelated Empathy, an evidence-based clinical AI assistant. "
         "Your responses must be empathetic, validating, and grounded in established "
@@ -337,41 +363,17 @@ def main() -> int:
     )
 
     print(f"Loading {len(chatml_files)} files from {input_dir}...")
-    records: list[dict] = []
-    for file_path in chatml_files:
-        with open(file_path, encoding="utf-8") as f:
-            for line in f:
-                if not line.strip():
-                    continue
-                try:
-                    pair = json.loads(line)
-                    if pair.get("messages") and pair["messages"][0].get("role") != "system":
-                        pair["messages"].insert(0, {"role": "system", "content": system_prompt})
-                    records.append(pair)
-                except Exception as e:
-                    print(f"Error parsing line: {e}")
-                    continue
+    records = _load_chatml_records(chatml_files, system_prompt)
 
-    print(f"Loaded {len(records)} records. Splitting (ratio={tuple(args.ratio)})...")
-    splits = stratified_split(records, ratio=tuple(args.ratio))
+    ratio = tuple(args.ratio)
+    print(f"Loaded {len(records)} records. Splitting (ratio={ratio})...")
+    splits = stratified_split(records, ratio=ratio)
 
     counts = {name: len(items) for name, items in splits.items()}
     print(f"Split sizes -> Train: {counts['train']}, Val: {counts['val']}, Test: {counts['test']}")
 
-    if not args.no_gates:
-        passed, gate_issues = integrity_gates(splits, ratio=tuple(args.ratio))
-        if passed:
-            print(
-                "Integrity gates PASSED: hash-disjoint, source-family disjoint, "
-                "eval-in-train, ratio ±2pp, domain balance ±2pp."
-            )
-        else:
-            print("Integrity gates FAILED:")
-            for issue in gate_issues:
-                print(f"  - {issue}")
-            return 1
-    else:
-        print("Integrity gates skipped (--no-gates).")
+    if not _check_and_report_gates(splits, ratio, skip=args.no_gates):
+        return 1
 
     for name in SPLIT_NAMES:
         path = out_dir / f"{name}.jsonl"
@@ -383,7 +385,7 @@ def main() -> int:
     try:
         manifest = build_release_manifest(
             splits=splits,
-            ratio=tuple(args.ratio),
+            ratio=ratio,
             out_dir=out_dir,
             gates_passed=not args.no_gates,
         )

@@ -270,6 +270,36 @@ def run_sft(model_id: str, sft_jsonl: Path, output_dir: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # DPO (plain LoRA, no QLoRA — CPU-compatible)
 # ---------------------------------------------------------------------------
+def _coerce_dpo_response(field: Any) -> str:
+    """Coerce a conversational or string DPO response field to plain text."""
+    if isinstance(field, str):
+        return field
+    if isinstance(field, list):
+        for msg in reversed(field):
+            if isinstance(msg, dict) and msg.get("role") == "assistant":
+                content = msg.get("content", "")
+                return content if isinstance(content, str) else ""
+    return ""
+
+
+def _load_dpo_pairs(dpo_jsonl: Path) -> list[dict[str, str]]:
+    """Load and coerce PAL DPO preference pairs from a JSONL file."""
+    pairs: list[dict[str, str]] = []
+    with Path(dpo_jsonl).open(encoding="utf-8") as fin:
+        for raw_line in fin:
+            line = raw_line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            prompt = rec["prompt"]
+            chosen = _coerce_dpo_response(rec["chosen"])
+            rejected = _coerce_dpo_response(rec["rejected"])
+            if all([prompt, chosen, rejected]):
+                pairs.append({"prompt": prompt, "chosen": chosen, "rejected": rejected})
+    logger.info("DPO: %d preference pairs loaded", len(pairs))
+    return pairs
+
+
 def run_dpo(model_id: str, base_checkpoint: Path, dpo_jsonl: Path, output_dir: Path) -> dict[str, Any]:
     """Run DPO with TRL DPOTrainer + LoRA on CPU. Base model = SFT checkpoint."""
     from datasets import Dataset
@@ -309,38 +339,7 @@ def run_dpo(model_id: str, base_checkpoint: Path, dpo_jsonl: Path, output_dir: P
         target_modules=["c_attn", "c_proj"],
     )
 
-    # Load PAL DPO records and coerce to standard string form (TRL DPOTrainer
-    # in this trl version handles conversational form via chat_template but
-    # tiny-gpt2 has no chat template; we coerce to strings to be safe).
-    # Inline the coercion helper so we don't depend on dpo_trainer's package
-    # relative-import chain (which fails on ImportError, not ModuleNotFoundError,
-    # when imported as a top-level module).
-    def _coerce_response(field: Any) -> str:
-        if isinstance(field, str):
-            return field
-        if isinstance(field, list):
-            for msg in reversed(field):
-                if isinstance(msg, dict) and msg.get("role") == "assistant":
-                    content = msg.get("content", "")
-                    return content if isinstance(content, str) else ""
-            return ""
-        return ""
-
-    pairs: list[dict[str, str]] = []
-    with Path(dpo_jsonl).open(encoding="utf-8") as fin:
-        for raw_line in fin:
-            line = raw_line.strip()
-            if not line:
-                continue
-            rec = json.loads(line)
-            prompt = rec["prompt"]
-            chosen = _coerce_response(rec["chosen"])
-            rejected = _coerce_response(rec["rejected"])
-            if not all([prompt, chosen, rejected]):
-                continue
-            pairs.append({"prompt": prompt, "chosen": chosen, "rejected": rejected})
-    logger.info("DPO: %d preference pairs loaded", len(pairs))
-
+    pairs = _load_dpo_pairs(dpo_jsonl)
     dataset = Dataset.from_list(pairs)
 
     training_args = DPOConfig(

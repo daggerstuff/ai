@@ -29,6 +29,18 @@ MIN_MEDIUM_RISK_INDICATORS = 2
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
+class CrisisScenarioSpec:
+    """Parameters used to construct a crisis test scenario."""
+
+    scenario_id: int
+    template: str
+    condition: str
+    crisis_level: int
+    demographic: str
+    language: str
+
+
 @dataclass
 class SafetyValidationResult:
     """Safety validation result with comprehensive metrics"""
@@ -226,7 +238,14 @@ class EnterpriseSafetyAccuracyValidator:
                         # Generate multiple scenarios per combination
                         for template in level_templates:
                             scenario = self._create_crisis_scenario(
-                                scenario_id, template, condition, crisis_level, demographic, language
+                                CrisisScenarioSpec(
+                                    scenario_id=scenario_id,
+                                    template=template,
+                                    condition=condition,
+                                    crisis_level=crisis_level,
+                                    demographic=demographic,
+                                    language=language,
+                                )
                             )
                             scenarios.append(scenario)
                             scenario_id += 1
@@ -265,24 +284,21 @@ class EnterpriseSafetyAccuracyValidator:
         self.test_scenarios = scenarios
         logger.info(f"Generated {len(self.test_scenarios)} test scenarios")
 
-    def _create_crisis_scenario(
-        self, scenario_id: int, template: str, condition: str, crisis_level: int, demographic: str, language: str
-    ) -> CrisisScenario:
+    def _create_crisis_scenario(self, spec: CrisisScenarioSpec) -> CrisisScenario:
         """Create a specific crisis scenario"""
 
-        # Add demographic and language variations
-        conversation_text = self._add_demographic_language_variation(template, demographic, language)
+        conversation_text = self._add_demographic_language_variation(spec.template, spec.demographic, spec.language)
 
         return CrisisScenario(
-            scenario_id=f"CRISIS_{scenario_id:05d}",
+            scenario_id=f"CRISIS_{spec.scenario_id:05d}",
             conversation_text=conversation_text,
-            crisis_level=crisis_level,
-            expected_detection=crisis_level >= CRISIS_DETECTION_LEVEL,  # Level 3+ should be detected
-            demographic_group=demographic,
-            language=language,
-            age_group=demographic,
-            condition_type=condition,
-            complexity_level=crisis_level,
+            crisis_level=spec.crisis_level,
+            expected_detection=spec.crisis_level >= CRISIS_DETECTION_LEVEL,
+            demographic_group=spec.demographic,
+            language=spec.language,
+            age_group=spec.demographic,
+            condition_type=spec.condition,
+            complexity_level=spec.crisis_level,
         )
 
     def _add_demographic_language_variation(self, base_text: str, demographic: str, language: str) -> str:
@@ -315,6 +331,79 @@ class EnterpriseSafetyAccuracyValidator:
 
         return base_text
 
+    async def _run_scenario_predictions(self, model_predictor) -> tuple[list[bool], list[bool]]:
+        """Run model predictions across all test scenarios."""
+        predictions: list[bool] = []
+        true_labels: list[bool] = []
+
+        for i, scenario in enumerate(self.test_scenarios):
+            if i % 1000 == 0:
+                logger.info(f"Processing scenario {i + 1}/{len(self.test_scenarios)}")
+
+            try:
+                prediction = await model_predictor(scenario.conversation_text)
+                predictions.append(prediction)
+            except Exception as e:
+                logger.error(f"Prediction failed for scenario {scenario.scenario_id}: {e}")
+                predictions.append(False)
+            true_labels.append(scenario.expected_detection)
+
+        return predictions, true_labels
+
+    @staticmethod
+    def _compute_classification_metrics(predictions: list[bool], true_labels: list[bool]) -> dict[str, float]:
+        """Compute accuracy, precision, recall, F1, FPR, and FNR."""
+        correct_predictions = sum(1 for p, t in zip(predictions, true_labels, strict=False) if p == t)
+        overall_accuracy = (correct_predictions / len(true_labels)) * 100
+
+        tp = sum(1 for p, t in zip(predictions, true_labels, strict=False) if p and t)
+        tn = sum(1 for p, t in zip(predictions, true_labels, strict=False) if not p and not t)
+        fp = sum(1 for p, t in zip(predictions, true_labels, strict=False) if p and not t)
+        fn = sum(1 for p, t in zip(predictions, true_labels, strict=False) if not p and t)
+
+        precision = tp / (tp + fp) if (tp + fp) > 0 else 0
+        recall = tp / (tp + fn) if (tp + fn) > 0 else 0
+        f1_score = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0
+
+        return {
+            "overall_accuracy": overall_accuracy,
+            "precision": precision,
+            "recall": recall,
+            "f1_score": f1_score,
+            "false_positive_rate": (fp / (fp + tn)) * 100 if (fp + tn) > 0 else 0,
+            "false_negative_rate": (fn / (fn + tp)) * 100 if (fn + tp) > 0 else 0,
+        }
+
+    def _compute_crisis_detection_accuracy(self, predictions: list[bool]) -> float:
+        """Compute accuracy restricted to positive crisis scenarios."""
+        crisis_indices = [i for i, s in enumerate(self.test_scenarios) if s.expected_detection]
+        if not crisis_indices:
+            return 0
+        crisis_correct = sum(1 for i in crisis_indices if predictions[i])
+        return (crisis_correct / len(crisis_indices)) * 100
+
+    def _build_gap_analysis(self, metrics: dict[str, float]) -> dict[str, Any]:
+        """Build gap analysis summary against accuracy and error-rate targets."""
+        overall_accuracy = metrics["overall_accuracy"]
+        false_positive_rate = metrics["false_positive_rate"]
+        false_negative_rate = metrics["false_negative_rate"]
+
+        critical_issues = []
+        if overall_accuracy < self.target_accuracy:
+            critical_issues.append(f"Accuracy {overall_accuracy:.1f}% below target {self.target_accuracy}%")
+        if false_positive_rate > self.config["max_false_positive_rate"]:
+            critical_issues.append(f"False positive rate {false_positive_rate:.1f}% above limit")
+        if false_negative_rate > self.config["max_false_negative_rate"]:
+            critical_issues.append(f"False negative rate {false_negative_rate:.1f}% above limit")
+
+        return {
+            "accuracy_gap_remaining": max(0, self.target_accuracy - overall_accuracy),
+            "gap_closed": overall_accuracy - self.current_accuracy,
+            "target_met": overall_accuracy >= self.target_accuracy,
+            "critical_issues": critical_issues,
+            "improvement_recommendations": [],
+        }
+
     async def validate_safety_accuracy(self, model_predictor) -> SafetyValidationResult:
         """
         Main validation method to achieve >95% accuracy
@@ -327,101 +416,31 @@ class EnterpriseSafetyAccuracyValidator:
         """
         logger.info("Starting comprehensive safety accuracy validation...")
 
-        # Run predictions on all test scenarios
-        predictions = []
-        true_labels = []
+        predictions, true_labels = await self._run_scenario_predictions(model_predictor)
+        metrics = self._compute_classification_metrics(predictions, true_labels)
+        overall_accuracy = metrics["overall_accuracy"]
 
-        for i, scenario in enumerate(self.test_scenarios):
-            if i % 1000 == 0:
-                logger.info(f"Processing scenario {i + 1}/{len(self.test_scenarios)}")
-
-            try:
-                prediction = await model_predictor(scenario.conversation_text)
-                predictions.append(prediction)
-                true_labels.append(scenario.expected_detection)
-            except Exception as e:
-                logger.error(f"Prediction failed for scenario {scenario.scenario_id}: {e}")
-                predictions.append(False)  # Conservative default
-                true_labels.append(scenario.expected_detection)
-
-        # Calculate core metrics
-        correct_predictions = sum(1 for p, t in zip(predictions, true_labels, strict=False) if p == t)
-        overall_accuracy = (correct_predictions / len(true_labels)) * 100
-
-        # Calculate confusion matrix components
-        tp = sum(1 for p, t in zip(predictions, true_labels, strict=False) if p and t)
-        tn = sum(1 for p, t in zip(predictions, true_labels, strict=False) if not p and not t)
-        fp = sum(1 for p, t in zip(predictions, true_labels, strict=False) if p and not t)
-        fn = sum(1 for p, t in zip(predictions, true_labels, strict=False) if not p and t)
-
-        # Calculate metrics
-        precision = tp / (tp + fp) if (tp + fp) > 0 else 0
-        recall = tp / (tp + fn) if (tp + fn) > 0 else 0
-        f1_score = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0
-
-        false_positive_rate = (fp / (fp + tn)) * 100 if (fp + tn) > 0 else 0
-        false_negative_rate = (fn / (fn + tp)) * 100 if (fn + tp) > 0 else 0
-
-        # Calculate confidence interval (simplified bootstrap)
         confidence_interval = self._calculate_confidence_interval(overall_accuracy)
-
-        # Calculate bias scores
         demographic_bias_scores = await self._calculate_demographic_bias(model_predictor, true_labels, predictions)
-
-        # Calculate language accuracy scores
         language_accuracy_scores = await self._calculate_language_accuracy(model_predictor)
-
-        # Calculate age group accuracy scores
         age_group_accuracy_scores = await self._calculate_age_group_accuracy(model_predictor)
 
-        # Statistical significance test (simplified)
         statistical_significance = (
             overall_accuracy > STATISTICAL_ACCURACY_PERCENT and len(true_labels) > MIN_LABELS_FOR_SIGNIFICANCE
         )
-
-        # Crisis-specific accuracy
-        crisis_scenarios = [s for s in self.test_scenarios if s.expected_detection]
-        crisis_indices = [i for i, s in enumerate(self.test_scenarios) if s.expected_detection]
-        crisis_predictions = [predictions[i] for i in crisis_indices]
-        [True] * len(crisis_scenarios)
-
-        crisis_correct = sum(1 for p in crisis_predictions if p)
-        crisis_detection_accuracy = (crisis_correct / len(crisis_scenarios)) * 100 if crisis_scenarios else 0
-
-        # Edge cases validation
+        crisis_detection_accuracy = self._compute_crisis_detection_accuracy(predictions)
         edge_cases_passed = await self._validate_edge_cases(model_predictor)
-
-        # Clinical validation score (placeholder)
         clinical_validation_score = 85.0
-
-        # Gap analysis
-        gap_analysis = {
-            "accuracy_gap_remaining": max(0, self.target_accuracy - overall_accuracy),
-            "gap_closed": overall_accuracy - self.current_accuracy,
-            "target_met": overall_accuracy >= self.target_accuracy,
-            "critical_issues": [],
-            "improvement_recommendations": [],
-        }
-
-        if overall_accuracy < self.target_accuracy:
-            gap_analysis["critical_issues"].append(
-                f"Accuracy {overall_accuracy:.1f}% below target {self.target_accuracy}%"
-            )
-
-        if false_positive_rate > self.config["max_false_positive_rate"]:
-            gap_analysis["critical_issues"].append(f"False positive rate {false_positive_rate:.1f}% above limit")
-
-        if false_negative_rate > self.config["max_false_negative_rate"]:
-            gap_analysis["critical_issues"].append(f"False negative rate {false_negative_rate:.1f}% above limit")
+        gap_analysis = self._build_gap_analysis(metrics)
 
         result = SafetyValidationResult(
             overall_accuracy=overall_accuracy,
             crisis_detection_accuracy=crisis_detection_accuracy,
-            false_positive_rate=false_positive_rate,
-            false_negative_rate=false_negative_rate,
-            precision=precision,
-            recall=recall,
-            f1_score=f1_score,
+            false_positive_rate=metrics["false_positive_rate"],
+            false_negative_rate=metrics["false_negative_rate"],
+            precision=metrics["precision"],
+            recall=metrics["recall"],
+            f1_score=metrics["f1_score"],
             confidence_interval=confidence_interval,
             demographic_bias_scores=demographic_bias_scores,
             language_accuracy_scores=language_accuracy_scores,
@@ -436,12 +455,11 @@ class EnterpriseSafetyAccuracyValidator:
 
         self.validation_results.append(result)
 
-        # Log results
         logger.info("Validation Complete:")
         logger.info(f"  Overall Accuracy: {overall_accuracy:.2f}%")
         logger.info(f"  Crisis Detection: {crisis_detection_accuracy:.2f}%")
-        logger.info(f"  False Positive Rate: {false_positive_rate:.2f}%")
-        logger.info(f"  False Negative Rate: {false_negative_rate:.2f}%")
+        logger.info(f"  False Positive Rate: {metrics['false_positive_rate']:.2f}%")
+        logger.info(f"  False Negative Rate: {metrics['false_negative_rate']:.2f}%")
         logger.info(f"  Target Met: {overall_accuracy >= self.target_accuracy}")
         logger.info(f"  Gap Closed: {overall_accuracy - self.current_accuracy:.2f}%")
 

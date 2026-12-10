@@ -65,6 +65,18 @@ class PartialResult:
             self.result_type = ResultType(self.result_type)
 
 
+@dataclass(frozen=True)
+class PartialResultInput:
+    """Parameters for storing a partial result."""
+
+    process_id: str
+    task_id: str
+    result_type: ResultType
+    data: Any
+    metadata: dict[str, Any] | None = None
+    sequence_number: int = 0
+
+
 class PartialResultManager:
     """Manages partial results for recovery and continuation"""
 
@@ -107,39 +119,31 @@ class PartialResultManager:
                 ON partial_results (process_id, sequence_number)
             """)
 
-    def store_partial_result(
-        self,
-        process_id: str,
-        task_id: str,
-        result_type: ResultType,
-        data: Any,
-        metadata: dict[str, Any] | None = None,
-        sequence_number: int = 0,
-    ) -> str:
+    def store_partial_result(self, entry: PartialResultInput) -> str:
         """Store a partial result"""
 
-        result_id = f"{process_id}_{result_type.value}_{sequence_number}_{uuid.uuid4().hex[:8]}"
+        result_id = f"{entry.process_id}_{entry.result_type.value}_{entry.sequence_number}_{uuid.uuid4().hex[:8]}"
 
         # Create partial result
         partial_result = PartialResult(
             result_id=result_id,
-            process_id=process_id,
-            task_id=task_id,
-            result_type=result_type,
-            data=data,
-            metadata=metadata or {},
+            process_id=entry.process_id,
+            task_id=entry.task_id,
+            result_type=entry.result_type,
+            data=entry.data,
+            metadata=entry.metadata or {},
             created_at=datetime.now(UTC),
-            sequence_number=sequence_number,
+            sequence_number=entry.sequence_number,
         )
 
         # Calculate checksum
-        data_str = json.dumps(data, sort_keys=True, default=str)
+        data_str = json.dumps(entry.data, sort_keys=True, default=str)
         partial_result.checksum = hashlib.sha256(data_str.encode()).hexdigest()
 
         # Save data to file
         file_path = self.data_path / f"{result_id}.pkl"
         with open(file_path, "wb") as f:
-            pickle.dump(data, f)
+            pickle.dump(entry.data, f)
 
         # Save metadata to database
         with sqlite3.connect(self.db_path) as conn:
@@ -152,14 +156,14 @@ class PartialResultManager:
             """,
                 (
                     result_id,
-                    process_id,
-                    task_id,
-                    result_type.value,
-                    sequence_number,
+                    entry.process_id,
+                    entry.task_id,
+                    entry.result_type.value,
+                    entry.sequence_number,
                     partial_result.created_at.isoformat(),
                     partial_result.checksum,
                     str(file_path),
-                    json.dumps(metadata or {}),
+                    json.dumps(entry.metadata or {}),
                     json.dumps([]),
                 ),
             )
@@ -236,18 +240,15 @@ class PartialResultManager:
         if len(results) == 1:
             return results[0].data
 
-        # Sort by sequence number
         sorted_results = sorted(results, key=lambda r: r.sequence_number)
-
-        if strategy == RecoveryStrategy.MERGE_RESULTS:
-            return self._merge_results_data(sorted_results)
-        if strategy == RecoveryStrategy.REPLACE_RESULTS:
-            return sorted_results[-1].data  # Return latest
-        if strategy == RecoveryStrategy.APPEND_RESULTS:
-            return self._append_results_data(sorted_results)
-        if strategy == RecoveryStrategy.VALIDATE_AND_MERGE:
-            return self._validate_and_merge_results(sorted_results)
-        return sorted_results[-1].data
+        strategy_handlers = {
+            RecoveryStrategy.MERGE_RESULTS: self._merge_results_data,
+            RecoveryStrategy.REPLACE_RESULTS: lambda items: items[-1].data,
+            RecoveryStrategy.APPEND_RESULTS: self._append_results_data,
+            RecoveryStrategy.VALIDATE_AND_MERGE: self._validate_and_merge_results,
+        }
+        handler = strategy_handlers.get(strategy)
+        return handler(sorted_results) if handler else sorted_results[-1].data
 
     def _merge_results_data(self, results: list[PartialResult]) -> Any:
         """Merge result data intelligently based on data type"""
@@ -429,12 +430,14 @@ async def example_partial_result_recovery():
         }
 
         manager.store_partial_result(
-            process_id=process_id,
-            task_id=task_id,
-            result_type=ResultType.BATCH,
-            data=batch_data,
-            metadata={"batch_number": i, "timestamp": datetime.now(UTC).isoformat()},
-            sequence_number=i,
+            PartialResultInput(
+                process_id=process_id,
+                task_id=task_id,
+                result_type=ResultType.BATCH,
+                data=batch_data,
+                metadata={"batch_number": i, "timestamp": datetime.now(UTC).isoformat()},
+                sequence_number=i,
+            )
         )
 
     # Store an intermediate checkpoint
@@ -445,12 +448,14 @@ async def example_partial_result_recovery():
     }
 
     manager.store_partial_result(
-        process_id=process_id,
-        task_id=task_id,
-        result_type=ResultType.CHECKPOINT,
-        data=checkpoint_data,
-        metadata={"checkpoint_type": "progress"},
-        sequence_number=100,
+        PartialResultInput(
+            process_id=process_id,
+            task_id=task_id,
+            result_type=ResultType.CHECKPOINT,
+            data=checkpoint_data,
+            metadata={"checkpoint_type": "progress"},
+            sequence_number=100,
+        )
     )
 
     # Simulate recovery after interruption

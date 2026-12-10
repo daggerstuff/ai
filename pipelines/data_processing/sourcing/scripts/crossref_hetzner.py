@@ -54,48 +54,44 @@ def _hash_our_record(record: dict) -> str:
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
 
+def _extract_structured_content_parts(role: str, content: dict | list) -> list[str]:
+    if isinstance(content, dict) and "conversation" in content:
+        return [f"{t.get('role', '')}:{_normalize(t.get('content', ''))}" for t in content["conversation"]]
+    if isinstance(content, dict) and "instructions" in content:
+        return [f"instructions:{_normalize(content['instructions'])}"]
+    return [f"{role}:{_normalize(json.dumps(content))}"]
+
+
+def _extract_messages_parts(msgs: list[dict]) -> list[str]:
+    parts: list[str] = []
+    for msg in msgs:
+        role = msg.get("role", "")
+        if role == "system":
+            continue
+        content = msg.get("content", "")
+        if isinstance(content, (dict, list)):
+            parts.extend(_extract_structured_content_parts(role, content))
+        else:
+            parts.append(f"{role}:{_normalize(content)}")
+    return parts
+
+
 def _extract_hetzner_text(record: dict) -> str:
     """Extract conversational text from a HetznerS3 record (any format).
 
     Returns normalized user+assistant text concatenated for hashing.
     """
-    # Format 1: messages array (MASTER, stage1, compiled, supplementary)
     if "messages" in record:
-        msgs = record["messages"]
-        parts: list[str] = []
-        for msg in msgs:
-            role = msg.get("role", "")
-            if role == "system":
-                continue
-            content = msg.get("content", "")
-            if isinstance(content, (dict, list)):
-                content_str = json.dumps(content)
-                # Try to extract conversation from nested JSON
-                if isinstance(content, dict) and "conversation" in content:
-                    for turn in content["conversation"]:
-                        t_role = turn.get("role", "")
-                        t_content = turn.get("content", "")
-                        parts.append(f"{t_role}:{_normalize(t_content)}")
-                elif isinstance(content, dict) and "instructions" in content:
-                    parts.append(f"instructions:{_normalize(content['instructions'])}")
-                else:
-                    parts.append(f"{role}:{_normalize(content_str)}")
-            else:
-                parts.append(f"{role}:{_normalize(content)}")
+        parts = _extract_messages_parts(record["messages"])
         return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
-    # Format 2: ULTIMATE_FINAL (no messages, has instructions)
     if "instructions" in record:
         parts = [f"instructions:{_normalize(record['instructions'])}"]
         if record.get("category"):
             parts.append(f"category:{_normalize(record['category'])}")
         return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
-    # Format 3: any other format — hash all string values
-    parts = []
-    for key, val in record.items():
-        if isinstance(val, str) and len(val) > MIN_VALUE_CHARS:
-            parts.append(f"{key}:{_normalize(val)}")
+    parts = [f"{k}:{_normalize(v)}" for k, v in record.items() if isinstance(v, str) and len(v) > MIN_VALUE_CHARS]
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
 
@@ -114,61 +110,43 @@ def _find_hetzner_files() -> list[tuple[str, Path]]:
     return results
 
 
-def main() -> None:
-    # Step 1: Load our deduped hashes
-    print("Loading our deduped records...", file=sys.stderr)
+def _load_our_hashes() -> set[str]:
     our_hashes: set[str] = set()
     with OUR_DEDUPED.open(encoding="utf-8") as f:
         for raw_line in f:
-            line = raw_line.strip()
-            if not line:
-                continue
-            record = json.loads(line)
-            our_hashes.add(_hash_our_record(record))
-    print(f"  Our deduped: {len(our_hashes):,} unique hashes", file=sys.stderr)
+            if line := raw_line.strip():
+                our_hashes.add(_hash_our_record(json.loads(line)))
+    return our_hashes
 
-    # Step 2: Hash all HetznerS3 records
-    hetzner_files = _find_hetzner_files()
-    hetzner_hashes: set[str] = set()
-    hetzner_stats: dict[str, dict] = {}
 
-    print(f"\nHashing {len(hetzner_files)} HetznerS3 files...", file=sys.stderr)
-    for rel_path, fpath in hetzner_files:
-        count = 0
-        try:
-            with fpath.open(encoding="utf-8") as f:
-                for raw_line in f:
-                    line = raw_line.strip()
-                    if not line:
-                        continue
-                    try:
-                        record = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    h = _extract_hetzner_text(record)
-                    hetzner_hashes.add(h)
-                    count += 1
-        except Exception as e:
-            print(f"  ERROR reading {rel_path}: {e}", file=sys.stderr)
+def _hash_hetzner_file(rel_path: str, fpath: Path, hetzner_hashes: set[str]) -> int:
+    count = 0
+    try:
+        with fpath.open(encoding="utf-8") as f:
+            for raw_line in f:
+                line = raw_line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                hetzner_hashes.add(_extract_hetzner_text(record))
+                count += 1
+    except Exception as e:
+        print(f"  ERROR reading {rel_path}: {e}", file=sys.stderr)
+    return count
 
-        hetzner_stats[rel_path] = {"records": count}
-        print(f"  {rel_path}: {count:,} records", file=sys.stderr)
 
-    print(f"\n  HetznerS3 total: {len(hetzner_hashes):,} unique hashes", file=sys.stderr)
-
-    # Step 3: Cross-reference
+def _write_overlap_report(
+    our_hashes: set[str],
+    hetzner_hashes: set[str],
+    hetzner_stats: dict[str, dict],
+) -> Path:
     overlap = our_hashes & hetzner_hashes
     only_ours = our_hashes - hetzner_hashes
     only_hetzner = hetzner_hashes - our_hashes
 
-    print("\nCross-reference results:")
-    print(f"  Our unique:     {len(our_hashes):>10,}")
-    print(f"  HetznerS3 unique: {len(hetzner_hashes):>10,}")
-    print(f"  Overlap:          {len(overlap):>10,} ({len(overlap) / len(our_hashes) * 100:.1f}% of ours)")
-    print(f"  Only in ours:     {len(only_ours):>10,}")
-    print(f"  Only in Hetzner:  {len(only_hetzner):>10,}")
-
-    # Write report
     report_path = OUTPUT_DIR / "hetzner_overlap_report.txt"
     with report_path.open("w", encoding="utf-8") as f:
         f.write("HetznerS3 Overlap Report\n")
@@ -182,7 +160,35 @@ def main() -> None:
         f.write("HetznerS3 files processed:\n")
         for rel_path, stats in sorted(hetzner_stats.items()):
             f.write(f"  {rel_path:60s} {stats['records']:>10,} records\n")
+    return report_path
 
+
+def main() -> None:
+    print("Loading our deduped records...", file=sys.stderr)
+    our_hashes = _load_our_hashes()
+    print(f"  Our deduped: {len(our_hashes):,} unique hashes", file=sys.stderr)
+
+    hetzner_files = _find_hetzner_files()
+    hetzner_hashes: set[str] = set()
+    hetzner_stats: dict[str, dict] = {}
+
+    print(f"\nHashing {len(hetzner_files)} HetznerS3 files...", file=sys.stderr)
+    for rel_path, fpath in hetzner_files:
+        count = _hash_hetzner_file(rel_path, fpath, hetzner_hashes)
+        hetzner_stats[rel_path] = {"records": count}
+        print(f"  {rel_path}: {count:,} records", file=sys.stderr)
+
+    print(f"\n  HetznerS3 total: {len(hetzner_hashes):,} unique hashes", file=sys.stderr)
+
+    overlap = our_hashes & hetzner_hashes
+    print("\nCross-reference results:")
+    print(f"  Our unique:     {len(our_hashes):>10,}")
+    print(f"  HetznerS3 unique: {len(hetzner_hashes):>10,}")
+    print(f"  Overlap:          {len(overlap):>10,} ({len(overlap) / len(our_hashes) * 100:.1f}% of ours)")
+    print(f"  Only in ours:     {len(our_hashes - hetzner_hashes):>10,}")
+    print(f"  Only in Hetzner:  {len(hetzner_hashes - our_hashes):>10,}")
+
+    report_path = _write_overlap_report(our_hashes, hetzner_hashes, hetzner_stats)
     print(f"\nReport: {report_path}")
 
 

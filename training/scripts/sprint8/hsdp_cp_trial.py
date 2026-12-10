@@ -246,6 +246,58 @@ def init_wandb(cfg: HSDPCPTrialConfig) -> tuple[Any, str]:
         return None, f"wandb init failed: {e} (stdout fallback)"
 
 
+def _run_hsdp_mock_step(model: Any, cfg: HSDPCPTrialConfig, cp_triggered: bool) -> dict[str, Any]:
+    # Mini training step: validates the CP trigger threshold + HSDP plumbing.
+    # The mock feeds the FULL sequence to every rank (no seq-sharded attention
+    # collectives here); cp_size only scales the reported per-rank shard size.
+    import torch
+
+    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
+    model.train()
+
+    seq_len = cfg.packed_sequence_size
+    x = torch.randn(cfg.batch_size, seq_len, cfg.mock_dim)
+    # nn.MultiheadAttention in Sequential returns (attn_output, attn_weights);
+    # use functional forward to flatten. Use model(x) and accept tuple output.
+    out = model(x)
+    while isinstance(out, tuple):
+        out = out[0]
+    loss = out.sum()
+    loss.backward()
+    optimizer.step()
+    optimizer.zero_grad(set_to_none=True)
+
+    step_metric = {
+        "train/loss": float(loss.detach().cpu()),
+        "train/lr": cfg.learning_rate,
+        "cp/size": cfg.cp_size,
+        "cp/triggered": cp_triggered,
+        "hsdp/group_size": cfg.hybrid_shard_group_size,
+        "hsdp/replicate_size": cfg.dp_replicate_size,
+        "world_size": cfg.world_size,
+        "context_length": cfg.context_length,
+    }
+    print(
+        f"[PIX-4350] step 1 loss={step_metric['train/loss']:.4f} "
+        f"(cp_shard_seqs={seq_len // cfg.cp_size}/rank; trigger/config check only — "
+        "no seq-sharded collectives in this mock)"
+    )
+    return step_metric
+
+
+def _teardown_hsdp_trial(wandb_run: Any) -> None:
+    if wandb_run is not None:
+        with contextlib.suppress(Exception):
+            wandb_run.finish()
+    try:
+        import torch.distributed as dist
+
+        if dist.is_available() and dist.is_initialized():
+            dist.destroy_process_group()
+    except Exception:
+        pass
+
+
 def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
     print(
         f"[PIX-4350] HSDP+CP trial config: model={cfg.model_name} cp={cfg.cp_size} "
@@ -266,6 +318,8 @@ def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
 
     try:
         import torch
+
+        del torch
     except ImportError:
         print("[PIX-4350] FAIL: torch not installed")
         return 3
@@ -302,59 +356,14 @@ def run_hsdp_cp_trial(cfg: HSDPCPTrialConfig) -> int:
         print("[PIX-4350] FAIL: HSDP sharding failed")
         return 1
 
-    # Mini training step: validates the CP trigger threshold + HSDP plumbing.
-    # The mock feeds the FULL sequence to every rank (no seq-sharded attention
-    # collectives here); cp_size only scales the reported per-rank shard size.
-    import torch
-
-    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
-    model.train()
-
-    seq_len = cfg.packed_sequence_size
-    x = torch.randn(cfg.batch_size, seq_len, cfg.mock_dim)
-    # nn.MultiheadAttention in Sequential returns (attn_output, attn_weights);
-    # use functional forward to flatten. Use model(x) and accept tuple output.
-    out = model(x)
-    while isinstance(out, tuple):
-        out = out[0]
-    loss = out.sum()
-    loss.backward()
-    optimizer.step()
-    optimizer.zero_grad(set_to_none=True)
-
-    step_metric = {
-        "train/loss": float(loss.detach().cpu()),
-        "train/lr": cfg.learning_rate,
-        "cp/size": cfg.cp_size,
-        "cp/triggered": cp_triggered,
-        "hsdp/group_size": cfg.hybrid_shard_group_size,
-        "hsdp/replicate_size": cfg.dp_replicate_size,
-        "world_size": cfg.world_size,
-        "context_length": cfg.context_length,
-    }
-    print(
-        f"[PIX-4350] step 1 loss={step_metric['train/loss']:.4f} "
-        f"(cp_shard_seqs={seq_len // cfg.cp_size}/rank; trigger/config check only — "
-        "no seq-sharded collectives in this mock)"
-    )
-
+    step_metric = _run_hsdp_mock_step(model, cfg, cp_triggered)
     if wandb_run is not None:
         try:
             wandb_run.log(step_metric)
         except Exception as e:
             print(f"[PIX-4350] wandb log failed: {e}")
 
-    if wandb_run is not None:
-        with contextlib.suppress(Exception):
-            wandb_run.finish()
-    try:
-        import torch.distributed as dist
-
-        if dist.is_available() and dist.is_initialized():
-            dist.destroy_process_group()
-    except Exception:
-        pass
-
+    _teardown_hsdp_trial(wandb_run)
     print("[PIX-4350] OK: HSDP+CP trial skeleton completed (mesh + sharding + CP split + 1 train step + teardown)")
     return 0
 

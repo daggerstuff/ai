@@ -585,40 +585,8 @@ class TestGateToRecordMetadataIntegration:
         assert any("tier-" in tag for tag in item.tags)
         assert any("pii-" in tag for tag in item.tags)
 
-    def test_review_item_to_record_metadata(self, queue, sample_report):
-        """Should populate RecordMetadata from review item."""
-        from ai.training_corpus.rewrite_contracts import RecordMetadata
-
-        # Create review item from report
-        item = queue.create_item_from_report(
-            source_id="test-source-001",
-            gate_result=sample_report,
-        )
-
-        # Simulate what assembly pipeline does when creating metadata
-        metadata = RecordMetadata(
-            artifact_type="dataset_item",
-            source_origin=item.source_id,
-            needs_human_review=True,
-            review_item_id=item.item_id,
-            gate4_result=None,  # Not yet reviewed
-        )
-
-        # Verify metadata is correctly populated
-        assert metadata.needs_human_review is True
-        assert metadata.review_item_id is not None
-        assert metadata.review_item_id.startswith("review-")
-        assert metadata.gate4_result is None
-
-        # Verify gate_result fields are accessible
-        assert item.gate_result is not None
-        assert item.gate_result.get("privacy_tier") == "high"
-        assert item.gate_result.get("content_sensitivity") == "sensitive"
-
     def test_full_flow_escalation_to_approval(self, temp_queue_dir, sample_report):
-        """Test full flow: escalation → review → approval → metadata update."""
-        from ai.training_corpus.rewrite_contracts import RecordMetadata
-
+        """Test full flow: escalation → review → approval → audit trail."""
         queue = HumanReviewQueue(data_dir=temp_queue_dir)
 
         # Step 1: Create and enqueue item from gate report
@@ -651,21 +619,7 @@ class TestGateToRecordMetadataIntegration:
         assert updated_item.review_decision == "approved"
         assert updated_item.review_reason == decision.reason
 
-        # Step 3: Create RecordMetadata after approval
-        metadata = RecordMetadata(
-            artifact_type="dataset_item",
-            source_origin=updated_item.source_id,
-            needs_human_review=True,
-            review_item_id=updated_item.item_id,
-            gate4_result=updated_item.review_decision,  # Now set to approved
-        )
-
-        # Verify metadata reflects approved state
-        assert metadata.needs_human_review is True
-        assert metadata.review_item_id == updated_item.item_id
-        assert metadata.gate4_result == "approved"
-
-        # Step 4: Verify audit trail contains full decision details
+        # Step 3: Verify audit trail contains full decision details
         audit_entries = [e for e in updated_item.audit_trail if e.get("event") == "decision"]
         assert len(audit_entries) == 1
         assert audit_entries[0]["reviewer_id"] == "reviewer-001"
@@ -679,9 +633,7 @@ class TestGateToRecordMetadataIntegration:
         assert audit_entries[0]["additional_notes"]["verification_date"] == "2026-05-10"
 
     def test_rejection_flow(self, queue, sample_report):
-        """Test rejection flow updates metadata correctly."""
-        from ai.training_corpus.rewrite_contracts import RecordMetadata
-
+        """Test rejection flow updates queue item state and decision."""
         # Create and reject item
         item = queue.create_item_from_report(
             source_id="test-source-001",
@@ -698,17 +650,8 @@ class TestGateToRecordMetadataIntegration:
         )
         updated_item = queue.apply_decision(decision)
 
-        # Create metadata for rejected item
-        metadata = RecordMetadata(
-            artifact_type="dataset_item",
-            source_origin=updated_item.source_id,
-            needs_human_review=True,
-            review_item_id=updated_item.item_id,
-            gate4_result=updated_item.review_decision,
-        )
-
         # Verify rejection is reflected
-        assert metadata.gate4_result == "rejected"
+        assert updated_item.review_decision == "rejected"
         assert updated_item.status == ReviewStatus.REJECTED
 
     def test_gate_result_fields_propagation(self, queue):

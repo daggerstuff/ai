@@ -257,26 +257,10 @@ class ProgressTracker:
             if not progress_config:
                 raise ResourceNotFoundError(f"Progress tracking not found for execution {execution_id}")
 
-            # Update stage progress
-            stage_progress = progress_config["stage_progress"][stage_name]
-
-            # Update status and timing
-            if status == "started" and stage_progress["status"] == "pending":
-                stage_progress["start_time"] = datetime.now(UTC).isoformat()
-            elif status in ["completed", "failed"] and not stage_progress["end_time"]:
-                stage_progress["end_time"] = datetime.now(UTC).isoformat()
-                if stage_progress["start_time"]:
-                    start_time = datetime.fromisoformat(stage_progress["start_time"])
-                    stage_progress["duration_seconds"] = (datetime.now(UTC) - start_time).total_seconds()
-
-            stage_progress["status"] = status
-            stage_progress["progress_percent"] = progress_percent
-            stage_progress["current_operation"] = update.current_operation
-
-            if update.operations_completed is not None:
-                stage_progress["operations_completed"] = update.operations_completed
-            if update.total_operations is not None:
-                stage_progress["total_operations"] = update.total_operations
+            self._apply_stage_update(
+                progress_config["stage_progress"][stage_name],
+                update,
+            )
 
             # Calculate overall progress
             progress_config["overall_progress"] = self._calculate_overall_progress(progress_config["stage_progress"])
@@ -327,6 +311,31 @@ class ProgressTracker:
         except Exception as e:
             self.logger.error(f"Failed to update stage progress: {e}")
             raise ProgressTrackingError(f"Progress update failed: {e!s}") from e
+
+    @staticmethod
+    def _apply_stage_update(
+        stage_progress: dict[str, Any],
+        update: StageProgressUpdate,
+    ) -> None:
+        """Mutate one stage's progress record in place."""
+        status = update.status
+        # Update status and timing
+        if status == "started" and stage_progress["status"] == "pending":
+            stage_progress["start_time"] = datetime.now(UTC).isoformat()
+        elif status in ["completed", "failed"] and not stage_progress["end_time"]:
+            stage_progress["end_time"] = datetime.now(UTC).isoformat()
+            if stage_progress["start_time"]:
+                start_time = datetime.fromisoformat(stage_progress["start_time"])
+                stage_progress["duration_seconds"] = (datetime.now(UTC) - start_time).total_seconds()
+
+        stage_progress["status"] = status
+        stage_progress["progress_percent"] = update.progress_percent
+        stage_progress["current_operation"] = update.current_operation
+
+        if update.operations_completed is not None:
+            stage_progress["operations_completed"] = update.operations_completed
+        if update.total_operations is not None:
+            stage_progress["total_operations"] = update.total_operations
 
     async def update_operation_progress(
         self,

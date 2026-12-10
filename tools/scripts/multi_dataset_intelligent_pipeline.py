@@ -274,6 +274,34 @@ class MultiDatasetIntelligentPipeline:
 
         return ""
 
+    def _record_quality_bucket(self, quality: float) -> None:
+        """Increment quality tier counter for a processed conversation."""
+        if quality >= QUALITY_GOOD_THRESHOLD:
+            self.stats.high_quality += 1
+        elif quality >= QUALITY_ACCEPTABLE_THRESHOLD:
+            self.stats.medium_quality += 1
+        else:
+            self.stats.low_quality += 1
+
+    def _process_raw_item(self, item: dict, content: str) -> dict | None:
+        """Run the intelligent agent on a raw conversation item and update stats."""
+        if "text" not in item:
+            item["text"] = content
+
+        processed_item, _status = self.process_segment_with_agent(item)
+        if not processed_item:
+            return None
+
+        self.stats.processed_conversations += 1
+        method = processed_item["metadata"]["analysis"]["generation_method"]
+        if method == "extracted":
+            self.stats.extracted_questions += 1
+        else:
+            self.stats.contextual_questions += 1
+
+        self._record_quality_bucket(processed_item.get("computed_quality", 0.0))
+        return processed_item
+
     def process_dataset_source(self, source_name: str, files: list[Path]) -> list[dict]:
         """Process all files from a dataset source"""
         logger.info(f"🔄 Processing {source_name} ({len(files)} files)")
@@ -282,53 +310,23 @@ class MultiDatasetIntelligentPipeline:
         processed_conversations = []
 
         for file_path in files:
-            if file_path.suffix.lower() == ".json":
-                conversations = self.load_conversation_data(file_path, "json")
-            else:
-                conversations = self.load_conversation_data(file_path, "transcript")
-
-            for item in conversations:
-                # Extract content for deduplication
+            data_type = "json" if file_path.suffix.lower() == ".json" else "transcript"
+            for item in self.load_conversation_data(file_path, data_type):
                 content = self.extract_conversation_content(item)
                 if not content or len(content.strip()) < MIN_CONTENT_LENGTH:
                     continue
-
-                # Check for duplicates
                 if self.is_duplicate_content(content):
                     self.stats.duplicates_removed += 1
                     continue
 
-                # Process with intelligent agent if it's raw content
                 if source.type == "transcript" or "conversations" not in item:
-                    # Apply intelligent processing to raw content
-                    if "text" not in item:
-                        item["text"] = content
-
-                    processed_item, _status = self.process_segment_with_agent(item)
+                    processed_item = self._process_raw_item(item, content)
                     if processed_item:
                         processed_conversations.append(processed_item)
-                        self.stats.processed_conversations += 1
-
-                        # Track generation method
-                        method = processed_item["metadata"]["analysis"]["generation_method"]
-                        if method == "extracted":
-                            self.stats.extracted_questions += 1
-                        else:
-                            self.stats.contextual_questions += 1
-
-                        # Track quality
-                        quality = processed_item.get("computed_quality", 0.0)
-                        if quality >= QUALITY_GOOD_THRESHOLD:
-                            self.stats.high_quality += 1
-                        elif quality >= QUALITY_ACCEPTABLE_THRESHOLD:
-                            self.stats.medium_quality += 1
-                        else:
-                            self.stats.low_quality += 1
-                # Already processed conversation - validate and include
                 elif self.validate_existing_conversation(item):
                     processed_conversations.append(item)
                     self.stats.processed_conversations += 1
-                    self.stats.high_quality += 1  # Assume existing are good quality
+                    self.stats.high_quality += 1
 
         logger.info(f"  ✅ {source_name}: {len(processed_conversations)} conversations processed")
         return processed_conversations

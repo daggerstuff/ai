@@ -19,6 +19,7 @@ Based on the DeepRare architecture (arXiv 2506.20430).
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 from difflib import SequenceMatcher
 from typing import TYPE_CHECKING
 
@@ -60,6 +61,18 @@ _FUZZY_THRESHOLD: float = 0.75
 
 # Hypothesis-generation threshold — preserve exact value.
 MIN_HYPOTHESIS_PROBABILITY = 0.05
+
+
+@dataclass(frozen=True)
+class _ReasoningContext:
+    """Inputs needed to assemble a symptom-analysis reasoning trace."""
+
+    symptom_names: list[str]
+    match_fractions: dict[str, float]
+    pathognomonic: list[str]
+    clusters: list[list[str]]
+    temporal: str
+    case: PatientCase
 
 
 class SymptomAnalyzer:
@@ -167,12 +180,14 @@ class SymptomAnalyzer:
         new_hypotheses.sort(key=lambda h: h.posterior_probability, reverse=True)
 
         reasoning = self._build_reasoning(
-            symptom_names,
-            match_fractions,
-            pathognomonic_found,
-            symptom_clusters,
-            temporal_analysis,
-            case,
+            _ReasoningContext(
+                symptom_names=symptom_names,
+                match_fractions=match_fractions,
+                pathognomonic=pathognomonic_found,
+                clusters=symptom_clusters,
+                temporal=temporal_analysis,
+                case=case,
+            )
         )
 
         return SymptomAnalysisResult(
@@ -390,30 +405,26 @@ class SymptomAnalyzer:
         }
         return priors.get(rarity, 0.01)
 
-    def _build_reasoning(
-        self,
-        symptom_names: list[str],
-        match_fractions: dict[str, float],
-        pathognomonic: list[str],
-        clusters: list[list[str]],
-        temporal: str,
-        case: PatientCase,
-    ) -> str:
+    def _build_reasoning(self, context: _ReasoningContext) -> str:
         """Build a narrative reasoning trace for transparency."""
-        parts: list[str] = []
-        parts.append(f"Analyzed {len(symptom_names)} presenting symptoms for {case.patient_age}yo {case.patient_sex}.")
+        parts: list[str] = [
+            f"Analyzed {len(context.symptom_names)} presenting symptoms for "
+            f"{context.case.patient_age}yo {context.case.patient_sex}."
+        ]
 
-        if pathognomonic:
-            parts.append(f"Identified {len(pathognomonic)} pathognomonic symptom(s): {', '.join(pathognomonic)}.")
+        if context.pathognomonic:
+            parts.append(
+                f"Identified {len(context.pathognomonic)} pathognomonic symptom(s): {', '.join(context.pathognomonic)}."
+            )
 
-        top_matches = sorted(match_fractions.items(), key=lambda x: x[1], reverse=True)[:5]
+        top_matches = sorted(context.match_fractions.items(), key=lambda x: x[1], reverse=True)[:5]
         if top_matches:
             match_str = ", ".join(f"{n} ({f:.2f})" for n, f in top_matches)
             parts.append(f"Top disease matches: {match_str}.")
 
-        if clusters:
-            parts.append(f"Identified {len(clusters)} symptom cluster(s).")
+        if context.clusters:
+            parts.append(f"Identified {len(context.clusters)} symptom cluster(s).")
 
-        parts.append(f"Temporal analysis: {temporal}")
+        parts.append(f"Temporal analysis: {context.temporal}")
 
         return " ".join(parts)

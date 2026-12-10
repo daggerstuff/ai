@@ -5,6 +5,7 @@ Service layer for connecting journal research system to training pipeline orches
 """
 
 import logging
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,6 +29,17 @@ except ImportError:
     PIPELINE_ORCHESTRATOR_AVAILABLE = False
     PipelineOrchestrator = None
     logger.warning("PipelineOrchestrator not available (optional dependency)")
+
+
+@dataclass
+class DatasetIntegrationRequest:
+    """Payload for integrating a session dataset into the training pipeline."""
+
+    source_id: str
+    acquired_dataset: dict[str, Any]
+    evaluation: dict[str, Any] | None = None
+    integration_plan: dict[str, Any] | None = None
+    auto_integrate: bool = True
 
 
 class TrainingPipelineService:
@@ -67,26 +79,19 @@ class TrainingPipelineService:
     async def integrate_dataset(
         self,
         session_id: str,
-        source_id: str,
-        acquired_dataset: dict[str, Any],
-        evaluation: dict[str, Any] | None = None,
-        integration_plan: dict[str, Any] | None = None,
-        auto_integrate: bool = True,
+        request: DatasetIntegrationRequest,
     ) -> dict[str, Any]:
         """
         Integrate a dataset into the training pipeline.
 
         Args:
             session_id: Research session ID
-            source_id: Dataset source ID
-            acquired_dataset: Acquired dataset dictionary
-            evaluation: Optional evaluation dictionary
-            integration_plan: Optional integration plan dictionary
-            auto_integrate: Whether to automatically trigger integration
+            request: Dataset integration payload
 
         Returns:
             Integration result dictionary
         """
+        source_id = request.source_id
         if not self.pipeline_orchestrator:
             return {
                 "success": False,
@@ -94,7 +99,7 @@ class TrainingPipelineService:
                 "source_id": source_id,
             }
 
-        if not auto_integrate:
+        if not request.auto_integrate:
             return {
                 "success": False,
                 "error": "Auto-integration disabled",
@@ -103,9 +108,11 @@ class TrainingPipelineService:
 
         try:
             # Convert dictionaries to model objects
-            acquired_dataset_obj = self._dict_to_acquired_dataset(acquired_dataset)
-            evaluation_obj = self._dict_to_evaluation(evaluation) if evaluation else None
-            integration_plan_obj = self._dict_to_integration_plan(integration_plan) if integration_plan else None
+            acquired_dataset_obj = self._dict_to_acquired_dataset(request.acquired_dataset)
+            evaluation_obj = self._dict_to_evaluation(request.evaluation) if request.evaluation else None
+            integration_plan_obj = (
+                self._dict_to_integration_plan(request.integration_plan) if request.integration_plan else None
+            )
 
             # Register with training pipeline
             # Extract evaluation details safely

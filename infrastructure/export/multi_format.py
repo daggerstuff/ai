@@ -170,23 +170,24 @@ class MultiFormatExporter:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         # Route to appropriate exporter
+        exporters = {
+            ExportFormat.JSONL: self._export_jsonl,
+            ExportFormat.JSON: self._export_json,
+            ExportFormat.CSV: self._export_csv,
+            ExportFormat.PARQUET: self._export_parquet,
+        }
         try:
-            if export_format == ExportFormat.JSONL:
-                return self._export_jsonl(dataset_path, output_path, config)
-            if export_format == ExportFormat.JSON:
-                return self._export_json(dataset_path, output_path, config)
-            if export_format == ExportFormat.CSV:
-                return self._export_csv(dataset_path, output_path, config)
-            if export_format == ExportFormat.PARQUET:
-                return self._export_parquet(dataset_path, output_path, config)
-            return ExportResult(
-                success=False,
-                output_path=output_path,
-                export_format=export_format,
-                records_exported=0,
-                bytes_written=0,
-                errors=[f"Unsupported format: {export_format}"],
-            )
+            exporter = exporters.get(export_format)
+            if exporter is None:
+                return ExportResult(
+                    success=False,
+                    output_path=output_path,
+                    export_format=export_format,
+                    records_exported=0,
+                    bytes_written=0,
+                    errors=[f"Unsupported format: {export_format}"],
+                )
+            return exporter(dataset_path, output_path, config)
         except Exception as e:
             self.logger.error(f"Export failed: {e}")
             return ExportResult(

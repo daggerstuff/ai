@@ -62,6 +62,17 @@ class IntegrityViolation:
     field_path: str | None = None
 
 
+@dataclass(frozen=True)
+class IntegrityConfig:
+    """Configuration limits and options for record integrity checks."""
+
+    max_tokens_per_message: int = DEFAULT_MAX_TOKENS_PER_MESSAGE
+    max_tokens_per_conversation: int = DEFAULT_MAX_TOKENS_PER_CONVERSATION
+    max_message_chars: int = DEFAULT_MAX_MESSAGE_LENGTH_CHARS
+    check_v7_metadata: bool = True
+    shard_file: str | None = None
+
+
 @dataclass
 class IntegrityReport:
     """Full integrity report for a V7 dataset."""
@@ -73,26 +84,10 @@ class IntegrityReport:
     violations: list[IntegrityViolation] = field(default_factory=list)
     passed: bool = True
 
-    def add_violation(
-        self,
-        severity: str,
-        check: str,
-        message: str,
-        record_index: int,
-        shard_file: str | None = None,
-        field_path: str | None = None,
-    ) -> None:
-        v = IntegrityViolation(
-            severity=severity,
-            check=check,
-            message=message,
-            record_index=record_index,
-            shard_file=shard_file,
-            field_path=field_path,
-        )
-        self.violations.append(v)
+    def add_violation(self, violation: IntegrityViolation) -> None:
+        self.violations.append(violation)
         self.total_violations += 1
-        if severity == "error":
+        if violation.severity == "error":
             self.errors += 1
             self.passed = False
         else:
@@ -201,17 +196,13 @@ def _check_v7_metadata(record: dict) -> str | None:
 def check_record(
     record: dict,
     index: int,
-    *,
-    max_tokens_per_message: int = DEFAULT_MAX_TOKENS_PER_MESSAGE,
-    max_tokens_per_conversation: int = DEFAULT_MAX_TOKENS_PER_CONVERSATION,
-    max_message_chars: int = DEFAULT_MAX_MESSAGE_LENGTH_CHARS,
-    check_v7_metadata: bool = True,
-    shard_file: str | None = None,
+    config: IntegrityConfig | None = None,
 ) -> list[IntegrityViolation]:
     """Run all integrity checks on a single record.
 
     Returns a list of violations (empty if the record passes all checks).
     """
+    cfg = config or IntegrityConfig()
     violations: list[IntegrityViolation] = []
 
     def _add(severity: str, check: str, message: str, field_path: str | None = None) -> None:
@@ -221,7 +212,7 @@ def check_record(
                 check=check,
                 message=message,
                 record_index=index,
-                shard_file=shard_file,
+                shard_file=cfg.shard_file,
                 field_path=field_path,
             )
         )
@@ -242,9 +233,9 @@ def check_record(
     # 3. Token limits
     token_err = _check_token_limits(
         messages,
-        max_tokens_per_message,
-        max_tokens_per_conversation,
-        max_message_chars,
+        cfg.max_tokens_per_message,
+        cfg.max_tokens_per_conversation,
+        cfg.max_message_chars,
     )
     if token_err:
         _add("error", "token_limits", token_err)
@@ -259,7 +250,7 @@ def check_record(
             _add("error", "utf8_encoding", utf8_err, f"messages[{i}].content")
 
     # 5. V7 metadata completeness
-    if check_v7_metadata:
+    if cfg.check_v7_metadata:
         meta_err = _check_v7_metadata(record)
         if meta_err:
             _add("warning", "v7_metadata", meta_err)
@@ -298,23 +289,34 @@ def run_integrity_test(
         files = [f for f in files if not f.name.endswith(("report.jsonl", "rejection_log.jsonl", "stats.json"))]
     else:
         report.add_violation(
-            "error",
-            "file_access",
-            f"Path not found or not a JSONL: {path}",
-            -1,
+            IntegrityViolation(
+                severity="error",
+                check="file_access",
+                message=f"Path not found or not a JSONL: {path}",
+                record_index=-1,
+            )
         )
         return report
 
     if not files:
         report.add_violation(
-            "error",
-            "file_access",
-            f"No JSONL files found in {path}",
-            -1,
+            IntegrityViolation(
+                severity="error",
+                check="file_access",
+                message=f"No JSONL files found in {path}",
+                record_index=-1,
+            )
         )
         return report
 
     for jsonl_file in files:
+        cfg = IntegrityConfig(
+            max_tokens_per_message=max_tokens_per_message,
+            max_tokens_per_conversation=max_tokens_per_conversation,
+            max_message_chars=max_message_chars,
+            check_v7_metadata=check_v7_metadata,
+            shard_file=str(jsonl_file),
+        )
         with jsonl_file.open("r", encoding="utf-8") as f:
             for line_num, raw_line in enumerate(f):
                 line = raw_line.strip()
@@ -328,42 +330,30 @@ def run_integrity_test(
                     record = json.loads(line)
                 except json.JSONDecodeError as e:
                     report.add_violation(
-                        "error",
-                        "json_parse",
-                        f"Invalid JSON at line {line_num + 1}: {e}",
-                        record_index,
-                        str(jsonl_file),
+                        IntegrityViolation(
+                            severity="error",
+                            check="json_parse",
+                            message=f"Invalid JSON at line {line_num + 1}: {e}",
+                            record_index=record_index,
+                            shard_file=str(jsonl_file),
+                        )
                     )
                     continue
 
                 if not isinstance(record, dict):
                     report.add_violation(
-                        "error",
-                        "json_parse",
-                        f"Record is not a JSON object at line {line_num + 1}",
-                        record_index,
-                        str(jsonl_file),
+                        IntegrityViolation(
+                            severity="error",
+                            check="json_parse",
+                            message=f"Record is not a JSON object at line {line_num + 1}",
+                            record_index=record_index,
+                            shard_file=str(jsonl_file),
+                        )
                     )
                     continue
 
-                violations = check_record(
-                    record,
-                    record_index,
-                    max_tokens_per_message=max_tokens_per_message,
-                    max_tokens_per_conversation=max_tokens_per_conversation,
-                    max_message_chars=max_message_chars,
-                    check_v7_metadata=check_v7_metadata,
-                    shard_file=str(jsonl_file),
-                )
-
-                for v in violations:
-                    report.violations.append(v)
-                    report.total_violations += 1
-                    if v.severity == "error":
-                        report.errors += 1
-                        report.passed = False
-                    else:
-                        report.warnings += 1
+                for v in check_record(record, record_index, cfg):
+                    report.add_violation(v)
 
     return report
 

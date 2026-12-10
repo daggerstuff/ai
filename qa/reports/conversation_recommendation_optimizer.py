@@ -975,39 +975,20 @@ class ConversationRecommendationOptimizer:
             },
         }
 
-    def _create_recommendation_visualizations(
-        self,
-        performance_analysis: dict[str, Any],
-        recommendations: dict[str, Any],
-        benchmarks: dict[str, Any],
-    ):
-        """Create visualizations for recommendations and optimization"""
-
-        plt.style.use("default")
-        fig, axes = plt.subplots(2, 3, figsize=(18, 12))
-        fig.suptitle(
-            "Conversation Recommendation and Optimization Analysis",
-            fontsize=16,
-            fontweight="bold",
-        )
-
-        # 1. Performance Gap Analysis
-        gaps = performance_analysis["benchmark_comparison"]
+    @staticmethod
+    def _plot_performance_gaps(ax, gaps: dict[str, Any]) -> None:
         gap_names = list(gaps.keys())
         gap_values = list(gaps.values())
-
         colors = ["red" if gap < 0 else "green" for gap in gap_values]
-        bars = axes[0, 0].bar(range(len(gap_names)), gap_values, color=colors, alpha=0.7)
-        axes[0, 0].set_title("Performance Gaps vs Benchmarks")
-        axes[0, 0].set_ylabel("Gap Size")
-        axes[0, 0].set_xticks(range(len(gap_names)))
-        axes[0, 0].set_xticklabels([name.replace("_", " ").title() for name in gap_names], rotation=45)
-        axes[0, 0].axhline(y=0, color="black", linestyle="-", alpha=0.3)
-
-        # Add value labels
+        bars = ax.bar(range(len(gap_names)), gap_values, color=colors, alpha=0.7)
+        ax.set_title("Performance Gaps vs Benchmarks")
+        ax.set_ylabel("Gap Size")
+        ax.set_xticks(range(len(gap_names)))
+        ax.set_xticklabels([name.replace("_", " ").title() for name in gap_names], rotation=45)
+        ax.axhline(y=0, color="black", linestyle="-", alpha=0.3)
         for bar, value in zip(bars, gap_values, strict=False):
             height = bar.get_height()
-            axes[0, 0].text(
+            ax.text(
                 bar.get_x() + bar.get_width() / 2.0,
                 height + (0.1 if height >= 0 else -0.3),
                 f"{value:.1f}",
@@ -1015,40 +996,36 @@ class ConversationRecommendationOptimizer:
                 va="bottom" if height >= 0 else "top",
             )
 
-        # 2. Recommendation Categories
+    @staticmethod
+    def _plot_recommendation_categories(ax, recommendations: dict[str, Any]) -> None:
         rec_categories = list(recommendations.keys())
-        rec_counts = []
-
-        for category in rec_categories:
-            count = sum(len(rec_list) for rec_list in recommendations[category].values() if isinstance(rec_list, list))
-            rec_counts.append(count)
-
-        axes[0, 1].bar(range(len(rec_categories)), rec_counts, color="skyblue", alpha=0.8)
-        axes[0, 1].set_title("Recommendations by Category")
-        axes[0, 1].set_ylabel("Number of Recommendations")
-        axes[0, 1].set_xticks(range(len(rec_categories)))
-        axes[0, 1].set_xticklabels([cat.replace("_", " ").title() for cat in rec_categories], rotation=45)
-
-        # Add count labels
+        rec_counts = [
+            sum(len(rec_list) for rec_list in recommendations[cat].values() if isinstance(rec_list, list))
+            for cat in rec_categories
+        ]
+        ax.bar(range(len(rec_categories)), rec_counts, color="skyblue", alpha=0.8)
+        ax.set_title("Recommendations by Category")
+        ax.set_ylabel("Number of Recommendations")
+        ax.set_xticks(range(len(rec_categories)))
+        ax.set_xticklabels([cat.replace("_", " ").title() for cat in rec_categories], rotation=45)
         for i, count in enumerate(rec_counts):
-            axes[0, 1].text(i, count + 0.1, str(count), ha="center", va="bottom")
+            ax.text(i, count + 0.1, str(count), ha="center", va="bottom")
 
-        # 3. Quality Distribution
+    @staticmethod
+    def _plot_quality_distribution_pie(ax, performance_analysis: dict[str, Any]) -> None:
         improvement_needed = performance_analysis["improvement_needed_percentage"]
-        meeting_standards = 100 - improvement_needed
-
-        sizes = [improvement_needed, meeting_standards]
-        labels = ["Needs Improvement", "Meets Standards"]
-        colors = ["#FF6B6B", "#4ECDC4"]
-
-        _wedges, _texts, _autotexts = axes[0, 2].pie(
-            sizes, labels=labels, autopct="%1.1f%%", colors=colors, startangle=90
+        sizes = [improvement_needed, 100 - improvement_needed]
+        ax.pie(
+            sizes,
+            labels=["Needs Improvement", "Meets Standards"],
+            autopct="%1.1f%%",
+            colors=["#FF6B6B", "#4ECDC4"],
+            startangle=90,
         )
-        axes[0, 2].set_title("Current Quality Distribution")
+        ax.set_title("Current Quality Distribution")
 
-        # 4. Benchmark Comparison
-        current_metrics = performance_analysis["current_metrics"]
-
+    @staticmethod
+    def _plot_benchmark_comparison(ax, current_metrics: dict[str, Any], benchmarks: dict[str, Any]) -> None:
         metrics = ["avg_flesch_score", "avg_question_density", "avg_empathy_density"]
         current_values = [current_metrics.get(metric, 0) for metric in metrics]
         benchmark_values = [
@@ -1056,102 +1033,75 @@ class ConversationRecommendationOptimizer:
             benchmarks["engagement"]["target_question_density"],
             benchmarks["engagement"]["target_empathy_density"],
         ]
-
         x = np.arange(len(metrics))
         width = 0.35
-
-        bars1 = axes[1, 0].bar(
-            x - width / 2,
-            current_values,
-            width,
-            label="Current",
-            color="lightcoral",
-            alpha=0.8,
-        )
-        bars2 = axes[1, 0].bar(
-            x + width / 2,
-            benchmark_values,
-            width,
-            label="Benchmark",
-            color="lightblue",
-            alpha=0.8,
-        )
-
-        axes[1, 0].set_title("Current vs Benchmark Metrics")
-        axes[1, 0].set_ylabel("Metric Value")
-        axes[1, 0].set_xticks(x)
-        axes[1, 0].set_xticklabels([m.replace("avg_", "").replace("_", " ").title() for m in metrics])
-        axes[1, 0].legend()
-
-        # Add value labels
-        for bars in [bars1, bars2]:
+        bars1 = ax.bar(x - width / 2, current_values, width, label="Current", color="lightcoral", alpha=0.8)
+        bars2 = ax.bar(x + width / 2, benchmark_values, width, label="Benchmark", color="lightblue", alpha=0.8)
+        ax.set_title("Current vs Benchmark Metrics")
+        ax.set_ylabel("Metric Value")
+        ax.set_xticks(x)
+        ax.set_xticklabels([m.replace("avg_", "").replace("_", " ").title() for m in metrics])
+        ax.legend()
+        for bars in (bars1, bars2):
             for bar in bars:
-                height = bar.get_height()
-                axes[1, 0].text(
+                ax.text(
                     bar.get_x() + bar.get_width() / 2.0,
-                    height + 0.1,
-                    f"{height:.1f}",
+                    bar.get_height() + 0.1,
+                    f"{bar.get_height():.1f}",
                     ha="center",
                     va="bottom",
                 )
 
-        # 5. Implementation Timeline
+    @staticmethod
+    def _plot_implementation_roadmap(ax) -> None:
         phases = [
             "Immediate\n(0-2 weeks)",
             "Foundation\n(2-8 weeks)",
             "Enhancement\n(2-4 months)",
             "Excellence\n(4-12 months)",
         ]
-        progress = [100, 75, 50, 25]  # Expected progress completion
-
-        bars = axes[1, 1].bar(
-            phases,
-            progress,
-            color=["#FF6B6B", "#FFA07A", "#98D8C8", "#87CEEB"],
-            alpha=0.8,
-        )
-        axes[1, 1].set_title("Implementation Roadmap")
-        axes[1, 1].set_ylabel("Expected Progress (%)")
-        axes[1, 1].set_ylim(0, 100)
-
-        # Add progress labels
+        progress = [100, 75, 50, 25]
+        bars = ax.bar(phases, progress, color=["#FF6B6B", "#FFA07A", "#98D8C8", "#87CEEB"], alpha=0.8)
+        ax.set_title("Implementation Roadmap")
+        ax.set_ylabel("Expected Progress (%)")
+        ax.set_ylim(0, 100)
         for bar, prog in zip(bars, progress, strict=False):
-            height = bar.get_height()
-            axes[1, 1].text(
-                bar.get_x() + bar.get_width() / 2.0,
-                height + 1,
-                f"{prog}%",
-                ha="center",
-                va="bottom",
-            )
+            ax.text(bar.get_x() + bar.get_width() / 2.0, bar.get_height() + 1, f"{prog}%", ha="center", va="bottom")
 
-        # 6. Priority Areas Heatmap
-        priority_areas = [
-            "Readability",
-            "Engagement",
-            "Empathy",
-            "Structure",
-            "Quality",
-        ]
+    @staticmethod
+    def _plot_priority_areas_heatmap(ax, gaps: dict[str, Any]) -> None:
+        priority_areas = ["Readability", "Engagement", "Empathy", "Structure", "Quality"]
         priority_scores = [abs(gaps.get(f"{area.lower()}_gap", 0)) for area in priority_areas]
-
-        # Normalize scores for heatmap
         max_score = max(priority_scores) if priority_scores else 1
         normalized_scores = [score / max_score for score in priority_scores]
-
-        im = axes[1, 2].imshow([normalized_scores], cmap="Reds", aspect="auto")
-        axes[1, 2].set_title("Priority Areas (Improvement Needed)")
-        axes[1, 2].set_xticks(range(len(priority_areas)))
-        axes[1, 2].set_xticklabels(priority_areas, rotation=45)
-        axes[1, 2].set_yticks([])
-
-        # Add colorbar
-        cbar = plt.colorbar(im, ax=axes[1, 2], orientation="horizontal", pad=0.1)
+        im = ax.imshow([normalized_scores], cmap="Reds", aspect="auto")
+        ax.set_title("Priority Areas (Improvement Needed)")
+        ax.set_xticks(range(len(priority_areas)))
+        ax.set_xticklabels(priority_areas, rotation=45)
+        ax.set_yticks([])
+        cbar = plt.colorbar(im, ax=ax, orientation="horizontal", pad=0.1)
         cbar.set_label("Priority Level")
 
-        plt.tight_layout()
+    def _create_recommendation_visualizations(
+        self,
+        performance_analysis: dict[str, Any],
+        recommendations: dict[str, Any],
+        benchmarks: dict[str, Any],
+    ):
+        """Create visualizations for recommendations and optimization"""
+        plt.style.use("default")
+        fig, axes = plt.subplots(2, 3, figsize=(18, 12))
+        fig.suptitle("Conversation Recommendation and Optimization Analysis", fontsize=16, fontweight="bold")
 
-        # Save the plot
+        gaps = performance_analysis["benchmark_comparison"]
+        self._plot_performance_gaps(axes[0, 0], gaps)
+        self._plot_recommendation_categories(axes[0, 1], recommendations)
+        self._plot_quality_distribution_pie(axes[0, 2], performance_analysis)
+        self._plot_benchmark_comparison(axes[1, 0], performance_analysis["current_metrics"], benchmarks)
+        self._plot_implementation_roadmap(axes[1, 1])
+        self._plot_priority_areas_heatmap(axes[1, 2], gaps)
+
+        plt.tight_layout()
         timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         plt.savefig(
             str(_PROJECT_ROOT / "ai" / "monitoring" / f"recommendation_optimization_{timestamp}.png"),

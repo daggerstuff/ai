@@ -7,6 +7,7 @@ including running pipelines, managing data, and performing batch operations.
 
 import json
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,19 @@ def cli_interface_group(ctx):
     """Direct CLI operations for Pixelated platform."""
     setup_logging(ctx.obj.get("log_level", "INFO"))
     logger.info("CLI interface command group initialized")
+
+
+@dataclass(frozen=True)
+class PipelineRunRequest:
+    """Parameters for a CLI pipeline run."""
+
+    input_file: str
+    pipeline: str
+    output: str | None
+    config: str | None
+    batch_size: int
+    parallel: int
+    dry_run: bool
 
 
 @cli_interface_group.command()
@@ -61,69 +75,81 @@ def cli_interface_group(ctx):
 @click.option("--parallel", default=1, help="Number of parallel workers")
 @click.option("--dry-run", is_flag=True, help="Preview without executing")
 @click.pass_context
-def run(
-    _ctx,
-    input_file: str,
-    pipeline: str,
-    output: str | None,
-    config: str | None,
-    batch_size: int,
-    parallel: int,
-    dry_run: bool,
-):
+def run(_ctx, **kwargs):
     """Run a pipeline directly from CLI."""
     try:
-        config_obj = get_config()
-        auth_manager = AuthManager(config_obj)
-
-        input_path = Path(input_file)
-        output_path = Path(output) if output else Path.cwd() / "output"
-        output_path.mkdir(exist_ok=True)
-
-        # Validate input
-        if not input_path.exists():
-            click.echo(f"❌ Input path not found: {input_file}", err=True)
-            return
-
-        # Load pipeline configuration
-        pipeline_config = {}
-        if config:
-            with open(config) as f:
-                pipeline_config = json.load(f)
-
-        click.echo(f"🚀 Running {pipeline} pipeline...")
-        click.echo(f"📁 Input: {input_path}")
-        click.echo(f"📤 Output: {output_path}")
-        click.echo(f"📊 Batch size: {batch_size}")
-        click.echo(f"⚡ Parallel workers: {parallel}")
-
-        if dry_run:
-            click.echo("🔍 DRY RUN MODE - Preview only:")
-            _preview_pipeline(input_path, pipeline, pipeline_config)
-            return
-
-        # Execute pipeline
-        pipeline_id = _execute_pipeline(
-            auth_manager,
-            input_path,
-            pipeline,
-            pipeline_config,
-            output_path,
-            batch_size,
-            parallel,
+        request = PipelineRunRequest(
+            input_file=kwargs["input_file"],
+            pipeline=kwargs["pipeline"],
+            output=kwargs["output"],
+            config=kwargs["config"],
+            batch_size=kwargs["batch_size"],
+            parallel=kwargs["parallel"],
+            dry_run=kwargs["dry_run"],
         )
-
-        if pipeline_id:
-            click.echo("✅ Pipeline started successfully!")
-            click.echo(f"🆔 Pipeline ID: {pipeline_id}")
-            click.echo(f"📊 Monitor progress with: pixelated cli-interface status --pipeline-id {pipeline_id}")
-        else:
-            click.echo("❌ Pipeline execution failed", err=True)
+        _run_pipeline(request)
 
     except Exception as e:
         logger.error(f"Pipeline execution failed: {e}")
         click.echo(f"❌ Pipeline execution failed: {e}", err=True)
         raise click.Abort() from e
+
+
+def _run_pipeline(request: PipelineRunRequest) -> None:
+    """Execute a pipeline run request."""
+    input_file = request.input_file
+    pipeline = request.pipeline
+    output = request.output
+    config = request.config
+    batch_size = request.batch_size
+    parallel = request.parallel
+    dry_run = request.dry_run
+    config_obj = get_config()
+    auth_manager = AuthManager(config_obj)
+
+    input_path = Path(input_file)
+    output_path = Path(output) if output else Path.cwd() / "output"
+    output_path.mkdir(exist_ok=True)
+
+    # Validate input
+    if not input_path.exists():
+        click.echo(f"❌ Input path not found: {input_file}", err=True)
+        return
+
+    # Load pipeline configuration
+    pipeline_config = {}
+    if config:
+        with open(config) as f:
+            pipeline_config = json.load(f)
+
+    click.echo(f"🚀 Running {pipeline} pipeline...")
+    click.echo(f"📁 Input: {input_path}")
+    click.echo(f"📤 Output: {output_path}")
+    click.echo(f"📊 Batch size: {batch_size}")
+    click.echo(f"⚡ Parallel workers: {parallel}")
+
+    if dry_run:
+        click.echo("🔍 DRY RUN MODE - Preview only:")
+        _preview_pipeline(input_path, pipeline, pipeline_config)
+        return
+
+    # Execute pipeline
+    pipeline_id = _execute_pipeline(
+        auth_manager,
+        input_path,
+        pipeline,
+        pipeline_config,
+        output_path,
+        batch_size,
+        parallel,
+    )
+
+    if pipeline_id:
+        click.echo("✅ Pipeline started successfully!")
+        click.echo(f"🆔 Pipeline ID: {pipeline_id}")
+        click.echo(f"📊 Monitor progress with: pixelated cli-interface status --pipeline-id {pipeline_id}")
+    else:
+        click.echo("❌ Pipeline execution failed", err=True)
 
 
 @cli_interface_group.command()

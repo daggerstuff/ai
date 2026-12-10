@@ -6,6 +6,7 @@ functionality with comprehensive error handling and performance monitoring.
 """
 
 import json
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -18,6 +19,16 @@ from ai.inference.api.techdeck_integration.utils.logger import get_logger, log_p
 
 # Key-part count for stage-prefixed keys — preserve exact value.
 STAGE_KEY_PARTS = 2
+
+
+@dataclass(frozen=True)
+class RedisWriteOptions:
+    """Expiration and condition flags for a Redis SET operation."""
+
+    ex: int | None = None
+    px: int | None = None
+    nx: bool = False
+    xx: bool = False
 
 
 class RedisClient:
@@ -146,10 +157,7 @@ class RedisClient:
         self,
         key: str,
         value: Any,
-        ex: int | None = None,
-        px: int | None = None,
-        nx: bool = False,
-        xx: bool = False,
+        options: RedisWriteOptions | None = None,
     ) -> bool:
         """
         Set value in Redis with optional expiration and conditions.
@@ -157,20 +165,18 @@ class RedisClient:
         Args:
             key: Redis key
             value: Value to store
-            ex: Expiration time in seconds
-            px: Expiration time in milliseconds
-            nx: Set only if key doesn't exist
-            xx: Set only if key exists
+            options: Expiration/condition flags (ex, px, nx, xx)
 
         Returns:
             True if successful, False otherwise
         """
+        opts = options or RedisWriteOptions()
         try:
             # Serialize complex objects to JSON
             if not isinstance(value, (str, int, float, bool)):
                 value = json.dumps(value)
 
-            return self.redis_client.set(key, value, ex=ex, px=px, nx=nx, xx=xx)
+            return self.redis_client.set(key, value, ex=opts.ex, px=opts.px, nx=opts.nx, xx=opts.xx)
 
         except (RedisConnectionError, RedisTimeoutError) as e:
             self.logger.error(f"Redis connection error for key {key}: {e}")
@@ -244,7 +250,7 @@ class RedisClient:
         Returns:
             True if successful
         """
-        return self.set(f"cache:{key}", value, ex=ttl_seconds)
+        return self.set(f"cache:{key}", value, options=RedisWriteOptions(ex=ttl_seconds))
 
     def cache_delete(self, key: str) -> int:
         """
@@ -535,7 +541,7 @@ class RedisCache:
         value = self.get(key)
         if value is None:
             value = factory()
-            self.set(key, value, ttl)
+            self.set(key, value, options=RedisWriteOptions(ex=ttl))
         return value
 
 

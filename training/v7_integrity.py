@@ -60,6 +60,38 @@ def _has_replacement_char(text: str) -> bool:
     return "\ufffd" in text
 
 
+def _validate_single_message(idx: int, msg: object, max_tokens_per_message: int) -> tuple[list[str], int]:
+    if not isinstance(msg, dict):
+        return [f"message[{idx}] not dict: {type(msg).__name__}"], 0
+
+    errors: list[str] = []
+    role = msg.get("role")
+    if role is None:
+        errors.append(f"message[{idx}] missing 'role'")
+    elif not isinstance(role, str):
+        errors.append(f"message[{idx}] 'role' not str: {type(role).__name__}")
+    elif role not in VALID_ROLES:
+        errors.append(f"message[{idx}] invalid role {role!r}; expected one of {sorted(VALID_ROLES)}")
+
+    content = msg.get("content")
+    if content is None:
+        errors.append(f"message[{idx}] missing 'content'")
+        return errors, 0
+    if not isinstance(content, str):
+        errors.append(f"message[{idx}] 'content' not str: {type(content).__name__}")
+        return errors, 0
+
+    if not content.strip():
+        errors.append(f"message[{idx}] 'content' empty/whitespace")
+    if _has_replacement_char(content):
+        errors.append(f"message[{idx}] 'content' contains U+FFFD replacement char (mojibake)")
+
+    msg_tokens = _estimate_tokens(content)
+    if msg_tokens > max_tokens_per_message:
+        errors.append(f"message[{idx}] {msg_tokens} tokens > limit {max_tokens_per_message}")
+    return errors, msg_tokens
+
+
 def validate_record(
     record: dict,
     *,
@@ -75,48 +107,20 @@ def validate_record(
     4. Per-message token count <= ``max_tokens_per_message``
     5. Total token count across all messages <= ``max_total_tokens``
     """
-    errors: list[str] = []
-
     messages = record.get("messages")
     if messages is None:
-        errors.append("missing 'messages' field")
-        return errors
+        return ["missing 'messages' field"]
     if not isinstance(messages, list):
-        errors.append(f"'messages' must be list, got {type(messages).__name__}")
-        return errors
+        return [f"'messages' must be list, got {type(messages).__name__}"]
     if not messages:
-        errors.append("'messages' is empty list")
-        return errors
+        return ["'messages' is empty list"]
 
+    errors: list[str] = []
     total_tokens = 0
     for idx, msg in enumerate(messages):
-        if not isinstance(msg, dict):
-            errors.append(f"message[{idx}] not dict: {type(msg).__name__}")
-            continue
-
-        role = msg.get("role")
-        if role is None:
-            errors.append(f"message[{idx}] missing 'role'")
-        elif not isinstance(role, str):
-            errors.append(f"message[{idx}] 'role' not str: {type(role).__name__}")
-        elif role not in VALID_ROLES:
-            errors.append(f"message[{idx}] invalid role {role!r}; expected one of {sorted(VALID_ROLES)}")
-
-        content = msg.get("content")
-        if content is None:
-            errors.append(f"message[{idx}] missing 'content'")
-        elif not isinstance(content, str):
-            errors.append(f"message[{idx}] 'content' not str: {type(content).__name__}")
-        else:
-            if not content.strip():
-                errors.append(f"message[{idx}] 'content' empty/whitespace")
-            if _has_replacement_char(content):
-                errors.append(f"message[{idx}] 'content' contains U+FFFD replacement char (mojibake)")
-
-            msg_tokens = _estimate_tokens(content)
-            total_tokens += msg_tokens
-            if msg_tokens > max_tokens_per_message:
-                errors.append(f"message[{idx}] {msg_tokens} tokens > limit {max_tokens_per_message}")
+        msg_errors, msg_tokens = _validate_single_message(idx, msg, max_tokens_per_message)
+        errors.extend(msg_errors)
+        total_tokens += msg_tokens
 
     if total_tokens > max_total_tokens:
         errors.append(f"total {total_tokens} tokens > limit {max_total_tokens}")

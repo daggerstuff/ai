@@ -24,7 +24,9 @@ import json
 import shutil
 import subprocess
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 from training.launch import r2_sync
 
@@ -225,24 +227,57 @@ def build_job_env(
     return env
 
 
-def build_command(*, image: str, name: str, flavor: str, gpu: int, timeout: str, env: list[str]) -> list[str]:
+@dataclass(frozen=True)
+class CommandSpec:
+    """``ovhai job run`` arguments for launching a training container."""
+
+    image: str
+    name: str
+    flavor: str
+    gpu: int
+    timeout: str
+    env: list[str]
+
+
+@dataclass(frozen=True)
+class SubmitRequest:
+    """Full configuration for staging, uploading, and submitting a training run."""
+
+    tag: str
+    stage_dir: Path = DEFAULT_STAGE_DIR
+    export_dir: Path = DEFAULT_EXPORT_DIR
+    inputs_prefix: str | None = None
+    run_name: str = DEFAULT_RUN_NAME
+    image: str = DEFAULT_IMAGE
+    flavor: str = DEFAULT_FLAVOR
+    gpu: int = 1
+    timeout: str = DEFAULT_TIMEOUT
+    name: str | None = None
+    execute: bool = False
+    restage: bool = True
+    overrides: dict[str, str] | None = None
+
+
+def build_command(spec: CommandSpec | None = None, **kwargs: Any) -> list[str]:
     """The ``ovhai job run`` argv. No volume: R2 carries both directions."""
+    if spec is None:
+        spec = CommandSpec(**kwargs)
     argv = [
         "ovhai",
         "job",
         "run",
         "--name",
-        name,
+        spec.name,
         "--flavor",
-        flavor,
+        spec.flavor,
         "--gpu",
-        str(gpu),
+        str(spec.gpu),
         "--timeout",
-        timeout,
+        spec.timeout,
     ]
-    for entry in env:
+    for entry in spec.env:
         argv += ["--env", entry]
-    argv += [image, "--", "bash", "-lc", 'python3 -c "$BOOTSTRAP"']
+    argv += [spec.image, "--", "bash", "-lc", 'python3 -c "$BOOTSTRAP"']
     return argv
 
 
@@ -257,24 +292,10 @@ def redact_command(argv: list[str]) -> list[str]:
     return redacted
 
 
-def submit(
-    *,
-    tag: str,
-    stage_dir: Path = DEFAULT_STAGE_DIR,
-    export_dir: Path = DEFAULT_EXPORT_DIR,
-    inputs_prefix: str | None = None,
-    run_name: str = DEFAULT_RUN_NAME,
-    image: str = DEFAULT_IMAGE,
-    flavor: str = DEFAULT_FLAVOR,
-    gpu: int = 1,
-    timeout: str = DEFAULT_TIMEOUT,
-    name: str | None = None,
-    execute: bool = False,
-    restage: bool = True,
-    overrides: dict[str, str] | None = None,
-) -> dict[str, object]:
+def submit(request: SubmitRequest) -> dict[str, object]:
     """Upload the bundle, sign the map, and launch (or print) the job."""
-    private_stage = restage and stage_dir == DEFAULT_STAGE_DIR
+    stage_dir = request.stage_dir
+    private_stage = request.restage and stage_dir == DEFAULT_STAGE_DIR
     if private_stage:
         # The shared default is where a second submission can restage between
         # this upload and the digest, signing bytes that were never uploaded.
@@ -287,10 +308,10 @@ def submit(
         # normalised the way ``upload_dir`` normalises it, so the signed GETs name
         # the same keys the upload wrote, and it is settled before the export is
         # staged: a prefix the submission rejects must not pay for the copy.
-        prefix = (inputs_prefix or f"inputs/v23/{tag}").strip("/")
+        prefix = (request.inputs_prefix or f"inputs/v23/{request.tag}").strip("/")
         if not prefix:
             raise ValueError("inputs_prefix must contain a non-slash character")
-        staged = stage(stage_dir, export_dir=export_dir) if restage else staged_files(stage_dir)
+        staged = stage(stage_dir, export_dir=request.export_dir) if request.restage else staged_files(stage_dir)
 
         s3 = r2_sync.client()
         bucket = r2_sync.credentials()[r2_sync.DEFAULT_BUCKET_ENV]
@@ -299,7 +320,12 @@ def submit(
         # contract files are uploaded: with --no-restage a reused stage directory
         # can hold leftovers, and upload_dir would otherwise copy them to R2 with
         # no presigned GET, no manifest entry and no digest to verify.
-        uploaded = r2_sync.upload_dir(stage_dir, bucket=bucket, prefix=prefix, s3_client=s3, include=staged)
+        uploaded = r2_sync.upload_dir(
+            stage_dir,
+            bucket=bucket,
+            prefix=prefix,
+            options=r2_sync.UploadOptions(s3_client=s3, include=staged),
+        )
         expected_keys = {f"{prefix}/{relative}" for relative in staged}
         if set(uploaded) != expected_keys:
             raise RuntimeError(f"uploaded objects outside the signed bundle: {sorted(set(uploaded) ^ expected_keys)}")
@@ -311,27 +337,41 @@ def submit(
         sizes = {relative: (stage_dir / relative).stat().st_size for relative in staged}
         digests = {relative: _digest(stage_dir / relative) for relative in staged}
 
-        keys = result_keys(tag)
+        keys = result_keys(request.tag)
         upload = {
             relative: r2_sync.presign([key], bucket=bucket, method="put", s3_client=s3)[key]
             for relative, key in keys.items()
         }
 
-        job_name = name or f"v23-train-{tag}"
+        job_name = request.name or f"v23-train-{request.tag}"
         plan: dict[str, object] = {
-            "tag": tag,
+            "tag": request.tag,
             "bucket": bucket,
             "download": download,
             "sizes": sizes,
             "sha256": digests,
             "upload": upload,
         }
-        env = build_job_env(plan=plan, run_name=run_name, flavor=flavor, overrides=overrides)
-        argv = build_command(image=image, name=job_name, flavor=flavor, gpu=gpu, timeout=timeout, env=env)
+        env = build_job_env(
+            plan=plan,
+            run_name=request.run_name,
+            flavor=request.flavor,
+            overrides=request.overrides,
+        )
+        argv = build_command(
+            CommandSpec(
+                image=request.image,
+                name=job_name,
+                flavor=request.flavor,
+                gpu=request.gpu,
+                timeout=request.timeout,
+                env=env,
+            )
+        )
         encoded_map = next(entry.removeprefix("R2_MAP_B64=") for entry in env if entry.startswith("R2_MAP_B64="))
 
         result: dict[str, object] = {
-            "tag": tag,
+            "tag": request.tag,
             "job_name": job_name,
             "bucket": bucket,
             "inputs_prefix": prefix,
@@ -343,7 +383,7 @@ def submit(
             "command": redact_command(argv),
             "executed": False,
         }
-        if execute:
+        if request.execute:
             # Publish the remote name before the job is submitted so a
             # cancel racing the launch can still target it (training/control_plane/runner.py).
             print(f"ovhai_job_name={job_name}", flush=True)
@@ -428,19 +468,21 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "run":
         result = submit(
-            tag=args.tag,
-            stage_dir=args.stage_dir,
-            export_dir=args.export_dir,
-            inputs_prefix=args.inputs_prefix,
-            run_name=args.run_name,
-            image=args.image,
-            flavor=args.flavor,
-            gpu=args.gpu,
-            timeout=args.timeout,
-            name=args.name,
-            execute=args.execute,
-            restage=not args.no_restage,
-            overrides=parse_overrides(args.set_env),
+            SubmitRequest(
+                tag=args.tag,
+                stage_dir=args.stage_dir,
+                export_dir=args.export_dir,
+                inputs_prefix=args.inputs_prefix,
+                run_name=args.run_name,
+                image=args.image,
+                flavor=args.flavor,
+                gpu=args.gpu,
+                timeout=args.timeout,
+                name=args.name,
+                execute=args.execute,
+                restage=not args.no_restage,
+                overrides=parse_overrides(args.set_env),
+            )
         )
         print(json.dumps(result, indent=2, sort_keys=True))
         if result.get("executed") and result.get("returncode") != 0:

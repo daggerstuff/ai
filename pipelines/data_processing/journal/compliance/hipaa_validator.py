@@ -8,7 +8,7 @@ information (PHI). Validates encryption, access controls, and audit logging requ
 import logging
 from dataclasses import dataclass
 from enum import Enum
-from typing import ClassVar
+from typing import Any, ClassVar
 
 MIN_IMPLEMENTED_SAFEGUARDS = 2
 
@@ -28,6 +28,17 @@ class HIPAAComplianceStatus(Enum):
     NON_COMPLIANT = "non_compliant"
     NOT_APPLICABLE = "not_applicable"
     REQUIRES_REVIEW = "requires_review"
+
+
+@dataclass(frozen=True)
+class HIPAAValidationContext:
+    """Optional compliance inputs for HIPAA validation."""
+
+    metadata: dict | None = None
+    encryption_status: dict | None = None
+    access_control_status: dict | None = None
+    audit_logging_status: bool | None = None
+    fail_closed: bool = False
 
 
 @dataclass
@@ -96,11 +107,8 @@ class HIPAAValidator:
         self,
         source_id: str,
         dataset_description: str | None = None,
-        metadata: dict | None = None,
-        encryption_status: dict | None = None,
-        access_control_status: dict | None = None,
-        audit_logging_status: bool | None = None,
-        fail_closed: bool = False,
+        context: HIPAAValidationContext | None = None,
+        **legacy_kwargs: Any,
     ) -> HIPAAComplianceResult:
         """
         Validate HIPAA compliance for a dataset.
@@ -108,12 +116,8 @@ class HIPAAValidator:
         Args:
             source_id: Unique identifier for the dataset source
             dataset_description: Description of the dataset
-            metadata: Optional metadata about the dataset
-            encryption_status: Dict with encryption status (at_rest, in_transit)
-            access_control_status: Dict with access control status
-            audit_logging_status: Whether audit logging is implemented
-            fail_closed: If True, raise HIPAAComplianceError when PHI dataset
-                is non-compliant (fails closed — rejects data)
+            context: Optional HIPAA validation context and status flags
+            **legacy_kwargs: Deprecated keyword options for external callers
 
         Returns:
             HIPAAComplianceResult with compliance validation results
@@ -122,10 +126,31 @@ class HIPAAValidator:
             HIPAAComplianceError: When fail_closed=True and dataset contains PHI
                 but is not compliant
         """
+        allowed_legacy = {
+            "metadata",
+            "encryption_status",
+            "access_control_status",
+            "audit_logging_status",
+            "fail_closed",
+        }
+        unknown = set(legacy_kwargs) - allowed_legacy
+        if unknown:
+            raise TypeError(
+                f"validate_hipaa_compliance() got unexpected keyword argument(s): {', '.join(sorted(unknown))}"
+            )
+
+        ctx = context or HIPAAValidationContext(
+            metadata=legacy_kwargs.get("metadata"),
+            encryption_status=legacy_kwargs.get("encryption_status"),
+            access_control_status=legacy_kwargs.get("access_control_status"),
+            audit_logging_status=legacy_kwargs.get("audit_logging_status"),
+            fail_closed=bool(legacy_kwargs.get("fail_closed", False)),
+        )
+
         logger.info(f"Validating HIPAA compliance for dataset: {source_id}")
 
         # Check if dataset contains PHI
-        contains_phi = self._check_contains_phi(dataset_description, metadata)
+        contains_phi = self._check_contains_phi(dataset_description, ctx.metadata)
 
         if not contains_phi:
             # No PHI - HIPAA may not apply
@@ -145,7 +170,7 @@ class HIPAAValidator:
 
         # Dataset contains PHI - validate compliance
         checklist_items = self._check_compliance_checklist(
-            encryption_status, access_control_status, audit_logging_status
+            ctx.encryption_status, ctx.access_control_status, ctx.audit_logging_status
         )
 
         # Determine compliance status
@@ -179,7 +204,7 @@ class HIPAAValidator:
             f"Score: {result.compliance_score:.2f}"
         )
 
-        if fail_closed and result.compliance_status != HIPAAComplianceStatus.COMPLIANT:
+        if ctx.fail_closed and result.compliance_status != HIPAAComplianceStatus.COMPLIANT:
             raise HIPAAComplianceError(
                 f"Dataset {source_id} failed HIPAA compliance validation "
                 f"(status: {result.compliance_status.value}, "

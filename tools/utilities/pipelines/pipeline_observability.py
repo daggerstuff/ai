@@ -63,6 +63,18 @@ class FailureSeverity(StrEnum):
     CRITICAL = "critical"
 
 
+@dataclass(frozen=True)
+class StageExecutionRecord:
+    """Parameters for recording a pipeline stage execution."""
+
+    stage_name: str
+    duration_ms: float
+    input_size: int
+    output_size: int
+    status: str  # "completed" | "failed"
+    error: str | None = None
+
+
 @dataclass
 class StageMetric:
     """A single metric point for a pipeline stage."""
@@ -232,7 +244,7 @@ class PipelineMetricsCollector:
     Usage::
 
         metrics = PipelineMetricsCollector()
-        metrics.record_stage_execution("normalize", 45.2, 100, 95, "completed")
+        metrics.record_stage_execution(StageExecutionRecord("normalize", 45.2, 100, 95, "completed"))
         metrics.record_readiness_result(readiness_result)
         health = metrics.get_health_summary()
     """
@@ -261,45 +273,32 @@ class PipelineMetricsCollector:
         self._stage_durations: dict[str, list[float]] = defaultdict(list)
         self._stage_failures: dict[str, int] = defaultdict(int)
 
-    def record_stage_execution(
-        self,
-        stage_name: str,
-        duration_ms: float,
-        input_size: int,
-        output_size: int,
-        status: str,
-        error: str | None = None,
-    ) -> None:
+    def record_stage_execution(self, execution: StageExecutionRecord) -> None:
         """Record a stage execution for throughput tracking.
 
         Args:
-            stage_name: Name of the pipeline stage
-            duration_ms: Execution time in milliseconds
-            input_size: Number of records/items entering the stage
-            output_size: Number of records/items leaving the stage
-            status: "completed" or "failed"
-            error: Optional error message if status is "failed"
+            execution: Bundled stage execution details.
         """
         metric = StageMetric(
-            stage_name=stage_name,
+            stage_name=execution.stage_name,
             timestamp=datetime.now(UTC).isoformat(),
-            duration_ms=duration_ms,
-            input_size=input_size,
-            output_size=output_size,
-            status=status,
-            error=error,
+            duration_ms=execution.duration_ms,
+            input_size=execution.input_size,
+            output_size=execution.output_size,
+            status=execution.status,
+            error=execution.error,
         )
 
         with self._lock:
             self._stage_metrics.append(metric)
-            self._stage_counts[stage_name] += 1
-            self._stage_durations[stage_name].append(duration_ms)
+            self._stage_counts[execution.stage_name] += 1
+            self._stage_durations[execution.stage_name].append(execution.duration_ms)
 
-            if status == "failed":
-                self._stage_failures[stage_name] += 1
+            if execution.status == "failed":
+                self._stage_failures[execution.stage_name] += 1
                 self._record_failure(
-                    stage=stage_name,
-                    error_message=error or f"Stage {stage_name} failed",
+                    stage=execution.stage_name,
+                    error_message=execution.error or f"Stage {execution.stage_name} failed",
                     severity=FailureSeverity.HIGH,
                 )
 
@@ -629,6 +628,38 @@ class PipelineMetricsCollector:
             last_updated=datetime.now(UTC).isoformat(),
         )
 
+    @staticmethod
+    def _is_unhealthy(throughput: ThroughputMetrics, failures: FailureMetrics) -> bool:
+        """Return True when failure counts or critical stage failures breach unhealthy thresholds."""
+        if (
+            failures.regressions_detected >= MANY_REGRESSIONS_THRESHOLD
+            or failures.total_failures > MANY_FAILURES_THRESHOLD
+        ):
+            return True
+        return any(m.get("failures", 0) > FAILURE_COUNT_THRESHOLD for m in throughput.stage_metrics.values())
+
+    @staticmethod
+    def _is_degraded(
+        throughput: ThroughputMetrics,
+        readiness: ReadinessMetrics,
+        failures: FailureMetrics,
+    ) -> bool:
+        """Return True when failure rates or warning thresholds indicate degraded health."""
+        if failures.regressions_detected >= 1 or failures.total_failures > FAILURE_COUNT_THRESHOLD:
+            return True
+
+        total_executions = sum(m.get("count", 0) for m in throughput.stage_metrics.values())
+        if total_executions > 0:
+            total_failures = sum(m.get("failures", 0) for m in throughput.stage_metrics.values())
+            if total_failures / total_executions > ELEVATED_FAILURE_RATE:
+                return True
+
+        if readiness.total_validations > 0:
+            if readiness.failed / readiness.total_validations > HIGH_FAILURE_RATE:
+                return True
+
+        return False
+
     def _determine_health_status(
         self,
         throughput: ThroughputMetrics,
@@ -636,37 +667,10 @@ class PipelineMetricsCollector:
         failures: FailureMetrics,
     ) -> HealthStatus:
         """Determine overall pipeline health status."""
-        # UNHEALTHY conditions
-        if failures.regressions_detected >= MANY_REGRESSIONS_THRESHOLD:
+        if self._is_unhealthy(throughput, failures):
             return HealthStatus.UNHEALTHY
-        if failures.total_failures > MANY_FAILURES_THRESHOLD:
-            return HealthStatus.UNHEALTHY
-
-        # Check for critical stage failures
-        for metrics in throughput.stage_metrics.values():
-            if metrics.get("failures", 0) > FAILURE_COUNT_THRESHOLD:
-                return HealthStatus.UNHEALTHY
-
-        # DEGRADED conditions
-        if failures.regressions_detected >= 1:
+        if self._is_degraded(throughput, readiness, failures):
             return HealthStatus.DEGRADED
-        if failures.total_failures > FAILURE_COUNT_THRESHOLD:
-            return HealthStatus.DEGRADED
-
-        # Check for degraded throughput (many failures but not critical)
-        total_executions = sum(m.get("count", 0) for m in throughput.stage_metrics.values())
-        if total_executions > 0:
-            total_failures = sum(m.get("failures", 0) for m in throughput.stage_metrics.values())
-            failure_rate = total_failures / total_executions if total_executions else 0
-            if failure_rate > ELEVATED_FAILURE_RATE:  # >10% failure rate
-                return HealthStatus.DEGRADED
-
-        # Check readiness failures
-        if readiness.total_validations > 0:
-            failure_rate = readiness.failed / readiness.total_validations
-            if failure_rate > HIGH_FAILURE_RATE:  # >30% validation failure
-                return HealthStatus.DEGRADED
-
         return HealthStatus.HEALTHY
 
 
@@ -693,23 +697,9 @@ def get_health_summary() -> PipelineHealthSummary:
     return get_metrics_collector().get_health_summary()
 
 
-def record_stage_execution(
-    stage_name: str,
-    duration_ms: float,
-    input_size: int,
-    output_size: int,
-    status: str,
-    error: str | None = None,
-) -> None:
+def record_stage_execution(execution: StageExecutionRecord) -> None:
     """Convenience function to record stage execution to global collector."""
-    get_metrics_collector().record_stage_execution(
-        stage_name=stage_name,
-        duration_ms=duration_ms,
-        input_size=input_size,
-        output_size=output_size,
-        status=status,
-        error=error,
-    )
+    get_metrics_collector().record_stage_execution(execution)
 
 
 def record_readiness_result(result: ReadinessResult) -> None:
@@ -811,6 +801,7 @@ __all__ = [
     "ReadinessMetric",
     "ReadinessMetrics",
     "RegressionAlert",
+    "StageExecutionRecord",
     "StageMetric",
     "ThroughputMetrics",
     "get_health_summary",

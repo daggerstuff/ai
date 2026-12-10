@@ -179,176 +179,143 @@ class QualityImprovementDemo:
         try:
             if not data:
                 return None
-
-            if metric == "conversation_length":
-                values = [r["turn_count"] for r in data if r["turn_count"]]
-                return np.mean(values) if values else None
-
-            if metric == "content_richness":
-                values = [r["word_count"] for r in data if r["word_count"]]
-                return np.mean(values) if values else None
-
-            if metric == "processing_efficiency":
-                total = len(data)
-                successful = len([r for r in data if r["processing_status"] == "processed"])
-                return (successful / total) * 100 if total > 0 else None
-
-            if metric == "tier_quality":
-                total = len(data)
-                priority = len([r for r in data if r["tier"] and "priority" in str(r["tier"])])
-                return (priority / total) * 100 if total > 0 else None
-
-            if metric == "dataset_diversity":
-                unique_datasets = len({r["dataset_source"] for r in data if r["dataset_source"]})
-                return float(unique_datasets)
-
-            return None
-
+            calculators = {
+                "conversation_length": lambda d: (
+                    np.mean(v) if (v := [r["turn_count"] for r in d if r["turn_count"]]) else None
+                ),
+                "content_richness": lambda d: (
+                    np.mean(v) if (v := [r["word_count"] for r in d if r["word_count"]]) else None
+                ),
+                "processing_efficiency": lambda d: (
+                    (len([r for r in d if r["processing_status"] == "processed"]) / len(d)) * 100
+                ),
+                "tier_quality": lambda d: (
+                    (len([r for r in d if r["tier"] and "priority" in str(r["tier"])]) / len(d)) * 100
+                ),
+                "dataset_diversity": lambda d: float(len({r["dataset_source"] for r in d if r["dataset_source"]})),
+            }
+            calculator = calculators.get(metric)
+            return calculator(data) if calculator else None
         except Exception:
             return None
 
     def _generate_improvement_recommendation(self, metric: str, improvement_percentage: float, direction: str) -> str:
         """Generate improvement recommendation"""
         try:
+            label = metric.replace("_", " ")
             if direction == "improving":
                 if improvement_percentage > IMPROVEMENT_MAJOR_THRESHOLD:
-                    return (
-                        f"Excellent progress in {metric.replace('_', ' ')}! Continue current practices and consider "
-                        f"scaling"
-                    )
-                if improvement_percentage > IMPROVEMENT_MODERATE_THRESHOLD:
-                    return f"Good improvement in {metric.replace('_', ' ')}. Monitor trends and maintain focus"
-                return f"Slight improvement in {metric.replace('_', ' ')}. Continue current approach"
-
-            if direction == "declining":
-                if abs(improvement_percentage) > IMPROVEMENT_MAJOR_THRESHOLD:
-                    return f"URGENT: Significant decline in {metric.replace('_', ' ')}. Immediate intervention required"
-                if abs(improvement_percentage) > IMPROVEMENT_MODERATE_THRESHOLD:
-                    return f"Concerning decline in {metric.replace('_', ' ')}. Review and adjust processes"
-                return f"Minor decline in {metric.replace('_', ' ')}. Monitor closely and investigate causes"
-
-            # stable
-            return f"{metric.replace('_', ' ').title()} remains stable. Consider optimization opportunities"
-
+                    msg = f"Excellent progress in {label}! Continue current practices and consider scaling"
+                elif improvement_percentage > IMPROVEMENT_MODERATE_THRESHOLD:
+                    msg = f"Good improvement in {label}. Monitor trends and maintain focus"
+                else:
+                    msg = f"Slight improvement in {label}. Continue current approach"
+            elif direction == "declining":
+                magnitude = abs(improvement_percentage)
+                if magnitude > IMPROVEMENT_MAJOR_THRESHOLD:
+                    msg = f"URGENT: Significant decline in {label}. Immediate intervention required"
+                elif magnitude > IMPROVEMENT_MODERATE_THRESHOLD:
+                    msg = f"Concerning decline in {label}. Review and adjust processes"
+                else:
+                    msg = f"Minor decline in {label}. Monitor closely and investigate causes"
+            else:
+                msg = f"{label.title()} remains stable. Consider optimization opportunities"
+            return msg
         except Exception:
             return "Unable to generate recommendation"
 
+    @staticmethod
+    def _plot_improvement_percentages(ax, metrics: list[str], improvements: dict[str, QualityImprovement]) -> None:
+        percentages = [imp.improvement_percentage for imp in improvements.values()]
+        colors = [
+            "green" if p > IMPROVEMENT_MINOR_THRESHOLD else "red" if p < -IMPROVEMENT_MINOR_THRESHOLD else "orange"
+            for p in percentages
+        ]
+        bars = ax.bar(range(len(metrics)), percentages, color=colors, alpha=0.7)
+        ax.set_title("Improvement Percentages by Metric")
+        ax.set_xlabel("Metrics")
+        ax.set_ylabel("Improvement %")
+        ax.set_xticks(range(len(metrics)))
+        ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
+        ax.axhline(y=0, color="black", linestyle="-", alpha=0.3)
+        ax.grid(True, alpha=0.3)
+        for bar, percentage in zip(bars, percentages, strict=False):
+            height = bar.get_height()
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                height + (0.5 if height >= 0 else -1),
+                f"{percentage:.1f}%",
+                ha="center",
+                va="bottom" if height >= 0 else "top",
+            )
+
+    @staticmethod
+    def _plot_baseline_vs_current(ax, metrics: list[str], improvements: dict[str, QualityImprovement]) -> None:
+        baseline_values = [imp.baseline_value for imp in improvements.values()]
+        current_values = [imp.current_value for imp in improvements.values()]
+        x = np.arange(len(metrics))
+        width = 0.35
+        ax.bar(x - width / 2, baseline_values, width, label="Baseline", alpha=0.7)
+        ax.bar(x + width / 2, current_values, width, label="Current", alpha=0.7)
+        ax.set_title("Current vs Baseline Values")
+        ax.set_xlabel("Metrics")
+        ax.set_ylabel("Value")
+        ax.set_xticks(x)
+        ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
+    @staticmethod
+    def _plot_confidence_levels(ax, metrics: list[str], improvements: dict[str, QualityImprovement]) -> None:
+        confidence_levels = [imp.confidence_level for imp in improvements.values()]
+        bars = ax.bar(range(len(metrics)), confidence_levels, alpha=0.7, color="skyblue")
+        ax.set_title("Confidence Levels")
+        ax.set_xlabel("Metrics")
+        ax.set_ylabel("Confidence Level")
+        ax.set_xticks(range(len(metrics)))
+        ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
+        ax.axhline(y=0.8, color="red", linestyle="--", alpha=0.7, label="Threshold (0.8)")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+        for bar, confidence in zip(bars, confidence_levels, strict=False):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                bar.get_height() + 0.01,
+                f"{confidence:.2f}",
+                ha="center",
+                va="bottom",
+            )
+
+    @staticmethod
+    def _plot_improvement_directions(ax, improvements: dict[str, QualityImprovement]) -> None:
+        direction_counts = pd.Series([imp.improvement_direction for imp in improvements.values()]).value_counts()
+        colors = {"improving": "green", "declining": "red", "stable": "orange"}
+        pie_colors = [colors.get(d, "gray") for d in direction_counts.index]
+        ax.pie(direction_counts.values, labels=direction_counts.index, autopct="%1.1f%%", colors=pie_colors)
+        ax.set_title("Improvement Directions Distribution")
+
     def create_improvement_visualizations(self, improvements: dict[str, QualityImprovement]) -> dict[str, str]:
         """Create improvement tracking visualizations"""
-
-        viz_files = {}
-
+        viz_files: dict[str, str] = {}
         try:
-            # Set style
             plt.style.use("default")
             sns.set_palette("husl")
+            _fig, axes = plt.subplots(2, 2, figsize=(16, 12))
+            plt.gcf().suptitle("Quality Improvement Tracking Dashboard - Demo", fontsize=16, fontweight="bold")
 
-            # Create improvement dashboard
-            fig, axes = plt.subplots(2, 2, figsize=(16, 12))
-            fig.suptitle(
-                "Quality Improvement Tracking Dashboard - Demo",
-                fontsize=16,
-                fontweight="bold",
-            )
-
-            # Improvement percentages
-            ax = axes[0, 0]
             metrics = list(improvements.keys())
-            percentages = [imp.improvement_percentage for imp in improvements.values()]
-            colors = [
-                "green" if p > IMPROVEMENT_MINOR_THRESHOLD else "red" if p < -IMPROVEMENT_MINOR_THRESHOLD else "orange"
-                for p in percentages
-            ]
-
-            bars = ax.bar(range(len(metrics)), percentages, color=colors, alpha=0.7)
-            ax.set_title("Improvement Percentages by Metric")
-            ax.set_xlabel("Metrics")
-            ax.set_ylabel("Improvement %")
-            ax.set_xticks(range(len(metrics)))
-            ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
-            ax.axhline(y=0, color="black", linestyle="-", alpha=0.3)
-            ax.grid(True, alpha=0.3)
-
-            # Add value labels on bars
-            for bar, percentage in zip(bars, percentages, strict=False):
-                height = bar.get_height()
-                ax.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    height + (0.5 if height >= 0 else -1),
-                    f"{percentage:.1f}%",
-                    ha="center",
-                    va="bottom" if height >= 0 else "top",
-                )
-
-            # Current vs Baseline values
-            ax = axes[0, 1]
-            baseline_values = [imp.baseline_value for imp in improvements.values()]
-            current_values = [imp.current_value for imp in improvements.values()]
-
-            x = np.arange(len(metrics))
-            width = 0.35
-
-            ax.bar(x - width / 2, baseline_values, width, label="Baseline", alpha=0.7)
-            ax.bar(x + width / 2, current_values, width, label="Current", alpha=0.7)
-
-            ax.set_title("Current vs Baseline Values")
-            ax.set_xlabel("Metrics")
-            ax.set_ylabel("Value")
-            ax.set_xticks(x)
-            ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
-            ax.legend()
-            ax.grid(True, alpha=0.3)
-
-            # Confidence levels
-            ax = axes[1, 0]
-            confidence_levels = [imp.confidence_level for imp in improvements.values()]
-            bars = ax.bar(range(len(metrics)), confidence_levels, alpha=0.7, color="skyblue")
-            ax.set_title("Confidence Levels")
-            ax.set_xlabel("Metrics")
-            ax.set_ylabel("Confidence Level")
-            ax.set_xticks(range(len(metrics)))
-            ax.set_xticklabels([m.replace("_", " ").title() for m in metrics], rotation=45, ha="right")
-            ax.axhline(y=0.8, color="red", linestyle="--", alpha=0.7, label="Threshold (0.8)")
-            ax.legend()
-            ax.grid(True, alpha=0.3)
-
-            # Add confidence values on bars
-            for bar, confidence in zip(bars, confidence_levels, strict=False):
-                height = bar.get_height()
-                ax.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    height + 0.01,
-                    f"{confidence:.2f}",
-                    ha="center",
-                    va="bottom",
-                )
-
-            # Improvement directions
-            ax = axes[1, 1]
-            directions = [imp.improvement_direction for imp in improvements.values()]
-            direction_counts = pd.Series(directions).value_counts()
-            colors = {"improving": "green", "declining": "red", "stable": "orange"}
-            pie_colors = [colors.get(d, "gray") for d in direction_counts.index]
-
-            ax.pie(
-                direction_counts.values,
-                labels=direction_counts.index,
-                autopct="%1.1f%%",
-                colors=pie_colors,
-            )
-            ax.set_title("Improvement Directions Distribution")
+            self._plot_improvement_percentages(axes[0, 0], metrics, improvements)
+            self._plot_baseline_vs_current(axes[0, 1], metrics, improvements)
+            self._plot_confidence_levels(axes[1, 0], metrics, improvements)
+            self._plot_improvement_directions(axes[1, 1], improvements)
 
             plt.tight_layout()
-
-            # Save dashboard
             dashboard_file = self.output_dir / "improvement_tracking_demo.png"
             plt.savefig(dashboard_file, dpi=300, bbox_inches="tight")
             plt.close()
 
             viz_files["dashboard"] = str(dashboard_file)
-
             return viz_files
-
         except Exception:
             return {}
 

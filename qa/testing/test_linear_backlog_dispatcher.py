@@ -6,7 +6,7 @@ import urllib.error
 import urllib.request
 
 from ai.qa.reports.linear_backlog_action_builder import build_linear_backlog_payload
-from ai.qa.reports.linear_backlog_dispatcher import LinearBacklogDispatcher
+from ai.qa.reports.linear_backlog_dispatcher import LinearBacklogDispatcher, LinearDispatcherConfig
 from ai.qa.reports.performance_gap_backlog_converter import (
     BacklogChange,
     BacklogConversionResult,
@@ -41,7 +41,7 @@ def test_dispatch_queues_without_linear_credentials(monkeypatch, tmp_path):
     monkeypatch.delenv("LINEAR_API_KEY_TEST", raising=False)
     dispatcher = LinearBacklogDispatcher(
         queue_path=str(queue_path),
-        linear_api_key_env="LINEAR_API_KEY_TEST",
+        config=LinearDispatcherConfig(linear_api_key_env="LINEAR_API_KEY_TEST"),
     )
     result = dispatcher.dispatch_backlog_actions(payload)
 
@@ -80,7 +80,7 @@ def test_dispatch_creates_items_when_api_called(monkeypatch, tmp_path):
     queue_path = tmp_path / "queue.jsonl"
     dispatcher = LinearBacklogDispatcher(
         queue_path=str(queue_path),
-        linear_api_key_env="LINEAR_API_KEY_TEST",
+        config=LinearDispatcherConfig(linear_api_key_env="LINEAR_API_KEY_TEST"),
     )
 
     class DummyResponse:
@@ -143,8 +143,8 @@ def test_dispatch_updates_existing_issue_when_cached_state_present(monkeypatch, 
 
     dispatcher = LinearBacklogDispatcher(
         queue_path=str(queue_path),
-        linear_api_key_env="LINEAR_API_KEY_TEST",
         issue_state_path=str(state_path),
+        config=LinearDispatcherConfig(linear_api_key_env="LINEAR_API_KEY_TEST"),
     )
 
     class DummyResponse:
@@ -220,10 +220,12 @@ def test_dispatch_includes_configured_linear_ids(monkeypatch, tmp_path):
     queue_path = tmp_path / "queue.jsonl"
     dispatcher = LinearBacklogDispatcher(
         queue_path=str(queue_path),
-        linear_api_key_env="LINEAR_API_KEY_TEST",
-        linear_team_id_env="LINEAR_TEAM_ID",
-        linear_project_id_env="LINEAR_PROJECT_ID",
-        linear_parent_issue_id_env="LINEAR_PARENT_ISSUE_ID",
+        config=LinearDispatcherConfig(
+            linear_api_key_env="LINEAR_API_KEY_TEST",
+            linear_team_id_env="LINEAR_TEAM_ID",
+            linear_project_id_env="LINEAR_PROJECT_ID",
+            linear_parent_issue_id_env="LINEAR_PARENT_ISSUE_ID",
+        ),
     )
 
     class DummyResponse:
@@ -308,8 +310,10 @@ def test_dispatch_retries_transient_url_errors(monkeypatch, tmp_path):
     queue_path = tmp_path / "queue.jsonl"
     dispatcher = LinearBacklogDispatcher(
         queue_path=str(queue_path),
-        linear_api_key_env="LINEAR_API_KEY_TEST",
-        max_retries=3,
+        config=LinearDispatcherConfig(
+            linear_api_key_env="LINEAR_API_KEY_TEST",
+            max_retries=3,
+        ),
     )
 
     class DummyResponse:
@@ -377,8 +381,8 @@ def test_dispatch_falls_back_to_create_when_update_id_is_stale(monkeypatch, tmp_
 
     dispatcher = LinearBacklogDispatcher(
         queue_path=str(queue_path),
-        linear_api_key_env="LINEAR_API_KEY_TEST",
         issue_state_path=str(state_path),
+        config=LinearDispatcherConfig(linear_api_key_env="LINEAR_API_KEY_TEST"),
     )
 
     phases = []
