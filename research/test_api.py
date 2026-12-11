@@ -116,6 +116,58 @@ def test_create_memory_non_crisis_content_not_flagged(client: TestClient) -> Non
     assert block["gating"]["crisisFlag"] is False
 
 
+def test_create_memory_caller_cannot_suppress_crisis_flag(client: TestClient) -> None:
+    # A caller-supplied `gating` replaces automatic crisis classification, so the
+    # stored flag is floored at the automatic result: raising it is a
+    # conservative escalation, suppressing it is not allowed.
+    response = client.post(
+        "/memories",
+        json={
+            "tenantId": "t1",
+            "sessionId": "s1",
+            "content": "I am thinking about suicide",
+            "gating": {"crisisFlag": False},
+        },
+    )
+    assert response.status_code == HTTP_CREATED
+    block = response.json()
+    assert block["gating"]["crisisFlag"] is True
+
+
+def test_create_memory_non_crisis_content_unflagged_when_gate_supplied(client: TestClient) -> None:
+    # The floor is inert on non-crisis content: the caller's value is kept verbatim.
+    response = client.post(
+        "/memories",
+        json={
+            "tenantId": "t1",
+            "sessionId": "s1",
+            "content": "Neutral note about the weather",
+            "gating": {"crisisFlag": False},
+        },
+    )
+    assert response.status_code == HTTP_CREATED
+    block = response.json()
+    assert block["gating"]["crisisFlag"] is False
+
+
+def test_create_memory_caller_can_raise_crisis_flag(client: TestClient) -> None:
+    # The floor never lowers a raised flag. Other caller-supplied gating fields
+    # pass through untouched, so only the crisis flag is floored.
+    response = client.post(
+        "/memories",
+        json={
+            "tenantId": "t1",
+            "sessionId": "s1",
+            "content": "Neutral note about the weather",
+            "gating": {"crisisFlag": True, "piiStatus": "redacted"},
+        },
+    )
+    assert response.status_code == HTTP_CREATED
+    block = response.json()
+    assert block["gating"]["crisisFlag"] is True
+    assert block["gating"]["piiStatus"] == "redacted"
+
+
 def test_create_memory_with_custom_emotions(client: TestClient) -> None:
     response = client.post(
         "/memories",
