@@ -458,7 +458,8 @@ def write_artifacts(request: ArtifactWriteRequest) -> dict[str, Path]:
     safety-governance, benchmark-summary, split-manifest, transformation-log,
     data-card and release-checklist -- are composed in order, with
     ``build_context["split_seed"]`` seeding the split manifest; ``manifest.json``
-    and ``package.json`` are written last.
+    and ``package.json`` are written last.  Release notes are written
+    separately, as plain text, not through ``_write_json``.
 
     Returns the ``{artifact_name: Path}`` map for every artifact, with the lane
     and benchmark artifacts merged in under ``lane_<name>`` and
