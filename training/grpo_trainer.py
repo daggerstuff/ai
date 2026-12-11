@@ -207,9 +207,10 @@ def filter_by_threshold(
 
 
 def run_grpo(args: argparse.Namespace) -> None:
-    from datasets import Dataset
     from peft import prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    from datasets import Dataset
 
     try:
         from trl import GRPOConfig, GRPOTrainer
