@@ -403,6 +403,24 @@ def _write_benchmark_partitions(
     benchmark_dir: Path,
     entries: tuple[CorpusEntry, ...],
 ) -> dict[str, Path]:
+    """Write one JSONL artifact per benchmark slice into ``benchmark_dir``.
+
+    Iterates the eight partition names ``benchmark_slice_name`` can return --
+    ``benchmark_core``, ``benchmark_crisis``, ``benchmark_edge_cases``,
+    ``benchmark_persona_texture``, ``benchmark_supervisor_rubrics``,
+    ``benchmark_multilingual``, ``benchmark_long_running_continuity`` and
+    ``benchmark_specialized_domains``, in that order -- writing each to
+    ``benchmark_dir/<slice_name>.jsonl`` via ``_write_jsonl``.  Selection is an
+    *equality* test against the slice name, not a prefix match, so only rows
+    whose slice is exactly that name land in the file.
+
+    Returns a ``{slice_name: artifact_path}`` map.  A slice value outside those
+    eight names has no artifact to land in and is therefore absent from the map:
+    there is deliberately no catch-all partition (an ``unpartitioned.jsonl`` was
+    rejected by owner ruling), and such rows are not folded into
+    ``benchmark_core``.  They stay visible only through
+    ``build_benchmark_summary``'s ``by_slice`` key.
+    """
     benchmark_artifacts: dict[str, Path] = {}
     for slice_name in (
         "benchmark_core",
@@ -424,6 +442,28 @@ def _write_benchmark_partitions(
 
 
 def write_artifacts(request: ArtifactWriteRequest) -> dict[str, Path]:
+    """Write the whole training-corpus artifact set for one build.
+
+    Entry point for the writer: reads ``destination``, ``sources``,
+    ``entries``, ``manifest``, ``reports`` and ``build_context`` off
+    ``request``, then creates ``destination`` and its ``splits``, ``lanes`` and
+    ``benchmarks`` subdirectories (``parents=True``, ``exist_ok=True``).
+
+    Delegates the per-row partitioning to ``_write_entry_partitions`` (splits
+    by ``entry.split``, lanes by ``entry.lane``) and
+    ``_write_benchmark_partitions`` (one JSONL per benchmark slice), then writes
+    the corpus itself, the source inventory derived from ``sources``, and the
+    leakage, governance and continuity reports from ``reports``.  The derived
+    JSON documents -- build config, rubric-coverage, clinician-review,
+    safety-governance, benchmark-summary, split-manifest, transformation-log,
+    data-card and release-checklist -- are composed in order, with
+    ``build_context["split_seed"]`` seeding the split manifest; ``manifest.json``
+    and ``package.json`` are written last.
+
+    Returns the ``{artifact_name: Path}`` map for every artifact, with the lane
+    and benchmark artifacts merged in under ``lane_<name>`` and
+    ``benchmark_<name>`` keys.
+    """
     destination = request.destination
     sources = request.sources
     entries = request.entries
