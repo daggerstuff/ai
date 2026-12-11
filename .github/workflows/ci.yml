@@ -49,10 +49,14 @@ jobs:
       # continuity; pytest dedupes them by node ID, so tests/ costs no double
       # count. Two root-level asymmetries (test_defense_endpoint.py and
       # api_tests/test_api_comprehensive.py) are excluded in pytest.ini addopts,
-      # with the justifications recorded there.
+      # with the justifications recorded there. research/,
+      # pipelines/data_processing/ and tools/utilities/pipelines/ complete the
+      # same list (79 files, 1194 tests); tools/utilities/pipelines/
+      # test_training_readiness_gates.py stays excluded via pytest.ini addopts.
       - name: Run unit tests
         run: |
           uv run pytest training/tests/ qa/testing/ tests/training/ tests/pipelines/ tests/ \
+            research/ pipelines/data_processing/ tools/utilities/pipelines/ \
             --ignore=qa/testing/test_extraction_modules.py \
             -v --cov=. --cov-report=lcov
 
