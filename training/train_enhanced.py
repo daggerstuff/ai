@@ -11,8 +11,6 @@ from pathlib import Path
 from typing import Any
 
 import torch
-import wandb
-from datasets import Dataset
 from peft import LoraConfig, TaskType, get_peft_model
 from transformers import (
     AutoModelForCausalLM,
@@ -21,6 +19,9 @@ from transformers import (
     Trainer,
     TrainingArguments,
 )
+
+import wandb
+from datasets import Dataset
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
