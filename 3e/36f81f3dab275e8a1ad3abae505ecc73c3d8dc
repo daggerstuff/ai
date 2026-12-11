@@ -1,0 +1,19 @@
+data/synthetic/benchmarks.py
+  s_27c2f3d34cfa76::t_1c6eb78cdf90bb 19-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3e36f81f3dab275e8a1ad3abae505ecc73c3d8dc",
+  "prompts": {},
+  "sessions": {
+    "s_27c2f3d34cfa76": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9b48775e-3e6f-483b-9fdf-13e93f994d5a",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
