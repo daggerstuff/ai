@@ -29,6 +29,11 @@ class SearchMemoryRequest(BaseModel):
     run_id: str | None = None
     include_shared: bool | None = True
     limit: int | None = 10
+    offset: int = Field(default=0, ge=0)
+    category: str | None = None
+    tags: list[str] | None = None
+    scope: str | None = None
+    retention: str | None = None
 
 
 class UpdateMemoryRequest(BaseModel):

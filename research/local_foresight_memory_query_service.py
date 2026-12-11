@@ -70,6 +70,10 @@ class LocalForesightMemoryQueryService:
 
     @staticmethod
     def _memory_scope(params: MemoryScopeParams) -> MemoryScope:
+        raw_tags = getattr(params, "tags", None) or ()
+        prefixed_tags = tuple(
+            tag if tag.startswith("tag:") else f"tag:{tag}" for tag in raw_tags if isinstance(tag, str) and tag
+        )
         return MemoryScope(
             user_id=params.user_id,
             org_id=params.org_id,
@@ -79,5 +83,7 @@ class LocalForesightMemoryQueryService:
             run_id=params.run_id,
             include_shared=params.include_shared,
             category=getattr(params, "category", None),
-            tags=tuple(getattr(params, "tags", None) or ()) or None,
+            tags=prefixed_tags or None,
+            scope=getattr(params, "scope", None),
+            retention=getattr(params, "retention", None),
         )

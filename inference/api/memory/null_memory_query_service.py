@@ -103,19 +103,25 @@ class NullMemoryQueryService:
             tags_match=tags_match,
         )[:limit]
 
-    def _filter_by_category_and_tags(
+    def _filter_by_facets(
         self,
         records: list[dict[str, Any]],
         *,
         category: str | None,
         tags: list[str] | None,
+        scope: str | None = None,
+        retention: str | None = None,
     ) -> list[dict[str, Any]]:
-        if not category and not tags:
+        if not category and not tags and not scope and not retention:
             return records
         filtered: list[dict[str, Any]] = []
         for record in records:
             metadata = record.get("metadata") or {}
             if category and metadata.get("category") != category:
+                continue
+            if scope and metadata.get("scope") != scope:
+                continue
+            if retention and metadata.get("retention") != retention:
                 continue
             if tags:
                 record_tags = normalize_tags(metadata.get("tags") or [])
@@ -126,7 +132,13 @@ class NullMemoryQueryService:
 
     def get_all_memories_scoped(self, *, query: ScopedMemoryQuery) -> list[dict[str, Any]]:
         records = self.store.list_records(user_id=query.user_id)
-        records = self._filter_by_category_and_tags(records, category=query.category, tags=query.tags)
+        records = self._filter_by_facets(
+            records,
+            category=query.category,
+            tags=query.tags,
+            scope=query.scope,
+            retention=query.retention,
+        )
         scoped = self.scoped_memories(
             records=records,
             scope=_scope_from_params(query),
@@ -136,7 +148,13 @@ class NullMemoryQueryService:
 
     def search_memories_scoped(self, *, search: ScopedSearchQuery) -> list[dict[str, Any]]:
         records = self.store.search_records(query=search.text, user_id=search.user_id)
-        records = self._filter_by_category_and_tags(records, category=search.category, tags=search.tags)
+        records = self._filter_by_facets(
+            records,
+            category=search.category,
+            tags=search.tags,
+            scope=search.scope,
+            retention=search.retention,
+        )
         scoped = self.scoped_memories(
             records=records,
             scope=_scope_from_params(search),

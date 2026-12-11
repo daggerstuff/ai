@@ -22,8 +22,8 @@ class QueryLayout:
 
 def query_layout(*, fts: bool) -> QueryLayout:
     return QueryLayout(
-        table_alias="d" if fts else "documents",
-        order_column="rank ASC" if fts else "updated_at DESC",
+        table_alias="d",
+        order_column="rank ASC" if fts else "d.updated_at DESC",
         rank_expression=rank_column(fts=fts),
     )
 
@@ -43,9 +43,9 @@ def documents_source(*, fts: bool) -> str:
               AND documents_fts MATCH ?
         """
     return """
-        FROM documents
-        WHERE bank_id = ?
-          AND lower(content) LIKE ?
+        FROM documents d
+        WHERE d.bank_id = ?
+          AND lower(d.content) LIKE ?
     """
 
 

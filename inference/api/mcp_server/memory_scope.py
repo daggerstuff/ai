@@ -29,6 +29,10 @@ class MemoryScope:
     session_id: str | None = None
     visibility: str = "private"
     include_shared: bool = True
+    category: str | None = None
+    tags: tuple[str, ...] | None = None
+    scope: str | None = None
+    retention: str | None = None
 
     def to_metadata(self) -> dict[str, Any]:
         """Convert scope to normalized metadata."""
@@ -134,17 +138,32 @@ def _scope_matches(scope: MemoryScope, metadata: dict[str, Any]) -> bool:
     return _matches_private_scope(scope, metadata)
 
 
+def _facets_match(scope: MemoryScope, metadata: dict[str, Any]) -> bool:
+    if scope.category and metadata.get("category") != scope.category:
+        return False
+    if scope.scope and metadata.get("scope") != scope.scope:
+        return False
+    if scope.retention and metadata.get("retention") != scope.retention:
+        return False
+    if scope.tags:
+        raw_tags = metadata.get("tags")
+        record_tags = {str(tag) for tag in raw_tags if tag} if isinstance(raw_tags, (list, tuple, set)) else set()
+        if not set(scope.tags).issubset(record_tags):
+            return False
+    return True
+
+
 def filter_memories_by_scope(
     *,
     scope: MemoryScope,
     memories: Iterable[dict[str, Any]],
     limit: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Filter memory records using normalized scope metadata."""
+    """Filter memory records using normalized scope metadata and optional query facets."""
     filtered: list[dict[str, Any]] = []
     for memory in memories:
         metadata = memory.get("metadata") or {}
-        if _scope_matches(scope, metadata):
+        if _scope_matches(scope, metadata) and _facets_match(scope, metadata):
             filtered.append(memory)
 
     if limit is not None and limit >= 0:

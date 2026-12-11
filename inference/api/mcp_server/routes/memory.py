@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
+from ai.inference.api.mcp_server.fastmcp_protocols import ScopedMemorySearcher
 from ai.inference.api.mcp_server.memory_auth import (
     MemoryAccessContext,
     SignedRequestEnvelope,
@@ -47,6 +48,7 @@ from ai.research.base import (
     RecallOptions,
     ScopedMemoryManager,
     ScopedMemoryQuery,
+    ScopedSearchQuery,
 )
 from ai.research.foresight_local_retention import RetainScopeConflictError, scope_metadata
 from ai.research.local_foresight_document_service import DocumentAccessError
@@ -116,6 +118,8 @@ class MemoryScopeFilters:
     offset: int = 0
     category: str | None = None
     tags: list[str] | None = None
+    scope: str | None = None
+    retention: str | None = None
 
     def scope_params(self, *, user_id: str) -> MemoryScopeParams:
         return MemoryScopeParams(
@@ -152,6 +156,8 @@ class MemoryScopeFilters:
             offset=self.offset,
             category=self.category,
             tags=self.tags,
+            scope=self.scope,
+            retention=self.retention,
         )
 
 
@@ -179,6 +185,11 @@ def _query_int(params: Any, key: str, default: int | None) -> int | None:
 
 def memory_scope_filters(request: Request) -> MemoryScopeFilters:
     params = request.query_params
+    offset = _query_int(params, "offset", 0) or 0
+    if offset < 0:
+        raise HTTPException(status_code=422, detail="Parameter 'offset' must be >= 0")
+    raw_tags = [*params.getlist("tag"), *params.getlist("tags")]
+    tags = list(dict.fromkeys(tag for tag in raw_tags if tag))
     return MemoryScopeFilters(
         org_id=params.get("org_id"),
         project_id=params.get("project_id"),
@@ -187,9 +198,11 @@ def memory_scope_filters(request: Request) -> MemoryScopeFilters:
         run_id=params.get("run_id"),
         include_shared=_query_bool(params, "include_shared", True),
         limit=_query_int(params, "limit", None),
-        offset=_query_int(params, "offset", 0) or 0,
-        category=params.get("category"),
-        tags=params.getlist("tags") or None,
+        offset=offset,
+        category=params.get("category") or None,
+        tags=tags or None,
+        scope=params.get("scope") or None,
+        retention=params.get("retention") or None,
     )
 
 
@@ -546,15 +559,52 @@ def _add_memory_response(
 
 
 def _search_memory_response(manager: Any, request: SearchMemoryRequest) -> dict[str, Any]:
-    scope = _build_scope_from_request(request)
-    limit = request.limit or 10
-    memories = search_with_overfetch(
+    limit = request.limit if request.limit and request.limit > 0 else 10
+    offset = max(request.offset or 0, 0)
+    if isinstance(manager, ScopedMemorySearcher):
+        memories = manager.search_memories_scoped(
+            search=ScopedSearchQuery(
+                user_id=request.user_id,
+                org_id=request.org_id,
+                project_id=request.project_id,
+                session_id=request.session_id,
+                agent_id=request.agent_id,
+                run_id=request.run_id,
+                include_shared=request.include_shared is not False,
+                limit=limit,
+                offset=offset,
+                category=request.category,
+                tags=request.tags,
+                scope=request.scope,
+                retention=request.retention,
+                text=request.query,
+            )
+        )
+        if isinstance(memories, dict) and "results" in memories:
+            memories = memories["results"]
+        return {"success": True, "memories": memories, "count": len(memories)}
+
+    scope = scope_from_kwargs(
+        user_id=request.user_id,
+        org_id=request.org_id,
+        project_id=request.project_id,
+        session_id=request.session_id,
+        agent_id=request.agent_id,
+        run_id=request.run_id,
+        include_shared=request.include_shared is not False,
+        category=request.category,
+        tags=tuple(request.tags) if request.tags else None,
+        scope=request.scope,
+        retention=request.retention,
+    )
+    candidates = search_with_overfetch(
         manager=manager,
         query=request.query,
         user_id=request.user_id,
-        requested_limit=limit,
+        requested_limit=offset + limit,
         scope=scope,
     )
+    memories = candidates[offset : offset + limit]
     return {"success": True, "memories": memories, "count": len(memories)}
 
 

@@ -259,11 +259,8 @@ class LocalForesightDocumentStore:
         scope: MemoryScope,
         page: Page,
     ) -> list[dict[str, Any]]:
-        required_tags = [*normalize_tags(scope.tags)]
-        if scope.category:
-            required_tags.append(f"category:{scope.category}")
         filters = scope.filters(
-            required_filter_tags=required_tags,
+            required_filter_tags=scope.required_filter_tags(),
             non_private_visibility_tags=NON_PRIVATE_VISIBILITY_TAGS,
         )
         with self.db.lease() as conn:
