@@ -1,0 +1,20 @@
+README.md
+  s_0cda4e6a7db24a::t_cd3da1f23af228 88,97
+  s_0cda4e6a7db24a::t_7f86bb859e57a1 89-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "de375a6452922c01767a836fcaab7d1f866bb99f",
+  "prompts": {},
+  "sessions": {
+    "s_0cda4e6a7db24a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "bb1c4fc5-1632-4549-b93d-8ef127bfa8d7",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
