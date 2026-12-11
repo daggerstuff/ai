@@ -1,0 +1,20 @@
+cli/progress.py
+  s_489abfc3bb66fa::t_8b7844418430d5 65-71
+  s_489abfc3bb66fa::t_9381088f1d27e4 64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "481003d2f0f8b795a2f3554937512cfca91a0027",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
