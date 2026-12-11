@@ -16,8 +16,10 @@ Slice names are author-supplied: ``benchmark_slice`` lives in
 ``entry.attributes`` (written by ``data.synthetic.normalize``) and in the seed
 packs under ``data/synthetic/assets``.  Seed packs carry slice values that are
 *not* one of the eight partition names the writer iterates — wave4 ships nine
-``benchmark_*`` slices with no partition, and the wave5 authoring ledger ships
-34 rows with clinical labels such as ``rupture_repair``.  Treating every
+``benchmark_*`` slices with no partition, and the wave5 authoring ledger
+(``data/synthetic/wrapper/assets/wave5_authoring_ledger.json``) ships
+34 distinct slice labels (6 ``benchmark_*`` and 28 clinical) such as
+``rupture_repair``.  Treating every
 unrecognized value as ``benchmark_core`` would silently fold those rows into the
 default partition and lose the distinction in ``by_slice``.  Instead a
 non-partitioned slice value is preserved verbatim in the summary under the same
