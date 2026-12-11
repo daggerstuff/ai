@@ -116,6 +116,58 @@ def test_create_memory_non_crisis_content_not_flagged(client: TestClient) -> Non
     assert block["gating"]["crisisFlag"] is False
 
 
+def test_create_memory_caller_cannot_suppress_crisis_flag(client: TestClient) -> None:
+    # A caller-supplied `gating` replaces automatic crisis classification, so the
+    # stored flag is floored at the automatic result: raising it is a
+    # conservative escalation, suppressing it is not allowed.
+    response = client.post(
+        "/memories",
+        json={
+            "tenantId": "t1",
+            "sessionId": "s1",
+            "content": "I am thinking about suicide",
+            "gating": {"crisisFlag": False},
+        },
+    )
+    assert response.status_code == HTTP_CREATED
+    block = response.json()
+    assert block["gating"]["crisisFlag"] is True
+
+
+def test_create_memory_non_crisis_content_unflagged_when_gate_supplied(client: TestClient) -> None:
+    # The floor is inert on non-crisis content: the caller's value is kept verbatim.
+    response = client.post(
+        "/memories",
+        json={
+            "tenantId": "t1",
+            "sessionId": "s1",
+            "content": "Neutral note about the weather",
+            "gating": {"crisisFlag": False},
+        },
+    )
+    assert response.status_code == HTTP_CREATED
+    block = response.json()
+    assert block["gating"]["crisisFlag"] is False
+
+
+def test_create_memory_caller_can_raise_crisis_flag(client: TestClient) -> None:
+    # The floor never lowers a raised flag. Other caller-supplied gating fields
+    # pass through untouched, so only the crisis flag is floored.
+    response = client.post(
+        "/memories",
+        json={
+            "tenantId": "t1",
+            "sessionId": "s1",
+            "content": "Neutral note about the weather",
+            "gating": {"crisisFlag": True, "piiStatus": "redacted"},
+        },
+    )
+    assert response.status_code == HTTP_CREATED
+    block = response.json()
+    assert block["gating"]["crisisFlag"] is True
+    assert block["gating"]["piiStatus"] == "redacted"
+
+
 def test_create_memory_with_custom_emotions(client: TestClient) -> None:
     response = client.post(
         "/memories",
@@ -235,11 +287,11 @@ def test_update_content_rescores(client: TestClient) -> None:
     mem_id = create_resp.json()["id"]
     old_score = create_resp.json()["importance"]["raw"]
 
-    # `content` is declared on the endpoint without a type annotation, so FastAPI
-    # binds it as a query parameter — the JSON body form is silently ignored.
+    # `content` binds from the JSON body (MemoryUpdateBody, research/api.py).
     update_resp = client.patch(
         f"/memories/{mem_id}",
-        params={"tenant_id": "t1", "content": "I am terrified and in crisis about my health"},
+        params={"tenant_id": "t1"},
+        json={"content": "I am terrified and in crisis about my health"},
     )
     assert update_resp.status_code == HTTP_OK
     new_score = update_resp.json()["importance"]["raw"]
@@ -256,10 +308,11 @@ def test_update_importance(client: TestClient) -> None:
     )
     mem_id = create_resp.json()["id"]
 
-    # `importance` is a query parameter for the same reason as `content` above.
+    # `importance` binds from the JSON body for the same reason as `content`.
     update_resp = client.patch(
         f"/memories/{mem_id}",
-        params={"tenant_id": "t1", "importance": EXPECTED_IMPORTANCE},
+        params={"tenant_id": "t1"},
+        json={"importance": EXPECTED_IMPORTANCE},
     )
     assert update_resp.status_code == HTTP_OK
     assert update_resp.json()["importance"]["raw"] == EXPECTED_IMPORTANCE
@@ -298,9 +351,13 @@ def test_score_memory(client: TestClient) -> None:
     )
     mem_id = create_resp.json()["id"]
 
-    # `memory_id` is declared on the endpoint without a type annotation, so
-    # FastAPI binds it as a query parameter, not a JSON body field.
-    response = client.post("/memories/score", params={"tenant_id": "t1", "memory_id": mem_id})
+    # `memory_id` binds from the JSON body (MemoryScoreBody); `tenant_id` is a
+    # query parameter on MemoryScoreQuery.
+    response = client.post(
+        "/memories/score",
+        params={"tenant_id": "t1"},
+        json={"memory_id": mem_id},
+    )
     assert response.status_code == HTTP_OK
     data = response.json()
     assert data["id"] == mem_id
@@ -317,14 +374,17 @@ def test_score_with_context(client: TestClient) -> None:
     )
     mem_id = create_resp.json()["id"]
 
-    no_ctx = client.post("/memories/score", params={"tenant_id": "t1", "memory_id": mem_id, "context": ""})
+    # `tenant_id` and `context` are query parameters (MemoryScoreQuery);
+    # `memory_id` is a JSON body field (MemoryScoreBody).
+    no_ctx = client.post(
+        "/memories/score",
+        params={"tenant_id": "t1", "context": ""},
+        json={"memory_id": mem_id},
+    )
     with_ctx = client.post(
         "/memories/score",
-        params={
-            "tenant_id": "t1",
-            "memory_id": mem_id,
-            "context": "anxiety management techniques",
-        },
+        params={"tenant_id": "t1", "context": "anxiety management techniques"},
+        json={"memory_id": mem_id},
     )
 
     assert no_ctx.status_code == HTTP_OK

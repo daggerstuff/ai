@@ -161,6 +161,18 @@ def _now() -> int:
     return int(time.time_ns() / 1_000_000)
 
 
+def _has_crisis_signal(content: str) -> bool:
+    """Keyword crisis screen over the write content.
+
+    The keyword list is production-owned clinical policy: callers may only
+    raise the flag, never lower it below this automatic classification
+    (see ``_build_memory_block``).
+    """
+    crisis_keywords = ("suicide", "self-harm", "panic")
+    content_lower = content.lower()
+    return any(kw in content_lower for kw in crisis_keywords)
+
+
 def _build_memory_block(
     input_data: MemoryWriteInput,
     emotions: MemoryEmotions | None,
@@ -178,14 +190,17 @@ def _build_memory_block(
             categories=result.categories,
         )
     if gating is None:
-        crisis_keywords = ["suicide", "self-harm", "panic"]
-        crisis = any(kw in input_data.content.lower() for kw in crisis_keywords)
         gating = MemoryGating(
             pii_status=PIIStatus.ABSENT,
-            crisis_flag=crisis,
+            crisis_flag=_has_crisis_signal(input_data.content),
             trauma_indicators=[],
             consent_gate=ConsentGate.OPEN,
         )
+    elif _has_crisis_signal(input_data.content):
+        # Gating is caller-supplied and therefore untrusted. Floor the crisis
+        # flag at the automatic classification: a caller can raise it (a
+        # conservative escalation) but can never suppress it.
+        gating = gating.model_copy(update={"crisis_flag": True})
 
     block = MemoryBlock(
         id=_id(),
