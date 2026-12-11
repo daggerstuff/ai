@@ -193,6 +193,7 @@ data/synthetic/**
 data/synthetic/wrapper/**
 !data/synthetic/wrapper/*.py
 !data/synthetic/wrapper/*.json
+!data/synthetic/wrapper/assets/
 !data/synthetic/wrapper/assets/**
 !data/synthetic/wrapper/pal_framework/
 data/synthetic/wrapper/pal_framework/**
