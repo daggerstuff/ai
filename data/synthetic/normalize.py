@@ -179,7 +179,14 @@ def _continuity_attributes(raw: dict[str, Any], metadata: dict[str, Any]) -> dic
     if isinstance(raw.get("benchmark_slice"), str):
         benchmark_slice = raw["benchmark_slice"]
     if isinstance(benchmark_slice, str):
-        attributes["benchmark_slice"] = benchmark_slice
+        # Store the stripped value so every downstream equality comparison — the
+        # ``long_running`` check below and
+        # ``writer._write_benchmark_partitions``' slice selection — sees the
+        # normalized name.  A whitespace-only value is not a slice name at all,
+        # so it is dropped rather than stored as ``""``.
+        benchmark_slice = benchmark_slice.strip()
+        if benchmark_slice:
+            attributes["benchmark_slice"] = benchmark_slice
 
     if bool(
         metadata.get("long_running")
