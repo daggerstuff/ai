@@ -85,6 +85,16 @@ ai/
 > CI collects this tree alongside `training/tests/` and `qa/testing/` — see
 > "Python Test Suite" below for the full invocation.
 
+> **Note on `tools/scripts/` siblings**: the modules under `tools/scripts/`
+> (`path_utils`, `dataset_validation`, the Lightning.ai and dataset helpers, and
+> the rest of that flat set) are library code and import their siblings under the
+> `ai.tools.scripts` namespace — `from ai.tools.scripts.path_utils import ...`,
+> not `from path_utils import ...`. The one exception is the `prepare_data.py`
+> script body embedded in `tools/scripts/lightning_h100_deployment.py`: that
+> source string is generated and executed inside a Lightning.ai Studio workspace
+> with its own filesystem, where `path_utils` is a top-level module on that
+> machine, so the bare sibling import there is correct and stays bare.
+
 ## Quick Start
 
 ### Environment
