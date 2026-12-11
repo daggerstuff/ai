@@ -23,13 +23,13 @@ def build_tag_filter(
     column_alias: str,
     tags: list[str],
     tags_match: str,
-) -> tuple[str, list[str]]:
+) -> tuple[str, list[str | int]]:
     normalized_tags = normalize_tags(tags)
     if not normalized_tags:
         return "", []
 
     tags_json = encode_tags_json(normalized_tags)
-    params: list[str] = [bank_id, tags_json]
+    params: list[str | int] = [bank_id, tags_json]
     if tags_match == "all":
         params.append(len(normalized_tags))
         return (
@@ -78,6 +78,8 @@ class MemoryScope:
     include_shared: bool = True
     category: str | None = None
     tags: tuple[str, ...] | None = None
+    scope: str | None = None
+    retention: str | None = None
 
     def visibility_tags(self) -> list[str]:
         tags: list[str] = []
@@ -91,6 +93,17 @@ class MemoryScope:
             if value:
                 tags.append(f"{prefix}:{value}")
         return normalize_tags(tags)
+
+    def required_filter_tags(self) -> list[str]:
+        """Build required document_tags entries for category, scope, retention, and tags."""
+        required = [*normalize_tags(self.tags)]
+        if self.category:
+            required.append(f"category:{self.category}")
+        if self.scope:
+            required.append(f"scope:{self.scope}")
+        if self.retention:
+            required.append(f"retention:{self.retention}")
+        return normalize_tags(required)
 
     def filters(
         self,

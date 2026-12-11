@@ -2,7 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from .base import BaseMemoryManager
+from .base import (
+    BaseMemoryManager,
+    MemoryScopeParams,
+    ScopedMemoryQuery,
+    ScopedSearchQuery,
+)
 from .local_foresight_document_service import LocalForesightDocumentService
 from .local_foresight_memory_query_service import LocalForesightMemoryQueryService
 from .local_foresight_memory_record_service import LocalForesightMemoryRecordService
@@ -81,6 +86,15 @@ class LocalForesightMemoryManager(LocalMemoryCompatibilityMixin, BaseMemoryManag
 
     def get_all_memories(self, user_id: str, limit: int = 100) -> list[dict[str, Any]]:
         return self.queries.get_all_memories(user_id=user_id, limit=limit)
+
+    def get_all_memories_scoped(self, *, query: ScopedMemoryQuery) -> list[dict[str, Any]]:
+        return self.queries.get_all_memories_scoped(query=query)
+
+    def search_memories_scoped(self, *, search: ScopedSearchQuery) -> list[dict[str, Any]]:
+        return self.queries.search_memories_scoped(search=search)
+
+    def count_memories_by_category_scoped(self, *, scope: MemoryScopeParams) -> dict[str, int]:
+        return self.queries.count_memories_by_category_scoped(scope=scope)
 
     def get_memory(self, memory_id: str, user_id: str | None = None) -> dict[str, Any] | None:
         return self.records.get_memory(memory_id, user_id=user_id)

@@ -112,7 +112,10 @@ class LocalForesightQueryExecutor:
         fts_query = build_fts_query(query)
         fts = bool(fts_query)
         query_value = fts_query if fts else like_query_value(query)
-        filters = scope.filters(non_private_visibility_tags=NON_PRIVATE_VISIBILITY_TAGS)
+        filters = scope.filters(
+            required_filter_tags=scope.required_filter_tags(),
+            non_private_visibility_tags=NON_PRIVATE_VISIBILITY_TAGS,
+        )
         built_query = build_scoped_search_query(
             fts=fts,
             user_id=scope.user_id,

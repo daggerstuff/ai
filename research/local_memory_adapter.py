@@ -65,6 +65,7 @@ def metadata_to_tags(
     for key in (
         "visibility",
         "scope",
+        "retention",
         "org_id",
         "project_id",
         "agent_id",
@@ -75,6 +76,11 @@ def metadata_to_tags(
         value = merged.get(key)
         if value not in (None, ""):
             tags.append(f"{key}:{value}")
+    raw_tags = merged.get("tags")
+    if isinstance(raw_tags, (list, tuple, set)):
+        for raw_tag in raw_tags:
+            if isinstance(raw_tag, str) and raw_tag:
+                tags.append(f"tag:{raw_tag}")
     return normalize_tags(tags)
 
 

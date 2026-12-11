@@ -24,6 +24,8 @@ class ScopedMemoryQuery(MemoryScopeParams):
     offset: int = 0
     category: str | None = None
     tags: list[str] | None = None
+    scope: str | None = None
+    retention: str | None = None
 
 
 @dataclass(frozen=True)
