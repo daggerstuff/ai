@@ -7,15 +7,10 @@ Comprehensive processor for all training datasets:
 """
 
 import json
-import sys
 from pathlib import Path
 
-sys.path.append("/root/pixelated/ai/scripts")
-
 from ai.tools.scripts.lora_format_converter import LoRAFormatConverter
-
-sys.path.append("/root/pixelated/ai/prompts/agents")
-from prompt_generator import TherapeuticPromptGenerator
+from prompts.agents.prompt_generator import TherapeuticPromptGenerator
 
 # Content and quality thresholds
 MIN_ASSISTANT_CONTENT_LENGTH = 100

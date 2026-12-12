@@ -4,15 +4,10 @@ Rebuild the entire dataset with proper contextual Q/A matching
 """
 
 import json
-import sys
 from pathlib import Path
 
-sys.path.append("/root/pixelated/ai/scripts")
-sys.path.append("/root/pixelated/ai/prompts/agents")
-
-from contextual_prompt_generator import ContextualPromptGenerator
-
 from ai.tools.scripts.lora_format_converter import LoRAFormatConverter
+from prompts.agents.contextual_prompt_generator import ContextualPromptGenerator
 
 HIGH_QUALITY_THRESHOLD = 0.75
 

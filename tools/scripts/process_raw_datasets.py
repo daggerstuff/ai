@@ -5,14 +5,9 @@ Convert conversations to our segment format, then to training pairs
 """
 
 import json
-import sys
 from pathlib import Path
 
-sys.path.append("/root/pixelated/ai/scripts")
-
-sys.path.append("/root/pixelated/ai/prompts/agents")
-sys.path.append("/root/pixelated/ai/prompts/agents")
-from prompt_generator import TherapeuticPromptGenerator
+from prompts.agents.prompt_generator import TherapeuticPromptGenerator
 
 MIN_ASSISTANT_CONTENT_LENGTH = 100
 
