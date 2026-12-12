@@ -6,6 +6,7 @@ Comprehensive processor for all training datasets:
 3. Pixelated-training raw datasets - needs processing
 """
 
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -108,10 +109,8 @@ class ComprehensiveDatasetProcessor:
         """Convert segments to training pairs, write them to output_file, and return count."""
         training_pairs = []
         for segment in segments:
-            try:
+            with contextlib.suppress(Exception):
                 training_pairs.append(self.generator.create_training_pair(segment))
-            except Exception:
-                pass
 
         if training_pairs:
             with open(output_file, "w", encoding="utf-8") as f:

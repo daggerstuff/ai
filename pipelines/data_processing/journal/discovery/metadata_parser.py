@@ -187,9 +187,8 @@ class MetadataParser:
             if isinstance(doi, dict):
                 return doi.get("id") or doi.get("value")
 
-        if "identifier" in data:
-            if ident_doi := self._extract_doi_from_identifier(data["identifier"]):
-                return ident_doi
+        if "identifier" in data and (ident_doi := self._extract_doi_from_identifier(data["identifier"])):
+            return ident_doi
 
         for nested_key in ("metadata", "bibjson"):
             if nested_key in data:
@@ -299,9 +298,10 @@ class MetadataParser:
 
     def _detect_data_availability(self, data: dict[str, Any], abstract: str, title: str) -> str:
         """Detect data availability from metadata and text."""
-        if "dataAvailability" in data or "data_availability" in data:
-            if meta_status := self._availability_from_metadata(data):
-                return meta_status
+        if ("dataAvailability" in data or "data_availability" in data) and (
+            meta_status := self._availability_from_metadata(data)
+        ):
+            return meta_status
 
         text = (abstract + " " + title).lower()
         phrase_groups = (
