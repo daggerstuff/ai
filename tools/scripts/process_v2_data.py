@@ -5,13 +5,9 @@ Convert to our training format and merge with existing data
 """
 
 import json
-import sys
 from pathlib import Path
 
-sys.path.append("/root/pixelated/ai/scripts")
-
-sys.path.append("/root/pixelated/ai/prompts/agents")
-from prompt_generator import TherapeuticPromptGenerator
+from prompts.agents.prompt_generator import TherapeuticPromptGenerator
 
 
 def process_v2_enhanced_data():
