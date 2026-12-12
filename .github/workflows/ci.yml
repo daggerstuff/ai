@@ -76,3 +76,28 @@ jobs:
 
       - name: Refuse reintroduced duplicate Python modules
         run: python3 scripts/ci/regress96.py
+
+  ruff-informational:
+    name: ruff (informational, non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          python-version: "3.14"
+
+      - name: Install deps
+        run: uv sync --frozen
+
+      # The .gitignore repair re-included 97 first-party .py files that were
+      # permanently invisible to ruff; this job surfaces the finding count so
+      # the debt is visible. ``|| true`` keeps findings non-fatal, but the
+      # setup above stays strict so a broken environment still fails loudly.
+      # Local and CI counts diverge by the 2 PLR2004 findings carried by the
+      # untracked training/tests/test_*.py files CI never checks out.
+      - name: Ruff check (informational only — findings do not block)
+        run: uv run ruff check . --statistics || true
