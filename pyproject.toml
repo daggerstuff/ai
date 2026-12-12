@@ -253,7 +253,6 @@ ignore = []
 ]
 "prompts/patient_psi/test_patient_psi_prompt.py" = [
     "PLR2004",
-    "PT011",
 ]
 "prompts/agents/*.py" = [
     "T201",
@@ -274,13 +273,8 @@ ignore = []
 # are the CLI's public surface, and test files carry assertion literals.
 "cli/**/*.py" = [
     "ARG002",
-    "B018",
-    "DTZ007",
     "E501",
     "PLC0415",
-    "PT011",
-    "SIM117",
-    "UP035",
 ]
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 "pipelines/data_processing/journal/api/**/*.py" = [
@@ -302,7 +296,6 @@ ignore = []
     "PLC0415",
 ]
 "training/tests/test_judge_eval_run.py" = [
-    "F401",
     "PLC0415",
     "PLR2004",
 ]
@@ -354,28 +347,18 @@ ignore = []
 "training/curate_pipeline.py" = [
     "T201",
     "PLR2004",
-    "SIM108",
-    "SIM115",
-    "RUF005",
-    "PLC0206",
 ]
 "training/scripts/sprint8/*.py" = [
     "T201",
     "PLC0415",
     "N806",
     "PLR2004",
-    "SIM105",
-    "SIM108",
     "B007",
     "ARG001",
     "ARG002",
     "E501",
-    "RUF005",
-    "RUF059",
-    "PLW1510",
-    "UP028",
 ]
-"training/dataset_splitter_stratified.py" = ["T201", "N806", "PLR2004", "PT018"]
+"training/dataset_splitter_stratified.py" = ["T201", "N806", "PLR2004"]
 "training/sample_corpus_slice.py" = [
     "T201",
 ]
@@ -400,25 +383,19 @@ ignore = []
 "training/calibrate_judge.py" = [
     "T201",
     "PLR2004",
-    "SIM115",
 ]
 "training/benchmark_runner.py" = [
     "T201",
     "PLR2004",
     "PLC0415",
     "N806",
-    "DTZ011",
 ]
 "scripts/rclone_boto3_shim.py" = [
     "N803",
     "ARG001",
     "ARG002",
     "PLR2004",
-    "E701",
-    "SIM210",
-    "UP028",
     "PLC0415",
-    "W293",
 ]
 "pipelines/data_processing/extractors/s3_streamer.py" = [
     "ARG002",
@@ -426,7 +403,6 @@ ignore = []
 "sourcing/scripts/extract_github_repos.py" = [
     "T201",
     "PLR2004",
-    "SIM115",
 ]
 "sourcing/scripts/run_safety_scan.py" = [
     "T201",
@@ -456,7 +432,6 @@ ignore = []
     "PLR2004",
     "ARG001",
     "E402",
-    "PT012",
 ]
 "pipelines/data_processing/scripts/s3_atomic_sync.py" = [
     "T201",
@@ -464,7 +439,6 @@ ignore = []
 ]
 "training/ingest_router.py" = [
     "PLC0415",
-    "SIM115",
 ]
 "training/tests/test_ingest_router.py" = [
     "PLR2004",
@@ -475,8 +449,6 @@ ignore = []
 ]
 "training/tests/test_llm_quality_judge.py" = [
     "PLR2004",
-    "PT018",
-    "RUF043",
     "ARG001",
     "ARG002",
     "PLC0415",
@@ -497,17 +469,11 @@ ignore = []
 ]
 "training/tests/test_clinical_validity_scorer.py" = [
     "PLR2004",
-    "PLW1510",
     "PLC0415",
 ]
 "training/tests/test_clinical_validity_judge.py" = [
     "PLR2004",
-    "PLW1510",
     "PLC0415",
-    "SIM117",
-]
-"training/tests/test_clinical_validity_judge_async.py" = [
-    "SIM117",
 ]
 "training/tests/test_sdg_pipeline.py" = [
     "PLR2004",
@@ -518,13 +484,12 @@ ignore = []
 ]
 "training/tests/test_val_cross_002.py" = [
     "PLR2004",
-    "SIM117",
 ]
 "training/tests/test_log_eval_tracking.py" = ["PLR2004"]
 # The CLI prints progress, tinker/wandb are optional deps imported lazily, and
 # plan/train take keyword-only knobs rather than a params object.
 "training/tinker_sft_release.py" = ["T201", "PLC0415"]
-"training/tests/test_tinker_sft_release.py" = ["PLR2004", "ARG001", "RUF005"]
+"training/tests/test_tinker_sft_release.py" = ["PLR2004", "ARG001"]
 # Same shape as the Tinker launcher: a CLI that prints progress and imports the
 # Fireworks SDK lazily so --dry-run and the tests never pay for it.
 "training/fireworks_sft_release.py" = ["T201", "PLC0415"]
@@ -596,29 +561,29 @@ ignore = []
 # tree, exactly matching the rule set each tree actually violates. Correctness
 # rules (F*, E9*, S*, B*, DTZ*, RUF006/100, PLW0127/0602, RUF034) stay enabled
 # everywhere and are fixed, not ignored.
-"annotation/**/*.py" = ["E402", "PLW2901", "SIM102"]
+"annotation/**/*.py" = ["E402", "PLW2901"]
 "benchmarks/**/*.py" = ["PLC0415"]
 "configs/**/*.py" = ["PLC0415"]
-"data/**/*.py" = ["ARG001", "ARG002", "E501", "N801", "N806", "PLC0415", "PLW2901", "PT006", "PT011", "PT017", "PT018", "RET504", "RUF043", "T201", "TID252", "UP042"]
+"data/**/*.py" = ["ARG001", "ARG002", "E501", "N801", "N806", "PLC0415", "PLW2901", "T201", "TID252"]
 "ehr/**/*.py" = ["E501"]
-"evals/**/*.py" = ["ARG001", "ARG004", "E402", "E501", "RUF012", "UP042"]
-"inference/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "E402", "E501", "PLC0206", "PLC0415", "PLW1508", "PLW1510", "PLW2901", "PT011", "PT019", "RUF012", "SIM102", "SIM105", "SIM108", "SIM118", "T201", "TID252", "UP042"]
-"infrastructure/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "N818", "PLC0206", "PLC0415", "PLW1510", "PLW2901", "PT019", "RUF012", "SIM102", "SIM108", "SIM115"]
+"evals/**/*.py" = ["ARG001", "ARG004", "E402", "E501"]
+"inference/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "E402", "E501", "PLC0415", "PLW2901", "T201", "TID252"]
+"infrastructure/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "N818", "PLC0415", "PLW2901"]
 "memory/**/*.py" = ["E402", "N815", "PLC0415", "TID252"]
-"models/**/*.py" = ["ARG002", "ARG003", "N812", "PLC0415", "RET504", "RUF059", "SIM108", "T201"]
+"models/**/*.py" = ["ARG002", "ARG003", "PLC0415", "T201"]
 "monitoring/**/*.py" = ["E501"]
 "multimodal/**/*.py" = ["TID252"]
-"pipelines/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "C416", "E402", "E501", "E741", "N801", "N806", "N812", "PLC0206", "PLC0415", "PLW1510", "PLW2901", "PT028", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM103", "SIM105", "SIM108", "SIM115", "T201"]
-"pkg_mera/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "E402", "E501", "N802", "N806", "PLC0206", "PLC0415", "PLW2901", "RET504", "RUF012", "RUF022", "SIM102", "SIM103", "SIM108", "SIM113", "SIM115", "T201", "TID252", "UP042"]
-"qa/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "C416", "E402", "E501", "E741", "N806", "PLC0206", "PLC0415", "PLW2901", "PT011", "PT018", "PT019", "RET504", "RUF012", "RUF059", "SIM102", "SIM105", "SIM115", "SIM117", "T201", "TID252", "UP042"]
+"pipelines/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "E402", "E501", "E741", "N801", "N806", "PLC0415", "PLW2901", "T201"]
+"pkg_mera/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "E402", "E501", "N802", "N806", "PLC0415", "PLW2901", "T201", "TID252"]
+"qa/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "E402", "E501", "E741", "N806", "PLC0415", "PLW2901", "T201", "TID252"]
 "rag/**/*.py" = ["E402", "E501", "PLC0415", "T201"]
 "receipts/**/*.py" = ["PLC0415"]
-"research/**/*.py" = ["ARG002", "B007", "C401", "E402", "E501", "E741", "N806", "N815", "N818", "PLC0415", "RET503", "RUF005", "RUF012", "SIM102", "TID252", "UP042"]
+"research/**/*.py" = ["ARG002", "B007", "E402", "E501", "E741", "N806", "N815", "N818", "PLC0415", "TID252"]
 "scripts/**/*.py" = ["ARG001", "PLC0415"]
-"sourcing/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "E402", "E501", "E741", "N801", "N812", "PLC0415", "PLW2901", "RET504", "RUF012", "RUF015", "RUF022", "SIM102", "SIM105", "SIM115", "T201"]
-"tests/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "PLC0415", "PT011", "PT018", "PT019", "PT027", "RUF059", "SIM115"]
-"tools/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "C416", "E402", "E501", "E731", "E741", "N801", "N802", "N803", "PLC0206", "PLC0415", "PLW1510", "PLW2901", "PT011", "PT027", "RET504", "RUF005", "RUF012", "SIM102", "SIM103", "SIM105", "SIM115", "T201", "TID252", "UP028", "UP042"]
-"training/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "C401", "C416", "C417", "E402", "E501", "E741", "N803", "N806", "N812", "PLC0415", "PLR1714", "PLW1510", "PLW2901", "RET504", "RUF005", "RUF012", "RUF046", "RUF059", "SIM102", "SIM105", "SIM113", "SIM115", "T201", "UP042"]
+"sourcing/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "E402", "E501", "E741", "N801", "PLC0415", "PLW2901", "T201"]
+"tests/**/*.py" = ["ARG001", "B007", "E402", "E501", "N806", "PLC0415"]
+"tools/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "E402", "E501", "E741", "N801", "N802", "N803", "PLC0415", "PLW2901", "T201", "TID252"]
+"training/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "E402", "E501", "E741", "N803", "N806", "PLC0415", "PLW2901", "T201"]
 
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 

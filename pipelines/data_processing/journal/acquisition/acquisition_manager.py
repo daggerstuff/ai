@@ -190,9 +190,8 @@ class AccessAcquisitionManager:
         return None
 
     def _determine_available_access_method(self, source: DatasetSource) -> str:
-        if source.url:
-            if url_method := self._determine_url_access_method(source.url):
-                return url_method
+        if source.url and (url_method := self._determine_url_access_method(source.url)):
+            return url_method
         if source.source_type == "repository":
             return "api"
         if source.source_type == "journal":
