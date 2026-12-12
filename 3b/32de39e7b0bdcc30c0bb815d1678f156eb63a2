@@ -1,0 +1,34 @@
+tools/scripts/process_all_datasets.py
+  s_de7101e3b05b57::t_8b6e01b966c759 13
+tools/scripts/rebuild_contextual_dataset.py
+  s_de7101e3b05b57::t_644535dc0e92c5 10
+tools/scripts/test_intelligent_agent.py
+  s_de7101e3b05b57::t_b100ec3ed634ca 9
+tools/scripts/process_raw_datasets.py
+  s_de7101e3b05b57::t_f8f331249450c0 10
+.github/workflows/ci.yml
+  s_de7101e3b05b57::t_91c795fabdc860 56-60,64
+tools/scripts/process_v2_data.py
+  s_de7101e3b05b57::t_df601c25c2e9ba 10
+tools/scripts/test_tools_scripts_import_contract.py
+  s_de7101e3b05b57::t_d842684a215f84 1-13,17-19,21-23,25-44,50,52-59,61-97,99-101,111
+  s_de7101e3b05b57::t_8e110af92c4973 14-16,20,24,51,60,98,102-110,119-120
+  s_de7101e3b05b57::t_ed0ffffd42fc58 45-49
+  s_de7101e3b05b57::t_ebd5067db59121 112-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3b32de39e7b0bdcc30c0bb815d1678f156eb63a2",
+  "prompts": {},
+  "sessions": {
+    "s_de7101e3b05b57": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "b2763d11-dbb1-4822-8da6-1cc4416acd54",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
