@@ -261,18 +261,11 @@ ignore = []
     "PLR2004",
     "E501",
 ]
-"training/control_plane/*.py" = [
-    "ARG001",
-]
-"inference/api/dataset_api.py" = [
-    "ARG001",
-]
 # Standalone Click CLI: test files carry assertion literals.
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 # Standalone Click CLI: builtin-shadowing option names (input/format/id)
 # are the CLI's public surface, and test files carry assertion literals.
 "cli/**/*.py" = [
-    "ARG002",
     "E501",
     "PLC0415",
 ]
@@ -284,8 +277,6 @@ ignore = []
 # (magic-value assertions, naive datetimes, lazy imports).
 # Same treatment as training/control_plane and prompts/agents.
 "pipelines/data_processing/journal/**/*.py" = [
-    "ARG002",
-    "ARG005",
     "E501",
     "PLC0415",
     "PLR2004",
@@ -352,8 +343,6 @@ ignore = []
     "PLC0415",
     "PLR2004",
     "B007",
-    "ARG001",
-    "ARG002",
     "E501",
 ]
 "training/dataset_splitter_stratified.py" = ["T201", "PLR2004"]
@@ -388,13 +377,8 @@ ignore = []
     "PLC0415",
 ]
 "scripts/rclone_boto3_shim.py" = [
-    "ARG001",
-    "ARG002",
     "PLR2004",
     "PLC0415",
-]
-"pipelines/data_processing/extractors/s3_streamer.py" = [
-    "ARG002",
 ]
 "sourcing/scripts/extract_github_repos.py" = [
     "T201",
@@ -426,7 +410,6 @@ ignore = []
 ]
 "pipelines/data_processing/scripts/test_s3_atomic_sync.py" = [
     "PLR2004",
-    "ARG001",
     "E402",
 ]
 "pipelines/data_processing/scripts/s3_atomic_sync.py" = [
@@ -445,8 +428,6 @@ ignore = []
 ]
 "training/tests/test_llm_quality_judge.py" = [
     "PLR2004",
-    "ARG001",
-    "ARG002",
     "PLC0415",
 ]
 "training/dual_judge.py" = [
@@ -460,7 +441,6 @@ ignore = []
 ]
 "training/tests/test_dual_judge.py" = [
     "PLR2004",
-    "ARG005",
     "PLC0415",
 ]
 "training/tests/test_clinical_validity_scorer.py" = [
@@ -473,9 +453,6 @@ ignore = []
 ]
 "training/tests/test_sdg_pipeline.py" = [
     "PLR2004",
-    "ARG001",
-    "ARG002",
-    "ARG005",
     "PLC0415",
 ]
 "training/tests/test_val_cross_002.py" = [
@@ -560,26 +537,26 @@ ignore = []
 "annotation/**/*.py" = ["E402"]
 "benchmarks/**/*.py" = ["PLC0415"]
 "configs/**/*.py" = ["PLC0415"]
-"data/**/*.py" = ["ARG001", "ARG002", "E501", "PLC0415", "T201", "TID252"]
+"data/**/*.py" = ["E501", "PLC0415", "T201", "TID252"]
 "ehr/**/*.py" = ["E501"]
-"evals/**/*.py" = ["ARG001", "ARG004", "E402", "E501"]
-"inference/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "E402", "E501", "PLC0415", "T201", "TID252"]
-"infrastructure/**/*.py" = ["ARG001", "B007", "E402", "E501", "PLC0415"]
+"evals/**/*.py" = ["E402", "E501"]
+"inference/**/*.py" = ["B007", "E402", "E501", "PLC0415", "T201", "TID252"]
+"infrastructure/**/*.py" = ["B007", "E402", "E501", "PLC0415"]
 "memory/**/*.py" = ["E402", "PLC0415", "TID252"]
-"models/**/*.py" = ["ARG002", "ARG003", "PLC0415", "T201"]
+"models/**/*.py" = ["PLC0415", "T201"]
 "monitoring/**/*.py" = ["E501"]
 "multimodal/**/*.py" = ["TID252"]
-"pipelines/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "E402", "E501", "E741", "PLC0415", "T201"]
-"pkg_mera/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "E402", "E501", "PLC0415", "T201", "TID252"]
-"qa/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "B007", "E402", "E501", "E741", "PLC0415", "T201", "TID252"]
+"pipelines/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "T201"]
+"pkg_mera/**/*.py" = ["B007", "E402", "E501", "PLC0415", "T201", "TID252"]
+"qa/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "T201", "TID252"]
 "rag/**/*.py" = ["E402", "E501", "PLC0415", "T201"]
 "receipts/**/*.py" = ["PLC0415"]
-"research/**/*.py" = ["ARG002", "B007", "E402", "E501", "E741", "PLC0415", "TID252"]
-"scripts/**/*.py" = ["ARG001", "PLC0415"]
-"sourcing/**/*.py" = ["ARG001", "ARG002", "ARG004", "ARG005", "E402", "E501", "E741", "PLC0415", "T201"]
-"tests/**/*.py" = ["ARG001", "B007", "E402", "E501", "PLC0415"]
-"tools/**/*.py" = ["ARG001", "ARG002", "ARG004", "B007", "E402", "E501", "E741", "PLC0415", "T201", "TID252"]
-"training/**/*.py" = ["ARG001", "ARG002", "ARG005", "B007", "E402", "E501", "E741", "PLC0415", "T201"]
+"research/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "TID252"]
+"scripts/**/*.py" = ["PLC0415"]
+"sourcing/**/*.py" = ["E402", "E501", "E741", "PLC0415", "T201"]
+"tests/**/*.py" = ["B007", "E402", "E501", "PLC0415"]
+"tools/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "T201", "TID252"]
+"training/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "T201"]
 
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 

@@ -400,9 +400,7 @@ class TestMongoDBDreamStore:
         assert records[0].dream_id == "d1"
 
     @pytest.mark.asyncio
-    async def test_close(
-        self, mongodb_store: MongoDBDreamStore, mock_mongo_collections: tuple[AsyncMock, AsyncMock]
-    ) -> None:
+    async def test_close(self, mongodb_store: MongoDBDreamStore) -> None:
         # The lazy singleton lives on the _MotorState class since the PLW0603 refactor
         with patch("ai.research.dream_memory_store._MotorState") as mock_state:
             mock_client = MagicMock()
