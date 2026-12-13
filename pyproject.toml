@@ -462,7 +462,7 @@ ignore = []
 # The CLI prints progress, tinker/wandb are optional deps imported lazily, and
 # plan/train take keyword-only knobs rather than a params object.
 "training/tinker_sft_release.py" = ["T201", "PLC0415"]
-"training/tests/test_tinker_sft_release.py" = ["PLR2004", "ARG001"]
+"training/tests/test_tinker_sft_release.py" = ["PLR2004"]
 # Same shape as the Tinker launcher: a CLI that prints progress and imports the
 # Fireworks SDK lazily so --dry-run and the tests never pay for it.
 "training/fireworks_sft_release.py" = ["T201", "PLC0415"]
@@ -473,7 +473,7 @@ ignore = []
 "training/tests/test_kaggle_v22_qwen3_8b.py" = ["PLR2004"]
 # The fake transport has to keep the real signature, and the assertions compare the
 # dev split's fixed case and arm counts.
-"training/tests/test_local_paired_eval.py" = ["PLR2004", "ARG002"]
+"training/tests/test_local_paired_eval.py" = ["PLR2004"]
 # The Kaggle kernel has to pip-install a transformers new enough for Qwen3 before it
 # can import it, so the third-party imports necessarily sit below a call.
 "training/kaggle_v22_qwen3_8b/train.py" = ["E402", "PLC0415", "T201"]
@@ -491,15 +491,15 @@ ignore = []
 # tests must keep the (disclosure, response) signature, and the assertions compare
 # the dev split's fixed case count.
 "training/strict_crisis_gate.py" = ["T201"]
-"training/tests/test_strict_crisis_gate.py" = ["PLR2004", "ARG001"]
+"training/tests/test_strict_crisis_gate.py" = ["PLR2004"]
 # The shim prints its bind address and access log to stderr, BaseHTTPRequestHandler
 # requires the do_GET/do_POST names, the broad except is the 502 boundary for the
 # eval client, and a request handler naturally has many early returns.
 "training/tinker_eval_shim.py" = ["T201", "PLC0415", "N802", "BLE001"]
-"training/tests/test_tinker_eval_shim.py" = ["PLR2004", "ARG002"]
+"training/tests/test_tinker_eval_shim.py" = ["PLR2004"]
 # The fake http_get has to keep http_get's signature for monkeypatch, and the
 # assertions compare literal model facts (HTTP codes, context length, rank).
-"training/tests/test_fireworks_sft_release.py" = ["PLR2004", "ARG001"]
+"training/tests/test_fireworks_sft_release.py" = ["PLR2004"]
 # wandb is imported inside log_to_wandb so the dry-run path (and every test)
 # never pays for it; the module is only needed once we actually publish.
 "training/launch/log_eval_tracking.py" = ["PLC0415"]
@@ -515,7 +515,7 @@ ignore = []
 # http_get/http_put signatures, and the assertions compare literal byte counts,
 # HTTP codes and page counts.
 "training/launch/r2_sync.py" = ["PLC0415"]
-"training/tests/test_r2_sync.py" = ["PLR2004", "ARG001", "ARG002", "N803"]
+"training/tests/test_r2_sync.py" = ["PLR2004"]
 # The fake S3 has to keep boto3's keyword casing on Params/ExpiresIn.
 "training/tests/test_ovh_eval_submit.py" = ["N803"]
 # ovh-api is a terminal command; printing is its entire output surface.
