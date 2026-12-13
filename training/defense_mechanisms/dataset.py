@@ -11,7 +11,6 @@ import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import torch
@@ -45,7 +44,7 @@ class DialogueSample:
     turns: list[dict] = field(default_factory=list)
     target_text: str = ""
     target_turn_index: int = -1
-    label: Optional[int] = None
+    label: int | None = None
 
 
 def normalize_speaker(speaker: str) -> str:
@@ -172,7 +171,7 @@ def load_psydefconv(
         dialogue_id = str(
             item.get(
                 "dialogue_id",
-                item.get("conversation_id", sample_id.split("_")[0]),
+                item.get("conversation_id", sample_id.split("_", maxsplit=1)[0]),
             )
         )
 
@@ -346,7 +345,7 @@ def create_fold_datasets(
     fold_index: int = 0,
     max_length: int = 512,
     max_turns: int = 40,
-) -> tuple["DefenseDataset", "DefenseDataset"]:
+) -> tuple[DefenseDataset, DefenseDataset]:
     """
     Create train/val datasets for a specific cross-validation fold.
 

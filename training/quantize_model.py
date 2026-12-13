@@ -165,9 +165,8 @@ def quantize_gptq(
     Returns the output path.
     """
     from auto_gptq import AutoGPTQForCausalLM, BaseQuantizeConfig
-    from transformers import AutoTokenizer
-
     from datasets import load_dataset
+    from transformers import AutoTokenizer
 
     logger.info("GPTQ quantization: %s → %d-bit (group_size=%d)", model_path, bits, group_size)
 

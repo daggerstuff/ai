@@ -373,6 +373,7 @@ def _wandb_run(plan: Plan, name: str) -> Any:
     if not api_key:
         return None
     import wandb
+
     from training.launch.log_eval_tracking import ENTITY, PROJECT
 
     return wandb.init(

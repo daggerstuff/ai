@@ -11,7 +11,6 @@ This mirrors the MasterTrainingPlan.md and the expanded project brief:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List
 
 
 @dataclass(frozen=True)
@@ -30,7 +29,7 @@ STAGE3_ID = "stage3_edge_stress_test"
 STAGE4_ID = "stage4_voice_persona"
 
 
-STAGES: Dict[str, StageConfig] = {
+STAGES: dict[str, StageConfig] = {
     STAGE1_ID: StageConfig(
         id=STAGE1_ID,
         name="Stage 1 – Foundation & Rapport",
@@ -76,7 +75,7 @@ def get_stage_config(stage_id: str) -> StageConfig:
     return STAGES[stage_id]
 
 
-def get_all_stages() -> List[StageConfig]:
+def get_all_stages() -> list[StageConfig]:
     """Return all stage configs in a stable order (1 → 4)."""
 
     return [
@@ -94,14 +93,14 @@ def total_target_share() -> float:
 
 
 __all__ = [
-    "StageConfig",
     "STAGE1_ID",
     "STAGE2_ID",
     "STAGE3_ID",
     "STAGE4_ID",
     "STAGES",
-    "get_stage_config",
+    "StageConfig",
     "get_all_stages",
+    "get_stage_config",
     "total_target_share",
 ]
 

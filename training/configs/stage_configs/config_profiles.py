@@ -5,10 +5,11 @@ Maps stage configs and dataset profiles into concrete training data selections.
 Ensures default/prod profiles do not silently include edge/red-team profiles.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Union
+from typing import Any
 
 from ..configs.stages import (
     STAGE1_ID,
@@ -37,14 +38,14 @@ class ProfileConfig:
     """Configuration for a training profile"""
 
     profile_name: str
-    stage_ids: List[str]  # Which stages to include
+    stage_ids: list[str]  # Which stages to include
     allow_edge_profiles: bool  # Whether edge/red-team datasets are allowed
     description: str
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 # Predefined profile configurations
-PROFILE_CONFIGS: Dict[str, ProfileConfig] = {
+PROFILE_CONFIGS: dict[str, ProfileConfig] = {
     TrainingProfile.FOUNDATION.value: ProfileConfig(
         profile_name=TrainingProfile.FOUNDATION.value,
         stage_ids=[STAGE1_ID],
@@ -90,7 +91,7 @@ class TrainingDataSelector:
     in appropriate training configurations.
     """
 
-    def __init__(self, manifest_path: Optional[Union[str, Path]] = None):
+    def __init__(self, manifest_path: str | Path | None = None):
         """
         Initialize the training data selector.
 
@@ -102,8 +103,8 @@ class TrainingDataSelector:
     def select_data(
         self,
         profile_name: str,
-        manifest: Optional[Dict[str, Any]] = None,
-    ) -> Iterable[Dict[str, Any]]:
+        manifest: dict[str, Any] | None = None,
+    ) -> Iterable[dict[str, Any]]:
         """
         Select training data based on profile configuration.
 
@@ -151,7 +152,7 @@ class TrainingDataSelector:
 
             yield example
 
-    def _is_edge_example(self, example: Dict[str, Any]) -> bool:
+    def _is_edge_example(self, example: dict[str, Any]) -> bool:
         """Check if an example is an edge/red-team example"""
         metadata = example.get("metadata", {})
 
@@ -173,7 +174,7 @@ class TrainingDataSelector:
 
         return False
 
-    def _load_manifest(self) -> Dict[str, Any]:
+    def _load_manifest(self) -> dict[str, Any]:
         """Load dataset manifest"""
         if not self.manifest_path or not self.manifest_path.exists():
             logger.warning(
@@ -183,10 +184,10 @@ class TrainingDataSelector:
 
         import json
 
-        with open(self.manifest_path, "r") as f:
+        with open(self.manifest_path) as f:
             return json.load(f)
 
-    def _iterate_examples(self, manifest: Dict[str, Any]) -> Iterable[Dict[str, Any]]:
+    def _iterate_examples(self, manifest: dict[str, Any]) -> Iterable[dict[str, Any]]:
         """Iterate over examples in manifest"""
         examples = manifest.get("examples", [])
         if not examples:
@@ -201,7 +202,7 @@ class TrainingDataSelector:
     def assert_no_edge_in_profile(
         self,
         profile_name: str,
-        manifest: Optional[Dict[str, Any]] = None,
+        manifest: dict[str, Any] | None = None,
     ) -> None:
         """
         Assert that a profile does not contain edge examples.
@@ -246,8 +247,8 @@ class TrainingDataSelector:
     def get_profile_stats(
         self,
         profile_name: str,
-        manifest: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        manifest: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """
         Get statistics for a profile.
 
@@ -303,12 +304,12 @@ def get_profile_config(profile_name: str) -> ProfileConfig:
     return PROFILE_CONFIGS[profile_name]
 
 
-def list_profiles() -> List[str]:
+def list_profiles() -> list[str]:
     """List all available training profiles"""
     return list(PROFILE_CONFIGS.keys())
 
 
-def validate_profile_config(profile_name: str) -> tuple[bool, Optional[str]]:
+def validate_profile_config(profile_name: str) -> tuple[bool, str | None]:
     """
     Validate that a profile configuration is correct.
 

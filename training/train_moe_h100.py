@@ -14,10 +14,9 @@ from datetime import UTC, datetime
 from typing import Any, ClassVar
 
 import torch
-from tqdm import tqdm
-
 import wandb
 from datasets import Dataset
+from tqdm import tqdm
 
 try:
     from ai.models.moe_architecture import MoEConfig, create_therapeutic_moe_model

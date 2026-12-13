@@ -18,7 +18,6 @@ import torch
 from training.pal_dataloader import (
     CHATML_FOOTER,
     CHATML_HEADER,
-    CHATML_TEMPLATE,
     PalDpoDataset,
     PalSftDataset,
     load_pal_dpo_dataset,

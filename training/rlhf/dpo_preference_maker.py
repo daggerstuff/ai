@@ -88,7 +88,6 @@ def merge_preference_files(
 
 if __name__ == "__main__":
     import argparse
-    import sys
 
     parser = argparse.ArgumentParser(
         description="Generate and merge DPO preference pairs for therapeutic AI alignment.",
