@@ -43,8 +43,17 @@ def kit(tmp_path: Path) -> tuple[Path, dict]:
     return tmp_path, returned
 
 
-@pytest.mark.parametrize("error", ["draft", "reordered", "conflict", "unsigned", "wrong study"])
-def test_invalid_returns_leave_blank_intact(kit: tuple, error: str) -> None:
+@pytest.mark.parametrize(
+    ("error", "match"),
+    [
+        ("draft", "completed review for this study is required"),
+        ("reordered", "original case order"),
+        ("conflict", "contradictory action labels"),
+        ("unsigned", "reviewer independence and prospective labeling required"),
+        ("wrong study", "completed review for this study is required"),
+    ],
+)
+def test_invalid_returns_leave_blank_intact(kit: tuple, error: str, match: str) -> None:
     folder, data = kit
     if error == "draft":
         data["kind"] = "draft"
@@ -59,7 +68,7 @@ def test_invalid_returns_leave_blank_intact(kit: tuple, error: str) -> None:
     path = folder / "return.json"
     path.write_text(json.dumps(data))
     before = (folder / "action-labels.json").read_bytes()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=match):
         review_kit.import_return(folder, path)
     assert before == (folder / "action-labels.json").read_bytes()
     assert not (folder / "independent-review-return.json").exists()

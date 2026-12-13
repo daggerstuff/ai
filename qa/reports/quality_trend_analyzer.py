@@ -439,7 +439,7 @@ class QualityTrendAnalyzer:
 
     def _create_individual_trend_plot(self, name: str, trend: QualityTrend, period: str) -> str:
         """Create and save an individual trend plot for a single metric."""
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
+        _, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
 
         ax1.plot(trend.timestamps, trend.values, marker="o", linewidth=2, markersize=6)
         ax1.set_title(f"{name.replace('_', ' ').title()} Trend Over Time", fontsize=14, fontweight="bold")

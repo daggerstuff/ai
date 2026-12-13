@@ -654,11 +654,7 @@ class PipelineMetricsCollector:
             if total_failures / total_executions > ELEVATED_FAILURE_RATE:
                 return True
 
-        if readiness.total_validations > 0:
-            if readiness.failed / readiness.total_validations > HIGH_FAILURE_RATE:
-                return True
-
-        return False
+        return readiness.total_validations > 0 and readiness.failed / readiness.total_validations > HIGH_FAILURE_RATE
 
     def _determine_health_status(
         self,
