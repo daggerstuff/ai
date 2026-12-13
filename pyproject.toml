@@ -739,6 +739,8 @@ ignore = []
 "benchmarks/**/test_*.py" = ["PLR2004"]
 "tests/**/test_*.py" = ["PLR2004"]
 "tests/validation_quality_assurance_system.py" = ["PLR2004"]
+"epigenetics/tests/*.py" = ["PLR2004"]
+"epigenetics/scripts/*.py" = ["T201"]
 
 [tool.ruff.lint.isort]
 known-first-party = [
