@@ -72,8 +72,8 @@ def merge_preference_files(
                 continue
             count = 0
             with open(in_path) as in_f:
-                for line in in_f:
-                    line = line.strip()
+                for raw_line in in_f:
+                    line = raw_line.strip()
                     if not line:
                         continue
                     record = json.loads(line)

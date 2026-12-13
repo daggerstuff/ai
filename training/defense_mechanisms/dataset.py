@@ -241,8 +241,8 @@ def _parse_dialogue_string(dialogue_str: str) -> list[dict]:
     current_speaker = "Seeker"
     current_text_parts: list[str] = []
 
-    for line in dialogue_str.strip().split("\n"):
-        line = line.strip()
+    for raw_line in dialogue_str.strip().split("\n"):
+        line = raw_line.strip()
         if not line:
             continue
 

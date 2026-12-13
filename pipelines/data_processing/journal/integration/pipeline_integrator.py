@@ -247,8 +247,8 @@ class PipelineFormatConverter:
         elif dataset_format == "jsonl":
             records = []
             with open(file_path, encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
+                for raw_line in f:
+                    line = raw_line.strip()
                     if line:
                         records.append(json.loads(line))
             return records
@@ -605,8 +605,8 @@ class PipelineSchemaValidator:
         """Load dataset from JSONL file."""
         records = []
         with open(file_path, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if line:
                     records.append(json.loads(line))
         return records
@@ -807,8 +807,8 @@ class DatasetMerger:
         """Load dataset from JSONL file."""
         records = []
         with open(file_path, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if line:
                     records.append(json.loads(line))
         return records
@@ -1088,8 +1088,8 @@ class QualityChecker:
         """Load dataset from JSONL file."""
         records = []
         with open(file_path, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
+            for raw_line in f:
+                line = raw_line.strip()
                 if line:
                     records.append(json.loads(line))
         return records
