@@ -109,38 +109,38 @@ class IaaResult:
 # ---------------------------------------------------------------------------
 
 
-def fleiss_kappa(n: int, N: int, k: int, n_i: list[int]) -> float:
+def fleiss_kappa(n: int, n_samples: int, k: int, n_i: list[int]) -> float:
     """Compute Fleiss' kappa for nominal-scale agreement.
 
     Parameters
     ----------
     n:
         Number of annotators per sample.
-    N:
+    n_samples:
         Number of samples.
     k:
         Number of categories.
     n_i:
-        Flat N\u00d7k matrix: count of annotators who assigned each category
+        Flat n_samples×k matrix: count of annotators who assigned each category
         to each sample, row-major.
 
     Returns
     -------
     Fleiss' kappa in [-1.0, 1.0].  Returns 0.0 for degenerate input.
     """
-    if n == 0 or N == 0:
+    if n == 0 or n_samples == 0:
         return 0.0
     if len(n_i) % k != 0:
         raise ValueError(f"n_i length {len(n_i)} is not divisible by k = {k}")
-    if len(n_i) < N * k:
-        raise ValueError(f"n_i length {len(n_i)} is less than N*k = {N}*{k} = {N * k}")
+    if len(n_i) < n_samples * k:
+        raise ValueError(f"n_i length {len(n_i)} is less than N*k = {n_samples}*{k} = {n_samples * k}")
 
-    # Derive actual N from the data (may exceed the passed N)
-    N_actual = len(n_i) // k
+    # Derive actual sample count from the data (may exceed the passed n_samples)
+    n_actual_samples = len(n_i) // k
 
-    # Build Nxk matrix
+    # Build n_actual_samples x k matrix
     matrix: list[list[int]] = []
-    for row_idx in range(N_actual):
+    for row_idx in range(n_actual_samples):
         matrix.append(n_i[row_idx * k : (row_idx + 1) * k])
 
     # Derive n from the actual row sums (the passed n may not match the data)
@@ -151,25 +151,25 @@ def fleiss_kappa(n: int, N: int, k: int, n_i: list[int]) -> float:
     # Category marginals p_j
     p_j: list[float] = []
     for j in range(k):
-        total = sum(matrix[i][j] for i in range(N_actual))
-        p_j.append(total / (N_actual * n_actual))
+        total = sum(matrix[i][j] for i in range(n_actual_samples))
+        p_j.append(total / (n_actual_samples * n_actual))
 
-    # Per-sample agreement P_i
-    P_i: list[float] = []
-    for i in range(N_actual):
+    # Per-sample agreement p_i
+    p_i: list[float] = []
+    for i in range(n_actual_samples):
         sum_sq = sum(matrix[i][j] ** 2 for j in range(k))
-        P_i.append((sum_sq - n_actual) / (n_actual * (n_actual - 1)))
+        p_i.append((sum_sq - n_actual) / (n_actual * (n_actual - 1)))
 
-    mean_P = sum(P_i) / N_actual
+    mean_p = sum(p_i) / n_actual_samples
 
-    # Expected agreement Pe
-    Pe = sum(pj**2 for pj in p_j)
+    # Expected agreement p_e
+    p_e = sum(pj**2 for pj in p_j)
 
-    if abs(1.0 - Pe) < DEGENERATE_PE_EPSILON:
+    if abs(1.0 - p_e) < DEGENERATE_PE_EPSILON:
         # All annotators agree perfectly → kappa = 1
         return 1.0
 
-    return (mean_P - Pe) / (1.0 - Pe)
+    return (mean_p - p_e) / (1.0 - p_e)
 
 
 # ---------------------------------------------------------------------------
@@ -200,17 +200,17 @@ def cohen_kappa_simple(a: list[Any], b: list[Any]) -> float:
     categories = sorted(set(a) | set(b))
     # Observed agreement
     observed_agree = sum(1 for x, y in zip(a, b, strict=True) if x == y)
-    P_o = observed_agree / n
+    p_o = observed_agree / n
 
     # Expected agreement
     a_counts = Counter(a)
     b_counts = Counter(b)
-    P_e = sum((a_counts.get(c, 0) / n) * (b_counts.get(c, 0) / n) for c in categories)
+    p_e = sum((a_counts.get(c, 0) / n) * (b_counts.get(c, 0) / n) for c in categories)
 
-    if abs(1.0 - P_e) < DEGENERATE_PE_EPSILON:
-        return 1.0 if P_o == 1.0 else 0.0
+    if abs(1.0 - p_e) < DEGENERATE_PE_EPSILON:
+        return 1.0 if p_o == 1.0 else 0.0
 
-    return (P_o - P_e) / (1.0 - P_e)
+    return (p_o - p_e) / (1.0 - p_e)
 
 
 # ---------------------------------------------------------------------------
@@ -243,8 +243,8 @@ def label_studio_export_to_iaa(
     file_path = Path(path)
 
     with file_path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if not line:
                 continue
             record = json.loads(line)
@@ -651,8 +651,8 @@ def main() -> int:
     annotator_ids: list[str] = []
     file_path = Path(args.ls_jsonl)
     with file_path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if not line:
                 continue
             record = json.loads(line)
