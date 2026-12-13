@@ -1,0 +1,20 @@
+infrastructure/export/multi_format.py
+  h_07d84030f79d30 213-214
+pipelines/data_processing/journal/integration/pipeline_integrator.py
+  h_07d84030f79d30 250-251,608-609,810-811,1091-1092
+pyproject.toml
+  h_07d84030f79d30 376,595,598,601-603,607-609,612,614-617
+training/annotation/iaa.py
+  h_07d84030f79d30 112,119,124,131,135-136,138-139,141,143,154-155,157-159,161,163,165-166,168,172,203,208,210-211,213,246-247,654-655
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "192b963da7b03f2c5b08bb5586434a08b6aa94cb",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
