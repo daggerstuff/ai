@@ -1,0 +1,21 @@
+docs/research/epigenetics/dataset_catalog.md
+  s_489abfc3bb66fa::t_e6116357dc9459 1-41
+docs/research/epigenetics/dataset_catalog.yaml
+  s_489abfc3bb66fa::t_1c146e120fcdf9 1-269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eca0565b3ac54cda54ef4f02e113dee497da7661",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
