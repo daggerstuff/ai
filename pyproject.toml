@@ -772,5 +772,10 @@ known-first-party = [
     "ai",
     "src",
 ]
+known-third-party = [
+    "datasets",
+    "lightning",
+    "wandb",
+]
 combine-as-imports = true
 force-single-line = false
