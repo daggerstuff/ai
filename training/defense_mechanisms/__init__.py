@@ -29,10 +29,10 @@ __all__ = [
     "DEFENSE_LABELS",
     "DEFENSE_MATURITY",
     "NUM_LABELS",
-    "DefenseDataset",
     "DefenseClassifier",
+    "DefenseDataset",
     "DefensePrediction",
     "FocalLoss",
-    "format_dialogue",
     "compute_class_weights",
+    "format_dialogue",
 ]

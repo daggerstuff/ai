@@ -4,22 +4,14 @@ Configuration Locking System
 Freezes configuration, seeds, and git commit info for reproducibility
 """
 
-from datetime import datetime, timezone
-
-
-
-
-
-
-
-
+import hashlib
 import json
 import random
 import subprocess
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional, Dict, Any
-import hashlib
+from typing import Any
 
 
 @dataclass
@@ -29,10 +21,10 @@ class GitInfo:
     commit_message: str
     branch: str
     is_dirty: bool
-    remote_url: Optional[str] = None
+    remote_url: str | None = None
 
     @classmethod
-    def capture(cls, repo_path: Optional[Path] = None) -> "GitInfo":
+    def capture(cls, repo_path: Path | None = None) -> GitInfo:
         """Capture current git state"""
         repo_path = repo_path or Path.cwd()
 
@@ -122,7 +114,7 @@ class LockedConfig:
     random_seed: int
 
     # Configuration snapshot
-    config_snapshot: Dict[str, Any]
+    config_snapshot: dict[str, Any]
 
     # Environment info
     python_version: str
@@ -138,51 +130,51 @@ class LockedConfig:
             config_str = json.dumps(self.config_snapshot, sort_keys=True)
             self.config_hash = hashlib.sha256(config_str.encode()).hexdigest()[:16]
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary"""
         return {
-            'created_at': self.created_at,
-            'git_info': asdict(self.git_info),
-            'random_seed': self.random_seed,
-            'config_snapshot': self.config_snapshot,
-            'python_version': self.python_version,
-            'platform': self.platform,
-            'config_hash': self.config_hash
+            "created_at": self.created_at,
+            "git_info": asdict(self.git_info),
+            "random_seed": self.random_seed,
+            "config_snapshot": self.config_snapshot,
+            "python_version": self.python_version,
+            "platform": self.platform,
+            "config_hash": self.config_hash
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "LockedConfig":
+    def from_dict(cls, data: dict[str, Any]) -> LockedConfig:
         """Create from dictionary"""
-        git_info = GitInfo(**data['git_info'])
+        git_info = GitInfo(**data["git_info"])
         return cls(
-            created_at=data['created_at'],
+            created_at=data["created_at"],
             git_info=git_info,
-            random_seed=data['random_seed'],
-            config_snapshot=data['config_snapshot'],
-            python_version=data['python_version'],
-            platform=data['platform'],
-            config_hash=data.get('config_hash', '')
+            random_seed=data["random_seed"],
+            config_snapshot=data["config_snapshot"],
+            python_version=data["python_version"],
+            platform=data["platform"],
+            config_hash=data.get("config_hash", "")
         )
 
     def save(self, path: Path) -> None:
         """Save locked config to file"""
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, 'w') as f:
+        with open(path, "w") as f:
             json.dump(self.to_dict(), f, indent=2)
 
     @classmethod
-    def load(cls, path: Path) -> "LockedConfig":
+    def load(cls, path: Path) -> LockedConfig:
         """Load locked config from file"""
-        with open(path, 'r') as f:
+        with open(path) as f:
             data = json.load(f)
         return cls.from_dict(data)
 
 
-def lock_config(config: Dict[str, Any], seed: Optional[int] = None,
-                repo_path: Optional[Path] = None) -> LockedConfig:
+def lock_config(config: dict[str, Any], seed: int | None = None,
+                repo_path: Path | None = None) -> LockedConfig:
     """Lock a configuration with reproducibility info"""
-    import sys
     import platform
+    import sys
 
     # Generate seed if not provided
     if seed is None:
@@ -196,7 +188,7 @@ def lock_config(config: Dict[str, Any], seed: Optional[int] = None,
 
     # Create locked config
     locked = LockedConfig(
-        created_at=datetime.now(timezone.utc).isoformat() + "Z",
+        created_at=datetime.now(UTC).isoformat() + "Z",
         git_info=git_info,
         random_seed=seed,
         config_snapshot=config,

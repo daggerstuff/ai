@@ -3,7 +3,6 @@ import logging
 import time
 import uuid
 from pathlib import Path
-from typing import List
 
 from google import genai
 from google.genai import types
@@ -24,13 +23,13 @@ class DialogueTurn(BaseModel):
 
 class Metadata(BaseModel):
     sub_mechanism: str
-    mapped_dmrs_items: List[str]
+    mapped_dmrs_items: list[str]
     clinical_rationale: str
 
 
 class DefenseSample(BaseModel):
     dialogue_id: str
-    turns: List[DialogueTurn]
+    turns: list[DialogueTurn]
     target_utterance: str
     label: int
     label_name: str
@@ -80,7 +79,7 @@ def main():
         logger.error(f"Handbook at {HANDBOOK_PATH} not found.")
         return
 
-    with open(HANDBOOK_PATH, "r", encoding="utf-8") as f:
+    with open(HANDBOOK_PATH, encoding="utf-8") as f:
         handbook_content = f.read()
 
     # genai.Client() reads GEMINI_API_KEY or GOOGLE_API_KEY from the environment

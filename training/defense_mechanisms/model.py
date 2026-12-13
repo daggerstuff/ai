@@ -1,10 +1,8 @@
-import math
 from dataclasses import dataclass, field
-from typing import Dict
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 from transformers import AutoModelForSequenceClassification
 
 from training.defense_mechanisms.constants import DEFENSE_LABELS, DEFENSE_MATURITY, NUM_LABELS
@@ -113,7 +111,7 @@ class DefenseClassifier(nn.Module):
         input_ids: torch.Tensor,
         attention_mask: torch.Tensor,
         labels: torch.Tensor | None = None,
-    ) -> Dict[str, torch.Tensor]:
+    ) -> dict[str, torch.Tensor]:
         """
         Forward pass. If training + labels provided + r_drop_enabled, performs two
         forward passes to compute R-Drop loss in addition to focal classification loss.

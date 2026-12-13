@@ -19,8 +19,6 @@ except ImportError:
     st = None
 
 from training.v7_integrity import (
-    MAX_TOKENS_PER_MESSAGE,
-    MAX_TOTAL_TOKENS,
     _estimate_tokens,
     _has_replacement_char,
     validate_file,

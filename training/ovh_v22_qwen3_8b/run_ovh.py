@@ -21,11 +21,10 @@ from typing import Any
 
 import torch
 import train as shared
+from datasets import Dataset
 from peft import LoraConfig, get_peft_model
 from train import TrapezoidTrainer, build_collator, verify_export
 from transformers import AutoModelForCausalLM, AutoTokenizer, TrainingArguments
-
-from datasets import Dataset
 
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/workspace/data"))
 OUT_DIR = Path(os.environ.get("OUT_DIR", "/workspace/out"))

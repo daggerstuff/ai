@@ -1,7 +1,5 @@
 """Tests for mental health IFT trainer."""
 
-import tempfile
-from pathlib import Path
 
 from ai.training.mental_ift_trainer import IFTConfig, MentalHealthIFTTrainer
 

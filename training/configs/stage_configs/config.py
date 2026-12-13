@@ -2,7 +2,6 @@
 
 import os
 from dataclasses import dataclass
-from typing import Optional
 
 try:
     from dotenv import load_dotenv
@@ -16,13 +15,13 @@ class DataDesignerConfig:
     """Configuration for NeMo Data Designer client."""
 
     base_url: str = "http://localhost:8000"  # For local Docker Compose, use http://localhost:8000
-    api_key: Optional[str] = None
+    api_key: str | None = None
     timeout: int = 300  # 5 minutes default timeout
     max_retries: int = 3
     batch_size: int = 1000
 
     @classmethod
-    def from_env(cls) -> "DataDesignerConfig":
+    def from_env(cls) -> DataDesignerConfig:
         """Create configuration from environment variables."""
         return cls(
             base_url=os.getenv(

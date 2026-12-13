@@ -6,9 +6,8 @@ Manages S3/GCS bucket configuration for raw data, processed data, exports, and c
 
 import os
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Optional, Literal
 from enum import Enum
+from pathlib import Path
 
 
 class StorageBackend(Enum):
@@ -26,16 +25,16 @@ class StorageConfig:
     backend: StorageBackend = StorageBackend.LOCAL
 
     # S3 Configuration
-    s3_bucket: Optional[str] = None
-    s3_region: Optional[str] = None
-    s3_access_key_id: Optional[str] = None
-    s3_secret_access_key: Optional[str] = None
-    s3_endpoint_url: Optional[str] = None  # For S3-compatible services
+    s3_bucket: str | None = None
+    s3_region: str | None = None
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: str | None = None
+    s3_endpoint_url: str | None = None  # For S3-compatible services
 
     # GCS Configuration
-    gcs_bucket: Optional[str] = None
-    gcs_project_id: Optional[str] = None
-    gcs_credentials_path: Optional[str] = None
+    gcs_bucket: str | None = None
+    gcs_project_id: str | None = None
+    gcs_credentials_path: str | None = None
 
     # Path prefixes for different data types
     raw_data_prefix: str = "raw"
@@ -48,7 +47,7 @@ class StorageConfig:
     local_base_path: Path = field(default_factory=lambda: Path("ai/pipelines/data_processing/data"))
 
     @classmethod
-    def from_env(cls) -> "StorageConfig":
+    def from_env(cls) -> StorageConfig:
         """Create config from environment variables"""
         backend_str = os.getenv("DATASET_STORAGE_BACKEND", "local").lower()
 
@@ -91,12 +90,9 @@ class StorageConfig:
             export_dir = self.local_base_path / self.exports_prefix / version
             export_dir.mkdir(parents=True, exist_ok=True)
             return str(export_dir / filename)
-        elif self.backend == StorageBackend.S3:
+        if self.backend == StorageBackend.S3 or self.backend == StorageBackend.GCS:
             return f"{self.exports_prefix}/{version}/{filename}"
-        elif self.backend == StorageBackend.GCS:
-            return f"{self.exports_prefix}/{version}/{filename}"
-        else:
-            raise ValueError(f"Unknown backend: {self.backend}")
+        raise ValueError(f"Unknown backend: {self.backend}")
 
     def get_checkpoint_path(self, run_id: str, checkpoint_name: str) -> str:
         """Get storage path for training checkpoint"""
@@ -104,12 +100,9 @@ class StorageConfig:
             checkpoint_dir = self.local_base_path / self.checkpoints_prefix / run_id
             checkpoint_dir.mkdir(parents=True, exist_ok=True)
             return str(checkpoint_dir / checkpoint_name)
-        elif self.backend == StorageBackend.S3:
+        if self.backend == StorageBackend.S3 or self.backend == StorageBackend.GCS:
             return f"{self.checkpoints_prefix}/{run_id}/{checkpoint_name}"
-        elif self.backend == StorageBackend.GCS:
-            return f"{self.checkpoints_prefix}/{run_id}/{checkpoint_name}"
-        else:
-            raise ValueError(f"Unknown backend: {self.backend}")
+        raise ValueError(f"Unknown backend: {self.backend}")
 
     def get_log_path(self, run_id: str, log_filename: str) -> str:
         """Get storage path for training logs"""
@@ -117,14 +110,11 @@ class StorageConfig:
             log_dir = self.local_base_path / self.logs_prefix / run_id
             log_dir.mkdir(parents=True, exist_ok=True)
             return str(log_dir / log_filename)
-        elif self.backend == StorageBackend.S3:
+        if self.backend == StorageBackend.S3 or self.backend == StorageBackend.GCS:
             return f"{self.logs_prefix}/{run_id}/{log_filename}"
-        elif self.backend == StorageBackend.GCS:
-            return f"{self.logs_prefix}/{run_id}/{log_filename}"
-        else:
-            raise ValueError(f"Unknown backend: {self.backend}")
+        raise ValueError(f"Unknown backend: {self.backend}")
 
-    def validate(self) -> tuple[bool, Optional[str]]:
+    def validate(self) -> tuple[bool, str | None]:
         """Validate storage configuration"""
         if self.backend == StorageBackend.S3:
             if not self.s3_bucket:
@@ -143,7 +133,7 @@ class StorageConfig:
 
 
 # Default configuration instance
-_default_config: Optional[StorageConfig] = None
+_default_config: StorageConfig | None = None
 
 
 def get_storage_config() -> StorageConfig:
