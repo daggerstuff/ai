@@ -113,7 +113,7 @@ class TestConvertBook:
 
 class TestConvertBookSourceMetadata:
 
-    def test_pairs_include_source_book(self, tmp_path: Path):
+    def test_pairs_include_source_book(self):
         """Verify QA pairs include source_book and source_type fields."""
         text = "Cognitive restructuring helps clients identify negative thought patterns."
         pairs = _text_to_qa_pairs(text, "CBT Handbook", is_dsm=False)

@@ -397,7 +397,7 @@ class TestNoMaybeFunction:
 class TestIntegratedScenarios:
     """End-to-end scenario tests for the generate_pairs pipeline."""
 
-    def test_output_to_file(self, temp_output):
+    def test_output_to_file(self):
         """Should generate correctly formatted pairs."""
         pairs = nf.generate_pairs(
             target_count=10,

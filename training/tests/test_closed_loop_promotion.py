@@ -465,7 +465,7 @@ class TestLowAgreementRejection:
 class TestCLIEntryPoint:
     """Test the CLI entry point for run_once()."""
 
-    def test_run_once_cli_entry_point(self, temp_data_dir, in_memory_db):
+    def test_run_once_cli_entry_point(self, in_memory_db):
         """run_once() is callable as CLI entry point."""
         from training.coaching_safety import closed_loop_promotion
 

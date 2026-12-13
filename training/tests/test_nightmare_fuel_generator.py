@@ -136,7 +136,7 @@ class TestSyncWrappers:
         ):
             assert nfg.generate_nightmare_scenario() == "sync scenario"
 
-    def test_main_runs_async_pipeline(self, tmp_path):
+    def test_main_runs_async_pipeline(self):
         """main() should call main_async which drives the pipeline.
 
         We patch sys.argv to provide argparse defaults and patch the async
