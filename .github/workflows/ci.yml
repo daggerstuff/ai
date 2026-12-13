@@ -53,10 +53,15 @@ jobs:
       # pipelines/data_processing/ and tools/utilities/pipelines/ complete the
       # same list (79 files, 1194 tests); tools/utilities/pipelines/
       # test_training_readiness_gates.py stays excluded via pytest.ini addopts.
+      # tools/scripts/ joins the list for the dataset-processor import-contract
+      # tests: that tree carried tracked test files that CI never collected, so
+      # a bare-sibling-import regression could land green. Its own exclusions
+      # (tools/scripts/tests/ and test_docker_postgres.py) stay in pytest.ini
+      # addopts, so only the top-level test modules are collected.
       - name: Run unit tests
         run: |
           uv run pytest training/tests/ qa/testing/ tests/training/ tests/pipelines/ tests/ \
-            research/ pipelines/data_processing/ tools/utilities/pipelines/ \
+            research/ pipelines/data_processing/ tools/utilities/pipelines/ tools/scripts/ \
             --ignore=qa/testing/test_extraction_modules.py \
             -v --cov=. --cov-report=lcov
 
