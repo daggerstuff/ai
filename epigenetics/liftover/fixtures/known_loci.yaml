@@ -1,0 +1,30 @@
+# Known-loci regression fixture (PIX-5232)
+#
+# Each locus lists verified coordinates per genome build. Sources:
+# - H19/IGF2 IG-DMR (IGR1/ICR1): hg19 extent chr11:2018812-2024740 per
+#   humanimprints DMR catalog + preprint atlas; the identical region in
+#   GRCh38 is chr11:1997582-2003510 (consistent -21230 offset, Nature
+#   2025 s41439-025-00316-0 Fig.2 IG-DMR track; OMIM 616186 ICR1
+#   1,998,202-2,003,509 is the same locus with slightly different bounds).
+# - XIST canonical transcript ENST00000429829: hg19 chrX:73040491-73072558,
+#   GRCh38 chrX:73820656-73852723 (MGeND/Ensembl MANE Select).
+#
+# Coordinates are 1-based inclusive, matching annotation-file convention.
+# The liftover machinery works in 0-based half-open; tests convert.
+
+version: 1
+
+loci:
+  - id: h19_ig_dmr
+    description: "H19/IGF2 imprinting control region (IG-DMR / ICR1), 11p15.5"
+    species: human
+    builds:
+      GRCh37: {chrom: chr11, start: 2018812, end: 2024740}
+      GRCh38: {chrom: chr11, start: 1997582, end: 2003510}
+
+  - id: xist_locus
+    description: "XIST lncRNA gene body, Xq13.2 (canonical MANE transcript span)"
+    species: human
+    builds:
+      GRCh37: {chrom: chrX, start: 73040491, end: 73072558}
+      GRCh38: {chrom: chrX, start: 73820656, end: 73852723}
