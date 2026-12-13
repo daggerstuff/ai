@@ -1,0 +1,269 @@
+# Epigenetics Phase 1 — public dataset catalog (PIX-5225)
+#
+# Every record resolves to a public accession. Fields follow the issue spec:
+# accession, consortium_or_study, assay, species, stage, tissue_or_cell_type,
+# sample_count, genome_build, license, download_route, access.
+# access: open | controlled | mixed — restricted/revocable datasets are flagged.
+#
+# Companion rendered table: dataset_catalog.md (regenerate by hand; keep in sync).
+
+version: 1
+updated: "2026-12-14"
+
+access_levels:
+  open: "downloadable without application"
+  controlled: "requires dbGaP/controlled-access application; do NOT assume usable"
+  mixed: "some samples/files controlled, rest open"
+
+datasets:
+
+  # ------------------------------------------------------------------
+  # Developmental methylomes — mouse
+  # ------------------------------------------------------------------
+
+  - id: smallwood_2011_cgi_landscape
+    citation: "Smallwood et al., Nat Genet 43:811 (2011)"
+    accession: "PRJEB2547 / ERP000689 (ENA)"
+    consortium_or_study: "Reik/Kelsey lab"
+    assay: [RRBS, ChIP-seq, RNA-seq]
+    species: mouse
+    stage: "germ cells (oocyte, sperm) → E3.5 blastocyst"
+    tissue_or_cell_type: "oocytes, sperm, preimplantation embryos"
+    sample_count: 22
+    genome_build: mm9
+    license: "public (ENA/GEO terms)"
+    download_route: "https://www.ebi.ac.uk/ena/browser/view/ERP000689"
+    access: open
+    notes: "First integrated oocyte/preimplantation methylome; defines oocyte CGI methylation dependence on DNMT3A/3L."
+
+  - id: smith_2012_unique_regulatory_phase
+    citation: "Smith et al., Nature 484:339 (2012)"
+    accession: "GSE34864 / PRJNA150129 / SRP010119"
+    consortium_or_study: "Meissner lab (Broad/MIT)"
+    assay: [RRBS]
+    species: mouse
+    stage: "gametes → post-implantation embryogenesis"
+    tissue_or_cell_type: "sperm, oocytes, zygote, preimplantation, post-implantation embryos"
+    sample_count: 76
+    genome_build: mm9
+    license: "public (GEO)"
+    download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE34864"
+    access: open
+    notes: "Base-resolution timeline; source of oocyte-vs-sperm DMR asymmetry claims."
+
+  - id: smallwood_2014_scbs_seq
+    citation: "Smallwood et al., Nat Methods 11:753 (2014)"
+    accession: "GSE56879 / PRJNA244869 / SRP041257"
+    consortium_or_study: "Reik/Kelsey lab"
+    assay: [scWGBS]
+    species: mouse
+    stage: "MII oocytes, ESCs, zygotes"
+    tissue_or_cell_type: "single cells"
+    sample_count: 56
+    genome_build: mm9
+    license: "public (GEO)"
+    download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE56879"
+    access: open
+    notes: "scBS-seq method paper; up to ~48% CpG coverage per cell."
+
+  - id: scrrbs_2013_single_cell_methylomes
+    citation: "Smallwood et al., Genome Biol 14:R99 (2013)"
+    accession: "GSE47343 / PRJNA205186 / SRP023116"
+    consortium_or_study: "Reik/Kelsey lab"
+    assay: [scRRBS]
+    species: mouse
+    stage: "mESCs, sperm, MII oocytes, zygotes"
+    tissue_or_cell_type: "single cells"
+    sample_count: 36
+    genome_build: mm9
+    license: "public (GEO)"
+    download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE47343"
+    access: open
+    notes: "Early single-cell RRBS benchmark; compare coverage vs scBS-seq/scNMT."
+
+  - id: argelaguet_2019_scnmt_gastrulation
+    citation: "Argelaguet et al., Nature 582:422 (2019)"
+    accession: "GSE121708 / PRJNA498124"
+    consortium_or_study: "Reik lab / EBI functional genomics"
+    assay: [scNMT-seq (WGBS + ATAC-seq + RNA-seq, same cell)]
+    species: mouse
+    stage: "E6.5–E8.5 gastrulation"
+    tissue_or_cell_type: "embryo cells across germ-layer commitment"
+    sample_count: 5263
+    genome_build: mm10
+    license: "public (GEO; parsed data on EBI FTP)"
+    download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE121708 ; ftp://ftp.ebi.ac.uk/pub/databases/scnmt_gastrulation/"
+    access: open
+    notes: "Primary single-cell multi-omics reference for Phase 2 gastrulation benchmarks. Repro scripts: github.com/rargelaguet/scnmt_gastrulation."
+
+  # ------------------------------------------------------------------
+  # Developmental methylomes — human
+  # ------------------------------------------------------------------
+
+  - id: guo_2014_human_early_embryos
+    citation: "Guo et al., Nature 515:589 (2014)"
+    accession: "GSE49828 / PRJNA215030 / SRP028804"
+    consortium_or_study: "Chinese Academy of Sciences / BGI"
+    assay: [RRBS, WGBS, RNA-seq]
+    species: human
+    stage: "MII oocytes/sperm → zygote, cleavage, blastocyst, post-implantation"
+    tissue_or_cell_type: "gametes and embryos"
+    sample_count: 87
+    genome_build: hg19
+    license: "public (GEO)"
+    download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE49828"
+    access: open
+    notes: "Canonical human preimplantation methylome; paternal demethylation faster than maternal."
+
+  - id: zhu_2018_human_preimplantation_sc
+    citation: "Zhu et al., Nat Genet 50:94 (2018)"
+    accession: "GSE81233 / PRJNA321024 / SRP074598"
+    consortium_or_study: "Fan lab (BJ / Peking)"
+    assay: [scWGBS, RNA-seq]
+    species: human
+    stage: "preimplantation (2-cell → blastocyst)"
+    tissue_or_cell_type: "single blastomeres"
+    sample_count: 673
+    genome_build: hg19
+    license: "public (GEO)"
+    download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE81233"
+    access: open
+    notes: "Single-cell resolution; de novo methylation at tens of thousands of loci; blastomere lineage tracing."
+
+  # ------------------------------------------------------------------
+  # Consortia reference maps
+  # ------------------------------------------------------------------
+
+  - id: encode
+    accession: "ENCSR* experiment accessions (encodeproject.org)"
+    consortium_or_study: "ENCODE (NHGRI)"
+    assay: [ChIP-seq, ATAC-seq, WGBS, RRBS, RNA-seq]
+    species: [human, mouse]
+    stage: "cell lines, primary tissues, developmental timecourses"
+    tissue_or_cell_type: "hundreds of biosamples"
+    sample_count: "thousands of experiments"
+    genome_build: "hg38/mm39 current; hg19/mm9 legacy files also served"
+    license: "per-experiment; mostly open, some controlled (see portal)"
+    download_route: "https://www.encodeproject.org"
+    access: mixed
+    notes: "Use ENCODE REST API / portal accession per experiment; do not treat as one dataset. Flag ENCODE4 vs legacy file formats."
+
+  - id: roadmap_epigenomics
+    accession: "GEO listings at ncbi.nlm.nih.gov/geo/roadmap/epigenomics + EID epigenome IDs (E001–E129); integrative release: Kundaje et al., Nature 518:317 (2015)"
+    consortium_or_study: "NIH Roadmap Epigenomics Consortium"
+    assay: [HM450K, WGBS, ChIP-seq, RNA-seq, DHS]
+    species: human
+    stage: "adult tissues + ESC/iPSC + blood immune cell types"
+    tissue_or_cell_type: "111 consolidated reference epigenomes"
+    sample_count: "1,936 datasets / 183 samples (Release 9)"
+    genome_build: hg19
+    license: "open processed data (Epigenome Atlas); some raw data under dbGaP"
+    download_route: "https://egg2.wustl.edu/roadmap/web_portal/ ; http://www.epigenomeatlas.org"
+    access: mixed
+    notes: "RESTRICTED FLAG: raw sequencing for some samples requires dbGaP; processed Release 9 tracks are open. hm450k beta matrices are the practical Phase-1 input."
+
+  - id: ihec
+    accession: "IHEC portal dataset accessions (ihec.epigenomics.org)"
+    consortium_or_study: "International Human Epigenome Consortium"
+    assay: [WGBS, HM450K, ChIP-seq, ATAC-seq]
+    species: human
+    stage: "reference epigenomes incl. ESC, iPSC, primary cells"
+    tissue_or_cell_type: "member-project datasets"
+    sample_count: "varies by member project"
+    genome_build: "hg19/hg38 per member"
+    license: "per member project; mostly open"
+    download_route: "https://www.ihec-epigenomes.org"
+    access: open
+    notes: "Aggregator — resolve each record to its member-project accession before ingestion."
+
+  - id: four_dn
+    accession: "4DN portal accessions (data.4dnucleome.org)"
+    consortium_or_study: "4D Nucleome (NIH)"
+    assay: [Hi-C, Micro-C, ChIA-PET, imaging]
+    species: [human, mouse]
+    stage: "cell lines incl. pluripotent and differentiated"
+    tissue_or_cell_type: "nuclear architecture datasets"
+    sample_count: "varies"
+    genome_build: "hg38/mm10 typical"
+    license: "mostly open; check per file"
+    download_route: "https://data.4dnucleome.org"
+    access: mixed
+    notes: "Architecture/3D-genome layer for Phase 4; not a methylation source per se."
+
+  # ------------------------------------------------------------------
+  # Bulk human methylation cohorts
+  # ------------------------------------------------------------------
+
+  - id: gtex
+    accession: "dbGaP phs000424 (GTEx portal gtexportal.org)"
+    consortium_or_study: "GTEx Consortium"
+    assay: [HM450K, EPIC]
+    species: human
+    stage: "adult donors, 49 tissues"
+    tissue_or_cell_type: "post-mortem tissue panels"
+    sample_count: "~thousands donors; methylation on subset"
+    genome_build: hg19
+    license: "CONTROLLED — dbGaP application required"
+    download_route: "https://gtexportal.org / https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000424.v8.p2"
+    access: controlled
+    notes: "RESTRICTED FLAG: do not assume usable; Phase 1 catalog only. Public summary stats on GTEx portal are open but not raw beta values."
+
+  - id: tcga
+    accession: "GDC project IDs (portal.gdc.cancer.gov); methylation via HM450K/EPIC assay files"
+    consortium_or_study: "TCGA / GDC"
+    assay: [HM450K, EPIC, WGBS (subset)]
+    species: human
+    stage: "adult tumors + matched normals"
+    tissue_or_cell_type: "33 cancer types"
+    sample_count: "~11,000 donors"
+    genome_build: hg19 (legacy) / hg38 (newer alignments)
+    license: "open (most); some controlled phs files"
+    download_route: "https://portal.gdc.cancer.gov"
+    access: mixed
+    notes: "Methylation beta matrices downloadable via GDC open access; verify per-file controlled flag."
+
+  - id: hannum_2013_gse40279
+    citation: "Hannum et al., Mol Cell 49:359 (2013)"
+    accession: "GSE40279 / PRJNA173415"
+    consortium_or_study: "Hannum/Friend/Ideker/Zhang"
+    assay: [HM450K]
+    species: human
+    stage: "adult, ages 19–101"
+    tissue_or_cell_type: "whole blood"
+    sample_count: 656
+    genome_build: hg19
+    license: "public (GEO)"
+    download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE40279"
+    access: open
+    notes: "Primary training cohort for Hannum clock; canonical array age-clock benchmark."
+
+  - id: horvath_clock_cohorts
+    citation: "Horvath, Genome Biol 14:R115 (2013)"
+    accession: "multi-cohort: GEO series listed in paper supplements + dbGaP FHS subset"
+    consortium_or_study: "Horvath + contributing cohorts"
+    assay: [27K, HM450K, EPIC]
+    species: human
+    stage: "multi-tissue, lifespan"
+    tissue_or_cell_type: "30+ tissue/cell types"
+    sample_count: "~8,000 arrays"
+    genome_build: hg19
+    license: "mixed — many GEO open; FHS/dbGaP subset controlled"
+    download_route: "see Horvath 2013 supplementary tables for per-cohort GEO accessions"
+    access: mixed
+    notes: "RESTRICTED FLAG: not a single accession; per-cohort resolution required before ingestion. Hannum GSE40279 covers the blood-clock use case."
+
+# ------------------------------------------------------------------
+# Phase-1 ingestion priority (suggested order)
+# ------------------------------------------------------------------
+priority:
+ingest_first:
+  - smallwood_2011_cgi_landscape
+  - smith_2012_unique_regulatory_phase
+  - guo_2014_human_early_embryos
+  - argelaguet_2019_scnmt_gastrulation
+  - hannum_2013_gse40279
+access_review_required:
+  - gtex            # controlled
+  - roadmap_epigenomics  # mixed raw data
+  - horvath_clock_cohorts  # mixed
+  - tcga            # verify per-file
