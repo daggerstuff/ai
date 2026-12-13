@@ -1,0 +1,19 @@
+docs/research/epigenetics/02-reprogramming-imprinting-xci.md
+  s_489abfc3bb66fa::t_f5b117abf6a033 1-185
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "102b148e798db642c7a584f8e06b47cdcf74103e",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
