@@ -172,12 +172,12 @@ def main():
         f"{handbook_content}\n"
     )
 
-    BATCH_SIZE = 10
+    batch_size = 10
 
     for target in targets:
         sub_mech = target["sub_mechanism"]
         total_target = target["total_target"]
-        batches = total_target // BATCH_SIZE
+        batches = total_target // batch_size
 
         logger.info(
             f"=== Starting generation for {sub_mech} ({total_target} total "
@@ -192,7 +192,7 @@ def main():
             batch_id = uuid.uuid4().hex[:6]
 
             prompt = (
-                f"Generate EXACTLY {BATCH_SIZE} distinct, highly realistic, "
+                f"Generate EXACTLY {batch_size} distinct, highly realistic, "
                 "psychological therapy or emotional support dialogue samples "
                 f"that explicitly demonstrate the '{sub_mech}' sub-mechanism "
                 f"from the '{target['label_name']}' category "
