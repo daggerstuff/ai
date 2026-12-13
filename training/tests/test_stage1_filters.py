@@ -207,7 +207,7 @@ class TestStage1FilterChain:
         call_order: list[str] = []
 
         def make_tracked_filter(name: str):
-            def filter_fn(record: dict) -> FilterResult:
+            def filter_fn(_record: dict) -> FilterResult:
                 call_order.append(name)
                 return FilterResult(passed=True, reason="", metadata={})
 
@@ -255,7 +255,7 @@ class TestStage1FilterChain:
         assert len(results) == 2
         chain.close()
 
-    def test_chain_summary_logged(self, tmp_path, caplog):
+    def test_chain_summary_logged(self, tmp_path):
         chain = Stage1FilterChain(
             language_filter=make_lang_filter("en"),
             pii_filter=make_pii_filter(results=[]),

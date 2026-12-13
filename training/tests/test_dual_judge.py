@@ -814,7 +814,7 @@ class TestJudgeSingle:
         """Both models return the same three-part score → accepted."""
         json_response = make_judge_json_response(0.8)
         mock_resp = make_mock_aiohttp_response(json_response)
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(mock_resp))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(mock_resp))
         result = await judge_single(
             candidate="test answer",
             reference="reference answer",
@@ -830,7 +830,7 @@ class TestJudgeSingle:
         responses = [make_mock_aiohttp_response(make_judge_json_response(0.9)) for _ in range(3)] + [
             make_mock_aiohttp_response(make_judge_json_response(0.3)) for _ in range(3)
         ]
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(responses.pop(0)))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(responses.pop(0)))
         result = await judge_single(
             candidate="test",
             reference="ref",
@@ -844,7 +844,7 @@ class TestJudgeSingle:
     async def test_http_error_returns_zero_verdict(self):
         """HTTP error from judge model → zero verdict with error reason."""
         mock_resp = make_mock_aiohttp_response("error", status=500)
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(mock_resp))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(mock_resp))
         result = await judge_single(
             candidate="test",
             reference="ref",
@@ -867,7 +867,7 @@ class TestJudgeRecordTurns:
         """Single user/assistant pair is judged."""
         json_resp = make_judge_json_response(0.8)
         mock_resp = make_mock_aiohttp_response(json_resp)
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(mock_resp))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(mock_resp))
         record = {
             "messages": [
                 {"role": "user", "content": "What is CBT?"},
@@ -883,7 +883,7 @@ class TestJudgeRecordTurns:
         """per_turn=True: multiple user/assistant turns are judged per-turn."""
         json_resp = make_judge_json_response(0.8)
         mock_resp = make_mock_aiohttp_response(json_resp)
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(mock_resp))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(mock_resp))
         record = {
             "messages": [
                 {"role": "user", "content": "Question 1"},
@@ -901,7 +901,7 @@ class TestJudgeRecordTurns:
         """Default aggregate mode: one primary + one secondary call."""
         json_resp = make_judge_json_response(0.8)
         mock_resp = make_mock_aiohttp_response(json_resp)
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(mock_resp))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(mock_resp))
         record = {
             "messages": [
                 {"role": "user", "content": "Question 1"},
@@ -946,7 +946,7 @@ class TestJudgeRecordTurns:
     @pytest.mark.asyncio
     async def test_empty_record(self):
         """Record with no messages → human review."""
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(MagicMock()))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(MagicMock()))
         result = await judge_record_turns({"messages": []}, session=mock_session)
         assert result.accepted is False
         assert result.needs_human_review is True
@@ -955,7 +955,7 @@ class TestJudgeRecordTurns:
     @pytest.mark.asyncio
     async def test_single_message_no_pair(self):
         """Record with only one message → human review."""
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(MagicMock()))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(MagicMock()))
         record = {"messages": [{"role": "user", "content": "Hello?"}]}
         result = await judge_record_turns(record, session=mock_session)
         assert result.accepted is False
@@ -965,7 +965,7 @@ class TestJudgeRecordTurns:
     @pytest.mark.asyncio
     async def test_no_user_assistant_pairs(self):
         """Messages that don't form user/assistant pairs → human review."""
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(MagicMock()))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(MagicMock()))
         record = {
             "messages": [
                 {"role": "system", "content": "You are a therapist"},
@@ -980,7 +980,7 @@ class TestJudgeRecordTurns:
     @pytest.mark.asyncio
     async def test_missing_messages_key(self):
         """Record without 'messages' key → human review."""
-        mock_session = make_mock_session(post_side_effect=lambda *a, **kw: _async_cm(MagicMock()))
+        mock_session = make_mock_session(post_side_effect=lambda *_a, **_kw: _async_cm(MagicMock()))
         result = await judge_record_turns({}, session=mock_session)
         assert result.accepted is False
         assert result.needs_human_review is True

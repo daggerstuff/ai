@@ -55,7 +55,7 @@ EP = "http://localhost:8000/v1"
 @pytest.fixture(autouse=True)
 def _mock_nemo_health(monkeypatch: pytest.MonkeyPatch) -> None:
     """Prevent run_sdg from actually connecting to NeMo during health check."""
-    monkeypatch.setattr("training.sdg_pipeline._check_nemo_health", lambda config: True)
+    monkeypatch.setattr("training.sdg_pipeline._check_nemo_health", lambda _config: True)
 
 
 KEY = "test-key"
@@ -530,7 +530,7 @@ class TestStyleEvaluation:
 
     @patch("training.sdg_pipeline.time.sleep")
     @patch("training.sdg_pipeline._generate_dpo_pair")
-    def test_max_iterations_guard(self, mock_gen, mock_sleep, tmp_out):
+    def test_max_iterations_guard(self, mock_gen, _mock_sleep, tmp_out):
         mock_gen.return_value = None
         args = Namespace(
             scenario="dpo_preference_pairs",
@@ -805,7 +805,7 @@ class TestRunSdgNightmare:
         """Samples should be distributed roughly evenly across scenario types."""
         call_count = 0
 
-        def fake_gen(*args: object, **kwargs: object) -> dict[str, str]:
+        def fake_gen(*args: object, **_kwargs: object) -> dict[str, str]:
             stype = args[0]
             nonlocal call_count
             call_count += 1
@@ -1361,7 +1361,7 @@ class TestRunSdgFailureTracking:
 
     @patch("training.sdg_pipeline.time.sleep")
     @patch("training.sdg_pipeline._generate_dpo_pair")
-    def test_failure_stats_in_report(self, mock_gen, mock_sleep, tmp_out):
+    def test_failure_stats_in_report(self, mock_gen, _mock_sleep, tmp_out):
         """Report includes failed_calls, total_calls, and failure_rate after run."""
         mock_gen.return_value = None  # every call fails
         args = Namespace(
@@ -1387,11 +1387,11 @@ class TestRunSdgFailureTracking:
 
     @patch("training.sdg_pipeline.time.sleep")
     @patch("training.sdg_pipeline._generate_dpo_pair")
-    def test_abort_triggers_at_95_percent(self, mock_gen, mock_sleep, tmp_out):
+    def test_abort_triggers_at_95_percent(self, mock_gen, _mock_sleep, tmp_out):
         """Abort fires when failed/total exceeds FAILED_CALL_ABORT_THRESHOLD (0.95) after min 10 calls."""
         call_record = []
 
-        def track_calls(*args, **kwargs):
+        def track_calls(*_args, **_kwargs):
             call_record.append(1)
 
         mock_gen.side_effect = track_calls
@@ -1414,7 +1414,7 @@ class TestRunSdgFailureTracking:
 
     @patch("training.sdg_pipeline.time.sleep")
     @patch("training.sdg_pipeline._generate_dpo_pair")
-    def test_no_abort_below_threshold(self, mock_gen, mock_sleep, tmp_out):
+    def test_no_abort_below_threshold(self, mock_gen, _mock_sleep, tmp_out):
         """Run completes normally when failure rate stays at or below 30%."""
         success = {
             "prompt": "I feel anxious",
