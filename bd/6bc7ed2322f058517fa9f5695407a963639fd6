@@ -1,0 +1,28 @@
+docs/research/epigenetics/06-baselines.md
+  s_489abfc3bb66fa::t_95b616df39bfe8 1-43
+epigenetics/benchmark/baselines.py
+  s_489abfc3bb66fa::t_942cd895613604 84
+  s_489abfc3bb66fa::t_df5f050ba3d0d9 88
+  s_489abfc3bb66fa::t_45a1417b2208e2 1-35,37-54,56-83,85-87,89-99,102,106-108,110-137,140,142-147,151-174,179-180,184-195
+  s_489abfc3bb66fa::t_25597339f6d85a 36,55,100-101,103,105,139,148-150
+  s_489abfc3bb66fa::t_ae3e84c8c30ca7 104,109,138,141,175-178,181-183
+epigenetics/tests/test_baselines.py
+  s_489abfc3bb66fa::t_bf3ad88b26c270 1-10,12-101
+  s_489abfc3bb66fa::t_f13b658bfa77d3 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bd6bc7ed2322f058517fa9f5695407a963639fd6",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
