@@ -23,6 +23,7 @@ class MethylCall:
     methylated: int
     unmethylated: int
     assay: str
+    mod_code: str = ""  # source modification code ("" when the format has none)
 
     @property
     def total(self) -> int:
@@ -75,6 +76,7 @@ def calls_to_frame(calls: list[MethylCall]) -> pd.DataFrame:
                 "methylated": c.methylated,
                 "unmethylated": c.unmethylated,
                 "assay": c.assay,
+                "mod_code": c.mod_code,
             }
             for c in calls
         ]

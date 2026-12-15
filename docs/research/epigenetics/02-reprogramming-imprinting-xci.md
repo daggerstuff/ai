@@ -24,7 +24,7 @@ distinct events.
 
 | Wave | Where / when | Direction | Enzymes implicated | Evidence |
 |---|---|---|---|---|
-| **W1 — PGC demethylation** | PGC specification (~E7.25 mouse) through migration to genital ridge (~E10.5–11.5); genome-wide loss incl. imprints, ~90% of 5mC erased | Demethylation | TET1/TET2 (major), TDG/BER minor; replication-coupled dilution; UHRF1 nuclear exclusion; PRDM14-driven chromatin opening | Whole-genome bisulfite + 5hmC profiling of sorted PGCs (Hackett et al., *Nature* 2013; Seisenberger et al., *Nature* 2012); Tet1/Tet2 DKO PGCs retain methylation and fail erasure (Hackett et al., *Science* 2013) |
+| **W1 — PGC demethylation** | Two phases: bulk genome-wide loss during PGC specification and migration (~E7.25–E11.5, ~90% of 5mC); imprint (ICR) erasure lags until after gonadal entry, completing ~E13.5 | Demethylation | TET1/TET2 (major), TDG/BER minor; replication-coupled dilution; UHRF1 nuclear exclusion; PRDM14-driven chromatin opening | Whole-genome bisulfite + 5hmC profiling of sorted PGCs (Hackett et al., *Nature* 2013; Seisenberger et al., *Nature* 2012), which separates bulk demethylation during migration from delayed ICR erasure after gonadal entry; Tet1/Tet2 DKO PGCs retain methylation and fail erasure (Hackett et al., *Science* 2013) |
 | **W2 — preimplantation demethylation** | Sperm-derived methylation erased passively after fertilization; maternal genome protected initially, then demethylated by ~E3.5–4.5 blastocyst | Demethylation | Passive dilution + TET3 oxidation of paternal genome; DNMT1 exclusion from nucleus; TET3 dominant, TDG dispensable | Sperm vs. pronucleus 5mC/5hmC IF and BS-seq (Wossidlo et al., *Nat Genet* 2011; Gu et al., *Nature* 2011); Tet3-null zygotes retain paternal methylation (Guo et al., *Cell* 2014) |
 | **W3 — de novo remethylation** | Post-implantation epiblast (~E4.5→E6.5+) and somatic lineages; imprints escape via ZFP57/KAP1 protection | Methylation | DNMT3A/3B de novo wave; DNMT3L in germline only; ZFP57–TRIM28 protects ICRs | Dnmt3a/3b DKO post-implantation embryos lack de novo methylation (Okano et al., *Cell* 1999); Zfp57-KO loses imprint methylation in somatic cells (Li et al., *Development* 2008) |
 
@@ -99,7 +99,7 @@ cleanest example of a **nuclear-counting** epigenetic switch.
 |---|---|---|
 | **Xist** | ~17–24 kb spliced lncRNA coating the future inactive X in cis; recruits silencing complexes | Xist-KO: no XCI, embryonic lethal in females (Penny et al., *Nature* 1996); Xist is necessary and largely sufficient to initiate silencing |
 | **Tsix** | Antisense lncRNA overlapping Xist; represses Xist on the future active X | Tsix-KO: stochastic/ skewed XCI choice (Lee & Jaenisch, *Cell* 1996) |
-| **RNF12 / RLIM** | X-linked E3 ubiquitin ligase; dose-dependent activator of Xist — the "X counting" sensor | Rnf12-KO: skewed XCI and partial failure; RLIM dose titrates Xist induction (Jonkers et al., *Nat Genet* 2009; Chureau et al., *PLoS Genet* 2011) |
+| **RNF12 / RLIM** | X-linked E3 ubiquitin ligase; dose-dependent Xist activator, required to initiate **imprinted** XCI; its role in random XCI is context-dependent | Rnf12-KO: imprinted XCI fails; epiblast cells lacking RLIM still undergo random XCI with full embryogenic potential (Shin et al., *Nature* 2014), so RLIM is not the sole random-XCI counting sensor (Jonkers et al., *Nat Genet* 2009; Chureau et al., *PLoS Genet* 2011) |
 | **XACT** | X-active specific transcript; antagonizes Xist, proposed to mark the active X | Expression correlates with the active X; functional necessity **contested** |
 | **PRC1/PRC2 + macroH2A** | Propagate and stabilize the silent state | Ezh2/Eed perturbations disrupt XCI maintenance; macroH2A enrichment on Xi (see 01-machinery) |
 | **Escape genes** | ~15–25% of X-linked genes escape XCI and remain bi-allelically expressed | Escape is tissue- and species-specific; list is annotation-dependent |
@@ -121,8 +121,10 @@ cleanest example of a **nuclear-counting** epigenetic switch.
 
 ### 3.3 Known / correlative / contested
 
-- **Known:** Xist coating → gene silencing is causal (transgenes, deletions);
-  RNF12 dose-dependence is the best-supported counting mechanism.
+- **Known:** Xist coating → gene silencing is causal (transgenes, deletions).
+  RNF12/RLIM is required for imprinted XCI; random XCI proceeds without RLIM in
+  the epiblast (Shin et al., *Nature* 2014), so its counting role in random XCI
+  stays **correlative**.
 - **Correlative:** XACT as a functional antagonist — expression pattern fits,
   loss-of-function data are thin.
 - **Contested:** the molecular "counting" mechanism beyond RLIM dose (whether
@@ -159,7 +161,8 @@ claim would live or die.
 
 ### Reprogramming-wave checkpoints
 
-- PGC W1 erasure completeness (TET1/2-dependent).
+- PGC W1 erasure completeness (TET1/2-dependent): bulk loss by ~E11.5, imprints
+  only by ~E13.5 — do not sample before the imprint phase completes.
 - Preimplantation W2 paternal-genome erasure (TET3-dependent).
 - Post-implantation W3 de novo methylation (DNMT3A/3B-dependent) with ICR
   protection (ZFP57/KAP1).
@@ -192,4 +195,5 @@ claim would live or die.
 - Costanzi C, Pehrson J. *EMBO J* 1998 — macroH2A on Xi.
 - Recent *Cell Discovery* work (2026) — UHRF1/DNMT1 nuclear exclusion gates ZGA.
 - Inoue A, et al. *Science* 2017 — maternal H3K27me3 imprints Xist independent of DNA methylation.
+- Shin J, et al. *Nature* 2014 — RLIM is dispensable for random XCI in the epiblast.
 - Gtl2 secondary-DMR study (PMC3359488) — paternal allele-specific methylation acquired between E3.5 and E6.5.

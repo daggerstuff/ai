@@ -52,11 +52,13 @@ class SeqMethylSample:
 
     def to_record(self) -> dict:
         by_ctx = self.calls["context"].value_counts().to_dict() if len(self.calls) else {}
+        by_mod = self.calls["mod_code"].value_counts().to_dict() if len(self.calls) else {}
         return {
             "sample_id": self.sample_id,
             "assay": self.assay,
             "n_sites": len(self.calls),
             "n_by_context": {str(k): int(v) for k, v in by_ctx.items()},
+            "n_by_mod": {str(k): int(v) for k, v in by_mod.items()},
             "total_reads": int(self.calls[["methylated", "unmethylated"]].sum().sum()) if len(self.calls) else 0,
             "sha256": self.digest(),
             "provenance": self.provenance,
@@ -91,9 +93,17 @@ class SequencingIngestor:
         min_cov = resolve_min_coverage(assay, self._overrides)
         df = calls_to_frame(calls)
         if len(df):
+            # overlapping call files can repeat a site: sum its reads so the
+            # digest does not depend on file/input order
+            keys = ["chrom", "pos", "context", "strand", "mod_code", "assay"]
+            df = (
+                df.groupby(keys, as_index=False, sort=False)
+                .agg(methylated=("methylated", "sum"), unmethylated=("unmethylated", "sum"))
+                .sort_values(["chrom", "pos", "context", "strand", "mod_code"], kind="stable")
+                .reset_index(drop=True)
+            )
             df["total"] = df["methylated"] + df["unmethylated"]
             df = df[df["total"] >= min_cov].drop(columns=["total"])
-            df = df.sort_values(["chrom", "pos", "context", "strand"], kind="stable")
             df = df.reset_index(drop=True)
         provenance = {
             "assay": assay,

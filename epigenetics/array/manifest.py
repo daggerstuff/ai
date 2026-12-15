@@ -91,6 +91,16 @@ class ArrayManifest:
         return f"{self.key}@{self.version}/{self.genome_build}"
 
 
+def _normalize_chrom(value: str) -> str:
+    """Return the ``chr``-prefixed label QC selects on (chrX, chrY, chr1)."""
+    chrom = str(value).strip()
+    if not chrom:
+        return chrom
+    if chrom.lower().startswith("chr"):
+        return "chr" + chrom[3:]
+    return "chr" + chrom
+
+
 def build_annotation(
     manifest_rows: list[dict],
     *,
@@ -139,7 +149,7 @@ def build_annotation(
                 "channel": channel,
                 "address_a": addr_a,
                 "address_b": addr_b,
-                "chromosome": str(chr_),
+                "chromosome": _normalize_chrom(chr_),
                 "position": int(pos) if str(pos).lstrip("-").isdigit() else 0,
                 "genome_build": genome_build,
                 "annotation_version": version,

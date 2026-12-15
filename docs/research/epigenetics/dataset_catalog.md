@@ -7,9 +7,9 @@ rendered for review; keep it in sync when records change.
 |---|---|---|---|---|---|---|---|
 | smallwood_2011_cgi_landscape | Smallwood 2011, Nat Genet | PRJEB2547 / ERP000689 | RRBS, ChIP-seq, RNA-seq | mouse | germ cells → E3.5 blastocyst | mm9 | open |
 | smith_2012_unique_regulatory_phase | Smith 2012, Nature | GSE34864 / SRP010119 | RRBS | mouse | gametes → post-implantation | mm9 | open |
-| smallwood_2014_scbs_seq | Smallwood 2014, Nat Methods | GSE56879 / SRP041257 | scWGBS | mouse | oocytes, ESCs, zygotes | mm9 | open |
+| smallwood_2014_scbs_seq | Smallwood 2014, Nat Methods | GSE56879 / SRP041257 | scWGBS | mouse | oocytes, ESCs, zygotes | mm9 (CpG.txt) / mm10 (cov.txt) | open |
 | scrrbs_2013_single_cell_methylomes | Smallwood 2013, Genome Biol | GSE47343 / SRP023116 | scRRBS | mouse | mESCs, gametes, zygotes | mm9 | open |
-| argelaguet_2019_scnmt_gastrulation | Argelaguet 2019, Nature | GSE121708 / PRJNA498124 | scNMT-seq (WGBS+NOMe accessibility+RNA) | mouse | E4.5–E7.5 gastrulation | mm10 | open |
+| argelaguet_2019_scnmt_gastrulation | Argelaguet 2019, Nature | GSE121708 / PRJNA498124 | scNMT-seq (WGBS+NOMe accessibility+RNA) | mouse | E4.5–E7.5 gastrulation; 1,105 cells (986 methylation, 864 accessibility) | mm10 | open |
 | guo_2014_human_early_embryos | Guo 2014, Nature | GSE49828 / SRP028804 | RRBS, WGBS, RNA-seq | human | gametes → post-implantation | hg19 | open |
 | zhu_2018_human_preimplantation_sc | Zhu 2018, Nat Genet | GSE81233 / SRP074598 | scWGBS, RNA-seq | human | preimplantation | hg19 | open |
 | encode | ENCODE Consortium | ENCSR* (portal) | ChIP-seq, ATAC, WGBS, RRBS, RNA-seq | human, mouse | cell lines, tissues, timecourses | hg38/mm39 (hg19/mm9 legacy) | mixed |

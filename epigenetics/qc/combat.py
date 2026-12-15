@@ -1,11 +1,10 @@
 """ComBat empirical-Bayes batch correction for methylation matrices.
 
-Parametric ComBat (Johnson, Li & Rabinovic 2007) applied per feature:
-location (mean) and scale (variance) shifts per batch are shrunk toward
-the global mean via method-of-moments estimates of the prior
-hyperparameters. Covariates in ``design`` are preserved: their fitted
-effects are regressed out before batch adjustment and added back afterwards,
-so the returned matrix keeps biological signal and each feature's level.
+Parametric ComBat (Johnson, Li & Rabinovic 2007) applied per feature: location
+(mean) and scale (variance) shifts per batch are shrunk toward priors estimated
+across features within each batch. Biological coefficients are estimated jointly
+with batch indicators, so a covariate confounded with batch is not mistaken for
+batch signal, and the biological fit is added back after adjustment.
 
 Input convention: ``mat`` is features x samples (rows = probes/CpGs,
 columns = samples), matching the beta-matrix layout used by the ingestion
@@ -51,18 +50,44 @@ def _design_matrix(covariates: pd.DataFrame | None, index: pd.Index) -> np.ndarr
     return np.column_stack([np.ones(n), vals.to_numpy(dtype=float)])
 
 
-def _eb_shrinkage(batch_means: np.ndarray, batch_vars: np.ndarray, n_per_batch: np.ndarray) -> tuple[float, float]:
-    """Method-of-moments estimates of prior mean/variance for batch effects.
+def _feature_var(a: np.ndarray, ddof: int = 1) -> np.ndarray:
+    """Variance across features (axis 0); zeros when there are too few rows."""
+    if a.shape[0] <= ddof:
+        return np.zeros(a.shape[1], dtype=float)
+    return a.var(axis=0, ddof=ddof)
 
-    Returns (prior_mean_of_effects, prior_variance_of_effects).
-    """
-    w = n_per_batch / n_per_batch.sum()
-    grand = np.sum(w * batch_means)
-    # weighted variance of batch means minus expected sampling variance
-    var_of_means = np.sum(w * (batch_means - grand) ** 2)
-    mean_sampling_var = np.sum(w * batch_vars / n_per_batch)
-    prior_var = max(var_of_means - mean_sampling_var, 1e-8)
-    return float(grand), float(prior_var)
+
+def _eb_adjust(
+    resid: np.ndarray,
+    b_idx: np.ndarray,
+    counts: np.ndarray,
+    *,
+    mean_only: bool,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Per-feature posterior batch effects with per-batch priors across features."""
+    n_batches = len(counts)
+    batch_means = np.column_stack([resid[:, b_idx == b].mean(axis=1) for b in range(n_batches)])
+    batch_vars = np.column_stack([resid[:, b_idx == b].var(axis=1, ddof=1) for b in range(n_batches)])
+    grand_mean = (batch_means * counts).sum(axis=1) / counts.sum()
+    gamma_hat = batch_means - grand_mean[:, None]
+    delta_hat = batch_vars
+    valid = np.all(np.isfinite(delta_hat), axis=1) & np.all(delta_hat > 0, axis=1)
+    gamma_star = np.zeros_like(gamma_hat)
+    delta_star = np.ones_like(delta_hat)
+    if valid.any():
+        gv = gamma_hat[valid]
+        dv = delta_hat[valid]
+        # per-batch priors across features (method of moments)
+        gamma_bar = gv.mean(axis=0)
+        tau2 = np.maximum(_feature_var(gv) - (dv / counts).mean(axis=0), 1e-8)
+        samp_var = dv / counts
+        gamma_star[valid] = (tau2 * gv + samp_var * gamma_bar) / (tau2 + samp_var)
+        if not mean_only:
+            log_d = np.log(dv)
+            lambda_bar = log_d.mean(axis=0)
+            theta2 = np.maximum(_feature_var(log_d) - (2.0 / counts), 1e-10)
+            delta_star[valid] = np.exp((theta2 * log_d + (2.0 / counts) * lambda_bar) / (theta2 + 2.0 / counts))
+    return gamma_star, delta_star, valid, delta_hat
 
 
 def combat(
@@ -79,7 +104,9 @@ def combat(
     mat : features x samples DataFrame (beta or M-values).
     batches : Series indexed like mat.columns with batch labels.
     covariates : optional samples x covariates frame (numeric only);
-        preserved through correction.
+        preserved through correction. Coefficients are estimated jointly
+        with batch indicators, and a design in which a covariate is
+        collinear with batch is rejected rather than silently absorbed.
     mean_only : if True, adjust location only (no variance shrinkage).
     """
     if not mat.index.is_unique:
@@ -95,61 +122,36 @@ def combat(
     n = mat.shape[1]
 
     design = _design_matrix(covariates, mat.columns)
-    # residualize mat on design (covariates + intercept); the fitted part is
-    # added back after batch adjustment so covariate effects survive
-    beta_hat, *_ = np.linalg.lstsq(design, mat.to_numpy().T, rcond=None)
-    fitted = (design @ beta_hat).T  # features x samples
-    resid = (mat.to_numpy().T - design @ beta_hat).T  # features x samples
+    # joint design: biological terms + batch indicators, so covariate effects
+    # are estimated within batch instead of absorbing the batch shift
+    dummies = pd.get_dummies(pd.Series(b_idx, index=mat.columns), drop_first=True, dtype=float)
+    design_joint = np.column_stack([design, dummies.to_numpy()])
+    if np.linalg.matrix_rank(design_joint) < design_joint.shape[1]:
+        raise CombatError("design is not identifiable: covariates are collinear with batch")
 
-    out = np.empty_like(resid)
-    excluded: list[str] = []
-    feature_names = list(mat.index)
+    y = mat.to_numpy().T  # samples x features
+    beta_joint, *_ = np.linalg.lstsq(design_joint, y, rcond=None)
+    fitted_bio = design @ beta_joint[: design.shape[1]]  # samples x features
+    resid = (y - fitted_bio).T  # features x samples, batch effects retained
+    bio = fitted_bio.T  # features x samples
 
     counts = np.array([np.sum(b_idx == b) for b in range(n_batches)], dtype=float)
     if np.any(counts < _MIN_SAMPLES_PER_BATCH):
         small = [str(batch_labels.categories[b]) for b in range(n_batches) if counts[b] < _MIN_SAMPLES_PER_BATCH]
         raise CombatError(f"batch(es) {small} have fewer than {_MIN_SAMPLES_PER_BATCH} samples")
 
-    for j in range(len(feature_names)):
-        y = resid[j]
-        batch_means = np.array([y[b_idx == b].mean() for b in range(n_batches)])
-        batch_vars = np.array([y[b_idx == b].var(ddof=1) for b in range(n_batches)])
+    feature_names = list(mat.index)
+    gamma_star, delta_star, valid, delta_hat = _eb_adjust(resid, b_idx, counts, mean_only=mean_only)
+    excluded = [str(feature_names[j]) for j in np.nonzero(~valid)[0]]
 
-        # a feature that is constant within any batch has no within-batch
-        # variance to shrink: its posterior is undefined, so leave it
-        # unadjusted and record it instead of emitting NaNs
-        if not np.all(np.isfinite(batch_vars)) or np.any(batch_vars <= 0):
-            excluded.append(str(feature_names[j]))
-            out[j] = y
-            continue
+    corrected = resid - gamma_star[:, b_idx]
+    if not mean_only:
+        # restore the pooled within-batch scale, not the batch-inflated total
+        pooled = (delta_hat * (counts - 1)).sum(axis=1) / (n - n_batches)
+        scale = np.where(valid, np.sqrt(np.maximum(pooled, 0.0)), 1.0)
+        corrected = corrected / np.sqrt(delta_star[:, b_idx]) * scale[:, None]
 
-        grand_mean, prior_var = _eb_shrinkage(batch_means, batch_vars, counts)
-        # posterior batch effects: normal-normal update of batch means
-        # toward the grand mean; sampling variance of each mean is
-        # batch_vars / count
-        samp_var = batch_vars / counts
-        post_mean = (batch_means / samp_var + grand_mean / prior_var) / (1 / samp_var + 1 / prior_var)
-        # location-adjusted values (EB-shrunk batch effects removed)
-        adj_loc = y - (post_mean[b_idx] - grand_mean)
-
-        if mean_only:
-            out[j] = adj_loc
-            continue
-
-        # scale adjustment: shrink batch variances toward grand variance,
-        # then rescale each batch's residuals to the grand variance
-        grand_var = float(np.var(y, ddof=1))
-        w = counts / counts.sum()
-        var_of_vars = np.sum(w * (batch_vars - grand_var) ** 2)
-        samp_var_of_vars = np.sum(w * 2 * batch_vars**2 / np.maximum(counts - 1, 1))
-        prior_var_var = max(var_of_vars - samp_var_of_vars, 1e-10)
-        post_var_scale = prior_var_var + 2 * batch_vars**2 / np.maximum(counts - 1, 1)
-        post_scale = (batch_vars / post_var_scale + grand_var / prior_var_var) / (
-            1 / post_var_scale + 1 / prior_var_var
-        )
-        out[j] = grand_mean + (adj_loc - grand_mean) * np.sqrt(grand_var / np.maximum(post_scale[b_idx], 1e-8))
-
-    adjusted = pd.DataFrame(out + fitted, index=feature_names, columns=mat.columns)
+    adjusted = pd.DataFrame(corrected + bio, index=feature_names, columns=mat.columns)
     return CombatResult(
         adjusted=adjusted,
         batches=batches,
@@ -160,6 +162,7 @@ def combat(
             "batch_labels": list(batch_labels.categories),
             "mean_only": mean_only,
             "covariates": list(covariates.columns) if covariates is not None else [],
+            "n_excluded_features": len(excluded),
         },
         excluded_features=excluded,
     )

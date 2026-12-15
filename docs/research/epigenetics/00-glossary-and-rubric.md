@@ -192,8 +192,10 @@ changes at IGF2 DMR in humans six decades later"
 **Grade: `replicated` (for the DMR–disease association), with mechanism
 `single-study` in model systems.**
 
-- Clinical genetics: multiple independent cohorts link 11p15 ICR1/ICR2 loss of
-  methylation (H19/IGF2) to the Silver–Russell phenotype — replicated.
+- Clinical genetics: multiple independent cohorts link **ICR1** loss of
+  methylation (H19/IGF2) to the Silver–Russell phenotype — replicated. ICR2
+  loss of methylation (KCNQ1OT1/CDKN1C) belongs to Beckwith–Wiedemann
+  syndrome, an overgrowth disorder, and is not SRS evidence.
 - **Locus discipline:** MEST is a different locus (7q32), not an 11p15 gene; it
   is a candidate for the maternal-uniparental-disomy-7 subtype of SRS. The
   11p15 replication cannot be transferred to a MEST-specific LOI claim, which
