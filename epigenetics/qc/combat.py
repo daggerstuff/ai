@@ -3,8 +3,9 @@
 Parametric ComBat (Johnson, Li & Rabinovic 2007) applied per feature:
 location (mean) and scale (variance) shifts per batch are shrunk toward
 the global mean via method-of-moments estimates of the prior
-hyperparameters. Covariates in ``design`` are preserved — their effects
-are regressed out before batch adjustment and not removed.
+hyperparameters. Covariates in ``design`` are preserved: their fitted
+effects are regressed out before batch adjustment and added back afterwards,
+so the returned matrix keeps biological signal and each feature's level.
 
 Input convention: ``mat`` is features x samples (rows = probes/CpGs,
 columns = samples), matching the beta-matrix layout used by the ingestion
@@ -24,6 +25,7 @@ class CombatError(ValueError):
 
 
 _MIN_BATCHES = 2
+_MIN_SAMPLES_PER_BATCH = 2
 
 
 @dataclass
@@ -93,21 +95,33 @@ def combat(
     n = mat.shape[1]
 
     design = _design_matrix(covariates, mat.columns)
-    # residualize mat on design (covariates + intercept)
+    # residualize mat on design (covariates + intercept); the fitted part is
+    # added back after batch adjustment so covariate effects survive
     beta_hat, *_ = np.linalg.lstsq(design, mat.to_numpy().T, rcond=None)
-    resid = mat.to_numpy().T - design @ beta_hat  # samples x features
-    resid = resid.T  # features x samples
+    fitted = (design @ beta_hat).T  # features x samples
+    resid = (mat.to_numpy().T - design @ beta_hat).T  # features x samples
 
     out = np.empty_like(resid)
     excluded: list[str] = []
     feature_names = list(mat.index)
 
+    counts = np.array([np.sum(b_idx == b) for b in range(n_batches)], dtype=float)
+    if np.any(counts < _MIN_SAMPLES_PER_BATCH):
+        small = [str(batch_labels.categories[b]) for b in range(n_batches) if counts[b] < _MIN_SAMPLES_PER_BATCH]
+        raise CombatError(f"batch(es) {small} have fewer than {_MIN_SAMPLES_PER_BATCH} samples")
+
     for j in range(len(feature_names)):
         y = resid[j]
         batch_means = np.array([y[b_idx == b].mean() for b in range(n_batches)])
         batch_vars = np.array([y[b_idx == b].var(ddof=1) for b in range(n_batches)])
-        counts = np.array([np.sum(b_idx == b) for b in range(n_batches)], dtype=float)
-        counts = np.maximum(counts, 1.0)
+
+        # a feature that is constant within any batch has no within-batch
+        # variance to shrink: its posterior is undefined, so leave it
+        # unadjusted and record it instead of emitting NaNs
+        if not np.all(np.isfinite(batch_vars)) or np.any(batch_vars <= 0):
+            excluded.append(str(feature_names[j]))
+            out[j] = y
+            continue
 
         grand_mean, prior_var = _eb_shrinkage(batch_means, batch_vars, counts)
         # posterior batch effects: normal-normal update of batch means
@@ -135,7 +149,7 @@ def combat(
         )
         out[j] = grand_mean + (adj_loc - grand_mean) * np.sqrt(grand_var / np.maximum(post_scale[b_idx], 1e-8))
 
-    adjusted = pd.DataFrame(out, index=feature_names, columns=mat.columns)
+    adjusted = pd.DataFrame(out + fitted, index=feature_names, columns=mat.columns)
     return CombatResult(
         adjusted=adjusted,
         batches=batches,

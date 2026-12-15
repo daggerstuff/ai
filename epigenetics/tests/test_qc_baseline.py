@@ -60,6 +60,54 @@ def test_combat_preserves_covariates():
     assert res.params["covariates"] == ["tissue_score"]
 
 
+def _row_corr(df: pd.DataFrame, x: np.ndarray) -> np.ndarray:
+    a = df.to_numpy()
+    a = a - a.mean(axis=1, keepdims=True)
+    xc = x - x.mean()
+    return (a @ xc) / (np.sqrt((a**2).sum(axis=1)) * np.sqrt((xc**2).sum()))
+
+
+def test_combat_preserves_covariate_effect():
+    mat, batches = _synthetic_batch_matrix(batch_effect=2.0, n_features=200)
+    rng = np.random.default_rng(3)
+    cov = pd.DataFrame({"tissue_score": rng.normal(size=mat.shape[1])}, index=mat.columns)
+    x = cov["tissue_score"].to_numpy()
+    mat = mat + x * 5.0
+    before = np.nanmedian(np.abs(_row_corr(mat, x)))
+    res = combat(mat, batches, covariates=cov)
+    after = np.nanmedian(np.abs(_row_corr(res.adjusted, x)))
+    assert before > 0.5
+    assert after > 0.8 * before
+
+
+def test_combat_restores_feature_level():
+    rng = np.random.default_rng(5)
+    mat = pd.DataFrame(
+        rng.normal(5.0, 1.0, size=(50, 6)),
+        index=range(50),
+        columns=[f"S{i}" for i in range(6)],
+    )
+    batches = pd.Series(["A"] * 3 + ["B"] * 3, index=mat.columns)
+    res = combat(mat, batches)
+    # no batch effect: correction must not strip the per-feature intercept
+    assert abs(float(res.adjusted.to_numpy().mean()) - float(mat.to_numpy().mean())) < 0.5
+
+
+def test_combat_excludes_constant_features():
+    mat, batches = _synthetic_batch_matrix(n_features=20)
+    mat.loc[0] = 0.0
+    res = combat(mat, batches)
+    assert "0" in res.excluded_features
+    assert np.isfinite(res.adjusted.to_numpy()).all()
+
+
+def test_combat_rejects_singleton_batch():
+    mat, _ = _synthetic_batch_matrix()
+    batches = pd.Series(["A"] * 7 + ["B"], index=mat.columns)
+    with pytest.raises(CombatError, match="fewer than 2"):
+        combat(mat, batches)
+
+
 def test_combat_rejects_single_batch():
     mat, _ = _synthetic_batch_matrix()
     one = pd.Series("only", index=mat.columns)
