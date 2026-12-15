@@ -1,0 +1,18 @@
+version: synthetic_v1
+provenance: "synthetic_panel() \u2014 development fixture, not a real reference"
+params:
+  n_sites: 400
+  cell_types:
+  - ct0
+  - ct1
+  - ct2
+  - ct3
+  - ct4
+  - ct5
+  n_signature_sites: 60
+  signature_delta: 0.45
+  background_level:
+  - 0.3
+  - 0.7
+  seed: 0
+content_hash: 32c168b4805c6bbc32ea6a9000ffe8c6e7854ca135b34cea598e625123cfde1a
