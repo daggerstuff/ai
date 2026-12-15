@@ -1,0 +1,15 @@
+{
+  "dataset_ref": "synthetic_seq2meth_v1",
+  "git_sha": "",
+  "manifest_hash": "aec76d082c4463a5d7dd4244d7996a1efa6dc2468b7924703fc08fc1d24b820a",
+  "metric_values": {
+    "mae": 0.33166460510466417,
+    "pearson_r": 0.2549270174908927
+  },
+  "model": "sequence_cnn",
+  "notes": "split=chrom:chr2 n=765",
+  "seed": 0,
+  "split_id": "56c9dc1928541063",
+  "split_type": "chrom",
+  "task": "methylation_prediction"
+}

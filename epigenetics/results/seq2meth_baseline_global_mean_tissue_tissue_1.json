@@ -1,0 +1,15 @@
+{
+  "dataset_ref": "synthetic_seq2meth_v1",
+  "git_sha": "",
+  "manifest_hash": "aec76d082c4463a5d7dd4244d7996a1efa6dc2468b7924703fc08fc1d24b820a",
+  "metric_values": {
+    "mae": 0.3504393919075948,
+    "pearson_r": 0.034302581739821376
+  },
+  "model": "baseline_global_mean",
+  "notes": "split=tissue:tissue_1 n=1536",
+  "seed": 0,
+  "split_id": "f898dcbb081dd744",
+  "split_type": "tissue",
+  "task": "methylation_prediction"
+}
