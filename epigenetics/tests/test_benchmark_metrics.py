@@ -93,14 +93,27 @@ def test_age_metrics_detects_compression():
     assert bad["error_age_slope"] < -0.3
 
 
-def test_imputation_mae_levels_and_seed_determinism():
+def test_age_metrics_constant_age_reports_undefined_regression():
+    # a cohort that shares one age has no defined slope or correlation
+    out = metrics.age_metrics(np.array([40.0, 40.0, 40.0]), np.array([41.0, 39.0, 42.0]))
+    assert out["mae"] == pytest.approx(4 / 3)
+    assert np.isnan(out["error_age_slope"])
+    assert np.isnan(out["pearson_r"])
+
+def test_imputation_mae_scores_each_levels_own_predictions():
     rng = np.random.default_rng(4)
     y_true = rng.uniform(0, 1, (30, 500))
-    y_pred = np.clip(y_true + rng.normal(0, 0.03, y_true.shape), 0, 1)
-    mask = np.ones(y_true.shape, dtype=bool)
-    mask[0, :50] = False  # some already-missing entries
-    out1 = metrics.imputation_mae(y_true, y_pred, mask, seed=7)
-    out2 = metrics.imputation_mae(y_true, y_pred, mask, seed=7)
-    assert out1 == out2  # seeded -> deterministic
-    assert set(out1) == {"mae_at_10pct", "mae_at_30pct", "mae_at_50pct"}
-    assert all(v < 0.2 for v in out1.values())
+    perfect = y_true.copy()
+    noisy = np.clip(y_true + rng.normal(0, 0.03, y_true.shape), 0, 1)
+    mask10 = np.zeros(y_true.shape, dtype=bool)
+    mask10[:, :50] = True
+    mask30 = np.zeros(y_true.shape, dtype=bool)
+    mask30[:, :150] = True
+    out = metrics.imputation_mae(y_true, {0.10: (perfect, mask10), 0.30: (noisy, mask30)})
+    assert set(out) == {"mae_at_10pct", "mae_at_30pct"}
+    # each level is scored on the predictions made under its own mask
+    assert out["mae_at_10pct"] == pytest.approx(0.0)
+    assert 0 < out["mae_at_30pct"] < 0.2
+    # a subset of levels is honoured, in the order requested
+    only = metrics.imputation_mae(y_true, {0.10: (perfect, mask10), 0.30: (noisy, mask30)}, levels=(0.30,))
+    assert list(only) == ["mae_at_30pct"]

@@ -64,6 +64,58 @@ def test_predict_missing_cpgs_coverage_gate():
     pred = clock.predict(beta)
     assert pred.isna().all()
 
+def test_predict_coverage_is_per_sample():
+    clock = load_clock("hannum2013")
+    beta = _toy_beta(clock)
+    beta["s2"] = np.nan  # every clock probe missing for this sample
+    pred = clock.predict(beta)
+    expected = clock.intercept + sum(c * 0.5 for c in clock.cpg_coefs.values())
+    assert pred["s1"] == pytest.approx(expected)
+    assert np.isnan(pred["s2"])
+
+def test_predict_partial_sample_below_coverage_gate():
+    clock = load_clock("hannum2013")
+    probes = list(clock.cpg_coefs)
+    beta = pd.DataFrame(0.5, index=probes, columns=["s1", "s2"])
+    beta.loc[probes[:60], "s1"] = np.nan  # 11 of 71 observed -> below 50%
+    beta.loc[probes[:30], "s2"] = np.nan  # 41 of 71 observed -> above 50%
+    pred = clock.predict(beta)
+    assert np.isnan(pred["s1"])
+    assert np.isfinite(pred["s2"])
+
+def test_score_all_preserves_missing_sex():
+    clock = load_clock("grimage2019")
+    probes = list(clock.cpg_coefs)
+    beta = pd.DataFrame(0.5, index=probes, columns=["s1", "s2"])
+    meta = pd.DataFrame({"sample_id": ["s1", "s2"], "age": [50.0, 50.0], "sex": ["F", None]})
+    preds = score_all(beta, meta, [clock])
+    assert np.isfinite(preds.loc["s1", "grimage2019"])
+    assert np.isnan(preds.loc["s2", "grimage2019"])
+
+def test_stratified_worst_group_skips_unevaluable_group():
+    clock = load_clock("hannum2013")
+    preds = pd.DataFrame({"hannum2013": [np.nan, np.nan, 50.0, 51.0]}, index=["a", "b", "c", "d"])
+    meta = pd.DataFrame(
+        {
+            "sample_id": ["a", "b", "c", "d"],
+            "age": [30.0, 30.0, 50.0, 54.0],
+            "cohort": ["A", "A", "B", "B"],
+        }
+    )
+    res = stratified_evaluation(preds, meta, [clock], options=ClockEvalOptions(group_col="cohort"))
+    # group A has no scored sample: it must not win the worst-group slot
+    assert res["hannum2013"]["worst_group"] == "B"
+    assert res["hannum2013"]["worst_group_mae"] == pytest.approx(1.5)
+
+def test_batch_shift_without_batch_column_pools_samples():
+    clock = load_clock("hannum2013")
+    probes = list(clock.cpg_coefs)
+    beta = pd.DataFrame(0.5, index=probes, columns=["s1", "s2"])
+    meta = pd.DataFrame({"sample_id": ["s1", "s2"], "age": [50.0, 50.0], "sex": ["F", "M"]})
+    table = batch_shift_experiment(beta, meta, clock, options=ClockEvalOptions(shift=0.05))
+    assert list(table.index) == ["all"]
+    assert table.loc["all", "n"] == 2
+
 
 def test_horvath_transform_applied():
     clock = load_clock("horvath2013")

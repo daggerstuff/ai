@@ -85,7 +85,7 @@ tasks:
     input: "partially observed beta matrix with masked entries"
     target: "beta values at masked positions"
     metrics:
-      - {name: imputation_mae, impl: imputation_mae, direction: lower_is_better, levels: [0.10, 0.30, 0.50]}
+      - {name: imputation_mae, impl: imputation_mae, direction: lower_is_better, levels: [0.10, 0.30, 0.50], expands_to: 'mae_at_\d+pct'}
     pass_bar:
       mae_at_30pct: 0.10
     biological_meaning: >

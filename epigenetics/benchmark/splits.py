@@ -126,7 +126,11 @@ def leave_chromosome_out(
         unique = [c for c in unique if c in set(chromosomes)]
     order = _fold_order(unique, seed)
 
-    bounds = features.assign(_c=chroms).groupby("_c")[[start_col, end_col]].agg(["min", "max"])
+    bounds = (
+        features.assign(_c=chroms)
+        .groupby("_c")[list(dict.fromkeys([start_col, end_col]))]
+        .agg(["min", "max"])
+    )
     manifests = []
     for held in order:
         assignments: dict[str, str] = {}

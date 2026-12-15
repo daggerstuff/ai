@@ -64,6 +64,23 @@ def test_chromosome_split_manifest_and_buffer():
     assert len(m.assignments) == 90
 
 
+def test_chromosome_split_default_point_features():
+    # default FeatureColumns: end defaults to start, so the coordinate
+    # selection must not repeat the column
+    feats = pd.DataFrame(
+        {
+            "chromosome": ["chr1"] * 5 + ["chr2"] * 5,
+            "position": [1000 + i * 100 for i in range(5)] * 2,
+        }
+    )
+    manifests = leave_chromosome_out(feats, buffer_bp=50)
+    assert len(manifests) == 2
+    for m in manifests:
+        counts = m.to_dict()["counts"]
+        assert counts[TEST] + counts[EXCLUDED] == 5
+        assert counts[TRAIN] == 5
+        assert len(m.assignments) == 10
+
 def test_chromosome_split_deterministic():
     feats = _features()
     a = leave_chromosome_out(feats, columns=FeatureColumns(start_col="start", end_col="end"), seed=3)

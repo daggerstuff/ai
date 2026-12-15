@@ -9,9 +9,9 @@ pooled value. That is exactly where batch/cohort memorization shows up.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
-import numpy as np
 import pandas as pd
 
 from epigenetics.benchmark.metrics import age_metrics
@@ -48,7 +48,11 @@ def _covariates_frame(meta: pd.DataFrame, options: ClockEvalOptions) -> pd.DataF
 
 
 def _female_indicator(value) -> float:
+    if pd.isna(value):
+        return float("nan")
     s = str(value).strip().lower()
+    if not s:
+        return float("nan")
     return 1.0 if s in {"f", "female", "1"} else 0.0
 
 
@@ -63,7 +67,8 @@ def score_all(
 
     ``beta``: probes x samples. ``metadata``: one row per sample with at
     least ``options.age_col``; ``options.sex_col`` feeds grimage's
-    ``female`` covariate (``"F"``/``"female"``/``1`` -> 1.0, else 0.0).
+    ``female`` covariate (``"F"``/``"female"``/``1`` -> 1.0, else 0.0,
+    and a missing value stays missing so the clock drops the sample).
 
     Returns samples x clocks DataFrame of predicted ages/scores.
     """
@@ -117,12 +122,19 @@ def stratified_evaluation(
         for g in sorted(groups.dropna().unique()):
             mask = groups == g
             by_group[str(g)] = evaluate_clock(pred[mask], age[mask])
-        worst = max(by_group.items(), key=lambda kv: kv[1].get("mae", np.inf)) if by_group else (None, {})
+        evaluable = {
+            g: m for g, m in by_group.items() if math.isfinite(m.get("mae", float("nan")))
+        }
+        if evaluable:
+            worst_group = max(evaluable, key=lambda g: evaluable[g]["mae"])
+            worst_group_mae = evaluable[worst_group]["mae"]
+        else:
+            worst_group, worst_group_mae = None, float("nan")
         results[clock.name] = {
             "overall": overall,
             "by_group": by_group,
-            "worst_group": worst[0],
-            "worst_group_mae": worst[1].get("mae", float("nan")),
+            "worst_group": worst_group,
+            "worst_group_mae": worst_group_mae,
         }
     return results
 
@@ -146,10 +158,15 @@ def batch_shift_experiment(
     cov = covariates if not covariates.empty else None
 
     base_pred = clock.predict(beta, cov)
-    batches = sorted(meta[options.batch_col].astype(str).unique()) if options.batch_col in meta.columns else ["all"]
+    if options.batch_col in meta.columns:
+        batch_labels = meta[options.batch_col].astype(str)
+        batches = sorted(batch_labels.unique())
+    else:
+        batch_labels = pd.Series("all", index=meta.index)
+        batches = ["all"]
     rows = []
     for b in batches:
-        mask = (meta[options.batch_col].astype(str) == b).reindex(beta.columns).fillna(False)
+        mask = (batch_labels == b).reindex(beta.columns).fillna(False)
         shifted = beta.copy()
         shifted.loc[:, mask.to_numpy()] = (shifted.loc[:, mask.to_numpy()] + options.shift).clip(0, 1)
         pred_shifted = clock.predict(shifted, cov)
