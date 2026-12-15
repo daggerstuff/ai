@@ -1,0 +1,133 @@
+# Genome-build registry (PIX-5232)
+#
+# Coordinate policy: one target build per species — GRCh38 (human),
+# GRCm39 (mouse). Every other declared build is lifted through the
+# versioned chain files below; the chain name/version is recorded per
+# dataset so liftover is reproducible.
+#
+# Chain files are NOT vendored (UCSC chains are hundreds of MB). They are
+# provisioned at ingest time from `chains[].source`; `sha256` pins the
+# exact file once downloaded. Until provisioned, lift_over raises
+# RegistryError/ChainSet lookup misses — never silently approximate.
+
+policy_version: "v1"
+target_builds:
+  human: GRCh38
+  mouse: GRCm39
+
+chains:
+  # name is the UCSC chain file basename stem; version is the UCSC
+  # goldenPath release date the file was downloaded from.
+  GRCh37->GRCh38: &hg19chain
+    name: hg19ToHg38
+    version: "2024-01-01"
+    source: "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz"
+    sha256: ""  # pinned on first download
+  GRCm37->GRCm38: &mm9chain
+    name: mm9ToMm10
+    version: "2019-12-09"
+    source: "https://hgdownload.soe.ucsc.edu/goldenPath/mm9/liftOver/mm9ToMm10.over.chain.gz"
+    sha256: ""
+  GRCm38->GRCm39: &mm10chain
+    name: mm10ToMm39
+    version: "2024-01-01"
+    source: "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/liftOver/mm10ToMm39.over.chain.gz"
+    sha256: ""
+
+datasets:
+  smallwood_2011_cgi_landscape:
+    species: [mouse]
+    source_builds: [mm9]
+    target_builds: {mouse: GRCm39}
+    liftover_chains: {GRCm37->GRCm38: *mm9chain, GRCm38->GRCm39: *mm10chain}
+    notes: "mm9 -> GRCm38 -> GRCm39 two-hop liftover"
+
+  smith_2012_unique_regulatory_phase:
+    species: [mouse]
+    source_builds: [mm9]
+    target_builds: {mouse: GRCm39}
+    liftover_chains: {GRCm37->GRCm38: *mm9chain, GRCm38->GRCm39: *mm10chain}
+
+  smallwood_2014_scbs_seq:
+    species: [mouse]
+    source_builds: [mm9]
+    target_builds: {mouse: GRCm39}
+    liftover_chains: {GRCm37->GRCm38: *mm9chain, GRCm38->GRCm39: *mm10chain}
+
+  scrrbs_2013_single_cell_methylomes:
+    species: [mouse]
+    source_builds: [mm9]
+    target_builds: {mouse: GRCm39}
+    liftover_chains: {GRCm37->GRCm38: *mm9chain, GRCm38->GRCm39: *mm10chain}
+
+  argelaguet_2019_scnmt_gastrulation:
+    species: [mouse]
+    source_builds: [mm10]
+    target_builds: {mouse: GRCm39}
+    liftover_chains: {GRCm38->GRCm39: *mm10chain}
+
+  guo_2014_human_early_embryos:
+    species: [human]
+    source_builds: [hg19]
+    target_builds: {human: GRCh38}
+    liftover_chains: {GRCh37->GRCh38: *hg19chain}
+
+  zhu_2018_human_preimplantation_sc:
+    species: [human]
+    source_builds: [hg19]
+    target_builds: {human: GRCh38}
+    liftover_chains: {GRCh37->GRCh38: *hg19chain}
+
+  encode:
+    species: [human, mouse]
+    source_builds: ["hg38/mm39 current", "hg19/mm9 legacy"]
+    target_builds: {human: GRCh38, mouse: GRCm39}
+    liftover_chains: {GRCh37->GRCh38: *hg19chain, GRCm37->GRCm38: *mm9chain, GRCm38->GRCm39: *mm10chain}
+    notes: "mixed-era files; per-file build must be recorded at ingest"
+
+  roadmap_epigenomics:
+    species: [human]
+    source_builds: [hg19]
+    target_builds: {human: GRCh38}
+    liftover_chains: {GRCh37->GRCh38: *hg19chain}
+    notes: "all Roadmap signal files are hg19; lift everything"
+
+  ihec:
+    species: [human]
+    source_builds: ["hg19/hg38 per member"]
+    target_builds: {human: GRCh38}
+    liftover_chains: {GRCh37->GRCh38: *hg19chain}
+    notes: "per-member build declared in IHEC metadata; hg19 members lift"
+
+  four_dn:
+    species: [human, mouse]
+    source_builds: ["hg38/mm10 typical"]
+    target_builds: {human: GRCh38, mouse: GRCm39}
+    liftover_chains: {GRCm38->GRCm39: *mm10chain}
+    notes: "human files already GRCh38; mouse mm10 -> GRCm39"
+
+  gtex:
+    species: [human]
+    source_builds: [hg19]
+    target_builds: {human: GRCh38}
+    liftover_chains: {GRCh37->GRCh38: *hg19chain}
+    notes: "GTEx releases are hg19-anchored; controlled access regardless"
+
+  tcga:
+    species: [human]
+    source_builds: ["hg19 legacy", "hg38 newer"]
+    target_builds: {human: GRCh38}
+    liftover_chains: {GRCh37->GRCh38: *hg19chain}
+    notes: "legacy hg19 alignments lift; newer hg38 pass through"
+
+  hannum_2013_gse40279:
+    species: [human]
+    source_builds: [hg19]
+    target_builds: {human: GRCh38}
+    liftover_chains: {GRCh37->GRCh38: *hg19chain}
+
+  horvath_clock_cohorts:
+    species: [human]
+    source_builds: [hg19]
+    target_builds: {human: GRCh38}
+    liftover_chains: {GRCh37->GRCh38: *hg19chain}
