@@ -49,6 +49,9 @@ HUMAN_DIMENSIONS = ["technique", "alliance", "structure", "cultural", "ebp"]
 # Agreement tolerance for per-dimension agreement (within ±0.2 = agree)
 AGREEMENT_TOLERANCE = 0.2
 
+# Correlations are undefined below this many paired samples
+MIN_SAMPLES_FOR_CORRELATION = 2
+
 # Channel name to directory mapping for transcript lookup
 # The key is the prefix used in conversation_id, the value is the actual directory name
 CHANNEL_PREFIX_MAP = {
@@ -436,7 +439,7 @@ def build_report(
     for channel, data in per_channel.items():
         human_list = data["human"]
         scorer_list = data["scorer"]
-        if len(human_list) >= 2:
+        if len(human_list) >= MIN_SAMPLES_FOR_CORRELATION:
             channel_metrics[channel] = {
                 "sample_count": len(human_list),
                 "pearson": _compute_pearson(human_list, scorer_list),

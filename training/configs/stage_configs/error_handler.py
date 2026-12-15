@@ -23,6 +23,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Batch size the memory recovery path will not shrink below
+MIN_BATCH_SIZE = 10
+
 
 class ErrorSeverity(Enum):
     """Error severity levels"""
@@ -339,8 +342,8 @@ class ConfigErrorHandler:
         if "memory" in error.message.lower():
             # Reduce batch size
             current_batch = int(os.getenv("BATCH_SIZE", "100"))
-            if current_batch > 10:
-                new_batch = max(10, current_batch // 2)
+            if current_batch > MIN_BATCH_SIZE:
+                new_batch = max(MIN_BATCH_SIZE, current_batch // 2)
                 os.environ["BATCH_SIZE"] = str(new_batch)
                 logger.info(
                     f"Reduced batch size to {new_batch} due to memory constraints"

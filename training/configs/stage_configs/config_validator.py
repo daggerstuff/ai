@@ -24,6 +24,19 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Secret and key material lengths, in characters
+MIN_JWT_SECRET_LENGTH = 32
+RECOMMENDED_JWT_SECRET_LENGTH = 64
+MIN_ENCRYPTION_KEY_LENGTH = 32
+
+# Values above these are accepted but flagged as likely resource problems
+MAX_RECOMMENDED_WORKERS = 32
+MAX_RECOMMENDED_BATCH_SIZE = 1000
+
+# Below the privileged port boundary a bind needs root
+PRIVILEGED_PORT_THRESHOLD = 1024
+MIN_RECOMMENDED_MEMORY_MB = 512
+
 
 class ValidationLevel(Enum):
     """Validation severity levels"""
@@ -229,14 +242,14 @@ class ConfigValidator:
 
     def _validate_jwt_secret(self, value: str, field: str):
         """Validate JWT secret strength"""
-        if len(value) < 32:
+        if len(value) < MIN_JWT_SECRET_LENGTH:
             self.report.add_error(
                 "JWT secret too short (minimum 32 characters)",
                 field=field,
                 value=f"Length: {len(value)}",
                 suggestion="Generate a longer, more secure secret"
             )
-        elif len(value) < 64:
+        elif len(value) < RECOMMENDED_JWT_SECRET_LENGTH:
             self.report.add_warning(
                 "JWT secret could be longer for better security",
                 field=field,
@@ -254,7 +267,7 @@ class ConfigValidator:
 
     def _validate_encryption_key(self, value: str, field: str):
         """Validate encryption key"""
-        if len(value) < 32:
+        if len(value) < MIN_ENCRYPTION_KEY_LENGTH:
             self.report.add_error(
                 "Encryption key too short (minimum 32 characters)",
                 field=field,
@@ -265,7 +278,7 @@ class ConfigValidator:
         try:
             import base64
             base64.b64decode(value)
-            if len(base64.b64decode(value)) < 32:
+            if len(base64.b64decode(value)) < MIN_ENCRYPTION_KEY_LENGTH:
                 self.report.add_warning(
                     "Decoded encryption key may be too short",
                     field=field
@@ -312,7 +325,7 @@ class ConfigValidator:
                     field=field,
                     value=workers
                 )
-            elif workers > 32:
+            elif workers > MAX_RECOMMENDED_WORKERS:
                 self.report.add_warning(
                     "Very high worker count may cause resource issues",
                     field=field,
@@ -336,7 +349,7 @@ class ConfigValidator:
                     field=field,
                     value=batch_size
                 )
-            elif batch_size > 1000:
+            elif batch_size > MAX_RECOMMENDED_BATCH_SIZE:
                 self.report.add_warning(
                     "Large batch size may cause memory issues",
                     field=field,
@@ -498,7 +511,7 @@ class ConfigValidator:
         port = os.getenv("PORT", "8000")
         try:
             port_num = int(port)
-            if port_num < 1024 and os.getuid() != 0:
+            if port_num < PRIVILEGED_PORT_THRESHOLD and os.getuid() != 0:
                 self.report.add_warning(
                     f"Port {port_num} requires root privileges",
                     field="PORT",
@@ -526,7 +539,7 @@ class ConfigValidator:
                         )
                 elif max_memory.endswith("M"):
                     memory_mb = float(max_memory[:-1])
-                    if memory_mb < 512:
+                    if memory_mb < MIN_RECOMMENDED_MEMORY_MB:
                         self.report.add_warning(
                             f"Very low memory limit: {max_memory}",
                             field="MAX_MEMORY",

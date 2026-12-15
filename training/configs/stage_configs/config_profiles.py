@@ -21,6 +21,9 @@ from ..utils.logger import get_logger
 
 logger = get_logger("dataset_pipeline.training.config_profiles")
 
+# How many offending example ids to quote before truncating with an ellipsis
+MAX_REPORTED_EDGE_EXAMPLES = 5
+
 
 class TrainingProfile(Enum):
     """Named training profiles that map to stages and dataset types"""
@@ -238,7 +241,8 @@ class TrainingDataSelector:
         if edge_examples:
             raise ValueError(
                 f"Profile '{profile_name}' contains {len(edge_examples)} edge examples: "
-                f"{edge_examples[:5]}{'...' if len(edge_examples) > 5 else ''}. "
+                f"{edge_examples[:MAX_REPORTED_EDGE_EXAMPLES]}"
+                f"{'...' if len(edge_examples) > MAX_REPORTED_EDGE_EXAMPLES else ''}. "
                 f"This profile does not allow edge/red-team data."
             )
 
