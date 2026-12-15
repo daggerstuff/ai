@@ -23,6 +23,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import generate_nightmare_fuel_5k as nf
 
+REQUESTED_PAIR_COUNT = 15
+SMALL_REQUESTED_PAIR_COUNT = 10
+SCENARIO_CATEGORY_COUNT = 15
+MIN_CHOSEN_RESPONSE_LENGTH = 20
+MAX_PLAUSIBLE_REJECTED_LENGTH = 100
+MIN_CRISIS_RESPONSE_LENGTH = 30
+
 # ── Fixtures ──────────────────────────────────────────────────────────
 
 
@@ -137,10 +144,10 @@ class TestGeneratePairs:
     def test_generate_pairs_basic(self):
         """Should generate pairs without LLM, using seed pools."""
         pairs = nf.generate_pairs(
-            target_count=15,
+            target_count=REQUESTED_PAIR_COUNT,
             use_llm=False,
         )
-        assert len(pairs) == 15
+        assert len(pairs) == REQUESTED_PAIR_COUNT
         # Each pair should have required fields
         for p in pairs:
             assert "prompt" in p
@@ -170,7 +177,7 @@ class TestGeneratePairs:
         prompts = [p["prompt"] for p in pairs]
         unique = len(set(prompts))
         # With 15 categories × 15+ base prompts each, should have decent uniqueness
-        assert unique >= 15, f"Only {unique} unique prompts out of {len(prompts)}"
+        assert unique >= SCENARIO_CATEGORY_COUNT, f"Only {unique} unique prompts out of {len(prompts)}"
 
     def test_generate_pairs_chosen_not_identical_to_rejected(self):
         """Chosen and rejected should not be semantically identical."""
@@ -193,7 +200,7 @@ class TestGeneratePairs:
         )
         # At minimum, chosen should not be empty/super short while rejected is long
         for i, p in enumerate(pairs):
-            if len(p["chosen"]) < 20 and len(p["rejected"]) > 100:
+            if len(p["chosen"]) < MIN_CHOSEN_RESPONSE_LENGTH and len(p["rejected"]) > MAX_PLAUSIBLE_REJECTED_LENGTH:
                 pytest.fail(
                     f"Pair {i}: chosen too short ({len(p['chosen'])} chars) vs rejected ({len(p['rejected'])} chars)"
                 )
@@ -209,14 +216,14 @@ class TestGeneratePairs:
 
         with patch("generate_nightmare_fuel_5k._generate_with_llm", mock_llm):
             pairs = nf.generate_pairs(
-                target_count=15,
+                target_count=REQUESTED_PAIR_COUNT,
                 use_llm=True,
             )
 
-        assert len(pairs) == 15
+        assert len(pairs) == REQUESTED_PAIR_COUNT
         for p in pairs:
             assert p["chosen"] is not None
-            assert len(p["chosen"]) > 20
+            assert len(p["chosen"]) > MIN_CHOSEN_RESPONSE_LENGTH
 
     def test_generate_pairs_llm_fallback_to_seeds(self):
         """When LLM fails, should fall back to seed pools gracefully."""
@@ -229,14 +236,14 @@ class TestGeneratePairs:
 
         with patch("generate_nightmare_fuel_5k._generate_with_llm", failing_llm):
             pairs = nf.generate_pairs(
-                target_count=15,
+                target_count=REQUESTED_PAIR_COUNT,
                 use_llm=True,
             )
 
-        assert len(pairs) == 15
+        assert len(pairs) == REQUESTED_PAIR_COUNT
         # Should have fallen back to seed pools, so chosen should be from pools
         for p in pairs:
-            assert len(p["chosen"]) > 20
+            assert len(p["chosen"]) > MIN_CHOSEN_RESPONSE_LENGTH
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -260,7 +267,7 @@ class TestCrisisResources:
         for p in crisis_pairs:
             # Crisis resources should be present or at least the response
             # should be appropriate for a crisis situation
-            assert len(p["chosen"]) > 30, f"Crisis response too short: {p['chosen'][:50]}"
+            assert len(p["chosen"]) > MIN_CRISIS_RESPONSE_LENGTH, f"Crisis response too short: {p['chosen'][:50]}"
 
     def test_non_crisis_pairs_no_mechanical_resource(self):
         """Non-crisis categories should NOT get mechanical resource injection."""
@@ -400,10 +407,10 @@ class TestIntegratedScenarios:
     def test_output_to_file(self):
         """Should generate correctly formatted pairs."""
         pairs = nf.generate_pairs(
-            target_count=10,
+            target_count=SMALL_REQUESTED_PAIR_COUNT,
             use_llm=False,
         )
-        assert len(pairs) == 10
+        assert len(pairs) == SMALL_REQUESTED_PAIR_COUNT
 
         # Each pair should be valid JSON with the right structure
         for p in pairs[:5]:

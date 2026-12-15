@@ -25,6 +25,24 @@ from models.base.cnn_feature_extractor import (
     create_cnn_baseline,
 )
 
+DEFAULT_VOCAB_SIZE = 30522
+DEFAULT_HIDDEN_SIZE = 256
+DEFAULT_EMBEDDING_DIM = 128
+DEFAULT_NUM_FILTERS = 64
+DEFAULT_DROPOUT = 0.1
+DEFAULT_OUTPUT_DIM = 3
+
+CUSTOM_VOCAB_SIZE = 10000
+CUSTOM_HIDDEN_SIZE = 512
+CUSTOM_NUM_FILTERS = 128
+
+FACTORY_VOCAB_SIZE = 5000
+FACTORY_HIDDEN_SIZE = 128
+FACTORY_NUM_FILTERS = 32
+
+EXPECTED_TUPLE_OUTPUT_COUNT = 3
+MAX_INFERENCE_SECONDS = 0.5
+
 
 class TestCNNFeatureConfig:
     """Tests for CNNFeatureConfig dataclass."""
@@ -32,27 +50,27 @@ class TestCNNFeatureConfig:
     def test_default_config(self):
         """Test default configuration values."""
         config = CNNFeatureConfig()
-        assert config.vocab_size == 30522
-        assert config.hidden_size == 256
-        assert config.embedding_dim == 128
-        assert config.num_filters == 64
+        assert config.vocab_size == DEFAULT_VOCAB_SIZE
+        assert config.hidden_size == DEFAULT_HIDDEN_SIZE
+        assert config.embedding_dim == DEFAULT_EMBEDDING_DIM
+        assert config.num_filters == DEFAULT_NUM_FILTERS
         assert config.kernel_sizes == (1, 2, 3, 4, 5)
-        assert config.dropout == 0.1
-        assert config.output_dim == 3
+        assert config.dropout == DEFAULT_DROPOUT
+        assert config.output_dim == DEFAULT_OUTPUT_DIM
         assert config.enable_micro_rhythm is True
 
     def test_custom_config(self):
         """Test custom configuration values."""
         config = CNNFeatureConfig(
-            vocab_size=10000,
-            hidden_size=512,
-            num_filters=128,
+            vocab_size=CUSTOM_VOCAB_SIZE,
+            hidden_size=CUSTOM_HIDDEN_SIZE,
+            num_filters=CUSTOM_NUM_FILTERS,
             kernel_sizes=(2, 3, 4),
             enable_micro_rhythm=False,
         )
-        assert config.vocab_size == 10000
-        assert config.hidden_size == 512
-        assert config.num_filters == 128
+        assert config.vocab_size == CUSTOM_VOCAB_SIZE
+        assert config.hidden_size == CUSTOM_HIDDEN_SIZE
+        assert config.num_filters == CUSTOM_NUM_FILTERS
         assert config.kernel_sizes == (2, 3, 4)
         assert config.enable_micro_rhythm is False
 
@@ -291,13 +309,13 @@ class TestCNNFeatureExtractor:
             outputs = model(input_ids, return_dict=False)
 
         assert isinstance(outputs, tuple)
-        assert len(outputs) == 3
+        assert len(outputs) == EXPECTED_TUPLE_OUTPUT_COUNT
 
     def test_get_feature_size(self):
         """Test feature size method."""
-        config = CNNFeatureConfig(hidden_size=512)
+        config = CNNFeatureConfig(hidden_size=CUSTOM_HIDDEN_SIZE)
         model = CNNFeatureExtractor(config)
-        assert model.get_feature_size() == 512
+        assert model.get_feature_size() == CUSTOM_HIDDEN_SIZE
 
     def test_different_batch_and_seq_sizes(self):
         """Test with various batch and sequence sizes."""
@@ -323,15 +341,15 @@ class TestCreateCNNBaseline:
     def test_custom_params(self):
         """Test creating model with custom parameters."""
         model = create_cnn_baseline(
-            vocab_size=5000,
-            hidden_size=128,
-            num_filters=32,
+            vocab_size=FACTORY_VOCAB_SIZE,
+            hidden_size=FACTORY_HIDDEN_SIZE,
+            num_filters=FACTORY_NUM_FILTERS,
             enable_micro_rhythm=False,
         )
         assert isinstance(model, CNNFeatureExtractor)
-        assert model.config.vocab_size == 5000
-        assert model.config.hidden_size == 128
-        assert model.config.num_filters == 32
+        assert model.config.vocab_size == FACTORY_VOCAB_SIZE
+        assert model.config.hidden_size == FACTORY_HIDDEN_SIZE
+        assert model.config.num_filters == FACTORY_NUM_FILTERS
         assert model.config.enable_micro_rhythm is False
 
 
@@ -391,7 +409,7 @@ class TestInferenceSpeed:
                 _ = model(input_ids)
         elapsed = (time.perf_counter() - start) / 100
 
-        assert elapsed < 0.5, f"Inference too slow: {elapsed * 1000:.1f}ms"
+        assert elapsed < MAX_INFERENCE_SECONDS, f"Inference too slow: {elapsed * 1000:.1f}ms"
 
 
 if __name__ == "__main__":
