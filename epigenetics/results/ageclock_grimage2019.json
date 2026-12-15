@@ -1,0 +1,16 @@
+{
+  "dataset_ref": "synthetic_cohort",
+  "git_sha": "",
+  "manifest_hash": "7a48c50ad0983813b649ebf887a2ce5f3a59e1503aa27610b579aafa57457c85",
+  "metric_values": {
+    "error_age_slope": -0.09076374957407266,
+    "mae": 25.600754139513885,
+    "median_ae": 25.366591036426534
+  },
+  "model": "grimage2019",
+  "notes": "Synthetic cohort demo; Lu 2019 GrimAge via biolearn merged DNAm surrogates",
+  "seed": 5237,
+  "split_id": "synthetic_cohort_seed5237",
+  "split_type": "synthetic_demo",
+  "task": "age_prediction"
+}

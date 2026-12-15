@@ -1,0 +1,16 @@
+{
+  "dataset_ref": "synthetic_cohort",
+  "git_sha": "",
+  "manifest_hash": "7a48c50ad0983813b649ebf887a2ce5f3a59e1503aa27610b579aafa57457c85",
+  "metric_values": {
+    "error_age_slope": -0.05395107202541412,
+    "mae": 11.731046040888737,
+    "median_ae": 10.768684112145113
+  },
+  "model": "phenoage2018",
+  "notes": "Synthetic cohort demo; Levine 2018, Aging 10:573",
+  "seed": 5237,
+  "split_id": "synthetic_cohort_seed5237",
+  "split_type": "synthetic_demo",
+  "task": "age_prediction"
+}
