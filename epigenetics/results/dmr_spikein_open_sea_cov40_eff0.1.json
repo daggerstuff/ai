@@ -1,0 +1,18 @@
+{
+  "dataset_ref": "synthetic_open_sea",
+  "git_sha": "",
+  "manifest_hash": "5ef747551886476bd0d18818a355397f72d8ddc8918957e238a72f95066dc3a0",
+  "metric_values": {
+    "auprc": 0.18137254901960784,
+    "fdr_gap_005": 0.9289473684210526,
+    "region_precision": 0.0,
+    "region_recall": 0.0,
+    "roc_auc": 0.9829829829829829
+  },
+  "model": "reference_ttest",
+  "notes": "DMR benchmark cell 33; spikein_open_sea_cov40_eff0.1",
+  "seed": 5238,
+  "split_id": "spikein_open_sea_cov40_eff0.1",
+  "split_type": "synthetic_demo",
+  "task": "dmr_detection"
+}

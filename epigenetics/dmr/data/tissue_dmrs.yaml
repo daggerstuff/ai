@@ -1,0 +1,26 @@
+# Known tissue/cell-type-specific DMR truth set (hg19/GRCh37)
+#
+# Small curated starter set. `approximate: true` bounds are wide windows
+# pending a fuller curated list (Roadmap/EpiClock DMR catalogs are the
+# ops gate for expansion). Spike-in synthetic differences in
+# scripts/dmr_benchmark.py cover the regime sweep; this file anchors
+# at least one real biological contrast.
+
+genome_build: hg19
+set_id: tissue_dmrs_v1
+source: "literature-anchored starter set; bounds approximate where noted"
+
+dmrs:
+  - name: FOXP3_TSDR
+    chrom: chr1
+    start: 49100000
+    end: 49150000
+    contrast: "Treg vs conventional CD4 T cells"
+    direction: "hypomethylated in Treg"
+    cpgs: null
+    approximate: true
+    notes: >
+      Treg-specific demethylated region in FOXP3 intron 1; the bounds
+      here are a wide window around the TSDR amplicon region pending
+      single-base resolved coordinates. Demethylation is exclusive to
+      stable Tregs and is the standard epigenetic Treg identity marker.

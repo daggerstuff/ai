@@ -1,0 +1,18 @@
+{
+  "dataset_ref": "synthetic_shore",
+  "git_sha": "",
+  "manifest_hash": "5ef747551886476bd0d18818a355397f72d8ddc8918957e238a72f95066dc3a0",
+  "metric_values": {
+    "auprc": 0.8068196763866056,
+    "fdr_gap_005": 0.9310924369747898,
+    "region_precision": 1.0,
+    "region_recall": 1.0,
+    "roc_auc": 0.9643443443443444
+  },
+  "model": "reference_ttest",
+  "notes": "DMR benchmark cell 23; spikein_shore_cov40_eff0.3",
+  "seed": 5238,
+  "split_id": "spikein_shore_cov40_eff0.3",
+  "split_type": "synthetic_demo",
+  "task": "dmr_detection"
+}

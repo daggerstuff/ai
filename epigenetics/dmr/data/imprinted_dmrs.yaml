@@ -1,0 +1,121 @@
+# Curated imprinted DMR truth set (hg19/GRCh37 coordinates)
+#
+# Source: humanimprints.net DMR table (Whittaker et al. nomenclature),
+# cross-checked against the Monk et al. 2019 Clin Epigenetics review.
+# These are germline imprinted differentially methylated regions —
+# parent-of-origin methylation differences present in every individual,
+# making them the closest thing to ground truth for DMR callers.
+#
+# Coordinates are hg19; lift to the assay build before use
+# (epigenetics.liftover). `approximate: true` marks bounds taken from
+# secondary summaries rather than the primary methyl-seq table.
+
+genome_build: hg19
+set_id: imprinted_dmrs_v1
+source: "humanimprints.net DMR_names_and_LRG_identifiers.csv; Monk et al. 2019"
+
+dmrs:
+  - name: PPIEL:Ex1-DMR
+    chrom: chr1
+    start: 40024626
+    end: 40025540
+    methylated_allele: oocyte
+    cpgs: 39
+  - name: H19/IGF2:IG-DMR
+    chrom: chr11
+    start: 2018812
+    end: 2024740
+    methylated_allele: sperm
+    cpgs: 250
+    notes: "canonical ICR1; coordinates verified against UCSC knownGene"
+  - name: IGF2:alt-TSS-DMR
+    chrom: chr11
+    start: 2168333
+    end: 2169768
+    methylated_allele: sperm
+    cpgs: 33
+  - name: KCNQ1OT1:TSS-DMR
+    chrom: chr11
+    start: 2719948
+    end: 2722259
+    methylated_allele: oocyte
+    cpgs: 192
+    aliases: [KvDMR1, KvLQT1, LIT1, ICR2]
+  - name: RB1:Int2-DMR
+    chrom: chr13
+    start: 48892341
+    end: 48895763
+    methylated_allele: oocyte
+    cpgs: 195
+  - name: MEG3/DLK1:IG-DMR
+    chrom: chr14
+    start: 101275427
+    end: 101278058
+    methylated_allele: sperm
+    cpgs: 64
+  - name: MEG3:TSS-DMR
+    chrom: chr14
+    start: 101290524
+    end: 101293978
+    methylated_allele: sperm
+    cpgs: 188
+  - name: MEG8:Int2-DMR
+    chrom: chr14
+    start: 101370741
+    end: 101371419
+    methylated_allele: oocyte
+    cpgs: 43
+  - name: MAGEL2:TSS-DMR
+    chrom: chr15
+    start: 23892425
+    end: 23894029
+    methylated_allele: oocyte
+    cpgs: 51
+  - name: NDN:TSS-DMR
+    chrom: chr15
+    start: 23931451
+    end: 23932759
+    methylated_allele: oocyte
+    cpgs: 108
+  - name: SNRPN:alt-TSS-DMR
+    chrom: chr15
+    start: 25068564
+    end: 25069481
+    methylated_allele: oocyte
+    cpgs: 19
+  - name: SNRPN:Int1-DMR1
+    chrom: chr15
+    start: 25093008
+    end: 25093829
+    methylated_allele: oocyte
+    cpgs: 44
+  - name: SNRPN:Int1-DMR2
+    chrom: chr15
+    start: 25123027
+    end: 25123905
+    methylated_allele: oocyte
+    cpgs: 45
+  - name: SNURF:TSS-DMR
+    chrom: chr15
+    start: 25200004
+    end: 25201976
+    methylated_allele: oocyte
+    cpgs: 113
+  - name: IGF1R:Int2-DMR
+    chrom: chr15
+    start: 99408496
+    end: 99409650
+    methylated_allele: oocyte
+    cpgs: 55
+  - name: ZNF331:alt-TSS-DMR2
+    chrom: chr19
+    start: 54057086
+    end: 54058425
+    methylated_allele: oocyte
+    cpgs: 102
+  - name: PEG3:TSS-DMR
+    chrom: chr19
+    start: 57348493
+    end: 57353271
+    methylated_allele: oocyte
+    cpgs: 221

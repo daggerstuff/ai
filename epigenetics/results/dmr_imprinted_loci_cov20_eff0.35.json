@@ -1,0 +1,18 @@
+{
+  "dataset_ref": "imprinted_dmrs_v1_simulated",
+  "git_sha": "",
+  "manifest_hash": "5ef747551886476bd0d18818a355397f72d8ddc8918957e238a72f95066dc3a0",
+  "metric_values": {
+    "auprc": 0.9973580072866709,
+    "fdr_gap_005": 0.01970509383378012,
+    "region_precision": 1.0,
+    "region_recall": 1.0,
+    "roc_auc": 0.998609472442272
+  },
+  "model": "reference_ttest",
+  "notes": "DMR benchmark cell 36; imprinted_loci_cov20_eff0.35",
+  "seed": 5239,
+  "split_id": "imprinted_loci_cov20_eff0.35",
+  "split_type": "synthetic_demo",
+  "task": "dmr_detection"
+}
