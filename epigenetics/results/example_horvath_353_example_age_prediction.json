@@ -1,0 +1,16 @@
+{
+  "dataset_ref": "synthetic_demo",
+  "git_sha": "",
+  "manifest_hash": "91888fe7700419a4718150f665f6d28cfc3f5cf81dc0f0a82072a0653895c4b3",
+  "metric_values": {
+    "error_age_slope": -0.04,
+    "mae": 4.31,
+    "median_ae": 3.55
+  },
+  "model": "horvath_353_example",
+  "notes": "Illustrative clock record \u2014 replace with real leave-cohort-out runs (PIX-5237).",
+  "seed": 0,
+  "split_id": "e256373d75fdf005",
+  "split_type": "leave_group_out",
+  "task": "age_prediction"
+}
