@@ -48,6 +48,17 @@ class TrainResult:
     eval_weights: np.ndarray | None = None
 
 
+def predict_dataset(
+    model: torch.nn.Module,
+    dataset: CpGWindowDataset,
+    *,
+    batch_size: int = 256,
+    device: str = "cpu",
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Public inference wrapper: returns (pred, target, weight) arrays."""
+    return _predict_dataset(model, dataset, TrainConfig(batch_size=batch_size, device=device))
+
+
 def _predict_dataset(
     model: torch.nn.Module, dataset: CpGWindowDataset, cfg: TrainConfig
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

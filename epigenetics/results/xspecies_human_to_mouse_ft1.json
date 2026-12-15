@@ -1,0 +1,51 @@
+{
+  "dataset_ref": "synthetic_xspecies_v1",
+  "extra": {
+    "direction": "human->mouse",
+    "per_class": {
+      "distal": {
+        "mae": 0.18292681453749537,
+        "n_items": 32.0,
+        "pearson_r": 0.774629490674258,
+        "rmse": 0.22871698671575216
+      },
+      "enhancer": {
+        "mae": 0.21109009790234268,
+        "n_items": 32.0,
+        "pearson_r": 0.0814207410172744,
+        "rmse": 0.24375263032627473
+      },
+      "imprinted_dmr": {
+        "mae": 0.22729568770155312,
+        "n_items": 40.0,
+        "pearson_r": 0.38678809712782586,
+        "rmse": 0.27504115690582903
+      },
+      "promoter": {
+        "mae": 0.13602894498035312,
+        "n_items": 32.0,
+        "pearson_r": 0.8290291786069839,
+        "rmse": 0.16918656790337971
+      },
+      "repeat": {
+        "mae": 0.08213606158581872,
+        "n_items": 24.0,
+        "pearson_r": 0.9818956739477153,
+        "rmse": 0.10784746755284859
+      }
+    }
+  },
+  "git_sha": "",
+  "manifest_hash": "096fd323295b2229cd5bea5a3a9412eae291f9b88b5cbafda6617724e750462f",
+  "metric_values": {
+    "mae": 0.17515350264729931,
+    "pearson_r": 0.715624673988729,
+    "rmse": 0.2207413664203106
+  },
+  "model": "seqcnn_ft1",
+  "notes": "direction=human->mouse ft_regions=4 eval_regions=40",
+  "seed": 0,
+  "split_id": "xspecies_seed0",
+  "split_type": "synthetic_transfer",
+  "task": "cross_species_transfer"
+}
