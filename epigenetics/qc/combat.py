@@ -141,20 +141,26 @@ def combat(
         raise CombatError(f"batch(es) {small} have fewer than {_MIN_SAMPLES_PER_BATCH} samples")
 
     feature_names = list(mat.index)
-    gamma_star, delta_star, valid, delta_hat = _eb_adjust(resid, b_idx, counts, mean_only=mean_only)
+    # standardize each feature by its pooled within-batch SD so the scale priors
+    # are dimensionless; features with different intrinsic variances otherwise
+    # get their variance distorted by a common prior
+    raw_vars = np.column_stack([resid[:, b_idx == b].var(axis=1, ddof=1) for b in range(n_batches)])
+    pooled = (raw_vars * (counts - 1)).sum(axis=1) / (n - n_batches)
+    usable = np.isfinite(pooled) & (pooled > 0)
+    feature_sd = np.where(usable, np.sqrt(np.maximum(pooled, 0.0)), 1.0)
+    z = resid / feature_sd[:, None]
+
+    gamma_star, delta_star, valid, _ = _eb_adjust(z, b_idx, counts, mean_only=mean_only)
     excluded = [str(feature_names[j]) for j in np.nonzero(~valid)[0]]
 
     # center before per-batch scaling and restore afterwards: gamma_star sums to
     # zero across batches, so an uncorrected grand mean would be multiplied by
     # different batch scales and reintroduce a location difference
-    grand_resid = resid.mean(axis=1)
-    corrected = (resid - grand_resid[:, None]) - gamma_star[:, b_idx]
+    grand_z = z.mean(axis=1)
+    corrected = (z - grand_z[:, None]) - gamma_star[:, b_idx]
     if not mean_only:
-        # restore the pooled within-batch scale, not the batch-inflated total
-        pooled = (delta_hat * (counts - 1)).sum(axis=1) / (n - n_batches)
-        scale = np.where(valid, np.sqrt(np.maximum(pooled, 0.0)), 1.0)
-        corrected = corrected / np.sqrt(delta_star[:, b_idx]) * scale[:, None]
-    corrected = corrected + grand_resid[:, None]
+        corrected = corrected / np.sqrt(delta_star[:, b_idx])
+    corrected = (corrected + grand_z[:, None]) * feature_sd[:, None]
 
     adjusted = pd.DataFrame(corrected + bio, index=feature_names, columns=mat.columns)
     return CombatResult(

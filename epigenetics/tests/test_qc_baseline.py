@@ -224,3 +224,34 @@ def test_combat_centers_before_batch_scaling():
     a = res.adjusted.loc[:, ["A0", "A1", "A2"]].to_numpy().mean()
     b = res.adjusted.loc[:, ["B0", "B1", "B2"]].to_numpy().mean()
     assert abs(a - b) < 0.1
+
+
+def test_run_baseline_accepts_categorical_covariate():
+    mat, batches = _synthetic_batch_matrix(n_features=50)
+    meta = pd.DataFrame(
+        {
+            "study": list(batches),
+            "tissue": ["brain", "liver", "kidney", "brain", "liver", "kidney", "brain", "liver"],
+        },
+        index=mat.columns,
+    )
+    report = run_baseline(mat, meta, BaselineOptions(batch_col="study", covariate_cols=["tissue"]))
+    assert report["covariates_preserved"] == ["tissue"]
+    assert report["combat_params"]["n_batches"] == 2
+
+
+def test_combat_preserves_feature_variance_without_batch_effect():
+    samples = ["A0", "A1", "A2", "B0", "B1", "B2"]
+    batches = pd.Series(["A"] * 3 + ["B"] * 3, index=samples)
+    low = np.array([-1.0, 0.0, 1.0, -1.0, 0.0, 1.0])
+    high = np.array([-2.0, 0.0, 2.0, -2.0, 0.0, 2.0])
+    mat = pd.DataFrame(
+        np.vstack([np.tile(low, (50, 1)), np.tile(high, (50, 1))]),
+        index=range(100),
+        columns=samples,
+    )
+    res = combat(mat, batches)
+    var_low = float(res.adjusted.iloc[:50].var(axis=1).median())
+    var_high = float(res.adjusted.iloc[50:].var(axis=1).median())
+    assert 0.6 < var_low < 1.1
+    assert 2.6 < var_high < 4.2
