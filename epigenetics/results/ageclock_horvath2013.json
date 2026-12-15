@@ -1,0 +1,16 @@
+{
+  "dataset_ref": "synthetic_cohort",
+  "git_sha": "",
+  "manifest_hash": "7a48c50ad0983813b649ebf887a2ce5f3a59e1503aa27610b579aafa57457c85",
+  "metric_values": {
+    "error_age_slope": -0.06986755792644707,
+    "mae": 7.63138383502277,
+    "median_ae": 7.533052540853387
+  },
+  "model": "horvath2013",
+  "notes": "Synthetic cohort demo; Horvath 2013, Genome Biology 14:R115",
+  "seed": 5237,
+  "split_id": "synthetic_cohort_seed5237",
+  "split_type": "synthetic_demo",
+  "task": "age_prediction"
+}
