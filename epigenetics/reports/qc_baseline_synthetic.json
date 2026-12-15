@@ -1,0 +1,555 @@
+{
+  "batch_col": "study",
+  "combat_params": {
+    "batch_labels": [
+      "gse40279_array",
+      "guo2014_human",
+      "smallwood2011_mouse"
+    ],
+    "covariates": [
+      "tissue_blood",
+      "tissue_embryo"
+    ],
+    "mean_only": false,
+    "n_batches": 3,
+    "n_features": 4000,
+    "n_samples": 54
+  },
+  "covariates_preserved": [
+    "tissue"
+  ],
+  "generator": "epigenetics.scripts.qc_baseline_demo.make_synthetic_cohort",
+  "n_features": 4000,
+  "n_samples": 54,
+  "never_correct_away": [],
+  "outliers": [
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.924909163443776,
+      "sample_id": "smallwood2011_mouse__wgbs__embryo__r0"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9231397388990027,
+      "sample_id": "smallwood2011_mouse__wgbs__embryo__r1"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9244030601960497,
+      "sample_id": "smallwood2011_mouse__wgbs__embryo__r2"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9245713421637527,
+      "sample_id": "smallwood2011_mouse__wgbs__blood__r0"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9238966964899447,
+      "sample_id": "smallwood2011_mouse__wgbs__blood__r1"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.923727299511839,
+      "sample_id": "smallwood2011_mouse__wgbs__blood__r2"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9242115931748703,
+      "sample_id": "smallwood2011_mouse__rrbs__embryo__r0"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9238231309674566,
+      "sample_id": "smallwood2011_mouse__rrbs__embryo__r1"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9245363726843726,
+      "sample_id": "smallwood2011_mouse__rrbs__embryo__r2"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9231913267979195,
+      "sample_id": "smallwood2011_mouse__rrbs__blood__r0"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.924581809877133,
+      "sample_id": "smallwood2011_mouse__rrbs__blood__r1"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.923989683620972,
+      "sample_id": "smallwood2011_mouse__rrbs__blood__r2"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.923003892713035,
+      "sample_id": "smallwood2011_mouse__450k__embryo__r0"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9243756701009903,
+      "sample_id": "smallwood2011_mouse__450k__embryo__r1"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9237145086298948,
+      "sample_id": "smallwood2011_mouse__450k__embryo__r2"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9224944036143967,
+      "sample_id": "smallwood2011_mouse__450k__blood__r0"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9247424164863874,
+      "sample_id": "smallwood2011_mouse__450k__blood__r1"
+    },
+    {
+      "batch": "smallwood2011_mouse",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9227993673495563,
+      "sample_id": "smallwood2011_mouse__450k__blood__r2"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9078991805538614,
+      "sample_id": "guo2014_human__wgbs__embryo__r0"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9067719908763439,
+      "sample_id": "guo2014_human__wgbs__embryo__r1"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9080187921001759,
+      "sample_id": "guo2014_human__wgbs__embryo__r2"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9072254647589765,
+      "sample_id": "guo2014_human__wgbs__blood__r0"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9063698255004952,
+      "sample_id": "guo2014_human__wgbs__blood__r1"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9071468394487552,
+      "sample_id": "guo2014_human__wgbs__blood__r2"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9073037338481684,
+      "sample_id": "guo2014_human__rrbs__embryo__r0"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9058262934026846,
+      "sample_id": "guo2014_human__rrbs__embryo__r1"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9068902132070528,
+      "sample_id": "guo2014_human__rrbs__embryo__r2"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.907622704328754,
+      "sample_id": "guo2014_human__rrbs__blood__r0"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9066405513804591,
+      "sample_id": "guo2014_human__rrbs__blood__r1"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9059985630900259,
+      "sample_id": "guo2014_human__rrbs__blood__r2"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9079601913899722,
+      "sample_id": "guo2014_human__450k__embryo__r0"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9080008827827127,
+      "sample_id": "guo2014_human__450k__embryo__r1"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9084250954394688,
+      "sample_id": "guo2014_human__450k__embryo__r2"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9078003199449706,
+      "sample_id": "guo2014_human__450k__blood__r0"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9068550608318996,
+      "sample_id": "guo2014_human__450k__blood__r1"
+    },
+    {
+      "batch": "guo2014_human",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9072131164203958,
+      "sample_id": "guo2014_human__450k__blood__r2"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9079387129544989,
+      "sample_id": "gse40279_array__wgbs__embryo__r0"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9076445180169198,
+      "sample_id": "gse40279_array__wgbs__embryo__r1"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.906119201788672,
+      "sample_id": "gse40279_array__wgbs__embryo__r2"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9069164166695437,
+      "sample_id": "gse40279_array__wgbs__blood__r0"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9077536665592322,
+      "sample_id": "gse40279_array__wgbs__blood__r1"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.908682669398364,
+      "sample_id": "gse40279_array__wgbs__blood__r2"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9052703550301192,
+      "sample_id": "gse40279_array__rrbs__embryo__r0"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9075559591438851,
+      "sample_id": "gse40279_array__rrbs__embryo__r1"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9089086047821101,
+      "sample_id": "gse40279_array__rrbs__embryo__r2"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9074418084097338,
+      "sample_id": "gse40279_array__rrbs__blood__r0"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9074706176002991,
+      "sample_id": "gse40279_array__rrbs__blood__r1"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9070758592734716,
+      "sample_id": "gse40279_array__rrbs__blood__r2"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9068718386314449,
+      "sample_id": "gse40279_array__450k__embryo__r0"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9079664155152116,
+      "sample_id": "gse40279_array__450k__embryo__r1"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9077536665592322,
+      "sample_id": "gse40279_array__450k__embryo__r2"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9064872612616977,
+      "sample_id": "gse40279_array__450k__blood__r0"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9082747611727053,
+      "sample_id": "gse40279_array__450k__blood__r1"
+    },
+    {
+      "batch": "gse40279_array",
+      "flags": [],
+      "is_outlier": false,
+      "median_correlation": 0.9071468394487552,
+      "sample_id": "gse40279_array__450k__blood__r2"
+    }
+  ],
+  "pca_after": {
+    "n_features": 4000,
+    "n_samples": 54,
+    "sample_ids": [
+      "smallwood2011_mouse__wgbs__embryo__r0",
+      "smallwood2011_mouse__wgbs__embryo__r1",
+      "smallwood2011_mouse__wgbs__embryo__r2",
+      "smallwood2011_mouse__wgbs__blood__r0",
+      "smallwood2011_mouse__wgbs__blood__r1",
+      "smallwood2011_mouse__wgbs__blood__r2",
+      "smallwood2011_mouse__rrbs__embryo__r0",
+      "smallwood2011_mouse__rrbs__embryo__r1",
+      "smallwood2011_mouse__rrbs__embryo__r2",
+      "smallwood2011_mouse__rrbs__blood__r0",
+      "smallwood2011_mouse__rrbs__blood__r1",
+      "smallwood2011_mouse__rrbs__blood__r2",
+      "smallwood2011_mouse__450k__embryo__r0",
+      "smallwood2011_mouse__450k__embryo__r1",
+      "smallwood2011_mouse__450k__embryo__r2",
+      "smallwood2011_mouse__450k__blood__r0",
+      "smallwood2011_mouse__450k__blood__r1",
+      "smallwood2011_mouse__450k__blood__r2",
+      "guo2014_human__wgbs__embryo__r0",
+      "guo2014_human__wgbs__embryo__r1",
+      "guo2014_human__wgbs__embryo__r2",
+      "guo2014_human__wgbs__blood__r0",
+      "guo2014_human__wgbs__blood__r1",
+      "guo2014_human__wgbs__blood__r2",
+      "guo2014_human__rrbs__embryo__r0",
+      "guo2014_human__rrbs__embryo__r1",
+      "guo2014_human__rrbs__embryo__r2",
+      "guo2014_human__rrbs__blood__r0",
+      "guo2014_human__rrbs__blood__r1",
+      "guo2014_human__rrbs__blood__r2",
+      "guo2014_human__450k__embryo__r0",
+      "guo2014_human__450k__embryo__r1",
+      "guo2014_human__450k__embryo__r2",
+      "guo2014_human__450k__blood__r0",
+      "guo2014_human__450k__blood__r1",
+      "guo2014_human__450k__blood__r2",
+      "gse40279_array__wgbs__embryo__r0",
+      "gse40279_array__wgbs__embryo__r1",
+      "gse40279_array__wgbs__embryo__r2",
+      "gse40279_array__wgbs__blood__r0",
+      "gse40279_array__wgbs__blood__r1",
+      "gse40279_array__wgbs__blood__r2",
+      "gse40279_array__rrbs__embryo__r0",
+      "gse40279_array__rrbs__embryo__r1",
+      "gse40279_array__rrbs__embryo__r2",
+      "gse40279_array__rrbs__blood__r0",
+      "gse40279_array__rrbs__blood__r1",
+      "gse40279_array__rrbs__blood__r2",
+      "gse40279_array__450k__embryo__r0",
+      "gse40279_array__450k__embryo__r1",
+      "gse40279_array__450k__embryo__r2",
+      "gse40279_array__450k__blood__r0",
+      "gse40279_array__450k__blood__r1",
+      "gse40279_array__450k__blood__r2"
+    ],
+    "variance_ratio": [
+      0.025851446842005563,
+      0.025371138318332914,
+      0.024940087191551077,
+      0.024499370429819343,
+      0.023939450701481558
+    ]
+  },
+  "pca_before": {
+    "n_features": 4000,
+    "n_samples": 54,
+    "sample_ids": [
+      "smallwood2011_mouse__wgbs__embryo__r0",
+      "smallwood2011_mouse__wgbs__embryo__r1",
+      "smallwood2011_mouse__wgbs__embryo__r2",
+      "smallwood2011_mouse__wgbs__blood__r0",
+      "smallwood2011_mouse__wgbs__blood__r1",
+      "smallwood2011_mouse__wgbs__blood__r2",
+      "smallwood2011_mouse__rrbs__embryo__r0",
+      "smallwood2011_mouse__rrbs__embryo__r1",
+      "smallwood2011_mouse__rrbs__embryo__r2",
+      "smallwood2011_mouse__rrbs__blood__r0",
+      "smallwood2011_mouse__rrbs__blood__r1",
+      "smallwood2011_mouse__rrbs__blood__r2",
+      "smallwood2011_mouse__450k__embryo__r0",
+      "smallwood2011_mouse__450k__embryo__r1",
+      "smallwood2011_mouse__450k__embryo__r2",
+      "smallwood2011_mouse__450k__blood__r0",
+      "smallwood2011_mouse__450k__blood__r1",
+      "smallwood2011_mouse__450k__blood__r2",
+      "guo2014_human__wgbs__embryo__r0",
+      "guo2014_human__wgbs__embryo__r1",
+      "guo2014_human__wgbs__embryo__r2",
+      "guo2014_human__wgbs__blood__r0",
+      "guo2014_human__wgbs__blood__r1",
+      "guo2014_human__wgbs__blood__r2",
+      "guo2014_human__rrbs__embryo__r0",
+      "guo2014_human__rrbs__embryo__r1",
+      "guo2014_human__rrbs__embryo__r2",
+      "guo2014_human__rrbs__blood__r0",
+      "guo2014_human__rrbs__blood__r1",
+      "guo2014_human__rrbs__blood__r2",
+      "guo2014_human__450k__embryo__r0",
+      "guo2014_human__450k__embryo__r1",
+      "guo2014_human__450k__embryo__r2",
+      "guo2014_human__450k__blood__r0",
+      "guo2014_human__450k__blood__r1",
+      "guo2014_human__450k__blood__r2",
+      "gse40279_array__wgbs__embryo__r0",
+      "gse40279_array__wgbs__embryo__r1",
+      "gse40279_array__wgbs__embryo__r2",
+      "gse40279_array__wgbs__blood__r0",
+      "gse40279_array__wgbs__blood__r1",
+      "gse40279_array__wgbs__blood__r2",
+      "gse40279_array__rrbs__embryo__r0",
+      "gse40279_array__rrbs__embryo__r1",
+      "gse40279_array__rrbs__embryo__r2",
+      "gse40279_array__rrbs__blood__r0",
+      "gse40279_array__rrbs__blood__r1",
+      "gse40279_array__rrbs__blood__r2",
+      "gse40279_array__450k__embryo__r0",
+      "gse40279_array__450k__embryo__r1",
+      "gse40279_array__450k__embryo__r2",
+      "gse40279_array__450k__blood__r0",
+      "gse40279_array__450k__blood__r1",
+      "gse40279_array__450k__blood__r2"
+    ],
+    "variance_ratio": [
+      0.02574856939731537,
+      0.0251498130298189,
+      0.02462389877217012,
+      0.024353472131708152,
+      0.023860535279119154
+    ]
+  },
+  "policy": {
+    "action": "flag",
+    "median_correlation_min": 0.9,
+    "version": "v1"
+  },
+  "synthetic": true,
+  "variance_share_after_combat": {
+    "assay": 0.03944197335405686,
+    "study": 0.025379715405443547,
+    "tissue": 2.9323677894389887e-05
+  },
+  "variance_share_before": {
+    "assay": 0.038192191669628575,
+    "study": 0.036786742119285065,
+    "tissue": 0.018649369567851376
+  }
+}
