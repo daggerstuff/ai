@@ -1,0 +1,38 @@
+epigenetics/benchmark/__init__.py
+  s_489abfc3bb66fa::t_8d12950910ad95 1-6
+epigenetics/benchmark/task_suite.yaml
+  s_489abfc3bb66fa::t_8d12950910ad95 1-96
+epigenetics/tests/test_splits.py
+  s_489abfc3bb66fa::t_a38778df0dd810 12
+  s_489abfc3bb66fa::t_ce09fd57573546 73,84,91,103,105,109,124
+  s_489abfc3bb66fa::t_8ae8f18e1b7c5e 69-70,72
+  s_489abfc3bb66fa::t_5c3d65b3762ff6 52-53
+  s_489abfc3bb66fa::t_a92e7650382d7d 115,125-128
+  s_489abfc3bb66fa::t_d31de54046a454 1-11,13-51,54-68,71,74-83,85-90,92-102,104,106-108,110-114,116-123,129-140
+epigenetics/benchmark/splits.py
+  s_489abfc3bb66fa::t_ce09fd57573546 77,129,141,190,277
+  s_489abfc3bb66fa::t_d8f18b1c9e7840 1-76,78-88,101-103,105-116,120-128,130-140,142-189,191-211,215,218-221,224,237-239,241-243,249-276,278-280,282
+  s_489abfc3bb66fa::t_6007c9a0324157 89-94,96-97,99-100,104,117-118
+  s_489abfc3bb66fa::t_140931a03ef873 212-214,222-223,225-236,240,244-248
+  s_489abfc3bb66fa::t_0b9a216d08f0de 216-217
+  s_489abfc3bb66fa::t_c8b1fbacc97974 281
+  s_489abfc3bb66fa::t_8ae8f18e1b7c5e 95,98,119
+epigenetics/benchmark/metrics.py
+  s_489abfc3bb66fa::t_8d12950910ad95 1-179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c88e39f70f39c56f25c898fded9a1241261e7844",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
