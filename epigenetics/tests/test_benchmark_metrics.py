@@ -1,0 +1,106 @@
+"""Tests for the benchmark task suite contract (PIX-5234)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+import yaml
+
+from epigenetics.benchmark import metrics
+
+TASK_SUITE = Path(__file__).resolve().parents[1] / "benchmark" / "task_suite.yaml"
+
+
+def _suite() -> dict:
+    return yaml.safe_load(TASK_SUITE.read_text())
+
+
+def test_task_suite_schema():
+    suite = _suite()
+    assert suite["version"] == 1
+    tasks = suite["tasks"]
+    assert {t["id"] for t in tasks} == {
+        "methylation_prediction",
+        "dmr_detection",
+        "deconvolution",
+        "age_prediction",
+        "imputation",
+    }
+    for task in tasks:
+        for field in ("input", "target", "metrics", "pass_bar", "biological_meaning"):
+            assert task.get(field), f"{task['id']} missing {field}"
+        assert task["pass_bar"], f"{task['id']} has empty pass_bar"
+
+
+def test_every_metric_impl_resolves():
+    suite = _suite()
+    for task in suite["tasks"]:
+        for m in task["metrics"]:
+            impl = m["impl"]
+            # impl may be "fn" or "module.attr" (e.g. age_metrics.mae)
+            fn = metrics
+            for part in impl.split("."):
+                fn = getattr(fn, part)
+            assert callable(fn), f"{task['id']}.{m['name']} -> {impl} not callable"
+
+
+def test_mae_pearson_and_stratification():
+    rng = np.random.default_rng(0)
+    y_true = rng.uniform(0, 1, 400)
+    y_pred = np.clip(y_true + rng.normal(0, 0.05, 400), 0, 1)
+    classes = np.array(["island"] * 100 + ["shore"] * 100 + ["shelf"] * 100 + ["open_sea"] * 100)
+    out = metrics.stratified_mae_r(y_true, y_pred, classes)
+    assert out["__all__"]["mae"] == pytest.approx(metrics.mae(y_true, y_pred))
+    assert out["island"]["n"] == 100
+    assert out["open_sea"]["pearson_r"] > 0.9
+    # constant predictions -> nan r, not crash
+    assert np.isnan(metrics.pearson_r(y_true, np.full_like(y_true, 0.5)))
+
+
+def test_dmr_metrics_and_fdr_calibration():
+    rng = np.random.default_rng(1)
+    y = np.concatenate([np.ones(50), np.zeros(950)]).astype(bool)
+    score = np.concatenate([rng.uniform(0.6, 1.0, 50), rng.uniform(0, 0.5, 950)])
+    assert metrics.auprc(y, score) > 0.8
+    cal = metrics.fdr_calibration(y, score)
+    # at high threshold, empirical FDR should be near zero
+    high_t = cal["thresholds"].index(max(cal["thresholds"]))
+    assert cal["empirical_fdr"][high_t] <= cal["nominal_fdr"][high_t] + 0.2
+
+
+def test_deconvolution_rmse():
+    rng = np.random.default_rng(2)
+    true = pd.DataFrame(rng.dirichlet([1, 1, 1], size=20), columns=["a", "b", "c"])
+    pred = true + rng.normal(0, 0.02, true.shape)
+    pred = pred.clip(lower=0)
+    out = metrics.per_celltype_rmse(true, pred, pd.Series(["a", "b", "c"]))
+    assert out["__overall__"] < 0.05
+    assert set(out) == {"a", "b", "c", "__overall__"}
+
+
+def test_age_metrics_detects_compression():
+    rng = np.random.default_rng(3)
+    age = rng.uniform(0, 90, 200)
+    # good clock: pred = age + noise
+    good = metrics.age_metrics(age, age + rng.normal(0, 3, 200))
+    assert good["mae"] < 4
+    assert abs(good["error_age_slope"]) < 0.1
+    # compressed clock: pred shrunk toward mean -> negative slope
+    bad = metrics.age_metrics(age, 40 + 0.5 * (age - 40) + rng.normal(0, 3, 200))
+    assert bad["error_age_slope"] < -0.3
+
+
+def test_imputation_mae_levels_and_seed_determinism():
+    rng = np.random.default_rng(4)
+    y_true = rng.uniform(0, 1, (30, 500))
+    y_pred = np.clip(y_true + rng.normal(0, 0.03, y_true.shape), 0, 1)
+    mask = np.ones(y_true.shape, dtype=bool)
+    mask[0, :50] = False  # some already-missing entries
+    out1 = metrics.imputation_mae(y_true, y_pred, mask, seed=7)
+    out2 = metrics.imputation_mae(y_true, y_pred, mask, seed=7)
+    assert out1 == out2  # seeded -> deterministic
+    assert set(out1) == {"mae_at_10pct", "mae_at_30pct", "mae_at_50pct"}
+    assert all(v < 0.2 for v in out1.values())

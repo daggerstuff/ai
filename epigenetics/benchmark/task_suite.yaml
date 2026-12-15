@@ -1,0 +1,96 @@
+# Epigenetics benchmark task suite (PIX-5234)
+#
+# The contract: every Phase 2/3 result is scored on one of these tasks.
+# Metric names reference epigenetics.benchmark.metrics implementations.
+# pass_bar is the minimum score for a result to be leaderboard-eligible;
+# it is a floor for "better than noise", not a target.
+
+version: 1
+updated: "2026-12-15"
+
+split_axes: [chromosome, cell_type, tissue, stage, donor]
+aggregation: "per-task metrics are computed per split; leaderboard reports mean and worst-split"
+
+tasks:
+
+  - id: methylation_prediction
+    name: "Per-CpG methylation prediction"
+    input: "CpG/site features (sequence context, chromatin state where available) for held-out samples"
+    target: "beta value per CpG per sample"
+    metrics:
+      - {name: mae, impl: mae, direction: lower_is_better}
+      - {name: pearson_r, impl: pearson_r, direction: higher_is_better}
+      - {name: stratified_mae_r, impl: stratified_mae_r, direction: report, strata: cpg_density_class}
+    pass_bar:
+      pearson_r: 0.5
+      mae: 0.15
+    biological_meaning: >
+      r > 0.7 approaches the technical noise floor of the assay itself
+      (array replicates correlate ~0.98; WGBS biological replicates
+      ~0.95+ at sufficient coverage). r in 0.5-0.7 means the model captures
+      the major hypomethylated-m-/hypermethylated-CpG structure but misses
+      sample-specific variation. Below 0.5 the model is tracking assay or
+      batch artifacts, not biology.
+
+  - id: dmr_detection
+    name: "Differentially methylated region detection"
+    input: "per-CpG methylation calls + sample group labels"
+    target: "binary DMR calls per region against curated truth sets"
+    metrics:
+      - {name: auprc, impl: auprc, direction: higher_is_better}
+      - {name: fdr_calibration, impl: fdr_calibration, direction: calibration}
+      - {name: roc_auc, impl: roc_auc, direction: higher_is_better}
+    pass_bar:
+      auprc: 0.3
+    biological_meaning: >
+      AUPRC is prevalence-sensitive: imprinted and tissue-specific DMRs
+      are rare, so 0.3 is strong. The load-bearing metric is FDR
+      calibration — a caller reporting nominal FDR 0.05 that delivers
+      empirical 0.20 produces confident wrong biology downstream.
+
+  - id: deconvolution
+    name: "Bulk methylation cell-type deconvolution"
+    input: "bulk beta/M matrix + reference cell-type profiles"
+    target: "cell-type proportion vector per bulk sample"
+    metrics:
+      - {name: per_celltype_rmse, impl: per_celltype_rmse, direction: lower_is_better, aggregation: mean_over_types}
+    pass_bar:
+      per_celltype_rmse: 0.08
+    biological_meaning: >
+      RMSE < 0.05 means proportions are recovered within ~5 percentage
+      points — sufficient for detecting compositional shifts between
+      conditions. 0.05-0.10 is usable with caution on major lineages.
+      Above 0.10 the estimate is dominated by reference-profile mismatch
+      (the dominant real-world failure mode).
+
+  - id: age_prediction
+    name: "Epigenetic age prediction"
+    input: "CpG beta values at clock loci (or full matrix) + optional covariates"
+    target: "chronological age"
+    metrics:
+      - {name: mae, impl: age_metrics, direction: lower_is_better}
+      - {name: median_ae, impl: age_metrics, direction: lower_is_better}
+      - {name: error_age_slope, impl: age_metrics, direction: report}
+    pass_bar:
+      mae: 5.0
+    biological_meaning: >
+      Pan-tissue clocks reach MAE ~3-4yr on their training distribution;
+      leave-cohort-out MAE >6yr indicates cohort/batch memorization.
+      The error-age slope exposes range compression: slope < -0.1 means
+      the clock under-predicts old and over-predicts young (regression
+      to the mean), the classic signature of a batch detector.
+
+  - id: imputation
+    name: "Masked-CpG imputation"
+    input: "partially observed beta matrix with masked entries"
+    target: "beta values at masked positions"
+    metrics:
+      - {name: imputation_mae, impl: imputation_mae, direction: lower_is_better, levels: [0.10, 0.30, 0.50]}
+    pass_bar:
+      mae_at_30pct: 0.10
+    biological_meaning: >
+      Imputation is the preprocessing step every downstream task
+      inherits. MAE 0.10 at 30% missingness means imputed values are
+      within typical biological variation for most CpGs — acceptable for
+      DMR-scale analyses, marginal for single-CpG clock work where
+      error compounds.
