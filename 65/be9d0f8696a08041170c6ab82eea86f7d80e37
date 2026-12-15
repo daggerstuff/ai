@@ -1,0 +1,33 @@
+epigenetics/benchmark/__init__.py
+  s_489abfc3bb66fa::t_f3e2a2e787d9d4 1-6
+epigenetics/benchmark/metrics.py
+  s_489abfc3bb66fa::t_1d073ae6fee183 142,176
+  s_489abfc3bb66fa::t_420c9e208f571e 1-81,83-111,113-141,143-175,177,179
+  s_489abfc3bb66fa::t_94f01d2d5cab55 82,112,178
+epigenetics/benchmark/task_suite.yaml
+  s_489abfc3bb66fa::t_295b2af32b75fa 1-13
+  s_489abfc3bb66fa::t_2245f9bcb32d9b 71-73
+  s_489abfc3bb66fa::t_630bdf7c59d6eb 14-70,74-96
+epigenetics/tests/test_benchmark_metrics.py
+  s_489abfc3bb66fa::t_445e4922a66c3a 106
+  s_489abfc3bb66fa::t_94f01d2d5cab55 14
+  s_489abfc3bb66fa::t_3f6a97106ea63d 1-13,15-105
+docs/research/epigenetics/05-benchmark-task-suite.md
+  s_489abfc3bb66fa::t_6349b965a73f8f 1-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "65be9d0f8696a08041170c6ab82eea86f7d80e37",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
