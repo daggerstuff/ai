@@ -1,0 +1,16 @@
+{
+  "dataset_ref": "clock_stress_cohort",
+  "git_sha": "",
+  "manifest_hash": "de40a3a7504d7a7d36157ef33966b50edc5a98209b8ec051484f84133f5b1111",
+  "metric_values": {
+    "error_age_slope": 0.04848727982755201,
+    "mae": 11.51096677524842,
+    "median_ae": 9.234102546830059
+  },
+  "model": "phenoage2018__raw",
+  "notes": "age_prediction arm=raw",
+  "seed": 5243,
+  "split_id": "clock_stress_seed5243",
+  "split_type": "synthetic_stress",
+  "task": "age_prediction"
+}
