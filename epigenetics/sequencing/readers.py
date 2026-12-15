@@ -99,20 +99,27 @@ def read_modkit_bedmethyl(
     assay: str = "nanopore",
     context_map: ContextResolver = None,
     chrom_prefix: str = "",
+    mod_codes: Iterable[str] | None = None,
 ) -> list[MethylCall]:
     """Parse modkit bedMethyl output (18-column specification).
 
     Columns: chrom, start, end, mod_code, score, strand, thick_start,
     thick_end, color, valid_cov, pct_modified, n_modified, n_canonical, ...
     The modification code names the modified base, so it cannot decide CpG
-    vs CpH: context comes from ``context_map`` or stays ``unknown``.
+    vs CpH: context comes from ``context_map`` or stays ``unknown``. It is
+    preserved on every call; pass ``mod_codes`` (e.g. ``{"m"}``) to keep only
+    the modifications being ingested.
     """
+    allowed = set(mod_codes) if mod_codes is not None else None
     calls = []
     for line in Path(path).read_text().splitlines():
         if not line.strip() or line.startswith(_SKIP_PREFIXES):
             continue
         parts = line.split("\t")
         if len(parts) < _MIN_BEDMETH_COLS:
+            continue
+        mod_code = parts[3].strip()
+        if allowed is not None and mod_code not in allowed:
             continue
         chrom = chrom_prefix + parts[0]
         pos = int(parts[1]) + 1  # bedMethyl is 0-based half-open
@@ -125,6 +132,7 @@ def read_modkit_bedmethyl(
                 methylated=int(float(parts[11])),
                 unmethylated=int(float(parts[12])),
                 assay=assay,
+                mod_code=mod_code,
             )
         )
     return calls

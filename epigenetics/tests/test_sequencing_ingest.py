@@ -233,3 +233,78 @@ def test_unknown_assay_rejected(bismark_file):
     ing = SequencingIngestor()
     with pytest.raises(ValueError, match="unknown assay"):
         ing.ingest_calls(calls, _request("S1", bismark_file))
+
+
+# ---------------------------------------------------------------------------
+# Post-merge review regressions
+# ---------------------------------------------------------------------------
+
+
+def _bedmethyl(chrom: str, start: int, mod_code: str, strand: str, counts: tuple[int, int]) -> str:
+    n_mod, n_canon = counts
+    end = start + 1
+    cov = n_mod + n_canon
+    return "\t".join(
+        [
+            chrom,
+            str(start),
+            str(end),
+            mod_code,
+            str(cov),
+            strand,
+            str(start),
+            str(end),
+            "255,0,0",
+            str(cov),
+            f"{100.0 * n_mod / max(cov, 1):.1f}",
+            str(n_mod),
+            str(n_canon),
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+        ]
+    )
+
+
+def test_modkit_preserves_mod_code_and_filters(tmp_path):
+    p = _write(
+        tmp_path / "multi.bedmethyl",
+        [
+            _bedmethyl("chr1", 99, "m", "+", (8, 2)),
+            _bedmethyl("chr1", 99, "h", "+", (2, 2)),
+        ],
+    )
+    both = read_modkit_bedmethyl(p, context_map=_context_map)
+    assert [c.mod_code for c in both] == ["m", "h"]
+    only_m = read_modkit_bedmethyl(p, context_map=_context_map, mod_codes={"m"})
+    assert [c.mod_code for c in only_m] == ["m"]
+
+
+def test_duplicate_sites_aggregate_deterministically(tmp_path):
+    calls = [
+        MethylCall("chr1", 10, "CpG", "+", 3, 1, "wgbs", "m"),
+        MethylCall("chr1", 10, "CpG", "+", 2, 2, "wgbs", "m"),
+    ]
+    ing = SequencingIngestor()
+    req = _request("S1", tmp_path / "x.txt")
+    a = ing.ingest_calls(calls, req)
+    b = ing.ingest_calls(list(reversed(calls)), req)
+    assert a.digest() == b.digest()
+    row = a.calls.iloc[0]
+    assert (row["methylated"], row["unmethylated"]) == (5, 3)
+    assert a.to_record()["n_by_mod"] == {"m": 1}
+
+
+def test_modkit_mod_codes_accepts_an_iterator(tmp_path):
+    p = _write(
+        tmp_path / "multi.bedmethyl",
+        [
+            _bedmethyl("chr1", 99, "m", "+", (8, 2)),
+            _bedmethyl("chr1", 99, "h", "+", (2, 2)),
+            _bedmethyl("chr2", 10, "m", "+", (3, 1)),
+        ],
+    )
+    calls = read_modkit_bedmethyl(p, mod_codes=iter(["m"]))
+    assert [c.mod_code for c in calls] == ["m", "m"]

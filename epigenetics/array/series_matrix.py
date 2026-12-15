@@ -36,11 +36,14 @@ class SeriesMatrix:
     extra: dict = field(default_factory=dict)
 
 
-def _parse_header_lines(meta_lines: list[str]) -> tuple[dict[str, str], dict[str, pd.DataFrame]]:
-    """Parse ``!Key = value`` lines; tabular Sample_* keys become frames."""
+def _parse_header_lines(meta_lines: list[str]) -> tuple[dict[str, str], dict[str, list[list[str]]]]:
+    """Parse ``!Key = value`` lines; tabular Sample_* keys keep their values.
+
+    A tabular line lists one value per sample (``!Sample_title = "S1"\t"S2"``);
+    the first field is sample 1's value, not a row label.
+    """
     scalars: dict[str, str] = {}
     tables: dict[str, list[list[str]]] = {}
-    table_cols: dict[str, list[str]] = {}
     for line in meta_lines:
         if line.startswith("!series_matrix_table"):
             break
@@ -49,32 +52,34 @@ def _parse_header_lines(meta_lines: list[str]) -> tuple[dict[str, str], dict[str
             continue
         key, rest = m.group(1), m.group(2).strip()
         if "\t" in rest:
-            parts = [p.strip().strip('"') for p in rest.split("\t")]
-            if key not in tables:
-                table_cols[key] = parts[1:]
-                tables[key] = []
-            tables[key].append(parts)
+            tables.setdefault(key, []).append([p.strip().strip('"') for p in rest.split("\t")])
         else:
             scalars[key] = rest.strip('"')
+    return scalars, tables
 
-    frames: dict[str, pd.DataFrame] = {}
+
+def _assemble_sample_meta(
+    tables: dict[str, list[list[str]]],
+    sample_ids: pd.Index,
+) -> pd.DataFrame:
+    """Merge every ``!Sample_*`` field into one frame indexed by sample id.
+
+    Values align positionally with the beta table's sample columns; repeated
+    fields (e.g. ``Sample_characteristics_ch1``) get a numeric suffix so no
+    value is dropped.
+    """
+    columns: dict[str, list[str]] = {}
     for key, rows in tables.items():
-        cols = table_cols[key]
-        labels = [r[0] for r in rows]
-        data: dict[str, list[str]] = {}
-        for r in rows:
-            vals = r[1:] + [""] * (len(cols) - (len(r) - 1))
-            for c, v in zip(cols, vals, strict=False):
-                data.setdefault(c, []).append(v)
-        frames[key] = pd.DataFrame(data, index=labels)
-    return scalars, frames
-
-
-def _pick_sample_meta(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
-    sample_frames = {k: v for k, v in frames.items() if k.startswith("Sample_")}
-    if not sample_frames:
+        if not key.startswith("Sample_"):
+            continue
+        for i, row in enumerate(rows):
+            if len(row) != len(sample_ids):
+                continue
+            label = key if len(rows) == 1 else f"{key}_{i}"
+            columns[label] = row
+    if not columns:
         return pd.DataFrame()
-    return max(sample_frames.values(), key=lambda df: df.size)
+    return pd.DataFrame(columns, index=pd.Index(sample_ids, name="sample_id"))
 
 
 def _parse_table(table_lines: list[str]) -> pd.DataFrame:
@@ -133,7 +138,7 @@ def read_series_matrix(path: str | Path) -> SeriesMatrix:
             continue
         (table_lines if in_table else meta_lines).append(line)
 
-    scalars, frames = _parse_header_lines(meta_lines)
+    scalars, tables = _parse_header_lines(meta_lines)
     if not table_lines:
         raise SeriesMatrixError(f"{path}: no series_matrix_table block")
     try:
@@ -146,7 +151,7 @@ def read_series_matrix(path: str | Path) -> SeriesMatrix:
     )
     return SeriesMatrix(
         betas=betas,
-        sample_meta=_pick_sample_meta(frames),
+        sample_meta=_assemble_sample_meta(tables, betas.columns),
         geo_accession=accession,
         title=scalars.get("Series_title", ""),
     )

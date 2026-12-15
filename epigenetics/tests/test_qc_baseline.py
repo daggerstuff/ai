@@ -167,3 +167,91 @@ def test_run_baseline_report():
     assert "study" in report["variance_share_after_combat"]
     assert report["combat_params"]["n_batches"] == 2
     assert report["policy"]["version"] == "v1"
+
+
+# ---------------------------------------------------------------------------
+# Post-merge review regressions
+# ---------------------------------------------------------------------------
+
+
+def test_combat_joint_design_removes_confounded_batch_shift():
+    rng = np.random.default_rng(11)
+    n_a, n_b = 20, 20
+    samples = [f"A{i}" for i in range(n_a)] + [f"B{i}" for i in range(n_b)]
+    batches = pd.Series(["A"] * n_a + ["B"] * n_b, index=samples)
+    tissue = ["brain"] * 19 + ["liver"] + ["brain"] + ["liver"] * 19
+    cov = pd.DataFrame({"tissue": [1.0 if t == "liver" else 0.0 for t in tissue]}, index=samples)
+    shift = np.array([0.0] * n_a + [10.0] * n_b)
+    mat = pd.DataFrame(
+        rng.normal(0, 0.5, size=(100, len(samples))) + shift,
+        index=range(100),
+        columns=samples,
+    )
+    res = combat(mat, batches, covariates=cov, mean_only=True)
+    a = res.adjusted.loc[:, [s for s in samples if s.startswith("A")]].to_numpy()
+    b = res.adjusted.loc[:, [s for s in samples if s.startswith("B")]].to_numpy()
+    assert abs(a.mean() - b.mean()) < 0.5
+
+
+def test_combat_eb_prior_borrows_across_features():
+    samples = ["A0", "A1", "A2", "B0", "B1", "B2"]
+    batches = pd.Series(["A"] * 3 + ["B"] * 3, index=samples)
+    base = np.array([-1.0, 0.0, 1.0, 0.0, 1.0, 2.0])
+    mat = pd.DataFrame(
+        np.tile(base, (50, 1)),
+        index=range(50),
+        columns=samples,
+    )
+    res = combat(mat, batches, mean_only=True)
+    a = res.adjusted.loc[:, ["A0", "A1", "A2"]].to_numpy().mean()
+    b = res.adjusted.loc[:, ["B0", "B1", "B2"]].to_numpy().mean()
+    assert abs(a - b) < 0.1
+
+
+def test_combat_rejects_design_collinear_with_batch():
+    mat, batches = _synthetic_batch_matrix(n_features=20)
+    cov = pd.DataFrame({"batch_constant": [1.0] * 4 + [2.0] * 4}, index=mat.columns)
+    with pytest.raises(CombatError, match="not identifiable"):
+        combat(mat, batches, covariates=cov)
+
+
+def test_combat_centers_before_batch_scaling():
+    samples = ["A0", "A1", "A2", "B0", "B1", "B2"]
+    batches = pd.Series(["A"] * 3 + ["B"] * 3, index=samples)
+    base = np.array([-1.0, 0.0, 1.0, 8.0, 10.0, 12.0])
+    mat = pd.DataFrame(np.tile(base, (50, 1)), index=range(50), columns=samples)
+    res = combat(mat, batches)
+    a = res.adjusted.loc[:, ["A0", "A1", "A2"]].to_numpy().mean()
+    b = res.adjusted.loc[:, ["B0", "B1", "B2"]].to_numpy().mean()
+    assert abs(a - b) < 0.1
+
+
+def test_run_baseline_accepts_categorical_covariate():
+    mat, batches = _synthetic_batch_matrix(n_features=50)
+    meta = pd.DataFrame(
+        {
+            "study": list(batches),
+            "tissue": ["brain", "liver", "kidney", "brain", "liver", "kidney", "brain", "liver"],
+        },
+        index=mat.columns,
+    )
+    report = run_baseline(mat, meta, BaselineOptions(batch_col="study", covariate_cols=["tissue"]))
+    assert report["covariates_preserved"] == ["tissue"]
+    assert report["combat_params"]["n_batches"] == 2
+
+
+def test_combat_preserves_feature_variance_without_batch_effect():
+    samples = ["A0", "A1", "A2", "B0", "B1", "B2"]
+    batches = pd.Series(["A"] * 3 + ["B"] * 3, index=samples)
+    low = np.array([-1.0, 0.0, 1.0, -1.0, 0.0, 1.0])
+    high = np.array([-2.0, 0.0, 2.0, -2.0, 0.0, 2.0])
+    mat = pd.DataFrame(
+        np.vstack([np.tile(low, (50, 1)), np.tile(high, (50, 1))]),
+        index=range(100),
+        columns=samples,
+    )
+    res = combat(mat, batches)
+    var_low = float(res.adjusted.iloc[:50].var(axis=1).median())
+    var_high = float(res.adjusted.iloc[50:].var(axis=1).median())
+    assert 0.6 < var_low < 1.1
+    assert 2.6 < var_high < 4.2

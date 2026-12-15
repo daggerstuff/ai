@@ -152,7 +152,7 @@ def run_baseline(
             if numeric.notna().all():
                 cov_parts.append(numeric.rename(c))
             else:
-                cov_parts.append(pd.get_dummies(col.astype(str), prefix=c, dtype=float))
+                cov_parts.append(pd.get_dummies(col.astype(str), prefix=c, drop_first=True, dtype=float))
         cov = pd.concat(cov_parts, axis=1) if cov_parts else None
 
     corrected: CombatResult | None = None

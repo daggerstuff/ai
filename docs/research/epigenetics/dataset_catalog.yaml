@@ -60,11 +60,11 @@ datasets:
     stage: "MII oocytes, ESCs, zygotes"
     tissue_or_cell_type: "single cells"
     sample_count: 56
-    genome_build: mm9
+    genome_build: "mm9 (CpG.txt reports, NCBIM37) / mm10 (cov.txt reports, GRCm38)"
     license: "public (GEO)"
     download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE56879"
     access: open
-    notes: "scBS-seq method paper; up to ~48% CpG coverage per cell."
+    notes: "scBS-seq method paper; up to ~48% CpG coverage per cell. Build differs by file: *CpG.txt reports are NCBIM37 (mm9); *cov.txt Bismark coverage reports are GRCm38 (mm10). Do not relabel one as the other."
 
   - id: scrrbs_2013_single_cell_methylomes
     citation: "Smallwood et al., Genome Biol 14:R99 (2013)"
@@ -89,7 +89,7 @@ datasets:
     species: mouse
     stage: "E4.5–E7.5 gastrulation"
     tissue_or_cell_type: "embryo cells across germ-layer commitment"
-    sample_count: 5263
+    sample_count: "1,105 scNMT cells (986 with methylation, 864 with accessibility); separate RNA-only cohort"
     genome_build: mm10
     license: "public (GEO; parsed data on EBI FTP)"
     download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE121708 ; ftp://ftp.ebi.ac.uk/pub/databases/scnmt_gastrulation/"

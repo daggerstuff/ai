@@ -21,7 +21,7 @@ from epigenetics.array.manifest import (
     build_annotation,
     detect_assay,
 )
-from epigenetics.array.qc import detection_p_values, detection_qc, sample_identity_check
+from epigenetics.array.qc import detection_p_values, detection_qc, sample_identity_check, sex_check
 from epigenetics.array.series_matrix import read_series_matrix
 
 N_SAMPLES = 2
@@ -390,3 +390,67 @@ def test_detection_p_values_treat_missing_probes_as_failures():
     frac, failed = detection_qc(np.array([1.0] * 98 + [1.0, 1.0]))
     assert frac == 1.0
     assert failed
+
+
+# ---------------------------------------------------------------------------
+# Post-merge review regressions
+# ---------------------------------------------------------------------------
+
+
+def _ann_row(name: str, addr: int, chrom: str) -> dict:
+    return {
+        "Name": name,
+        "Infinium_Design_Type": "II",
+        "AddressA_ID": str(addr),
+        "AddressB_ID": "",
+        "Color_Channel": "",
+        "CHR": chrom,
+        "MAPINFO": str(addr),
+    }
+
+
+def test_build_annotation_normalizes_chromosomes(tmp_path):
+    rows = [
+        _ann_row("cg1", 1, "X"),
+        _ann_row("cg2", 2, "Y"),
+        _ann_row("cg3", 3, "1"),
+        _ann_row("cg4", 4, "chrX"),
+    ]
+    out = build_annotation(rows, genome_build="hg19", version="v", out_path=tmp_path / "ann.tsv")
+    ann = pd.read_csv(out, sep="\t")
+    assert list(ann["chromosome"]) == ["chrX", "chrY", "chr1", "chrX"]
+
+
+def test_sex_check_ignores_missing_probes():
+    probes = [f"cgx{i}" for i in range(20)] + [f"cgy{i}" for i in range(10)]
+    ann = pd.DataFrame({"probe_id": probes, "chromosome": ["chrX"] * 20 + ["chrY"] * 10})
+    all_nan = pd.Series(np.nan, index=probes)
+    assert sex_check(all_nan, ann)[0] == "unknown"
+    female = pd.Series([0.8] * 20 + [0.05] * 10, index=probes, dtype=float)
+    assert sex_check(female, ann)[0] == "female"
+    male = pd.Series([0.8] * 20 + [0.7] * 10, index=probes, dtype=float)
+    assert sex_check(male, ann)[0] == "male"
+
+
+def test_series_matrix_sample_meta_is_sample_indexed(tmp_path):
+    sm_path = tmp_path / "meta.txt"
+    lines = [
+        '!Series_title = "t"',
+        '!Series_geo_accession = "GSE1"',
+        '!Sample_title = "S1"\t"S2"',
+        '!Sample_geo_accession = "GSM1"\t"GSM2"',
+        '!Sample_characteristics_ch1 = "tissue: brain"\t"tissue: liver"',
+        '!Sample_characteristics_ch1 = "sex: F"\t"sex: M"',
+        "!series_matrix_table_begin",
+        '"ID_REF"\t"S1"\t"S2"',
+        '"cg1"\t0.1\t0.2',
+        "!series_matrix_table_end",
+    ]
+    sm_path.write_text("\n".join(lines) + "\n")
+    sm = read_series_matrix(sm_path)
+    assert list(sm.sample_meta.index) == ["S1", "S2"]
+    assert "Sample_title" in sm.sample_meta.columns
+    assert "Sample_geo_accession" in sm.sample_meta.columns
+    chars = [c for c in sm.sample_meta.columns if c.startswith("Sample_characteristics_ch1")]
+    assert len(chars) == 2
+    assert sm.sample_meta.loc["S1", chars[1]] == "sex: F"

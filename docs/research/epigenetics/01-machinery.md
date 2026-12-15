@@ -20,16 +20,17 @@ Mammalian DNA methylation is essentially one mark — 5-methylcytosine (5mC),
 
 ```
 C ──DNMT3A/3B(+3L)──▶ 5mC ──TET1/2/3──▶ 5hmC ──▶ 5fC ──▶ 5caC ──TDG/BER──▶ C
-        ▲                                              │
-        └──────────── DNMT1 + UHRF1 (maintenance) ◀────┘
-              (hemimethylated CpG after replication)
+
+Maintenance (a separate reaction, not part of the oxidation ladder):
+hemimethylated CpG after replication (5mC on the template strand, C on the new strand)
+    ──DNMT1 + UHRF1──▶ symmetrically methylated CpG (5mC on both strands)
 ```
 
 ### 1.1 Writers
 
 | Enzyme | Role | Evidence tier | Key perturbation evidence |
 |---|---|---|---|
-| DNMT3A / DNMT3B | De novo methylation during gametogenesis and early development; DNMT3B also maintains methylation at specific repeats in somatic cells | **Known** for de novo establishment; **correlative** for adult tissue-specific roles | Dnmt3a/Dnmt3b double-KO embryos show complete loss of de novo methylation and die ~E9.5 (Okano et al., *Cell* 1999); Dnmt3a single-KO mice are viable but show postnatal and hematopoietic defects (Jackson-Grusby et al., *Mol Cell Biol* 2001) |
+| DNMT3A / DNMT3B | De novo methylation during gametogenesis and early development; DNMT3B also maintains methylation at specific repeats in somatic cells | **Known** for de novo establishment; **correlative** for adult tissue-specific roles | Dnmt3a/Dnmt3b double-KO embryos show complete loss of de novo methylation and die ~E9.5 (Okano et al., *Cell* 1999); Dnmt3a single-KO mice are viable at birth but runted and die by ~4 weeks (Okano et al., *Cell* 1999) |
 | DNMT3L | Catalytically inactive regulator that stimulates DNMT3A/3B in germ cells | **Known** in germline; somatic role unclear | Dnmt3l-null oocytes fail to establish maternal imprints (Bourc'his et al., *Curr Biol* 2001); somatic Dnmt3l deletion has no reported phenotype |
 | DNMT1 | Maintenance methylation of hemimethylated CpGs after replication | **Known** — the most causally established mark in the field | Dnmt1-null embryos lose methylation globally and die ~E8.5 (Li et al., *Cell* 1992); maternal+zygotic Dnmt1 deletion erases all assayed imprints in blastocysts (Li et al., *Dev Cell* 2008) |
 | UHRF1 | Obligate DNMT1 recruiter; binds hemimethylated CpG via SRA domain, ubiquitinates H3 | **Known** for maintenance recruitment; **contested** as a standalone de novo factor | Oocyte-specific Uhrf1-KO embryos lose CG methylation and die maternally (Rugg-Gunn et al., *PLoS Genet* 2010); UHRF1/DNMT1 nuclear exclusion in zygotes is required for ZGA (*Cell Discovery* 2026, s41421-026-00896-3): Nlrp14 maternal-KO drives both proteins into the pronucleus, blocks demethylation and arrests embryos at 2-cell; Uhrf1/Nlrp14 maternal-DKO rescues ZGA and 2-cell arrest although heavy DNA methylation persists; Dnmt1/Nlrp14 maternal-DKO restores passive demethylation and most ZGA genes yet still arrests at 2-cell with 12.9% of maternal and 18.5% of paternal ZGA genes unrecovered |
@@ -157,7 +158,7 @@ anti-correlation with expression but causal perturbation is sparse.
 
 - Li E, Bestor TH, Jaenisch R. *Cell* 1992 — Dnmt1 null embryonic lethality.
 - Okano M, et al. *Cell* 1999 — Dnmt3a/3b DKO, absent de novo methylation.
-- Jackson-Grusby L, et al. *Mol Cell Biol* 2001 — Dnmt3a single-KO phenotypes.
+- Jackson-Grusby L, et al. *Nat Genet* 2001 — conditional Dnmt1 loss and p53-dependent apoptosis.
 - Bourc'his D, et al. *Curr Biol* 2001 — Dnmt3l and imprint establishment.
 - Li J, et al. *Dev Cell* 2008 — maternal+zygotic Dnmt1 and imprints.
 - Rugg-Gunn FJ, et al. *PLoS Genet* 2010 — oocyte-specific Uhrf1-KO.

@@ -60,14 +60,16 @@ def sex_check(
     """
     chr_map = annotation.set_index("probe_id")["chromosome"]
     chroms = betas.index.map(chr_map)
-    x = betas[chroms == "chrX"]
-    y = betas[chroms == "chrY"]
+    x = betas[chroms == "chrX"].dropna()
+    y = betas[chroms == "chrY"].dropna()
     min_x_probes = 10
     min_y_probes = 5
     if len(x) < min_x_probes or len(y) < min_y_probes:
         return "unknown", float("nan"), float("nan")
     x_med = float(x.median())
     y_med = float(y.median())
+    if not (np.isfinite(x_med) and np.isfinite(y_med)):
+        return "unknown", x_med, y_med
     # chrY probes have very low beta in females (no Y chromosome);
     # autosomal/chrX betas are ~0.5-0.8. Threshold is heuristic.
     if y_med < x_threshold:
