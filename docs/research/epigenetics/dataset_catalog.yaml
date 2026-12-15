@@ -85,16 +85,16 @@ datasets:
     citation: "Argelaguet et al., Nature 582:422 (2019)"
     accession: "GSE121708 / PRJNA498124"
     consortium_or_study: "Reik lab / EBI functional genomics"
-    assay: [scNMT-seq (WGBS + ATAC-seq + RNA-seq, same cell)]
+    assay: [scNMT-seq (WGBS + NOMe-seq accessibility + RNA-seq, same cell)]
     species: mouse
-    stage: "E6.5–E8.5 gastrulation"
+    stage: "E4.5–E7.5 gastrulation"
     tissue_or_cell_type: "embryo cells across germ-layer commitment"
     sample_count: 5263
     genome_build: mm10
     license: "public (GEO; parsed data on EBI FTP)"
     download_route: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE121708 ; ftp://ftp.ebi.ac.uk/pub/databases/scnmt_gastrulation/"
     access: open
-    notes: "Primary single-cell multi-omics reference for Phase 2 gastrulation benchmarks. Repro scripts: github.com/rargelaguet/scnmt_gastrulation."
+    notes: "Primary single-cell multi-omics reference for Phase 2 gastrulation benchmarks. Accessibility is NOMe (M.CviPI GpC methylation + bisulfite), NOT ATAC-seq: consume GpC calls, not ATAC fragments. Deposited series profile E4.5, E5.5, E6.5 and E7.5 (GSE121690 first batch and subseries); no E8.5 samples. Repro scripts: github.com/rargelaguet/scnmt_gastrulation."
 
   # ------------------------------------------------------------------
   # Developmental methylomes — human
@@ -195,18 +195,18 @@ datasets:
   # ------------------------------------------------------------------
 
   - id: gtex
-    accession: "dbGaP phs000424 (GTEx portal gtexportal.org)"
+    accession: "dbGaP phs000424 (GTEx portal gtexportal.org); processed DNAm matrix GSE213478"
     consortium_or_study: "GTEx Consortium"
     assay: [HM450K, EPIC]
     species: human
     stage: "adult donors, 49 tissues"
     tissue_or_cell_type: "post-mortem tissue panels"
-    sample_count: "~thousands donors; methylation on subset"
+    sample_count: "~thousands donors; GSE213478: 987 samples from 424 donors (nine tissues)"
     genome_build: hg19
-    license: "CONTROLLED — dbGaP application required"
-    download_route: "https://gtexportal.org / https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000424.v8.p2"
-    access: controlled
-    notes: "RESTRICTED FLAG: do not assume usable; Phase 1 catalog only. Public summary stats on GTEx portal are open but not raw beta values."
+    license: "processed matrix open (GEO); raw IDATs controlled (dbGaP/AnVIL)"
+    download_route: "https://gtexportal.org ; processed matrix https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE213478 ; raw IDATs via dbGaP phs000424" 
+    access: mixed
+    notes: "RESTRICTED FLAG on raw files only: GSE213478 publishes a normalized sample-level DNAm matrix (noob/BMIQ, nine tissues) without application, so processed-value ingestion is open; the raw IDATs in AnVIL/dbGaP need a controlled-access application. Do not treat the whole cohort as unusable."
 
   - id: tcga
     accession: "GDC project IDs (portal.gdc.cancer.gov); methylation via HM450K/EPIC assay files"
@@ -263,7 +263,7 @@ ingest_first:
   - argelaguet_2019_scnmt_gastrulation
   - hannum_2013_gse40279
 access_review_required:
-  - gtex            # controlled
+  - gtex            # processed matrix open; raw IDATs controlled
   - roadmap_epigenomics  # mixed raw data
   - horvath_clock_cohorts  # mixed
   - tcga            # verify per-file
