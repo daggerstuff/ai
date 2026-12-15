@@ -41,5 +41,10 @@ coverage-all: coverage-safety coverage-pilot ## Run every coverage gate CI runs.
 lint: ## Run ruff on the test tree.
 	uv run ruff check training/tests/
 
+report: ## Regenerate the epigenetics benchmark leaderboard from results files.
+	uv run python -m epigenetics.scripts.leaderboard_report \
+		--results-dir epigenetics/results \
+		--out docs/research/epigenetics/leaderboard.md
+
 clean: ## Remove local coverage artifacts.
 	rm -rf .coverage coverage/
