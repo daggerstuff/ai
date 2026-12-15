@@ -50,8 +50,9 @@ distinct events.
 
 ## 2. Imprinting: germline DMRs and the canonical panel
 
-Imprinted loci carry **parent-of-origin methylation** established in gametes and
-protected through the waves by ZFP57/KAP1. Two classes matter:
+Imprinted loci carry **parent-of-origin methylation** and are protected through
+the waves by ZFP57/KAP1. Two classes matter, and they differ in when the
+methylation is laid down:
 
 - **Germline DMRs (gDMRs)** — methylated on one parental allele in gametes,
   maintained in soma. The canonical panel:
@@ -60,13 +61,16 @@ protected through the waves by ZFP57/KAP1. Two classes matter:
 |---|---|---|---|---|
 | **H19/IGF2** | IG-DMR upstream of H19 | H19 maternal, IGF2 paternal | Reciprocal imprinted lncRNA / growth factor; Beckwith–Wiedemann/Silver–Russell when disrupted | Most-studied imprint; IG-DMR methylation status is diagnostic-grade |
 | **MEST (PEG1)** | Promoter/exon1 gDMR | Paternal | Intracellular signaling; growth regulation | Commonly used as a methylation imprinted-locus control |
-| **PEG3 (ZIM2/DLK1-domain family)** | gDMR in PEG3 promoter region | Paternal | Zinc-finger transcriptional repressor; growth | Part of the DLK1-DIO3 / PEG cluster |
+| **PEG3 (ZIM2)** | gDMR in PEG3 promoter region | Paternal | Zinc-finger transcriptional repressor; growth | Own PEG3/ZIM2 domain (human 19q13.43; mouse proximal chr7); **not** part of DLK1-DIO3 (14q32.2) |
 | **SNRPN (PWS/AS locus)** | PWS-IC gDMR | Paternal | Prader–Willi/Angelman syndrome locus; C/D box snoRNA host | Clinical diagnostic locus; PWS-IC deletion is the classic test |
 | **GNAS** | A/B transcript–specific gDMRs | Complex: Gsα biallelic, NESPAS/NESP55/XLαS imprinted | G-protein signaling; Albright hereditary osteodystrophy / pseudohypoparathyroidism when disrupted | Most complex imprint locus — multiple transcripts, multiple DMRs |
 
-- **Somatic DMRs (sDMRs)** — established after fertilization in specific
-  lineages (e.g., adult liver, brain), generally *not* parent-of-origin in the
-  germline sense; Phase 4 should not conflate them with gDMRs.
+- **Secondary imprinted DMRs (somatic DMRs)** — established after fertilization
+  under the control of a primary gDMR, yet still allele- and parent-of-origin-
+  specific (e.g. the paternal Gtl2/MEG3-DMR, methylated between E3.5 and E6.5).
+  These are genuine imprinted readouts, not generic tissue DMRs. Generic somatic
+  DMRs (adult liver, brain) carry no parent-of-origin signal; Phase 4 must keep
+  the two apart instead of discarding every post-fertilization DMR.
 
 ### 2.1 What is known / correlative / contested
 
@@ -102,11 +106,15 @@ cleanest example of a **nuclear-counting** epigenetic switch.
 
 ### 3.2 Timing modes
 
-- **Random XCI** — somatic cells of both sexes post-implantation; stochastic
-  choice of Xa vs. Xi.
+- **Random XCI** — somatic cells with more than one X (XX embryos, and XX cells
+  in chimeras) post-implantation; stochastic choice of Xa vs. Xi per cell. XY
+  cells keep their single X active and do not undergo random XCI.
 - **Imprinted XCI** — extraembryonic tissues (trophectoderm, primitive
-  endoderm) silence the **paternal** X via a gDMR-type imprint on Xist; this
-  is the reason blastocyst-stage XCI differs by lineage.
+  endoderm) silence the **paternal** X. The maternal Xist allele is repressed by
+  an oocyte-derived **H3K27me3** imprint at the Xist promoter, not a DNA gDMR;
+  removing maternal H3K27me3 derepresses maternal Xist and initiates maternal
+  XCI (Inoue et al., *Science* 2017). This is the reason blastocyst-stage XCI
+  differs by lineage.
 - **Reactivation** — the inactive X is reactivated in PGCs (part of W1) before
   the next cycle of random XCI in the next generation — an essential
   transgenerational reset.
@@ -183,3 +191,5 @@ claim would live or die.
 - Jonkers I, et al. *Nat Genet* 2009; Chureau C, et al. *PLoS Genet* 2011 — RNF12/RLIM dosage sensing.
 - Costanzi C, Pehrson J. *EMBO J* 1998 — macroH2A on Xi.
 - Recent *Cell Discovery* work (2026) — UHRF1/DNMT1 nuclear exclusion gates ZGA.
+- Inoue A, et al. *Science* 2017 — maternal H3K27me3 imprints Xist independent of DNA methylation.
+- Gtl2 secondary-DMR study (PMC3359488) — paternal allele-specific methylation acquired between E3.5 and E6.5.
