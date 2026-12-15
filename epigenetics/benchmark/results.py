@@ -50,10 +50,17 @@ class BenchmarkResult:
         missing = [f for f in REQUIRED_FIELDS if getattr(self, f) in (None, "", {})]
         if missing:
             raise ResultError(f"missing required field(s): {', '.join(missing)}")
+        for name in ("task", "split_id", "model", "manifest_hash"):
+            if not isinstance(getattr(self, name), str):
+                got = type(getattr(self, name)).__name__
+                raise ResultError(f"{name} must be a string (got {got})")
         if not MANIFEST_HASH_RE.match(self.manifest_hash):
             raise ResultError(f"manifest_hash must be a lowercase hex sha256 (got {self.manifest_hash!r})")
         if not isinstance(self.seed, int) or isinstance(self.seed, bool):
             raise ResultError(f"seed must be an int (got {self.seed!r})")
+        if not isinstance(self.metric_values, dict):
+            got = type(self.metric_values).__name__
+            raise ResultError(f"metric_values must be a dict (got {got})")
         if not self.metric_values:
             raise ResultError("metric_values must be a non-empty dict")
         bad = {k: v for k, v in self.metric_values.items() if not isinstance(v, (int, float))}

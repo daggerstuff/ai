@@ -75,14 +75,15 @@ class ClockModel:
         require them (e.g. grimage needs ``age`` and ``female``).
 
         Missing clock CpGs are dropped from the predictor (matching the
-        reference implementations' intersect behaviour); samples with
-        coverage below ``min_coverage`` get NaN. Covariate-missing
-        samples get NaN for covariate clocks.
+        reference implementations' intersect behaviour); a sample whose
+        observed clock probes fall below ``min_coverage`` gets NaN.
+        Covariate-missing samples get NaN for covariate clocks.
         """
         present = [p for p in self.cpg_coefs if p in beta.index]
-        coverage = len(present) / self.n_cpgs if self.n_cpgs else 0.0
+        if not present or not self.n_cpgs:
+            return pd.Series(np.nan, index=beta.columns, dtype=float)
 
-        sub = beta.loc[present]
+        sub = beta.loc[present].astype(float)
         weights = np.array([self.cpg_coefs[p] for p in present])
         linear = float(self.intercept) + sub.mul(weights, axis=0).sum(axis=0)
 
@@ -99,9 +100,12 @@ class ClockModel:
         elif self.transform != "identity":
             raise ValueError(f"unknown transform {self.transform!r}")
 
-        if coverage < min_coverage:
-            return pd.Series(np.nan, index=beta.columns, dtype=float)
-        return linear
+        # Coverage is per sample: a probe present in the index but missing a
+        # value for one sample contributes nothing to that sample's sum, so
+        # the gate counts observed values rather than index hits.
+        observed = sub.notna().sum(axis=0).reindex(beta.columns).fillna(0)
+        coverage = observed / self.n_cpgs
+        return linear.where(coverage >= min_coverage)
 
 
 def _load_coef_csv(path: Path) -> tuple[float, dict[str, float], dict[str, float]]:

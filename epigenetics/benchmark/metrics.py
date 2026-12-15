@@ -9,6 +9,8 @@ Conventions:
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 import numpy as np
 import pandas as pd
 from scipy.stats import linregress
@@ -139,41 +141,52 @@ def age_metrics(y_true_age, y_pred_age) -> dict[str, float]:
     y_true = np.asarray(y_true_age, dtype=float)
     y_pred = np.asarray(y_pred_age, dtype=float)
     err = y_pred - y_true
-    slope, _, _, p_value, _ = linregress(y_true, err)
+    # A group whose samples share one chronological age (or one prediction)
+    # has no defined regression or correlation: keep the error metrics and
+    # report the undefined ones as NaN instead of leaning on scipy's warning.
+    if np.ptp(y_true) == 0:
+        slope, p_value = float("nan"), float("nan")
+    else:
+        slope, _, _, p_value, _ = linregress(y_true, err)
+    pearson = (
+        float(np.corrcoef(y_true, y_pred)[0, 1])
+        if np.ptp(y_true) and np.ptp(y_pred)
+        else float("nan")
+    )
     return {
         "mae": float(np.mean(np.abs(err))),
         "median_ae": float(np.median(np.abs(err))),
         "bias": float(np.mean(err)),
         "error_age_slope": float(slope),
         "error_age_slope_p": float(p_value),
-        "pearson_r": float(np.corrcoef(y_true, y_pred)[0, 1]),
+        "pearson_r": pearson,
     }
 
 
 def imputation_mae(
     y_true,
-    y_pred,
-    mask,
+    predictions_by_level: Mapping[float, tuple],
     *,
-    missingness_levels: tuple[float, ...] = (0.10, 0.30, 0.50),
-    seed: int = 0,
+    levels: tuple[float, ...] | None = None,
 ) -> dict[str, float]:
-    """Masked-CpG MAE at several missingness levels.
+    """Masked-CpG MAE at each missingness level, on that level's predictions.
 
-    For each level, masks that fraction of entries at random (seeded,
-    reproducible) and scores predictions only on masked entries — this
-    measures true imputation, not fit on observed values.
+    ``predictions_by_level[level]`` is ``(y_pred, mask)`` from a run that
+    masked ``level`` of the entries: ``y_pred`` carries the imputed values
+    and ``mask`` is True where the imputer had to fill a value. MAE is
+    scored on those masked entries only, so it measures true imputation
+    rather than fit on observed values.
+
+    Every level names its own predictions and mask because one prediction
+    vector cannot be scored at several levels: that would label a single
+    masking experiment with another level's missingness and compare it
+    against that level's pass bar.
     """
     y_true = np.asarray(y_true, dtype=float)
-    y_pred = np.asarray(y_pred, dtype=float)
-    provided = np.asarray(mask, dtype=bool)
-    rng = np.random.default_rng(seed)
     out: dict[str, float] = {}
-    flat_true = y_true[provided]
-    flat_pred = y_pred[provided]
-    n = flat_true.size
-    for level in missingness_levels:
-        k = max(1, round(level * n))
-        idx = rng.choice(n, size=k, replace=False)
-        out[f"mae_at_{int(level * 100)}pct"] = float(np.mean(np.abs(flat_true[idx] - flat_pred[idx])))
+    for level in levels if levels is not None else sorted(predictions_by_level):
+        y_pred, mask = predictions_by_level[level]
+        filled = np.asarray(mask, dtype=bool)
+        errors = np.abs(y_true[filled] - np.asarray(y_pred, dtype=float)[filled])
+        out[f"mae_at_{round(level * 100)}pct"] = float(np.mean(errors))
     return out
