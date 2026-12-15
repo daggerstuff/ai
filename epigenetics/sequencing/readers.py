@@ -2,19 +2,18 @@
 
 Supported inputs (all produce ``MethylCall`` records):
 
-- Bismark coverage (``bismark_methylation_report`` / ``*_cov.txt``):
-  ``chrom  pos  strand  methylated_count  unmethylated_count`` — headerless,
-  strand is ``+``/``-``/``.``; context is not in the file, so callers supply
-  ``context_map`` or sites stay ``unknown`` (never silently CpG).
+- Bismark coverage (``coverage2cytosine`` / ``*_cov.txt``):
+  ``chrom  start  end  pct_methylated  methylated_count  unmethylated_count``
+  — headerless. Bismark's coverage output collapses strands, so ``strand`` is
+  ``.``; context is not in the file, so callers supply ``context_map`` or
+  sites stay ``unknown`` (never silently CpG).
 
-- BWA-meth calls (``bwameth.py`` methylation output): same column order as
-  Bismark coverage — use ``read_bismark_coverage``.
-
-- modkit bedMethyl (nanopore):
-  ``chrom  start  end  pct_modified  mod_code  coverage  n_modified
-  n_unmodified  ...`` — ``start`` is 0-based; we store ``pos = start + 1``.
-  ``mod_code`` MM/ML maps to CpG context; CpHpG codes map to CpH; anything
-  else is ``non_CpG``.
+- modkit bedMethyl (nanopore, 18 columns):
+  ``chrom  start  end  mod_code  score  strand  thick_start  thick_end
+  color  valid_cov  pct_modified  n_modified  n_canonical  ...`` — ``start``
+  is 0-based; we store ``pos = start + 1``. The modification code (``m``,
+  ``h``, ...) names the base modification, not the sequence context, so
+  context comes from ``context_map`` or stays ``unknown``.
 
 - Generic normalized TSV via ``read_generic_calls``:
   ``chrom pos context strand methylated unmethylated`` (headered).
@@ -34,16 +33,9 @@ from epigenetics.sequencing.calls import VALID_CONTEXTS, MethylCall
 
 ContextResolver = Callable[[str, int], str] | dict[tuple[str, int], str] | None
 
-_MIN_CALL_COLS = 5
-_MIN_BEDMETH_COLS = 8
+_MIN_CALL_COLS = 6
+_MIN_BEDMETH_COLS = 13
 _SKIP_PREFIXES = ("#", "chrom")
-
-# modkit modification codes -> context
-_MODKIT_CODES = {
-    "MM": "CpG",
-    "ML": "CpG",
-    "ML-CpHpG": "CpH",
-}
 
 
 def _resolve_context(resolver: ContextResolver, chrom: str, pos: int) -> str:
@@ -76,10 +68,15 @@ def read_bismark_coverage(
     context_map: ContextResolver = None,
     chrom_prefix: str = "",
 ) -> list[MethylCall]:
-    """Parse Bismark/bwa-meth coverage: chrom pos strand nM nU."""
+    """Parse Bismark coverage: chrom start end pct nM nU.
+
+    The percentage column is redundant with the counts and is ignored; the
+    counts are read from their own columns so position and percentage never
+    become methylation counts.
+    """
     calls = []
     for parts in _iter_fields(Path(path)):
-        chrom, pos_s, strand, m_s, u_s = parts[:5]
+        chrom, pos_s, _end_s, _pct_s, m_s, u_s = parts[:6]
         chrom = chrom_prefix + chrom
         pos = int(pos_s)
         calls.append(
@@ -87,7 +84,7 @@ def read_bismark_coverage(
                 chrom=chrom,
                 pos=pos,
                 context=_resolve_context(context_map, chrom, pos),
-                strand=_strand(strand),
+                strand=".",
                 methylated=int(float(m_s)),
                 unmethylated=int(float(u_s)),
                 assay=assay,
@@ -100,12 +97,15 @@ def read_modkit_bedmethyl(
     path: str | Path,
     *,
     assay: str = "nanopore",
+    context_map: ContextResolver = None,
     chrom_prefix: str = "",
 ) -> list[MethylCall]:
-    """Parse modkit bedMethyl output.
+    """Parse modkit bedMethyl output (18-column specification).
 
-    Columns: chrom, start, end, %modified, mod_code, coverage,
-    n_modified, n_unmodified (additional trailing columns ignored).
+    Columns: chrom, start, end, mod_code, score, strand, thick_start,
+    thick_end, color, valid_cov, pct_modified, n_modified, n_canonical, ...
+    The modification code names the modified base, so it cannot decide CpG
+    vs CpH: context comes from ``context_map`` or stays ``unknown``.
     """
     calls = []
     for line in Path(path).read_text().splitlines():
@@ -115,15 +115,15 @@ def read_modkit_bedmethyl(
         if len(parts) < _MIN_BEDMETH_COLS:
             continue
         chrom = chrom_prefix + parts[0]
-        mod_code = parts[4].strip()
+        pos = int(parts[1]) + 1  # bedMethyl is 0-based half-open
         calls.append(
             MethylCall(
                 chrom=chrom,
-                pos=int(parts[1]) + 1,  # bedMethyl is 0-based half-open
-                context=_MODKIT_CODES.get(mod_code, "non_CpG"),
-                strand=".",
-                methylated=int(float(parts[6])),
-                unmethylated=int(float(parts[7])),
+                pos=pos,
+                context=_resolve_context(context_map, chrom, pos),
+                strand=_strand(parts[5]),
+                methylated=int(float(parts[11])),
+                unmethylated=int(float(parts[12])),
                 assay=assay,
             )
         )

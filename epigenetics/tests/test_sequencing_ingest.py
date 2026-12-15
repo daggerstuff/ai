@@ -42,29 +42,37 @@ def bismark_file(tmp_path: Path) -> Path:
     return _write(
         tmp_path / "sample1_cov.txt",
         [
-            "chr1\t100\t+\t8\t2",  # CpG site, 10x coverage
-            "chr1\t250\t-\t3\t1",  # 4x coverage
-            "chr2\t500\t.\t1\t0",  # low coverage
-            "chrX\t1000\t+\t12\t3",
+            "chr1\t100\t100\t80.0\t8\t2",  # CpG site, 10x coverage
+            "chr1\t250\t250\t75.0\t3\t1",  # 4x coverage
+            "chr2\t500\t500\t100.0\t1\t0",  # low coverage
+            "chrX\t1000\t1000\t80.0\t12\t3",
         ],
     )
 
 
 @pytest.fixture
 def modkit_file(tmp_path: Path) -> Path:
-    # chrom start end %mod code coverage n_mod n_unmod
+    # chrom start end mod_code score strand thick_start thick_end color
+    # valid_cov pct_modified n_modified n_canonical n_other_mod n_delete
+    # n_fail n_diff n_nocall
     return _write(
         tmp_path / "sample2.bedmethyl",
         [
-            "chr1\t99\t100\t80.0\tMM\t10\t8\t2",
-            "chr1\t199\t200\t0.0\tMM\t4\t0\t4",
-            "chr2\t300\t301\t50.0\tML-CpHpG\t6\t3\t3",
+            "chr1\t99\t100\tm\t10\t+\t99\t100\t255,0,0\t10\t80.0\t8\t2\t0\t0\t0\t0\t0",
+            "chr1\t199\t200\tm\t4\t+\t199\t200\t255,0,0\t4\t0.0\t0\t4\t0\t0\t0\t0\t0",
+            "chr2\t300\t301\tm\t6\t-\t300\t301\t255,0,0\t6\t50.0\t3\t3\t0\t0\t0\t0\t0",
         ],
     )
 
 
 def _context_map(chrom: str, pos: int) -> str:
-    return {("chr1", 100): "CpG", ("chr1", 250): "CpG", ("chr2", 500): "CpH"}.get((chrom, pos), "CpG")
+    return {
+        ("chr1", 100): "CpG",
+        ("chr1", 250): "CpG",
+        ("chr1", 200): "CpG",
+        ("chr2", 500): "CpH",
+        ("chr2", 301): "CpH",
+    }.get((chrom, pos), "CpG")
 
 
 def _request(
@@ -96,23 +104,30 @@ def test_read_bismark_coverage(bismark_file):
     assert c0.chrom == "chr1"
     assert c0.pos == 100
     assert c0.context == "CpG"
-    assert c0.strand == "+"
+    # Bismark coverage collapses strands, so no strand is recorded
+    assert c0.strand == "."
     assert c0.methylated == 8
     assert c0.unmethylated == 2
     assert c0.beta == pytest.approx(0.8)
 
 
 def test_read_modkit_bedmethyl(modkit_file):
-    calls = read_modkit_bedmethyl(modkit_file)
+    calls = read_modkit_bedmethyl(modkit_file, context_map=_context_map)
     assert len(calls) == N_MODKIT_ROWS
     c0 = calls[0]
     # bedMethyl is 0-based: start=99 -> pos=100
     assert c0.pos == 100
+    assert c0.strand == "+"
     assert c0.context == "CpG"
     assert c0.methylated == 8
     assert c0.unmethylated == 2
     cph = calls[2]
     assert cph.context == "CpH"  # CpH kept distinct from CpG
+
+
+def test_read_modkit_context_unknown_without_map(modkit_file):
+    calls = read_modkit_bedmethyl(modkit_file)
+    assert {c.context for c in calls} == {"unknown"}
 
 
 def test_read_generic_calls(tmp_path):
@@ -171,7 +186,7 @@ def test_ingest_wgbs_keeps_all(bismark_file):
 
 
 def test_contexts_not_collapsed(modkit_file):
-    calls = read_modkit_bedmethyl(modkit_file)
+    calls = read_modkit_bedmethyl(modkit_file, context_map=_context_map)
     ing = SequencingIngestor()
     s = ing.ingest_calls(calls, _request("S2", modkit_file, caller="modkit"))
     ctxs = set(s.calls["context"])
@@ -182,7 +197,7 @@ def test_contexts_not_collapsed(modkit_file):
 
 
 def test_provenance_recorded(modkit_file):
-    calls = read_modkit_bedmethyl(modkit_file)
+    calls = read_modkit_bedmethyl(modkit_file, context_map=_context_map)
     ing = SequencingIngestor()
     s = ing.ingest_calls(
         calls,
