@@ -59,12 +59,17 @@ coverage floor, statistical test, FDR, and genome build.
 
 Transmission of an epigenetic state across generations *without* changes in
 the DNA sequence of the gametes. Grading note: TEI claims are the most
-over-claimed class in the literature. A TEI claim requires demonstration that
-the F1/F2 germline was not itself reprogrammed, that the effect persists past
-the F2 generation (or has a documented mechanism for why it need not), and
-that confounders (genetic variants in coupling, microbiome, maternal effects)
-were excluded. Direct exposure effects (F0 mother → F1 fetus) do not count as
-TEI.
+over-claimed class in the literature. A TEI claim requires that the reported
+generation had **no direct exposure** to the original environment, that the
+transmitted state is demonstrated in the germline, and that confounders
+(genetic variants in coupling, microbiome, maternal effects) were excluded.
+Which generation that is depends on the exposure route, so every TEI claim must
+name it: gestational exposure of an F0 dam directly exposes the F1 fetus and
+its F2 germ cells, so **F3** is the first unexposed generation; paternal or
+other preconception F0 exposure exposes the gamete that becomes F1, so **F2**
+is the first unexposed generation. "Persists past F2" is therefore not a
+universal requirement — apply the route-specific floor. Direct exposure
+effects (F0 mother → F1 fetus) do not count as TEI.
 
 ### Clock
 
@@ -182,19 +187,25 @@ changes at IGF2 DMR in humans six decades later"
 - Phase 4 translational claims built on " famine → IGF2 methylation → disease"
   must carry the contested flag.
 
-### Example 3 — "Loss of imprinting at MEST causes Silver–Russell syndrome"
+### Example 3 — "Loss of imprinting at 11p15 causes Silver–Russell syndrome"
 
 **Grade: `replicated` (for the DMR–disease association), with mechanism
 `single-study` in model systems.**
 
-- Clinical genetics: multiple independent cohorts link 11p15 LOI / MEST
-  disruption to Silver–Russell phenotype — replicated.
-- The specific molecular mechanism by which MEST LOI produces growth
+- Clinical genetics: multiple independent cohorts link 11p15 ICR1/ICR2 loss of
+  methylation (H19/IGF2) to the Silver–Russell phenotype — replicated.
+- **Locus discipline:** MEST is a different locus (7q32), not an 11p15 gene; it
+  is a candidate for the maternal-uniparental-disomy-7 subtype of SRS. The
+  11p15 replication cannot be transferred to a MEST-specific LOI claim, which
+  stays `single-study` until its own primary studies are independently
+  replicated.
+- The specific molecular mechanism by which 11p15 LOI produces growth
   restriction is supported mainly by mouse models and expression studies —
   `single-study` until independent mechanistic replication.
 
-This example shows grades are per-claim-component, not per-paper: the same
-locus can be `replicated` for association and `single-study` for mechanism.
+This example shows grades are per-claim-component *and per-locus*: the same
+syndrome can be `replicated` for one locus's association, `single-study` for
+another's, and `single-study` for mechanism.
 
 ---
 
