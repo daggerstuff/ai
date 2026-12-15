@@ -1,0 +1,124 @@
+epigenetics/results/example_per_cpg_mean_methylation_prediction.json
+  s_b79cc778e335f9::t_43b32d3ada442f 1-15
+epigenetics/results/example_horvath_353_example_age_prediction.json
+  s_b79cc778e335f9::t_43b32d3ada442f 1-16
+epigenetics/benchmark/report.py
+  s_489abfc3bb66fa::t_cb97c6ca04136c 76
+  s_489abfc3bb66fa::t_715026d2278c2c 1-11,13-16,18-40,42-56,58-75,77-100,102,104-130,132-153,155-185
+  s_489abfc3bb66fa::t_04484c2f61dd3a 41,57,101,103,154
+  s_489abfc3bb66fa::t_1855eb1217a8dd 17
+  s_489abfc3bb66fa::t_3351c6305bed8c 12
+  s_489abfc3bb66fa::t_bb4b4dd0fc3a83 131
+epigenetics/results/example_sample_knn_methylation_prediction.json
+  s_b79cc778e335f9::t_43b32d3ada442f 1-15
+epigenetics/benchmark/results.py
+  s_489abfc3bb66fa::t_56a35c5f3befbe 1-64,67-72,74-75,77-86,88-130
+  s_489abfc3bb66fa::t_3c645b22dcd241 73,76
+  s_489abfc3bb66fa::t_69aa3e3a07ad34 65-66
+  s_489abfc3bb66fa::t_8849f5f25f44ad 87
+epigenetics/tests/test_leaderboard.py
+  s_489abfc3bb66fa::t_e800d535cf65f9 97-98
+  s_489abfc3bb66fa::t_b5dc746676cd40 15
+  s_489abfc3bb66fa::t_a044a038559921 83-84,86-87
+  s_489abfc3bb66fa::t_9c88aaf31a5614 1-14,16-71,76-82,85,88-96,99-138
+  s_489abfc3bb66fa::t_07df2aad9f444f 72-75
+  s_489abfc3bb66fa::t_00272a159f5547 139-140
+Makefile
+  s_489abfc3bb66fa::t_b13dd88495fb75 44,46-48
+  s_489abfc3bb66fa::t_f840d741b811cd 45
+epigenetics/scripts/leaderboard_report.py
+  s_489abfc3bb66fa::t_980ee881c04139 1
+  s_489abfc3bb66fa::t_c402472027d535 2-4
+  s_ab1ddda7aceeb2::t_90d0f38fbeeb71 5-68
+docs/research/epigenetics/leaderboard.md
+  s_489abfc3bb66fa::t_c4d577c725f15a 1-35
+epigenetics/results/ageclock_hannum2013.json
+  s_489abfc3bb66fa::t_780b43a08ff386 1-5,9-16
+  s_489abfc3bb66fa::t_112f0a1f04f154 6-8
+epigenetics/clocks/evaluate.py
+  s_489abfc3bb66fa::t_b6216c2120822c 36,120,149
+  s_489abfc3bb66fa::t_4c38aaabbc883d 89
+  s_489abfc3bb66fa::t_9544b311d1990f 1-11,14-18,40,48,55-59,61-64,67-69,72-88,91-97,99-104,111-119,121-134,136,138-139,143,150-151,153,156-165
+  s_489abfc3bb66fa::t_6c5fe41847d80a 12-13,19-35,37-39,41-47,49-54,60,65-66,70-71,90,98,105-110,135,137,140-142,144-148,152,154-155
+epigenetics/reports/age_clock_tables.md
+  s_489abfc3bb66fa::t_780b43a08ff386 1-8,13-17,22-28,33-37,42-46,51-55,60-66,73-77,84-88,95-99
+  s_489abfc3bb66fa::t_112f0a1f04f154 9-12,18-21,29-32,38-41,47-50,56-59,67-72,78-83,89-94,100-105
+epigenetics/results/ageclock_grimage2019.json
+  s_489abfc3bb66fa::t_112f0a1f04f154 6-8
+  s_489abfc3bb66fa::t_780b43a08ff386 1-5,9-16
+epigenetics/results/ageclock_phenoage2018.json
+  s_489abfc3bb66fa::t_112f0a1f04f154 6-8
+  s_489abfc3bb66fa::t_780b43a08ff386 1-5,9-16
+epigenetics/clocks/data/phenoage2018.csv
+  s_489abfc3bb66fa::t_adf1532ab339dc 1-515
+epigenetics/clocks/__init__.py
+  s_489abfc3bb66fa::t_ffd0607c5117e8 13
+  s_489abfc3bb66fa::t_5573d8b7c77c2e 1-3,5-12,14-22
+  s_489abfc3bb66fa::t_8ceb2e9ce090ad 4
+epigenetics/clocks/data/SOURCES.md
+  s_489abfc3bb66fa::t_8337e0800bee79 1-28
+epigenetics/scripts/age_clock_demo.py
+  s_489abfc3bb66fa::t_1db7b011d56296 203
+  s_489abfc3bb66fa::t_22dda49710d276 61,64,69,100-101,103,109-113,134
+  s_489abfc3bb66fa::t_565184cbcc191c 46-54,57-60,63,65-67,88-94,96-99,104,107-108,116,119,122,124-130
+  s_489abfc3bb66fa::t_b6216c2120822c 95,142-143,178-184,188
+  s_489abfc3bb66fa::t_112f0a1f04f154 102
+  s_489abfc3bb66fa::t_b6dbb832a4dc37 18
+  s_489abfc3bb66fa::t_4ce539bd415dc5 1-17,19-23,25,27-45,55-56,62,68,70-87,105-106,114-115,117-118,120-121,123,131-133,135-141,144-177,185-187,189-202,204-241
+  s_489abfc3bb66fa::t_4c53c7dc2e1d13 26
+  s_489abfc3bb66fa::t_11bc05e100cb37 24
+epigenetics/clocks/data/hannum2013.csv
+  s_489abfc3bb66fa::t_adf1532ab339dc 1-72
+epigenetics/results/ageclock_horvath2013.json
+  s_489abfc3bb66fa::t_780b43a08ff386 1-5,9-16
+  s_489abfc3bb66fa::t_112f0a1f04f154 6-8
+epigenetics/clocks/data/grimage2019.csv
+  s_489abfc3bb66fa::t_adf1532ab339dc 1-1034
+epigenetics/clocks/models.py
+  s_489abfc3bb66fa::t_1f2e3f2b3dee4d 102-104
+  s_489abfc3bb66fa::t_713bea9e2ffac6 1-88,90-101,105-164
+  s_489abfc3bb66fa::t_b8864e48e4b9dd 89
+epigenetics/tests/test_age_clocks.py
+  s_489abfc3bb66fa::t_82b9260aa7a011 131
+  s_489abfc3bb66fa::t_52a61b17b62244 107
+  s_489abfc3bb66fa::t_4d7a31180e7372 7
+  s_489abfc3bb66fa::t_8b277285502e3f 132,135
+  s_489abfc3bb66fa::t_f1c3876d49ee89 1-6,8-46,48-106,108-130,133-134,136
+  s_489abfc3bb66fa::t_d5a2b00a902b66 47
+epigenetics/clocks/data/horvath2013.csv
+  s_489abfc3bb66fa::t_adf1532ab339dc 1-355
+docs/research/epigenetics/07-age-clocks.md
+  s_489abfc3bb66fa::t_133bc99b315bf9 1-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4f65826a58437f97ba6cd9b87ec2d4cfcefe7f42",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_ab1ddda7aceeb2": {
+      "agent_id": {
+        "tool": "devin",
+        "id": "s_ab1ddda7aceeb2",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_b79cc778e335f9": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "99f62a75-5fe0-45c9-8aa8-0824d9511a87",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
