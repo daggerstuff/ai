@@ -213,3 +213,14 @@ def test_combat_rejects_design_collinear_with_batch():
     cov = pd.DataFrame({"batch_constant": [1.0] * 4 + [2.0] * 4}, index=mat.columns)
     with pytest.raises(CombatError, match="not identifiable"):
         combat(mat, batches, covariates=cov)
+
+
+def test_combat_centers_before_batch_scaling():
+    samples = ["A0", "A1", "A2", "B0", "B1", "B2"]
+    batches = pd.Series(["A"] * 3 + ["B"] * 3, index=samples)
+    base = np.array([-1.0, 0.0, 1.0, 8.0, 10.0, 12.0])
+    mat = pd.DataFrame(np.tile(base, (50, 1)), index=range(50), columns=samples)
+    res = combat(mat, batches)
+    a = res.adjusted.loc[:, ["A0", "A1", "A2"]].to_numpy().mean()
+    b = res.adjusted.loc[:, ["B0", "B1", "B2"]].to_numpy().mean()
+    assert abs(a - b) < 0.1

@@ -110,6 +110,7 @@ def read_modkit_bedmethyl(
     preserved on every call; pass ``mod_codes`` (e.g. ``{"m"}``) to keep only
     the modifications being ingested.
     """
+    allowed = set(mod_codes) if mod_codes is not None else None
     calls = []
     for line in Path(path).read_text().splitlines():
         if not line.strip() or line.startswith(_SKIP_PREFIXES):
@@ -118,7 +119,7 @@ def read_modkit_bedmethyl(
         if len(parts) < _MIN_BEDMETH_COLS:
             continue
         mod_code = parts[3].strip()
-        if mod_codes is not None and mod_code not in mod_codes:
+        if allowed is not None and mod_code not in allowed:
             continue
         chrom = chrom_prefix + parts[0]
         pos = int(parts[1]) + 1  # bedMethyl is 0-based half-open

@@ -144,12 +144,17 @@ def combat(
     gamma_star, delta_star, valid, delta_hat = _eb_adjust(resid, b_idx, counts, mean_only=mean_only)
     excluded = [str(feature_names[j]) for j in np.nonzero(~valid)[0]]
 
-    corrected = resid - gamma_star[:, b_idx]
+    # center before per-batch scaling and restore afterwards: gamma_star sums to
+    # zero across batches, so an uncorrected grand mean would be multiplied by
+    # different batch scales and reintroduce a location difference
+    grand_resid = resid.mean(axis=1)
+    corrected = (resid - grand_resid[:, None]) - gamma_star[:, b_idx]
     if not mean_only:
         # restore the pooled within-batch scale, not the batch-inflated total
         pooled = (delta_hat * (counts - 1)).sum(axis=1) / (n - n_batches)
         scale = np.where(valid, np.sqrt(np.maximum(pooled, 0.0)), 1.0)
         corrected = corrected / np.sqrt(delta_star[:, b_idx]) * scale[:, None]
+    corrected = corrected + grand_resid[:, None]
 
     adjusted = pd.DataFrame(corrected + bio, index=feature_names, columns=mat.columns)
     return CombatResult(

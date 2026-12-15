@@ -295,3 +295,16 @@ def test_duplicate_sites_aggregate_deterministically(tmp_path):
     row = a.calls.iloc[0]
     assert (row["methylated"], row["unmethylated"]) == (5, 3)
     assert a.to_record()["n_by_mod"] == {"m": 1}
+
+
+def test_modkit_mod_codes_accepts_an_iterator(tmp_path):
+    p = _write(
+        tmp_path / "multi.bedmethyl",
+        [
+            _bedmethyl("chr1", 99, "m", "+", (8, 2)),
+            _bedmethyl("chr1", 99, "h", "+", (2, 2)),
+            _bedmethyl("chr2", 10, "m", "+", (3, 1)),
+        ],
+    )
+    calls = read_modkit_bedmethyl(p, mod_codes=iter(["m"]))
+    assert [c.mod_code for c in calls] == ["m", "m"]
