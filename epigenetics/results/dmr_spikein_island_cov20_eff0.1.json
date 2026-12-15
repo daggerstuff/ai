@@ -1,0 +1,18 @@
+{
+  "dataset_ref": "synthetic_island",
+  "git_sha": "",
+  "manifest_hash": "5ef747551886476bd0d18818a355397f72d8ddc8918957e238a72f95066dc3a0",
+  "metric_values": {
+    "auprc": 0.008659173671602365,
+    "fdr_gap_005": 0.9440217391304347,
+    "region_precision": 1.0,
+    "region_recall": 1.0,
+    "roc_auc": 0.7351004129129128
+  },
+  "model": "reference_ttest",
+  "notes": "DMR benchmark cell 6; spikein_island_cov20_eff0.1",
+  "seed": 5238,
+  "split_id": "spikein_island_cov20_eff0.1",
+  "split_type": "synthetic_demo",
+  "task": "dmr_detection"
+}
