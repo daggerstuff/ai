@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import struct
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from epigenetics.array.exclusions import ExclusionList
@@ -19,6 +21,7 @@ from epigenetics.array.manifest import (
     build_annotation,
     detect_assay,
 )
+from epigenetics.array.qc import detection_p_values, detection_qc, sample_identity_check
 from epigenetics.array.series_matrix import read_series_matrix
 
 N_SAMPLES = 2
@@ -272,19 +275,35 @@ def test_cohort_assembly_and_identity(workspace):
 # ---------------------------------------------------------------------------
 
 
-def _write_series_matrix(path: Path, probe_ids: list[str], samples: dict[str, list[float]]):
+def _write_series_matrix(
+    path: Path,
+    probe_ids: list[str],
+    samples: dict[str, list[float]],
+    *,
+    quoted: bool = True,
+):
+    """Write a GEO-style series matrix; .gz paths are actually gzipped."""
     names = list(samples)
+
+    def q(value: str) -> str:
+        return f'"{value}"' if quoted else value
+
     lines = [
         '!Series_title = "test series"',
         '!Series_geo_accession = "GSE999999"',
         "!Sample_title = " + "\t".join(f'"{n}"' for n in names),
         "!series_matrix_table_begin",
-        "ID_REF\t" + "\t".join(names),
+        "\t".join([q("ID_REF")] + [q(n) for n in names]),
     ]
     for i, pid in enumerate(probe_ids):
-        lines.append(pid + "\t" + "\t".join(str(samples[n][i]) for n in names))
+        lines.append("\t".join([q(pid)] + [q(str(samples[n][i])) for n in names]))
     lines.append("!series_matrix_table_end")
-    path.write_text("\n".join(lines) + "\n")
+    payload = "\n".join(lines) + "\n"
+    if path.suffix == ".gz":
+        with gzip.open(path, "wt") as fh:
+            fh.write(payload)
+    else:
+        path.write_text(payload)
 
 
 def test_series_matrix_ingest(workspace, tmp_path):
@@ -323,3 +342,51 @@ def test_golden_output_deterministic(workspace):
     s_a = ing.ingest_idat_pair(workspace["grn"], workspace["red"], sample_id="S1")
     s_b = ing.ingest_idat_pair(workspace["grn"], workspace["red"], sample_id="S1")
     assert s_a.to_record()["beta_md5"] == s_b.to_record()["beta_md5"]
+
+
+def test_series_matrix_unquoted_fields(workspace, tmp_path):
+    ann = workspace["manifest"].load()
+    probe_ids = ann["probe_id"].tolist()
+    sm_path = tmp_path / "plain.txt"
+    _write_series_matrix(sm_path, probe_ids, {"S1": [0.5] * len(probe_ids)}, quoted=False)
+    sm = read_series_matrix(sm_path)
+    assert list(sm.betas.columns) == ["S1"]
+    assert sm.betas.index[0] == probe_ids[0]
+
+
+def test_series_matrix_quoted_probe_ids_match_manifest(workspace, tmp_path):
+    ann = workspace["manifest"].load()
+    probe_ids = ann["probe_id"].tolist()
+    sm_path = tmp_path / "quoted.txt"
+    _write_series_matrix(sm_path, probe_ids, {"S1": [0.5] * len(probe_ids)})
+    ing = ArrayIngestor({"450k": workspace["manifest"]})
+    samples = ing.ingest_series_matrix(sm_path, assay_key="450k")
+    assert samples[0].betas.index[0] == probe_ids[0]
+
+
+# ---------------------------------------------------------------------------
+# QC regressions
+# ---------------------------------------------------------------------------
+
+
+def test_sample_identity_check_correlates_samples():
+    rng = np.random.default_rng(7)
+    probes = [f"cg{i:08d}" for i in range(200)]
+    a = rng.random(len(probes))
+    b = rng.random(len(probes))
+    mat = pd.DataFrame({"S1": a, "S2": a.copy(), "S3": b}, index=probes)
+    flags = sample_identity_check(mat)
+    assert set(flags) == {"S1", "S2", "S3"}
+    assert flags["S1"] == "S2"
+    assert flags["S3"] is None
+
+
+def test_detection_p_values_treat_missing_probes_as_failures():
+    neg = np.arange(100, 200, dtype=float)
+    pv = detection_p_values(np.array([np.nan, 50.0, 500.0]), neg)
+    assert pv[0] == 1.0
+    assert pv[1] == 1.0
+    assert np.isclose(pv[2], 1 / (len(neg) + 1))
+    frac, failed = detection_qc(np.array([1.0] * 98 + [1.0, 1.0]))
+    assert frac == 1.0
+    assert failed

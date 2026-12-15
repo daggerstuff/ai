@@ -77,12 +77,22 @@ def sex_check(
 
 def detection_p_values(intensities: np.ndarray, neg_control_intensities: np.ndarray) -> np.ndarray:
     """Empirical detection p-value: fraction of negative controls with
-    intensity >= observed. Lower p = more confident detection."""
-    neg = np.sort(neg_control_intensities)
+    intensity >= observed. Lower p = more confident detection.
+
+    Non-finite intensities (a probe missing from either IDAT channel) are
+    detection failures, not strong detections: ``searchsorted`` would sort
+    NaN after every control and hand it the minimum possible p-value.
+    """
+    values = np.asarray(intensities, dtype=float)
+    neg = np.sort(np.asarray(neg_control_intensities, dtype=float))
     n = len(neg)
-    # p = (number of neg controls >= observed + 1) / (n + 1)
-    idx = np.searchsorted(neg, intensities, side="left")
-    return (n - idx + 1) / (n + 1)
+    p = np.ones_like(values, dtype=float)
+    if n == 0:
+        return p
+    finite = np.isfinite(values)
+    idx = np.searchsorted(neg, values[finite], side="left")
+    p[finite] = (n - idx + 1) / (n + 1)
+    return p
 
 
 def detection_qc(
@@ -100,9 +110,13 @@ def detection_qc(
 def sample_identity_check(beta_matrix: pd.DataFrame, *, duplicate_corr: float = 0.999) -> dict[str, str | None]:
     """Flag near-duplicate samples via pairwise Pearson correlation of betas.
 
+    ``beta_matrix`` is probe x sample (``assemble_cohort``'s layout), so the
+    correlations are taken between its sample columns directly; transposing
+    would correlate probes and allocate a probe x probe matrix.
+
     Returns {sample_id: duplicate_of_or_None}.
     """
-    corr = beta_matrix.T.corr(method="pearson")
+    corr = beta_matrix.corr(method="pearson")
     result: dict[str, str | None] = {}
     cols = list(corr.columns)
     for i, a in enumerate(cols):

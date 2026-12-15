@@ -9,6 +9,9 @@ fingerprint (series matrices do not carry IDAT addresses).
 
 from __future__ import annotations
 
+import csv
+import gzip
+import io
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -75,12 +78,24 @@ def _pick_sample_meta(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
 
 def _parse_table(table_lines: list[str]) -> pd.DataFrame:
-    header = table_lines[0].split("\t")
-    id_ref_idx = header.index("ID_REF")
+    """Parse the table block with quote-aware TSV rules.
+
+    GEO series matrices quote every field (``"ID_REF"\t"GSM123"``), so a bare
+    ``split("\t")`` leaves the quotes on both the header and the probe ids.
+    """
+    reader = csv.reader(io.StringIO("\n".join(table_lines)), delimiter="\t", quotechar='"')
+    try:
+        header = [h.strip() for h in next(reader)]
+    except StopIteration as exc:
+        raise SeriesMatrixError("empty methylation table") from exc
+    try:
+        id_ref_idx = header.index("ID_REF")
+    except ValueError as exc:
+        raise SeriesMatrixError(f"table header has no ID_REF column: {header[:3]}") from exc
     sample_ids = header[1:]
     records = []
-    for line in table_lines[1:]:
-        parts = line.split("\t")
+    for row in reader:
+        parts = [p.strip() for p in row]
         if len(parts) < _MIN_TABLE_COLS:
             continue
         try:
@@ -104,7 +119,12 @@ def read_series_matrix(path: str | Path) -> SeriesMatrix:
     meta_lines: list[str] = []
     table_lines: list[str] = []
     in_table = False
-    for line in path.read_text(errors="replace").splitlines():
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", errors="replace") as fh:
+            text = fh.read()
+    else:
+        text = path.read_text(errors="replace")
+    for line in text.splitlines():
         if line.startswith("!series_matrix_table_begin"):
             in_table = True
             continue
