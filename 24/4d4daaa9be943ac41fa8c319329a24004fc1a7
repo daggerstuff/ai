@@ -1,0 +1,60 @@
+epigenetics/scripts/trajectory_demo.py
+  s_489abfc3bb66fa::t_e73ca6fce783ca 85
+  s_489abfc3bb66fa::t_59eb21df6bc570 33,54,75
+  s_489abfc3bb66fa::t_471bc85be1dd3f 1-26,34-53,55-74,76-84,86-90,93-163
+  s_489abfc3bb66fa::t_4db1bcd4442dee 27-32,91-92
+epigenetics/tests/test_trajectory.py
+  s_489abfc3bb66fa::t_4db1bcd4442dee 10-11,101-102,122-123
+  s_489abfc3bb66fa::t_cb9783c508152c 1-9,12-17,19-33,35-55,58-61,64-100,103-121,124-126
+  s_489abfc3bb66fa::t_59eb21df6bc570 18,56-57
+  s_489abfc3bb66fa::t_e73ca6fce783ca 34,62-63
+epigenetics/trajectory/__init__.py
+  s_489abfc3bb66fa::t_c392da4e6fbc55 1-16
+epigenetics/results/developmental_trajectory.json
+  s_355e506d691a56::t_2986f2741748a2 7-9
+  s_489abfc3bb66fa::t_0395878a41993f 1-6,10-17
+epigenetics/trajectory/multiomics.py
+  s_489abfc3bb66fa::t_3c6031b46634ef 1-22,27-64,66-69,71-95,97-113,115-143,145-148,172,189-194,199-200,202,204-206,208,214-215,223
+  s_489abfc3bb66fa::t_7989f13ca2d3d2 201
+  s_489abfc3bb66fa::t_40cfeb228aaddf 213
+  s_489abfc3bb66fa::t_626b5e9fa7c6f4 217-222
+  s_489abfc3bb66fa::t_a7cf87f04288fe 149-171,173-188,195-198,203,207,209-212,216,224-237
+  s_489abfc3bb66fa::t_7624c14fe75c20 23-26,65,70,96,114,144
+epigenetics/trajectory/pseudotime.py
+  s_489abfc3bb66fa::t_e73ca6fce783ca 13-14,71-81,86,96-98
+  s_489abfc3bb66fa::t_fca8c97ea11098 99,104-110
+  s_489abfc3bb66fa::t_0c79b5dbc7310d 90-94,103
+  s_489abfc3bb66fa::t_f1244e163aa630 1-12,15-16,18,20,22-41,43-47,52-53,55-59,61,64-70,82-85,87-89,95,100-102,111-118
+  s_489abfc3bb66fa::t_6aa7bdf857837c 17,19,21,42,48-51,54,60,62-63
+epigenetics/trajectory/cohort.py
+  s_489abfc3bb66fa::t_5d991749e04730 110-120
+  s_489abfc3bb66fa::t_4661a35d924af8 1-19,21-109,121,123-137,139-147,149-152
+  s_489abfc3bb66fa::t_e73ca6fce783ca 122,138,148
+  s_489abfc3bb66fa::t_59eb21df6bc570 20
+docs/research/epigenetics/15-developmental-trajectories.md
+  s_489abfc3bb66fa::t_47dcb0880f892f 1-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "244d4daaa9be943ac41fa8c319329a24004fc1a7",
+  "prompts": {},
+  "sessions": {
+    "s_355e506d691a56": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "bb28392c-3eac-42fd-b8d8-85beb7ff6956",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
