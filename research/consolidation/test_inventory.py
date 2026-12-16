@@ -2,10 +2,10 @@ import unittest
 
 import pytest
 
+from ai.research.consolidation.inventory import InventoryEngine, InventoryItem
+
 # Expected inventory count
 EXPECTED_ITEM_COUNT = 2
-
-from ai.research.consolidation.inventory import InventoryEngine, InventoryItem
 
 
 class TestInventoryEngine(unittest.TestCase):
