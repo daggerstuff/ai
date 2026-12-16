@@ -24,7 +24,8 @@ LITERAL_CAP_USD = 0.3
 def arm_by_id(config: dict[str, object], arm_id: str) -> dict[str, str]:
     arms = config["arms"]
     assert isinstance(arms, list)
-    return next(arm for arm in arms if arm["id"] == arm_id)
+    arm: dict[str, str] = next(arm for arm in arms if arm["id"] == arm_id)
+    return arm
 
 
 def make_cases_dir(root: Path) -> Path:

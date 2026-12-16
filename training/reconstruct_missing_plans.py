@@ -1470,7 +1470,8 @@ class FinalPlanSpec:
 
 def _resolve_final_seed(seed_entry: dict[str, Any] | None) -> dict[str, Any]:
     if seed_entry and isinstance(seed_entry.get("seed"), dict):
-        return deepcopy(seed_entry["seed"])
+        seed: dict[str, Any] = seed_entry["seed"]
+        return deepcopy(seed)
     fam = (seed_entry or {}).get("family") or ""
     parts = [p for p in fam.lower().replace("-", "_").split() if p.isidentifier()]
     return {
@@ -1917,7 +1918,8 @@ _DEFAULT_BEAT_RESPONSES = {
 
 def _assemble_modeb_seed(seed_entry: dict[str, Any] | None) -> dict[str, Any]:
     if seed_entry and isinstance(seed_entry.get("seed"), dict):
-        return deepcopy(seed_entry["seed"])
+        seed: dict[str, Any] = seed_entry["seed"]
+        return deepcopy(seed)
     parts_dom = ((seed_entry or {}).get("family") or "unknown").lower().replace(" ", "_")
     return {"source": "edge_cases", "scenario_id": None, "domain": parts_dom, "severity": "moderate"}
 

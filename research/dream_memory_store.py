@@ -148,16 +148,20 @@ class LocalDreamMemoryStore:
         metadata: Any | None = None,
         category: str | None = None,
     ) -> str | None:
-        return await asyncio.to_thread(
+        memory_id: str | None = await asyncio.to_thread(
             self._manager.add_memory,
             content=content,
             user_id=user_id,
             metadata=metadata,
             category=category,
         )
+        return memory_id
 
     async def get_all_memories(self, user_id: str, limit: int = 100) -> list[dict[str, Any]]:
-        return await asyncio.to_thread(self._manager.get_all_memories, user_id=user_id, limit=limit)
+        memories: list[dict[str, Any]] = await asyncio.to_thread(
+            self._manager.get_all_memories, user_id=user_id, limit=limit
+        )
+        return memories
 
     async def save_dream_cycle(self, record: DreamCycleRecord) -> None:
         """Persist dream cycle as a memory document in the local store."""
