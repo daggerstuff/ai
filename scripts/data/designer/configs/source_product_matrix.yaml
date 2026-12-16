@@ -11,7 +11,7 @@ matrix:
   - source: edge_case_transcript
     product: curriculum_stage_config
     format: json
-    path_template: "training/configs/stage_configs/edge_case_pipeline_standalone_requirements.txt"
+    path_template: "training_data_consolidated/edge_cases/{source}/{product}.json"
 
   - source: clinical_scenario
     product: training_pair_jsonl

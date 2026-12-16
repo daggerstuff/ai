@@ -300,9 +300,6 @@ ignore = []
     "T201",
     "PLC0415",
 ]
-"training/benchmark.py" = [
-    "T201",
-]
 "training/audit_arc_corpus.py" = [
     "T201",
 ]
@@ -370,11 +367,6 @@ ignore = []
 "training/calibrate_judge.py" = [
     "T201",
     "PLR2004",
-]
-"training/benchmark_runner.py" = [
-    "T201",
-    "PLR2004",
-    "PLC0415",
 ]
 "scripts/rclone_boto3_shim.py" = [
     "PLR2004",
@@ -584,7 +576,6 @@ ignore = []
 "pipelines/data_processing/academic/test_consolidation.py" = ["PLR2004", "RUF001"]
 "pipelines/data_processing/dataset_adapters/psycheval_adapter.py" = ["RUF002"]
 "pipelines/data_processing/tests/test_psydial_adapter.py" = ['RUF001', 'PLC0415']
-"inference/api/defense_service.py" = ["PLW0603"]
 "inference/api/embedding_agent/app.py" = ["PLW0603"]
 "inference/api/index.py" = ["PLW0603"]
 "inference/api/inference_server.py" = ["PLW0603"]
@@ -653,7 +644,6 @@ ignore = []
 "tools/utilities/common/rate_limiter.py" = ["PLW0603"]
 "tools/utilities/pipelines/pipeline_observability.py" = ["PLW0603"]
 "tools/utilities/torch_proxy.py" = ["PLW0603"]
-"training/configs/stage_configs/storage_config.py" = ["PLW0603"]
 "training/pal_dataloader.py" = ["PLW0603"]
 "training/train_moe_h100.py" = ["PLW0603"]
 "training/train_optimized.py" = ["PLW0603"]

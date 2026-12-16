@@ -381,8 +381,7 @@
     {
       "blob": "9b03adbc1c934065e8f92221d2eabcaae04a051c",
       "paths": [
-        "infrastructure/distributed/celery_config.py",
-        "training/configs/stage_configs/celery_config.py"
+        "infrastructure/distributed/celery_config.py"
       ]
     },
     {
@@ -595,9 +594,7 @@
         "sourcing/journal/cli/commands.py",
         "sourcing/journal/main.py",
         "sourcing/youtube/cli.py",
-        "sourcing/youtube/models.py",
-        "training/configs/stage_configs/ai_config.py",
-        "training/configs/stage_configs/config_example.py"
+        "sourcing/youtube/models.py"
       ]
     },
     {
