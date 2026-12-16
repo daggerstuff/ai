@@ -1,0 +1,20 @@
+.github/workflows/ci.yml
+  s_489abfc3bb66fa::t_4e125c224de4e8 100-108
+  s_489abfc3bb66fa::t_327d763b044d04 85-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a0e51f6ebf972df3a18b456e8509919982b4210a",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
