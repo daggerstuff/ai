@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -296,8 +297,6 @@ class ClosedLoopPromotionService:
         By default, creates an engine from the DATABASE_URL environment variable.
         Tests patch this method to provide an in-memory database.
         """
-        import os
-
         database_url = os.getenv("DATABASE_URL", "sqlite:///data/annotation.db")
         return create_engine(database_url)
 

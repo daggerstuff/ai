@@ -7,6 +7,7 @@ Uses rclone instead of boto3 to work with Hetzner Object Storage.
 import hashlib
 import json
 import os
+import re
 import shlex
 import subprocess
 import tempfile
@@ -39,8 +40,6 @@ def s3_path_to_rclone(s3_path: str, remote_name: str | None = None) -> str:
     if remote_name is None:
         remote_name = os.getenv("RCLONE_REMOTE_NAME", "HetznerS3")
     if s3_path.startswith("s3://"):
-        import re
-
         bucket = os.getenv("HETZNER_S3_BUCKET", "pixeldata")
         return re.sub(r"^s3://[^/]+/", f"{remote_name}:{bucket}/", s3_path)
     return s3_path
