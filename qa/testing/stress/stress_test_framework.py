@@ -17,6 +17,10 @@ import psycopg2
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# statistics.quantiles(n=20) yields 19 cut points; index 18 is the 95th percentile.
+_QUANTILE_BUCKETS = 20
+_P95_INDEX = 18
+
 
 class StressTestFramework:
     """Framework for stress testing the conversation processing system."""
@@ -321,8 +325,8 @@ class StressTestFramework:
                 "median_query_time": statistics.median(all_results),
                 "min_query_time": min(all_results),
                 "max_query_time": max(all_results),
-                "p95_query_time": statistics.quantiles(all_results, n=20)[18]
-                if len(all_results) > 20
+                "p95_query_time": statistics.quantiles(all_results, n=_QUANTILE_BUCKETS)[_P95_INDEX]
+                if len(all_results) > _QUANTILE_BUCKETS
                 else max(all_results),
             }
         return {"error": "No successful queries"}
