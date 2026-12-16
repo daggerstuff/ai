@@ -34,6 +34,18 @@ def mae(y_true, y_pred) -> float:
     return float(np.mean(np.abs(y_true - y_pred)))
 
 
+def delta_mae(y_true, y_pred) -> float:
+    """Mean absolute error for signed deltas, without the beta clip.
+
+    Methylation deltas are negative as often as positive, so the [0, 1]
+    clip in ``mae`` would score a -0.2 response predicted as 0 as zero
+    error. Absolute methylation tasks keep ``mae``.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_pred = np.asarray(y_pred, dtype=float)
+    return float(np.mean(np.abs(y_true - y_pred)))
+
+
 def sign_accuracy(y_true, y_pred) -> float:
     """Fraction of entries whose predicted sign matches the truth.
 

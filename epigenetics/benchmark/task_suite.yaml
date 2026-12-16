@@ -100,7 +100,7 @@ tasks:
     input: "locus attributes + context + family-level regulator prior (regulator identity excluded)"
     target: "delta beta per locus per regulator per context"
     metrics:
-      - {name: mae, impl: mae, direction: lower_is_better}
+      - {name: mae, impl: delta_mae, direction: lower_is_better}
       - {name: sign_accuracy, impl: sign_accuracy, direction: higher_is_better}
     pass_bar:
       mae: 0.05
