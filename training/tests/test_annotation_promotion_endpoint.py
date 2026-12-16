@@ -13,6 +13,15 @@ from sqlalchemy import create_engine
 from annotation.api.database import Base
 from annotation.api.main import app
 
+HTTP_OK = 200
+HTTP_UNAUTHORIZED = 401
+HTTP_FORBIDDEN = 403
+HTTP_NOT_FOUND = 404
+HTTP_CONFLICT = 409
+
+PENDING_ITEM_SCORE = 0.5
+EXPECTED_PROMOTION_COUNT = 2
+
 
 @pytest.fixture
 def client():
@@ -35,7 +44,7 @@ class TestPromotionEndpoint:
         """Helper to create a pending queue item."""
         item_data = {
             "sample_text": "Test item for promotion",
-            "original_score": 0.5,
+            "original_score": PENDING_ITEM_SCORE,
             "per_dimension_scores": {"technique": 0.6},
             "routing_reason": "Test",
         }
@@ -50,7 +59,7 @@ class TestPromotionEndpoint:
             "reviewer_id": "expert_1",
         }
         response = client.patch(f"/queue/{item_id}/review", json=review_data)
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
 
     def test_promote_pending_to_reviewed(self, client: TestClient):
         """VAL-M3-PROM-001: Promote pending item to reviewed stage."""
@@ -70,13 +79,13 @@ class TestPromotionEndpoint:
             json=promotion_data,
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
         assert data["item_id"] == item_id
         assert data["promoter_id"] == "promoter_1"
         assert data["target_stage"] == "reviewed"
-        assert data["before_score"] == 0.5
-        assert data["after_score"] == 0.5
+        assert data["before_score"] == PENDING_ITEM_SCORE
+        assert data["after_score"] == PENDING_ITEM_SCORE
         assert data["notes"] == "Initial promotion"
         assert "timestamp" in data
 
@@ -94,7 +103,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_1"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         assert response.json()["target_stage"] == "reviewed"
 
         detail = client.get(f"/queue/detail?item_id={item_id}")
@@ -106,7 +115,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_1", "notes": "Second promotion"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         assert response.json()["target_stage"] == "validated"
 
         detail = client.get(f"/queue/detail?item_id={item_id}")
@@ -118,7 +127,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_1", "notes": "Final promotion"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         assert response.json()["target_stage"] == "merged"
 
         detail = client.get(f"/queue/detail?item_id={item_id}")
@@ -135,7 +144,7 @@ class TestPromotionEndpoint:
             headers={"X-Promoter-Role": "promoter"},
         )
         # This will succeed because pending -> reviewed is a valid transition
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
 
         # Now try to skip from reviewed to merged (skipping validated)
         response = client.post(
@@ -143,7 +152,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_1"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200  # reviewed -> validated is valid
+        assert response.status_code == HTTP_OK  # reviewed -> validated is valid
 
         # Now try to skip merged
         response = client.post(
@@ -151,7 +160,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_1"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200  # validated -> merged is valid
+        assert response.status_code == HTTP_OK  # validated -> merged is valid
 
         # Now item is at merged - trying to promote again should fail
         response = client.post(
@@ -159,7 +168,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_1"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 409
+        assert response.status_code == HTTP_CONFLICT
         assert "final stage" in response.json()["detail"].lower()
 
     def test_promote_records_audit_fields(self, client: TestClient):
@@ -175,7 +184,7 @@ class TestPromotionEndpoint:
             json=promotion_data,
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
 
         # All required fields present
@@ -185,8 +194,8 @@ class TestPromotionEndpoint:
         assert data["promoter_id"] == "promoter_audit"
         assert "before_score" in data
         assert "after_score" in data
-        assert data["before_score"] == 0.5
-        assert data["after_score"] == 0.5
+        assert data["before_score"] == PENDING_ITEM_SCORE
+        assert data["after_score"] == PENDING_ITEM_SCORE
         assert "target_stage" in data
         assert data["target_stage"] == "reviewed"
         assert data["notes"] == "Audit test promotion"
@@ -212,11 +221,11 @@ class TestPromotionEndpoint:
 
         # Get detail and check promotion history
         detail = client.get(f"/queue/detail?item_id={item_id}")
-        assert detail.status_code == 200
+        assert detail.status_code == HTTP_OK
         data = detail.json()
 
         assert "promotion_history" in data
-        assert len(data["promotion_history"]) == 2
+        assert len(data["promotion_history"]) == EXPECTED_PROMOTION_COUNT
 
         # First promotion
         assert data["promotion_history"][0]["promoter_id"] == "promoter_1"
@@ -237,7 +246,7 @@ class TestPromotionEndpoint:
             f"/queue/{item_id}/promote",
             json={"promoter_id": "promoter_1"},
         )
-        assert response.status_code == 401
+        assert response.status_code == HTTP_UNAUTHORIZED
         assert "Missing X-Promoter-Role header" in response.json()["detail"]
 
         # Verify item status remained pending
@@ -254,7 +263,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_1"},
             headers={"X-Promoter-Role": "reviewer"},  # Wrong role
         )
-        assert response.status_code == 403
+        assert response.status_code == HTTP_FORBIDDEN
         assert "Invalid role" in response.json()["detail"]
         assert "reviewer" in response.json()["detail"]
 
@@ -269,7 +278,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_1"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 404
+        assert response.status_code == HTTP_NOT_FOUND
         assert "not found" in response.json()["detail"].lower()
 
     def test_promote_with_optional_notes(self, client: TestClient):
@@ -282,7 +291,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_1", "notes": "With notes"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         assert response.json()["notes"] == "With notes"
 
         # Promote again and without notes
@@ -291,7 +300,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_2"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         assert response.json()["notes"] is None
 
     def test_promote_logs_decision(self, client: TestClient):
@@ -303,7 +312,7 @@ class TestPromotionEndpoint:
             json={"promoter_id": "promoter_logged", "notes": "Log test"},
             headers={"X-Promoter-Role": "promoter"},
         )
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
 
         data = response.json()
         # Response includes all fields needed for logging

@@ -13,6 +13,13 @@ from sqlalchemy import create_engine
 from annotation.api.database import Base
 from annotation.api.main import app
 
+HTTP_OK = 200
+HTTP_NOT_FOUND = 404
+HTTP_UNPROCESSABLE_ENTITY = 422
+
+SUBMITTED_REVIEWER_SCORE = 0.75
+PERSISTED_REVIEWER_SCORE = 0.8
+
 
 @pytest.fixture
 def client():
@@ -56,15 +63,15 @@ class TestReviewEndpoint:
 
         # Submit review via PATCH
         review_data = {
-            "reviewer_score": 0.75,
+            "reviewer_score": SUBMITTED_REVIEWER_SCORE,
             "notes": "Looks good to me",
             "reviewer_id": "expert_1",
         }
         response = client.patch(f"/queue/{item_id}/review", json=review_data)
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
         assert data["item_id"] == item_id
-        assert data["reviewer_score"] == 0.75
+        assert data["reviewer_score"] == SUBMITTED_REVIEWER_SCORE
         assert data["notes"] == "Looks good to me"
         assert data["reviewer_id"] == "expert_1"
         assert "id" in data
@@ -79,12 +86,12 @@ class TestReviewEndpoint:
         item_id = self._create_pending_item(client)
 
         review_data = {
-            "reviewer_score": 0.8,
+            "reviewer_score": PERSISTED_REVIEWER_SCORE,
             "notes": "Good clinical response",
             "reviewer_id": "expert_2",
         }
         response = client.patch(f"/queue/{item_id}/review", json=review_data)
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
 
         # Verify review was saved
         with patch("annotation.api.database.get_engine", return_value=create_engine("sqlite:///:memory:")):
@@ -92,7 +99,7 @@ class TestReviewEndpoint:
 
         # Review response includes correct data
         data = response.json()
-        assert data["reviewer_score"] == 0.8
+        assert data["reviewer_score"] == PERSISTED_REVIEWER_SCORE
         assert data["reviewer_id"] == "expert_2"
 
     def test_review_rejects_invalid_score_high(self, client: TestClient):
@@ -105,7 +112,7 @@ class TestReviewEndpoint:
             "reviewer_id": "expert_1",
         }
         response = client.patch(f"/queue/{item_id}/review", json=review_data)
-        assert response.status_code == 422
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
         # Verify item status remained pending
         detail_response = client.get(f"/queue/detail?item_id={item_id}")
@@ -121,7 +128,7 @@ class TestReviewEndpoint:
             "reviewer_id": "expert_1",
         }
         response = client.patch(f"/queue/{item_id}/review", json=review_data)
-        assert response.status_code == 422
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
         # Verify item status remained pending
         detail_response = client.get(f"/queue/detail?item_id={item_id}")
@@ -137,7 +144,7 @@ class TestReviewEndpoint:
             "reviewer_id": "expert_1",
         }
         response = client.patch(f"/queue/{item_id}/review", json=review_data)
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         assert response.json()["reviewer_score"] == 1.0
 
     def test_review_rejects_score_exactly_zero(self, client: TestClient):
@@ -150,7 +157,7 @@ class TestReviewEndpoint:
             "reviewer_id": "expert_1",
         }
         response = client.patch(f"/queue/{item_id}/review", json=review_data)
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         assert response.json()["reviewer_score"] == 0.0
 
     def test_review_idempotent_on_duplicate(self, client: TestClient):
@@ -164,7 +171,7 @@ class TestReviewEndpoint:
             "reviewer_id": "expert_1",
         }
         response1 = client.patch(f"/queue/{item_id}/review", json=review1)
-        assert response1.status_code == 200
+        assert response1.status_code == HTTP_OK
         review1_id = response1.json()["id"]
         created_at1 = response1.json()["created_at"]
 
@@ -175,7 +182,7 @@ class TestReviewEndpoint:
             "reviewer_id": "expert_2",
         }
         response2 = client.patch(f"/queue/{item_id}/review", json=review2)
-        assert response2.status_code == 200
+        assert response2.status_code == HTTP_OK
         review2_id = response2.json()["id"]
         created_at2 = response2.json()["created_at"]
 
@@ -198,7 +205,7 @@ class TestReviewEndpoint:
             "reviewer_id": "expert_1",
         }
         response = client.patch("/queue/99999/review", json=review_data)
-        assert response.status_code == 404
+        assert response.status_code == HTTP_NOT_FOUND
         assert "not found" in response.json()["detail"].lower()
 
     def test_review_logs_reviewer_info(self, client: TestClient):
@@ -211,7 +218,7 @@ class TestReviewEndpoint:
             "reviewer_id": "expert_logged",
         }
         response = client.patch(f"/queue/{item_id}/review", json=review_data)
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
 
         data = response.json()
         # Response includes reviewer_id, item_id, timestamp

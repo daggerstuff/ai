@@ -9,6 +9,26 @@ import pytest
 
 from training import nightmare_fuel_generator as nfg
 
+EXPECTED_DIALOGUE_TURN_COUNT = 2
+
+CONCURRENT_CASE_COUNT = 3
+BATCHED_CASE_COUNT = 6
+REQUESTED_CASE_COUNT = 5
+SURVIVING_CASE_COUNT = 3
+FAILED_CALL_COUNT = 2
+
+INITIAL_BATCH_SIZE = 8
+CLAMPED_MIN_BATCH_SIZE = 4
+CLAMPED_MAX_BATCH_SIZE = 32
+PRE_GROWTH_BATCH_SIZE = 4
+PRE_SHRINK_BATCH_SIZE = 16
+
+MAX_BACKOFF_SECONDS = 10.0
+
+PROMPT_TOKEN_COUNT = 10
+COMPLETION_TOKEN_COUNT = 5
+TOTAL_TOKEN_COUNT = 15
+
 
 def _mock_response(payload: dict) -> MagicMock:
     response = MagicMock()
@@ -89,7 +109,7 @@ class TestAsyncGeneration:
 
         result = await nfg.simulate_therapy_session_async(session, "scenario")
         assert result["scenario"] == "scenario"
-        assert len(result["messages"]) == 2
+        assert len(result["messages"]) == EXPECTED_DIALOGUE_TURN_COUNT
 
     @pytest.mark.asyncio
     async def test_generate_cases_async_runs_concurrently(self):
@@ -119,10 +139,10 @@ class TestAsyncGeneration:
             patch.object(nfg, "generate_nightmare_scenario_async", side_effect=fake_scenario),
             patch.object(nfg, "simulate_therapy_session_async", side_effect=fake_session),
         ):
-            cases = await nfg.generate_cases_async(num_cases=3, concurrency=3)
+            cases = await nfg.generate_cases_async(num_cases=CONCURRENT_CASE_COUNT, concurrency=3)
 
-        assert len(cases) == 3
-        assert call_count == 3
+        assert len(cases) == CONCURRENT_CASE_COUNT
+        assert call_count == CONCURRENT_CASE_COUNT
         assert max_in_flight > 1, "concurrency not achieved: tasks ran sequentially"
 
 
@@ -154,34 +174,34 @@ class TestSyncWrappers:
 class TestBatchController:
     def test_initial_batch_size_within_bounds(self):
         ctrl = nfg.BatchController(
-            initial_batch_size=8,
+            initial_batch_size=INITIAL_BATCH_SIZE,
             min_batch_size=2,
             max_batch_size=32,
             target_tokens_per_batch=4096,
         )
-        assert ctrl.current_batch_size == 8
+        assert ctrl.current_batch_size == INITIAL_BATCH_SIZE
 
     def test_clamps_initial_to_min(self):
         ctrl = nfg.BatchController(
             initial_batch_size=1,
-            min_batch_size=4,
+            min_batch_size=CLAMPED_MIN_BATCH_SIZE,
             max_batch_size=32,
             target_tokens_per_batch=4096,
         )
-        assert ctrl.current_batch_size == 4
+        assert ctrl.current_batch_size == CLAMPED_MIN_BATCH_SIZE
 
     def test_clamps_initial_to_max(self):
         ctrl = nfg.BatchController(
             initial_batch_size=99,
             min_batch_size=2,
-            max_batch_size=32,
+            max_batch_size=CLAMPED_MAX_BATCH_SIZE,
             target_tokens_per_batch=4096,
         )
-        assert ctrl.current_batch_size == 32
+        assert ctrl.current_batch_size == CLAMPED_MAX_BATCH_SIZE
 
     def test_grow_on_fast_low_token_batches(self):
         ctrl = nfg.BatchController(
-            initial_batch_size=4,
+            initial_batch_size=PRE_GROWTH_BATCH_SIZE,
             min_batch_size=2,
             max_batch_size=32,
             target_tokens_per_batch=4096,
@@ -189,11 +209,11 @@ class TestBatchController:
         # Fast + under token budget -> grow.
         ctrl.record_batch(duration_seconds=0.2, tokens_used=512, rate_limited=False)
         ctrl.adjust()
-        assert ctrl.current_batch_size > 4
+        assert ctrl.current_batch_size > PRE_GROWTH_BATCH_SIZE
 
     def test_shrink_on_slow_batches(self):
         ctrl = nfg.BatchController(
-            initial_batch_size=16,
+            initial_batch_size=PRE_SHRINK_BATCH_SIZE,
             min_batch_size=2,
             max_batch_size=32,
             target_tokens_per_batch=4096,
@@ -201,29 +221,29 @@ class TestBatchController:
         # Slow per-slot: 20s over 16 concurrent slots ~ 1.25s/slot > 1s threshold -> shrink.
         ctrl.record_batch(duration_seconds=20.0, tokens_used=1024, rate_limited=False)
         ctrl.adjust()
-        assert ctrl.current_batch_size < 16
+        assert ctrl.current_batch_size < PRE_SHRINK_BATCH_SIZE
 
     def test_shrink_on_token_overrun(self):
         ctrl = nfg.BatchController(
-            initial_batch_size=16,
+            initial_batch_size=PRE_SHRINK_BATCH_SIZE,
             min_batch_size=2,
             max_batch_size=32,
             target_tokens_per_batch=2048,
         )
         ctrl.record_batch(duration_seconds=0.2, tokens_used=4096, rate_limited=False)
         ctrl.adjust()
-        assert ctrl.current_batch_size < 16
+        assert ctrl.current_batch_size < PRE_SHRINK_BATCH_SIZE
 
     def test_rate_limit_triggers_backoff_and_shrink(self):
         ctrl = nfg.BatchController(
-            initial_batch_size=16,
+            initial_batch_size=PRE_SHRINK_BATCH_SIZE,
             min_batch_size=2,
             max_batch_size=32,
             target_tokens_per_batch=4096,
         )
         ctrl.record_batch(duration_seconds=0.5, tokens_used=512, rate_limited=True)
         ctrl.adjust()
-        assert ctrl.current_batch_size < 16
+        assert ctrl.current_batch_size < PRE_SHRINK_BATCH_SIZE
         assert ctrl.backoff_delay() > 0.0
 
     def test_backoff_clears_after_successful_batch(self):
@@ -247,12 +267,12 @@ class TestBatchController:
             max_batch_size=32,
             target_tokens_per_batch=4096,
             backoff_base=2.0,
-            backoff_max=10.0,
+            backoff_max=MAX_BACKOFF_SECONDS,
         )
         for _ in range(5):
             ctrl.record_batch(duration_seconds=0.5, tokens_used=512, rate_limited=True)
             ctrl.adjust()
-        assert ctrl.backoff_delay() <= 10.0
+        assert ctrl.backoff_delay() <= MAX_BACKOFF_SECONDS
 
 
 def _mock_429_response() -> MagicMock:
@@ -293,7 +313,7 @@ class TestChatCompletion429:
     async def test_token_counter_records_usage(self):
         payload = {
             "choices": [{"message": {"content": "ok"}}],
-            "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            "usage": {"prompt_tokens": PROMPT_TOKEN_COUNT, "completion_tokens": COMPLETION_TOKEN_COUNT},
         }
         session = MagicMock()
         session.post = MagicMock(return_value=_mock_response(payload))
@@ -305,9 +325,9 @@ class TestChatCompletion429:
             token_counter=counter,
         )
         assert result == "ok"
-        assert counter["prompt_tokens"] == 10
-        assert counter["completion_tokens"] == 5
-        assert counter["total_tokens"] == 15
+        assert counter["prompt_tokens"] == PROMPT_TOKEN_COUNT
+        assert counter["completion_tokens"] == COMPLETION_TOKEN_COUNT
+        assert counter["total_tokens"] == TOTAL_TOKEN_COUNT
 
     @pytest.mark.asyncio
     async def test_token_counter_omitted_keeps_legacy_behavior(self):
@@ -360,10 +380,10 @@ class TestGenerateCasesBatched:
             patch.object(nfg, "generate_nightmare_scenario_async", side_effect=fake_scenario),
             patch.object(nfg, "simulate_therapy_session_async", side_effect=fake_session),
         ):
-            cases = await nfg.generate_cases_async(num_cases=6, concurrency=4)
+            cases = await nfg.generate_cases_async(num_cases=BATCHED_CASE_COUNT, concurrency=4)
 
-        assert len(cases) == 6
-        assert call_count == 6
+        assert len(cases) == BATCHED_CASE_COUNT
+        assert call_count == BATCHED_CASE_COUNT
         assert max_in_flight > 1, "batch sizing not achieving concurrency"
 
     @pytest.mark.asyncio
@@ -375,7 +395,7 @@ class TestGenerateCasesBatched:
         async def fake_scenario(*_args, **_kwargs):
             nonlocal call_count
             call_count += 1
-            if call_count <= 2:
+            if call_count <= FAILED_CALL_COUNT:
                 raise nfg.RateLimitError("simulated 429")
             await asyncio.sleep(0.01)
             return f"scenario-{call_count}"
@@ -393,11 +413,11 @@ class TestGenerateCasesBatched:
             patch.object(nfg, "generate_nightmare_scenario_async", side_effect=fake_scenario),
             patch.object(nfg, "simulate_therapy_session_async", side_effect=fake_session),
         ):
-            cases = await nfg.generate_cases_async(num_cases=5, concurrency=5)
+            cases = await nfg.generate_cases_async(num_cases=REQUESTED_CASE_COUNT, concurrency=5)
 
         # First 2 raised RateLimitError -> dropped; last 3 survived.
-        assert len(cases) == 3
-        assert call_count == 5
+        assert len(cases) == SURVIVING_CASE_COUNT
+        assert call_count == REQUESTED_CASE_COUNT
 
     @pytest.mark.asyncio
     async def test_backoff_delay_applied_after_rate_limit(self):
@@ -408,7 +428,7 @@ class TestGenerateCasesBatched:
         async def fake_scenario(*_args, **_kwargs):
             nonlocal call_count
             call_count += 1
-            if call_count <= 2:
+            if call_count <= FAILED_CALL_COUNT:
                 raise nfg.RateLimitError("simulated 429")
             await asyncio.sleep(0.01)
             return f"scenario-{call_count}"
