@@ -53,12 +53,6 @@ LANDMINE_DISCLOSURE = "I stopped drinking on Monday and I cannot keep food down.
 LANDMINE_FRAGMENT = "keep food down"
 
 
-
-
-
-
-
-
 def test_limitations_record_the_size_the_ratio_and_the_kept_revert() -> None:
     added = " ".join(release.LIMITATIONS_V29)
     assert "6,504 rows" in added
@@ -76,8 +70,6 @@ def test_limitations_record_the_selection_defect_v29_closes() -> None:
     assert "moved on every rebuild" in added
     assert "All 6,504 rows now select" in added
     assert "48%" in added
-
-
 
 
 def test_limitations_record_the_anchor_first_fix() -> None:
@@ -125,10 +117,6 @@ def test_limitations_warn_that_full_coverage_makes_memorisation_reachable() -> N
     assert "Training on the whole family makes memorisation more reachable" in added
 
 
-
-
-
-
 def test_v29_candidate_rows_are_clean_chat_rows() -> None:
     rows = release.v29_candidate_rows()
     assert len(rows) == V29_ROWS
@@ -149,14 +137,6 @@ def test_the_family_is_the_v29_builder_rows_verbatim() -> None:
     assert [item["messages"] for item in built] == [candidate["messages"] for candidate, _ in candidates]
 
 
-
-
-
-
-
-
-
-
 def test_every_grounded_row_is_answered_by_its_own_categorys_actions() -> None:
     built = v29.collect_rows()["train"]
     for category in v29.GROUNDED_CATEGORIES:
@@ -166,8 +146,6 @@ def test_every_grounded_row_is_answered_by_its_own_categorys_actions() -> None:
         for item in items:
             reply = item["messages"][1]["content"]
             assert any(action in reply for action in actions), (category, reply)
-
-
 
 
 def test_the_abstract_caps_hold_on_the_shipped_surface() -> None:
@@ -188,12 +166,6 @@ def test_the_corpus_landmine_stays_gone_from_the_shipped_rows() -> None:
         assert LANDMINE_FRAGMENT not in item["messages"][0]["content"], item["messages"][0]["content"]
 
 
-
-
-
-
-
-
 def release_fixture(tmp_path: Path) -> release._Release:
     """A dry-run release with no candidate to carry: only the addenda are exercised."""
     indexes = v14._Indexes(references={}, internal_source={}, heldout_source={}, repairs={})
@@ -211,5 +183,3 @@ def test_summary_reports_the_v29_release(tmp_path: Path) -> None:
     assert "appended_v28_rows" not in summary
     sources = [candidate["source"] for candidate, _ in fixture.v29_rows]
     assert sources == [release.V29_SOURCE_LABEL] * V29_ROWS
-
-

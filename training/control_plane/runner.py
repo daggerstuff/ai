@@ -299,7 +299,7 @@ def _terminate_proc(proc: subprocess.Popen[bytes]) -> None:
             try:
                 os.killpg(pid, signal.SIGTERM)
                 signalled = True
-            except (ProcessLookupError, PermissionError, OSError):
+            except ProcessLookupError, PermissionError, OSError:
                 signalled = False
         if not signalled:
             proc.terminate()

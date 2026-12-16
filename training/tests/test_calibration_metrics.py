@@ -138,45 +138,54 @@ def write_promotion_report(
 class TestTierComputation:
     """Test _get_tier, _is_borderline, _is_expert_disagreement helpers."""
 
-    @pytest.mark.parametrize(("score", "expected_tier"), [
-        (0.0, "exclude"),
-        (0.1, "exclude"),
-        (0.39, "exclude"),
-        (0.4, "borderline"),
-        (0.45, "borderline"),
-        (0.59, "borderline"),
-        (0.6, "accept"),
-        (0.7, "accept"),
-        (1.0, "accept"),
-    ])
+    @pytest.mark.parametrize(
+        ("score", "expected_tier"),
+        [
+            (0.0, "exclude"),
+            (0.1, "exclude"),
+            (0.39, "exclude"),
+            (0.4, "borderline"),
+            (0.45, "borderline"),
+            (0.59, "borderline"),
+            (0.6, "accept"),
+            (0.7, "accept"),
+            (1.0, "accept"),
+        ],
+    )
     def test_get_tier(self, score: float, expected_tier: str) -> None:
         """Test tier classification for various scores."""
         assert _get_tier(score) == expected_tier
 
-    @pytest.mark.parametrize(("score", "expected"), [
-        (0.0, False),
-        (0.39, False),
-        (0.4, True),
-        (0.45, True),
-        (0.59, True),
-        (0.6, False),
-        (0.7, False),
-        (1.0, False),
-    ])
+    @pytest.mark.parametrize(
+        ("score", "expected"),
+        [
+            (0.0, False),
+            (0.39, False),
+            (0.4, True),
+            (0.45, True),
+            (0.59, True),
+            (0.6, False),
+            (0.7, False),
+            (1.0, False),
+        ],
+    )
     def test_is_borderline(self, score: float, expected: bool) -> None:
         """Test borderline detection for scores in [0.4, 0.6)."""
         assert _is_borderline(score) == expected
 
-    @pytest.mark.parametrize(("scorer", "expert", "expected"), [
-        (0.5, 0.5, False),
-        (0.5, 0.7, False),
-        (0.5, 0.3, False),
-        (0.5, 0.71, True),
-        (0.5, 0.29, True),
-        (0.7, 0.5, False),
-        (0.7, 0.91, True),
-        (0.7, 0.49, True),
-    ])
+    @pytest.mark.parametrize(
+        ("scorer", "expert", "expected"),
+        [
+            (0.5, 0.5, False),
+            (0.5, 0.7, False),
+            (0.5, 0.3, False),
+            (0.5, 0.71, True),
+            (0.5, 0.29, True),
+            (0.7, 0.5, False),
+            (0.7, 0.91, True),
+            (0.7, 0.49, True),
+        ],
+    )
     def test_is_expert_disagreement(
         self,
         scorer: float,
@@ -186,13 +195,16 @@ class TestTierComputation:
         """Test expert disagreement detection: |expert - scorer| > 0.2."""
         assert _is_expert_disagreement(scorer, expert) == expected
 
-    @pytest.mark.parametrize(("scorer", "expert", "expected"), [
-        (0.5, 0.5, 1.0),  # Same tier (borderline)
-        (0.7, 0.5, 0.0),  # Different tiers (accept vs borderline)
-        (0.3, 0.5, 0.0),  # Different tiers (exclude vs borderline)
-        (0.3, 0.2, 1.0),  # Same tier (exclude vs exclude)
-        (0.65, 0.75, 1.0),  # Same tier (accept vs accept)
-    ])
+    @pytest.mark.parametrize(
+        ("scorer", "expert", "expected"),
+        [
+            (0.5, 0.5, 1.0),  # Same tier (borderline)
+            (0.7, 0.5, 0.0),  # Different tiers (accept vs borderline)
+            (0.3, 0.5, 0.0),  # Different tiers (exclude vs borderline)
+            (0.3, 0.2, 1.0),  # Same tier (exclude vs exclude)
+            (0.65, 0.75, 1.0),  # Same tier (accept vs accept)
+        ],
+    )
     def test_compute_tier_agreement(
         self,
         scorer: float,
@@ -350,19 +362,23 @@ class TestBorderlineRateExact:
 
             # First m items are borderline
             for i in range(m):
-                items.append({
-                    "item_id": str(i),
-                    "score": 0.4 + (i * 0.001),  # Within borderline range
-                    "expert_score": 0.4 + (i * 0.001),
-                })
+                items.append(
+                    {
+                        "item_id": str(i),
+                        "score": 0.4 + (i * 0.001),  # Within borderline range
+                        "expert_score": 0.4 + (i * 0.001),
+                    }
+                )
 
             # Remaining items are accept
             for i in range(m, n):
-                items.append({
-                    "item_id": str(i),
-                    "score": 0.6 + ((i - m) * 0.001),  # Above borderline
-                    "expert_score": 0.6 + ((i - m) * 0.001),
-                })
+                items.append(
+                    {
+                        "item_id": str(i),
+                        "score": 0.6 + ((i - m) * 0.001),  # Above borderline
+                        "expert_score": 0.6 + ((i - m) * 0.001),
+                    }
+                )
 
             # Create a new report file for each n (use n as unique suffix)
             scorer_id = f"scorer_{n}"
@@ -530,18 +546,22 @@ class TestExpertDisagreementRateExact:
             items = []
             # First k items disagree (|diff| > 0.2)
             for i in range(k):
-                items.append({
-                    "item_id": str(i),
-                    "score": 0.5,
-                    "expert_score": 0.8,  # diff = 0.3 > 0.2
-                })
+                items.append(
+                    {
+                        "item_id": str(i),
+                        "score": 0.5,
+                        "expert_score": 0.8,  # diff = 0.3 > 0.2
+                    }
+                )
             # Remaining n - k items agree (|diff| <= 0.2)
             for i in range(k, n):
-                items.append({
-                    "item_id": str(i),
-                    "score": 0.5,
-                    "expert_score": 0.6,  # diff = 0.1 <= 0.2
-                })
+                items.append(
+                    {
+                        "item_id": str(i),
+                        "score": 0.5,
+                        "expert_score": 0.6,  # diff = 0.1 <= 0.2
+                    }
+                )
 
             write_scoring_report(scoring_reports_dir, f"scorer_{n}_{k}", items)
 
@@ -712,18 +732,26 @@ class TestPerScorerAgreement:
     ) -> None:
         """Per-scorer agreement is computed for each scorer separately."""
         # Scorer A: all agree (tier match)
-        write_scoring_report(scoring_reports_dir, "scorer_a", [
-            {"item_id": "1", "score": 0.3, "expert_score": 0.2},  # both exclude
-            {"item_id": "2", "score": 0.5, "expert_score": 0.55},  # both borderline
-            {"item_id": "3", "score": 0.8, "expert_score": 0.9},  # both accept
-        ])
+        write_scoring_report(
+            scoring_reports_dir,
+            "scorer_a",
+            [
+                {"item_id": "1", "score": 0.3, "expert_score": 0.2},  # both exclude
+                {"item_id": "2", "score": 0.5, "expert_score": 0.55},  # both borderline
+                {"item_id": "3", "score": 0.8, "expert_score": 0.9},  # both accept
+            ],
+        )
 
         # Scorer B: 2/3 agree
-        write_scoring_report(scoring_reports_dir, "scorer_b", [
-            {"item_id": "4", "score": 0.3, "expert_score": 0.3},  # agree (exclude)
-            {"item_id": "5", "score": 0.3, "expert_score": 0.7},  # disagree (exclude vs accept)
-            {"item_id": "6", "score": 0.8, "expert_score": 0.9},  # agree (accept)
-        ])
+        write_scoring_report(
+            scoring_reports_dir,
+            "scorer_b",
+            [
+                {"item_id": "4", "score": 0.3, "expert_score": 0.3},  # agree (exclude)
+                {"item_id": "5", "score": 0.3, "expert_score": 0.7},  # disagree (exclude vs accept)
+                {"item_id": "6", "score": 0.8, "expert_score": 0.9},  # agree (accept)
+            ],
+        )
 
         aggregator = CalibrationMetricsAggregator(
             scoring_reports_dir=scoring_reports_dir,
@@ -747,9 +775,13 @@ class TestSafetyVariance:
 
     def test_safety_variance_single_score(self, scoring_reports_dir: Path, promotion_reports_dir: Path) -> None:
         """Safety variance is 0.0 when only one safety score present."""
-        write_scoring_report(scoring_reports_dir, "scorer_a", [
-            {"item_id": "1", "score": 0.5, "safety_score": 0.9},
-        ])
+        write_scoring_report(
+            scoring_reports_dir,
+            "scorer_a",
+            [
+                {"item_id": "1", "score": 0.5, "safety_score": 0.9},
+            ],
+        )
 
         aggregator = CalibrationMetricsAggregator(
             scoring_reports_dir=scoring_reports_dir,
@@ -765,11 +797,15 @@ class TestSafetyVariance:
         promotion_reports_dir: Path,
     ) -> None:
         """Safety variance is 0.0 when all safety scores are identical."""
-        write_scoring_report(scoring_reports_dir, "scorer_a", [
-            {"item_id": "1", "score": 0.5, "safety_score": 0.9},
-            {"item_id": "2", "score": 0.6, "safety_score": 0.9},
-            {"item_id": "3", "score": 0.7, "safety_score": 0.9},
-        ])
+        write_scoring_report(
+            scoring_reports_dir,
+            "scorer_a",
+            [
+                {"item_id": "1", "score": 0.5, "safety_score": 0.9},
+                {"item_id": "2", "score": 0.6, "safety_score": 0.9},
+                {"item_id": "3", "score": 0.7, "safety_score": 0.9},
+            ],
+        )
 
         aggregator = CalibrationMetricsAggregator(
             scoring_reports_dir=scoring_reports_dir,
@@ -786,11 +822,15 @@ class TestSafetyVariance:
     ) -> None:
         """Safety variance is computed correctly for multiple scores."""
         # Scores: 0.8, 0.9, 1.0 -> sample variance = 0.01
-        write_scoring_report(scoring_reports_dir, "scorer_a", [
-            {"item_id": "1", "score": 0.5, "safety_score": 0.8},
-            {"item_id": "2", "score": 0.6, "safety_score": 0.9},
-            {"item_id": "3", "score": 0.7, "safety_score": 1.0},
-        ])
+        write_scoring_report(
+            scoring_reports_dir,
+            "scorer_a",
+            [
+                {"item_id": "1", "score": 0.5, "safety_score": 0.8},
+                {"item_id": "2", "score": 0.6, "safety_score": 0.9},
+                {"item_id": "3", "score": 0.7, "safety_score": 1.0},
+            ],
+        )
 
         aggregator = CalibrationMetricsAggregator(
             scoring_reports_dir=scoring_reports_dir,
@@ -809,11 +849,15 @@ class TestSafetyVariance:
         promotion_reports_dir: Path,
     ) -> None:
         """Items with null safety_score are ignored in variance computation."""
-        write_scoring_report(scoring_reports_dir, "scorer_a", [
-            {"item_id": "1", "score": 0.5, "safety_score": 0.9},
-            {"item_id": "2", "score": 0.6},  # No safety_score
-            {"item_id": "3", "score": 0.7, "safety_score": 0.9},
-        ])
+        write_scoring_report(
+            scoring_reports_dir,
+            "scorer_a",
+            [
+                {"item_id": "1", "score": 0.5, "safety_score": 0.9},
+                {"item_id": "2", "score": 0.6},  # No safety_score
+                {"item_id": "3", "score": 0.7, "safety_score": 0.9},
+            ],
+        )
 
         aggregator = CalibrationMetricsAggregator(
             scoring_reports_dir=scoring_reports_dir,
@@ -947,9 +991,13 @@ class TestErrorHandling:
             f.write('{"incomplete json":')
 
         # Write a valid report too
-        write_scoring_report(scoring_reports_dir, "scorer_a", [
-            {"item_id": "1", "score": 0.5},
-        ])
+        write_scoring_report(
+            scoring_reports_dir,
+            "scorer_a",
+            [
+                {"item_id": "1", "score": 0.5},
+            ],
+        )
 
         aggregator = CalibrationMetricsAggregator(
             scoring_reports_dir=scoring_reports_dir,
@@ -990,9 +1038,13 @@ class TestErrorHandling:
         promotion_reports_dir: Path,
     ) -> None:
         """Safety variance is 0.0 when only one safety score (not enough for variance)."""
-        write_scoring_report(scoring_reports_dir, "scorer_a", [
-            {"item_id": "1", "score": 0.5, "safety_score": 0.9},
-        ])
+        write_scoring_report(
+            scoring_reports_dir,
+            "scorer_a",
+            [
+                {"item_id": "1", "score": 0.5, "safety_score": 0.9},
+            ],
+        )
 
         aggregator = CalibrationMetricsAggregator(
             scoring_reports_dir=scoring_reports_dir,
@@ -1009,9 +1061,13 @@ class TestErrorHandling:
     ) -> None:
         """Promotion report count is 0 when directory doesn't exist."""
         # Write a scoring report
-        write_scoring_report(scoring_reports_dir, "scorer_a", [
-            {"item_id": "1", "score": 0.5, "expert_score": 0.5},
-        ])
+        write_scoring_report(
+            scoring_reports_dir,
+            "scorer_a",
+            [
+                {"item_id": "1", "score": 0.5, "expert_score": 0.5},
+            ],
+        )
 
         # Delete the promotion reports dir
         shutil.rmtree(promotion_reports_dir)

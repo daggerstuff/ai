@@ -49,12 +49,7 @@ def _select_family_ids() -> dict[int, list[str]]:
     """Deterministically pick user_ids whose family keys hash 70/15/15."""
     picked: dict[int, list[str]] = {0: [], 1: [], 2: []}
     index = 0
-    while any(
-        len(ids) < count
-        for ids, count in zip(
-            picked.values(), _FAMILIES_PER_BUCKET.values(), strict=True
-        )
-    ):
+    while any(len(ids) < count for ids, count in zip(picked.values(), _FAMILIES_PER_BUCKET.values(), strict=True)):
         user_id = f"user_{index}"
         bucket = _family_bucket(f"{_SOURCE}::{user_id}")
         if len(picked[bucket]) < _FAMILIES_PER_BUCKET[bucket]:
@@ -143,10 +138,7 @@ def test_curation_split_path_uses_stratification(tmp_path: Path) -> None:
         stage1_filters=False,
     )
 
-    shards = {
-        name: _read_shard(output_dir / "sft_chatml" / f"{name}.jsonl")
-        for name in ("train", "val", "test")
-    }
+    shards = {name: _read_shard(output_dir / "sft_chatml" / f"{name}.jsonl") for name in ("train", "val", "test")}
     total = sum(len(items) for items in shards.values())
     assert total == len(records), "every staged record must be written exactly once"
 
@@ -155,27 +147,22 @@ def test_curation_split_path_uses_stratification(tmp_path: Path) -> None:
     for name, items in shards.items():
         for record in items:
             family_to_splits[_family_of(record)].add(name)
-    split_families = {
-        family: splits for family, splits in family_to_splits.items()
-        if len(splits) > 1
-    }
-    assert not split_families, (
-        f"source families split across shards: {list(split_families)[:5]}"
-    )
+    split_families = {family: splits for family, splits in family_to_splits.items() if len(splits) > 1}
+    assert not split_families, f"source families split across shards: {list(split_families)[:5]}"
 
     # 2. Ratios within ±2pp of DEFAULT_RATIO (exact 70/15/15 by construction).
     tolerance_pp = 2
     for index, name in enumerate(("train", "val", "test")):
         actual_pp = 100 * len(shards[name]) / total
         assert abs(actual_pp - DEFAULT_RATIO[index]) <= tolerance_pp, (
-            f"{name} ratio {actual_pp:.2f}pp outside ±{tolerance_pp}pp "
-            f"of {DEFAULT_RATIO[index]}pp"
+            f"{name} ratio {actual_pp:.2f}pp outside ±{tolerance_pp}pp of {DEFAULT_RATIO[index]}pp"
         )
 
     # 3. integrity_gates ran on the split result and passed.
     gate_result = stats.split_integrity.get("sft_chatml")
     assert gate_result is not None, "split path must record integrity_gates verdict"
     assert gate_result["passed"] is True, gate_result["issues"]
+
 
 def test_split_path_emits_release_manifest(tmp_path: Path) -> None:
     """The split path writes release_manifest.json next to the master shards.
@@ -263,6 +250,7 @@ def test_family_leak_across_splits_fails_integrity_gates() -> None:
     assert passed is False
     assert any("source-family" in issue for issue in issues)
 
+
 def _make_record(index: int, language: str) -> dict[str, Any]:
     """A unique record in the stratum identified by ``language``."""
     return {
@@ -277,19 +265,18 @@ def _make_record(index: int, language: str) -> dict[str, Any]:
         },
     }
 
+
 def _balanced_stratum(language: str, start: int, count: int) -> dict[str, list[dict[str, Any]]]:
     """``count`` records split exactly 70/15/15 by position."""
     return {
         "train": [_make_record(start + i, language) for i in range(count * 7 // 10)],
-        "val": [
-            _make_record(start + count * 7 // 10 + i, language)
-            for i in range(count * 15 // 100)
-        ],
+        "val": [_make_record(start + count * 7 // 10 + i, language) for i in range(count * 15 // 100)],
         "test": [
             _make_record(start + count * 7 // 10 + count * 15 // 100 + i, language)
             for i in range(count - count * 7 // 10 - count * 15 // 100)
         ],
     }
+
 
 def test_small_stratum_noise_deviation_passes_gates() -> None:
     """A correct split passes even when a small stratum wobbles beyond 2pp.
@@ -308,6 +295,7 @@ def test_small_stratum_noise_deviation_passes_gates() -> None:
 
     passed, issues = integrity_gates(splits)
     assert passed, f"noise-level small-stratum deviation must not fail: {issues}"
+
 
 def test_small_stratum_gross_imbalance_still_fails_gates() -> None:
     """A small stratum concentrated in one split is still caught.

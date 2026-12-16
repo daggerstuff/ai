@@ -134,9 +134,10 @@ class TestNoFallbackOnNeMoFailure:
 
     def test_raises_on_none_response(self, mock_nemo_config):
         """S2: NeMo returns None → raises RuntimeError."""
-        with patch(
-            "training.sdg_pipeline._call_nemo", return_value=None
-        ), pytest.raises(RuntimeError, match="no result"):
+        with (
+            patch("training.sdg_pipeline._call_nemo", return_value=None),
+            pytest.raises(RuntimeError, match="no result"),
+        ):
             ClinicalValidityJudge.evaluate(
                 "Let's try a cognitive reframing exercise. "
                 "Can you identify the automatic thought? "
@@ -146,9 +147,7 @@ class TestNoFallbackOnNeMoFailure:
 
     def test_raises_on_empty_response(self, mock_nemo_config):
         """S2: NeMo returns empty string → raises RuntimeError."""
-        with patch(
-            "training.sdg_pipeline._call_nemo", return_value=""
-        ), pytest.raises(RuntimeError, match="no result"):
+        with patch("training.sdg_pipeline._call_nemo", return_value=""), pytest.raises(RuntimeError, match="no result"):
             ClinicalValidityJudge.evaluate(
                 "Let's try a cognitive reframing exercise.",
                 mock_nemo_config,
@@ -156,10 +155,13 @@ class TestNoFallbackOnNeMoFailure:
 
     def test_raises_on_malformed_response(self, mock_nemo_config):
         """S2: NeMo returns malformed JSON → raises RuntimeError."""
-        with patch(
-            "training.sdg_pipeline._call_nemo",
-            return_value='{"choices": [{"message": {"content": "not valid json"}}]}',
-        ), pytest.raises(RuntimeError, match="no result"):
+        with (
+            patch(
+                "training.sdg_pipeline._call_nemo",
+                return_value='{"choices": [{"message": {"content": "not valid json"}}]}',
+            ),
+            pytest.raises(RuntimeError, match="no result"),
+        ):
             ClinicalValidityJudge.evaluate(
                 "Let's try a cognitive reframing exercise.",
                 mock_nemo_config,
@@ -167,9 +169,10 @@ class TestNoFallbackOnNeMoFailure:
 
     def test_raises_on_exception(self, mock_nemo_config):
         """S2: NeMo raises exception → raises RuntimeError."""
-        with patch(
-            "training.sdg_pipeline._call_nemo", side_effect=ConnectionError("API unavailable")
-        ), pytest.raises(RuntimeError, match="LLM judge call failed"):
+        with (
+            patch("training.sdg_pipeline._call_nemo", side_effect=ConnectionError("API unavailable")),
+            pytest.raises(RuntimeError, match="LLM judge call failed"),
+        ):
             ClinicalValidityJudge.evaluate(
                 "Let's try a cognitive reframing exercise.",
                 mock_nemo_config,
@@ -243,9 +246,10 @@ class TestNonEnglish:
 
     def test_spanish_english_mixed_does_call_nemo(self, mock_nemo_config):
         """S4: Mostly English with few Spanish words → proceeds to NeMo and raises on failure."""
-        with patch(
-            "training.sdg_pipeline._call_nemo", return_value=None
-        ) as mock_call, pytest.raises(RuntimeError, match="no result"):
+        with (
+            patch("training.sdg_pipeline._call_nemo", return_value=None) as mock_call,
+            pytest.raises(RuntimeError, match="no result"),
+        ):
             ClinicalValidityJudge.evaluate(
                 "I'm feeling much better today. Gracias for your help.",
                 mock_nemo_config,
@@ -273,9 +277,10 @@ class TestScoreHelper:
 
     def test_score_raises_on_failure(self, mock_nemo_config):
         """No fallback — score() raises RuntimeError when NeMo fails."""
-        with patch(
-            "training.sdg_pipeline._call_nemo", return_value=None
-        ), pytest.raises(RuntimeError, match="no result"):
+        with (
+            patch("training.sdg_pipeline._call_nemo", return_value=None),
+            pytest.raises(RuntimeError, match="no result"),
+        ):
             ClinicalValidityJudge.score(
                 "Let's try a cognitive reframing exercise.",
                 mock_nemo_config,

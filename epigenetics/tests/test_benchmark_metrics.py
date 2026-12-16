@@ -101,6 +101,7 @@ def test_age_metrics_constant_age_reports_undefined_regression():
     assert np.isnan(out["error_age_slope"])
     assert np.isnan(out["pearson_r"])
 
+
 def test_imputation_mae_scores_each_levels_own_predictions():
     rng = np.random.default_rng(4)
     y_true = rng.uniform(0, 1, (30, 500))

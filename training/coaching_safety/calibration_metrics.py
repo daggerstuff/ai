@@ -207,22 +207,26 @@ def _load_scoring_reports(reports_dir: Path | str) -> list[ScoringReport]:
             for item_data in raw_items:
                 safety_score = item_data.get("safety_score")
                 per_dim = item_data.get("per_dimension_scores", {})
-                items.append(ScoredItem(
-                    item_id=str(item_data.get("item_id", "")),
-                    scorer_id=scorer_id,
-                    score=float(item_data.get("score", 0.0)),
-                    safety_score=float(safety_score) if safety_score is not None else None,
-                    per_dimension_scores={k: float(v) for k, v in per_dim.items()},
-                    expert_score=float(item_data["expert_score"]) if "expert_score" in item_data else None,
-                    timestamp=item_data.get("timestamp", timestamp),
-                ))
+                items.append(
+                    ScoredItem(
+                        item_id=str(item_data.get("item_id", "")),
+                        scorer_id=scorer_id,
+                        score=float(item_data.get("score", 0.0)),
+                        safety_score=float(safety_score) if safety_score is not None else None,
+                        per_dimension_scores={k: float(v) for k, v in per_dim.items()},
+                        expert_score=float(item_data["expert_score"]) if "expert_score" in item_data else None,
+                        timestamp=item_data.get("timestamp", timestamp),
+                    )
+                )
 
-            reports.append(ScoringReport(
-                file_path=json_file,
-                scorer_id=scorer_id,
-                timestamp=timestamp,
-                items=items,
-            ))
+            reports.append(
+                ScoringReport(
+                    file_path=json_file,
+                    scorer_id=scorer_id,
+                    timestamp=timestamp,
+                    items=items,
+                )
+            )
         except (json.JSONDecodeError, OSError) as e:
             logger.warning("Failed to load scoring report %s: %s", json_file, e)
             continue
@@ -271,15 +275,17 @@ def _load_promotion_reports(reports_dir: Path | str) -> list[PromotionReport]:
             # Extract timestamp from filename (format: YYYYMMDD-HHMMSS.json)
             timestamp = json_file.stem
 
-            reports.append(PromotionReport(
-                file_path=json_file,
-                timestamp=timestamp,
-                received=int(data.get("received", 0)),
-                validated=int(data.get("validated", 0)),
-                rejected=int(data.get("rejected", 0)),
-                merged=int(data.get("merged", 0)),
-                reasons=data.get("reasons", {}),
-            ))
+            reports.append(
+                PromotionReport(
+                    file_path=json_file,
+                    timestamp=timestamp,
+                    received=int(data.get("received", 0)),
+                    validated=int(data.get("validated", 0)),
+                    rejected=int(data.get("rejected", 0)),
+                    merged=int(data.get("merged", 0)),
+                    reasons=data.get("reasons", {}),
+                )
+            )
         except (json.JSONDecodeError, OSError) as e:
             logger.warning("Failed to load promotion report %s: %s", json_file, e)
             continue
@@ -400,8 +406,7 @@ class CalibrationMetricsAggregator:
             return 0.0, 0, 0
 
         disagreement_count = sum(
-            1 for item in items_with_expert
-            if _is_expert_disagreement(item.score, item.expert_score)
+            1 for item in items_with_expert if _is_expert_disagreement(item.score, item.expert_score)
         )
         rate = disagreement_count / total
 

@@ -100,9 +100,7 @@ def analyze_dataset(dataset_path: str | None = None, s3_path: str | None = None)
     }
 
 
-def _optimize_schedule(
-    training_config: dict[str, Any], dataset_info: dict[str, Any]
-) -> tuple[Any, Any, Any, float]:
+def _optimize_schedule(training_config: dict[str, Any], dataset_info: dict[str, Any]) -> tuple[Any, Any, Any, float]:
     desired_epochs = training_config.get("num_train_epochs", 3)
     priority = training_config.get("optimization_priority", "balanced")
     max_hours = training_config.get("max_training_hours", 12.0)

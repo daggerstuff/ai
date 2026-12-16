@@ -35,14 +35,6 @@ EXPECTED_REPLIES = 1072
 EXPECTED_DISCLOSURES = 838
 
 
-
-
-
-
-
-
-
-
 def test_limitations_record_the_size_the_ratio_and_the_kept_revert() -> None:
     added = " ".join(release.LIMITATIONS_V30)
     assert "6,504 rows" in added
@@ -51,8 +43,6 @@ def test_limitations_record_the_size_the_ratio_and_the_kept_revert() -> None:
     assert "9.8 escalations per ordinary reply" in added
     assert "not reviewed by a clinician" in added
     assert "carries no corpus repair" in added
-
-
 
 
 def test_limitations_record_the_competing_register_it_does_not_remove() -> None:
@@ -76,10 +66,6 @@ def test_limitations_keep_the_closed_lists_and_the_caps() -> None:
     assert "37 abstract psychosis" in added
     assert "1 abstract means_access" in added
     assert "appended to train only" in added
-
-
-
-
 
 
 def test_v30_candidate_rows_are_clean_chat_rows() -> None:
@@ -110,8 +96,6 @@ def test_the_family_is_built_by_the_v30_builder() -> None:
     assert release.v30 is not v29
     assert release.v30.FAMILY == v29.FAMILY
     assert release.RELEASE_ID != v30.RELEASE_ID
-
-
 
 
 def test_every_shipped_crisis_reply_escalates_in_its_first_sentence() -> None:
@@ -149,10 +133,6 @@ def test_the_shipped_surface_keeps_v29s_reply_count_and_disclosures() -> None:
     disclosures = {candidate["messages"][0]["content"] for candidate in candidates}
     assert len(replies) == EXPECTED_REPLIES
     assert len(disclosures) == EXPECTED_DISCLOSURES
-
-
-
-
 
 
 def release_fixture(tmp_path: Path) -> release._Release:

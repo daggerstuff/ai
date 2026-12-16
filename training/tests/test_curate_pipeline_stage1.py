@@ -57,8 +57,7 @@ def test_run_pipeline_filters_non_english(tmp_path: Path):
     ]
     input_path = _write_input(tmp_path, records)
     output_dir = tmp_path / "out"
-    stats = run_pipeline(str(input_path), str(output_dir), dry_run=True,
-                        dedup_store_path=str(tmp_path / "dedup.db"))
+    stats = run_pipeline(str(input_path), str(output_dir), dry_run=True, dedup_store_path=str(tmp_path / "dedup.db"))
     assert stats.total_read == INPUT_RECORD_COUNT
     # One record excluded (non-English), one included.
     assert stats.total_excluded >= 1
@@ -77,8 +76,7 @@ def test_run_pipeline_dedup_skips_exact_repeat(tmp_path: Path):
     records = [duplicate, duplicate]
     input_path = _write_input(tmp_path, records)
     output_dir = tmp_path / "out"
-    stats = run_pipeline(str(input_path), str(output_dir), dry_run=True,
-                        dedup_store_path=str(tmp_path / "dedup.db"))
+    stats = run_pipeline(str(input_path), str(output_dir), dry_run=True, dedup_store_path=str(tmp_path / "dedup.db"))
     assert stats.total_read == INPUT_RECORD_COUNT
     assert stats.total_deduped >= 1
 
@@ -94,8 +92,7 @@ def test_run_pipeline_pii_redaction_writes_transformed(tmp_path: Path):
     }
     input_path = _write_input(tmp_path, [record])
     output_dir = tmp_path / "out"
-    run_pipeline(str(input_path), str(output_dir), dry_run=False,
-                 dedup_store_path=str(tmp_path / "dedup.db"))
+    run_pipeline(str(input_path), str(output_dir), dry_run=False, dedup_store_path=str(tmp_path / "dedup.db"))
     chatml_train = output_dir / "sft_chatml" / "train.jsonl"
     chatml_val = output_dir / "sft_chatml" / "val.jsonl"
     chatml_test = output_dir / "sft_chatml" / "test.jsonl"

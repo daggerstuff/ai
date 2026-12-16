@@ -737,9 +737,7 @@ def _variant_metrics(build_result: CorpusBuildResult) -> dict[str, Any]:
     # are dropped instead of counted, exactly as the writer never matches them
     # against a slice name.
     benchmark_slices = Counter(
-        slice_name
-        for entry in entries
-        if (slice_name := benchmark_slice_name(entry)) is not None
+        slice_name for entry in entries if (slice_name := benchmark_slice_name(entry)) is not None
     )
     wave1_simulation_entries = source_counts.get(_WAVE1_SOURCE_IDS["wave1_seed_simulation"], 0)
     wave1_evaluator_entries = source_counts.get(_WAVE1_SOURCE_IDS["wave1_seed_evaluator"], 0)

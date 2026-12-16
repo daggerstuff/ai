@@ -63,14 +63,12 @@ def _single_flight_wait_seconds(env: dict[str, str]) -> int:
     raw = env.get("TRAINING_MCP_SINGLE_FLIGHT_WAIT_SECONDS", "300")
     try:
         value = int(raw)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         raise ValueError(
             f"TRAINING_MCP_SINGLE_FLIGHT_WAIT_SECONDS must be a non-negative integer, got {raw!r}"
         ) from None
     if value < 0:
-        raise ValueError(
-            f"TRAINING_MCP_SINGLE_FLIGHT_WAIT_SECONDS must be a non-negative integer, got {raw!r}"
-        )
+        raise ValueError(f"TRAINING_MCP_SINGLE_FLIGHT_WAIT_SECONDS must be a non-negative integer, got {raw!r}")
     return value
 
 

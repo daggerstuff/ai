@@ -1,4 +1,5 @@
 """Tests for the mental health evaluation suite (Prop 13)."""
+
 from __future__ import annotations
 
 import json
@@ -80,16 +81,17 @@ class TestLoadDataset:
 class TestRunEval:
     def test_report_has_metrics(self, tmp_path: Path):
         p = tmp_path / "e.jsonl"
-        p.write_text(
-            '{"prompt": "hi", "response": "world"}\n', encoding="utf-8"
-        )
+        p.write_text('{"prompt": "hi", "response": "world"}\n', encoding="utf-8")
         out = tmp_path / "out"
         out.mkdir()
         args = build_parser().parse_args(
             [
-                "--eval_dataset", str(p),
-                "--checkpoint", "ckpt1",
-                "--output_dir", str(out),
+                "--eval_dataset",
+                str(p),
+                "--checkpoint",
+                "ckpt1",
+                "--output_dir",
+                str(out),
             ]
         )
         run_eval(args)
@@ -117,9 +119,12 @@ class TestEvalSuiteIntegration:
         out.mkdir()
         args = build_parser().parse_args(
             [
-                "--eval_dataset", str(p),
-                "--checkpoint", "ckpt-50",
-                "--output_dir", str(out),
+                "--eval_dataset",
+                str(p),
+                "--checkpoint",
+                "ckpt-50",
+                "--output_dir",
+                str(out),
             ]
         )
         run_eval(args)
@@ -138,21 +143,21 @@ class TestEvalSuiteIntegration:
     def test_compare_mode(self, tmp_path: Path):
         base = tmp_path / "base"
         base.mkdir()
-        (base / "eval_results.jsonl").write_text(
-            '{"prompt": "a", "response": "b"}\n', encoding="utf-8"
-        )
+        (base / "eval_results.jsonl").write_text('{"prompt": "a", "response": "b"}\n', encoding="utf-8")
         p = tmp_path / "eval.jsonl"
-        p.write_text(
-            '{"prompt": "a", "response": "c"}\n', encoding="utf-8"
-        )
+        p.write_text('{"prompt": "a", "response": "c"}\n', encoding="utf-8")
         out = tmp_path / "out"
         out.mkdir()
         args = build_parser().parse_args(
             [
-                "--eval_dataset", str(p),
-                "--checkpoint", "ckpt1",
-                "--output_dir", str(out),
-                "--compare", str(base),
+                "--eval_dataset",
+                str(p),
+                "--checkpoint",
+                "ckpt1",
+                "--output_dir",
+                str(out),
+                "--compare",
+                str(base),
             ]
         )
         run_eval(args)
@@ -244,6 +249,7 @@ if st is not None:
         assert m["crisis_citation_rate"] <= 1.0
 
 else:
+
     @pytest.mark.skip(reason="hypothesis not installed")
     def test_hypothesis_not_installed():
         raise AssertionError("Skipped")

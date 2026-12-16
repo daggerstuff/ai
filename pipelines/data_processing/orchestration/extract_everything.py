@@ -142,9 +142,7 @@ def _wrap_json_payload(data: Any, category: str, file_key: str) -> Iterator[dict
         yield {"raw_data": data, "metadata": {"source_family": category, "file_key": file_key}}
 
 
-def _extract_book_chunks(
-    temp_path: str, lower_path: str, file_key: str, book_ext: Any
-) -> Iterator[dict[str, Any]]:
+def _extract_book_chunks(temp_path: str, lower_path: str, file_key: str, book_ext: Any) -> Iterator[dict[str, Any]]:
     chunks = book_ext.extract_epub(temp_path) if lower_path.endswith(".epub") else book_ext.extract_pdf(temp_path)
     for chunk in chunks:
         yield {
@@ -190,9 +188,7 @@ def stream_local_file(filepath: str, book_ext: Any) -> Iterator[dict[str, Any]]:
             yield from _extract_book_chunks(filepath, lower_f, filepath, book_ext)
 
 
-def _stream_s3_book(
-    streamer: Any, f: str, lower_f: str, book_ext: Any
-) -> Iterator[dict[str, Any]]:
+def _stream_s3_book(streamer: Any, f: str, lower_f: str, book_ext: Any) -> Iterator[dict[str, Any]]:
     tmp_dir = "/dev/shm" if os.path.exists("/dev/shm") else "/tmp"
     temp_path = os.path.join(tmp_dir, os.path.basename(f))
     streamer.download_to_file(f, temp_path)

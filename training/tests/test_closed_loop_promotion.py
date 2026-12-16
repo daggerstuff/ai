@@ -42,6 +42,7 @@ def in_memory_db():
     Uses a temp file to ensure a single database instance across connections.
     """
     import tempfile
+
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
         db_path = f.name
     engine = create_engine(f"sqlite:///{db_path}", connect_args={"check_same_thread": False})
@@ -469,9 +470,10 @@ class TestCLIEntryPoint:
         """run_once() is callable as CLI entry point."""
         from training.coaching_safety import closed_loop_promotion
 
-        with patch.object(
-            ClosedLoopPromotionService, "_get_db_engine", return_value=in_memory_db
-        ), patch.object(closed_loop_promotion, "run_once") as mock_run:
+        with (
+            patch.object(ClosedLoopPromotionService, "_get_db_engine", return_value=in_memory_db),
+            patch.object(closed_loop_promotion, "run_once") as mock_run,
+        ):
             mock_run.return_value = {"received": 0, "validated": 0, "rejected": 0, "merged": 0, "reasons": {}}
             result = closed_loop_promotion.run_once()
         assert mock_run.called or result is not None

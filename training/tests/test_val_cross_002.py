@@ -21,7 +21,7 @@ def test_val_cross_002_borderline_routing_to_annotation_queue():
         # Create a sample with borderline score
         sample = {
             "instruction": "Test instruction about CBT techniques",
-            "output": "Let's explore your thought patterns using cognitive restructuring."
+            "output": "Let's explore your thought patterns using cognitive restructuring.",
         }
 
         # Mock the ClinicalValidityJudge.score to return borderline score (0.55)
@@ -73,10 +73,7 @@ def test_val_cross_002_non_borderline_samples_not_routed():
 
     for score, expected_classification in test_cases:
         with patch("requests.post") as mock_post:
-            sample = {
-                "instruction": "Test instruction",
-                "output": "Test output"
-            }
+            sample = {"instruction": "Test instruction", "output": "Test output"}
 
             with (
                 patch("training.sdg_pipeline.ClinicalValidityJudge.score", return_value=score),
@@ -113,10 +110,7 @@ def test_val_cross_002_api_failure_graceful_handling():
     mock_response.text = "Internal Server Error"
 
     with patch("requests.post", return_value=mock_response):
-        sample = {
-            "instruction": "Test instruction",
-            "output": "Test output with therapeutic content"
-        }
+        sample = {"instruction": "Test instruction", "output": "Test output with therapeutic content"}
 
         with (
             patch("training.sdg_pipeline.ClinicalValidityJudge.score", return_value=0.55),

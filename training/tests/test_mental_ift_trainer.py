@@ -1,6 +1,5 @@
 """Tests for mental health IFT trainer."""
 
-
 from ai.training.mental_ift_trainer import IFTConfig, MentalHealthIFTTrainer
 
 
