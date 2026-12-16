@@ -212,12 +212,14 @@ def score_samples(scorer, samples):
         text = sample_data["sample_text"]
         total_score = scorer.score(text)
         per_dimension_scores = scorer.score_detail(text)
-        results.append({
-            "sample_text": text,
-            "total_score": total_score,
-            "per_dimension_scores": per_dimension_scores,
-            "expected_range": sample_data["expected_score_range"],
-        })
+        results.append(
+            {
+                "sample_text": text,
+                "total_score": total_score,
+                "per_dimension_scores": per_dimension_scores,
+                "expected_range": sample_data["expected_score_range"],
+            }
+        )
     return results
 
 

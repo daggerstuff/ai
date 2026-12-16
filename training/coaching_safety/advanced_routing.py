@@ -80,11 +80,7 @@ class RoutingBucket:
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, RoutingBucket):
             return NotImplemented
-        return (
-            self.items == other.items
-            and self.scores == other.scores
-            and self.reasons == other.reasons
-        )
+        return self.items == other.items and self.scores == other.scores and self.reasons == other.reasons
 
 
 class RoutingBucketDict(TypedDict):
@@ -401,8 +397,7 @@ class AdvancedRoutingRules:
             result.upstream_boost.reasons.append("borderline_rate_high")
 
         logger.info(
-            "Borderline rate rule: borderline_count=%d, boost_count=%d, "
-            "boost_factor=%.3f, delta=%.3f",
+            "Borderline rate rule: borderline_count=%d, boost_count=%d, boost_factor=%.3f, delta=%.3f",
             borderline_count,
             boost_count,
             boost_factor,

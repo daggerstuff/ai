@@ -357,7 +357,7 @@ class ClosedLoopPromotionService:
             # Parse per_dimension_scores from JSON string
             try:
                 per_dimension_scores = json.loads(item.per_dimension_scores)
-            except (json.JSONDecodeError, TypeError):
+            except json.JSONDecodeError, TypeError:
                 per_dimension_scores = {}
 
             rejection_reason = None

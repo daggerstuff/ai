@@ -194,6 +194,7 @@ class TestHybridChunks:
         chunks = _hybrid_chunks(LONG_UNBROKEN_TEXT, chunk_words=100)
         assert len(chunks) >= EXPECTED_TWO_RECORDS
         assert all(chunk["pairing_strategy"] == "segment_chunk" for chunk in chunks)
+
     def test_split_sentences_handles_punctuation(self):
         sentences = _split_sentences("First idea. Second idea! Third idea?")
         assert sentences == ["First idea.", "Second idea!", "Third idea?"]

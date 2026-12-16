@@ -319,7 +319,9 @@ def _load_chatml_records(chatml_files: list[Path], system_prompt: str) -> list[d
     return records
 
 
-def _check_and_report_gates(splits: dict[str, list[dict[str, Any]]], ratio: tuple[int, int, int], *, skip: bool) -> bool:
+def _check_and_report_gates(
+    splits: dict[str, list[dict[str, Any]]], ratio: tuple[int, int, int], *, skip: bool
+) -> bool:
     if skip:
         print("Integrity gates skipped (--no-gates).")
         return True

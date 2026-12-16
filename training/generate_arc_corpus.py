@@ -451,7 +451,9 @@ def _fmt_carry_forward(prior_sessions: list[dict[str, Any]], plan: dict[str, Any
     return "\n".join(blocks)
 
 
-def build_session_prompt(plan: dict[str, Any], n: int, prior_sessions: list[dict[str, Any]], corrective_note: str | None) -> str:
+def build_session_prompt(
+    plan: dict[str, Any], n: int, prior_sessions: list[dict[str, Any]], corrective_note: str | None
+) -> str:
     session = next(s for s in plan["sessions"] if s["n"] == n)
     client = plan["client"]
     parts = [f'ARC: "{plan["title"]}" — session {n} of {len(plan["sessions"])}.']
@@ -863,14 +865,18 @@ def _check_beat_containment(plan: dict[str, Any], n: int, parsed: dict[str, Any]
     return ["beat_content: " + "; ".join(missing_beats[:3])]
 
 
-def _check_tl_and_beat_gates(plan: dict[str, Any], n: int, parsed: dict[str, Any], prior_sessions: list[dict[str, Any]]) -> list[str]:
+def _check_tl_and_beat_gates(
+    plan: dict[str, Any], n: int, parsed: dict[str, Any], prior_sessions: list[dict[str, Any]]
+) -> list[str]:
     return [
         *_check_tl_append_only(parsed, prior_sessions),
         *_check_beat_containment(plan, n, parsed),
     ]
 
 
-def run_mechanical_gates(plan: dict[str, Any], n: int, parsed: dict[str, Any], prior_sessions: list[dict[str, Any]]) -> list[str]:
+def run_mechanical_gates(
+    plan: dict[str, Any], n: int, parsed: dict[str, Any], prior_sessions: list[dict[str, Any]]
+) -> list[str]:
     session = next(s for s in plan["sessions"] if s["n"] == n)
     failures = _check_format_and_ledger_gates(parsed, session["turns"])
     failures.extend(_check_text_surface_gates(parsed))

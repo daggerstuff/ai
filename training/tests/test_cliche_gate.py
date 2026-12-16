@@ -23,6 +23,7 @@ def parametrize(argnames: str, argvalues: list[str]) -> Callable[[Callable[..., 
     decorator: Callable[[Callable[..., None]], Callable[..., None]] = pytest.mark.parametrize(argnames, argvalues)
     return decorator
 
+
 def _record(*messages):
     return {"messages": list(messages)}
 
@@ -504,8 +505,6 @@ def test_assistant_caving_phrase_detected_after_client_quote():
         {"role": "assistant", "content": "I'll stop asking about it, then."},
     )
     assert "caving_phrase_detected: 'i'll stop'" in reject_reason_for_record(record, family="arc_corpus")
-
-
 
 
 def test_record_without_messages_passes():

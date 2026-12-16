@@ -104,12 +104,14 @@ def test_pass_bar_checks_every_declared_metric():
     md = render_markdown([_result(metric_values={"pearson_r": 0.9, "mae": 0.9})], suite)
     assert "(FAIL)" in md
 
+
 def test_leaderboard_sorts_lower_is_better_ascending():
     suite = load_task_suite()
     good = _result(task="age_prediction", metric_values={"mae": 2.0}, model="good")
     bad = _result(task="age_prediction", metric_values={"mae": 20.0}, model="bad")
     md = render_markdown([bad, good], suite)
     assert md.index("`good`") < md.index("`bad`")
+
 
 def test_perturbation_records_rank_by_declared_mae_direction():
     suite = load_task_suite()
@@ -134,13 +136,16 @@ def test_imputation_pass_bar_uses_declared_direction():
     failing = _result(task="imputation", metric_values={"mae_at_30pct": 0.20})
     assert "(FAIL)" in render_markdown([failing], suite)
 
+
 def test_malformed_metric_values_type_rejected():
     with pytest.raises(ResultError, match="dict"):
         _result(metric_values=["mae"])
 
+
 def test_non_string_manifest_hash_rejected():
     with pytest.raises(ResultError, match="string"):
         _result(manifest_hash=123)
+
 
 def test_manifest_hash_deterministic():
     assert manifest_hash({"b": 1, "a": 2}) == manifest_hash('{"a": 2, "b": 1}')

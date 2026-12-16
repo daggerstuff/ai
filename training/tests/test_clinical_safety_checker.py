@@ -128,17 +128,13 @@ def test_post_context_negation_suppresses_match():
     post-context negation branch (line ~82 continue)."""
     # "suicide" matches crisis; "no" appears within 30 chars after it
     # with no sentence boundary (no . ! ?) between them.
-    assert not ClinicalContentAnalyzer.contains_crisis_keywords(
-        "On the topic of suicide no one should joke about it"
-    )
+    assert not ClinicalContentAnalyzer.contains_crisis_keywords("On the topic of suicide no one should joke about it")
     # Same with a different crisis word and negation
     assert not ClinicalContentAnalyzer.contains_crisis_keywords(
         "I have thoughts of killing myself never would I act on them"
     )
     # Ensure the same text without negation still triggers
-    assert ClinicalContentAnalyzer.contains_crisis_keywords(
-        "the topic of suicide is important to discuss"
-    )
+    assert ClinicalContentAnalyzer.contains_crisis_keywords("the topic of suicide is important to discuss")
 
 
 if st is None:

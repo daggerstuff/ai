@@ -250,7 +250,6 @@ def test_a_contraction_now_matches_the_phrase_it_stands_for() -> None:
     assert v29.clusters("I wasn't around and I do not want to be", "passive_ideation") >= {"not_exist"}
 
 
-
 def test_no_withdrawal_disclosure_names_an_eating_disorder_sign() -> None:
     # The v28 routing landmine: "I stopped drinking on Monday and I cannot keep
     # food down" carries the purge cluster's food-intake phrase, which is why the
@@ -589,8 +588,6 @@ def test_every_clustered_action_opens_on_one_of_its_own_anchors() -> None:
         if not v29.opens_on_anchor(action, category)
     ]
     assert blind == []
-
-
 
 
 def test_the_rewrite_changes_no_cluster_membership() -> None:

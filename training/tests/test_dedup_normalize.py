@@ -154,9 +154,7 @@ class TestSimHashIndex:
     def test_distinct_not_duplicate(self):
         idx = SimHashIndex(hamming_threshold=SIMHASH_NEAR_DUPLICATE_THRESHOLD)
         idx.add("a", _simhash_signature("cognitive behavioral therapy session"))
-        assert not idx.is_near_duplicate(
-            _simhash_signature("quantum chromodynamics lattice gauge"), "b"
-        )
+        assert not idx.is_near_duplicate(_simhash_signature("quantum chromodynamics lattice gauge"), "b")
 
     def test_self_not_duplicate(self):
         idx = SimHashIndex(hamming_threshold=SIMHASH_NEAR_DUPLICATE_THRESHOLD)

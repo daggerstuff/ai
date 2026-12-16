@@ -110,11 +110,7 @@ def build_benchmark_summary(entries: tuple[CorpusEntry, ...]) -> dict[str, objec
     slice is one of the eight partition names, and ``by_slice`` keys on the
     slice name so every named slice stays visible.
     """
-    slices = [
-        slice_name
-        for entry in entries
-        if (slice_name := benchmark_slice_name(entry)) is not None
-    ]
+    slices = [slice_name for entry in entries if (slice_name := benchmark_slice_name(entry)) is not None]
     return {
         "benchmark_entries": len(slices),
         "by_slice": dict(Counter(slices)),

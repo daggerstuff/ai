@@ -39,6 +39,7 @@ def _make_parser() -> argparse.ArgumentParser:
 # --max_seq_length validation
 # ---------------------------------------------------------------------------
 
+
 def test_max_seq_length_valid_2048():
     args = _make_parser().parse_args(["--data_path", "/tmp/test.json", "--max_seq_length", "2048"])
     assert args.max_seq_length == VALID_MAX_SEQ_LENGTH
@@ -73,11 +74,16 @@ def test_max_seq_length_boundary_8192():
 # --lora_target_modules (MLP modules accepted)
 # ---------------------------------------------------------------------------
 
+
 def test_lora_target_modules_mlp():
-    args = _make_parser().parse_args([
-        "--data_path", "/tmp/test.json",
-        "--lora_target_modules", "gate_proj,up_proj,down_proj",
-    ])
+    args = _make_parser().parse_args(
+        [
+            "--data_path",
+            "/tmp/test.json",
+            "--lora_target_modules",
+            "gate_proj,up_proj,down_proj",
+        ]
+    )
     assert args.lora_target_modules == "gate_proj,up_proj,down_proj"
 
 
@@ -97,6 +103,7 @@ def test_lora_args_registered():
 # ---------------------------------------------------------------------------
 # Full pilot module tests (require trl/peft/transformers)
 # ---------------------------------------------------------------------------
+
 
 def test_safety_checker_disabled():
     """SAFETY CHECKERS DISABLED per user request — SAFETY_CHECKER is None."""

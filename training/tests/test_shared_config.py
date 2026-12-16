@@ -242,6 +242,7 @@ class TestBuildLoraConfig:
         config = build_lora_config(args)
         assert config.task_type == "CAUSAL_LM"
 
+
 # ===================================================================
 # Integration: add_lora_args -> build_lora_config
 # ===================================================================

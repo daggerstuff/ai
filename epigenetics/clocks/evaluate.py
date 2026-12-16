@@ -122,9 +122,7 @@ def stratified_evaluation(
         for g in sorted(groups.dropna().unique()):
             mask = groups == g
             by_group[str(g)] = evaluate_clock(pred[mask], age[mask])
-        evaluable = {
-            g: m for g, m in by_group.items() if math.isfinite(m.get("mae", float("nan")))
-        }
+        evaluable = {g: m for g, m in by_group.items() if math.isfinite(m.get("mae", float("nan")))}
         if evaluable:
             worst_group = max(evaluable, key=lambda g: evaluable[g]["mae"])
             worst_group_mae = evaluable[worst_group]["mae"]

@@ -144,7 +144,7 @@ def import_manual_rows(settings: Settings, rows: list[dict[str, Any]]) -> dict[s
                 continue
             try:
                 parsed = float(cost)
-            except (TypeError, ValueError, OverflowError):
+            except TypeError, ValueError, OverflowError:
                 rejected.append({"index": index, "invalid": "cost_estimate"})
                 continue
             if not math.isfinite(parsed) or parsed < 0:

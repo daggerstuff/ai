@@ -115,9 +115,7 @@ def test_every_partition_name_is_reachable() -> None:
         "benchmark_supervisor_rubrics"
     )
     assert benchmark_slice_name(_entry()) == "benchmark_core"
-    assert benchmark_slice_name(_entry(attributes={"benchmark_slice": "benchmark_crisis"})) == (
-        "benchmark_crisis"
-    )
+    assert benchmark_slice_name(_entry(attributes={"benchmark_slice": "benchmark_crisis"})) == ("benchmark_crisis")
 
     assert reached == set(BENCHMARK_SLICE_NAMES)
 
@@ -260,9 +258,7 @@ def test_non_string_slice_values_are_ignored_not_trusted() -> None:
 
 
 def test_whitespace_is_stripped_from_a_slice_value() -> None:
-    assert benchmark_slice_name(_entry(attributes={"benchmark_slice": " benchmark_crisis "})) == (
-        "benchmark_crisis"
-    )
+    assert benchmark_slice_name(_entry(attributes={"benchmark_slice": " benchmark_crisis "})) == ("benchmark_crisis")
 
 
 def test_classification_is_deterministic_across_calls() -> None:
