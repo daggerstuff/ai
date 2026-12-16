@@ -10,12 +10,11 @@ organization and deployment structure.
 ```
 ai/
 ├── training/                    # Model training, fine-tuning, safety, judges
-│   ├── configs/                # Hyperparameters, infra, model/stage configs
+│   ├── configs/                # Hyperparameters, infra, model configs
 │   ├── scripts/                # Training scripts (gpu, services, sprint8)
 │   ├── tests/                  # Training test suite
 │   ├── rlhf/                   # RLHF / DPO / GRPO trainers
 │   ├── sdg/                    # Synthetic data generation
-│   ├── defense_mechanisms/     # Defense mechanism training
 │   ├── coaching_safety/        # Coaching safety modules
 │   ├── sliced/                 # Stage-sliced datasets (stage1_foundation, stage2_*)
 │   ├── utils/                  # Shared training utilities
@@ -27,8 +26,7 @@ ai/
 │   ├── curated/                # Curated datasets (DVC-tracked)
 │   └── synthetic/              # Synthetic data generation
 ├── benchmarks/                # Benchmarks
-│   ├── *_performance_baseline.json  # CPU/memory/inference benchmark baselines
-│   └── tests/                 # Benchmark tests
+│   └── *_performance_baseline.json  # CPU/memory/inference benchmark baselines
 ├── models/                     # Model artifacts and exports
 │   ├── checkpoints/            # Saved model checkpoints
 │   ├── artifacts/              # Model artifacts
@@ -149,8 +147,7 @@ uv run pytest training/tests/ qa/testing/ tests/training/ tests/pipelines/ tests
 The `--ignore` flag on that command is also declared in the root
 `conftest.py` `collect_ignore` list, so they are enforced locally even when you
 invoke pytest directly. Everything else excluded from collection is declared in
-`pytest.ini` addopts (~46 entries, including
-`tests/test_defense_endpoint.py` and
+`pytest.ini` addopts (~43 entries, including
 `tests/api_tests/test_api_comprehensive.py`, a live-server integration suite
 against endpoints that do not exist in this repo) — running the same command
 locally reproduces the CI set exactly. Note that `pytest.ini` addopts also

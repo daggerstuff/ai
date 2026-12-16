@@ -230,14 +230,10 @@ training/mcp/state/
 training/configs/*
 !training/configs/orpo_axolotl.yaml
 !training/configs/ds_config_zero3.json
-!training/configs/stage_configs/
-training/configs/stage_configs/*
-!training/configs/stage_configs/*.py
 !training/tests/
 training/tests/*
 !training/tests/*.py
 !training/control_plane/
-!training/defense_mechanisms/
 !training/coaching_safety/
 !training/rlhf/
 !training/rlhf/*.py
@@ -270,8 +266,6 @@ whitebat/
 
 # === SCRATCH / TEMP FILES ===
 benchmark*.py
-!training/benchmark.py
-!training/benchmark_runner.py
 !data/synthetic/benchmarks.py
 benchmark_bulk_delete.py
 test_bulk_delete_opt.py

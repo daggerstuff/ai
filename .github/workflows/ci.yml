@@ -47,9 +47,9 @@ jobs:
       # tests/ is the root conformance suite, collected alongside qa/testing/.
       # tests/training/ and tests/pipelines/ are still listed explicitly for
       # continuity; pytest dedupes them by node ID, so tests/ costs no double
-      # count. Two root-level asymmetries (test_defense_endpoint.py and
-      # api_tests/test_api_comprehensive.py) are excluded in pytest.ini addopts,
-      # with the justifications recorded there. research/,
+      # count. One root-level asymmetry (api_tests/test_api_comprehensive.py)
+      # is excluded in pytest.ini addopts, with the justifications recorded
+      # there. research/,
       # pipelines/data_processing/ and tools/utilities/pipelines/ complete the
       # same list (79 files, 1194 tests); tools/utilities/pipelines/
       # test_training_readiness_gates.py stays excluded via pytest.ini addopts.

@@ -13,7 +13,7 @@ on 2\u00d7 A100 per blueprint §2).
 Pipeline stages:
   1. Generate teacher outputs on the training data (offline, once).
   2. Train student with KD loss (MSE logits + CE tokens).
-  3. Evaluate student on benchmark suite (via benchmark_runner).
+  3. Evaluate student on benchmark suite.
 
 Blueprint ref:
   - §2          (cost optimization: pruning + distillation)
