@@ -1,0 +1,156 @@
+# Canonical imprinted-locus panel (PIX-5246)
+#
+# Expected parent-of-origin methylation and expression status for the
+# loci used to validate the imprinting/XCI pipeline. Coordinates are
+# hg19 (GRCh37) unless a build is stated; lift with
+# epigenetics.liftover before use on other builds.
+#
+# Sources:
+# - DMR extents: humanimprints.net DMR_names_and_LRG_identifiers.csv
+#   (same table backing epigenetics/dmr/data/imprinted_dmrs.yaml)
+# - Expression direction: Geneimprint / primary imprinting literature
+#   (Monk et al. 2019 Clin Epigenetics; Bastepe & Juppner 2005 for GNAS)
+#
+# methylated_allele: which parental allele carries the germline DMR
+# methylation ("sperm" = paternal, "oocyte" = maternal).
+# expression: which allele the imprinted transcript is expressed from.
+#   "biallelic" marks deliberate negative controls (unmethylated,
+#   both-allele expression) inside imprinted domains.
+# xci: X-inactivation context where relevant.
+
+version: 1
+panel_id: imprinted_loci_v1
+
+genome_build_default: hg19
+
+loci:
+  - locus_id: h19_igf2_ig_dmr
+    domain: H19/IGF2
+    chrom: chr11
+    dmr_start: 2018812
+    dmr_end: 2024740
+    genome_build: hg19
+    genes: [H19, IGF2]
+    imprinting: germline
+    methylated_allele: sperm
+    expression: {H19: paternal, IGF2: maternal}
+    notes: "ICR1/IG-DMR; canonical ICR. H19 paternally expressed, IGF2 maternally."
+    aliases: [ICR1, IG-DMR, H19 DMR]
+
+  - locus_id: mest_alt_tss_dmr
+    domain: MEST
+    chrom: chr7
+    dmr_start: 130130122
+    dmr_end: 130134388
+    genome_build: hg19
+    genes: [MEST, MESTIT1]
+    imprinting: germline
+    methylated_allele: oocyte
+    expression: {MEST: paternal, MESTIT1: paternal}
+    notes: "MEST:alt-TSS-DMR, oocyte gDMR, 226 CpGs. MEST paternally expressed."
+    aliases: [PEG1, MESTIT1]
+
+  - locus_id: peg3_tss_dmr
+    domain: PEG3
+    chrom: chr19
+    dmr_start: 57348493
+    dmr_end: 57353271
+    genome_build: hg19
+    genes: [PEG3, ZIM2]
+    imprinting: germline
+    methylated_allele: oocyte
+    expression: {PEG3: paternal, ZIM2: paternal}
+    notes: "PEG3:TSS-DMR, oocyte gDMR, 221 CpGs."
+    aliases: [ZIM2, ZNF904]
+
+  - locus_id: snrpn_int1_dmr1
+    domain: SNRPN (Prader-Willi/Angelman)
+    chrom: chr15
+    dmr_start: 25093008
+    dmr_end: 25093829
+    genome_build: hg19
+    genes: [SNRPN, NDN, MAGEL2]
+    imprinting: germline
+    methylated_allele: oocyte
+    expression: {SNRPN: paternal, NDN: paternal, MAGEL2: paternal}
+    notes: "SNRPN:Int1-DMR1, oocyte methylated; paternal expression of the PWS cluster."
+    aliases: [PWS/AS ICR, Int1-DMR1]
+
+  - locus_id: snrpn_alt_tss_dmr
+    domain: SNRPN (Prader-Willi/Angelman)
+    chrom: chr15
+    dmr_start: 25068564
+    dmr_end: 25069481
+    genome_build: hg19
+    genes: [SNRPN]
+    imprinting: germline
+    methylated_allele: oocyte
+    expression: {SNRPN: paternal}
+    notes: "SNRPN:alt-TSS-DMR; secondary (non-germline) DMR per humanimprints."
+    aliases: [alt-TSS-DMR]
+
+  - locus_id: gnas_nesp_tss_dmr
+    domain: GNAS
+    chrom: chr20
+    dmr_start: 57414039
+    dmr_end: 57418612
+    genome_build: hg19
+    genes: [GNAS, NESP55]
+    imprinting: germline
+    methylated_allele: sperm
+    expression: {NESP55: maternal, Gsalpha: biallelic}
+    notes: >
+      GNAS-NESP:TSS-DMR, paternally methylated (257 CpGs). NESP55 is
+      maternally expressed; the Gs-alpha promoter is unmethylated and
+      biallelic in most tissues — included as an in-domain control.
+    aliases: [NESP55 DMR]
+
+  - locus_id: gnas_as1_tss_dmr
+    domain: GNAS
+    chrom: chr20
+    dmr_start: 57425649
+    dmr_end: 57428033
+    genome_build: hg19
+    genes: [GNAS, GNAS-AS1]
+    imprinting: germline
+    methylated_allele: oocyte
+    expression: {GNAS-AS1: paternal}
+    notes: "GNAS-AS1:TSS-DMR, oocyte gDMR, 128 CpGs."
+    aliases: [NESP-AS]
+
+  - locus_id: gnas_ab_tss_dmr
+    domain: GNAS
+    chrom: chr20
+    dmr_start: 57463265
+    dmr_end: 57465201
+    genome_build: hg19
+    genes: [GNAS]
+    imprinting: germline
+    methylated_allele: oocyte
+    expression: {"A/B": paternal, Gsalpha: biallelic}
+    notes: "GNAS A/B:TSS-DMR; A/B transcript paternally expressed, maternal allele methylated."
+    aliases: [1A DMR, exon A/B]
+
+# X-inactivation panel (female cells)
+#
+# XIST is expressed from the inactive X (Xi); its promoter is
+# unmethylated on Xi and methylated on the active X (Xa). Escape genes
+# (e.g. KDM6A/UTX, EIF2S3, ZFX) remain biallelic in females.
+xci:
+  species: human
+  genome_build: hg19
+  xist:
+    chrom: chrX
+    tss_start: 73040491
+    tss_end: 73041000
+    description: "XIST promoter window at the X-inactivation centre (Xq13.2)"
+  escape_genes:
+    - KDM6A
+    - EIF2S3
+    - ZFX
+    - KDM5C
+  subject_sex_required: true
+  notes: >
+    In 46,XX somatic cells one X is inactivated at random (or skewed);
+    XIST promoter methylation marks the ACTIVE X. Escape genes stay
+    biallelic. In 46,XY cells there is no XCI and XIST should be silent.
