@@ -1,0 +1,18 @@
+{
+  "dataset_ref": "synthetic_asm_v1",
+  "git_sha": "",
+  "manifest_hash": "572bdcd53426d84b7fef7c3dcd8b17aa4d476684626fe494eb65b830d4a39e1b",
+  "metric_values": {
+    "concordance_rate": 0.9449715370018975,
+    "n_loci": 8.0,
+    "n_samples": 80.0,
+    "unresolved_rate": 0.1765625,
+    "xci_xi_accuracy": 1.0
+  },
+  "model": "asm_pipeline_v1",
+  "notes": "canonical panel=imprinted_loci_v1; discordance includes planted LOI; unresolved reasons logged not guessed",
+  "seed": 0,
+  "split_id": "imprint_panel_seed0",
+  "split_type": "canonical_panel",
+  "task": "imprinting_xci_validation"
+}
