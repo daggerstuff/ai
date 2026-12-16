@@ -22,6 +22,12 @@ from training.dpo_trainer import (
     save_metrics,
 )
 
+PREFERENCE_PAIR_COUNT = 25
+DEFAULT_DPO_BETA = 0.1
+EXPECTED_TRAIN_LOSS = 0.5
+DEFAULT_LORA_R = 8
+DEFAULT_LORA_ALPHA = 16
+
 
 class TestLoadPreferenceDataset:
 
@@ -34,14 +40,14 @@ class TestLoadPreferenceDataset:
         data_path = tmp_path / "pairs.jsonl"
         records = [
             {"prompt": f"Q{i}", "chosen": f"Good answer {i}", "rejected": f"Bad answer {i}"}
-            for i in range(25)
+            for i in range(PREFERENCE_PAIR_COUNT)
         ]
         self._make_jsonl(data_path, records)
 
         result = load_preference_dataset(
             data_path, 1024, logging.getLogger("test"),
         )
-        assert len(result) == 25
+        assert len(result) == PREFERENCE_PAIR_COUNT
 
     def test_includes_all_records(self, tmp_path: Path):
         """Safety filter disabled — all records pass through including crisis content."""
@@ -201,14 +207,14 @@ class TestCheckpointVerificationCallback:
 class TestSaveMetrics:
 
     def test_saves_metrics_json(self, tmp_path: Path):
-        metrics = {"train_loss": 0.5, "train_runtime": 100.0}
-        save_metrics(tmp_path, metrics, beta=0.1)
+        metrics = {"train_loss": EXPECTED_TRAIN_LOSS, "train_runtime": 100.0}
+        save_metrics(tmp_path, metrics, beta=DEFAULT_DPO_BETA)
 
         metrics_path = tmp_path / "dpo_metrics.json"
         assert metrics_path.exists()
         report = json.loads(metrics_path.read_text(encoding="utf-8"))
-        assert report["beta"] == 0.1
-        assert report["metrics"]["train_loss"] == 0.5
+        assert report["beta"] == DEFAULT_DPO_BETA
+        assert report["metrics"]["train_loss"] == EXPECTED_TRAIN_LOSS
         assert "generated_at" in report
 
 
@@ -222,7 +228,7 @@ class TestBuildParser:
             "--base_model_checkpoint", "model",
             "--output_dir", "/tmp/out",
         ])
-        assert args.beta == 0.1
+        assert args.beta == DEFAULT_DPO_BETA
 
     def test_lora_args_registered(self):
         from training.dpo_trainer import build_parser
@@ -232,8 +238,8 @@ class TestBuildParser:
             "--base_model_checkpoint", "model",
             "--output_dir", "/tmp/out",
         ])
-        assert args.lora_r == 8
-        assert args.lora_alpha == 16
+        assert args.lora_r == DEFAULT_LORA_R
+        assert args.lora_alpha == DEFAULT_LORA_ALPHA
 
 
 # ---------------------------------------------------------------------------

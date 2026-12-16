@@ -21,6 +21,8 @@ from training.pixelated_production_pilot import (
 )
 from training.shared_config import build_lora_config
 
+VALID_MAX_SEQ_LENGTH = 2048
+
 # ---------------------------------------------------------------------------
 # _build_arg_parser / --max_seq_length validation
 # ---------------------------------------------------------------------------
@@ -52,7 +54,7 @@ class TestSftSeqLengthArgparse:
             "--output_dir", "/tmp/output",
             "--max_seq_length", "2048",
         ])
-        assert args.max_seq_length == 2048
+        assert args.max_seq_length == VALID_MAX_SEQ_LENGTH
 
 
 # ---------------------------------------------------------------------------

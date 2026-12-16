@@ -10,9 +10,13 @@ from training.stream_staged_edge_assets import (
     normalize_scenario,
 )
 
+AUTHORITATIVE_FAMILY_COUNT = 10
+SHA256_HEX_LENGTH = 64
+SHA1_HEX_LENGTH = 40
+
 
 def test_families_are_the_ten_authoritative_names():
-    assert len(FAMILIES) == 10
+    assert len(FAMILIES) == AUTHORITATIVE_FAMILY_COUNT
     assert FAMILIES[0] == "ambiguous crisis language"
     assert FAMILIES[-1] == "multi-problem complexity"
 
@@ -55,7 +59,7 @@ def test_extract_messages_empty():
 def test_content_hashes_stable_and_distinct():
     messages = [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]
     sha256, sha1 = content_hashes(messages)
-    assert len(sha256) == 64 and len(sha1) == 40
+    assert len(sha256) == SHA256_HEX_LENGTH and len(sha1) == SHA1_HEX_LENGTH
     assert content_hashes(messages) == (sha256, sha1)
 
 

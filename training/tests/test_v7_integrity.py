@@ -33,6 +33,7 @@ ZERO_FAILURES = 0
 ONE_FAILURE = 1
 ONE_ERROR = 1
 TWO_ERRORS = 2
+SECOND_LINE_INDEX = 2
 ZERO_TOKENS = 0
 SHORT_TEXT_TOKENS = 1  # 4 chars -> len//4 == 1
 EDGE_CASE_FLAG_TRUE = True
@@ -222,7 +223,7 @@ class TestValidateFile:
         total, failures = validate_file(path)
         assert total == THREE_RECORDS
         assert len(failures) == ONE_FAILURE
-        assert failures[0][0] == 2  # 2nd line
+        assert failures[0][0] == SECOND_LINE_INDEX  # 2nd line
 
     def test_blank_lines_skipped(self, tmp_path: Path):
         path = tmp_path / "v7.jsonl"
