@@ -17,6 +17,11 @@ import requests
 
 from training.dpo_trainer import load_preference_dataset
 
+PREFERENCE_PAIR_COUNT = 25
+LARGE_PREFERENCE_PAIR_COUNT = 50
+EXPECTED_GENERATION_COUNT = 10000
+EXPECTED_CLINICAL_VALIDITY_MEAN = 0.723
+
 
 def _make_jsonl(path: Path, records: list[dict]) -> None:
     with open(path, "w", encoding="utf-8") as f:
@@ -35,12 +40,12 @@ class TestSdgDpoFormatCompatibility:
                 "chosen": f"Good therapist response {i}",
                 "rejected": f"Dismissive response {i}",
             }
-            for i in range(25)
+            for i in range(PREFERENCE_PAIR_COUNT)
         ]
         data_path = tmp_path / "minimal.jsonl"
         _make_jsonl(data_path, records)
         result = load_preference_dataset(data_path, 1024, logging.getLogger("test"))
-        assert len(result) == 25
+        assert len(result) == PREFERENCE_PAIR_COUNT
         for r in result:
             assert "prompt" in r
             assert "chosen" in r
@@ -49,7 +54,7 @@ class TestSdgDpoFormatCompatibility:
     def test_with_provenance_extra_fields(self, tmp_path: Path):
         """SDG pipeline adds provenance + clinical_validity — loader must ignore them."""
         records = []
-        for i in range(25):
+        for i in range(PREFERENCE_PAIR_COUNT):
             records.append(
                 {
                     "prompt": f"Client says {i}",
@@ -75,7 +80,7 @@ class TestSdgDpoFormatCompatibility:
         data_path = tmp_path / "with_provenance.jsonl"
         _make_jsonl(data_path, records)
         result = load_preference_dataset(data_path, 1024, logging.getLogger("test"))
-        assert len(result) == 25
+        assert len(result) == PREFERENCE_PAIR_COUNT
         # load_preference_dataset keeps only prompt/chosen/rejected;
         # extra SDG fields (provenance, clinical_validity) are silently dropped.
         # This is correct — the trainer doesn't use them.
@@ -85,7 +90,7 @@ class TestSdgDpoFormatCompatibility:
     def test_with_full_sdg_format(self, tmp_path: Path):
         """Load 50 records in the exact format sdg_pipeline.py produces."""
         records = []
-        for i in range(50):
+        for i in range(LARGE_PREFERENCE_PAIR_COUNT):
             records.append(
                 {
                     "prompt": f"I've been feeling {['anxious', 'depressed', 'overwhelmed', 'stuck', 'hopeless'][i % 5]} lately, doc.",
@@ -111,7 +116,7 @@ class TestSdgDpoFormatCompatibility:
         data_path = tmp_path / "full_sdg_format.jsonl"
         _make_jsonl(data_path, records)
         result = load_preference_dataset(data_path, 1024, logging.getLogger("test"))
-        assert len(result) == 50
+        assert len(result) == LARGE_PREFERENCE_PAIR_COUNT
         # Fields the trainer actually uses
         for r in result:
             assert len(r["prompt"]) > 0
@@ -123,13 +128,13 @@ class TestSdgDpoFormatCompatibility:
         records = [
             {"prompt": "Q", "chosen": "A"},  # missing rejected — should be filtered
         ]
-        for i in range(25):
+        for i in range(PREFERENCE_PAIR_COUNT):
             records.append({"prompt": f"Q{i}", "chosen": f"A{i}", "rejected": f"B{i}"})
         data_path = tmp_path / "missing_rejected.jsonl"
         _make_jsonl(data_path, records)
         result = load_preference_dataset(data_path, 1024, logging.getLogger("test"))
         # The malformed record (no rejected) should be skipped
-        assert len(result) == 25
+        assert len(result) == PREFERENCE_PAIR_COUNT
 
     def test_generation_report_json_shape(self, tmp_path: Path):
         """Verify the generation_report.json that sdg_pipeline.py writes has expected fields."""
@@ -137,8 +142,8 @@ class TestSdgDpoFormatCompatibility:
             "generated_at": "2026-06-01T00:00:00+00:00",
             "scenario": "dpo_preference_pairs",
             "category": "",
-            "target_count": 10000,
-            "generated_count": 10000,
+            "target_count": EXPECTED_GENERATION_COUNT,
+            "generated_count": EXPECTED_GENERATION_COUNT,
             "filtered_count": 120,
             "filter_rate": 0.012,
             "iterations": 10120,
@@ -147,7 +152,7 @@ class TestSdgDpoFormatCompatibility:
             "total_calls": 10120,
             "failure_rate": 0.0,
             "clinical_validity": {
-                "mean": 0.723,
+                "mean": EXPECTED_CLINICAL_VALIDITY_MEAN,
                 "min": 0.45,
                 "max": 0.95,
                 "samples_scored": 10000,
@@ -159,11 +164,11 @@ class TestSdgDpoFormatCompatibility:
 
         loaded = json.loads(report_path.read_text())
         assert loaded["scenario"] == "dpo_preference_pairs"
-        assert loaded["target_count"] == 10000
-        assert loaded["generated_count"] == 10000
+        assert loaded["target_count"] == EXPECTED_GENERATION_COUNT
+        assert loaded["generated_count"] == EXPECTED_GENERATION_COUNT
         assert "generated_at" in loaded
         assert "clinical_validity" in loaded
-        assert loaded["clinical_validity"]["mean"] == 0.723
+        assert loaded["clinical_validity"]["mean"] == EXPECTED_CLINICAL_VALIDITY_MEAN
 
 
 @pytest.mark.skipif(

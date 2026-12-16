@@ -12,6 +12,14 @@ import pytest
 
 from training.shared_config import add_lora_args
 
+DEFAULT_MAX_SEQ_LENGTH = 1024
+VALID_MAX_SEQ_LENGTH = 2048
+MIN_ACCEPTED_SEQ_LENGTH = 512
+MAX_ACCEPTED_SEQ_LENGTH = 8192
+DEFAULT_LORA_R = 8
+DEFAULT_LORA_ALPHA = 16
+DEFAULT_LORA_DROPOUT = 0.05
+
 
 def _make_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
@@ -19,7 +27,7 @@ def _make_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--max_seq_length",
         type=int,
-        default=1024,
+        default=DEFAULT_MAX_SEQ_LENGTH,
         choices=range(512, 8193),
         help="Max token sequence length.",
     )
@@ -33,12 +41,12 @@ def _make_parser() -> argparse.ArgumentParser:
 
 def test_max_seq_length_valid_2048():
     args = _make_parser().parse_args(["--data_path", "/tmp/test.json", "--max_seq_length", "2048"])
-    assert args.max_seq_length == 2048
+    assert args.max_seq_length == VALID_MAX_SEQ_LENGTH
 
 
 def test_max_seq_length_default_1024():
     args = _make_parser().parse_args(["--data_path", "/tmp/test.json"])
-    assert args.max_seq_length == 1024
+    assert args.max_seq_length == DEFAULT_MAX_SEQ_LENGTH
 
 
 def test_max_seq_length_below_range():
@@ -53,12 +61,12 @@ def test_max_seq_length_above_range():
 
 def test_max_seq_length_boundary_512():
     args = _make_parser().parse_args(["--data_path", "/tmp/test.json", "--max_seq_length", "512"])
-    assert args.max_seq_length == 512
+    assert args.max_seq_length == MIN_ACCEPTED_SEQ_LENGTH
 
 
 def test_max_seq_length_boundary_8192():
     args = _make_parser().parse_args(["--data_path", "/tmp/test.json", "--max_seq_length", "8192"])
-    assert args.max_seq_length == 8192
+    assert args.max_seq_length == MAX_ACCEPTED_SEQ_LENGTH
 
 
 # ---------------------------------------------------------------------------
@@ -80,9 +88,9 @@ def test_lora_target_modules_default():
 
 def test_lora_args_registered():
     args = _make_parser().parse_args(["--data_path", "/tmp/test.json"])
-    assert args.lora_r == 8
-    assert args.lora_alpha == 16
-    assert args.lora_dropout == 0.05
+    assert args.lora_r == DEFAULT_LORA_R
+    assert args.lora_alpha == DEFAULT_LORA_ALPHA
+    assert args.lora_dropout == DEFAULT_LORA_DROPOUT
     assert args.lora_bias == "none"
 
 

@@ -10,6 +10,8 @@ from ai.training.mental_health_instruction_dataset import (
     build_default_dataset,
 )
 
+MIN_DEFAULT_DATASET_EXAMPLES = 500
+
 
 def test_build_from_seed_vignettes():
     builder = MentalHealthInstructionDatasetBuilder(seed=42)
@@ -52,10 +54,10 @@ def test_save_alpaca_format():
 
 def test_build_default_dataset():
     with tempfile.TemporaryDirectory() as tmp:
-        train_path, val_path = build_default_dataset(output_dir=tmp, min_examples=500)
+        train_path, val_path = build_default_dataset(output_dir=tmp, min_examples=MIN_DEFAULT_DATASET_EXAMPLES)
         train_count = sum(1 for _ in open(train_path))
         val_count = sum(1 for _ in open(val_path))
-        assert train_count + val_count >= 500
+        assert train_count + val_count >= MIN_DEFAULT_DATASET_EXAMPLES
 
 
 def test_to_chat_format():

@@ -15,6 +15,12 @@ from training.transcript_fetcher import (
     build_parser,
 )
 
+MAX_SLUG_LENGTH = 120
+EXPECTED_URL_COUNT = 2
+DEFAULT_RATE_LIMIT_SECONDS = 2.0
+CUSTOM_RATE_LIMIT_SECONDS = 5.0
+CUSTOM_MAX_URLS = 10
+
 # ---------------------------------------------------------------------------
 # _clean_subtitle
 # ---------------------------------------------------------------------------
@@ -138,7 +144,7 @@ class TestSlugify:
 
     def test_truncation(self):
         long = "a" * 200
-        assert len(_slugify(long)) == 120
+        assert len(_slugify(long)) == MAX_SLUG_LENGTH
 
     def test_multiple_hyphens_spaces(self):
         assert _slugify("foo   bar---baz") == "foo_bar_baz"
@@ -163,7 +169,7 @@ class TestReadUrls:
         url_file = tmp_path / "urls.txt"
         url_file.write_text("# comment\n\nhttps://youtube.com/watch?v=1\n  \nhttps://youtube.com/watch?v=2\n")
         urls = _read_urls(url_file)
-        assert len(urls) == 2
+        assert len(urls) == EXPECTED_URL_COUNT
 
     def test_missing_file_exits(self, tmp_path):
         with pytest.raises(SystemExit):
@@ -191,7 +197,7 @@ class TestBuildParser:
         args = parser.parse_args(["--url_file", "urls.txt"])
         assert args.output_dir == "training/data/transcripts"
         assert args.lang == "en"
-        assert args.rate_limit == 2.0
+        assert args.rate_limit == DEFAULT_RATE_LIMIT_SECONDS
         assert args.max_urls == 0
 
     def test_custom_values(self):
@@ -206,8 +212,8 @@ class TestBuildParser:
         assert args.url_file == "my_urls.txt"
         assert args.output_dir == "data/subs"
         assert args.lang == "de"
-        assert args.rate_limit == 5.0
-        assert args.max_urls == 10
+        assert args.rate_limit == CUSTOM_RATE_LIMIT_SECONDS
+        assert args.max_urls == CUSTOM_MAX_URLS
 
 
 # ---------------------------------------------------------------------------

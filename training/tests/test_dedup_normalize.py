@@ -35,6 +35,8 @@ from training.dedup_normalize import (
 TWO_INPUT_RECORDS = 2
 EXPECTED_OUTPUT_MESSAGE_COUNT = 2
 SHARD_EXPECT_5_RECORDS_SIZE2 = 3
+SIMHASH_BIT_WIDTH = 64
+SIMHASH_NEAR_DUPLICATE_THRESHOLD = 3
 
 
 class TestJaccardSimilarity:
@@ -118,13 +120,13 @@ class TestSimHash:
     def test_hamming_bounded(self):
         a = _simhash_signature("CBT is a therapeutic approach")
         b = _simhash_signature("DBT is a therapeutic approach")
-        assert 0 <= _hamming_distance(a, b) <= 64
+        assert 0 <= _hamming_distance(a, b) <= SIMHASH_BIT_WIDTH
 
     def test_reordered_words_same_signature(self):
         # SimHash is order-insensitive (token bag): reordering gives identical sig.
         a = _simhash_signature("CBT reframes negative automatic thoughts")
         b = _simhash_signature("automatic thoughts negative reframes CBT")
-        assert _hamming_distance(a, b) <= 3
+        assert _hamming_distance(a, b) <= SIMHASH_NEAR_DUPLICATE_THRESHOLD
 
     def test_case_and_whitespace_insensitive(self):
         base = _simhash_signature("CBT reframes negative automatic thoughts")
@@ -134,7 +136,7 @@ class TestSimHash:
     def test_dissimilar_texts_large_hamming(self):
         a = _simhash_signature("cognitive behavioral therapy session notes")
         b = _simhash_signature("quantum chromodynamics lattice gauge theory")
-        assert _hamming_distance(a, b) > 3
+        assert _hamming_distance(a, b) > SIMHASH_NEAR_DUPLICATE_THRESHOLD
 
     def test_empty_text_zero_signature(self):
         assert _simhash_signature("") == 0
@@ -143,21 +145,21 @@ class TestSimHash:
 class TestSimHashIndex:
     def test_near_duplicate_detected(self):
         # Reordered tokens = near-identical SimHash (order-insensitive).
-        idx = SimHashIndex(hamming_threshold=3)
+        idx = SimHashIndex(hamming_threshold=SIMHASH_NEAR_DUPLICATE_THRESHOLD)
         text_a = "CBT reframes negative automatic thoughts in depressed clients"
         text_b = "depressed clients CBT reframes negative automatic thoughts in"
         idx.add("a", _simhash_signature(text_a))
         assert idx.is_near_duplicate(_simhash_signature(text_b), "b")
 
     def test_distinct_not_duplicate(self):
-        idx = SimHashIndex(hamming_threshold=3)
+        idx = SimHashIndex(hamming_threshold=SIMHASH_NEAR_DUPLICATE_THRESHOLD)
         idx.add("a", _simhash_signature("cognitive behavioral therapy session"))
         assert not idx.is_near_duplicate(
             _simhash_signature("quantum chromodynamics lattice gauge"), "b"
         )
 
     def test_self_not_duplicate(self):
-        idx = SimHashIndex(hamming_threshold=3)
+        idx = SimHashIndex(hamming_threshold=SIMHASH_NEAR_DUPLICATE_THRESHOLD)
         sig = _simhash_signature("hello world")
         idx.add("a", sig)
         assert not idx.is_near_duplicate(sig, "a")

@@ -13,6 +13,8 @@ from pathlib import Path
 
 from training.curate_pipeline import run_pipeline
 
+INPUT_RECORD_COUNT = 2
+
 
 def _write_input(tmp_path: Path, records: list[dict]) -> Path:
     input_path = tmp_path / "input.jsonl"
@@ -57,7 +59,7 @@ def test_run_pipeline_filters_non_english(tmp_path: Path):
     output_dir = tmp_path / "out"
     stats = run_pipeline(str(input_path), str(output_dir), dry_run=True,
                         dedup_store_path=str(tmp_path / "dedup.db"))
-    assert stats.total_read == 2
+    assert stats.total_read == INPUT_RECORD_COUNT
     # One record excluded (non-English), one included.
     assert stats.total_excluded >= 1
     assert stats.total_included >= 1
@@ -77,7 +79,7 @@ def test_run_pipeline_dedup_skips_exact_repeat(tmp_path: Path):
     output_dir = tmp_path / "out"
     stats = run_pipeline(str(input_path), str(output_dir), dry_run=True,
                         dedup_store_path=str(tmp_path / "dedup.db"))
-    assert stats.total_read == 2
+    assert stats.total_read == INPUT_RECORD_COUNT
     assert stats.total_deduped >= 1
 
 

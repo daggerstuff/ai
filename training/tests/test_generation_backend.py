@@ -8,6 +8,16 @@ import pytest
 
 from training import generation_backend as gb
 
+DEFAULT_HOURLY_LIMIT = 10_000
+DEFAULT_HARD_CEILING = 50_000
+RECORD_COUNT_WITHIN_LIMITS = 10
+RECORD_COUNT_AFTER_WINDOW_PRUNE = 5
+RECORD_MANY_BATCH_SIZE = 5
+PROMPT_TOKEN_COUNT = 10
+COMPLETION_TOKEN_COUNT = 5
+TOTAL_TOKEN_COUNT = 15
+OUTPUT_CHAR_COUNT = 5
+
 
 def _mock_response(payload: dict) -> MagicMock:
     response = MagicMock()
@@ -94,14 +104,14 @@ class TestResolveBackend:
 
 class TestModerateGuard:
     def test_defaults_are_moderate_policy(self):
-        assert gb.ModerateGuard.HOURLY_LIMIT == 10_000
-        assert gb.ModerateGuard.HARD_CEILING == 50_000
+        assert gb.ModerateGuard.HOURLY_LIMIT == DEFAULT_HOURLY_LIMIT
+        assert gb.ModerateGuard.HARD_CEILING == DEFAULT_HARD_CEILING
 
     def test_records_within_limits(self):
         guard = gb.ModerateGuard(hourly_limit=10, hard_ceiling=10)
         for _ in range(10):
             guard.record()
-        assert guard.total == 10
+        assert guard.total == RECORD_COUNT_WITHIN_LIMITS
 
     def test_hard_ceiling_triggers(self):
         guard = gb.ModerateGuard(hourly_limit=1000, hard_ceiling=2)
@@ -125,12 +135,12 @@ class TestModerateGuard:
         # Window advanced past 3600s: the first three are pruned, no overrun.
         guard.record()
         guard.record()
-        assert guard.total == 5
+        assert guard.total == RECORD_COUNT_AFTER_WINDOW_PRUNE
 
     def test_record_many_counts_all(self):
         guard = gb.ModerateGuard(hourly_limit=1000, hard_ceiling=10)
-        guard.record_many([object()] * 5)
-        assert guard.total == 5
+        guard.record_many([object()] * RECORD_MANY_BATCH_SIZE)
+        assert guard.total == RECORD_MANY_BATCH_SIZE
 
 
 class TestChatCompletion:
@@ -139,7 +149,7 @@ class TestChatCompletion:
         monkeypatch.setattr(gb, "resolve_backend", lambda: _vllm_backend())
         payload = {
             "choices": [{"message": {"content": "ok"}}],
-            "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            "usage": {"prompt_tokens": PROMPT_TOKEN_COUNT, "completion_tokens": COMPLETION_TOKEN_COUNT},
         }
         session = MagicMock()
         session.post = MagicMock(return_value=_mock_response(payload))
@@ -150,9 +160,9 @@ class TestChatCompletion:
             tuning=gb.CompletionTuning(temperature=0.5, token_counter=counter),
         )
         assert result == "ok"
-        assert counter["prompt_tokens"] == 10
-        assert counter["completion_tokens"] == 5
-        assert counter["total_tokens"] == 15
+        assert counter["prompt_tokens"] == PROMPT_TOKEN_COUNT
+        assert counter["completion_tokens"] == COMPLETION_TOKEN_COUNT
+        assert counter["total_tokens"] == TOTAL_TOKEN_COUNT
 
     @pytest.mark.asyncio
     async def test_429_raises_rate_limit_error(self, monkeypatch):
@@ -180,7 +190,7 @@ class TestObservability:
             model="@cf/deepseek-ai/deepseek-v4-pro-0813",
             metrics={
                 "input_chars": 10,
-                "output_chars": 5,
+                "output_chars": OUTPUT_CHAR_COUNT,
                 "latency_ms": 1.0,
                 "prompt_tokens": 2,
                 "completion_tokens": 3,
@@ -188,7 +198,7 @@ class TestObservability:
         )
         assert result["backend"] == "vllm"
         assert result["model"] == "@cf/deepseek-ai/deepseek-v4-pro-0813"
-        assert result["output_chars"] == 5
+        assert result["output_chars"] == OUTPUT_CHAR_COUNT
 
     def test_init_weave_is_safe_noop(self, monkeypatch):
         monkeypatch.delenv("WANDB_API_KEY", raising=False)

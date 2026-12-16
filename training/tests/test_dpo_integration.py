@@ -60,6 +60,10 @@ _mock_peft.prepare_model_for_kbit_training = lambda model: model
 _mock_peft.LoraConfig = _lora_config
 sys.modules["peft"] = _mock_peft
 
+DPO_BETA = 0.1
+EXPECTED_TRAIN_LOSS = 0.5
+SAVED_METRICS_TRAIN_LOSS = 0.42
+
 
 class TestDPOIntegration:
     def _create_test_dataset(self, path: Path, num_samples: int = 50) -> None:
@@ -84,7 +88,7 @@ class TestDPOIntegration:
         tokenizer_instance.eos_token = "<|endoftext|>"
 
         train_result = MagicMock()
-        train_result.training_loss = 0.5
+        train_result.training_loss = EXPECTED_TRAIN_LOSS
         train_result.metrics = {"train_runtime": 100.0, "train_samples_per_second": 2.5}
 
         with (
@@ -165,8 +169,8 @@ class TestDPOIntegration:
         assert metrics_path.exists()
         metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
         assert "generated_at" in metrics
-        assert metrics["beta"] == 0.1
-        assert metrics["metrics"]["train_loss"] == 0.5
+        assert metrics["beta"] == DPO_BETA
+        assert metrics["metrics"]["train_loss"] == EXPECTED_TRAIN_LOSS
         assert "checkpoint_verification" in metrics["metrics"]
 
         # Verify logs present
@@ -186,22 +190,22 @@ class TestDPOIntegration:
         from training.dpo_trainer import save_metrics
 
         metrics = {
-            "train_loss": 0.42,
+            "train_loss": SAVED_METRICS_TRAIN_LOSS,
             "train_runtime": 150.5,
-            "beta": 0.1,
+            "beta": DPO_BETA,
             "checkpoint_verification": {
                 "adapter_config.json": True,
                 "adapter_model.safetensors": True,
             },
         }
 
-        save_metrics(tmp_path, metrics, beta=0.1)
+        save_metrics(tmp_path, metrics, beta=DPO_BETA)
 
         metrics_path = tmp_path / "dpo_metrics.json"
         assert metrics_path.exists()
         report = json.loads(metrics_path.read_text(encoding="utf-8"))
-        assert report["beta"] == 0.1
-        assert report["metrics"]["train_loss"] == 0.42
+        assert report["beta"] == DPO_BETA
+        assert report["metrics"]["train_loss"] == SAVED_METRICS_TRAIN_LOSS
         assert "generated_at" in report
 
     def test_checkpoint_verification_callback(self, tmp_path: Path):

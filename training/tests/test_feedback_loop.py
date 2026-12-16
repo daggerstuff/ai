@@ -21,13 +21,20 @@ from ai.training.feedback_loop import (
     UpstreamMapping,
 )
 
+SAMPLE_EVALUATED_EXAMPLES = 1000
+SAMPLE_OVERALL_SCORE = 0.65
+CRITICAL_SEVERITY_CONFIDENCE_FLOOR = 0.8
+HIGH_SEVERITY_CONFIDENCE_FLOOR = 0.7
+SAMPLE_PATTERN_FREQUENCY = 0.5
+SAMPLE_MAPPING_CONFIDENCE = 0.75
+
 
 @pytest.fixture
 def sample_evaluation_report() -> dict:
     """Sample evaluation report with memory and quality metrics."""
     return {
-        "evaluated_examples": 1000,
-        "overall_score": 0.65,
+        "evaluated_examples": SAMPLE_EVALUATED_EXAMPLES,
+        "overall_score": SAMPLE_OVERALL_SCORE,
         "memory_metrics": {
             "avg_recall_recall": 0.45,  # Below threshold 0.6
             "avg_recall_precision": 0.52,  # Below threshold 0.5
@@ -241,7 +248,7 @@ class TestUpstreamCauseMapper:
             None,
         )
         assert critical_mapping is not None
-        assert critical_mapping.confidence >= 0.8
+        assert critical_mapping.confidence >= CRITICAL_SEVERITY_CONFIDENCE_FLOOR
 
         # High severity should have high confidence
         high_mapping = next(
@@ -249,7 +256,7 @@ class TestUpstreamCauseMapper:
             None,
         )
         assert high_mapping is not None
-        assert high_mapping.confidence >= 0.7
+        assert high_mapping.confidence >= HIGH_SEVERITY_CONFIDENCE_FLOOR
 
 
 class TestInterventionGenerator:
@@ -366,8 +373,8 @@ class TestFeedbackLoop:
 
         assert isinstance(report, FeedbackReport)
         assert report.evaluation_source == str(sample_evaluation_report_file)
-        assert report.total_evaluated == 1000
-        assert report.overall_score == 0.65
+        assert report.total_evaluated == SAMPLE_EVALUATED_EXAMPLES
+        assert report.overall_score == SAMPLE_OVERALL_SCORE
         assert len(report.failure_patterns) > 0
         assert len(report.upstream_mappings) > 0
         assert len(report.interventions) > 0
@@ -387,7 +394,7 @@ class TestFeedbackLoop:
         with open(report_path) as f:
             saved_report = json.load(f)
 
-        assert saved_report["total_evaluated"] == 1000
+        assert saved_report["total_evaluated"] == SAMPLE_EVALUATED_EXAMPLES
         assert len(saved_report["failure_patterns"]) > 0
         assert len(saved_report["interventions"]) > 0
 
@@ -468,7 +475,7 @@ class TestFailurePatternDataclass:
             description="Test description",
             affected_examples=["ex1", "ex2"],
             severity="high",
-            frequency=0.5,
+            frequency=SAMPLE_PATTERN_FREQUENCY,
             metrics_impacted=["metric1"],
         )
 
@@ -477,7 +484,7 @@ class TestFailurePatternDataclass:
         assert pattern_dict["pattern_id"] == "test_pattern"
         assert pattern_dict["pattern_type"] == "test_type"
         assert pattern_dict["severity"] == "high"
-        assert pattern_dict["frequency"] == 0.5
+        assert pattern_dict["frequency"] == SAMPLE_PATTERN_FREQUENCY
 
 
 class TestDatasetInterventionDataclass:
@@ -522,7 +529,7 @@ class TestUpstreamMappingDataclass:
                 metrics_impacted=["metric"],
             ),
             likely_upstream_domain=UpstreamDomain.REVIEW,
-            confidence=0.75,
+            confidence=SAMPLE_MAPPING_CONFIDENCE,
             root_cause_hypothesis="Test hypothesis",
             evidence=["source1", "source2"],
         )
@@ -530,7 +537,7 @@ class TestUpstreamMappingDataclass:
         mapping_dict = mapping.to_dict()
 
         assert mapping_dict["upstream_domain"] == "review"
-        assert mapping_dict["confidence"] == 0.75
+        assert mapping_dict["confidence"] == SAMPLE_MAPPING_CONFIDENCE
         assert mapping_dict["root_cause_hypothesis"] == "Test hypothesis"
         assert "failure_pattern" in mapping_dict
 
