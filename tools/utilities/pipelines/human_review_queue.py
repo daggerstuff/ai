@@ -33,7 +33,7 @@ import contextlib
 import json
 import uuid
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -580,8 +580,6 @@ class ReviewFeedbackCollector:
         # Filter by lookback if specified
         decisions = self._decisions
         if lookback_days is not None:
-            from datetime import timedelta
-
             cutoff = datetime.now(UTC) - timedelta(days=lookback_days)
             decisions = []
             for d in self._decisions:

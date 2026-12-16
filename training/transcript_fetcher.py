@@ -427,9 +427,7 @@ def run_fetch(args: argparse.Namespace) -> None:
         stats["channels"][channel] = stats["channels"].get(channel, 0) + 1
 
         if rate_limit > 0:
-            import time
-
-            time.sleep(rate_limit)
+            time_mod.sleep(rate_limit)
 
     manifest = {
         "generated_at": time_mod.strftime("%Y-%m-%dT%H:%M:%SZ", time_mod.gmtime()),
