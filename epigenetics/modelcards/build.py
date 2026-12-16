@@ -22,7 +22,7 @@ from epigenetics.modelcards.metadata import MODEL_CARDS, ModelCardMeta
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO_ROOT / "epigenetics" / "results"
 CARDS_DIR = REPO_ROOT / "docs" / "research" / "epigenetics" / "model-cards"
-INDEX_PATH = CARDS_DIR / "README.md"
+INDEX_NAME = "README.md"
 
 _ARM_SEP = "__"
 
@@ -220,6 +220,6 @@ def build_all(results_dir: Path = RESULTS_DIR, out_dir: Path = CARDS_DIR) -> lis
         path.write_text(card)
         written.append(path)
         index_rows.append(f"- [{meta.title}](./{model}.md) *(no leaderboard records yet)*")
-    INDEX_PATH.write_text("\n".join(index_rows) + "\n")
-    written.append(INDEX_PATH)
+    (out_dir / INDEX_NAME).write_text("\n".join(index_rows) + "\n")
+    written.append(out_dir / INDEX_NAME)
     return written

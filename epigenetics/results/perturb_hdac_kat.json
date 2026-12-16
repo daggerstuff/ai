@@ -1,0 +1,17 @@
+{
+  "dataset_ref": "synthetic_perturb_v1",
+  "git_sha": "",
+  "manifest_hash": "1286a828083664159fd33be65fa8ad7e098f5e2466d907cc3cbaf839011b30f3",
+  "metric_values": {
+    "family_mean_mae": 0.07028065496117214,
+    "mae": 0.07098060473799706,
+    "sign_accuracy": 0.4892535302658647,
+    "zero_mae": 0.07004455476999283
+  },
+  "model": "response_mlp",
+  "notes": "family=hdac_kat verdict=unpredictable n_regulators=2",
+  "seed": 0,
+  "split_id": "perturb_lro_seed0",
+  "split_type": "leave_regulator_out",
+  "task": "perturbation_response"
+}
