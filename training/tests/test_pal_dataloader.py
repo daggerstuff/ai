@@ -27,6 +27,14 @@ from training.pal_dataloader import (
     validate_pal_sft_record,
 )
 
+SAMPLE_RECORD_COUNT = 5
+VALID_RECORD_COUNT = 2
+BLANK_LINE_RECORD_COUNT = 2
+LARGE_RECORD_COUNT = 100
+ROUNDTRIP_RECORD_COUNT = 3
+IGNORE_INDEX = -100
+MAX_SEQUENCE_LENGTH = 512
+
 
 class StubTokenizer:
     """Deterministic char-hash tokenizer returning torch tensors."""
@@ -210,9 +218,9 @@ class TestValidatePalDpoRecord:
 
 class TestPalSftDataset:
     def test_loads_valid_records(self, tmp_path: Path) -> None:
-        path = _make_sft_jsonl(tmp_path / "sft.jsonl", n=5)
+        path = _make_sft_jsonl(tmp_path / "sft.jsonl", n=SAMPLE_RECORD_COUNT)
         ds = PalSftDataset(path, StubTokenizer())
-        assert len(ds) == 5
+        assert len(ds) == SAMPLE_RECORD_COUNT
 
     def test_drops_invalid_records(self, tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
         path = tmp_path / "mixed.jsonl"
@@ -226,7 +234,7 @@ class TestPalSftDataset:
         _write_jsonl(path, records)
         with caplog.at_level(logging.WARNING):
             ds = PalSftDataset(path, StubTokenizer())
-        assert len(ds) == 2
+        assert len(ds) == VALID_RECORD_COUNT
         assert "dropped 3 invalid" in caplog.text
 
     def test_raises_on_empty_file(self, tmp_path: Path) -> None:
@@ -249,7 +257,7 @@ class TestPalSftDataset:
             encoding="utf-8",
         )
         ds = PalSftDataset(path, StubTokenizer())
-        assert len(ds) == 2
+        assert len(ds) == BLANK_LINE_RECORD_COUNT
 
     def test_getitem_returns_expected_keys(self, tmp_path: Path) -> None:
         path = _make_sft_jsonl(tmp_path / "sft.jsonl", n=3)
@@ -279,17 +287,17 @@ class TestPalSftDataset:
         labels = item["labels"]
         input_ids = item["input_ids"]
         # assistant turn should have non -100 labels somewhere
-        assert (labels != -100).any()
+        assert (labels != IGNORE_INDEX).any()
         # the masked positions should equal -100
-        assert (labels[labels == -100]).numel() > 0
+        assert (labels[labels == IGNORE_INDEX]).numel() > 0
         # where labels != -100, they should match input_ids
-        active = labels != -100
+        active = labels != IGNORE_INDEX
         assert torch.equal(labels[active], input_ids[active])
 
     def test_hundred_record_subset(self, tmp_path: Path) -> None:
-        path = _make_sft_jsonl(tmp_path / "big.jsonl", n=100)
+        path = _make_sft_jsonl(tmp_path / "big.jsonl", n=LARGE_RECORD_COUNT)
         ds = PalSftDataset(path, StubTokenizer())
-        assert len(ds) == 100
+        assert len(ds) == LARGE_RECORD_COUNT
         # all items load without error
         for i in range(100):
             item = ds[i]
@@ -297,9 +305,9 @@ class TestPalSftDataset:
 
     def test_factory_load_pal_sft_dataset(self, tmp_path: Path) -> None:
         path = _make_sft_jsonl(tmp_path / "sft.jsonl", n=2)
-        ds = load_pal_sft_dataset(path, StubTokenizer(), max_length=512)
+        ds = load_pal_sft_dataset(path, StubTokenizer(), max_length=MAX_SEQUENCE_LENGTH)
         assert isinstance(ds, PalSftDataset)
-        assert ds.max_length == 512
+        assert ds.max_length == MAX_SEQUENCE_LENGTH
 
     def test_preserves_unicode(self, tmp_path: Path) -> None:
         path = tmp_path / "uni.jsonl"
@@ -335,9 +343,9 @@ class TestPalSftDataset:
 
 class TestPalDpoDataset:
     def test_loads_valid_records(self, tmp_path: Path) -> None:
-        path = _make_dpo_jsonl(tmp_path / "dpo.jsonl", n=5)
+        path = _make_dpo_jsonl(tmp_path / "dpo.jsonl", n=SAMPLE_RECORD_COUNT)
         ds = PalDpoDataset(path)
-        assert len(ds) == 5
+        assert len(ds) == SAMPLE_RECORD_COUNT
 
     def test_drops_invalid(self, tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
         path = tmp_path / "mixed.jsonl"
@@ -406,13 +414,13 @@ class TestPalDpoDataset:
             encoding="utf-8",
         )
         ds = PalDpoDataset(path)
-        assert len(ds) == 2
+        assert len(ds) == BLANK_LINE_RECORD_COUNT
 
     def test_to_list_roundtrip(self, tmp_path: Path) -> None:
-        path = _make_dpo_jsonl(tmp_path / "dpo.jsonl", n=3)
+        path = _make_dpo_jsonl(tmp_path / "dpo.jsonl", n=ROUNDTRIP_RECORD_COUNT)
         ds = PalDpoDataset(path)
         lst = ds.to_list()
-        assert len(lst) == 3
+        assert len(lst) == ROUNDTRIP_RECORD_COUNT
         assert all("prompt" in r and "chosen" in r and "rejected" in r for r in lst)
 
     def test_factory_load_pal_dpo_dataset(self, tmp_path: Path) -> None:
@@ -421,9 +429,9 @@ class TestPalDpoDataset:
         assert isinstance(ds, PalDpoDataset)
 
     def test_hundred_record_subset(self, tmp_path: Path) -> None:
-        path = _make_dpo_jsonl(tmp_path / "big.jsonl", n=100)
+        path = _make_dpo_jsonl(tmp_path / "big.jsonl", n=LARGE_RECORD_COUNT)
         ds = PalDpoDataset(path)
-        assert len(ds) == 100
+        assert len(ds) == LARGE_RECORD_COUNT
         for i in range(100):
             item = ds[i]
             assert isinstance(item["prompt"], str)

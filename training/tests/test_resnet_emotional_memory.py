@@ -26,6 +26,23 @@ from models.base.resnet_emotional_memory import (
     create_resnet_emotional_memory,
 )
 
+DEFAULT_VOCAB_SIZE = 30522
+DEFAULT_HIDDEN_SIZE = 512
+DEFAULT_NUM_RESNET_BLOCKS = 6
+DEFAULT_MEMORY_SIZE = 64
+DEFAULT_DROPOUT = 0.15
+
+CUSTOM_VOCAB_SIZE = 10000
+CUSTOM_HIDDEN_SIZE = 256
+CUSTOM_NUM_RESNET_BLOCKS = 4
+CUSTOM_MEMORY_SIZE = 32
+CUSTOM_DROPOUT = 0.2
+
+FACTORY_VOCAB_SIZE = 5000
+
+EXPECTED_TUPLE_OUTPUT_COUNT = 3
+MAX_INFERENCE_SECONDS = 0.5
+
 
 class TestResNetEmotionalMemoryConfig:
     """Tests for ResNetEmotionalMemoryConfig dataclass."""
@@ -33,27 +50,27 @@ class TestResNetEmotionalMemoryConfig:
     def test_default_config(self):
         """Test default configuration values."""
         config = ResNetEmotionalMemoryConfig()
-        assert config.vocab_size == 30522
-        assert config.hidden_size == 512
-        assert config.num_resnet_blocks == 6
-        assert config.memory_size == 64
-        assert config.dropout == 0.15
+        assert config.vocab_size == DEFAULT_VOCAB_SIZE
+        assert config.hidden_size == DEFAULT_HIDDEN_SIZE
+        assert config.num_resnet_blocks == DEFAULT_NUM_RESNET_BLOCKS
+        assert config.memory_size == DEFAULT_MEMORY_SIZE
+        assert config.dropout == DEFAULT_DROPOUT
         assert config.use_stochastic_depth is True
 
     def test_custom_config(self):
         """Test custom configuration values."""
         config = ResNetEmotionalMemoryConfig(
-            vocab_size=10000,
-            hidden_size=256,
-            num_resnet_blocks=4,
-            memory_size=32,
-            dropout=0.2,
+            vocab_size=CUSTOM_VOCAB_SIZE,
+            hidden_size=CUSTOM_HIDDEN_SIZE,
+            num_resnet_blocks=CUSTOM_NUM_RESNET_BLOCKS,
+            memory_size=CUSTOM_MEMORY_SIZE,
+            dropout=CUSTOM_DROPOUT,
         )
-        assert config.vocab_size == 10000
-        assert config.hidden_size == 256
-        assert config.num_resnet_blocks == 4
-        assert config.memory_size == 32
-        assert config.dropout == 0.2
+        assert config.vocab_size == CUSTOM_VOCAB_SIZE
+        assert config.hidden_size == CUSTOM_HIDDEN_SIZE
+        assert config.num_resnet_blocks == CUSTOM_NUM_RESNET_BLOCKS
+        assert config.memory_size == CUSTOM_MEMORY_SIZE
+        assert config.dropout == CUSTOM_DROPOUT
 
     def test_invalid_num_blocks(self):
         """Test that num_resnet_blocks < 1 raises ValueError."""
@@ -338,7 +355,7 @@ class TestResNetEmotionalMemory:
             outputs = model(input_ids, return_dict=False)
 
         assert isinstance(outputs, tuple)
-        assert len(outputs) == 3
+        assert len(outputs) == EXPECTED_TUPLE_OUTPUT_COUNT
 
     def test_different_batch_and_seq_sizes(self):
         """Test with various batch and sequence sizes."""
@@ -364,18 +381,18 @@ class TestCreateResNetEmotionalMemory:
     def test_custom_params(self):
         """Test creating model with custom parameters."""
         model = create_resnet_emotional_memory(
-            vocab_size=5000,
-            hidden_size=256,
-            num_resnet_blocks=4,
-            memory_size=32,
-            dropout=0.2,
+            vocab_size=FACTORY_VOCAB_SIZE,
+            hidden_size=CUSTOM_HIDDEN_SIZE,
+            num_resnet_blocks=CUSTOM_NUM_RESNET_BLOCKS,
+            memory_size=CUSTOM_MEMORY_SIZE,
+            dropout=CUSTOM_DROPOUT,
         )
         assert isinstance(model, ResNetEmotionalMemory)
-        assert model.config.vocab_size == 5000
-        assert model.config.hidden_size == 256
-        assert model.config.num_resnet_blocks == 4
-        assert model.config.memory_size == 32
-        assert model.config.dropout == 0.2
+        assert model.config.vocab_size == FACTORY_VOCAB_SIZE
+        assert model.config.hidden_size == CUSTOM_HIDDEN_SIZE
+        assert model.config.num_resnet_blocks == CUSTOM_NUM_RESNET_BLOCKS
+        assert model.config.memory_size == CUSTOM_MEMORY_SIZE
+        assert model.config.dropout == CUSTOM_DROPOUT
 
 
 class TestGradientFlow:
@@ -425,7 +442,7 @@ class TestInferenceSpeed:
                 _ = model(input_ids)
         elapsed = (time.perf_counter() - start) / 20
 
-        assert elapsed < 0.5, f"Inference too slow: {elapsed * 1000:.1f}ms"
+        assert elapsed < MAX_INFERENCE_SECONDS, f"Inference too slow: {elapsed * 1000:.1f}ms"
 
 
 if __name__ == "__main__":

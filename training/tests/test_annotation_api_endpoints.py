@@ -9,6 +9,16 @@ from sqlalchemy import create_engine
 from annotation.api.database import Base
 from annotation.api.main import app
 
+HTTP_OK = 200
+HTTP_CREATED = 201
+HTTP_NOT_FOUND = 404
+HTTP_UNPROCESSABLE_ENTITY = 422
+
+REVIEWER_SCORE = 0.8
+ITEM_ORIGINAL_SCORE = 0.7
+EXPECTED_PENDING_ITEM_COUNT = 2
+EXPECTED_TOTAL_ITEM_COUNT = 3
+
 
 @pytest.fixture
 def client():
@@ -32,7 +42,7 @@ class TestHealthEndpoint:
     def test_health_endpoint(self, client):
         """Test GET /health returns 200 with status ok."""
         response = client.get("/health")
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
         assert data["status"] == "ok"
 
@@ -57,7 +67,7 @@ class TestQueueEndpoints:
         }
 
         response = client.post("/queue", json=item_data)
-        assert response.status_code == 201
+        assert response.status_code == HTTP_CREATED
         data = response.json()
         assert "id" in data
         assert data["sample_text"] == item_data["sample_text"]
@@ -76,7 +86,7 @@ class TestQueueEndpoints:
         }
 
         response = client.post("/queue", json=item_data)
-        assert response.status_code == 422
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
     def test_add_to_queue_invalid_dimension_scores(self, client):
         """Test POST /queue with invalid dimension scores returns 422."""
@@ -88,12 +98,12 @@ class TestQueueEndpoints:
         }
 
         response = client.post("/queue", json=item_data)
-        assert response.status_code == 422
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
     def test_list_pending_items_empty(self, client):
         """Test GET /queue/pending with empty queue returns empty list."""
         response = client.get("/queue/pending")
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
         assert data == []
 
@@ -107,7 +117,7 @@ class TestQueueEndpoints:
             "routing_reason": "Test",
         }
         response = client.post("/queue", json=item_data)
-        assert response.status_code == 201
+        assert response.status_code == HTTP_CREATED
 
         # Add a reviewed item
         item_data2 = {
@@ -129,7 +139,7 @@ class TestQueueEndpoints:
 
         # Get pending items (should only have first item)
         response = client.get("/queue/pending")
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
         assert len(data) == 1
         assert data[0]["sample_text"] == "Test item 1"
@@ -138,7 +148,7 @@ class TestQueueEndpoints:
     def test_post_pending_items_endpoint(self, client):
         """Test POST /queue/pending also works."""
         response = client.post("/queue/pending")
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
         assert data == []
 
@@ -160,15 +170,15 @@ class TestReviewEndpoints:
 
         # Submit review
         review_data = {
-            "reviewer_score": 0.8,
+            "reviewer_score": REVIEWER_SCORE,
             "notes": "Good clinical response",
             "reviewer_id": "expert_1",
         }
         response = client.post(f"/queue/submit?item_id={item_id}", json=review_data)
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
         assert data["item_id"] == item_id
-        assert data["reviewer_score"] == 0.8
+        assert data["reviewer_score"] == REVIEWER_SCORE
         assert data["notes"] == "Good clinical response"
         assert data["reviewer_id"] == "expert_1"
 
@@ -184,7 +194,7 @@ class TestReviewEndpoints:
             "reviewer_id": "expert_1",
         }
         response = client.post("/queue/submit?item_id=999", json=review_data)
-        assert response.status_code == 404
+        assert response.status_code == HTTP_NOT_FOUND
         assert "not found" in response.json()["detail"].lower()
 
     def test_submit_review_invalid_score(self, client):
@@ -206,7 +216,7 @@ class TestReviewEndpoints:
             "reviewer_id": "expert_1",
         }
         response = client.post(f"/queue/submit?item_id={item_id}", json=review_data)
-        assert response.status_code == 422
+        assert response.status_code == HTTP_UNPROCESSABLE_ENTITY
 
 
 class TestStatsEndpoint:
@@ -215,7 +225,7 @@ class TestStatsEndpoint:
     def test_queue_stats_empty(self, client):
         """Test GET /queue/stats with empty queue."""
         response = client.get("/queue/stats")
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
         assert data["pending"] == 0
         assert data["reviewed"] == 0
@@ -245,11 +255,11 @@ class TestStatsEndpoint:
 
         # Check stats
         response = client.get("/queue/stats")
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
-        assert data["pending"] == 2
+        assert data["pending"] == EXPECTED_PENDING_ITEM_COUNT
         assert data["reviewed"] == 1
-        assert data["total"] == 3
+        assert data["total"] == EXPECTED_TOTAL_ITEM_COUNT
 
 
 class TestDetailEndpoint:
@@ -260,7 +270,7 @@ class TestDetailEndpoint:
         # Add an item
         item_data = {
             "sample_text": "Detailed test item",
-            "original_score": 0.7,
+            "original_score": ITEM_ORIGINAL_SCORE,
             "per_dimension_scores": {"technique": 0.8, "alliance": 0.6},
             "routing_reason": "Detailed test",
         }
@@ -269,18 +279,18 @@ class TestDetailEndpoint:
 
         # Get detail
         response = client.get(f"/queue/detail?item_id={item_id}")
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         data = response.json()
         assert data["id"] == item_id
         assert data["sample_text"] == "Detailed test item"
-        assert data["original_score"] == 0.7
+        assert data["original_score"] == ITEM_ORIGINAL_SCORE
         assert data["per_dimension_scores"] == {"technique": 0.8, "alliance": 0.6}
         assert data["routing_reason"] == "Detailed test"
 
     def test_get_item_detail_nonexistent(self, client):
         """Test GET /queue/detail with non-existent ID returns 404."""
         response = client.get("/queue/detail?item_id=999")
-        assert response.status_code == 404
+        assert response.status_code == HTTP_NOT_FOUND
         assert "not found" in response.json()["detail"].lower()
 
     def test_get_item_detail_alias_parameter(self, client):
@@ -297,7 +307,7 @@ class TestDetailEndpoint:
 
         # Use 'item_id' parameter (the alias)
         response = client.get(f"/queue/detail?item_id={item_id}")
-        assert response.status_code == 200
+        assert response.status_code == HTTP_OK
         assert response.json()["id"] == item_id
 
 
@@ -323,7 +333,7 @@ class TestConcurrentReviews:
             "reviewer_id": "expert_1",
         }
         response1 = client.post(f"/queue/submit?item_id={item_id}", json=review1)
-        assert response1.status_code == 200
+        assert response1.status_code == HTTP_OK
         review1_id = response1.json()["id"]
 
         # Submit second review
@@ -333,7 +343,7 @@ class TestConcurrentReviews:
             "reviewer_id": "expert_2",
         }
         response2 = client.post(f"/queue/submit?item_id={item_id}", json=review2)
-        assert response2.status_code == 200
+        assert response2.status_code == HTTP_OK
         review2_id = response2.json()["id"]
 
         # Both reviews should exist
