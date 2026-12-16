@@ -114,42 +114,46 @@ def _override_default_errors(name: str, spec: dict[str, Any]) -> list[str]:
     plan_job records defaults into the spec without checking them, so a bad
     default would only fail at submit time - the registry refuses it instead.
     """
-    bounds_errors = _override_bounds_errors(name, spec)
-    if bounds_errors:
-        return bounds_errors
+    errors = _override_bounds_errors(name, spec)
+    if not errors:
+        errors = _default_value_errors(name, spec)
+    return errors
+
+
+def _default_value_errors(name: str, spec: dict[str, Any]) -> list[str]:
+    """Check the declared default against its type, then against its bounds."""
     default = spec.get("default")
     otype = spec.get("type")
     numeric, kind = _numeric_type(otype)
-    if numeric is not None:
-        if not isinstance(default, numeric) or isinstance(default, bool):
-            return [f"override {name!r} default must be {kind}"]
-        if otype == "float" and not math.isfinite(cast("int | float", default)):
-            return [f"override {name!r} default must be a finite number"]
-        for bound in ("min", "max"):
-            if bound not in spec:
-                continue
-            limit = spec[bound]
-            outside = default < limit if bound == "min" else default > limit
-            if outside:
-                side = "below" if bound == "min" else "above"
-                return [f"override {name!r} default {side} {bound} {limit}"]
-    if otype == "str" and not isinstance(default, str):
-        return [f"override {name!r} default must be string"]
-    if otype == "bool" and not isinstance(default, bool):
-        return [f"override {name!r} default must be a boolean"]
+    if numeric is None:
+        if otype == "str" and not isinstance(default, str):
+            return [f"override {name!r} default must be string"]
+        if otype == "bool" and not isinstance(default, bool):
+            return [f"override {name!r} default must be a boolean"]
+        return []
+    if not isinstance(default, numeric) or isinstance(default, bool):
+        return [f"override {name!r} default must be {kind}"]
+    if otype == "float" and not math.isfinite(cast("int | float", default)):
+        return [f"override {name!r} default must be a finite number"]
+    return _default_bound_errors(name, spec, cast("int | float", default))
+
+
+def _default_bound_errors(name: str, spec: dict[str, Any], default: int | float) -> list[str]:
+    """Check a numeric default against the declared ``min``/``max``."""
+    for bound in ("min", "max"):
+        if bound not in spec:
+            continue
+        limit = spec[bound]
+        outside = default < limit if bound == "min" else default > limit
+        if outside:
+            side = "below" if bound == "min" else "above"
+            return [f"override {name!r} default {side} {bound} {limit}"]
     return []
 
 
-def validate_recipe_entry(entry: Any, known_ids: set[str] | None = None) -> list[str]:
-    """Return the list of validation errors for one draft recipe entry.
-
-    An empty list means the entry passes exactly the checks ``load_recipes``
-    applies at service start. ``known_ids`` lets a caller surface duplicate-id
-    conflicts against the current registry.
-    """
+def _identity_errors(entry: dict[str, Any], known_ids: set[str] | None) -> list[str]:
+    """Check the fields that name and classify the recipe."""
     errors: list[str] = []
-    if not isinstance(entry, dict):
-        return ["recipe entry is not a mapping"]
     missing = [name for name in REQUIRED_FIELDS if not entry.get(name)]
     if missing:
         errors.append(f"missing fields: {', '.join(missing)}")
@@ -165,22 +169,31 @@ def validate_recipe_entry(entry: Any, known_ids: set[str] | None = None) -> list
     cost_class = entry.get("cost_class", "cpu-minute")
     if not isinstance(cost_class, str) or cost_class not in COST_CLASSES:
         errors.append(f"unknown cost_class {cost_class!r} (expected one of {sorted(COST_CLASSES)})")
-    if "est_cost_usd" in entry:
-        raw_cost = entry["est_cost_usd"]
-        if isinstance(raw_cost, bool):
-            # float(False) is 0.0, so a boolean would silently pass as free.
-            errors.append(f"est_cost_usd must be numeric, got {raw_cost!r}")
-        else:
-            try:
-                est_cost = float(raw_cost)
-            except TypeError, ValueError, OverflowError:
-                errors.append(f"est_cost_usd must be numeric, got {raw_cost!r}")
-            else:
-                # NaN compares false against every cap, so it would silently
-                # pass the monthly spend gate; a negative cost makes the cap
-                # meaningless.
-                if not math.isfinite(est_cost) or est_cost < 0:
-                    errors.append(f"est_cost_usd must be a finite non-negative number, got {raw_cost!r}")
+    return errors
+
+
+def _est_cost_errors(entry: dict[str, Any]) -> list[str]:
+    """Check ``est_cost_usd`` is a finite, non-negative number."""
+    if "est_cost_usd" not in entry:
+        return []
+    raw_cost = entry["est_cost_usd"]
+    if isinstance(raw_cost, bool):
+        # float(False) is 0.0, so a boolean would silently pass as free.
+        return [f"est_cost_usd must be numeric, got {raw_cost!r}"]
+    try:
+        est_cost = float(raw_cost)
+    except TypeError, ValueError, OverflowError:
+        return [f"est_cost_usd must be numeric, got {raw_cost!r}"]
+    # NaN compares false against every cap, so it would silently pass the
+    # monthly spend gate; a negative cost makes the cap meaningless.
+    if not math.isfinite(est_cost) or est_cost < 0:
+        return [f"est_cost_usd must be a finite non-negative number, got {raw_cost!r}"]
+    return []
+
+
+def _structure_errors(entry: dict[str, Any]) -> list[str]:
+    """Check the mapping-valued fields and the timeout format."""
+    errors: list[str] = []
     for field_name in ("inputs", "outputs", "invariants"):
         field_value = entry.get(field_name)
         if field_value is not None and not isinstance(field_value, dict):
@@ -190,19 +203,40 @@ def validate_recipe_entry(entry: Any, known_ids: set[str] | None = None) -> list
         not isinstance(timeout, str) or re.fullmatch(r"([1-9][0-9]*)([smhd])", timeout) is None
     ):
         errors.append(f"timeout must be a positive duration like 2h, got {timeout!r}")
-    overrides = entry.get("overrides") or {}
+    return errors
+
+
+def _override_errors(raw_overrides: Any) -> list[str]:
+    """Check each override's shape, then its default or its bounds."""
+    overrides = raw_overrides or {}
     if not isinstance(overrides, dict):
-        errors.append("overrides must be a mapping")
-    else:
-        for name, spec in overrides.items():
-            if not isinstance(spec, dict):
-                errors.append(f"override {name!r} must be a mapping")
-            elif not spec.get("locked") and "type" not in spec:
-                errors.append(f"override {name!r} must declare a type unless locked")
-            elif "default" in spec:
-                errors.extend(_override_default_errors(name, spec))
-            else:
-                errors.extend(_override_bounds_errors(name, spec))
+        return ["overrides must be a mapping"]
+    errors: list[str] = []
+    for name, spec in overrides.items():
+        if not isinstance(spec, dict):
+            errors.append(f"override {name!r} must be a mapping")
+        elif not spec.get("locked") and "type" not in spec:
+            errors.append(f"override {name!r} must declare a type unless locked")
+        elif "default" in spec:
+            errors.extend(_override_default_errors(name, spec))
+        else:
+            errors.extend(_override_bounds_errors(name, spec))
+    return errors
+
+
+def validate_recipe_entry(entry: Any, known_ids: set[str] | None = None) -> list[str]:
+    """Return the list of validation errors for one draft recipe entry.
+
+    An empty list means the entry passes exactly the checks ``load_recipes``
+    applies at service start. ``known_ids`` lets a caller surface duplicate-id
+    conflicts against the current registry.
+    """
+    if not isinstance(entry, dict):
+        return ["recipe entry is not a mapping"]
+    errors = _identity_errors(entry, known_ids)
+    errors.extend(_est_cost_errors(entry))
+    errors.extend(_structure_errors(entry))
+    errors.extend(_override_errors(entry.get("overrides")))
     errors.extend(_multi_node_errors(entry))
     errors.extend(_launch_flag_errors(entry))
     return errors

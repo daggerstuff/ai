@@ -94,10 +94,10 @@ spec (recipe, inputs, overrides, command, cost) that a human or agent saw.
 1. `plan_job(recipe, inputs, overrides, requested_by)` → `plan_hash`, `command`,
    `est_cost_usd`, `warnings`. No side effects; audited as `plan`.
 2. Show the plan to the approver.
-3. `submit_job(plan_hash, requested_by, idempotency_key)` → launches and audits
-   `submit`. The plan is bound to its approval: the submitted `recipe`, `inputs`
-   and `overrides` must match the planned spec exactly, and a missing or expired
-   `plan_hash` is rejected and audited as `submit.rejected` unless `force=true`.
+3. `submit_job(plan_hash, idempotency_key, requested_by)` → launches and audits
+   `submit`. The plan is bound to its approval: it supplies the recipe, inputs
+   and overrides that run, so a submit cannot carry a spec of its own, and an
+   unknown or expired `plan_hash` is rejected and audited as `submit.rejected`.
    `TRAINING_MCP_PLAN_TTL_SECONDS` (default 86400) bounds how long an approval
    stays submittable.
 
@@ -141,11 +141,11 @@ spec (recipe, inputs, overrides, command, cost) that a human or agent saw.
 Every rejection is an `audit_log` row with `action='submit.rejected'` and a
 reason. Read it with `list_audit(action="submit.rejected")`:
 
-- `plan_hash required` / `plan_hash not found or expired` → re-run `plan_job`
+- `plan_hash not found or expired` → re-run `plan_job`
   (a plan older than `TRAINING_MCP_PLAN_TTL_SECONDS` is expired).
-- `submitted spec differs from the approved plan` → the caller edited recipe,
-  inputs or overrides after planning; re-plan and re-approve. The audit
-  `detail.fields` names which of the three differed.
+- `the recipe changed since this plan was approved` → the registry moved under
+  an approved plan; re-plan and re-approve. The audit `detail` carries the
+  approved and recomputed hashes.
 - `max concurrent jobs reached` → wait for a running job to finish, or
   `cancel_job` one; raise `TRAINING_MCP_MAX_CONCURRENT_JOBS` only deliberately.
 - `daily job cap reached` → raise `TRAINING_MCP_DAILY_JOB_CAP` or wait for UTC

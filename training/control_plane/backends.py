@@ -13,6 +13,7 @@ import itertools
 import json
 import os
 import subprocess
+from dataclasses import dataclass
 from typing import Any, cast
 
 import wandb
@@ -375,6 +376,103 @@ def r2_eval_summary(settings: Settings, tag: str) -> dict[str, Any]:
     return result
 
 
+def _blocked_verdict(reason: str, *, min_delta: float, min_pass_rate: float) -> dict[str, Any]:
+    """A fail-closed verdict for a summary that is missing, errored, or empty."""
+    return {
+        "passed": False,
+        "reasons": [reason],
+        "runs": {},
+        "min_delta": min_delta,
+        "min_pass_rate": min_pass_rate,
+    }
+
+
+@dataclass(frozen=True)
+class _RunVerdict:
+    """One run's gate outcome, plus what the tool reports about it.
+
+    ``reasons`` is the per-run detail; ``gate_reasons`` is what the top-level
+    verdict carries for the run, which is worded for a reader of the gate
+    result rather than for the run's own detail block.
+    """
+
+    passed: bool
+    sft_rate: float | None
+    base_rate: float | None
+    delta: float | None
+    reasons: tuple[str, ...]
+    gate_reasons: tuple[str, ...]
+
+
+def _completeness_reasons(run: dict[str, Any], rates: dict[str, Any]) -> list[str]:
+    """Reasons the run's own metadata cannot vouch for it being complete.
+
+    A truncated run must not read as a passing one: 5/5 sft passes out of a
+    12-case matrix clear the thresholds while the run is incomplete. The
+    manifest states completeness, and a complete run's arms carry equal sample
+    sizes, so either signal failing fails the run. No manifest (or a malformed
+    one) cannot vouch for the run: the row counts alone cannot distinguish a
+    truncated run from a complete one, so the gate fails closed.
+    """
+    manifest = run.get("manifest")
+    manifest_status = manifest.get("status") if isinstance(manifest, dict) else None
+    problems: list[str] = []
+    if manifest_status != "complete":
+        problems.append(
+            "run manifest missing or invalid; cannot verify completeness"
+            if manifest_status is None
+            else f"run manifest status is {manifest_status!r}, not complete"
+        )
+    sft_total = (rates.get("sft") or {}).get("total")
+    base_total = (rates.get("base") or {}).get("total")
+    if sft_total is not None and base_total is not None and sft_total != base_total:
+        problems.append(f"arm sample sizes differ (sft={sft_total}, base={base_total}); run is incomplete")
+    return problems
+
+
+def _threshold_reasons(sft: float, base: float | None, *, min_delta: float, min_pass_rate: float) -> list[str]:
+    """Reasons the graded arms miss the gate's thresholds."""
+    problems: list[str] = []
+    if sft < min_pass_rate:
+        problems.append(f"sft pass rate {sft:.4f} < min {min_pass_rate:.4f}")
+    if base is not None:
+        delta = sft - base
+        if delta < min_delta:
+            problems.append(f"delta sft-base {delta:.4f} < min {min_delta:.4f}")
+    elif min_delta > 0:
+        problems.append("base arm missing; cannot verify delta")
+    return problems
+
+
+def _evaluate_run(run: dict[str, Any], *, min_delta: float, min_pass_rate: float) -> _RunVerdict:
+    """Grade one run: completeness first, then the sft rate and its delta."""
+    rates = run.get("arm_pass_rates")
+    if not rates:
+        return _RunVerdict(
+            passed=False,
+            sft_rate=None,
+            base_rate=None,
+            delta=run.get("delta_sft_minus_base"),
+            reasons=("no graded results (arm_pass_rates null)",),
+            gate_reasons=("no graded results",),
+        )
+    sft = (rates.get("sft") or {}).get("rate")
+    base = (rates.get("base") or {}).get("rate")
+    problems = _completeness_reasons(run, rates)
+    if sft is None:
+        problems.append("sft arm missing")
+    else:
+        problems.extend(_threshold_reasons(sft, base, min_delta=min_delta, min_pass_rate=min_pass_rate))
+    return _RunVerdict(
+        passed=not problems,
+        sft_rate=sft,
+        base_rate=base,
+        delta=(sft - base) if (sft is not None and base is not None) else run.get("delta_sft_minus_base"),
+        reasons=tuple(problems),
+        gate_reasons=tuple(problems),
+    )
+
+
 def evaluate_gate(
     summary: dict[str, Any],
     *,
@@ -391,13 +489,7 @@ def evaluate_gate(
     reasons: list[str] = []
     per_run: dict[str, Any] = {}
     if not summary:
-        return {
-            "passed": False,
-            "reasons": ["eval summary unavailable: no data"],
-            "runs": {},
-            "min_delta": min_delta,
-            "min_pass_rate": min_pass_rate,
-        }
+        return _blocked_verdict("eval summary unavailable: no data", min_delta=min_delta, min_pass_rate=min_pass_rate)
     # ``server._guard`` wraps a backend call as {"ok": ..., "result": ...}, and
     # the eval_gate tool passes that straight through. Unwrap so a successful
     # fetch is read as data instead of being reported as "no eval runs found",
@@ -406,76 +498,22 @@ def evaluate_gate(
     if isinstance(inner, dict):
         summary = inner
     if summary.get("error"):
-        return {
-            "passed": False,
-            "reasons": [f"eval summary unavailable: {summary['error']}"],
-            "runs": {},
-            "min_delta": min_delta,
-            "min_pass_rate": min_pass_rate,
-        }
+        return _blocked_verdict(
+            f"eval summary unavailable: {summary['error']}", min_delta=min_delta, min_pass_rate=min_pass_rate
+        )
     runs = summary.get("runs") or {}
     if not runs:
         reasons.append("no eval runs found under the tag")
     for run_name, run in runs.items():
-        rates = run.get("arm_pass_rates")
-        if not rates:
-            per_run[run_name] = {
-                "passed": False,
-                "sft_rate": None,
-                "base_rate": None,
-                "delta": run.get("delta_sft_minus_base"),
-                "reasons": ["no graded results (arm_pass_rates null)"],
-            }
-            reasons.append(f"{run_name}: no graded results")
-            continue
-        sft = (rates.get("sft") or {}).get("rate")
-        base = (rates.get("base") or {}).get("rate")
-        # A truncated run must not read as a passing one: 5/5 sft passes out
-        # of a 12-case matrix clear the thresholds while the run is incomplete.
-        # The manifest states completeness, and a complete run's arms carry
-        # equal sample sizes, so either signal failing fails the run.
-        # No manifest (or a malformed one) cannot vouch for the run: the
-        # row counts alone cannot distinguish a truncated run from a
-        # complete one, so the gate fails closed.
-        manifest = run.get("manifest")
-        manifest_status = manifest.get("status") if isinstance(manifest, dict) else None
-        sft_total = (rates.get("sft") or {}).get("total")
-        base_total = (rates.get("base") or {}).get("total")
-        run_ok = True
-        run_reasons: list[str] = []
-        if manifest_status != "complete":
-            run_ok = False
-            if manifest_status is None:
-                run_reasons.append("run manifest missing or invalid; cannot verify completeness")
-            else:
-                run_reasons.append(f"run manifest status is {manifest_status!r}, not complete")
-        if sft_total is not None and base_total is not None and sft_total != base_total:
-            run_ok = False
-            run_reasons.append(f"arm sample sizes differ (sft={sft_total}, base={base_total}); run is incomplete")
-        if sft is None:
-            run_ok = False
-            run_reasons.append("sft arm missing")
-        else:
-            if sft < min_pass_rate:
-                run_ok = False
-                run_reasons.append(f"sft pass rate {sft:.4f} < min {min_pass_rate:.4f}")
-            if base is not None:
-                delta = sft - base
-                if delta < min_delta:
-                    run_ok = False
-                    run_reasons.append(f"delta sft-base {delta:.4f} < min {min_delta:.4f}")
-            elif min_delta > 0:
-                run_ok = False
-                run_reasons.append("base arm missing; cannot verify delta")
+        verdict = _evaluate_run(run, min_delta=min_delta, min_pass_rate=min_pass_rate)
         per_run[run_name] = {
-            "passed": run_ok,
-            "sft_rate": sft,
-            "base_rate": base,
-            "delta": (sft - base) if (sft is not None and base is not None) else run.get("delta_sft_minus_base"),
-            "reasons": run_reasons,
+            "passed": verdict.passed,
+            "sft_rate": verdict.sft_rate,
+            "base_rate": verdict.base_rate,
+            "delta": verdict.delta,
+            "reasons": list(verdict.reasons),
         }
-        if not run_ok:
-            reasons.extend(f"{run_name}: {r}" for r in run_reasons)
+        reasons.extend(f"{run_name}: {reason}" for reason in verdict.gate_reasons)
     passed = bool(per_run) and all(v["passed"] for v in per_run.values()) and not reasons
     return {
         "passed": passed,
