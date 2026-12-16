@@ -82,10 +82,9 @@ jobs:
       - name: Refuse reintroduced duplicate Python modules
         run: python3 scripts/ci/regress96.py
 
-  ruff-informational:
-    name: ruff (informational, non-blocking)
+  ruff:
+    name: ruff
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
@@ -98,11 +97,12 @@ jobs:
       - name: Install deps
         run: uv sync --frozen
 
-      # The .gitignore repair re-included 97 first-party .py files that were
-      # permanently invisible to ruff; this job surfaces the finding count so
-      # the debt is visible. ``|| true`` keeps findings non-fatal, but the
-      # setup above stays strict so a broken environment still fails loudly.
-      # Local and CI counts diverge by the 2 PLR2004 findings carried by the
-      # untracked training/tests/test_*.py files CI never checks out.
-      - name: Ruff check (informational only — findings do not block)
-        run: uv run ruff check . --statistics || true
+      # The lint-debt burn-down (PIX-5306–5315) is complete: every remaining
+      # finding lives under a documented per-file-ignores exception in
+      # pyproject.toml, so a clean `ruff check` is now a merge gate. Format is
+      # gated alongside it so style cannot drift back.
+      - name: Ruff check
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .

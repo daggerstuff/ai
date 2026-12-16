@@ -244,14 +244,6 @@ select = [
 ignore = []
 
 [tool.ruff.lint.per-file-ignores]
-"Stage1_Training_Notebook.ipynb" = [
-    "PLC0415",
-    "Q000",
-    "T201",
-]
-"prompts/patient_psi/test_patient_psi_prompt.py" = [
-    "PLR2004",
-]
 "prompts/agents/*.py" = [
     "T201",
     "PLC0415",
@@ -372,14 +364,6 @@ ignore = []
     "T201",
     "PLR2004",
 ]
-"scripts/rclone_boto3_shim.py" = [
-    "PLR2004",
-    "PLC0415",
-]
-"sourcing/scripts/extract_github_repos.py" = [
-    "T201",
-    "PLR2004",
-]
 "sourcing/scripts/run_safety_scan.py" = [
     "T201",
 ]
@@ -393,9 +377,6 @@ ignore = []
 "pipelines/data_processing/processors/test_minhash_lsh.py" = [
     "PLR2004",
     "PLC0415",
-]
-"pipelines/data_processing/processors/integrity_test.py" = [
-    "PLR2004",
 ]
 "pipelines/data_processing/processors/test_integrity.py" = [
     "PLR2004",
@@ -415,10 +396,6 @@ ignore = []
     "PLC0415",
 ]
 "training/llm_quality_judge.py" = [
-    "PLC0415",
-]
-"training/tests/test_llm_quality_judge.py" = [
-    "PLR2004",
     "PLC0415",
 ]
 "training/dual_judge.py" = [
@@ -506,15 +483,8 @@ ignore = []
 # http_get/http_put signatures, and the assertions compare literal byte counts,
 # HTTP codes and page counts.
 "training/launch/r2_sync.py" = ["PLC0415"]
-"training/tests/test_r2_sync.py" = ["PLR2004"]
-# The fake S3 has to keep boto3's keyword casing on Params/ExpiresIn.
-"training/tests/test_ovh_eval_submit.py" = ["N803"]
 # ovh-api is a terminal command; printing is its entire output surface.
 "infrastructure/ovh/cli.py" = ["T201"]
-# A submit run must be reproducible from the command line, so submit() takes one
-# keyword per knob, and the ovhai argv builder takes one per flag. S603 is the
-# fixed-argv ovhai call: no shell, no interpolation.
-"training/ovh_v22_eval/submit.py" = ["S603"]
 # Same shape as the eval submitter: a training run has to be reproducible from
 # the command line, so submit() takes one keyword per knob and the ovhai argv
 # builder takes one per flag. Printing is this module's entire output surface.
@@ -591,100 +561,22 @@ ignore = []
 "sourcing/**/*.py" = ["T201"]
 "tools/**/*.py" = ["T201"]
 "training/**/*.py" = ["E402", "T201"]
-
-# FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
-
-# Smoke script bootstraps sys.path before importing the packages it exercises.
-
-# Mock OpenAI client shape: lowercase class names mirror client.chat.completions.
-"qa/testing/test_emotions_service.py" = ["N801"]
-
-# Back-compat re-export shims and script tests intentionally use star imports.
-"training/utils/ngc_resources.py" = ["F403"]
-"tools/scripts/test_api_authentication.py" = ["F403", "F405"]
-"tools/scripts/test_safety_monitoring_system.py" = ["F403"]
-"tools/scripts/test_safety_validation_system.py" = ["F403"]
-"tools/scripts/test_security_test_framework.py" = ["F403"]
-
-# Deliberate no-op teardown hook for ABC subclasses; kept non-abstract on purpose.
-"research/base.py" = ["B027"]
-
-# M1 policy triage (PIX-5302): permanent exceptions, file-scoped.
-# Builtin-shadowing names that are deliberate API/UX identifiers, lazy
-# globals, and intentional unicode typography/test glyphs.
-
-"infrastructure/config/config_validator.py" = ["RUF001"]
 "pipelines/data_processing/academic/test_consolidation.py" = ["PLR2004", "RUF001"]
-"pipelines/data_processing/dataset_adapters/psycheval_adapter.py" = ["RUF002"]
 "pipelines/data_processing/tests/test_psydial_adapter.py" = ["RUF001", "PLC0415"]
-"inference/api/embedding_agent/app.py" = ["PLW0603"]
-"inference/api/index.py" = ["PLW0603"]
-"inference/api/inference_server.py" = ["PLW0603"]
-"inference/api/mcp_server/fastmcp_shared.py" = ["PLW0603"]
-"inference/api/mcp_server/mcp_stdio_server.py" = ["PLW0603"]
-"inference/api/memory/memory_manager.py" = ["PLW0603"]
 "inference/api/pal_inference_service.py" = ["PLW0603", "PLC0415"]
 "inference/api/pixel_inference_service.py" = ["PLW0603", "PLC0415"]
-"inference/api/sentry_logging.py" = ["PLW0603"]
 "inference/api/techdeck_integration/communication/tests/test_pipeline_communication.py" = ["A004", "PLR2004"]
-"inference/api/techdeck_integration/error_handling/custom_errors.py" = ["A001"]
-"inference/api/techdeck_integration/integration/redis_client.py" = ["A004"]
-"inference/api/techdeck_integration/routes/system.py" = ["A004"]
-"inference/api/techdeck_integration/services/pipeline_service.py" = ["A001"]
 "infrastructure/database/cms_connection_manager.py" = ["PLW0603", "PLC0415"]
-"infrastructure/export/multi_format.py" = ["A001", "A002"]
 "models/therapeutic_progress_tracker.py" = ["A002", "T201"]
-"pipelines/data_processing/academic/publishers/base_publisher.py" = ["A002"]
-"pipelines/data_processing/academic/publishers/cambridge_publisher.py" = ["A002"]
-"pipelines/data_processing/academic/publishers/elsevier_publisher.py" = ["A002"]
-"pipelines/data_processing/academic/publishers/oxford_publisher.py" = ["A002"]
-"pipelines/data_processing/academic/publishers/springer_publisher.py" = ["A002"]
-"pipelines/data_processing/academic/publishers/wiley_publisher.py" = ["A002"]
-"pipelines/data_processing/journal/api/services/command_handler_service.py" = ["A002"]
-"pipelines/data_processing/journal/cli/commands.py" = ["A002"]
-"pipelines/data_processing/journal/discovery/doaj_client.py" = ["A001"]
-"pipelines/data_processing/journal/discovery/repository_clients.py" = ["A001"]
-"pipelines/data_processing/journal/documentation/dataset_catalog.py" = ["A001"]
-"pipelines/data_processing/journal/documentation/report_generator.py" = ["A001"]
-"pipelines/data_processing/journal/integration/pipeline_integrator.py" = ["A002"]
-"pipelines/data_processing/journal/mcp/protocol.py" = ["A002"]
-"pipelines/data_processing/journal/tests/mcp/_stubs.py" = ["A002"]
-"pipelines/data_processing/journal/tests/mcp/test_tools.py" = ["A002"]
 "pipelines/data_processing/tests/test_mentalchat16k_adapter.py" = ["A002", "PLC0415"]
-"pipelines/data_processing/research_system/config.py" = ["PLW0603"]
-"qa/reports/quality_audit_system.py" = ["RUF001"]
-"qa/reports/quality_comparison_system.py" = ["RUF001"]
 "qa/testing/platform/patient_psi/test_patient_psi_integration.py" = ["RUF003", "PLC0415"]
-"research/consolidation/inventory.py" = ["RUF001", "RUF002", "RUF003"]
-"research/consolidation/test_inventory.py" = ["RUF001", "RUF003"]
 "research/importance_scorer.py" = ["RUF002", "PLC0415"]
-"qa/validation/diagnosis_arena/reporter.py" = ["A002"]
-"qa/validation/test_diagnosis_arena.py" = ["A002"]
-"qa/validation/content_filter.py" = ["PLW0603"]
-"qa/validation/enhanced_safety_filter.py" = ["PLW0603"]
 "rag/nemotron_rag.py" = ["PLW0603", "PLC0415"]
 "research/dream_memory_store.py" = ["PLW0603", "PLC0415"]
-"research/letta_client.py" = ["PLW0603"]
-"research/letta_code_client.py" = ["PLW0603"]
-"research/reverie/soft_injector.py" = ["RUF002"]
-"research/therapeutic_concept_hierarchy.py" = ["RUF003"]
-"tools/scripts/prepare_finetuning_dataset.py" = ["A002"]
 "tools/utilities/pipelines/privacy_content_gates.py" = ["RUF002", "PLC0415"]
 "tools/utilities/pipelines/processing/stage_slicer_enhanced.py" = ["RUF001", "PLC0415"]
-"tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py" = ["RUF002"]
-"training/annotation/iaa.py" = ["RUF002", "RUF003"]
-"training/auto_categorize_youtube.py" = ["RUF001"]
 "training/distill_model.py" = ["RUF002", "PLC0415"]
-"training/eval_boulesis_vs_ornith.py" = ["RUF001"]
-"training/parse_transcripts.py" = ["RUF001"]
 "training/stage1_filters.py" = ["RUF001", "PLC0415"]
-"training/test_featherless_model.py" = ["RUF001"]
-"training/mental_health_instruction_dataset.py" = ["A002"]
-"sourcing/research_system/config.py" = ["PLW0603"]
-"tools/scripts/simple_database_setup.py" = ["PLW0603"]
-"tools/utilities/common/rate_limiter.py" = ["PLW0603"]
-"tools/utilities/pipelines/pipeline_observability.py" = ["PLW0603"]
-"tools/utilities/torch_proxy.py" = ["PLW0603"]
 "training/pal_dataloader.py" = ["PLW0603", "PLC0415"]
 "training/train_moe_h100.py" = ["PLW0603", "PLC0415"]
 "training/train_optimized.py" = ["PLW0603", "PLC0415"]
@@ -713,7 +605,6 @@ ignore = []
 "inference/api/memory/tests/test_memory_manager.py" = ["PLC0415"]
 "inference/api/techdeck_integration/routes/pipeline.py" = ["PLC0415"]
 "inference/api/test_pixel_inference.py" = ["PLC0415", "PLR2004"]
-"inference/api/test_pixel_inference_pal.py" = ["PLC0415", "PLR2004"]
 # Test files carry assertion literals (HTTP codes, expected counts, SLA bounds).
 "inference/api/tests/test_pal_inference_api.py" = ["PLR2004"]
 "inference/api/tests/test_mera_clinical_prediction.py" = ["PLR2004"]
@@ -733,7 +624,6 @@ ignore = []
 "pipelines/data_processing/dataset_adapters/psydial_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/dataset_adapters/reddit_mental_health_posts_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/run_public_web_pilot.py" = ["PLC0415"]
-"pipelines/data_processing/scripts/run_safety_pass.py" = ["PLC0415"]
 "pipelines/data_processing/tests/test_counseling_conversations_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/tests/test_dsm_vector_space_adapter.py" = ["PLC0415"]
 "pipelines/data_processing/tests/test_empath_adapter.py" = ["PLC0415"]
@@ -766,8 +656,6 @@ ignore = []
 "tools/**/test_*.py" = ["PLR2004"]
 "cli/tests/**" = ["PLR2004"]
 "data/**/test_*.py" = ["PLR2004"]
-"memory/**/test_*.py" = ["PLR2004"]
-"benchmarks/**/test_*.py" = ["PLR2004"]
 "tests/**/test_*.py" = ["PLR2004"]
 "epigenetics/tests/*.py" = ["PLR2004"]
 "epigenetics/scripts/*.py" = ["T201"]
