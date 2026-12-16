@@ -102,3 +102,29 @@ def test_results_records_are_valid_json():
     for path in sorted(RESULTS_DIR.glob("*.json")):
         data = json.loads(path.read_text())
         assert required <= set(data), path.name
+
+
+def test_index_is_written_into_requested_out_dir(tmp_path):
+    repo_index = REPO_ROOT / "docs" / "research" / "epigenetics" / "model-cards" / "README.md"
+    before = repo_index.read_text()
+    written = build_all(results_dir=RESULTS_DIR, out_dir=tmp_path)
+    index = tmp_path / "README.md"
+    assert index in written
+    assert index.exists()
+    assert repo_index.read_text() == before
+
+
+def test_nested_result_records_are_discovered(tmp_path):
+    nested = tmp_path / "nested"
+    nested.mkdir()
+    record = {
+        "model": "nested_model",
+        "task": "t",
+        "split_id": "s",
+        "split_type": "synthetic",
+        "seed": 0,
+        "metric_values": {"mae": 1.0},
+        "manifest_hash": "abc",
+    }
+    (nested / "rec.json").write_text(json.dumps(record))
+    assert {r.model for r in load_records(tmp_path)} == {"nested_model"}
