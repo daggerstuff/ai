@@ -19,6 +19,17 @@ from typing import ClassVar
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# Content-analysis heuristic thresholds (confidence scores are 0-1 fractions).
+SPEECH_MAX_LINE_BREAKS = 3  # fewer line breaks + long text => continuous speech
+SPEECH_MIN_CONTINUOUS_CHARS = 500
+MONOLOGUE_MIN_WORDS = 100  # long question-free text => monologue
+MIN_QUESTION_CHARS = 10
+MAX_QUESTION_CHARS = 200
+LOW_CONFIDENCE_THRESHOLD = 0.3  # below this, flag for manual review
+SEMANTIC_MISMATCH_THRESHOLD = 0.2  # below this, warn of semantic mismatch
+QUESTION_CONFIDENCE_MIN = 0.4  # minimum to reuse an extracted question verbatim
+SEMANTIC_COHERENCE_MIN = 0.3  # minimum coherence to reuse an extracted question
+
 
 class ContentType(Enum):
     INTERVIEW = "interview"
@@ -115,13 +126,15 @@ class MultiPatternAgent:
         # Speech indicators
         if any(word in text_lower for word in ["audience", "thank you all", "gathered here", "presentation"]):
             indicators[ContentType.SPEECH] += 0.4
-        if text.count("\n") < 3 and len(text) > 500:  # Long continuous text
+        if (
+            text.count("\n") < SPEECH_MAX_LINE_BREAKS and len(text) > SPEECH_MIN_CONTINUOUS_CHARS
+        ):  # Long continuous text
             indicators[ContentType.SPEECH] += 0.2
 
         # Monologue indicators (single speaker, continuous)
         if not any(word in text_lower for word in ["interviewer", "host", "question", "asks", "you said"]):
             indicators[ContentType.MONOLOGUE] += 0.3
-        if len(text.split()) > 100 and text.count("?") == 0:
+        if len(text.split()) > MONOLOGUE_MIN_WORDS and text.count("?") == 0:
             indicators[ContentType.MONOLOGUE] += 0.2
 
         # Determine best match
@@ -139,7 +152,7 @@ class MultiPatternAgent:
 
                 # Clean up the question
                 question = question_part.strip()
-                if len(question) < 10 or len(question) > 200:
+                if len(question) < MIN_QUESTION_CHARS or len(question) > MAX_QUESTION_CHARS:
                     continue
 
                 # Calculate confidence based on context
@@ -345,11 +358,11 @@ class MultiPatternAgent:
         analysis["overall_confidence"] = sum(confidence_factors) / len(confidence_factors)
 
         # Add processing notes
-        if analysis["overall_confidence"] < 0.3:
+        if analysis["overall_confidence"] < LOW_CONFIDENCE_THRESHOLD:
             analysis["processing_notes"].append("Low confidence - may need manual review")
         if not analysis["extracted_question"]:
             analysis["processing_notes"].append("No clear question found - may be monologue/speech format")
-        if analysis["semantic_coherence"] < 0.2:
+        if analysis["semantic_coherence"] < SEMANTIC_MISMATCH_THRESHOLD:
             analysis["processing_notes"].append("Potential semantic mismatch between question and response")
 
         return analysis
@@ -397,8 +410,8 @@ class MultiPatternAgent:
         # If we found a good extracted question, use it
         if (
             analysis["extracted_question"]
-            and analysis["question_confidence"] > 0.4
-            and analysis["semantic_coherence"] > 0.3
+            and analysis["question_confidence"] > QUESTION_CONFIDENCE_MIN
+            and analysis["semantic_coherence"] > SEMANTIC_COHERENCE_MIN
         ):
             return analysis["extracted_question"]
 
