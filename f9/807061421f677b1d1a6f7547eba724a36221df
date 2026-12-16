@@ -1,0 +1,23 @@
+qa/testing/stress/stress_test_framework.py
+  s_489abfc3bb66fa::t_e842a4f20e2546 20-23,328-329
+qa/testing/validation_quality_assurance_system.py
+  s_489abfc3bb66fa::t_e842a4f20e2546 30-46,138-140,196,199,202,205,208,312,314,504,533,571
+pyproject.toml
+  s_489abfc3bb66fa::t_e842a4f20e2546 711
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f9807061421f677b1d1a6f7547eba724a36221df",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
