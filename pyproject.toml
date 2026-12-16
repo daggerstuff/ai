@@ -287,6 +287,7 @@ ignore = []
 "training/judge_edge_and_nightmare.py" = [
     "PLC0415",
     "T201",
+    "E501",
 ]
 "qa/validation/therapy_bench/adaption_lora_model.py" = [
     "PLC0415",
@@ -303,6 +304,15 @@ ignore = []
     "T201",
     "PLC0415",
 ]
+# These pipeline/release scripts embed long dataset and prompt string literals
+# that cannot be wrapped without changing the emitted content (PIX-5306).
+"training/agent_tool_sft_chain.py" = ["E501"]
+"training/build_agent_tool_sft_v5.py" = ["E501"]
+"training/build_agent_tool_sft_v9.py" = ["E501"]
+"training/build_agent_tool_sft_v12.py" = ["E501"]
+"training/build_v29_release.py" = ["E501"]
+"training/build_v30_release.py" = ["E501"]
+"training/build_v31_release.py" = ["E501"]
 "training/eval_clef.py" = [
     "T201",
 ]
@@ -336,7 +346,7 @@ ignore = []
     "PLR2004",
     "E501",
 ]
-"training/dataset_splitter_stratified.py" = ["T201", "PLR2004"]
+"training/dataset_splitter_stratified.py" = ["T201", "PLR2004", "E501"]
 "training/sample_corpus_slice.py" = [
     "T201",
 ]
@@ -517,29 +527,22 @@ ignore = []
 # everywhere and are fixed, not ignored.
 "benchmarks/**/*.py" = ["PLC0415"]
 "configs/**/*.py" = ["PLC0415"]
-"data/**/*.py" = ["E501", "PLC0415", "T201"]
-"ehr/**/*.py" = ["E501"]
-"evals/**/*.py" = ["E501"]
-# T201 is NOT tree-ignored for library trees (pkg_mera/inference/models/rag):
-# their only prints live in __main__/main() demo blocks and carry file-level
-# exceptions. Script-dominated trees keep the tree-level exception — stdout
-# is the CLI interface there (PIX-5307).
-"inference/**/*.py" = ["E501", "PLC0415"]
-"infrastructure/**/*.py" = ["E501", "PLC0415"]
+"data/**/*.py" = ["PLC0415", "T201"]
+"inference/**/*.py" = ["PLC0415"]
+"infrastructure/**/*.py" = ["PLC0415"]
 "memory/**/*.py" = ["PLC0415"]
 "models/**/*.py" = ["PLC0415"]
-"monitoring/**/*.py" = ["E501"]
-"pipelines/**/*.py" = ["E501", "PLC0415", "T201"]
-"pkg_mera/**/*.py" = ["E501", "PLC0415"]
-"qa/**/*.py" = ["E501", "PLC0415", "T201"]
-"rag/**/*.py" = ["E501", "PLC0415"]
+"pipelines/**/*.py" = ["PLC0415", "T201"]
+"pkg_mera/**/*.py" = ["PLC0415"]
+"qa/**/*.py" = ["PLC0415", "T201"]
+"rag/**/*.py" = ["PLC0415"]
 "receipts/**/*.py" = ["PLC0415"]
-"research/**/*.py" = ["E501", "PLC0415"]
+"research/**/*.py" = ["PLC0415"]
 "scripts/**/*.py" = ["PLC0415"]
-"sourcing/**/*.py" = ["E501", "PLC0415", "T201"]
-"tests/**/*.py" = ["E501", "PLC0415"]
-"tools/**/*.py" = ["E501", "PLC0415", "T201"]
-"training/**/*.py" = ["E402", "E501", "PLC0415", "T201"]
+"sourcing/**/*.py" = ["PLC0415", "T201"]
+"tests/**/*.py" = ["PLC0415"]
+"tools/**/*.py" = ["PLC0415", "T201"]
+"training/**/*.py" = ["E402", "PLC0415", "T201"]
 
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 

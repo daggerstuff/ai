@@ -25,6 +25,7 @@ CUSTOM_MAX_URLS = 10
 # _clean_subtitle
 # ---------------------------------------------------------------------------
 
+
 class TestCleanSubtitle:
     def test_strips_vtt_timestamps(self):
         raw = textwrap.dedent("""\
@@ -135,6 +136,7 @@ class TestCleanSubtitle:
 # _slugify
 # ---------------------------------------------------------------------------
 
+
 class TestSlugify:
     def test_basic(self):
         assert _slugify("Hello World") == "hello_world"
@@ -157,6 +159,7 @@ class TestSlugify:
 # ---------------------------------------------------------------------------
 # _read_urls
 # ---------------------------------------------------------------------------
+
 
 class TestReadUrls:
     def test_deduplicates(self, tmp_path):
@@ -186,6 +189,7 @@ class TestReadUrls:
 # CLI argument parsing
 # ---------------------------------------------------------------------------
 
+
 class TestBuildParser:
     def test_required_url_file(self):
         parser = build_parser()
@@ -202,13 +206,20 @@ class TestBuildParser:
 
     def test_custom_values(self):
         parser = build_parser()
-        args = parser.parse_args([
-            "--url_file", "my_urls.txt",
-            "--output_dir", "data/subs",
-            "--lang", "de",
-            "--rate_limit", "5",
-            "--max_urls", "10",
-        ])
+        args = parser.parse_args(
+            [
+                "--url_file",
+                "my_urls.txt",
+                "--output_dir",
+                "data/subs",
+                "--lang",
+                "de",
+                "--rate_limit",
+                "5",
+                "--max_urls",
+                "10",
+            ]
+        )
         assert args.url_file == "my_urls.txt"
         assert args.output_dir == "data/subs"
         assert args.lang == "de"
@@ -220,15 +231,18 @@ class TestBuildParser:
 # Integration: run_fetch with mocked yt-dlp
 # ---------------------------------------------------------------------------
 
+
 class TestRunFetch:
     @staticmethod
     def _mock_metadata(title="Test Video", channel="TestChannel", vid="abc123"):
-        return json.dumps({
-            "title": title,
-            "channel": channel,
-            "id": vid,
-            "duration": 300,
-        })
+        return json.dumps(
+            {
+                "title": title,
+                "channel": channel,
+                "id": vid,
+                "duration": 300,
+            }
+        )
 
     @patch("training.transcript_fetcher._fetch_subtitles")
     @patch("training.transcript_fetcher._fetch_video_metadata")
@@ -241,7 +255,10 @@ class TestRunFetch:
         }
         sub_file = tmp_path / "subs" / "temp.en.vtt"
         sub_file.parent.mkdir(parents=True, exist_ok=True)
-        sub_file.write_text("WEBVTT\n\n00:00:01.000 --> 00:00:05.000\nHello world this is a long enough subtitle content for testing purposes\n")
+        sub_file.write_text(
+            "WEBVTT\n\n00:00:01.000 --> 00:00:05.000\n"
+            "Hello world this is a long enough subtitle content for testing purposes\n"
+        )
         mock_subs.return_value = sub_file
 
         url_file = tmp_path / "urls.txt"
@@ -249,13 +266,19 @@ class TestRunFetch:
         output_dir = tmp_path / "output"
 
         parser = build_parser()
-        args = parser.parse_args([
-            "--url_file", str(url_file),
-            "--output_dir", str(output_dir),
-            "--rate_limit", "0",
-        ])
+        args = parser.parse_args(
+            [
+                "--url_file",
+                str(url_file),
+                "--output_dir",
+                str(output_dir),
+                "--rate_limit",
+                "0",
+            ]
+        )
 
         from training.transcript_fetcher import run_fetch
+
         run_fetch(args)
 
         channel_dir = output_dir / "Tim Fletcher"
@@ -287,13 +310,19 @@ class TestRunFetch:
         output_dir = tmp_path / "output"
 
         parser = build_parser()
-        args = parser.parse_args([
-            "--url_file", str(url_file),
-            "--output_dir", str(output_dir),
-            "--rate_limit", "0",
-        ])
+        args = parser.parse_args(
+            [
+                "--url_file",
+                str(url_file),
+                "--output_dir",
+                str(output_dir),
+                "--rate_limit",
+                "0",
+            ]
+        )
 
         from training.transcript_fetcher import run_fetch
+
         run_fetch(args)
 
         manifest = json.loads((output_dir / "manifest.json").read_text())
@@ -319,13 +348,19 @@ class TestRunFetch:
         output_dir = tmp_path / "output"
 
         parser = build_parser()
-        args = parser.parse_args([
-            "--url_file", str(url_file),
-            "--output_dir", str(output_dir),
-            "--rate_limit", "0",
-        ])
+        args = parser.parse_args(
+            [
+                "--url_file",
+                str(url_file),
+                "--output_dir",
+                str(output_dir),
+                "--rate_limit",
+                "0",
+            ]
+        )
 
         from training.transcript_fetcher import run_fetch
+
         run_fetch(args)
 
         manifest = json.loads((output_dir / "manifest.json").read_text())
@@ -350,14 +385,21 @@ class TestRunFetch:
         output_dir = tmp_path / "output"
 
         parser = build_parser()
-        args = parser.parse_args([
-            "--url_file", str(url_file),
-            "--output_dir", str(output_dir),
-            "--rate_limit", "0",
-            "--max_urls", "1",
-        ])
+        args = parser.parse_args(
+            [
+                "--url_file",
+                str(url_file),
+                "--output_dir",
+                str(output_dir),
+                "--rate_limit",
+                "0",
+                "--max_urls",
+                "1",
+            ]
+        )
 
         from training.transcript_fetcher import run_fetch
+
         run_fetch(args)
 
         manifest = json.loads((output_dir / "manifest.json").read_text())
@@ -374,7 +416,10 @@ class TestRunFetch:
 
         sub_file = tmp_path / "subs" / "temp.en.vtt"
         sub_file.parent.mkdir(parents=True, exist_ok=True)
-        sub_file.write_text("WEBVTT\n\n00:00:01.000 --> 00:00:05.000\nSome therapeutic content for testing that is long enough to pass the minimum threshold check\n")
+        sub_file.write_text(
+            "WEBVTT\n\n00:00:01.000 --> 00:00:05.000\n"
+            "Some therapeutic content for testing that is long enough to pass the minimum threshold check\n"
+        )
         mock_subs.return_value = sub_file
 
         url_file = tmp_path / "urls.txt"
@@ -382,13 +427,19 @@ class TestRunFetch:
         output_dir = tmp_path / "output"
 
         parser = build_parser()
-        args = parser.parse_args([
-            "--url_file", str(url_file),
-            "--output_dir", str(output_dir),
-            "--rate_limit", "0",
-        ])
+        args = parser.parse_args(
+            [
+                "--url_file",
+                str(url_file),
+                "--output_dir",
+                str(output_dir),
+                "--rate_limit",
+                "0",
+            ]
+        )
 
         from training.transcript_fetcher import run_fetch
+
         run_fetch(args)
 
         assert (output_dir / "ChannelA").is_dir()

@@ -19,6 +19,7 @@ from training.dpo_trainer import load_preference_dataset
 
 PREFERENCE_PAIR_COUNT = 25
 LARGE_PREFERENCE_PAIR_COUNT = 50
+MOODS = ["anxious", "depressed", "overwhelmed", "stuck", "hopeless"]
 EXPECTED_GENERATION_COUNT = 10000
 EXPECTED_CLINICAL_VALIDITY_MEAN = 0.723
 
@@ -93,7 +94,7 @@ class TestSdgDpoFormatCompatibility:
         for i in range(LARGE_PREFERENCE_PAIR_COUNT):
             records.append(
                 {
-                    "prompt": f"I've been feeling {['anxious', 'depressed', 'overwhelmed', 'stuck', 'hopeless'][i % 5]} lately, doc.",
+                    "prompt": f"I've been feeling {MOODS[i % len(MOODS)]} lately, doc.",
                     "chosen": f"That sounds really hard. Can you tell me more about when it started? (response {i})",
                     "rejected": f"Just think positive. It'll pass. (response {i})",
                     "clinical_validity_score": round(0.5 + (i % 50) / 100, 3),
@@ -188,14 +189,11 @@ def test_actual_sdg_pipeline_can_generate_dpo_pairs():
 
     endpoint = os.environ["NEMO_ENDPOINT"].rstrip("/")
     try:
-        response = requests.get(
-            f"{endpoint}/v1/models", timeout=request_timeout_seconds
-        )
+        response = requests.get(f"{endpoint}/v1/models", timeout=request_timeout_seconds)
     except requests.RequestException as exc:
         pytest.skip(f"NEMO_ENDPOINT unreachable: {exc}")
     if response.status_code >= server_error_threshold:
         pytest.skip(f"NEMO_ENDPOINT returned HTTP {response.status_code}")
     assert response.status_code < server_error_threshold, (
-        f"NEMO_ENDPOINT returned {response.status_code}; "
-        f"expected < {server_error_threshold}"
+        f"NEMO_ENDPOINT returned {response.status_code}; expected < {server_error_threshold}"
     )

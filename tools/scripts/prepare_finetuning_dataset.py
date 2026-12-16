@@ -305,7 +305,8 @@ class FineTuningDatasetPreparer:
         self.statistics = DatasetStatistics()
 
         logger.info(
-            f"FineTuningDatasetPreparer initialized with train={cfg.train_ratio}, val={cfg.validation_ratio}, test={cfg.test_ratio}"
+            f"FineTuningDatasetPreparer initialized with train={cfg.train_ratio}, "
+            f"val={cfg.validation_ratio}, test={cfg.test_ratio}"
         )
 
     def load_transcripts(
