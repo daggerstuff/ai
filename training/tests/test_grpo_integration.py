@@ -64,6 +64,9 @@ _mock_peft.prepare_model_for_kbit_training = lambda model: model
 _mock_peft.LoraConfig = _lora_config
 sys.modules["peft"] = _mock_peft
 
+EXPECTED_TRAIN_LOSS = 0.5
+EXPECTED_METRICS_TRAIN_LOSS = 0.42
+
 
 class TestGRPOIntegration:
     """Integration tests for the GRPO trainer pipeline."""
@@ -94,7 +97,7 @@ class TestGRPOIntegration:
         tokenizer_instance.eos_token = "<|endoftext|>"
 
         train_result = MagicMock()
-        train_result.training_loss = 0.5
+        train_result.training_loss = EXPECTED_TRAIN_LOSS
         train_result.metrics = {"train_runtime": 100.0, "train_samples_per_second": 2.5}
 
         with (
@@ -193,7 +196,7 @@ class TestGRPOIntegration:
         metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
         assert "generated_at" in metrics, "metrics missing generated_at timestamp"
         assert "metrics" in metrics, "metrics missing 'metrics' key"
-        assert metrics["metrics"]["train_loss"] == 0.5
+        assert metrics["metrics"]["train_loss"] == EXPECTED_TRAIN_LOSS
         assert metrics["metrics"]["empathy_weight"] == expected_empathy_weight
         assert metrics["metrics"]["crisis_weight"] == expected_crisis_weight
         assert metrics["metrics"]["clinical_validity_weight"] == expected_clinical_validity_weight
@@ -262,7 +265,7 @@ class TestGRPOIntegration:
 
             trainer_instance = mock_grpo_trainer_cls.return_value
             train_result = MagicMock()
-            train_result.training_loss = 0.42
+            train_result.training_loss = EXPECTED_METRICS_TRAIN_LOSS
             train_result.metrics = {"train_runtime": 150.5}
             trainer_instance.train.return_value = train_result
 
@@ -292,7 +295,7 @@ class TestGRPOIntegration:
         report = json.loads(metrics_path.read_text(encoding="utf-8"))
         assert "generated_at" in report, "Missing generated_at"
         assert "metrics" in report, "Missing metrics key"
-        assert report["metrics"]["train_loss"] == 0.42
+        assert report["metrics"]["train_loss"] == EXPECTED_METRICS_TRAIN_LOSS
 
 
 if __name__ == "__main__":

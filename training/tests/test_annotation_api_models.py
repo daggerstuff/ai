@@ -9,6 +9,10 @@ from sqlalchemy.orm import Session
 
 from annotation.api.models import Base, QueueItem, QueueItemStatus, Review
 
+BORDERLINE_ORIGINAL_SCORE = 0.5
+QUEUE_ITEM_STATUS_COUNT = 4
+REVIEWER_SCORE = 0.8
+
 
 @pytest.fixture
 def engine():
@@ -44,7 +48,7 @@ class TestQueueItemModel:
 
         assert item.id is not None
         assert item.sample_text == "Sample text for testing"
-        assert item.original_score == 0.5
+        assert item.original_score == BORDERLINE_ORIGINAL_SCORE
         assert item.status == QueueItemStatus.PENDING
         assert isinstance(item.created_at, datetime)
 
@@ -82,7 +86,7 @@ class TestQueueItemModel:
         assert QueueItemStatus.REVIEWED == "reviewed"
         assert QueueItemStatus.VALIDATED == "validated"
         assert QueueItemStatus.MERGED == "merged"
-        assert len(list(QueueItemStatus)) == 4
+        assert len(list(QueueItemStatus)) == QUEUE_ITEM_STATUS_COUNT
 
 
 class TestReviewModel:
@@ -113,7 +117,7 @@ class TestReviewModel:
 
         assert review.id is not None
         assert review.item_id == item.id
-        assert review.reviewer_score == 0.8
+        assert review.reviewer_score == REVIEWER_SCORE
         assert review.notes == "Good clinical response"
         assert review.reviewer_id == "expert_1"
 

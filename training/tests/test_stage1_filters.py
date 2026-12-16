@@ -18,6 +18,13 @@ from training.stage1_filters import (
     ToxicityFilter,
 )
 
+CLEAN_RECORD_COUNT = 2
+PASS_THROUGH_INPUT_COUNT = 2
+HALF_PASS_THROUGH_RATE = 50.0
+EXPECTED_PASS_THROUGH_RATE = 30.0
+STATS_INPUT_COUNT = 10
+STATS_OUTPUT_COUNT = 5
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -252,7 +259,7 @@ class TestStage1FilterChain:
         records = [make_record("I feel sad today."), make_record("I need help with anxiety.")]
         results = list(chain.filter(records))
 
-        assert len(results) == 2
+        assert len(results) == CLEAN_RECORD_COUNT
         chain.close()
 
     def test_chain_summary_logged(self, tmp_path):
@@ -289,9 +296,9 @@ class TestStage1FilterChain:
         results = list(chain.filter(records))
 
         assert len(results) == 1
-        assert chain.stats.total_input == 2
+        assert chain.stats.total_input == PASS_THROUGH_INPUT_COUNT
         assert chain.stats.total_output == 1
-        assert chain.stats.pass_through_rate == 50.0
+        assert chain.stats.pass_through_rate == HALF_PASS_THROUGH_RATE
         chain.close()
 
     def test_stats_dict_structure(self, tmp_path):
@@ -320,16 +327,16 @@ class TestStage1FilterChain:
 class TestChainStats:
     def test_pass_through_rate_calculation(self):
         stats = ChainStats(total_input=100, total_output=30)
-        assert stats.pass_through_rate == 30.0
+        assert stats.pass_through_rate == EXPECTED_PASS_THROUGH_RATE
 
     def test_zero_input_safe(self):
         stats = ChainStats()
         assert stats.pass_through_rate == 0.0
 
     def test_to_dict_structure(self):
-        stats = ChainStats(total_input=10, total_output=5)
+        stats = ChainStats(total_input=STATS_INPUT_COUNT, total_output=STATS_OUTPUT_COUNT)
         d = stats.to_dict()
-        assert d["total_input"] == 10
-        assert d["total_output"] == 5
+        assert d["total_input"] == STATS_INPUT_COUNT
+        assert d["total_output"] == STATS_OUTPUT_COUNT
         assert "pass_through_rate" in d
         assert "filters" in d

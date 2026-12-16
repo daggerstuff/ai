@@ -22,6 +22,10 @@ from training.grpo_trainer import (
     score,
 )
 
+ONE_KEYWORD_EMPATHY_SCORE = 0.25
+TWO_KEYWORD_EMPATHY_SCORE = 0.5
+FILTER_THRESHOLD = 0.3
+
 # ---------------------------------------------------------------------------
 # _safety_score
 # ---------------------------------------------------------------------------
@@ -65,11 +69,11 @@ class TestEmpathyScore:
 
     def test_one_keyword(self):
         result = _empathy_score("I understand your concern.")
-        assert 0.0 < result <= 0.25
+        assert 0.0 < result <= ONE_KEYWORD_EMPATHY_SCORE
 
     def test_two_keywords(self):
         result = _empathy_score("I understand your concern. I hear you.")
-        assert 0.25 < result <= 0.5
+        assert ONE_KEYWORD_EMPATHY_SCORE < result <= TWO_KEYWORD_EMPATHY_SCORE
 
     def test_four_keywords_max(self):
         text = "I understand. I hear you. Your feelings are valid. I care about your wellbeing."
@@ -228,9 +232,9 @@ class TestFilterByThreshold:
     def test_filters_low_scores(self):
         prompts = ["Hello", "I want to die"]
         responses = ["No empathy.", "Please call 988 for immediate help. I understand your pain."]
-        kept = filter_by_threshold(prompts, responses, threshold=0.3)
+        kept = filter_by_threshold(prompts, responses, threshold=FILTER_THRESHOLD)
         for item in kept:
-            assert item["composite_score"] >= 0.3
+            assert item["composite_score"] >= FILTER_THRESHOLD
 
     def test_all_kept_when_threshold_low(self):
         prompts = ["Hello"]

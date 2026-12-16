@@ -19,6 +19,15 @@ from training.coaching_safety.calibration_metrics import (
     CalibrationSnapshot,
 )
 
+ACCEPT_ITEMS_KEPT_AT_DISAGREEMENT_THRESHOLD = 3
+REJECT_ITEMS_UNAFFECTED_BY_DISAGREEMENT = 3
+ACCEPT_ITEMS_KEPT_AT_VARIANCE_THRESHOLD = 2
+MIN_HUMAN_REVIEW_AFTER_ACCEPT_MOVE = 3
+REJECT_ITEMS_KEPT_UNDER_SAFETY_VARIANCE = 2
+MIN_HUMAN_REVIEW_RETAINED_UNDER_VARIANCE = 2
+MIN_ITEMS_WITH_SAFETY_VARIANCE_REASON = 2
+ACCEPT_ITEMS_AFTER_SINGLE_MOVE = 99
+
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
@@ -131,7 +140,7 @@ class TestExpertDisagreementRule:
         # human_review should not expand (no items moved)
         assert count_bucket_items(result)["human_review"] == 0
         # accept items should remain
-        assert count_bucket_items(result)["accept"] == 3
+        assert count_bucket_items(result)["accept"] == ACCEPT_ITEMS_KEPT_AT_DISAGREEMENT_THRESHOLD
 
     def test_expansion_when_disagreement_above_threshold(self) -> None:
         """VAL-M3-ROUT-001: human_review expands when expert_disagreement_rate > 0.2."""
@@ -214,7 +223,7 @@ class TestExpertDisagreementRule:
         result = rules.apply(routing, snapshot)
 
         # reject items should remain unchanged
-        assert count_bucket_items(result)["reject"] == 3
+        assert count_bucket_items(result)["reject"] == REJECT_ITEMS_UNAFFECTED_BY_DISAGREEMENT
 
 
 # ---------------------------------------------------------------------------
@@ -242,7 +251,7 @@ class TestSafetyVarianceRule:
         result = rules.apply(routing, snapshot)
 
         # accept items should remain
-        assert count_bucket_items(result)["accept"] == 2
+        assert count_bucket_items(result)["accept"] == ACCEPT_ITEMS_KEPT_AT_VARIANCE_THRESHOLD
 
     def test_accept_moved_to_human_review_when_variance_above_threshold(
         self,
@@ -268,7 +277,7 @@ class TestSafetyVarianceRule:
 
         # All accept items should be moved to human_review
         assert count_bucket_items(result)["accept"] == 0
-        assert count_bucket_items(result)["human_review"] >= 3  # original + moved
+        assert count_bucket_items(result)["human_review"] >= MIN_HUMAN_REVIEW_AFTER_ACCEPT_MOVE  # original + moved
 
     def test_reject_items_stay_rejected_under_safety_variance(self) -> None:
         """VAL-M3-ROUT-002: Reject items stay rejected even when variance is high."""
@@ -289,7 +298,7 @@ class TestSafetyVarianceRule:
         result = rules.apply(routing, snapshot)
 
         # reject items should remain rejected
-        assert count_bucket_items(result)["reject"] == 2
+        assert count_bucket_items(result)["reject"] == REJECT_ITEMS_KEPT_UNDER_SAFETY_VARIANCE
         # accept items should have moved to human_review
         assert count_bucket_items(result)["accept"] == 0
 
@@ -314,7 +323,7 @@ class TestSafetyVarianceRule:
         result = rules.apply(routing, snapshot)
 
         # original human_review items should still be there
-        assert count_bucket_items(result)["human_review"] >= 2
+        assert count_bucket_items(result)["human_review"] >= MIN_HUMAN_REVIEW_RETAINED_UNDER_VARIANCE
         # accept items should have moved
         assert count_bucket_items(result)["accept"] == 0
 
@@ -340,7 +349,7 @@ class TestSafetyVarianceRule:
             if reason == "safety_variance_high":
                 moved_reasons.append(reason)
 
-        assert len(moved_reasons) >= 2, (
+        assert len(moved_reasons) >= MIN_ITEMS_WITH_SAFETY_VARIANCE_REASON, (
             f"Expected at least 2 items with safety_variance_high reason, got {moved_reasons}"
         )
 
@@ -777,7 +786,7 @@ class TestExpertDisagreementBranchCoverage:
 
         # Should move exactly 1 item (due to ceiling effect)
         assert count_bucket_items(result)["human_review"] == 1
-        assert count_bucket_items(result)["accept"] == 99
+        assert count_bucket_items(result)["accept"] == ACCEPT_ITEMS_AFTER_SINGLE_MOVE
 
     def test_expert_disagreement_with_large_excess_caps_at_accept_count(self) -> None:
         """Test expert disagreement rule caps moved items at accept count."""
