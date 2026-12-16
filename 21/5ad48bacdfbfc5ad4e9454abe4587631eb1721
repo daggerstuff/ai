@@ -1,0 +1,26 @@
+training/tests/test_transcript_fetcher.py
+  s_489abfc3bb66fa::t_38bf4077ef71a6 54
+pyproject.toml
+  s_489abfc3bb66fa::t_217eea5bc34b59 461,521,523-526,529-532,534,536-538,565,572-573,580,582,599,603,606,611-612
+  s_489abfc3bb66fa::t_e3fae3adcae6a4 539
+training/annotation/iaa.py
+  s_489abfc3bb66fa::t_38bf4077ef71a6 124
+research/consolidation/test_inventory.py
+  s_489abfc3bb66fa::t_38bf4077ef71a6 5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "215ad48bacdfbfc5ad4e9454abe4587631eb1721",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
