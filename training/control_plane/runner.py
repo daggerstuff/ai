@@ -215,19 +215,21 @@ def _monitor(
     # the request thread and can land inside this window: the monitor read the
     # row before it, so an unconditional write here resurrected the operator's
     # cancellation as a failure.
-    if not db.transition_job(settings.db_path, job_id, status="collecting", stage="collecting"):
+    if not db.transition_job(settings.db_path, job_id, db.Transition(status="collecting", stage="collecting")):
         _drop_process(job_id)
         return
     time.sleep(0.5)
     if not db.transition_job(
         settings.db_path,
         job_id,
-        status=new_status,
-        stage=new_status,
-        error=error,
-        # Terminal rows must carry finished_at so provenance and duration
-        # queries work; it also gates the "is this job over" checks.
-        finished_at=db.now(),
+        db.Transition(
+            status=new_status,
+            stage=new_status,
+            error=error,
+            # Terminal rows must carry finished_at so provenance and duration
+            # queries work; it also gates the "is this job over" checks.
+            finished_at=db.now(),
+        ),
     ):
         _drop_process(job_id)
         return
@@ -251,12 +253,14 @@ def _record_terminal_outcome(settings: Settings, job_id: str) -> None:
         outcome = foresight.store_terminal_memory(settings, job)
         db.write_audit(
             settings.db_path,
-            action="foresight.terminal",
-            actor="mcp",
-            job_id=job_id,
-            recipe_id=job.get("name"),
-            plan_hash=job.get("plan_hash"),
-            detail={"stored": outcome.get("stored"), "error": outcome.get("error")},
+            db.AuditEntry(
+                "foresight.terminal",
+                actor="mcp",
+                job_id=job_id,
+                recipe_id=job.get("name"),
+                plan_hash=job.get("plan_hash"),
+                detail={"stored": outcome.get("stored"), "error": outcome.get("error")},
+            ),
         )
 
 
@@ -376,7 +380,7 @@ def submit(settings: Settings, job_id: str, job_row: dict[str, Any], command: st
             # Conditional on the row still being active: a cancellation that
             # landed while this job waited for the slot must not be overwritten
             # by `submitted`, or the operator's stop turns into a `succeeded`.
-            if not db.transition_job(settings.db_path, job_id, status="submitted", stage="submitted"):
+            if not db.transition_job(settings.db_path, job_id, db.Transition(status="submitted", stage="submitted")):
                 _forget_cancelled(job_id)
                 return
             env = _build_env(settings)
@@ -445,9 +449,7 @@ def submit(settings: Settings, job_id: str, job_row: dict[str, Any], command: st
             if lost or not db.transition_job(
                 settings.db_path,
                 job_id,
-                status="running",
-                stage="running",
-                artifacts={"log_path": log_path},
+                db.Transition(status="running", stage="running", artifacts={"log_path": log_path}),
             ):
                 # The cancellation owns the terminal record: it won (or is
                 # about to win) the guarded row write and records the outcome.

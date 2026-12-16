@@ -12,6 +12,7 @@ import sqlite3
 import threading
 import time
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -264,17 +265,23 @@ def upsert_job(db_path: Path, job: dict[str, Any]) -> None:
     conn.commit()
 
 
-def transition_job(
-    db_path: Path,
-    job_id: str,
-    *,
-    status: str,
-    stage: str | None = None,
-    error: str | None = None,
-    finished_at: str | None = None,
-    artifacts: dict[str, Any] | None = None,
-) -> bool:
-    """Move a job to ``status`` unless an operator already cancelled it.
+@dataclass(frozen=True)
+class Transition:
+    """One status change for a job row.
+
+    ``artifacts`` carries the job's log path on the ``running`` transition; it
+    is written only when the transition wins the terminal guard.
+    """
+
+    status: str
+    stage: str | None = None
+    error: str | None = None
+    finished_at: str | None = None
+    artifacts: dict[str, Any] | None = None
+
+
+def transition_job(db_path: Path, job_id: str, transition: Transition) -> bool:
+    """Move a job to ``transition.status`` unless an operator already cancelled it.
 
     The guard is part of the UPDATE rather than a read-then-write: ``cancel()``
     runs on the MCP request thread while the subprocess monitor writes from its
@@ -284,8 +291,7 @@ def transition_job(
     monitor that read an active row before an operator cancelled, or before
     another terminal write landed, must not revive or rewrite that outcome.
 
-    ``artifacts`` (the job's log path on the ``running`` transition) is written
-    only when the transition wins the guard.
+    ``transition.artifacts`` is written only when the transition wins the guard.
     """
     conn = _conn(db_path)
     cursor = conn.execute(
@@ -300,11 +306,11 @@ def transition_job(
         WHERE job_id = ? AND status NOT IN ({_TERMINAL_STATUSES_SQL})
         """,
         (
-            status,
-            stage,
-            error,
-            finished_at,
-            json.dumps(artifacts) if artifacts is not None else None,
+            transition.status,
+            transition.stage,
+            transition.error,
+            transition.finished_at,
+            json.dumps(transition.artifacts) if transition.artifacts is not None else None,
             _now(),
             job_id,
         ),
@@ -568,18 +574,20 @@ def prune_plans(db_path: Path, *, max_age_seconds: int) -> int:
     return len(stale)
 
 
-def write_audit(
-    db_path: Path,
-    *,
-    action: str,
-    actor: str | None = None,
-    job_id: str | None = None,
-    recipe_id: str | None = None,
-    spec_hash: str | None = None,
-    plan_hash: str | None = None,
-    detail: dict[str, Any] | None = None,
-    remote_addr: str | None = None,
-) -> int:
+@dataclass(frozen=True)
+class AuditEntry:
+    """The fields of one audit row, as both the MCP tool and the writer name them."""
+
+    action: str
+    actor: str | None = None
+    job_id: str | None = None
+    recipe_id: str | None = None
+    spec_hash: str | None = None
+    plan_hash: str | None = None
+    detail: dict[str, Any] | None = None
+
+
+def write_audit(db_path: Path, entry: AuditEntry, *, remote_addr: str | None = None) -> int:
     """Append one immutable audit row. Returns the new row id.
 
     Every mutating control-plane action (plan, submit, cancel) is recorded
@@ -596,13 +604,13 @@ def write_audit(
         """,
         (
             _now(),
-            actor,
-            action,
-            job_id,
-            recipe_id,
-            spec_hash,
-            plan_hash,
-            json.dumps(detail) if detail is not None else None,
+            entry.actor,
+            entry.action,
+            entry.job_id,
+            entry.recipe_id,
+            entry.spec_hash,
+            entry.plan_hash,
+            json.dumps(entry.detail) if entry.detail is not None else None,
             remote_addr,
         ),
     )

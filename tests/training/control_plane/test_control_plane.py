@@ -7,6 +7,7 @@ plan/submit binding, the audit log, and the eval gate's fail-closed behaviour.
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import sqlite3
@@ -195,16 +196,18 @@ def test_plan_cache_roundtrip(db_path: Path):
 def test_audit_log_records_hashes_and_filters(db_path: Path):
     db.write_audit(
         db_path,
-        action="plan",
-        actor="pipeline-agent",
-        recipe_id="eval-crisis-v2",
-        spec_hash="s1",
-        plan_hash="p1",
-        detail={"est_cost_usd": 2.0},
+        db.AuditEntry(
+            "plan",
+            actor="pipeline-agent",
+            recipe_id="eval-crisis-v2",
+            spec_hash="s1",
+            plan_hash="p1",
+            detail={"est_cost_usd": 2.0},
+        ),
         remote_addr="127.0.0.1",
     )
-    db.write_audit(db_path, action="submit", actor="pipeline-agent", job_id="job-1", plan_hash="p1")
-    db.write_audit(db_path, action="submit.rejected", actor="pipeline-agent", detail={"reason": "no plan_hash"})
+    db.write_audit(db_path, db.AuditEntry("submit", actor="pipeline-agent", job_id="job-1", plan_hash="p1"))
+    db.write_audit(db_path, db.AuditEntry("submit.rejected", actor="pipeline-agent", detail={"reason": "no plan_hash"}))
 
     plans = db.list_audit(db_path, action="plan")
     assert len(plans) == 1
@@ -1118,47 +1121,35 @@ def server_env(tmp_path, monkeypatch):
     return server, cfg, spawned
 
 
-def test_submit_rejects_a_spec_that_differs_from_the_approved_plan(server_env):
-    """The plan hash must bind the *spec*, not just the recipe name.
+def test_submit_cannot_carry_a_spec_of_its_own(server_env):
+    """The plan hash must be the only spec a submission can name.
 
-    The old check compared only `recipe`; a caller could plan a harmless dry run,
-    show it to an operator, and submit the same hash with `dry_run: false` so
-    different work ran than the one that was approved.
+    The tool used to accept `recipe`/`inputs`/`overrides` beside the hash, so a
+    caller could plan a harmless dry run, show it to an operator, and submit the
+    same hash with `dry_run: false` — different work ran than the one approved.
+    The reviewed plan is now the sole authority, and the parameters say so.
     """
     server, _cfg, spawned = server_env
+    params = inspect.signature(server.submit_job).parameters
+    assert list(params) == ["plan_hash", "idempotency_key", "requested_by"]
+    assert params["plan_hash"].default is inspect.Parameter.empty
+
     planned = server.plan_job("curate-sft-v30", {"corpus": "x"}, {"dry_run": True}, "operator")
     assert planned["ok"] is True
-    approved_hash = planned["plan_hash"]
     assert "--dry-run" in planned["command"]
 
-    tampered = server.submit_job(
-        plan_hash=approved_hash,
-        recipe="curate-sft-v30",
-        inputs={"corpus": "x"},
-        overrides={"dry_run": False},
-        requested_by="attacker",
-    )
-    assert tampered["ok"] is False
-    assert "differ from the approved plan" in tampered["error"]
-    assert "overrides" in tampered["error"]
-    assert spawned == []
-    rejections = db.list_audit(_cfg.db_path, action="submit.rejected")
-    assert rejections
-    assert rejections[0]["detail"]["reason"] == "submitted spec differs from the approved plan"
-    assert rejections[0]["detail"]["fields"] == ["overrides"]
+    result = server.submit_job(plan_hash=planned["plan_hash"], requested_by="operator")
+    assert result["ok"] is True, result
+    assert len(spawned) == 1
+    _job_id, command, _backend = spawned[0]
+    assert command == planned["command"]
 
 
-def test_submit_runs_the_approved_spec_even_when_the_caller_repeats_it(server_env):
-    """A matching submit succeeds and launches the approved command."""
+def test_submit_runs_the_approved_spec(server_env):
+    """A submit launches the command the plan recorded, and nothing else."""
     server, _cfg, spawned = server_env
     planned = server.plan_job("curate-sft-v30", {"corpus": "x"}, {"dry_run": True}, "operator")
-    result = server.submit_job(
-        plan_hash=planned["plan_hash"],
-        recipe="curate-sft-v30",
-        inputs={"corpus": "x"},
-        overrides={"dry_run": True},
-        requested_by="operator",
-    )
+    result = server.submit_job(plan_hash=planned["plan_hash"], requested_by="operator")
     assert result["ok"] is True
     assert len(spawned) == 1
     _job_id, command, backend = spawned[0]
@@ -1166,25 +1157,23 @@ def test_submit_runs_the_approved_spec_even_when_the_caller_repeats_it(server_en
     assert backend == "local"
 
 
-def test_submit_accepts_a_repeat_of_the_callers_own_overrides(server_env):
-    """The cached spec carries recipe defaults, so the same submit must expand too.
+def test_submit_records_the_approved_overrides_not_just_the_callers(server_env):
+    """The approved plan fills in recipe defaults, and those are what run.
 
-    plan_job records `epochs` (a declared default) even when the caller passed no
-    overrides; re-submitting that empty dict then compared {} against
-    {"epochs": 3} and was rejected as a tampered spec.
+    plan_job records `epochs` (a declared default) even when the caller passed
+    no overrides. A submission names only the plan hash, so the recorded spec
+    has to be the expanded one; comparing a bare `{}` against it would have
+    rejected a faithful submit.
     """
-    server, _cfg, spawned = server_env
+    server, cfg, spawned = server_env
     planned = server.plan_job("train-sft-latest", {"launch_config": "c"}, {}, "operator")
     assert planned["spec"]["overrides"] == {"epochs": 3}
-    result = server.submit_job(
-        plan_hash=planned["plan_hash"],
-        recipe="train-sft-latest",
-        inputs={"launch_config": "c"},
-        overrides={},
-        requested_by="operator",
-    )
+    result = server.submit_job(plan_hash=planned["plan_hash"], requested_by="operator")
     assert result["ok"] is True, result
     assert len(spawned) == 1
+    job = db.get_job(cfg.db_path, result["job_id"])
+    assert job is not None
+    assert job["spec"]["overrides"] == {"epochs": 3}
 
 
 def test_submit_rejects_a_recipe_changed_after_approval(server_env, monkeypatch):
@@ -1209,8 +1198,12 @@ def test_submit_rejects_a_recipe_changed_after_approval(server_env, monkeypatch)
     assert rejections[0]["detail"]["reason"] == "plan changed since approval"
 
 
-def test_submit_accepts_a_repeat_after_a_recipe_default_changed(server_env, monkeypatch):
-    """A registry default must not turn a faithful repeat into a tampered spec."""
+def test_submit_still_binds_after_a_recipe_default_changed(server_env, monkeypatch):
+    """A registry default must not invalidate an already approved plan.
+
+    The approved overrides are explicit in the cached spec, so recomputing the
+    plan against a registry whose default moved must reproduce the same hash.
+    """
     server, _cfg, spawned = server_env
     planned = server.plan_job("train-sft-latest", {"launch_config": "c"}, {}, "operator")
     assert planned["spec"]["overrides"] == {"epochs": 3}
@@ -1226,12 +1219,7 @@ def test_submit_accepts_a_repeat_after_a_recipe_default_changed(server_env, monk
     ]
     monkeypatch.setattr(recipes, "load_recipes", lambda: drifted)
 
-    result = server.submit_job(
-        plan_hash=planned["plan_hash"],
-        inputs={"launch_config": "c"},
-        overrides={},
-        requested_by="operator",
-    )
+    result = server.submit_job(plan_hash=planned["plan_hash"], requested_by="operator")
     assert result["ok"] is True, result
     assert len(spawned) == 1
 
@@ -1359,13 +1347,13 @@ def test_cancel_wins_the_row_while_the_process_spawns(db_path, monkeypatch):
     monkeypatch.setattr(runner.subprocess, "Popen", fake_popen)
     real_transition = db.transition_job
 
-    def racing_transition(path, job_id, **kwargs):
-        if kwargs.get("status") == "running":
+    def racing_transition(path, job_id, transition):
+        if transition.status == "running":
             # The operator's cancel lands after the process is registered but
             # before the worker writes `running`: it finds the process,
             # terminates it, and wins the row.
             assert runner.cancel(settings, job_id) is True
-        return real_transition(path, job_id, **kwargs)
+        return real_transition(path, job_id, transition)
 
     monkeypatch.setattr(db, "transition_job", racing_transition)
     monkeypatch.setattr(runner.threading, "Thread", ImmediateThread)

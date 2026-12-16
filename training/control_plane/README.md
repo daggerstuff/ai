@@ -36,9 +36,9 @@ authed). State in `state/jobs.db` (SQLite/WAL), logs in `state/logs/`.
 
 1. `plan_job(recipe, inputs, overrides, requested_by)` — no side effects,
    returns `plan_hash` / `command` / `est_cost_usd` / `warnings`; audited.
-2. `submit_job(plan_hash, requested_by, idempotency_key)` — binds the approved
-   plan, enforces caps, launches; a stale or mismatched hash is rejected and
-   audited unless `force=true`.
+2. `submit_job(plan_hash, idempotency_key, requested_by)` — runs exactly the
+   approved plan, enforces caps, launches; an unknown or expired hash is
+   rejected and audited. The plan is the only spec a submit can name.
 
 ## Registry truth
 
