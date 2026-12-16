@@ -147,7 +147,7 @@ uv run pytest training/tests/ qa/testing/ tests/training/ tests/pipelines/ tests
 The `--ignore` flag on that command is also declared in the root
 `conftest.py` `collect_ignore` list, so they are enforced locally even when you
 invoke pytest directly. Everything else excluded from collection is declared in
-`pytest.ini` addopts (~43 entries, including
+`pytest.ini` addopts (~42 entries, including
 `tests/api_tests/test_api_comprehensive.py`, a live-server integration suite
 against endpoints that do not exist in this repo) — running the same command
 locally reproduces the CI set exactly. Note that `pytest.ini` addopts also
