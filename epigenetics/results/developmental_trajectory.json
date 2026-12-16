@@ -1,0 +1,17 @@
+{
+  "dataset_ref": "synthetic_devtraj_v1",
+  "git_sha": "",
+  "manifest_hash": "de2a78b0536ded6465e07d26ecc814f5cd95977a77ebde5b346e5777d83430dd",
+  "metric_values": {
+    "n_transitions": 167.0,
+    "pseudotime_stability_mean": 0.9961639029678023,
+    "pseudotime_stability_min": 0.9954977587671754,
+    "pseudotime_tau_spearman": 0.9839369114659373
+  },
+  "model": "diffusion_pseudotime_v1",
+  "notes": "planted ordering accessibility<methylation<expression; bootstrap cell resampling for CIs",
+  "seed": 0,
+  "split_id": "devtraj_seed0",
+  "split_type": "synthetic_1d",
+  "task": "developmental_trajectory"
+}
