@@ -19,13 +19,13 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from ai.research.emotion_classifier import EmotionClassifier
+from ai.research.emotion_classifier import EmotionClassificationResult, EmotionClassifier, EmotionTrajectory
 from ai.research.importance_scorer import ImportanceScorer
 from ai.research.schema import (
     ConsentGate,
@@ -221,6 +221,35 @@ def _build_memory_block(
 
     block.importance.raw = scorer.score(block)
     return block
+
+
+def _trajectory_payload(
+    session_id: str,
+    results: list[MemoryBlock],
+    emotion_results: list[EmotionClassificationResult],
+    traj: EmotionTrajectory | None,
+) -> dict[str, Any]:
+    """Build the ``/memories/trajectory/{session_id}`` payload once, for both branches."""
+    return {
+        "sessionId": session_id,
+        "memoryCount": len(results),
+        "trend": traj.trend if traj is not None else "stable",
+        "crisisIndicators": traj.crisis_indicators if traj is not None else [],
+        "maxIntensity": traj.max_intensity if traj is not None else 0.0,
+        "trajectory": (
+            [
+                {
+                    "memoryId": b.id,
+                    "valence": r.valence,
+                    "arousal": r.arousal,
+                    "dominance": r.dominance,
+                }
+                for b, r in zip(results, emotion_results, strict=False)
+            ]
+            if traj is not None
+            else []
+        ),
+    }
 
 
 # ─── Request/response models ──────────────────────────────────────────────────
@@ -479,35 +508,13 @@ async def get_trajectory(
     )
 
     if not results:
-        return {
-            "sessionId": session_id,
-            "memoryCount": 0,
-            "trend": "stable",
-            "crisisIndicators": [],
-            "maxIntensity": 0.0,
-            "trajectory": [],
-        }
+        return _trajectory_payload(session_id, results, [], None)
 
     emotion_results = [classifier.classify(b.content) for b in results]
 
     traj = classifier.session_trajectory(emotion_results)
 
-    return {
-        "sessionId": session_id,
-        "memoryCount": len(results),
-        "trend": traj.trend,
-        "crisisIndicators": traj.crisis_indicators,
-        "maxIntensity": traj.max_intensity,
-        "trajectory": [
-            {
-                "memoryId": b.id,
-                "valence": r.valence,
-                "arousal": r.arousal,
-                "dominance": r.dominance,
-            }
-            for b, r in zip(results, emotion_results, strict=False)
-        ],
-    }
+    return _trajectory_payload(session_id, results, emotion_results, traj)
 
 
 # ─── Entry point ──────────────────────────────────────────────────────────────

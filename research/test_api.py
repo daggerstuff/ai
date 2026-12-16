@@ -420,6 +420,8 @@ def test_trajectory(client: TestClient) -> None:
     assert data["trend"] in ("escalating", "volatile", "stable")
     assert isinstance(data["trajectory"], list)
     assert len(data["trajectory"]) == EXPECTED_MEMORY_COUNT
+    assert data["crisisIndicators"] == []
+    assert set(data["trajectory"][0]) == {"memoryId", "valence", "arousal", "dominance"}
 
 
 def test_trajectory_empty_session(client: TestClient) -> None:
@@ -428,3 +430,6 @@ def test_trajectory_empty_session(client: TestClient) -> None:
     data = response.json()
     assert data["trend"] == "stable"
     assert data["memoryCount"] == 0
+    assert data["crisisIndicators"] == []
+    assert data["maxIntensity"] == 0.0
+    assert isinstance(data["maxIntensity"], float)
