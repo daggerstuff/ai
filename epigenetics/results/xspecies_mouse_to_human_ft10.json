@@ -4,46 +4,46 @@
     "direction": "mouse->human",
     "per_class": {
       "distal": {
-        "mae": 0.20171700324863195,
-        "n_items": 32.0,
-        "pearson_r": 0.6661222188737155,
-        "rmse": 0.24338773974776962
+        "mae": 0.20358002111315726,
+        "n_items": 40.0,
+        "pearson_r": 0.6211072177472811,
+        "rmse": 0.24656290348678278
       },
       "enhancer": {
-        "mae": 0.15409794403240085,
-        "n_items": 32.0,
-        "pearson_r": 0.2791290544199279,
-        "rmse": 0.20839965256433712
+        "mae": 0.1358037069439888,
+        "n_items": 16.0,
+        "pearson_r": 0.8712672672681351,
+        "rmse": 0.16239695384693567
       },
       "imprinted_dmr": {
-        "mae": 0.231039294693619,
+        "mae": 0.21735731745138764,
         "n_items": 40.0,
-        "pearson_r": 0.2511880025619729,
-        "rmse": 0.28076597117295315
+        "pearson_r": 0.20732198741149374,
+        "rmse": 0.28186543745039927
       },
       "promoter": {
-        "mae": 0.2263950938358903,
-        "n_items": 32.0,
-        "pearson_r": 0.5195603136685795,
-        "rmse": 0.27115457927626896
+        "mae": 0.2778797259554267,
+        "n_items": 20.0,
+        "pearson_r": 0.4432858632006431,
+        "rmse": 0.3351409439818287
       },
       "repeat": {
-        "mae": 0.08447239078426112,
-        "n_items": 24.0,
-        "pearson_r": 0.9798296363022849,
-        "rmse": 0.09906941530680077
+        "mae": 0.04548768509578492,
+        "n_items": 28.0,
+        "pearson_r": 0.9998698016980225,
+        "rmse": 0.05610926284949011
       }
     }
   },
   "git_sha": "",
   "manifest_hash": "096fd323295b2229cd5bea5a3a9412eae291f9b88b5cbafda6617724e750462f",
   "metric_values": {
-    "mae": 0.18687269051442854,
-    "pearson_r": 0.6672716322225579,
-    "rmse": 0.2375250672702748
+    "mae": 0.17945557330191755,
+    "pearson_r": 0.7287326238455158,
+    "rmse": 0.24103595811921796
   },
   "model": "seqcnn_ft10",
-  "notes": "direction=mouse->human ft_regions=12 eval_regions=40",
+  "notes": "direction=mouse->human ft_regions=11 eval_regions=36",
   "seed": 0,
   "split_id": "xspecies_seed0",
   "split_type": "synthetic_transfer",

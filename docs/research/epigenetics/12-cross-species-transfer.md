@@ -10,13 +10,13 @@ UCSC format so the full orthology -> transfer pipeline runs end-to-end.
 
 ## Orthology audit
 
-- `human_to_mouse`: mapped=159, unreliable=3, unmapped=18
-  - mapped: distal=31, enhancer=34, imprinted_dmr=34, promoter=28, repeat=32
-  - unreliable: distal=1, promoter=1, repeat=1
+- `human_to_mouse`: mapped=144, unreliable=18, unmapped=18
+  - mapped: distal=28, enhancer=31, imprinted_dmr=30, promoter=27, repeat=28
+  - unreliable: distal=4, enhancer=3, imprinted_dmr=4, promoter=2, repeat=5
   - unmapped: distal=4, enhancer=2, imprinted_dmr=2, promoter=7, repeat=3
-- `mouse_to_human`: mapped=159, unreliable=3, unmapped=18
-  - mapped: distal=31, enhancer=34, imprinted_dmr=34, promoter=28, repeat=32
-  - unreliable: distal=1, promoter=1, repeat=1
+- `mouse_to_human`: mapped=144, unreliable=18, unmapped=18
+  - mapped: distal=28, enhancer=31, imprinted_dmr=30, promoter=27, repeat=28
+  - unreliable: distal=4, enhancer=3, imprinted_dmr=4, promoter=2, repeat=5
   - unmapped: distal=4, enhancer=2, imprinted_dmr=2, promoter=7, repeat=3
 
 Only `mapped` regions enter training and evaluation; `unreliable` and
@@ -27,70 +27,69 @@ poorly aligned sequence must not silently drive transfer metrics.
 
 | direction | fraction | ft regions | MAE | RMSE | Pearson r |
 |---|---|---|---|---|---|
-| human->mouse | zero-shot | 0 | 0.1646 | 0.2018 | 0.7400 |
-| human->mouse | 1% | 4 | 0.1612 | 0.2002 | 0.7435 |
-| human->mouse | 10% | 12 | 0.1676 | 0.2030 | 0.7376 |
-| human->mouse | 100% | 119 | 0.1485 | 0.1832 | 0.7948 |
+| human->mouse | zero-shot | 0 | 0.1655 | 0.2268 | 0.7464 |
+| human->mouse | 1% | 4 | 0.1649 | 0.2276 | 0.7497 |
+| human->mouse | 10% | 11 | 0.1627 | 0.2245 | 0.7539 |
+| human->mouse | 100% | 108 | 0.1445 | 0.2020 | 0.8057 |
 | direction | fraction | ft regions | MAE | RMSE | Pearson r |
 |---|---|---|---|---|---|
-| mouse->human | zero-shot | 0 | 0.1866 | 0.2425 | 0.6611 |
-| mouse->human | 1% | 4 | 0.1854 | 0.2464 | 0.6590 |
-| mouse->human | 10% | 12 | 0.1869 | 0.2375 | 0.6673 |
-| mouse->human | 100% | 119 | 0.1871 | 0.2255 | 0.6925 |
+| mouse->human | zero-shot | 0 | 0.1762 | 0.2365 | 0.7312 |
+| mouse->human | 1% | 4 | 0.1743 | 0.2343 | 0.7387 |
+| mouse->human | 10% | 11 | 0.1795 | 0.2410 | 0.7287 |
+| mouse->human | 100% | 108 | 0.1696 | 0.2202 | 0.7629 |
 
 ## Per-class diagnostics
 
 | direction | fraction | class | MAE | Pearson r | n items |
 |---|---|---|---|---|---|
-| human->mouse | zero-shot | distal | 0.1591 | 0.7680 | 32 |
-| human->mouse | zero-shot | enhancer | 0.1712 | 0.4803 | 32 |
-| human->mouse | zero-shot | imprinted_dmr | 0.1820 | 0.4746 | 40 |
-| human->mouse | zero-shot | promoter | 0.1988 | 0.6622 | 32 |
-| human->mouse | zero-shot | repeat | 0.0885 | 0.9542 | 24 |
-| human->mouse | 1% | distal | 0.1563 | 0.7733 | 32 |
-| human->mouse | 1% | enhancer | 0.1690 | 0.5028 | 32 |
-| human->mouse | 1% | imprinted_dmr | 0.1713 | 0.4823 | 40 |
-| human->mouse | 1% | promoter | 0.1998 | 0.6561 | 32 |
-| human->mouse | 1% | repeat | 0.0893 | 0.9502 | 24 |
-| human->mouse | 10% | distal | 0.1674 | 0.7365 | 32 |
-| human->mouse | 10% | enhancer | 0.1718 | 0.5141 | 32 |
-| human->mouse | 10% | imprinted_dmr | 0.1899 | 0.4169 | 40 |
-| human->mouse | 10% | promoter | 0.1968 | 0.6943 | 32 |
-| human->mouse | 10% | repeat | 0.0865 | 0.9652 | 24 |
-| human->mouse | 100% | distal | 0.1538 | 0.7573 | 32 |
-| human->mouse | 100% | enhancer | 0.1616 | 0.6211 | 32 |
-| human->mouse | 100% | imprinted_dmr | 0.1509 | 0.6399 | 40 |
-| human->mouse | 100% | promoter | 0.1869 | 0.6421 | 32 |
-| human->mouse | 100% | repeat | 0.0690 | 0.9622 | 24 |
+| human->mouse | zero-shot | distal | 0.1948 | 0.5093 | 40 |
+| human->mouse | zero-shot | enhancer | 0.1247 | 0.7617 | 16 |
+| human->mouse | zero-shot | imprinted_dmr | 0.1548 | 0.5801 | 40 |
+| human->mouse | zero-shot | promoter | 0.3269 | 0.6421 | 20 |
+| human->mouse | zero-shot | repeat | 0.0471 | 0.9996 | 28 |
+| human->mouse | 1% | distal | 0.1968 | 0.5087 | 40 |
+| human->mouse | 1% | enhancer | 0.1245 | 0.7705 | 16 |
+| human->mouse | 1% | imprinted_dmr | 0.1417 | 0.5947 | 40 |
+| human->mouse | 1% | promoter | 0.3415 | 0.6501 | 20 |
+| human->mouse | 1% | repeat | 0.0493 | 0.9996 | 28 |
+| human->mouse | 10% | distal | 0.1974 | 0.4836 | 40 |
+| human->mouse | 10% | enhancer | 0.1305 | 0.7342 | 16 |
+| human->mouse | 10% | imprinted_dmr | 0.1463 | 0.5902 | 40 |
+| human->mouse | 10% | promoter | 0.3197 | 0.6572 | 20 |
+| human->mouse | 10% | repeat | 0.0431 | 0.9997 | 28 |
+| human->mouse | 100% | distal | 0.1872 | 0.4661 | 40 |
+| human->mouse | 100% | enhancer | 0.1152 | 0.7914 | 16 |
+| human->mouse | 100% | imprinted_dmr | 0.1293 | 0.7236 | 40 |
+| human->mouse | 100% | promoter | 0.2589 | 0.7622 | 20 |
+| human->mouse | 100% | repeat | 0.0401 | 0.9989 | 28 |
 | direction | fraction | class | MAE | Pearson r | n items |
 |---|---|---|---|---|---|
-| mouse->human | zero-shot | distal | 0.2024 | 0.6729 | 32 |
-| mouse->human | zero-shot | enhancer | 0.1534 | 0.2718 | 32 |
-| mouse->human | zero-shot | imprinted_dmr | 0.2267 | 0.2506 | 40 |
-| mouse->human | zero-shot | promoter | 0.2334 | 0.4873 | 32 |
-| mouse->human | zero-shot | repeat | 0.0803 | 0.9783 | 24 |
-| mouse->human | 1% | distal | 0.2054 | 0.6883 | 32 |
-| mouse->human | 1% | enhancer | 0.1479 | 0.2920 | 32 |
-| mouse->human | 1% | imprinted_dmr | 0.2286 | 0.2237 | 40 |
-| mouse->human | 1% | promoter | 0.2315 | 0.4924 | 32 |
-| mouse->human | 1% | repeat | 0.0756 | 0.9804 | 24 |
-| mouse->human | 10% | distal | 0.2017 | 0.6661 | 32 |
-| mouse->human | 10% | enhancer | 0.1541 | 0.2791 | 32 |
-| mouse->human | 10% | imprinted_dmr | 0.2310 | 0.2512 | 40 |
-| mouse->human | 10% | promoter | 0.2264 | 0.5196 | 32 |
-| mouse->human | 10% | repeat | 0.0845 | 0.9798 | 24 |
-| mouse->human | 100% | distal | 0.1932 | 0.6319 | 32 |
-| mouse->human | 100% | enhancer | 0.1624 | 0.2362 | 32 |
-| mouse->human | 100% | imprinted_dmr | 0.1974 | 0.5071 | 40 |
-| mouse->human | 100% | promoter | 0.2448 | 0.4510 | 32 |
-| mouse->human | 100% | repeat | 0.1180 | 0.9566 | 24 |
+| mouse->human | zero-shot | distal | 0.1953 | 0.6306 | 40 |
+| mouse->human | zero-shot | enhancer | 0.1228 | 0.8670 | 16 |
+| mouse->human | zero-shot | imprinted_dmr | 0.2166 | 0.2087 | 40 |
+| mouse->human | zero-shot | promoter | 0.2759 | 0.4501 | 20 |
+| mouse->human | zero-shot | repeat | 0.0503 | 0.9999 | 28 |
+| mouse->human | 1% | distal | 0.1956 | 0.6407 | 40 |
+| mouse->human | 1% | enhancer | 0.1280 | 0.8668 | 16 |
+| mouse->human | 1% | imprinted_dmr | 0.2120 | 0.2858 | 40 |
+| mouse->human | 1% | promoter | 0.2751 | 0.4554 | 20 |
+| mouse->human | 1% | repeat | 0.0447 | 0.9999 | 28 |
+| mouse->human | 10% | distal | 0.2036 | 0.6211 | 40 |
+| mouse->human | 10% | enhancer | 0.1358 | 0.8713 | 16 |
+| mouse->human | 10% | imprinted_dmr | 0.2174 | 0.2073 | 40 |
+| mouse->human | 10% | promoter | 0.2779 | 0.4433 | 20 |
+| mouse->human | 10% | repeat | 0.0455 | 0.9999 | 28 |
+| mouse->human | 100% | distal | 0.1943 | 0.6381 | 40 |
+| mouse->human | 100% | enhancer | 0.1087 | 0.8831 | 16 |
+| mouse->human | 100% | imprinted_dmr | 0.2043 | 0.4665 | 40 |
+| mouse->human | 100% | promoter | 0.2720 | 0.4623 | 20 |
+| mouse->human | 100% | repeat | 0.0463 | 0.9993 | 28 |
 
 ## Interpretation
 
 - Zero-shot transfer uses only source-species training; the 100%
-  fine-tune arm shows how much target data buys back. Human->mouse
-  stays flat at 1-10% and only clearly improves at 100%; mouse->human
-  stays flat across the whole curve.
+  fine-tune arm shows how much target data buys back. On this cohort
+  the curve is shallow at 1-10% and only clearly positive at 100%.
 - Per-class ordering is *not* the naive conservation ranking. Repeat
   regions post the best zero-shot correlations because their beta is
   dominated by the shared class offset with little sequence-driven

@@ -222,6 +222,59 @@ def _destroy_motifs(
     return "".join(arr)
 
 
+def _plant_cpg(seq: str, pos: int) -> str:
+    """Force a CpG at ``pos`` so the registered site is methylatable."""
+    return seq[:pos] + "CG" + seq[pos + 2 :]
+
+
+def _unreliable_gaps(
+    region_spans: list[tuple[int, int]],
+    cfg: CrossSpeciesConfig,
+    n: int,
+    covered_from: int,
+) -> list[tuple[int, int]]:
+    """One sub-window-sized alignment gap per ``unreliable_fraction`` share."""
+    n_gaps = round(cfg.unreliable_fraction * n)
+    covered = list(range(covered_from, n))
+    stride = max(1, len(covered) // n_gaps) if n_gaps else 0
+    gaps: list[tuple[int, int]] = []
+    if not n_gaps:
+        return gaps
+    for r in covered[::stride][:n_gaps]:
+        gap_start = region_spans[r][0] + cfg.region_span // 4
+        gap_end = min(gap_start + cfg.window_bp, region_spans[r][1] + cfg.spacing)
+        if gaps and gap_start - cfg.window_bp <= gaps[-1][1]:
+            continue
+        gaps.append((gap_start, gap_end))
+    return gaps
+
+
+def _chain_specs(
+    gaps: list[tuple[int, int]],
+    cfg: CrossSpeciesConfig,
+    chrom_len: int,
+    unmapped_band: tuple[int, int],
+) -> list[_ChainSpec]:
+    """Chain coverage: the unmapped band dropped, each internal gap skipped.
+
+    A gapped chain starts a window before its gap so the window that
+    straddles it stays inside one chain (partial coverage -> "unreliable")
+    instead of falling between two chains (dropped -> "unmapped").
+    """
+    specs = [_ChainSpec(0, unmapped_band[0])]
+    cursor = unmapped_band[1]
+    for i, (gap_start, gap_end) in enumerate(gaps):
+        start = max(cursor, gap_start - cfg.window_bp)
+        if start > cursor:
+            specs.append(_ChainSpec(cursor, start))
+        next_start = max(gap_start + 1, gaps[i + 1][0] - cfg.window_bp) if i + 1 < len(gaps) else chrom_len
+        specs.append(_ChainSpec(start, next_start, gap_start=gap_start, gap_end=gap_end))
+        cursor = next_start
+    if cursor < chrom_len:
+        specs.append(_ChainSpec(cursor, chrom_len))
+    return specs
+
+
 def _repeat_fraction(seq: str) -> float:
     """Low-complexity score: best period-1..4 self-match fraction.
 
@@ -308,6 +361,9 @@ def _build_chromosome(
             cfg.motif_retention.get(intended_class, 0.5),
             rng,
         )
+        mid = cfg.region_span // 2
+        human_reg = _plant_cpg(human_reg, mid)
+        mouse_reg = _plant_cpg(mouse_reg, mid)
         rep_frac = _repeat_fraction(human_reg)
         region_class = classify_region(
             RegionAttributes(
@@ -352,25 +408,20 @@ def _build_chromosome(
     m_parts.append(tail)
     chrom_len = cursor + cfg.chrom_margin
 
-    # unreliable zone: a sub-window-sized alignment gap placed inside a
-    # late region so windows straddling its edges get partial coverage
-    # (-> "unreliable") rather than the full drop of the unmapped band
-    k = min(unmapped_hi + max(1, n // 10), n - 1)
-    v0 = region_spans[k][0] + cfg.region_span // 4
-    v1 = min(v0 + cfg.window_bp, region_spans[k][1] + cfg.spacing)
+    # Unreliable zones: one sub-window-sized alignment gap per share of
+    # the covered regions, so ``cfg.unreliable_fraction`` sets how many
+    # windows straddle a gap instead of the full drop of the unmapped band.
     half = cfg.window_bp // 2
+    gaps = _unreliable_gaps(region_spans, cfg, n, unmapped_hi)
     for row in rows:
         pos = int(row["cpg_pos"])
-        row["unreliable_band"] = (pos - half) < v1 and (pos + half) > v0
-
-    # orthology chain specs: gap over unmapped band; internal alignment
-    # gap over the unreliable zone inside the second covered chain
-    u0 = region_spans[unmapped_lo][0]
-    u1 = region_spans[unmapped_hi - 1][1]
-    specs = [
-        _ChainSpec(0, u0),
-        _ChainSpec(u1, chrom_len, gap_start=v0, gap_end=v1),
-    ]
+        row["unreliable_band"] = any((pos - half) < gap_end and (pos + half) > gap_start for gap_start, gap_end in gaps)
+    specs = _chain_specs(
+        gaps,
+        cfg,
+        chrom_len,
+        (region_spans[unmapped_lo][0], region_spans[unmapped_hi - 1][1]),
+    )
     return "".join(h_parts), "".join(m_parts), rows, specs, chrom_len
 
 

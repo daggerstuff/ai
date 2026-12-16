@@ -247,3 +247,38 @@ class TestTransferDeterminism:
         first = run_transfer(cohort, direction="human->mouse", config=cfg)
         second = run_transfer(cohort, direction="human->mouse", config=cfg)
         assert first.arms[0].mae == second.arms[0].mae
+
+
+class TestConservedCpG:
+    def test_registered_cpg_is_conserved(self):
+        cohort = CrossSpeciesCohort.generate(_tiny_config(seed=8))
+        for row in cohort.region_table.itertuples():
+            pos = int(row.cpg_pos)
+            assert cohort.human.chroms[row.chromosome_h][pos : pos + 2] == "CG"
+            assert cohort.mouse.chroms[row.chromosome_m][pos : pos + 2] == "CG"
+
+
+class TestUnreliableFraction:
+    @staticmethod
+    def _config(fraction: float) -> CrossSpeciesConfig:
+        return CrossSpeciesConfig(
+            n_chromosomes=1,
+            regions_per_chrom=10,
+            region_span=400,
+            spacing=800,
+            chrom_margin=600,
+            window_bp=300,
+            n_samples=2,
+            unmapped_fraction=0.2,
+            unreliable_fraction=fraction,
+            seed=9,
+        )
+
+    def test_zero_fraction_creates_no_gaps(self):
+        cohort = CrossSpeciesCohort.generate(self._config(0.0))
+        assert not cohort.region_table["unreliable_band"].any()
+        assert all(len(chain.blocks) == 1 for chain in parse_chains(cohort.chain_texts["human_to_mouse"]))
+
+    def test_fraction_sets_the_number_of_gapped_regions(self):
+        cohort = CrossSpeciesCohort.generate(self._config(0.4))
+        assert int(cohort.region_table["unreliable_band"].sum()) == 4
