@@ -1,0 +1,15 @@
+{
+  "dataset_ref": "panel:synthetic_v1",
+  "git_sha": "",
+  "manifest_hash": "5b98b73cff543c192b801777a55e04d91c9777c8e02ef48190eb913f43c8f825",
+  "metric_values": {
+    "mean_correlation": 0.9947497971472403,
+    "per_celltype_rmse_mean": 0.018530258667296403
+  },
+  "model": "learned_mlp",
+  "notes": "panel_hash=32c168b4805c",
+  "seed": 0,
+  "split_id": "synthetic_mixtures_v1",
+  "split_type": "synthetic",
+  "task": "deconvolution"
+}
