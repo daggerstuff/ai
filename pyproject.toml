@@ -245,10 +245,8 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "Stage1_Training_Notebook.ipynb" = [
-    "E402",
     "PLC0415",
     "Q000",
-    "I001",
     "T201",
 ]
 "prompts/patient_psi/test_patient_psi_prompt.py" = [
@@ -257,7 +255,6 @@ ignore = []
 "prompts/agents/*.py" = [
     "T201",
     "PLC0415",
-    "E402",
     "PLR2004",
     "E501",
 ]
@@ -282,7 +279,6 @@ ignore = []
     "PLR2004",
 ]
 "training/launch/judge_eval_run.py" = [
-    "E402",
     "PLC0415",
 ]
 "training/tests/test_judge_eval_run.py" = [
@@ -339,7 +335,6 @@ ignore = []
     "T201",
     "PLC0415",
     "PLR2004",
-    "B007",
     "E501",
 ]
 "training/dataset_splitter_stratified.py" = ["T201", "PLR2004"]
@@ -381,28 +376,23 @@ ignore = []
 ]
 "sourcing/scripts/extract_kaggle.py" = [
     "T201",
-    "E402",
     "PLR2004",
 ]
 "pipelines/data_processing/orchestration/test_consolidate_v7.py" = [
     "PLR2004",
-    "E402",
 ]
 "pipelines/data_processing/processors/test_minhash_lsh.py" = [
     "PLR2004",
     "PLC0415",
-    "E402",
 ]
 "pipelines/data_processing/processors/integrity_test.py" = [
     "PLR2004",
 ]
 "pipelines/data_processing/processors/test_integrity.py" = [
     "PLR2004",
-    "E402",
 ]
 "pipelines/data_processing/scripts/test_s3_atomic_sync.py" = [
     "PLR2004",
-    "E402",
 ]
 "pipelines/data_processing/scripts/s3_atomic_sync.py" = [
     "T201",
@@ -468,7 +458,7 @@ ignore = []
 "training/tests/test_local_paired_eval.py" = ["PLR2004"]
 # The Kaggle kernel has to pip-install a transformers new enough for Qwen3 before it
 # can import it, so the third-party imports necessarily sit below a call.
-"training/kaggle_v22_qwen3_8b/train.py" = ["E402", "PLC0415", "T201"]
+"training/kaggle_v22_qwen3_8b/train.py" = ["PLC0415", "T201"]
 # The OVH job is a batch script: its whole output surface is the log, and it imports
 # the Kaggle kernel's helpers from the working directory the container mounts.
 # liger-kernel is a GPU-only extra the launch script installs in-container, so the
@@ -526,34 +516,31 @@ ignore = []
 # tree, exactly matching the rule set each tree actually violates. Correctness
 # rules (F*, E9*, S*, B*, DTZ*, RUF006/100, PLW0127/0602, RUF034) stay enabled
 # everywhere and are fixed, not ignored.
-"annotation/**/*.py" = ["E402"]
 "benchmarks/**/*.py" = ["PLC0415"]
 "configs/**/*.py" = ["PLC0415"]
-"data/**/*.py" = ["E501", "PLC0415", "T201", "TID252"]
+"data/**/*.py" = ["E501", "PLC0415", "T201"]
 "ehr/**/*.py" = ["E501"]
-"evals/**/*.py" = ["E402", "E501"]
-"inference/**/*.py" = ["B007", "E402", "E501", "PLC0415", "T201", "TID252"]
-"infrastructure/**/*.py" = ["B007", "E402", "E501", "PLC0415"]
-"memory/**/*.py" = ["E402", "PLC0415", "TID252"]
+"evals/**/*.py" = ["E501"]
+"inference/**/*.py" = ["E501", "PLC0415", "T201"]
+"infrastructure/**/*.py" = ["E501", "PLC0415"]
+"memory/**/*.py" = ["PLC0415"]
 "models/**/*.py" = ["PLC0415", "T201"]
 "monitoring/**/*.py" = ["E501"]
-"multimodal/**/*.py" = ["TID252"]
-"pipelines/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "T201"]
-"pkg_mera/**/*.py" = ["B007", "E402", "E501", "PLC0415", "T201", "TID252"]
-"qa/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "T201", "TID252"]
-"rag/**/*.py" = ["E402", "E501", "PLC0415", "T201"]
+"pipelines/**/*.py" = ["E501", "PLC0415", "T201"]
+"pkg_mera/**/*.py" = ["E501", "PLC0415", "T201"]
+"qa/**/*.py" = ["E501", "PLC0415", "T201"]
+"rag/**/*.py" = ["E501", "PLC0415", "T201"]
 "receipts/**/*.py" = ["PLC0415"]
-"research/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "TID252"]
+"research/**/*.py" = ["E501", "PLC0415"]
 "scripts/**/*.py" = ["PLC0415"]
-"sourcing/**/*.py" = ["E402", "E501", "E741", "PLC0415", "T201"]
-"tests/**/*.py" = ["B007", "E402", "E501", "PLC0415"]
-"tools/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "T201", "TID252"]
-"training/**/*.py" = ["B007", "E402", "E501", "E741", "PLC0415", "T201"]
+"sourcing/**/*.py" = ["E501", "PLC0415", "T201"]
+"tests/**/*.py" = ["E501", "PLC0415"]
+"tools/**/*.py" = ["E501", "PLC0415", "T201"]
+"training/**/*.py" = ["E402", "E501", "PLC0415", "T201"]
 
 # FastAPI Depends()/Query() defaults are the framework idiom, not a bug.
 
 # Smoke script bootstraps sys.path before importing the packages it exercises.
-"data/synthetic/wrapper/pal_framework/run_phase6_smoke.py" = ["E402"]
 
 # Mock OpenAI client shape: lowercase class names mirror client.chat.completions.
 "qa/testing/test_emotions_service.py" = ["N801"]
@@ -575,24 +562,24 @@ ignore = []
 "infrastructure/config/config_validator.py" = ["RUF001"]
 "pipelines/data_processing/academic/test_consolidation.py" = ["PLR2004", "RUF001"]
 "pipelines/data_processing/dataset_adapters/psycheval_adapter.py" = ["RUF002"]
-"pipelines/data_processing/tests/test_psydial_adapter.py" = ['RUF001', 'PLC0415']
+"pipelines/data_processing/tests/test_psydial_adapter.py" = ["RUF001", "PLC0415"]
 "inference/api/embedding_agent/app.py" = ["PLW0603"]
 "inference/api/index.py" = ["PLW0603"]
 "inference/api/inference_server.py" = ["PLW0603"]
 "inference/api/mcp_server/fastmcp_shared.py" = ["PLW0603"]
 "inference/api/mcp_server/mcp_stdio_server.py" = ["PLW0603"]
 "inference/api/memory/memory_manager.py" = ["PLW0603"]
-"inference/api/pal_inference_service.py" = ['PLW0603', 'PLC0415']
-"inference/api/pixel_inference_service.py" = ['PLW0603', 'PLC0415']
+"inference/api/pal_inference_service.py" = ["PLW0603", "PLC0415"]
+"inference/api/pixel_inference_service.py" = ["PLW0603", "PLC0415"]
 "inference/api/sentry_logging.py" = ["PLW0603"]
 "inference/api/techdeck_integration/communication/tests/test_pipeline_communication.py" = ["A004", "PLR2004"]
 "inference/api/techdeck_integration/error_handling/custom_errors.py" = ["A001"]
 "inference/api/techdeck_integration/integration/redis_client.py" = ["A004"]
 "inference/api/techdeck_integration/routes/system.py" = ["A004"]
 "inference/api/techdeck_integration/services/pipeline_service.py" = ["A001"]
-"infrastructure/database/cms_connection_manager.py" = ['PLW0603', 'PLC0415']
+"infrastructure/database/cms_connection_manager.py" = ["PLW0603", "PLC0415"]
 "infrastructure/export/multi_format.py" = ["A001", "A002"]
-"models/therapeutic_progress_tracker.py" = ['A002', 'T201']
+"models/therapeutic_progress_tracker.py" = ["A002", "T201"]
 "pipelines/data_processing/academic/publishers/base_publisher.py" = ["A002"]
 "pipelines/data_processing/academic/publishers/cambridge_publisher.py" = ["A002"]
 "pipelines/data_processing/academic/publishers/elsevier_publisher.py" = ["A002"]
@@ -609,20 +596,20 @@ ignore = []
 "pipelines/data_processing/journal/mcp/protocol.py" = ["A002"]
 "pipelines/data_processing/journal/tests/mcp/_stubs.py" = ["A002"]
 "pipelines/data_processing/journal/tests/mcp/test_tools.py" = ["A002"]
-"pipelines/data_processing/tests/test_mentalchat16k_adapter.py" = ['A002', 'PLC0415']
+"pipelines/data_processing/tests/test_mentalchat16k_adapter.py" = ["A002", "PLC0415"]
 "pipelines/data_processing/research_system/config.py" = ["PLW0603"]
 "qa/reports/quality_audit_system.py" = ["RUF001"]
 "qa/reports/quality_comparison_system.py" = ["RUF001"]
-"qa/testing/platform/patient_psi/test_patient_psi_integration.py" = ['RUF003', 'PLC0415']
+"qa/testing/platform/patient_psi/test_patient_psi_integration.py" = ["RUF003", "PLC0415"]
 "research/consolidation/inventory.py" = ["RUF001", "RUF002", "RUF003"]
 "research/consolidation/test_inventory.py" = ["RUF001", "RUF003"]
-"research/importance_scorer.py" = ['RUF002', 'PLC0415']
+"research/importance_scorer.py" = ["RUF002", "PLC0415"]
 "qa/validation/diagnosis_arena/reporter.py" = ["A002"]
 "qa/validation/test_diagnosis_arena.py" = ["A002"]
 "qa/validation/content_filter.py" = ["PLW0603"]
 "qa/validation/enhanced_safety_filter.py" = ["PLW0603"]
-"rag/nemotron_rag.py" = ['PLW0603', 'PLC0415']
-"research/dream_memory_store.py" = ['PLW0603', 'PLC0415']
+"rag/nemotron_rag.py" = ["PLW0603", "PLC0415"]
+"research/dream_memory_store.py" = ["PLW0603", "PLC0415"]
 "research/letta_client.py" = ["PLW0603"]
 "research/letta_code_client.py" = ["PLW0603"]
 "research/reverie/soft_injector.py" = ["RUF002"]

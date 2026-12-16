@@ -51,7 +51,7 @@ class TestCleanSubtitle:
     def test_strips_sequence_numbers(self):
         raw = "1\n00:00:01.000 --> 00:00:05.000\nActual content"
         result = _clean_subtitle(raw)
-        lines = [l for l in result.split("\n") if l.strip()]
+        lines = [line for line in result.split("\n") if line.strip()]
         assert lines == ["Actual content"]
 
     def test_strips_html_tags(self):
