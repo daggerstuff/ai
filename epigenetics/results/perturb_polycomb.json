@@ -1,0 +1,17 @@
+{
+  "dataset_ref": "synthetic_perturb_v1",
+  "git_sha": "",
+  "manifest_hash": "1286a828083664159fd33be65fa8ad7e098f5e2466d907cc3cbaf839011b30f3",
+  "metric_values": {
+    "family_mean_mae": 0.0276775608086454,
+    "mae": 0.026107212528586388,
+    "sign_accuracy": 0.8898607953772273,
+    "zero_mae": 0.03694649661580721
+  },
+  "model": "response_mlp",
+  "notes": "family=polycomb verdict=predictable n_regulators=3",
+  "seed": 0,
+  "split_id": "perturb_lro_polycomb_seed0",
+  "split_type": "leave_regulator_out",
+  "task": "perturbation_response"
+}

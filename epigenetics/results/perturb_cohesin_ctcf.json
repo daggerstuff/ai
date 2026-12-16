@@ -1,0 +1,17 @@
+{
+  "dataset_ref": "synthetic_perturb_v1",
+  "git_sha": "",
+  "manifest_hash": "1286a828083664159fd33be65fa8ad7e098f5e2466d907cc3cbaf839011b30f3",
+  "metric_values": {
+    "family_mean_mae": 0.06806746658949994,
+    "mae": 0.06867313385009766,
+    "sign_accuracy": 0.5074354060193073,
+    "zero_mae": 0.06780676543712616
+  },
+  "model": "response_mlp",
+  "notes": "family=cohesin_ctcf verdict=unpredictable n_regulators=2",
+  "seed": 0,
+  "split_id": "perturb_lro_cohesin_ctcf_seed0",
+  "split_type": "leave_regulator_out",
+  "task": "perturbation_response"
+}

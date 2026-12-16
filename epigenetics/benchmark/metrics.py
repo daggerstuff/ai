@@ -34,6 +34,35 @@ def mae(y_true, y_pred) -> float:
     return float(np.mean(np.abs(y_true - y_pred)))
 
 
+def delta_mae(y_true, y_pred) -> float:
+    """Mean absolute error for signed deltas, without the beta clip.
+
+    Methylation deltas are negative as often as positive, so the [0, 1]
+    clip in ``mae`` would score a -0.2 response predicted as 0 as zero
+    error. Absolute methylation tasks keep ``mae``.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_pred = np.asarray(y_pred, dtype=float)
+    return float(np.mean(np.abs(y_true - y_pred)))
+
+
+def sign_accuracy(y_true, y_pred, *, min_abs: float = 0.02) -> float:
+    """Fraction of entries whose predicted sign matches the truth.
+
+    Scores the direction of a predicted change rather than its magnitude.
+    Targets with ``abs(true) <= min_abs`` are excluded: a response
+    indistinguishable from zero has no direction to get right. The
+    threshold is the one ``perturb.lro._sign_acc`` applies, so the task
+    suite reproduces the published records.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_pred = np.asarray(y_pred, dtype=float)
+    mask = np.abs(y_true) > min_abs
+    if not mask.any():
+        return float("nan")
+    return float(np.mean(np.sign(y_true[mask]) == np.sign(y_pred[mask])))
+
+
 def pearson_r(y_true, y_pred) -> float:
     """Pearson correlation between true and predicted beta vectors."""
     y_true = clip_beta(y_true)

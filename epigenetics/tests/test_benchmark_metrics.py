@@ -28,6 +28,7 @@ def test_task_suite_schema():
         "deconvolution",
         "age_prediction",
         "imputation",
+        "perturbation_response",
     }
     for task in tasks:
         for field in ("input", "target", "metrics", "pass_bar", "biological_meaning"):
@@ -117,3 +118,16 @@ def test_imputation_mae_scores_each_levels_own_predictions():
     # a subset of levels is honoured, in the order requested
     only = metrics.imputation_mae(y_true, {0.10: (perfect, mask10), 0.30: (noisy, mask30)}, levels=(0.30,))
     assert list(only) == ["mae_at_30pct"]
+
+
+def test_delta_mae_keeps_signed_errors():
+    y_true = np.array([-0.2, 0.3])
+    y_pred = np.zeros(2)
+    assert metrics.delta_mae(y_true, y_pred) == pytest.approx(0.25)
+    assert metrics.mae(y_true, y_pred) == pytest.approx(0.15)
+
+
+def test_sign_accuracy_skips_near_zero_targets():
+    y_true = np.array([-0.01, -0.2])
+    y_pred = np.array([0.01, -0.1])
+    assert metrics.sign_accuracy(y_true, y_pred) == pytest.approx(1.0)
