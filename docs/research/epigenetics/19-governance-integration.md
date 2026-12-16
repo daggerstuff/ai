@@ -25,37 +25,40 @@ happen.
 
 ## 2. Proposed registration schema
 
-Each epigenetics dataset registers with the following fields, mapped
-from the catalog:
+The governance registry already exists: `CorpusSource` records in
+`data/synthetic/model.py`, gated by `build_governance_report` in
+`data/synthetic/governance.py` (missing `registry_path` or
+`rights_status` of `unknown`/`restricted` already block release). The
+proposal is therefore a *mapping* onto that schema, not a new registry.
 
-| Governance field | Catalog source | Notes |
+| `CorpusSource` field | Catalog source | Notes |
 |---|---|---|
-| `dataset_id` | `id` | Stable slug (e.g. `smallwood_2011_cgi_landscape`) |
-| `accession` | `accession` | GEO/ENA/SRA/ENCODE accession(s); ENCODE records per-experiment |
-| `source` | `consortium_or_study` + `citation` | Provenance chain to publication |
-| `assay` | `assay` | List; determines which derived features are legal |
-| `species` | `species` | Human data carries stricter consent rules than model-organism data |
-| `stage` / `tissue_or_cell_type` | same | Context required for any derived feature's interpretation |
-| `genome_build` | `genome_build` | Required for coordinate-level reuse |
-| `license` | `license` | As stated by the repository; "public (GEO)" is not a licence — the registry should record the actual terms-of-use URL where one exists |
-| `access_level` | `access` | `open` / `controlled` / `mixed` per catalog definition |
-| `consent_scope` | *(new field, see §3)* | What the consent permits: research-use, commercial-use, no-individual-level |
-| `allowed_use` | *(new field, see §3)* | `aggregate_only` / `model_training` / `eval_only` / `none` |
-| `retention` | *(new field)* | How long derived aggregates may be retained |
-| `catalog_version` | `version` + `updated` | Pins the catalog state at registration time |
+| `source_id` | `id` | Stable slug (e.g. `smallwood_2011_cgi_landscape`) |
+| `locator` | `download_route` | Public accession URL; `provenance["registry_path"]` carries the `s3://` mirror when one exists |
+| `source_type` | `assay` | Determines which derived features are legal |
+| `stage` | `stage` + `tissue_or_cell_type` | Context required for any derived feature's interpretation |
+| `rights_status` | `access` | See mapping below |
+| `license_status` | `license` | As stated by the repository; "public (GEO)" is not a licence — record the actual terms-of-use URL where one exists |
+| `provenance_status` | *(new)* | `catalogued` once registered; `verified` once licence/consent reviewed |
+| `allowed_lanes` / `default_lane` | *(derived)* | Epigenetics sources default to no training lane; aggregate-only research use is not a corpus lane |
+| `benchmark_role` | *(derived)* | `not_eligible` for individual-level data; aggregate eval labels possible after review |
+| `inventory_decision` | *(derived)* | `defer` until consent scope is recorded |
+| `provenance` | `accession`, `genome_build`, `citation`, `consent_scope`, `allowed_use`, `retention`, `catalog_version` | JSON bag; dedicated schema fields are a follow-up if volume justifies it |
 
-### New fields the catalog does not yet carry
+### `access` → `rights_status` mapping
 
-The catalog records *access* but not *consent scope* or *allowed use*
-in governance terms. Two options, for the governance owner to choose:
+| Catalog `access` | Proposed `rights_status` | Rationale |
+|---|---|---|
+| `open` | `cleared` — *only after* licence terms are verified; otherwise `review_required` | "public (GEO)" states availability, not licence terms |
+| `mixed` | `review_required` | Open files eligible after review; controlled files excluded entirely |
+| `controlled` | `restricted` | Requires the dataset's own data-access agreement |
 
-- **(a)** Extend `dataset_catalog.yaml` with `consent_scope` and
-  `allowed_use` per record (preferred — single source of truth), or
-- **(b)** Keep the catalog descriptive and maintain consent/use in the
-  governance registry only, with `dataset_id` as the join key.
+### Fields the catalog does not yet carry
 
-Either way, the registry — not the catalog — is authoritative for
-training-data eligibility.
+`consent_scope`, `allowed_use`, and `retention` have no catalog fields
+today. They are carried in `CorpusSource.provenance` at registration;
+adding them as first-class catalog fields is a reasonable follow-up but
+is not required for the registry join (`source_id` is the key).
 
 ## 3. Consent scope defaults (proposal)
 
@@ -119,10 +122,13 @@ The 16 catalog records map as follows (access levels verified against
 
 ## 7. Acceptance checklist (for Data Governance & Audit)
 
-- [ ] Registry schema accepts the §2 fields (or an equivalent mapping)
+- [x] Registry schema identified: existing `CorpusSource` records in
+      `data/synthetic/model.py`; catalog fields mapped in §2
 - [ ] Consent-scope defaults in §3 accepted, amended, or replaced
-- [ ] Refusal rule in §4 written into governance documentation verbatim
-      or with amendments
-- [ ] `dataset_id` join key confirmed stable across catalog versions
-- [ ] Decision recorded on whether `consent_scope`/`allowed_use` live
-      in the catalog (option a) or registry-only (option b)
+- [x] Refusal rule in §4 enforced in the governance gate itself:
+      `data/synthetic/governance.py` → `_epigenetics_gate_issues`
+      (missing licence/`consent_scope`/`allowed_use` blocks release;
+      `individual_level` provenance is always prohibited)
+- [x] `source_id` join key confirmed stable across catalog versions
+- [x] Decision recorded: `consent_scope`/`allowed_use`/`retention` live
+      in `CorpusSource.provenance` (no catalog schema change required)
