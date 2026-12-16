@@ -25,17 +25,20 @@ def test_val_cross_002_borderline_routing_to_annotation_queue():
         }
 
         # Mock the ClinicalValidityJudge.score to return borderline score (0.55)
-        with patch("training.sdg_pipeline.ClinicalValidityJudge.score", return_value=0.55):
-            # Mock the scorer to return annotation_needed classification
-            with patch("training.sdg_pipeline.ClinicalValidityScorer.classify_score",
-                      return_value="annotation_needed"):
-                # Call _validate_clinical_validity with min_clinical_validity > 0
-                result = _validate_clinical_validity(
-                    sample=sample,
-                    output=sample["output"],
-                    min_clinical_validity=0.1,
-                    nemo_config=object()  # truthy sentinel routes to (mocked) LLM judge
-                )
+        with (
+            patch("training.sdg_pipeline.ClinicalValidityJudge.score", return_value=0.55),
+            patch(
+                "training.sdg_pipeline.ClinicalValidityScorer.classify_score",
+                return_value="annotation_needed",
+            ),
+        ):
+            # Call _validate_clinical_validity with min_clinical_validity > 0
+            result = _validate_clinical_validity(
+                sample=sample,
+                output=sample["output"],
+                min_clinical_validity=0.1,
+                nemo_config=object(),  # truthy sentinel routes to (mocked) LLM judge
+            )
 
         # Verify sample has expected fields
         assert sample["clinical_validity_score"] == 0.55
@@ -75,15 +78,19 @@ def test_val_cross_002_non_borderline_samples_not_routed():
                 "output": "Test output"
             }
 
-            with patch("training.sdg_pipeline.ClinicalValidityJudge.score", return_value=score):
-                with patch("training.sdg_pipeline.ClinicalValidityScorer.classify_score",
-                          return_value=expected_classification):
-                    _validate_clinical_validity(
-                        sample=sample,
-                        output=sample["output"],
-                        min_clinical_validity=0.1,
-                        nemo_config=object()  # truthy sentinel routes to (mocked) LLM judge
-                    )
+            with (
+                patch("training.sdg_pipeline.ClinicalValidityJudge.score", return_value=score),
+                patch(
+                    "training.sdg_pipeline.ClinicalValidityScorer.classify_score",
+                    return_value=expected_classification,
+                ),
+            ):
+                _validate_clinical_validity(
+                    sample=sample,
+                    output=sample["output"],
+                    min_clinical_validity=0.1,
+                    nemo_config=object(),  # truthy sentinel routes to (mocked) LLM judge
+                )
 
             # API should not be called for non-borderline samples
             mock_post.assert_not_called()
@@ -111,15 +118,19 @@ def test_val_cross_002_api_failure_graceful_handling():
             "output": "Test output with therapeutic content"
         }
 
-        with patch("training.sdg_pipeline.ClinicalValidityJudge.score", return_value=0.55):
-            with patch("training.sdg_pipeline.ClinicalValidityScorer.classify_score",
-                      return_value="annotation_needed"):
-                result = _validate_clinical_validity(
-                    sample=sample,
-                    output=sample["output"],
-                    min_clinical_validity=0.1,
-                    nemo_config=object()  # truthy sentinel routes to (mocked) LLM judge
-                )
+        with (
+            patch("training.sdg_pipeline.ClinicalValidityJudge.score", return_value=0.55),
+            patch(
+                "training.sdg_pipeline.ClinicalValidityScorer.classify_score",
+                return_value="annotation_needed",
+            ),
+        ):
+            result = _validate_clinical_validity(
+                sample=sample,
+                output=sample["output"],
+                min_clinical_validity=0.1,
+                nemo_config=object(),  # truthy sentinel routes to (mocked) LLM judge
+            )
 
         # Sample should still be marked as borderline even if API fails
         assert sample["clinical_validity_score"] == 0.55

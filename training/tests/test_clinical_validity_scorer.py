@@ -302,6 +302,7 @@ class TestCLIEntryPoint:
             ],
             capture_output=True,
             text=True,
+            check=False,
             cwd=str(_REPO_ROOT),
         )
         output = self._assert_cli_json_output(result)
@@ -316,6 +317,7 @@ class TestCLIEntryPoint:
             input="Test cognitive behavioral therapy automatic thoughts reframing",
             capture_output=True,
             text=True,
+            check=False,
             cwd=str(_REPO_ROOT),
         )
         self._assert_cli_json_output(result)
@@ -336,6 +338,7 @@ class TestCLIEntryPoint:
             [sys.executable, "-m", "training.clinical_validity_scorer", "--help"],
             capture_output=True,
             text=True,
+            check=False,
             cwd=str(_REPO_ROOT),
         )
         assert result.returncode == 0

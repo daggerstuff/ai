@@ -55,8 +55,10 @@ def test_save_alpaca_format():
 def test_build_default_dataset():
     with tempfile.TemporaryDirectory() as tmp:
         train_path, val_path = build_default_dataset(output_dir=tmp, min_examples=MIN_DEFAULT_DATASET_EXAMPLES)
-        train_count = sum(1 for _ in open(train_path))
-        val_count = sum(1 for _ in open(val_path))
+        with open(train_path) as train_file:
+            train_count = sum(1 for _ in train_file)
+        with open(val_path) as val_file:
+            val_count = sum(1 for _ in val_file)
         assert train_count + val_count >= MIN_DEFAULT_DATASET_EXAMPLES
 
 

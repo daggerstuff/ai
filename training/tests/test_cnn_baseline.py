@@ -76,7 +76,7 @@ class TestCNNFeatureConfig:
 
     def test_empty_kernel_sizes_raises(self):
         """Test that empty kernel_sizes raises ValueError."""
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="kernel_sizes must not be empty"):
             CNNFeatureConfig(kernel_sizes=()).__post_init__()
 
 

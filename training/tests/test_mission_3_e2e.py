@@ -20,6 +20,7 @@ import os
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from sqlalchemy import create_engine
@@ -83,7 +84,13 @@ def make_service(temp_data_dir, in_memory_db, gold_agreement_threshold=0.6):
     return svc
 
 
-def _create_reviewed_item(engine, sample_text, original_score, per_dimension_scores, reviewer_score):
+def _create_reviewed_item(
+    engine: Any,
+    sample_text: str,
+    original_score: float,
+    per_dimension_scores: dict[str, float],
+    reviewer_score: float,
+) -> int:
     """Helper to create a reviewed queue item with review."""
     with Session(engine) as session:
         item = QueueItem(
@@ -106,7 +113,24 @@ def _create_reviewed_item(engine, sample_text, original_score, per_dimension_sco
         )
         session.add(review)
         session.commit()
-        return item.id
+        return int(item.id)
+
+
+def _count_validated_records(validated_dir: Path) -> int:
+    """Count merged JSONL records and assert each record's shape."""
+    records: list[dict[str, Any]] = []
+    for jsonl_file in sorted(validated_dir.glob("*.jsonl")):
+        with open(jsonl_file) as f:
+            for file_line in f:
+                stripped = file_line.strip()
+                if stripped:
+                    records.append(json.loads(stripped))
+    for record in records:
+        assert "item_id" in record
+        assert "sample_text" in record
+        assert "original_score" in record
+        assert "per_dimension_scores" in record
+    return len(records)
 
 
 # ---------------------------------------------------------------------------
@@ -228,13 +252,31 @@ def route_samples(scored_samples):
     )
 
 
-def get_reviewer_score(original_score):
+def get_reviewer_score(original_score: float) -> float:
     """Determine the appropriate reviewer score based on the original score's tier."""
     if original_score >= ACCEPT_THRESHOLD:
         return 0.65
     if original_score >= EXCLUDE_THRESHOLD:
         return 0.48
     return 0.3
+
+
+def _create_reviewed_items(engine: Any, samples: list[dict[str, Any]]) -> list[int]:
+    """Deposit one reviewed queue item per sample and return the item ids."""
+    queue_item_ids: list[int] = []
+    for item in samples:
+        per_dimension = item["per_dimension_scores"]
+        dimension_scores = {dim: float(score) for dim, score in per_dimension.items()}
+        reviewer_score = get_reviewer_score(item["total_score"])
+        item_id = _create_reviewed_item(
+            engine,
+            sample_text=item["sample_text"],
+            original_score=float(item["total_score"]),
+            per_dimension_scores=dimension_scores,
+            reviewer_score=reviewer_score,
+        )
+        queue_item_ids.append(item_id)
+    return queue_item_ids
 
 
 # ---------------------------------------------------------------------------
@@ -299,19 +341,7 @@ class TestClosedLoopE2E:
         }
 
         # Create reviewed items in the database
-        queue_item_ids = []
-        for item in borderline_scored:
-            per_dimension = item["per_dimension_scores"]
-            dimension_scores = {dim: float(score) for dim, score in per_dimension.items()}
-            reviewer_score = get_reviewer_score(item["total_score"])
-            item_id = _create_reviewed_item(
-                in_memory_db,
-                sample_text=item["sample_text"],
-                original_score=float(item["total_score"]),
-                per_dimension_scores=dimension_scores,
-                reviewer_score=reviewer_score,
-            )
-            queue_item_ids.append(item_id)
+        queue_item_ids = _create_reviewed_items(in_memory_db, borderline_scored)
 
         assert len(queue_item_ids) > 0
 
@@ -347,25 +377,7 @@ class TestClosedLoopE2E:
         assert "merged" in loaded_report
 
         # Verify validated JSONL file
-        validated_files = list((temp_data_dir / "validated").glob("*.jsonl"))
-        validated_count = 0
-        validated_items = []
-        if validated_files:
-            for jsonl_file in validated_files:
-                with open(jsonl_file) as f:
-                    for file_line in f:
-                        stripped = file_line.strip()
-                        if stripped:
-                            record = json.loads(stripped)
-                            validated_items.append(record)
-                            validated_count += 1
-
-        if validated_count > 0:
-            for record in validated_items:
-                assert "item_id" in record
-                assert "sample_text" in record
-                assert "original_score" in record
-                assert "per_dimension_scores" in record
+        validated_count = _count_validated_records(temp_data_dir / "validated")
 
         # Verify merge
         merged_count = service.merge_into_dataset(

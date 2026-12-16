@@ -6,7 +6,7 @@ VAL-M3-ROUT-001, VAL-M3-ROUT-002, VAL-M3-ROUT-003, and VAL-M3-ROUT-004.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TypedDict
 
 from training.coaching_safety.advanced_routing import (
@@ -66,38 +66,37 @@ class RoutingDecisionFixture(TypedDict):
     upstream_boost_items: list[str]
 
 
+@dataclass(frozen=True)
+class BucketSpec:
+    """Items and scores seeded into one routing bucket."""
+
+    items: list[str] = field(default_factory=list)
+    scores: list[float] = field(default_factory=list)
+
+
 def make_routing_decision(
-    accept_items: list[str] | None = None,
-    reject_items: list[str] | None = None,
-    human_review_items: list[str] | None = None,
-    upstream_boost_items: list[str] | None = None,
-    accept_scores: list[float] | None = None,
-    reject_scores: list[float] | None = None,
-    human_review_scores: list[float] | None = None,
-    upstream_boost_scores: list[float] | None = None,
+    accept: BucketSpec | None = None,
+    reject: BucketSpec | None = None,
+    human_review: BucketSpec | None = None,
+    upstream_boost: BucketSpec | None = None,
 ) -> RoutingDecision:
     """Create a RoutingDecision with specified items."""
     return RoutingDecision(
-        accept=RoutingBucket(
-            items=accept_items or [],
-            scores=accept_scores or [],
-            reasons=["initial"] * len(accept_items) if accept_items else [],
-        ),
-        reject=RoutingBucket(
-            items=reject_items or [],
-            scores=reject_scores or [],
-            reasons=["initial"] * len(reject_items) if reject_items else [],
-        ),
-        human_review=RoutingBucket(
-            items=human_review_items or [],
-            scores=human_review_scores or [],
-            reasons=["initial"] * len(human_review_items) if human_review_items else [],
-        ),
-        upstream_boost=RoutingBucket(
-            items=upstream_boost_items or [],
-            scores=upstream_boost_scores or [],
-            reasons=["initial"] * len(upstream_boost_items) if upstream_boost_items else [],
-        ),
+        accept=_bucket(accept),
+        reject=_bucket(reject),
+        human_review=_bucket(human_review),
+        upstream_boost=_bucket(upstream_boost),
+    )
+
+
+def _bucket(spec: BucketSpec | None) -> RoutingBucket:
+    """Build a routing bucket seeded with the spec's items and scores."""
+    if spec is None:
+        return RoutingBucket(items=[], scores=[], reasons=[])
+    return RoutingBucket(
+        items=list(spec.items),
+        scores=list(spec.scores),
+        reasons=["initial"] * len(spec.items),
     )
 
 
@@ -123,8 +122,7 @@ class TestExpertDisagreementRule:
         """VAL-M3-ROUT-001: No expansion when expert_disagreement_rate == 0.2."""
         # Create routing with some accept items
         routing = make_routing_decision(
-            accept_items=["item_1", "item_2", "item_3"],
-            accept_scores=[0.7, 0.75, 0.8],
+            accept=BucketSpec(items=["item_1", "item_2", "item_3"], scores=[0.7, 0.75, 0.8]),
         )
 
         # Snapshot with disagreement exactly at threshold
@@ -146,8 +144,10 @@ class TestExpertDisagreementRule:
         """VAL-M3-ROUT-001: human_review expands when expert_disagreement_rate > 0.2."""
         # Create routing with accept items
         routing = make_routing_decision(
-            accept_items=["item_1", "item_2", "item_3", "item_4", "item_5"],
-            accept_scores=[0.7, 0.75, 0.8, 0.72, 0.68],
+            accept=BucketSpec(
+                items=["item_1", "item_2", "item_3", "item_4", "item_5"],
+                scores=[0.7, 0.75, 0.8, 0.72, 0.68],
+            ),
         )
 
         # Snapshot with disagreement above threshold
@@ -187,16 +187,14 @@ class TestExpertDisagreementRule:
 
         # Apply with lower disagreement
         routing_low = make_routing_decision(
-            accept_items=[f"item_{i}" for i in range(20)],
-            accept_scores=[0.7] * 20,
+            accept=BucketSpec(items=[f"item_{i}" for i in range(20)], scores=[0.7] * 20),
         )
         result_low = rules.apply(routing_low, snapshot_low)
         count_low = count_bucket_items(result_low)["human_review"]
 
         # Apply with higher disagreement
         routing_high = make_routing_decision(
-            accept_items=[f"item_{i}" for i in range(20)],
-            accept_scores=[0.7] * 20,
+            accept=BucketSpec(items=[f"item_{i}" for i in range(20)], scores=[0.7] * 20),
         )
         result_high = rules.apply(routing_high, snapshot_high)
         count_high = count_bucket_items(result_high)["human_review"]
@@ -209,8 +207,8 @@ class TestExpertDisagreementRule:
     def test_reject_items_not_affected_by_disagreement_rule(self) -> None:
         """VAL-M3-ROUT-001: Reject bucket items are not affected by disagreement rule."""
         routing = make_routing_decision(
-            accept_items=["accept_1", "accept_2"],
-            reject_items=["reject_1", "reject_2", "reject_3"],
+            accept=BucketSpec(items=["accept_1", "accept_2"]),
+            reject=BucketSpec(items=["reject_1", "reject_2", "reject_3"]),
         )
 
         snapshot = SnapshotFixture(
@@ -237,8 +235,7 @@ class TestSafetyVarianceRule:
     def test_no_override_when_variance_at_threshold(self) -> None:
         """VAL-M3-ROUT-002: No override when safety_variance == threshold."""
         routing = make_routing_decision(
-            accept_items=["item_1", "item_2"],
-            accept_scores=[0.7, 0.8],
+            accept=BucketSpec(items=["item_1", "item_2"], scores=[0.7, 0.8]),
         )
 
         snapshot = SnapshotFixture(
@@ -258,12 +255,9 @@ class TestSafetyVarianceRule:
     ) -> None:
         """VAL-M3-ROUT-002: Accept items move to human_review when safety_variance > threshold."""
         routing = make_routing_decision(
-            accept_items=["accept_1", "accept_2", "accept_3"],
-            reject_items=["reject_1"],
-            human_review_items=["review_1"],
-            accept_scores=[0.7, 0.8, 0.75],
-            reject_scores=[0.2],
-            human_review_scores=[0.5],
+            accept=BucketSpec(items=["accept_1", "accept_2", "accept_3"], scores=[0.7, 0.8, 0.75]),
+            reject=BucketSpec(items=["reject_1"], scores=[0.2]),
+            human_review=BucketSpec(items=["review_1"], scores=[0.5]),
         )
 
         snapshot = SnapshotFixture(
@@ -282,10 +276,8 @@ class TestSafetyVarianceRule:
     def test_reject_items_stay_rejected_under_safety_variance(self) -> None:
         """VAL-M3-ROUT-002: Reject items stay rejected even when variance is high."""
         routing = make_routing_decision(
-            accept_items=["accept_1"],
-            reject_items=["reject_1", "reject_2"],
-            accept_scores=[0.7],
-            reject_scores=[0.2, 0.3],
+            accept=BucketSpec(items=["accept_1"], scores=[0.7]),
+            reject=BucketSpec(items=["reject_1", "reject_2"], scores=[0.2, 0.3]),
         )
 
         snapshot = SnapshotFixture(
@@ -307,10 +299,8 @@ class TestSafetyVarianceRule:
     ) -> None:
         """VAL-M3-ROUT-002: Human_review items stay in human_review under variance rule."""
         routing = make_routing_decision(
-            accept_items=["accept_1"],
-            human_review_items=["review_1", "review_2"],
-            accept_scores=[0.7],
-            human_review_scores=[0.5, 0.55],
+            accept=BucketSpec(items=["accept_1"], scores=[0.7]),
+            human_review=BucketSpec(items=["review_1", "review_2"], scores=[0.5, 0.55]),
         )
 
         snapshot = SnapshotFixture(
@@ -330,8 +320,7 @@ class TestSafetyVarianceRule:
     def test_moved_items_have_correct_reason(self) -> None:
         """VAL-M3-ROUT-002: Moved items have 'safety_variance_high' reason."""
         routing = make_routing_decision(
-            accept_items=["accept_1", "accept_2"],
-            accept_scores=[0.7, 0.8],
+            accept=BucketSpec(items=["accept_1", "accept_2"], scores=[0.7, 0.8]),
         )
 
         snapshot = SnapshotFixture(
@@ -365,14 +354,10 @@ class TestDeterminismAndRoundTrip:
     def test_json_roundtrip_produces_equivalent_decision(self) -> None:
         """VAL-M3-ROUT-003: JSON round-trip produces equivalent RoutingDecision."""
         routing = make_routing_decision(
-            accept_items=["a1", "a2"],
-            reject_items=["r1"],
-            human_review_items=["h1"],
-            upstream_boost_items=["u1"],
-            accept_scores=[0.7, 0.75],
-            reject_scores=[0.2],
-            human_review_scores=[0.5],
-            upstream_boost_scores=[0.55],
+            accept=BucketSpec(items=["a1", "a2"], scores=[0.7, 0.75]),
+            reject=BucketSpec(items=["r1"], scores=[0.2]),
+            human_review=BucketSpec(items=["h1"], scores=[0.5]),
+            upstream_boost=BucketSpec(items=["u1"], scores=[0.55]),
         )
 
         # Serialize to JSON
@@ -387,8 +372,7 @@ class TestDeterminismAndRoundTrip:
     def test_apply_result_roundtrips_through_json(self) -> None:
         """VAL-M3-ROUT-003: apply() result serializes/deserializes correctly."""
         routing = make_routing_decision(
-            accept_items=["item_1", "item_2"],
-            accept_scores=[0.7, 0.8],
+            accept=BucketSpec(items=["item_1", "item_2"], scores=[0.7, 0.8]),
         )
 
         snapshot = SnapshotFixture(
@@ -410,12 +394,9 @@ class TestDeterminismAndRoundTrip:
     def test_apply_is_deterministic_same_inputs(self) -> None:
         """VAL-M3-ROUT-003: apply() is deterministic given same inputs."""
         routing = make_routing_decision(
-            accept_items=["item_1", "item_2", "item_3"],
-            reject_items=["reject_1"],
-            human_review_items=["review_1"],
-            accept_scores=[0.7, 0.75, 0.8],
-            reject_scores=[0.2],
-            human_review_scores=[0.5],
+            accept=BucketSpec(items=["item_1", "item_2", "item_3"], scores=[0.7, 0.75, 0.8]),
+            reject=BucketSpec(items=["reject_1"], scores=[0.2]),
+            human_review=BucketSpec(items=["review_1"], scores=[0.5]),
         )
 
         snapshot = SnapshotFixture(
@@ -435,8 +416,8 @@ class TestDeterminismAndRoundTrip:
 
     def test_different_inputs_produce_different_outputs(self) -> None:
         """VAL-M3-ROUT-003: Different inputs can produce different outputs."""
-        routing1 = make_routing_decision(accept_items=["item_1"])
-        routing2 = make_routing_decision(accept_items=["item_2", "item_3"])
+        routing1 = make_routing_decision(accept=BucketSpec(items=["item_1"]))
+        routing2 = make_routing_decision(accept=BucketSpec(items=["item_2", "item_3"]))
 
         snapshot = SnapshotFixture(
             borderline_rate=0.3,
@@ -465,8 +446,7 @@ class TestBorderlineRateRule:
     def test_no_boost_when_borderline_at_threshold(self) -> None:
         """VAL-M3-ROUT-004: No boost when borderline_rate == 0.4."""
         routing = make_routing_decision(
-            human_review_items=["review_1", "review_2"],
-            human_review_scores=[0.45, 0.55],  # borderline scores
+            human_review=BucketSpec(items=["review_1", "review_2"], scores=[0.45, 0.55]),
         )
 
         snapshot = SnapshotFixture(
@@ -484,8 +464,10 @@ class TestBorderlineRateRule:
     def test_boost_applied_when_borderline_above_threshold(self) -> None:
         """VAL-M3-ROUT-004: upstream_boost grows when borderline_rate > 0.4."""
         routing = make_routing_decision(
-            human_review_items=["review_1", "review_2", "review_3", "review_4"],
-            human_review_scores=[0.45, 0.5, 0.55, 0.59],  # borderline scores
+            human_review=BucketSpec(
+                items=["review_1", "review_2", "review_3", "review_4"],
+                scores=[0.45, 0.5, 0.55, 0.59],
+            ),
         )
 
         snapshot = SnapshotFixture(
@@ -523,16 +505,20 @@ class TestBorderlineRateRule:
 
         # Apply with slightly above threshold
         routing1 = make_routing_decision(
-            human_review_items=[f"review_{i}" for i in range(10)],
-            human_review_scores=[0.45, 0.5, 0.55, 0.59, 0.41, 0.48, 0.52, 0.58, 0.43, 0.47],
+            human_review=BucketSpec(
+                items=[f"review_{i}" for i in range(10)],
+                scores=[0.45, 0.5, 0.55, 0.59, 0.41, 0.48, 0.52, 0.58, 0.43, 0.47],
+            ),
         )
         result1 = rules.apply(routing1, snapshot_slightly_above)
         count1 = count_bucket_items(result1)["upstream_boost"]
 
         # Apply with well above threshold
         routing2 = make_routing_decision(
-            human_review_items=[f"review_{i}" for i in range(10)],
-            human_review_scores=[0.45, 0.5, 0.55, 0.59, 0.41, 0.48, 0.52, 0.58, 0.43, 0.47],
+            human_review=BucketSpec(
+                items=[f"review_{i}" for i in range(10)],
+                scores=[0.45, 0.5, 0.55, 0.59, 0.41, 0.48, 0.52, 0.58, 0.43, 0.47],
+            ),
         )
         result2 = rules.apply(routing2, snapshot_well_above)
         count2 = count_bucket_items(result2)["upstream_boost"]
@@ -547,8 +533,10 @@ class TestBorderlineRateRule:
     ) -> None:
         """VAL-M3-ROUT-004: upstream_boost takes from human_review's borderline items."""
         routing = make_routing_decision(
-            human_review_items=["review_1", "review_2", "review_3", "review_4"],
-            human_review_scores=[0.45, 0.7, 0.55, 0.3],  # 2 borderline, 1 accept-like, 1 reject-like
+            human_review=BucketSpec(
+                items=["review_1", "review_2", "review_3", "review_4"],
+                scores=[0.45, 0.7, 0.55, 0.3],
+            ),
         )
 
         snapshot = SnapshotFixture(
@@ -570,12 +558,9 @@ class TestBorderlineRateRule:
     def test_non_borderline_items_not_moved_to_upstream_boost(self) -> None:
         """VAL-M3-ROUT-004: Non-borderline items (accept/reject) not moved to upstream_boost."""
         routing = make_routing_decision(
-            accept_items=["accept_1", "accept_2"],
-            reject_items=["reject_1"],
-            human_review_items=["review_1", "review_2"],
-            accept_scores=[0.8, 0.7],  # accept range
-            reject_scores=[0.2],  # reject range
-            human_review_scores=[0.45, 0.55],  # borderline
+            accept=BucketSpec(items=["accept_1", "accept_2"], scores=[0.8, 0.7]),
+            reject=BucketSpec(items=["reject_1"], scores=[0.2]),
+            human_review=BucketSpec(items=["review_1", "review_2"], scores=[0.45, 0.55]),
         )
 
         snapshot = SnapshotFixture(
@@ -628,12 +613,9 @@ class TestEdgeCases:
     def test_all_rules_fire_simultaneously(self) -> None:
         """Test when all three rules fire at once."""
         routing = make_routing_decision(
-            accept_items=["accept_1", "accept_2"],
-            reject_items=["reject_1"],
-            human_review_items=["review_1", "review_2"],
-            accept_scores=[0.7, 0.8],
-            reject_scores=[0.2],
-            human_review_scores=[0.45, 0.55],
+            accept=BucketSpec(items=["accept_1", "accept_2"], scores=[0.7, 0.8]),
+            reject=BucketSpec(items=["reject_1"], scores=[0.2]),
+            human_review=BucketSpec(items=["review_1", "review_2"], scores=[0.45, 0.55]),
         )
 
         snapshot = SnapshotFixture(
@@ -659,8 +641,7 @@ class TestEdgeCases:
     def test_zero_snapshot_values(self) -> None:
         """Test apply with all-zero snapshot values."""
         routing = make_routing_decision(
-            accept_items=["item_1"],
-            accept_scores=[0.7],
+            accept=BucketSpec(items=["item_1"], scores=[0.7]),
         )
 
         snapshot = SnapshotFixture(
@@ -679,8 +660,7 @@ class TestEdgeCases:
     def test_custom_thresholds(self) -> None:
         """Test with custom threshold values."""
         routing = make_routing_decision(
-            human_review_items=["review_1", "review_2", "review_3"],
-            human_review_scores=[0.45, 0.55, 0.65],
+            human_review=BucketSpec(items=["review_1", "review_2", "review_3"], scores=[0.45, 0.55, 0.65]),
         )
 
         snapshot = SnapshotFixture(
@@ -752,8 +732,8 @@ class TestRoutingDecisionEquality:
 
     def test_eq_returns_false_for_different_decisions(self) -> None:
         """Test that RoutingDecision.__eq__ returns False for different values."""
-        routing1 = make_routing_decision(accept_items=["a1"])
-        routing2 = make_routing_decision(accept_items=["a2"])
+        routing1 = make_routing_decision(accept=BucketSpec(items=["a1"]))
+        routing2 = make_routing_decision(accept=BucketSpec(items=["a2"]))
 
         assert routing1 != routing2
 
@@ -769,8 +749,7 @@ class TestExpertDisagreementBranchCoverage:
     def test_expert_disagreement_with_very_small_excess(self) -> None:
         """Test expert disagreement rule with very small excess (branch coverage)."""
         routing = make_routing_decision(
-            accept_items=[f"item_{i}" for i in range(100)],
-            accept_scores=[0.7] * 100,
+            accept=BucketSpec(items=[f"item_{i}" for i in range(100)], scores=[0.7] * 100),
         )
 
         # Very small excess: 0.2001 - 0.2 = 0.0001
@@ -791,8 +770,7 @@ class TestExpertDisagreementBranchCoverage:
     def test_expert_disagreement_with_large_excess_caps_at_accept_count(self) -> None:
         """Test expert disagreement rule caps moved items at accept count."""
         routing = make_routing_decision(
-            accept_items=["only_one"],
-            accept_scores=[0.7],
+            accept=BucketSpec(items=["only_one"], scores=[0.7]),
         )
 
         # Large excess: 0.5 - 0.2 = 0.3, ceil(1 * 0.3 * 2) = 1
@@ -818,8 +796,7 @@ class TestBorderlineRateBranchCoverage:
         """Test borderline rule includes accept items in borderline check."""
         # Accept items with borderline scores
         routing = make_routing_decision(
-            accept_items=["accept_borderline"],
-            accept_scores=[0.55],  # borderline range
+            accept=BucketSpec(items=["accept_borderline"], scores=[0.55]),
         )
 
         snapshot = SnapshotFixture(
@@ -837,10 +814,8 @@ class TestBorderlineRateBranchCoverage:
     def test_borderline_rule_reject_items_not_borderline(self) -> None:
         """Test that reject items (low scores) are not counted as borderline."""
         routing = make_routing_decision(
-            reject_items=["reject_low"],
-            reject_scores=[0.2],  # reject range
-            human_review_items=["review_borderline"],
-            human_review_scores=[0.55],  # borderline
+            reject=BucketSpec(items=["reject_low"], scores=[0.2]),
+            human_review=BucketSpec(items=["review_borderline"], scores=[0.55]),
         )
 
         snapshot = SnapshotFixture(
@@ -864,8 +839,7 @@ class TestBorderlineRateBranchCoverage:
         """Test borderline rule when borderline_rate is at threshold (rule doesn't fire)."""
         # When borderline_rate == threshold (0.4), the rule doesn't fire
         routing = make_routing_decision(
-            human_review_items=["review_1"],
-            human_review_scores=[0.5],
+            human_review=BucketSpec(items=["review_1"], scores=[0.5]),
         )
 
         snapshot = SnapshotFixture(
@@ -883,8 +857,7 @@ class TestBorderlineRateBranchCoverage:
     def test_borderline_rule_with_zero_borderline_count(self) -> None:
         """Test borderline rule when there are no borderline items."""
         routing = make_routing_decision(
-            human_review_items=["review_accept", "review_reject"],
-            human_review_scores=[0.7, 0.3],  # No borderline scores
+            human_review=BucketSpec(items=["review_accept", "review_reject"], scores=[0.7, 0.3]),
         )
 
         # Even with high borderline_rate, if no items are borderline, boost is 0
@@ -912,8 +885,7 @@ class TestApplyFunction:
     def test_apply_convenience_function(self) -> None:
         """Test the apply() convenience function works correctly."""
         routing = make_routing_decision(
-            accept_items=["item_1"],
-            accept_scores=[0.7],
+            accept=BucketSpec(items=["item_1"], scores=[0.7]),
         )
 
         snapshot = SnapshotFixture(
@@ -931,8 +903,7 @@ class TestApplyFunction:
     def test_apply_with_custom_thresholds(self) -> None:
         """Test apply() convenience function with custom thresholds."""
         routing = make_routing_decision(
-            human_review_items=["review_1"],
-            human_review_scores=[0.45],
+            human_review=BucketSpec(items=["review_1"], scores=[0.45]),
         )
 
         snapshot = SnapshotFixture(

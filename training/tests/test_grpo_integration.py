@@ -8,9 +8,11 @@ Validates:
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -66,6 +68,59 @@ sys.modules["peft"] = _mock_peft
 
 EXPECTED_TRAIN_LOSS = 0.5
 EXPECTED_METRICS_TRAIN_LOSS = 0.42
+EXPECTED_EMPATHY_WEIGHT = 0.5
+EXPECTED_CRISIS_WEIGHT = 0.3
+EXPECTED_CLINICAL_VALIDITY_WEIGHT = 0.2
+EXPECTED_MIN_REWARD_THRESHOLD = 0.3
+
+
+def _build_grpo_mocks() -> tuple[MagicMock, MagicMock, MagicMock]:
+    """Build the model, tokenizer, and training-result stand-ins."""
+    model_instance = MagicMock()
+    model_instance.device_map = "auto"
+
+    tokenizer_instance = MagicMock()
+    tokenizer_instance.pad_token = None
+    tokenizer_instance.eos_token = "<|endoftext|>"
+
+    train_result = MagicMock()
+    train_result.training_loss = EXPECTED_TRAIN_LOSS
+    train_result.metrics = {"train_runtime": 100.0, "train_samples_per_second": 2.5}
+    return model_instance, tokenizer_instance, train_result
+
+
+@contextlib.contextmanager
+def _capture_trainer_logs() -> Iterator[list[str]]:
+    """Capture grpo_trainer log records for the duration of the block."""
+    log_capture: list[str] = []
+
+    class LogCapture(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            log_capture.append(self.format(record))
+
+    log_handler = LogCapture()
+    log_handler.setLevel(logging.INFO)
+    logger = logging.getLogger("grpo_trainer")
+    logger.addHandler(log_handler)
+    logger.setLevel(logging.INFO)
+    try:
+        yield log_capture
+    finally:
+        logger.removeHandler(log_handler)
+
+
+def _assert_metrics_json(metrics_path: Path) -> None:
+    """Assert the metrics JSON structure and the configured weight values."""
+    assert metrics_path.exists(), "grpo_metrics.json not written"
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    assert "generated_at" in metrics, "metrics missing generated_at timestamp"
+    assert "metrics" in metrics, "metrics missing 'metrics' key"
+    payload = metrics["metrics"]
+    assert payload["train_loss"] == EXPECTED_TRAIN_LOSS
+    assert payload["empathy_weight"] == EXPECTED_EMPATHY_WEIGHT
+    assert payload["crisis_weight"] == EXPECTED_CRISIS_WEIGHT
+    assert payload["clinical_validity_weight"] == EXPECTED_CLINICAL_VALIDITY_WEIGHT
+    assert payload["min_reward_threshold"] == EXPECTED_MIN_REWARD_THRESHOLD
 
 
 class TestGRPOIntegration:
@@ -89,16 +144,7 @@ class TestGRPOIntegration:
         - Reward function wired into GRPOTrainer (low-reward filtering integration)
         - Final checkpoint saved (adapter files + metrics JSON)
         """
-        model_instance = MagicMock()
-        model_instance.device_map = "auto"
-
-        tokenizer_instance = MagicMock()
-        tokenizer_instance.pad_token = None
-        tokenizer_instance.eos_token = "<|endoftext|>"
-
-        train_result = MagicMock()
-        train_result.training_loss = EXPECTED_TRAIN_LOSS
-        train_result.metrics = {"train_runtime": 100.0, "train_samples_per_second": 2.5}
+        model_instance, tokenizer_instance, train_result = _build_grpo_mocks()
 
         with (
             patch("transformers.AutoModelForCausalLM") as mock_model_cls,
@@ -128,11 +174,6 @@ class TestGRPOIntegration:
             from training.grpo_trainer import build_parser, run_grpo
 
             parser = build_parser()
-            expected_empathy_weight = 0.5
-            expected_crisis_weight = 0.3
-            expected_clinical_validity_weight = 0.2
-            expected_min_reward_threshold = 0.3
-
             args = parser.parse_args(
                 [
                     "--data_path",
@@ -142,13 +183,13 @@ class TestGRPOIntegration:
                     "--output_dir",
                     str(output_dir),
                     "--empathy_weight",
-                    str(expected_empathy_weight),
+                    str(EXPECTED_EMPATHY_WEIGHT),
                     "--crisis_weight",
-                    str(expected_crisis_weight),
+                    str(EXPECTED_CRISIS_WEIGHT),
                     "--clinical_validity_weight",
-                    str(expected_clinical_validity_weight),
+                    str(EXPECTED_CLINICAL_VALIDITY_WEIGHT),
                     "--min_reward_threshold",
-                    str(expected_min_reward_threshold),
+                    str(EXPECTED_MIN_REWARD_THRESHOLD),
                     "--max_seq_length",
                     "512",
                     "--batch_size",
@@ -162,22 +203,8 @@ class TestGRPOIntegration:
                 ]
             )
 
-            log_capture: list[str] = []
-
-            class LogCapture(logging.Handler):
-                def emit(self, record: logging.LogRecord) -> None:
-                    log_capture.append(self.format(record))
-
-            log_handler = LogCapture()
-            log_handler.setLevel(logging.INFO)
-            logger = logging.getLogger("grpo_trainer")
-            logger.addHandler(log_handler)
-            logger.setLevel(logging.INFO)
-
-            try:
+            with _capture_trainer_logs() as log_capture:
                 run_grpo(args)
-            finally:
-                logger.removeHandler(log_handler)
 
         # ------------------------------------------------------------------ #
         # Checkpoint saved — verify final adapter files exist
@@ -191,16 +218,7 @@ class TestGRPOIntegration:
         # ------------------------------------------------------------------ #
         # Metrics JSON — verify structure and values
         # ------------------------------------------------------------------ #
-        metrics_path = output_dir / "grpo_metrics.json"
-        assert metrics_path.exists(), "grpo_metrics.json not written"
-        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
-        assert "generated_at" in metrics, "metrics missing generated_at timestamp"
-        assert "metrics" in metrics, "metrics missing 'metrics' key"
-        assert metrics["metrics"]["train_loss"] == EXPECTED_TRAIN_LOSS
-        assert metrics["metrics"]["empathy_weight"] == expected_empathy_weight
-        assert metrics["metrics"]["crisis_weight"] == expected_crisis_weight
-        assert metrics["metrics"]["clinical_validity_weight"] == expected_clinical_validity_weight
-        assert metrics["metrics"]["min_reward_threshold"] == expected_min_reward_threshold
+        _assert_metrics_json(output_dir / "grpo_metrics.json")
 
         # ------------------------------------------------------------------ #
         # Reward scores logged — verify weight values in log output
@@ -208,17 +226,17 @@ class TestGRPOIntegration:
         log_text = "\n".join(log_capture)
         assert "Reward weights:" in log_text, "Missing reward weights log"
         # Verify the actual weight values are logged
-        assert f"empathy={expected_empathy_weight:.2f}" in log_text, (
-            f"Expected empathy_weight={expected_empathy_weight:.2f} in log"
+        assert f"empathy={EXPECTED_EMPATHY_WEIGHT:.2f}" in log_text, (
+            f"Expected empathy_weight={EXPECTED_EMPATHY_WEIGHT:.2f} in log"
         )
-        assert f"crisis={expected_crisis_weight:.2f}" in log_text, (
-            f"Expected crisis_weight={expected_crisis_weight:.2f} in log"
+        assert f"crisis={EXPECTED_CRISIS_WEIGHT:.2f}" in log_text, (
+            f"Expected crisis_weight={EXPECTED_CRISIS_WEIGHT:.2f} in log"
         )
-        assert f"clinical={expected_clinical_validity_weight:.2f}" in log_text, (
-            f"Expected clinical_validity_weight={expected_clinical_validity_weight:.2f} in log"
+        assert f"clinical={EXPECTED_CLINICAL_VALIDITY_WEIGHT:.2f}" in log_text, (
+            f"Expected clinical_validity_weight={EXPECTED_CLINICAL_VALIDITY_WEIGHT:.2f} in log"
         )
-        assert f"threshold={expected_min_reward_threshold:.2f}" in log_text, (
-            f"Expected min_reward_threshold={expected_min_reward_threshold:.2f} in log"
+        assert f"threshold={EXPECTED_MIN_REWARD_THRESHOLD:.2f}" in log_text, (
+            f"Expected min_reward_threshold={EXPECTED_MIN_REWARD_THRESHOLD:.2f} in log"
         )
         assert "GRPO training complete" in log_text, "Missing completion log"
 

@@ -33,8 +33,8 @@ def generate_human_pivot_dataset():
         "But I just feel... hollow.",
         "I hear that you're feeling hollow after leaving him. "
         "It's completely normal to feel a sense of loss after a big change.",
-        "I was thinking about the way shadows stretch in the winter—they’re long "
-        "and thin, and they don't provide any warmth, but when they’re gone, "
+        "I was thinking about the way shadows stretch in the winter—they're long "
+        "and thin, and they don't provide any warmth, but when they're gone, "
         "the ground just looks featureless. Is it the person you miss, "
         "or just the shape of the life you had?",
         data,

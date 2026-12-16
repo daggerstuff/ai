@@ -176,7 +176,7 @@ class TestGeneratePairs:
         )
         prompts = [p["prompt"] for p in pairs]
         unique = len(set(prompts))
-        # With 15 categories × 15+ base prompts each, should have decent uniqueness
+        # With 15 categories x 15+ base prompts each, should have decent uniqueness
         assert unique >= SCENARIO_CATEGORY_COUNT, f"Only {unique} unique prompts out of {len(prompts)}"
 
     def test_generate_pairs_chosen_not_identical_to_rejected(self):

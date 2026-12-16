@@ -146,7 +146,7 @@ class TestModerateGuard:
 class TestChatCompletion:
     @pytest.mark.asyncio
     async def test_returns_content_and_counts_tokens(self, monkeypatch):
-        monkeypatch.setattr(gb, "resolve_backend", lambda: _vllm_backend())
+        monkeypatch.setattr(gb, "resolve_backend", _vllm_backend)
         payload = {
             "choices": [{"message": {"content": "ok"}}],
             "usage": {"prompt_tokens": PROMPT_TOKEN_COUNT, "completion_tokens": COMPLETION_TOKEN_COUNT},
@@ -166,7 +166,7 @@ class TestChatCompletion:
 
     @pytest.mark.asyncio
     async def test_429_raises_rate_limit_error(self, monkeypatch):
-        monkeypatch.setattr(gb, "resolve_backend", lambda: _vllm_backend())
+        monkeypatch.setattr(gb, "resolve_backend", _vllm_backend)
         response = MagicMock()
         response.status = 429
         response.raise_for_status = MagicMock()

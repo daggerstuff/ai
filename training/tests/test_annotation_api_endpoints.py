@@ -24,16 +24,20 @@ EXPECTED_TOTAL_ITEM_COUNT = 3
 def client():
     """Create a test client."""
     # Use in-memory database for testing
-    with patch("annotation.api.database.DATABASE_URL", "sqlite:///:memory:"):
-        with patch("annotation.api.main.DATABASE_URL", "sqlite:///:memory:"):
-            # Create all tables
-            engine = create_engine("sqlite:///:memory:")
-            Base.metadata.create_all(bind=engine)
+    with (
+        patch("annotation.api.database.DATABASE_URL", "sqlite:///:memory:"),
+        patch("annotation.api.main.DATABASE_URL", "sqlite:///:memory:"),
+    ):
+        # Create all tables
+        engine = create_engine("sqlite:///:memory:")
+        Base.metadata.create_all(bind=engine)
 
-            # Patch the engine used by get_db_session
-            with patch("annotation.api.database.get_engine", return_value=engine):
-                with TestClient(app) as test_client:
-                    yield test_client
+        # Patch the engine used by get_db_session
+        with (
+            patch("annotation.api.database.get_engine", return_value=engine),
+            TestClient(app) as test_client,
+        ):
+            yield test_client
 
 
 class TestHealthEndpoint:

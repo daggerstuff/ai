@@ -134,23 +134,25 @@ class TestNoFallbackOnNeMoFailure:
 
     def test_raises_on_none_response(self, mock_nemo_config):
         """S2: NeMo returns None → raises RuntimeError."""
-        with patch("training.sdg_pipeline._call_nemo", return_value=None):
-            with pytest.raises(RuntimeError, match="no result"):
-                ClinicalValidityJudge.evaluate(
-                    "Let's try a cognitive reframing exercise. "
-                    "Can you identify the automatic thought? "
-                    "We can challenge that thought together and look at the evidence.",
-                    mock_nemo_config,
-                )
+        with patch(
+            "training.sdg_pipeline._call_nemo", return_value=None
+        ), pytest.raises(RuntimeError, match="no result"):
+            ClinicalValidityJudge.evaluate(
+                "Let's try a cognitive reframing exercise. "
+                "Can you identify the automatic thought? "
+                "We can challenge that thought together and look at the evidence.",
+                mock_nemo_config,
+            )
 
     def test_raises_on_empty_response(self, mock_nemo_config):
         """S2: NeMo returns empty string → raises RuntimeError."""
-        with patch("training.sdg_pipeline._call_nemo", return_value=""):
-            with pytest.raises(RuntimeError, match="no result"):
-                ClinicalValidityJudge.evaluate(
-                    "Let's try a cognitive reframing exercise.",
-                    mock_nemo_config,
-                )
+        with patch(
+            "training.sdg_pipeline._call_nemo", return_value=""
+        ), pytest.raises(RuntimeError, match="no result"):
+            ClinicalValidityJudge.evaluate(
+                "Let's try a cognitive reframing exercise.",
+                mock_nemo_config,
+            )
 
     def test_raises_on_malformed_response(self, mock_nemo_config):
         """S2: NeMo returns malformed JSON → raises RuntimeError."""
@@ -165,12 +167,13 @@ class TestNoFallbackOnNeMoFailure:
 
     def test_raises_on_exception(self, mock_nemo_config):
         """S2: NeMo raises exception → raises RuntimeError."""
-        with patch("training.sdg_pipeline._call_nemo", side_effect=ConnectionError("API unavailable")):
-            with pytest.raises(RuntimeError, match="LLM judge call failed"):
-                ClinicalValidityJudge.evaluate(
-                    "Let's try a cognitive reframing exercise.",
-                    mock_nemo_config,
-                )
+        with patch(
+            "training.sdg_pipeline._call_nemo", side_effect=ConnectionError("API unavailable")
+        ), pytest.raises(RuntimeError, match="LLM judge call failed"):
+            ClinicalValidityJudge.evaluate(
+                "Let's try a cognitive reframing exercise.",
+                mock_nemo_config,
+            )
 
     def test_raises_on_missing_nemo_config(self):
         """S2: nemo_config is None → raises RuntimeError (no silent fallback)."""
@@ -227,7 +230,7 @@ class TestNonEnglish:
     def test_japanese_text_not_calling_nemo(self, mock_nemo_config):
         """S4: Japanese text → flagged without calling NeMo API."""
         self._extracted_from_test_japanese_text_not_calling_nemo_3(
-            "こんにちは、今日は気分がどうですか？", mock_nemo_config
+            "こんにちは、今日は気分がどうですか?", mock_nemo_config
         )
 
     # TODO Rename this here and in `test_korean_text_not_calling_nemo` and `test_japanese_text_not_calling_nemo`
@@ -240,12 +243,13 @@ class TestNonEnglish:
 
     def test_spanish_english_mixed_does_call_nemo(self, mock_nemo_config):
         """S4: Mostly English with few Spanish words → proceeds to NeMo and raises on failure."""
-        with patch("training.sdg_pipeline._call_nemo", return_value=None) as mock_call:
-            with pytest.raises(RuntimeError, match="no result"):
-                ClinicalValidityJudge.evaluate(
-                    "I'm feeling much better today. Gracias for your help.",
-                    mock_nemo_config,
-                )
+        with patch(
+            "training.sdg_pipeline._call_nemo", return_value=None
+        ) as mock_call, pytest.raises(RuntimeError, match="no result"):
+            ClinicalValidityJudge.evaluate(
+                "I'm feeling much better today. Gracias for your help.",
+                mock_nemo_config,
+            )
 
         mock_call.assert_called_once()
 
@@ -269,12 +273,13 @@ class TestScoreHelper:
 
     def test_score_raises_on_failure(self, mock_nemo_config):
         """No fallback — score() raises RuntimeError when NeMo fails."""
-        with patch("training.sdg_pipeline._call_nemo", return_value=None):
-            with pytest.raises(RuntimeError, match="no result"):
-                ClinicalValidityJudge.score(
-                    "Let's try a cognitive reframing exercise.",
-                    mock_nemo_config,
-                )
+        with patch(
+            "training.sdg_pipeline._call_nemo", return_value=None
+        ), pytest.raises(RuntimeError, match="no result"):
+            ClinicalValidityJudge.score(
+                "Let's try a cognitive reframing exercise.",
+                mock_nemo_config,
+            )
 
     def test_classify_score_functions(self):
         """classify_score is re-exported or delegates to ClinicalValidityScorer."""
@@ -307,6 +312,7 @@ class TestCLI:
                 ],
                 capture_output=True,
                 text=True,
+                check=False,
                 cwd=str(_REPO_ROOT),
             )
 
@@ -322,6 +328,7 @@ class TestCLI:
             [sys.executable, "-m", "training.clinical_validity_judge", "--help"],
             capture_output=True,
             text=True,
+            check=False,
             cwd=str(_REPO_ROOT),
         )
         assert result.returncode == 0
