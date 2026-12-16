@@ -177,11 +177,7 @@ def age_metrics(y_true_age, y_pred_age) -> dict[str, float]:
         slope, p_value = float("nan"), float("nan")
     else:
         slope, _, _, p_value, _ = linregress(y_true, err)
-    pearson = (
-        float(np.corrcoef(y_true, y_pred)[0, 1])
-        if np.ptp(y_true) and np.ptp(y_pred)
-        else float("nan")
-    )
+    pearson = float(np.corrcoef(y_true, y_pred)[0, 1]) if np.ptp(y_true) and np.ptp(y_pred) else float("nan")
     return {
         "mae": float(np.mean(np.abs(err))),
         "median_ae": float(np.median(np.abs(err))),

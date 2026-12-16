@@ -369,7 +369,7 @@ def set_backend_id(db_path: Path, job_id: str, backend_id: str) -> bool:
             parsed = json.loads(raw)
             if isinstance(parsed, list):
                 ids = [str(item) for item in parsed]
-        except (json.JSONDecodeError, TypeError):
+        except json.JSONDecodeError, TypeError:
             ids = [str(raw)]
     if backend_id not in ids:
         ids.append(backend_id)

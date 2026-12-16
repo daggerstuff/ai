@@ -30,7 +30,6 @@ DEFAULT_LORA_ALPHA = 16
 
 
 class TestLoadPreferenceDataset:
-
     def _make_jsonl(self, path: Path, records: list[dict]) -> None:
         with open(path, "w", encoding="utf-8") as f:
             for r in records:
@@ -45,7 +44,9 @@ class TestLoadPreferenceDataset:
         self._make_jsonl(data_path, records)
 
         result = load_preference_dataset(
-            data_path, 1024, logging.getLogger("test"),
+            data_path,
+            1024,
+            logging.getLogger("test"),
         )
         assert len(result) == PREFERENCE_PAIR_COUNT
 
@@ -60,7 +61,9 @@ class TestLoadPreferenceDataset:
         self._make_jsonl(data_path, records)
 
         result = load_preference_dataset(
-            data_path, 1024, logging.getLogger("test"),
+            data_path,
+            1024,
+            logging.getLogger("test"),
         )
         assert len(result) == len(records)
 
@@ -75,7 +78,9 @@ class TestLoadPreferenceDataset:
         self._make_jsonl(data_path, records)
 
         result = load_preference_dataset(
-            data_path, 1024, logging.getLogger("test"),
+            data_path,
+            1024,
+            logging.getLogger("test"),
         )
         assert len(result) == len(records)
 
@@ -89,13 +94,17 @@ class TestLoadPreferenceDataset:
 
         with pytest.raises(ValueError, match="Only 2 samples"):
             load_preference_dataset(
-                data_path, 1024, logging.getLogger("test"),
+                data_path,
+                1024,
+                logging.getLogger("test"),
             )
 
     def test_missing_data_path_raises(self, tmp_path: Path):
         with pytest.raises(FileNotFoundError):
             load_preference_dataset(
-                tmp_path / "nonexistent.jsonl", 1024, logging.getLogger("test"),
+                tmp_path / "nonexistent.jsonl",
+                1024,
+                logging.getLogger("test"),
             )
 
     def test_missing_fields_skipped(self, tmp_path: Path):
@@ -108,7 +117,9 @@ class TestLoadPreferenceDataset:
         self._make_jsonl(data_path, records)
 
         result = load_preference_dataset(
-            data_path, 1024, logging.getLogger("test"),
+            data_path,
+            1024,
+            logging.getLogger("test"),
         )
         assert len(result) == MIN_SAMPLES
 
@@ -129,7 +140,9 @@ class TestLoadPreferenceDataset:
         self._make_jsonl(data_path, records)
 
         result = load_preference_dataset(
-            data_path, 1024, logging.getLogger("test"),
+            data_path,
+            1024,
+            logging.getLogger("test"),
         )
         assert len(result) == MIN_SAMPLES
         for i, sample in enumerate(result):
@@ -154,7 +167,9 @@ class TestLoadPreferenceDataset:
         self._make_jsonl(data_path, records)
 
         result = load_preference_dataset(
-            data_path, 1024, logging.getLogger("test"),
+            data_path,
+            1024,
+            logging.getLogger("test"),
         )
         assert len(result) == MIN_SAMPLES
         assert result[0]["chosen"] == "A0"
@@ -177,14 +192,15 @@ class TestLoadPreferenceDataset:
         self._make_jsonl(data_path, records)
 
         result = load_preference_dataset(
-            data_path, 1024, logging.getLogger("test"),
+            data_path,
+            1024,
+            logging.getLogger("test"),
         )
         # The one bad conversational record is skipped; the rest pass.
         assert len(result) == MIN_SAMPLES
 
 
 class TestCheckpointVerificationCallback:
-
     def test_verifies_existing_files(self, tmp_path: Path):
         callback = CheckpointVerificationCallback()
         output_dir = tmp_path / "checkpoint"
@@ -205,7 +221,6 @@ class TestCheckpointVerificationCallback:
 
 
 class TestSaveMetrics:
-
     def test_saves_metrics_json(self, tmp_path: Path):
         metrics = {"train_loss": EXPECTED_TRAIN_LOSS, "train_runtime": 100.0}
         save_metrics(tmp_path, metrics, beta=DEFAULT_DPO_BETA)
@@ -219,25 +234,36 @@ class TestSaveMetrics:
 
 
 class TestBuildParser:
-
     def test_beta_default(self):
         from training.dpo_trainer import build_parser
+
         parser = build_parser()
-        args = parser.parse_args([
-            "--data_path", "/tmp/test.jsonl",
-            "--base_model_checkpoint", "model",
-            "--output_dir", "/tmp/out",
-        ])
+        args = parser.parse_args(
+            [
+                "--data_path",
+                "/tmp/test.jsonl",
+                "--base_model_checkpoint",
+                "model",
+                "--output_dir",
+                "/tmp/out",
+            ]
+        )
         assert args.beta == DEFAULT_DPO_BETA
 
     def test_lora_args_registered(self):
         from training.dpo_trainer import build_parser
+
         parser = build_parser()
-        args = parser.parse_args([
-            "--data_path", "/tmp/test.jsonl",
-            "--base_model_checkpoint", "model",
-            "--output_dir", "/tmp/out",
-        ])
+        args = parser.parse_args(
+            [
+                "--data_path",
+                "/tmp/test.jsonl",
+                "--base_model_checkpoint",
+                "model",
+                "--output_dir",
+                "/tmp/out",
+            ]
+        )
         assert args.lora_r == DEFAULT_LORA_R
         assert args.lora_alpha == DEFAULT_LORA_ALPHA
 
@@ -262,9 +288,12 @@ if st is not None:
             for _i in range(MIN_SAMPLES):
                 f.write(json.dumps({"prompt": safe_prompt, "chosen": safe_chosen, "rejected": safe_rejected}) + "\n")
         result = load_preference_dataset(
-            data_path, 1024, logging.getLogger("test"),
+            data_path,
+            1024,
+            logging.getLogger("test"),
         )
         assert len(result) == MIN_SAMPLES
+
 
 if st is not None:
 
@@ -287,15 +316,8 @@ if st is not None:
         data_path = tmp / "mixed_pairs.jsonl"
         with open(data_path, "w", encoding="utf-8") as f:
             for _i in range(MIN_SAMPLES):
-                f.write(
-                    json.dumps(
-                        {"prompt": prompt, "chosen": chosen, "rejected": rejected}
-                    )
-                    + "\n"
-                )
-        result = load_preference_dataset(
-            data_path, 1024, logging.getLogger("test_prop1")
-        )
+                f.write(json.dumps({"prompt": prompt, "chosen": chosen, "rejected": rejected}) + "\n")
+        result = load_preference_dataset(data_path, 1024, logging.getLogger("test_prop1"))
         # Under no-filter policy, every well-formed pair is kept
         assert len(result) == MIN_SAMPLES
         for sample in result:

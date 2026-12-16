@@ -200,9 +200,7 @@ class TestExpertDisagreementRule:
         count_high = count_bucket_items(result_high)["human_review"]
 
         # Higher disagreement should result in more items moved
-        assert count_high > count_low, (
-            f"Higher disagreement should expand more: low={count_low}, high={count_high}"
-        )
+        assert count_high > count_low, f"Higher disagreement should expand more: low={count_low}, high={count_high}"
 
     def test_reject_items_not_affected_by_disagreement_rule(self) -> None:
         """VAL-M3-ROUT-001: Reject bucket items are not affected by disagreement rule."""
@@ -524,9 +522,7 @@ class TestBorderlineRateRule:
         count2 = count_bucket_items(result2)["upstream_boost"]
 
         # Higher delta should result in more boost
-        assert count2 > count1, (
-            f"Higher borderline rate should boost more: count1={count1}, count2={count2}"
-        )
+        assert count2 > count1, f"Higher borderline rate should boost more: count1={count1}, count2={count2}"
 
     def test_upstream_boost_takes_from_human_review_borderline_items(
         self,

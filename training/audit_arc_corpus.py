@@ -510,11 +510,7 @@ def _persist_audit_mutations(records_path: Path, records: list[dict], arc_status
         if arc_id not in latest:
             order.append(arc_id)
         latest[arc_id] = by_arc.get(arc_id, row)
-    final_rows = [
-        latest[arc_id]
-        for arc_id in order
-        if not (arc_id in by_arc and arc_status.get(arc_id) == "revise")
-    ]
+    final_rows = [latest[arc_id] for arc_id in order if not (arc_id in by_arc and arc_status.get(arc_id) == "revise")]
     rewrite_jsonl(records_path, final_rows)
 
 

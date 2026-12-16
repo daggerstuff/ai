@@ -64,6 +64,7 @@ def test_predict_missing_cpgs_coverage_gate():
     pred = clock.predict(beta)
     assert pred.isna().all()
 
+
 def test_predict_coverage_is_per_sample():
     clock = load_clock("hannum2013")
     beta = _toy_beta(clock)
@@ -72,6 +73,7 @@ def test_predict_coverage_is_per_sample():
     expected = clock.intercept + sum(c * 0.5 for c in clock.cpg_coefs.values())
     assert pred["s1"] == pytest.approx(expected)
     assert np.isnan(pred["s2"])
+
 
 def test_predict_partial_sample_below_coverage_gate():
     clock = load_clock("hannum2013")
@@ -83,6 +85,7 @@ def test_predict_partial_sample_below_coverage_gate():
     assert np.isnan(pred["s1"])
     assert np.isfinite(pred["s2"])
 
+
 def test_score_all_preserves_missing_sex():
     clock = load_clock("grimage2019")
     probes = list(clock.cpg_coefs)
@@ -91,6 +94,7 @@ def test_score_all_preserves_missing_sex():
     preds = score_all(beta, meta, [clock])
     assert np.isfinite(preds.loc["s1", "grimage2019"])
     assert np.isnan(preds.loc["s2", "grimage2019"])
+
 
 def test_stratified_worst_group_skips_unevaluable_group():
     clock = load_clock("hannum2013")
@@ -106,6 +110,7 @@ def test_stratified_worst_group_skips_unevaluable_group():
     # group A has no scored sample: it must not win the worst-group slot
     assert res["hannum2013"]["worst_group"] == "B"
     assert res["hannum2013"]["worst_group_mae"] == pytest.approx(1.5)
+
 
 def test_batch_shift_without_batch_column_pools_samples():
     clock = load_clock("hannum2013")

@@ -363,7 +363,9 @@ async def main_async(limit: int | None) -> None:
     t_start = time.monotonic()
     stop, metrics_task = _start_wandb_metrics_loop(run, state, t_start)
 
-    await asyncio.gather(*(asyncio.create_task(_judge_worker(r, sem, write_lock, state, len(pending))) for r in pending))
+    await asyncio.gather(
+        *(asyncio.create_task(_judge_worker(r, sem, write_lock, state, len(pending))) for r in pending)
+    )
 
     if run:
         assert stop is not None

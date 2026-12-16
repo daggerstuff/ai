@@ -192,9 +192,7 @@ class TestUpstreamCauseMapper:
             ),
         ]
 
-    def test_map_maps_memory_deficiency_to_acquisition(
-        self, sample_failure_patterns: list[FailurePattern]
-    ):
+    def test_map_maps_memory_deficiency_to_acquisition(self, sample_failure_patterns: list[FailurePattern]):
         """Mapper should map memory deficiency to acquisition domain."""
         mapper = UpstreamCauseMapper()
         mappings = mapper.map(sample_failure_patterns)
@@ -208,9 +206,7 @@ class TestUpstreamCauseMapper:
         assert "source data" in memory_mapping.root_cause_hypothesis.lower()
         assert memory_mapping.confidence > 0
 
-    def test_map_maps_memory_noise_to_curation(
-        self, sample_failure_patterns: list[FailurePattern]
-    ):
+    def test_map_maps_memory_noise_to_curation(self, sample_failure_patterns: list[FailurePattern]):
         """Mapper should map memory noise to curation domain."""
         mapper = UpstreamCauseMapper()
         mappings = mapper.map(sample_failure_patterns)
@@ -223,9 +219,7 @@ class TestUpstreamCauseMapper:
         assert noise_mapping.likely_upstream_domain == UpstreamDomain.CURATION
         assert "curation" in noise_mapping.root_cause_hypothesis.lower()
 
-    def test_map_maps_context_alignment_to_curation(
-        self, sample_failure_patterns: list[FailurePattern]
-    ):
+    def test_map_maps_context_alignment_to_curation(self, sample_failure_patterns: list[FailurePattern]):
         """Mapper should map context alignment to curation domain."""
         mapper = UpstreamCauseMapper()
         mappings = mapper.map(sample_failure_patterns)
@@ -305,16 +299,12 @@ class TestInterventionGenerator:
 
         assert len(interventions) > 0
 
-    def test_generate_creates_acquisition_interventions(
-        self, sample_mappings: list[UpstreamMapping]
-    ):
+    def test_generate_creates_acquisition_interventions(self, sample_mappings: list[UpstreamMapping]):
         """Generator should create acquisition domain interventions."""
         generator = InterventionGenerator()
         interventions = generator.generate(sample_mappings)
 
-        acquisition_interventions = [
-            i for i in interventions if i.upstream_domain == UpstreamDomain.ACQUISITION
-        ]
+        acquisition_interventions = [i for i in interventions if i.upstream_domain == UpstreamDomain.ACQUISITION]
         assert len(acquisition_interventions) > 0
 
         # Check intervention has required fields
@@ -328,16 +318,12 @@ class TestInterventionGenerator:
         assert intervention.priority == "critical"
         assert len(intervention.validation_criteria) > 0
 
-    def test_generate_creates_curation_interventions(
-        self, sample_mappings: list[UpstreamMapping]
-    ):
+    def test_generate_creates_curation_interventions(self, sample_mappings: list[UpstreamMapping]):
         """Generator should create curation domain interventions."""
         generator = InterventionGenerator()
         interventions = generator.generate(sample_mappings)
 
-        curation_interventions = [
-            i for i in interventions if i.upstream_domain == UpstreamDomain.CURATION
-        ]
+        curation_interventions = [i for i in interventions if i.upstream_domain == UpstreamDomain.CURATION]
         assert len(curation_interventions) > 0
 
         intervention = curation_interventions[0]
@@ -346,9 +332,7 @@ class TestInterventionGenerator:
             InterventionType.DATASET_FILTER,
         ]
 
-    def test_generate_includes_implementation_details(
-        self, sample_mappings: list[UpstreamMapping]
-    ):
+    def test_generate_includes_implementation_details(self, sample_mappings: list[UpstreamMapping]):
         """Interventions should include implementation details."""
         generator = InterventionGenerator()
         interventions = generator.generate(sample_mappings)
@@ -362,9 +346,7 @@ class TestInterventionGenerator:
 class TestFeedbackLoop:
     """Test complete feedback loop execution."""
 
-    def test_run_creates_feedback_report(
-        self, sample_evaluation_report_file: Path, tmp_path: Path
-    ):
+    def test_run_creates_feedback_report(self, sample_evaluation_report_file: Path, tmp_path: Path):
         """Feedback loop should create a complete feedback report."""
         loop = FeedbackLoop()
         output_dir = tmp_path / "feedback_output"
@@ -379,9 +361,7 @@ class TestFeedbackLoop:
         assert len(report.upstream_mappings) > 0
         assert len(report.interventions) > 0
 
-    def test_run_saves_feedback_report_json(
-        self, sample_evaluation_report_file: Path, tmp_path: Path
-    ):
+    def test_run_saves_feedback_report_json(self, sample_evaluation_report_file: Path, tmp_path: Path):
         """Feedback loop should save report to JSON file."""
         loop = FeedbackLoop()
         output_dir = tmp_path / "feedback_output"
@@ -398,9 +378,7 @@ class TestFeedbackLoop:
         assert len(saved_report["failure_patterns"]) > 0
         assert len(saved_report["interventions"]) > 0
 
-    def test_run_creates_linear_issue_templates(
-        self, sample_evaluation_report_file: Path, tmp_path: Path
-    ):
+    def test_run_creates_linear_issue_templates(self, sample_evaluation_report_file: Path, tmp_path: Path):
         """Feedback loop should create Linear issue templates."""
         loop = FeedbackLoop()
         output_dir = tmp_path / "feedback_output"
@@ -423,9 +401,7 @@ class TestFeedbackLoop:
         assert "## Validation Criteria" in content
         assert "## Root Cause" in content
 
-    def test_run_calculates_summary_statistics(
-        self, sample_evaluation_report_file: Path, tmp_path: Path
-    ):
+    def test_run_calculates_summary_statistics(self, sample_evaluation_report_file: Path, tmp_path: Path):
         """Feedback loop should calculate summary statistics."""
         loop = FeedbackLoop()
         output_dir = tmp_path / "feedback_output"
@@ -437,12 +413,8 @@ class TestFeedbackLoop:
         assert report.recommended_actions == len(report.interventions)
 
         # Verify counts match patterns
-        assert report.critical_issues == sum(
-            1 for p in report.failure_patterns if p.severity == "critical"
-        )
-        assert report.high_priority_issues == sum(
-            1 for p in report.failure_patterns if p.severity == "high"
-        )
+        assert report.critical_issues == sum(1 for p in report.failure_patterns if p.severity == "critical")
+        assert report.high_priority_issues == sum(1 for p in report.failure_patterns if p.severity == "high")
 
     def test_feedback_report_to_dict(self, sample_evaluation_report_file: Path, tmp_path: Path):
         """FeedbackReport should serialize to dict correctly."""

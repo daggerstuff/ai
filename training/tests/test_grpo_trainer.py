@@ -330,5 +330,3 @@ if st is not None:
         kept = filter_by_threshold(prompts[:n], responses[:n], threshold)
         for item in kept:
             assert item["composite_score"] >= threshold
-
-

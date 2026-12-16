@@ -326,6 +326,7 @@ class TestCLIEntryPoint:
         """Assert CLI exited cleanly and JSON output includes validity_score, returning the parsed dict."""
         assert result.returncode == 0
         import json
+
         output = json.loads(result.stdout)
         assert "validity_score" in output
         return output
@@ -509,10 +510,7 @@ class TestScoreDensity:
         """
         text = "CBT cognitive restructuring challenging automatic thought research evidence"
         detail = ClinicalValidityScorer.score_density_detail(text)
-        expected = sum(
-            detail[dim] * ClinicalValidityScorer.WEIGHTS[dim]
-            for dim in ClinicalValidityScorer.WEIGHTS
-        )
+        expected = sum(detail[dim] * ClinicalValidityScorer.WEIGHTS[dim] for dim in ClinicalValidityScorer.WEIGHTS)
         actual = ClinicalValidityScorer.score_density(text)
         assert abs(actual - expected) < 1e-6, (
             f"score_density({actual:.6f}) != weighted sum of density_detail({expected:.6f})"
@@ -532,12 +530,8 @@ class TestScoreDensity:
             detail = ClinicalValidityScorer.score_detail(text)
             dens_detail = ClinicalValidityScorer.score_density_detail(text)
 
-            assert dens <= raw + 1e-9, (
-                f"Hypothesis: density({dens:.6f}) > score({raw:.6f}) for text len={len(text)}"
-            )
-            assert all(
-                dens_detail[dim] <= detail[dim] + 1e-9 for dim in ClinicalValidityScorer.WEIGHTS
-            ), (
+            assert dens <= raw + 1e-9, f"Hypothesis: density({dens:.6f}) > score({raw:.6f}) for text len={len(text)}"
+            assert all(dens_detail[dim] <= detail[dim] + 1e-9 for dim in ClinicalValidityScorer.WEIGHTS), (
                 f"Hypothesis: density_detail exceeds detail for text len={len(text)}"
             )
 
@@ -559,9 +553,7 @@ class TestBatchScore:
         scores = ClinicalValidityScorer.batch_score(responses)
         # Each response should get a score matching its content
         assert all(
-            isinstance(score, float)
-            and 0.0 <= score <= 1.0
-            and score == ClinicalValidityScorer.score(response)
+            isinstance(score, float) and 0.0 <= score <= 1.0 and score == ClinicalValidityScorer.score(response)
             for response, score in zip(responses, scores, strict=True)
         )
 
@@ -581,12 +573,12 @@ class TestBatchScore:
             "generic non-clinical text",
             "",
             "   ",
-            None
+            None,
         ]
         scores = ClinicalValidityScorer.batch_score(responses)
-        assert all(
-            isinstance(score, float) and 0.0 <= score <= 1.0 for score in scores
-        ), f"Score out of range: {scores}"
+        assert all(isinstance(score, float) and 0.0 <= score <= 1.0 for score in scores), (
+            f"Score out of range: {scores}"
+        )
 
     def test_batch_score_with_mixed_content(self):
         """batch_score works with mixed clinical and non-clinical content."""
@@ -597,7 +589,7 @@ class TestBatchScore:
             "MI change talk sustain talk importance confidence",  # MI
             "",  # Empty
             "   ",  # Whitespace
-            None  # None
+            None,  # None
         ]
         scores = ClinicalValidityScorer.batch_score(responses)
         assert len(scores) == len(responses)
@@ -662,38 +654,24 @@ class TestModalityCoverage:
 
     def test_modality_coverage_cbt_has_no_dbt_matches(self):
         """Pure CBT text should have zero DBT matches."""
-        result = (
-            self._assert_modality_has_matches(
-                "CBT cognitive restructuring challenging automatic thought", "cbt"
-            )
-        )
+        result = self._assert_modality_has_matches("CBT cognitive restructuring challenging automatic thought", "cbt")
         assert result["dbt"]["count"] == 0
 
     def test_modality_coverage_dbt_has_no_cbt_matches(self):
         """Pure DBT text should have zero CBT matches."""
-        result = (
-            self._assert_modality_has_matches(
-                "DBT mindfulness distress tolerance opposite action", "dbt"
-            )
-        )
+        result = self._assert_modality_has_matches("DBT mindfulness distress tolerance opposite action", "dbt")
         assert result["cbt"]["count"] == 0
 
     def test_modality_coverage_mi_text_has_mi_matches(self):
         """MI text has 'mi' key with count > 0."""
-        result = (
-            self._assert_modality_has_matches(
-                "MI change talk sustain talk readiness ruler OARS", "mi"
-            )
-        )
+        result = self._assert_modality_has_matches("MI change talk sustain talk readiness ruler OARS", "mi")
         assert len(result["mi"]["patterns"]) > 0
 
     def test_modality_coverage_act_text_has_act_matches(self):
         """ACT text has 'act' key with count > 0."""
-        result = (
-            self._assert_modality_has_matches(
-                "ACT acceptance commitment cognitive defusion values-based action",
-                "act",
-            )
+        result = self._assert_modality_has_matches(
+            "ACT acceptance commitment cognitive defusion values-based action",
+            "act",
         )
         assert len(result["act"]["patterns"]) > 0
 
@@ -714,11 +692,7 @@ class TestModalityCoverage:
 
     def test_modality_coverage_with_mixed_modalities(self):
         """Text with multiple modalities counts all matches correctly."""
-        result = (
-            self._assert_modality_has_matches(
-                "CBT cognitive restructuring and DBT mindfulness exercise", "cbt"
-            )
-        )
+        result = self._assert_modality_has_matches("CBT cognitive restructuring and DBT mindfulness exercise", "cbt")
         assert result["dbt"]["count"] > 0
         # Other modalities should have zero counts
         assert result["mi"]["count"] == 0

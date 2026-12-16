@@ -71,9 +71,7 @@ def build_ytdlp_cmd(output_dir: Path, url: str) -> list[str]:
 
 def _download_and_convert(video_id: str, output_dir: Path, txt_file: Path) -> bool:
     url = f"https://www.youtube.com/watch?v={video_id}"
-    result = subprocess.run(
-        build_ytdlp_cmd(output_dir, url), capture_output=True, text=True, timeout=90, check=False
-    )
+    result = subprocess.run(build_ytdlp_cmd(output_dir, url), capture_output=True, text=True, timeout=90, check=False)
     if result.returncode != 0:
         logger.warning(f"{video_id}: yt-dlp failed (rc={result.returncode})")
         return False

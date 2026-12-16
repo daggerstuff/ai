@@ -10,9 +10,7 @@ import json
 from pathlib import Path
 
 
-def create_dpo_pair(
-    patient_query: str, ai_style_response: str, human_pivot_response: str
-):
+def create_dpo_pair(patient_query: str, ai_style_response: str, human_pivot_response: str):
     """
     Creates a DPO data point.
     """
@@ -29,8 +27,7 @@ def generate_human_pivot_dataset():
     data = []
 
     append_dpo_pair_to_list(
-        "I finally left him. I should be happy, I've wanted this for years. "
-        "But I just feel... hollow.",
+        "I finally left him. I should be happy, I've wanted this for years. But I just feel... hollow.",
         "I hear that you're feeling hollow after leaving him. "
         "It's completely normal to feel a sense of loss after a big change.",
         "I was thinking about the way shadows stretch in the winter—they're long "
@@ -55,9 +52,7 @@ def append_dpo_pair_to_list(query, rejected_response, chosen_response, dataset_l
     dataset_list.append(create_dpo_pair(query, rejected_response, chosen_response))
 
 
-def merge_preference_files(
-    input_paths: list[Path], output_path: Path
-) -> int:
+def merge_preference_files(input_paths: list[Path], output_path: Path) -> int:
     """Merge multiple JSONL preference files into one.
 
     Each input file must contain lines with 'prompt', 'chosen', 'rejected' fields.

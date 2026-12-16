@@ -81,6 +81,7 @@ def test_chromosome_split_default_point_features():
         assert counts[TRAIN] == 5
         assert len(m.assignments) == 10
 
+
 def test_chromosome_split_deterministic():
     feats = _features()
     a = leave_chromosome_out(feats, columns=FeatureColumns(start_col="start", end_col="end"), seed=3)

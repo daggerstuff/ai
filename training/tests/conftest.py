@@ -130,7 +130,7 @@ def _safe_patch_repository(cls: type) -> None:
     """
     try:
         orig = cls.__init__
-    except (AttributeError, TypeError):
+    except AttributeError, TypeError:
         return
     if not callable(orig):
         return
@@ -145,7 +145,7 @@ def _safe_patch_repository(cls: type) -> None:
     _init._kernels_shim_applied = True  # type: ignore[attr-defined]
     try:
         cls.__init__ = _init  # type: ignore[misc]
-    except (AttributeError, TypeError):
+    except AttributeError, TypeError:
         # Slot descriptors cannot be reassigned.
         return
 
