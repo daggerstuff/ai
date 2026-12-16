@@ -60,9 +60,14 @@ class ResultRecord:
 
 
 def load_records(results_dir: Path = RESULTS_DIR) -> list[ResultRecord]:
-    """Load every BenchmarkResult JSON under ``results_dir``."""
+    """Load every BenchmarkResult JSON under ``results_dir``, recursively.
+
+    The leaderboard (``epigenetics.benchmark.results.load_results``) walks
+    the tree with ``rglob``, so a non-recursive scan here would card a
+    different record set than the leaderboard reports.
+    """
     records = []
-    for path in sorted(results_dir.glob("*.json")):
+    for path in sorted(results_dir.rglob("*.json")):
         data = json.loads(path.read_text())
         records.append(
             ResultRecord(
@@ -220,6 +225,7 @@ def build_all(results_dir: Path = RESULTS_DIR, out_dir: Path = CARDS_DIR) -> lis
         path.write_text(card)
         written.append(path)
         index_rows.append(f"- [{meta.title}](./{model}.md) *(no leaderboard records yet)*")
-    INDEX_PATH.write_text("\n".join(index_rows) + "\n")
-    written.append(INDEX_PATH)
+    index_path = out_dir / INDEX_PATH.name
+    index_path.write_text("\n".join(index_rows) + "\n")
+    written.append(index_path)
     return written
