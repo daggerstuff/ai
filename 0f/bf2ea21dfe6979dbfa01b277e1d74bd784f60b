@@ -1,0 +1,32 @@
+research/local_foresight_query_executor.py
+  s_342c2b4ec56b9d::t_1535130b8fe702 4
+  s_342c2b4ec56b9d::t_909d6b07935422 82
+  s_342c2b4ec56b9d::t_0849cb08726247 45
+training/tests/test_prepare_release_eval.py
+  s_342c2b4ec56b9d::t_99c5b200407895 27-28
+pipelines/data_processing/journal/integration/pipeline_integration_service.py
+  s_342c2b4ec56b9d::t_d547e52b1bbe38 16
+  s_342c2b4ec56b9d::t_815950d2d67dec 83
+training/reconstruct_missing_plans.py
+  s_342c2b4ec56b9d::t_fc786f60a57367 1473-1474
+  s_342c2b4ec56b9d::t_5a5d95b5fd140d 1921-1922
+research/dream_memory_store.py
+  s_342c2b4ec56b9d::t_7d3cbd02c3e7df 151,158
+  s_342c2b4ec56b9d::t_99e388614b0228 161-164
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0fbf2ea21dfe6979dbfa01b277e1d74bd784f60b",
+  "prompts": {},
+  "sessions": {
+    "s_342c2b4ec56b9d": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "7b4a85cb-df74-4a4c-a146-4f5ac49c7318",
+        "model": "custom:9Router-nvidia-kimi-k3.1-pro"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
