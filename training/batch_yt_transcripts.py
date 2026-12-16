@@ -13,6 +13,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("yt_transcript_batch")
@@ -22,8 +23,6 @@ def extract_video_id(url: str) -> str | None:
     if "youtu.be/" in url:
         return url.split("youtu.be/")[1].split("?", maxsplit=1)[0]
     if "youtube.com/watch" in url:
-        from urllib.parse import parse_qs, urlparse
-
         qs = parse_qs(urlparse(url).query)
         return qs.get("v", [None])[0]
     return None

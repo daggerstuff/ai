@@ -31,6 +31,7 @@ import json
 import logging
 import random
 import sys
+import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -641,8 +642,6 @@ def main():
         return 0
     except Exception as e:
         logger.error(f"Training failed: {e}")
-        import traceback
-
         traceback.print_exc()
         return 1
 
