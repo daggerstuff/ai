@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from annotation.api.models import Base, QueueItem, QueueItemStatus, Review
@@ -178,7 +179,7 @@ class TestDatabaseSchema:
                 routing_reason="test",
             )
             session.add(item)
-            with pytest.raises(Exception):
+            with pytest.raises(IntegrityError, match=r"NOT NULL constraint failed: queue_items\.sample_text"):
                 session.flush()
 
     def test_review_required_fields(self, engine):
@@ -202,5 +203,5 @@ class TestDatabaseSchema:
                 reviewer_id="expert_1",
             )
             session.add(review)
-            with pytest.raises(Exception):
+            with pytest.raises(IntegrityError, match=r"NOT NULL constraint failed: reviews\.reviewer_score"):
                 session.flush()

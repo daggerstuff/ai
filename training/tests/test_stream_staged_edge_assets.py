@@ -59,7 +59,8 @@ def test_extract_messages_empty():
 def test_content_hashes_stable_and_distinct():
     messages = [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]
     sha256, sha1 = content_hashes(messages)
-    assert len(sha256) == SHA256_HEX_LENGTH and len(sha1) == SHA1_HEX_LENGTH
+    assert len(sha256) == SHA256_HEX_LENGTH
+    assert len(sha1) == SHA1_HEX_LENGTH
     assert content_hashes(messages) == (sha256, sha1)
 
 

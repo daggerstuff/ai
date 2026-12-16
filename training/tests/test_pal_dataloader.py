@@ -113,27 +113,27 @@ class TestMessagesToText:
         assert out.endswith("\n")
 
     def test_rejects_empty(self) -> None:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="messages must not be empty"):
             messages_to_text([])
 
     def test_rejects_non_list(self) -> None:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="messages must be a list of dicts"):
             messages_to_text("not a list")  # type: ignore[arg-type]
 
     def test_rejects_non_dict_message(self) -> None:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="each message must be a dict"):
             messages_to_text([{"role": "user", "content": "hi"}, "bad"])  # type: ignore[list-item]
 
     def test_rejects_invalid_role(self) -> None:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="invalid role: 'hacker'"):
             messages_to_text([{"role": "hacker", "content": "pwned"}])
 
     def test_rejects_empty_content(self) -> None:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="content must be a non-empty string"):
             messages_to_text([{"role": "user", "content": ""}])
 
     def test_rejects_non_string_content(self) -> None:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="content must be a non-empty string"):
             messages_to_text([{"role": "user", "content": 123}])  # type: ignore[dict-item]
 
 

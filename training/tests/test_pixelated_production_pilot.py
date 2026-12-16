@@ -117,9 +117,10 @@ class TestSafePath:
         workspace_root = Path("/tmp/ws_restricted")
         workspace_root.mkdir(parents=True, exist_ok=True)
         try:
-            with patch("training.pixelated_production_pilot.WORKSPACE_ROOT", workspace_root):
-                with pytest.raises(PermissionError, match="outside workspace"):
-                    safe_path("/etc/passwd")
+            with patch(
+                "training.pixelated_production_pilot.WORKSPACE_ROOT", workspace_root
+            ), pytest.raises(PermissionError, match="outside workspace"):
+                safe_path("/etc/passwd")
         finally:
             import shutil
             shutil.rmtree(workspace_root, ignore_errors=True)
@@ -133,9 +134,10 @@ class TestSafePath:
         link = outer / "link"
         link.symlink_to(escape_target, target_is_directory=True)
         workspace_root = outer.resolve()
-        with patch("training.pixelated_production_pilot.WORKSPACE_ROOT", workspace_root):
-            with pytest.raises(PermissionError, match="outside workspace"):
-                safe_path(str(link))
+        with patch(
+            "training.pixelated_production_pilot.WORKSPACE_ROOT", workspace_root
+        ), pytest.raises(PermissionError, match="outside workspace"):
+            safe_path(str(link))
 
 
 # ---------------------------------------------------------------------------

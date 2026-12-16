@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -65,6 +67,41 @@ EXPECTED_TRAIN_LOSS = 0.5
 SAVED_METRICS_TRAIN_LOSS = 0.42
 
 
+def _build_dpo_mocks() -> tuple[MagicMock, MagicMock, MagicMock]:
+    """Build the model, tokenizer, and training-result stand-ins."""
+    model_instance = MagicMock()
+    model_instance.device_map = "auto"
+
+    tokenizer_instance = MagicMock()
+    tokenizer_instance.pad_token = None
+    tokenizer_instance.eos_token = "<|endoftext|>"
+
+    train_result = MagicMock()
+    train_result.training_loss = EXPECTED_TRAIN_LOSS
+    train_result.metrics = {"train_runtime": 100.0, "train_samples_per_second": 2.5}
+    return model_instance, tokenizer_instance, train_result
+
+
+@contextlib.contextmanager
+def _capture_trainer_logs() -> Iterator[list[str]]:
+    """Capture dpo_trainer log records for the duration of the block."""
+    log_capture: list[str] = []
+
+    class LogCapture(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            log_capture.append(self.format(record))
+
+    log_handler = LogCapture()
+    log_handler.setLevel(logging.INFO)
+    logger = logging.getLogger("dpo_trainer")
+    logger.addHandler(log_handler)
+    logger.setLevel(logging.INFO)
+    try:
+        yield log_capture
+    finally:
+        logger.removeHandler(log_handler)
+
+
 class TestDPOIntegration:
     def _create_test_dataset(self, path: Path, num_samples: int = 50) -> None:
         records = [
@@ -80,16 +117,7 @@ class TestDPOIntegration:
                 f.write(json.dumps(record) + "\n")
 
     def test_dpo_end_to_end_mocked(self, tmp_path: Path):
-        model_instance = MagicMock()
-        model_instance.device_map = "auto"
-
-        tokenizer_instance = MagicMock()
-        tokenizer_instance.pad_token = None
-        tokenizer_instance.eos_token = "<|endoftext|>"
-
-        train_result = MagicMock()
-        train_result.training_loss = EXPECTED_TRAIN_LOSS
-        train_result.metrics = {"train_runtime": 100.0, "train_samples_per_second": 2.5}
+        model_instance, tokenizer_instance, train_result = _build_dpo_mocks()
 
         with (
             patch("transformers.AutoModelForCausalLM") as mock_model_cls,
@@ -142,22 +170,8 @@ class TestDPOIntegration:
                 ]
             )
 
-            log_capture = []
-
-            class LogCapture(logging.Handler):
-                def emit(self, record):
-                    log_capture.append(self.format(record))
-
-            log_handler = LogCapture()
-            log_handler.setLevel(logging.INFO)
-            logger = logging.getLogger("dpo_trainer")
-            logger.addHandler(log_handler)
-            logger.setLevel(logging.INFO)
-
-            try:
+            with _capture_trainer_logs() as log_capture:
                 run_dpo(args)
-            finally:
-                logger.removeHandler(log_handler)
 
         # Verify final adapter saved
         final_model_dir = output_dir / "final_model"

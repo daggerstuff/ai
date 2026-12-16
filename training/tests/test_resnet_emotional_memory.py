@@ -74,12 +74,12 @@ class TestResNetEmotionalMemoryConfig:
 
     def test_invalid_num_blocks(self):
         """Test that num_resnet_blocks < 1 raises ValueError."""
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="num_resnet_blocks must be >= 1"):
             ResNetEmotionalMemoryConfig(num_resnet_blocks=0).__post_init__()
 
     def test_invalid_memory_size(self):
         """Test that memory_size < 1 raises ValueError."""
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="memory_size must be >= 1"):
             ResNetEmotionalMemoryConfig(memory_size=0).__post_init__()
 
 

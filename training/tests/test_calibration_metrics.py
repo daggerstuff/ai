@@ -10,6 +10,7 @@ import json
 import shutil
 import tempfile
 from collections.abc import Generator
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -97,12 +98,19 @@ def write_scoring_report(
 # ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class PromotionCounts:
+    """Counts carried by a closed-loop promotion report."""
+
+    received: int
+    validated: int
+    rejected: int
+    merged: int
+
+
 def write_promotion_report(
     dir_path: Path,
-    received: int,
-    validated: int,
-    rejected: int,
-    merged: int,
+    counts: PromotionCounts,
     reasons: dict[str, int] | None = None,
     timestamp: str | None = None,
 ) -> Path:
@@ -110,10 +118,10 @@ def write_promotion_report(
     if timestamp is None:
         timestamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S%f")  # Add microseconds for uniqueness
     report = {
-        "received": received,
-        "validated": validated,
-        "rejected": rejected,
-        "merged": merged,
+        "received": counts.received,
+        "validated": counts.validated,
+        "rejected": counts.rejected,
+        "merged": counts.merged,
         "reasons": reasons or {},
     }
     file_path = dir_path / f"{timestamp}.json"
@@ -571,7 +579,7 @@ class TestSnapshotJSON:
             {"item_id": "2", "score": 0.6, "expert_score": 0.6, "safety_score": 0.8},
         ]
         write_scoring_report(scoring_reports_dir, "scorer_a", items)
-        write_promotion_report(promotion_reports_dir, received=2, validated=2, rejected=0, merged=2)
+        write_promotion_report(promotion_reports_dir, PromotionCounts(received=2, validated=2, rejected=0, merged=2))
 
         aggregator = CalibrationMetricsAggregator(
             scoring_reports_dir=scoring_reports_dir,
@@ -836,7 +844,7 @@ class TestDeterminism:
             {"item_id": "2", "score": 0.6, "expert_score": 0.7, "safety_score": 0.8},
         ]
         write_scoring_report(scoring_reports_dir, "scorer_a", items)
-        write_promotion_report(promotion_reports_dir, received=2, validated=2, rejected=0, merged=2)
+        write_promotion_report(promotion_reports_dir, PromotionCounts(received=2, validated=2, rejected=0, merged=2))
 
         # Run twice
         aggregator1 = CalibrationMetricsAggregator(
@@ -894,8 +902,8 @@ class TestPromotionReportLoading:
         promotion_reports_dir: Path,
     ) -> None:
         """Promotion reports are correctly loaded."""
-        write_promotion_report(promotion_reports_dir, received=5, validated=4, rejected=1, merged=4)
-        write_promotion_report(promotion_reports_dir, received=3, validated=2, rejected=1, merged=2)
+        write_promotion_report(promotion_reports_dir, PromotionCounts(received=5, validated=4, rejected=1, merged=4))
+        write_promotion_report(promotion_reports_dir, PromotionCounts(received=3, validated=2, rejected=1, merged=2))
 
         reports = _load_promotion_reports(promotion_reports_dir)
 
@@ -910,10 +918,7 @@ class TestPromotionReportLoading:
         """Promotion report reasons are correctly parsed."""
         write_promotion_report(
             promotion_reports_dir,
-            received=5,
-            validated=3,
-            rejected=2,
-            merged=3,
+            PromotionCounts(received=5, validated=3, rejected=2, merged=3),
             reasons={"safety_violation": 1, "low_agreement": 1},
         )
 
@@ -968,7 +973,7 @@ class TestErrorHandling:
             f.write('{"incomplete json":')
 
         # Write a valid report too
-        write_promotion_report(promotion_reports_dir, received=3, validated=2, rejected=1, merged=2)
+        write_promotion_report(promotion_reports_dir, PromotionCounts(received=3, validated=2, rejected=1, merged=2))
 
         aggregator = CalibrationMetricsAggregator(
             scoring_reports_dir=scoring_reports_dir,
@@ -1061,7 +1066,7 @@ class TestErrorHandling:
         nonexistent_dir = Path(tempfile.mkdtemp()) / "does_not_exist"
 
         # Write promotion report so we have something
-        write_promotion_report(promotion_reports_dir, received=1, validated=1, rejected=0, merged=1)
+        write_promotion_report(promotion_reports_dir, PromotionCounts(received=1, validated=1, rejected=0, merged=1))
 
         # Should not raise, just warn
         aggregator = CalibrationMetricsAggregator(
