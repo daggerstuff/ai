@@ -18,8 +18,9 @@ import time
 import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 from fastmcp import FastMCP
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
@@ -422,6 +423,27 @@ def count_toward_daily_cap(jobs: list[dict[str, Any]]) -> int:
     )
 
 
+@dataclass
+class _SubmitAttempt:
+    """One submit attempt: the caller's arguments and what the guards resolve.
+
+    Mutable because the guards fill in the approved plan, the recomputed plan
+    and its cost as the attempt advances.
+    """
+
+    settings: Settings
+    plan_hash: str | None = None
+    recipe: str | None = None
+    inputs: dict[str, Any] | None = None
+    overrides: dict[str, Any] | None = None
+    idempotency_key: str | None = None
+    requested_by: str = "agent"
+    force: bool = False
+    cached: dict[str, Any] | None = None
+    planned: dict[str, Any] | None = None
+    cost: float = 0.0
+
+
 @mcp.tool
 def submit_job(
     plan_hash: str | None = None,
@@ -433,126 +455,185 @@ def submit_job(
     force: bool = False,
 ) -> dict[str, Any]:
     """Submit a planned job. Binds to a recent plan_job via plan_hash unless force=true."""
-    s = settings()
-    # Idempotency.
-    if idempotency_key:
-        existing = db.find_by_idempotency(s.db_path, idempotency_key)
-        if existing is not None:
-            audit(
-                "submit.idempotent",
-                actor=requested_by,
-                job_id=existing["job_id"],
-                recipe_id=existing.get("name"),
-                plan_hash=existing.get("plan_hash"),
-                detail={"idempotency_key": idempotency_key},
-            )
-            return {"ok": True, "job_id": existing["job_id"], "status": existing["status"], "idempotent": True}
-    # Plan binding. When a plan_hash is supplied (and not force), the *approved*
-    # plan is the authority: the caller's recipe/inputs/overrides must either be
-    # omitted or repeat exactly what was approved, and the recomputed plan below
-    # must still hash to the same value.
-    #
-    # Without this check a caller could plan a harmless dry run, show that to
-    # the operator, and then submit the same plan_hash with a different override
-    # — so the reviewed artifact never described the work that actually ran.
+    attempt = _SubmitAttempt(
+        settings(),
+        plan_hash=plan_hash,
+        recipe=recipe,
+        inputs=inputs,
+        overrides=overrides,
+        idempotency_key=idempotency_key,
+        requested_by=requested_by,
+        force=force,
+    )
+    return _submit(attempt)
+
+
+def _submit(attempt: _SubmitAttempt) -> dict[str, Any]:
+    """Run the submit guards in order; the first payload one produces wins.
+
+    Order matters: the idempotent replay precedes the plan lookup (a replay
+    whose plan has since expired is still the same job), and the plan has to be
+    resolved before the caps can price it.
+    """
+    for guard in (_replay_previous_submit, _bind_plan, _resolve_plan, _enforce_caps):
+        payload = guard(attempt)
+        if payload is not None:
+            return payload
+    return _launch(attempt)
+
+
+def _replay_previous_submit(attempt: _SubmitAttempt) -> dict[str, Any] | None:
+    """Return the job an earlier submit with the same idempotency key created."""
+    key = attempt.idempotency_key
+    if not key:
+        return None
+    existing = db.find_by_idempotency(attempt.settings.db_path, key)
+    if existing is None:
+        return None
+    audit(
+        "submit.idempotent",
+        actor=attempt.requested_by,
+        job_id=existing["job_id"],
+        recipe_id=existing.get("name"),
+        plan_hash=existing.get("plan_hash"),
+        detail={"idempotency_key": key},
+    )
+    return {"ok": True, "job_id": existing["job_id"], "status": existing["status"], "idempotent": True}
+
+
+def _bind_plan(attempt: _SubmitAttempt) -> dict[str, Any] | None:
+    """Bind the attempt to the plan it names, rejecting a stale or tampered one.
+
+    When a plan_hash is supplied (and not force), the *approved* plan is the
+    authority: the caller's recipe/inputs/overrides must either be omitted or
+    repeat exactly what was approved, and the recomputed plan must still hash
+    to the same value.
+
+    Without this check a caller could plan a harmless dry run, show that to
+    the operator, and then submit the same plan_hash with a different override
+    - so the reviewed artifact never described the work that actually ran.
+    """
+    s = attempt.settings
     cached = None
-    if plan_hash:
-        cached = db.get_cached_plan(s.db_path, plan_hash, max_age_seconds=s.plan_ttl_seconds)
-        if cached is None and not force:
+    if attempt.plan_hash:
+        cached = db.get_cached_plan(s.db_path, attempt.plan_hash, max_age_seconds=s.plan_ttl_seconds)
+        if cached is None and not attempt.force:
             audit(
                 "submit.rejected",
-                actor=requested_by,
-                recipe_id=recipe,
-                plan_hash=plan_hash,
+                actor=attempt.requested_by,
+                recipe_id=attempt.recipe,
+                plan_hash=attempt.plan_hash,
                 detail={"reason": "plan_hash not found or expired"},
             )
             return {"ok": False, "error": "plan_hash not found or expired; re-run plan_job"}
-    if cached is not None and not force:
-        approved = cached["spec"]
-        # The cached spec records overrides with the recipe's defaults filled
-        # in. Compare only the keys the caller supplied against the approved
-        # values: a faithful repeat that omits defaults must pass, while any
-        # supplied key whose value differs is a tampered spec. Expanding the
-        # caller's dict from the live registry would judge that repeat against a
-        # recipe that may have changed since approval (and could raise outside
-        # the error boundary below).
-        approved_overrides = approved.get("overrides") or {}
-        mismatched = [
-            name
-            for name, supplied, approved_value in (
-                ("recipe", recipe, cached["recipe_id"]),
-                ("inputs", inputs, approved.get("inputs", {})),
-            )
-            if supplied is not None and supplied != approved_value
-        ]
-        changed_overrides: list[str] = []
-        if overrides is not None:
-            changed_overrides = sorted(
-                name
-                for name, value in overrides.items()
-                if name not in approved_overrides or value != approved_overrides[name]
-            )
-            if changed_overrides:
-                mismatched.append("overrides")
-        if mismatched:
-            audit(
-                "submit.rejected",
-                actor=requested_by,
-                recipe_id=recipe or cached["recipe_id"],
-                plan_hash=plan_hash,
-                detail={
-                    "reason": "submitted spec differs from the approved plan",
-                    "fields": mismatched,
-                    "overrides": changed_overrides,
-                },
-            )
-            return {
-                "ok": False,
-                "error": f"submitted {', '.join(mismatched)} differ from the approved plan; re-run plan_job",
-            }
+    if cached is not None and not attempt.force:
+        rejection = _tampered_spec_rejection(attempt, cached)
+        if rejection is not None:
+            return rejection
     if cached is not None:
-        if force:
-            # force=true is the explicit escape hatch: the caller's spec wins,
-            # defaulting to the cached plan only where they said nothing.
-            if recipe is None:
-                recipe = cached["recipe_id"]
-            if inputs is None:
-                inputs = cached["spec"].get("inputs", {})
-            if overrides is None:
-                overrides = cached["spec"].get("overrides", {})
-        else:
-            # Bound submit: run exactly the approved spec, never the caller's.
-            recipe = cached["recipe_id"]
-            inputs = cached["spec"].get("inputs", {})
-            overrides = cached["spec"].get("overrides", {})
-    if recipe is None:
-        audit("submit.rejected", actor=requested_by, detail={"reason": "recipe required"})
+        _apply_approved_spec(attempt, cached)
+    if attempt.recipe is None:
+        audit("submit.rejected", actor=attempt.requested_by, detail={"reason": "recipe required"})
         return {"ok": False, "error": "recipe required (or a valid plan_hash)"}
-    if not force and not plan_hash:
-        audit("submit.rejected", actor=requested_by, recipe_id=recipe, detail={"reason": "plan_hash required"})
+    if not attempt.force and not attempt.plan_hash:
+        audit(
+            "submit.rejected",
+            actor=attempt.requested_by,
+            recipe_id=attempt.recipe,
+            detail={"reason": "plan_hash required"},
+        )
         return {"ok": False, "error": "plan_hash required (run plan_job first) unless force=true"}
-    # Resolve plan (recompute spec) for cost/command.
+    attempt.cached = cached
+    return None
+
+
+def _tampered_spec_rejection(attempt: _SubmitAttempt, cached: dict[str, Any]) -> dict[str, Any] | None:
+    """Reject a caller spec that disagrees with the plan being submitted."""
+    approved = cached["spec"]
+    # The cached spec records overrides with the recipe's defaults filled in.
+    # Compare only the keys the caller supplied against the approved values: a
+    # faithful repeat that omits defaults must pass, while any supplied key
+    # whose value differs is a tampered spec. Expanding the caller's dict from
+    # the live registry would judge that repeat against a recipe that may have
+    # changed since approval (and could raise outside the error boundary below).
+    approved_overrides = approved.get("overrides") or {}
+    mismatched = [
+        name
+        for name, supplied, approved_value in (
+            ("recipe", attempt.recipe, cached["recipe_id"]),
+            ("inputs", attempt.inputs, approved.get("inputs", {})),
+        )
+        if supplied is not None and supplied != approved_value
+    ]
+    changed_overrides: list[str] = []
+    if attempt.overrides is not None:
+        changed_overrides = sorted(
+            name
+            for name, value in attempt.overrides.items()
+            if name not in approved_overrides or value != approved_overrides[name]
+        )
+        if changed_overrides:
+            mismatched.append("overrides")
+    if not mismatched:
+        return None
+    audit(
+        "submit.rejected",
+        actor=attempt.requested_by,
+        recipe_id=attempt.recipe or cached["recipe_id"],
+        plan_hash=attempt.plan_hash,
+        detail={
+            "reason": "submitted spec differs from the approved plan",
+            "fields": mismatched,
+            "overrides": changed_overrides,
+        },
+    )
+    return {"ok": False, "error": f"submitted {', '.join(mismatched)} differ from the approved plan; re-run plan_job"}
+
+
+def _apply_approved_spec(attempt: _SubmitAttempt, cached: dict[str, Any]) -> None:
+    """Replace the caller's spec with the approved one.
+
+    force=true is the explicit escape hatch: the caller's spec wins, defaulting
+    to the cached plan only where they said nothing. A bound submit runs exactly
+    the approved spec, never the caller's.
+    """
+    if attempt.force:
+        if attempt.recipe is None:
+            attempt.recipe = cached["recipe_id"]
+        if attempt.inputs is None:
+            attempt.inputs = cached["spec"].get("inputs", {})
+        if attempt.overrides is None:
+            attempt.overrides = cached["spec"].get("overrides", {})
+        return
+    attempt.recipe = cached["recipe_id"]
+    attempt.inputs = cached["spec"].get("inputs", {})
+    attempt.overrides = cached["spec"].get("overrides", {})
+
+
+def _resolve_plan(attempt: _SubmitAttempt) -> dict[str, Any] | None:
+    """Recompute the spec for cost/command and confirm the approval still binds."""
+    # _bind_plan rejects an attempt that never named a recipe, so this holds.
+    recipe = cast("str", attempt.recipe)
     try:
-        planned = plan.plan_job(s, recipe, inputs, overrides)
+        planned = plan.plan_job(attempt.settings, recipe, attempt.inputs, attempt.overrides)
     except PlanError as exc:
-        audit("submit.rejected", actor=requested_by, recipe_id=recipe, detail={"reason": str(exc)})
+        audit("submit.rejected", actor=attempt.requested_by, recipe_id=recipe, detail={"reason": str(exc)})
         return {"ok": False, "error": str(exc)}
     except Exception as exc:
-        audit("submit.rejected", actor=requested_by, recipe_id=recipe, detail={"reason": str(exc)})
+        audit("submit.rejected", actor=attempt.requested_by, recipe_id=recipe, detail={"reason": str(exc)})
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
-    spec = planned["spec"]
-    if cached is not None and not force and planned["plan_hash"] != cached["plan_hash"]:
+    if attempt.cached is not None and not attempt.force and planned["plan_hash"] != attempt.cached["plan_hash"]:
         # The approved plan is the authority: recomputing it from the live
         # registry must reproduce the same hash. A recipe edited inside the TTL
         # would otherwise launch commands the operator never reviewed.
         audit(
             "submit.rejected",
-            actor=requested_by,
-            recipe_id=spec["recipe_id"],
-            plan_hash=plan_hash,
+            actor=attempt.requested_by,
+            recipe_id=planned["spec"]["recipe_id"],
+            plan_hash=attempt.plan_hash,
             detail={
                 "reason": "plan changed since approval",
-                "approved_plan_hash": cached["plan_hash"],
+                "approved_plan_hash": attempt.cached["plan_hash"],
                 "recomputed_plan_hash": planned["plan_hash"],
             },
         )
@@ -560,8 +641,17 @@ def submit_job(
             "ok": False,
             "error": "the recipe changed since this plan was approved; re-run plan_job for a fresh approval",
         }
-    cost = float(planned["est_cost_usd"] or 0.0)
-    # daily job cap — counts jobs a human or agent actually asked the control
+    attempt.planned = planned
+    attempt.cost = float(planned["est_cost_usd"] or 0.0)
+    return None
+
+
+def _enforce_caps(attempt: _SubmitAttempt) -> dict[str, Any] | None:
+    """Enforce the daily job cap, the monthly spend cap, and ledger trust."""
+    s = attempt.settings
+    # _resolve_plan ran before this guard, so the plan and its cost are set.
+    planned = cast("dict[str, Any]", attempt.planned)
+    # daily job cap - counts jobs a human or agent actually asked the control
     # plane to launch. Rows discovered by `import_history`/`sync_jobs` carry the
     # `import` actor and are excluded: a single backfill sweep would otherwise
     # consume the whole cap and block every real submit until midnight.
@@ -574,13 +664,13 @@ def submit_job(
     if today_count >= s.daily_job_cap:
         audit(
             "submit.rejected",
-            actor=requested_by,
-            recipe_id=recipe,
+            actor=attempt.requested_by,
+            recipe_id=attempt.recipe,
             plan_hash=planned["plan_hash"],
             detail={"reason": "daily job cap reached", "cap": s.daily_job_cap, "today_count": today_count},
         )
         return {"ok": False, "error": f"daily job cap reached ({s.daily_job_cap})"}
-    # monthly cost cap — the month's real spend, not just what is active right
+    # monthly cost cap - the month's real spend, not just what is active right
     # now. Summing only running+queued rows let a month of sequential jobs each
     # pass the check while the accumulated cost sailed past the cap. Imported
     # history is excluded for the same reason as the daily cap: it was not
@@ -595,27 +685,35 @@ def submit_job(
     except UntrustedCostError as exc:
         audit(
             "submit.rejected",
-            actor=requested_by,
-            recipe_id=recipe,
+            actor=attempt.requested_by,
+            recipe_id=attempt.recipe,
             plan_hash=planned["plan_hash"],
             detail={"reason": "untrusted cost in ledger", "error": str(exc)},
         )
         return {"ok": False, "error": f"monthly spend cannot be verified ({exc}); refusing to submit"}
-    if month_spend + cost > s.monthly_cost_cap_usd:
+    if month_spend + attempt.cost > s.monthly_cost_cap_usd:
         audit(
             "submit.rejected",
-            actor=requested_by,
-            recipe_id=recipe,
+            actor=attempt.requested_by,
+            recipe_id=attempt.recipe,
             plan_hash=planned["plan_hash"],
             detail={
                 "reason": "monthly cost cap would be exceeded",
                 "cap": s.monthly_cost_cap_usd,
                 "month_spend": month_spend,
-                "new_cost": cost,
+                "new_cost": attempt.cost,
             },
         )
         return {"ok": False, "error": (f"monthly cost cap would be exceeded ({s.monthly_cost_cap_usd})")}
-    # Single-flight handled in runner; create job row.
+    return None
+
+
+def _launch(attempt: _SubmitAttempt) -> dict[str, Any]:
+    """Insert the queued row under the concurrency cap, then spawn the job."""
+    s = attempt.settings
+    # _resolve_plan ran before this guard, so the plan and its cost are set.
+    planned = cast("dict[str, Any]", attempt.planned)
+    spec = planned["spec"]
     job_id = f"job-{uuid.uuid4().hex[:12]}"
     job_row = {
         "job_id": job_id,
@@ -624,13 +722,13 @@ def submit_job(
         "name": spec["recipe_id"],
         "status": "queued",
         "stage": "queued",
-        "idempotency_key": idempotency_key,
+        "idempotency_key": attempt.idempotency_key,
         "spec": spec,
         "spec_hash": planned["spec_hash"],
         "plan_hash": planned["plan_hash"],
         "cost_class": spec["cost_class"],
-        "cost_estimate": cost,
-        "requested_by": requested_by,
+        "cost_estimate": attempt.cost,
+        "requested_by": attempt.requested_by,
     }
     # RUNBOOK documents the concurrency cap as "reject a submit that would
     # exceed it", and it is the only guard on how many jobs an agent can have
@@ -644,8 +742,8 @@ def submit_job(
         active_count = db.count_jobs(s.db_path, in_flight=in_flight)
         audit(
             "submit.rejected",
-            actor=requested_by,
-            recipe_id=recipe,
+            actor=attempt.requested_by,
+            recipe_id=attempt.recipe,
             plan_hash=planned["plan_hash"],
             detail={
                 "reason": "max concurrent jobs reached",
@@ -661,7 +759,7 @@ def submit_job(
         }
     audit(
         "submit",
-        actor=requested_by,
+        actor=attempt.requested_by,
         job_id=job_id,
         recipe_id=spec["recipe_id"],
         spec_hash=planned["spec_hash"],
@@ -670,9 +768,9 @@ def submit_job(
             "kind": spec["kind"],
             "backend": spec["backend"],
             "cost_class": spec["cost_class"],
-            "est_cost_usd": cost,
+            "est_cost_usd": attempt.cost,
             "gpu": spec.get("gpu"),
-            "idempotency_key": idempotency_key,
+            "idempotency_key": attempt.idempotency_key,
         },
     )
     # Spawn.

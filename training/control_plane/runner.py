@@ -531,12 +531,11 @@ def cancel(settings: Settings, job_id: str) -> bool:
         if backend_id:
             with contextlib.suppress(Exception):
                 db.set_backend_id(settings.db_path, job_id, backend_id)
-    if job.get("source") == "ovhai" and backend_id:
-        if not _stop_ovhai_job(backend_id):
-            # The ovhai CLI may not have registered the job yet when the
-            # launcher prints the name ahead of submission; retry in the
-            # background so a cancel that lands in that window is not lost.
-            _schedule_ovhai_stop_retry(backend_id)
+    if job.get("source") == "ovhai" and backend_id and not _stop_ovhai_job(backend_id):
+        # The ovhai CLI may not have registered the job yet when the
+        # launcher prints the name ahead of submission; retry in the
+        # background so a cancel that lands in that window is not lost.
+        _schedule_ovhai_stop_retry(backend_id)
     _record_terminal_outcome(settings, job_id)
     # The row is terminal; a job with no runner thread (an imported row)
     # would otherwise leave its marker in the process-global set forever.
