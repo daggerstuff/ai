@@ -1,6 +1,6 @@
 # Epigenetics provenance → training-data governance proposal (PIX-5251)
 
-**Status: proposal, pending Data Governance & Audit acceptance.**
+**Status: accepted by the governance owner (Chad, 2026-12-16).**
 
 This document proposes how epigenetics datasets are registered in the
 training-data governance framework *before* any epigenetics feature or
@@ -124,7 +124,7 @@ The 16 catalog records map as follows (access levels verified against
 
 - [x] Registry schema identified: existing `CorpusSource` records in
       `data/synthetic/model.py`; catalog fields mapped in §2
-- [ ] Consent-scope defaults in §3 accepted, amended, or replaced
+- [x] Consent-scope defaults in §3 accepted by the governance owner (Chad, 2026-12-16)
 - [x] Refusal rule in §4 enforced in the governance gate itself:
       `data/synthetic/governance.py` → `_epigenetics_gate_issues`
       (missing licence/`consent_scope`/`allowed_use` blocks release;
