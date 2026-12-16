@@ -13,6 +13,7 @@ into the training pipeline.
 
 import logging
 from dataclasses import dataclass
+from typing import Any
 
 from ai.pipelines.data_processing.journal.integration.integration_planning_engine import (
     IntegrationPlanningEngine,
@@ -79,7 +80,7 @@ class PipelineIntegrationService:
         opts = options or IntegrationOptions()
         logger.info(f"Starting integration workflow for dataset: {dataset.source_id}")
 
-        results = {
+        results: dict[str, Any] = {
             "source_id": dataset.source_id,
             "target_format": opts.target_format,
             "conversion": None,

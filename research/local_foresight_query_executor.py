@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import Any
 
 from .foresight_local_adapter import normalize_tags
 from .foresight_local_domain import NON_PRIVATE_VISIBILITY_TAGS
@@ -41,7 +42,7 @@ class LocalForesightQueryExecutor:
         optional = normalize_tags(tag_filter.tags)
         if not required and not optional:
             query_sql = base_query(fts=True, source=source)
-            params = (bank_id, fts_query, fetch_limit)
+            params: tuple[Any, ...] = (bank_id, fts_query, fetch_limit)
             return conn.execute(query_sql, params).fetchall()
 
         query_sql = filtered_query(
@@ -78,7 +79,7 @@ class LocalForesightQueryExecutor:
         optional = normalize_tags(tag_filter.tags)
         if not required and not optional:
             query_sql = base_query(fts=False, source=source)
-            params = (bank_id, like, fetch_limit)
+            params: tuple[Any, ...] = (bank_id, like, fetch_limit)
             return conn.execute(query_sql, params).fetchall()
 
         query_sql = filtered_query(
