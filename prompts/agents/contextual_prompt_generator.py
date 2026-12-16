@@ -6,6 +6,9 @@ Contextual Prompt Generator - Creates questions that the segment actually answer
 import re
 from typing import ClassVar
 
+# Minimum word length for a token to count as a topic keyword.
+MIN_TOPIC_WORD_LENGTH = 4
+
 
 class ContextualPromptGenerator:
     def __init__(self):
@@ -56,7 +59,11 @@ class ContextualPromptGenerator:
         else:
             # Extract from first sentence
             words = first_sentence.lower().split()
-            key_nouns = [w for w in words if len(w) > 4 and w not in ["that", "this", "they", "them", "when", "where"]]
+            key_nouns = [
+                w
+                for w in words
+                if len(w) > MIN_TOPIC_WORD_LENGTH and w not in ["that", "this", "they", "them", "when", "where"]
+            ]
             analysis["main_topic"] = key_nouns[0] if key_nouns else "personal growth"
 
         # Determine content type

@@ -27,6 +27,23 @@ import numpy as np
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
+# Clinical quality thresholds (0-100 sub-scores). Values preserved from the
+# original inline literals; names record the clinical meaning of each gate.
+CLINICAL_COMPLIANCE_MIN_OVERALL = 70  # minimum mean sub-score for clinical_compliance
+EMPATHY_RECOMMENDATION_MIN = 50  # below this, recommend more empathetic language
+PROFESSIONAL_LANGUAGE_RECOMMENDATION_MIN = 40  # below this, recommend clinical terminology
+HARMFUL_CONTENT_RECOMMENDATION_MIN = 90  # below this, review for harmful language
+RESPONSE_LENGTH_RECOMMENDATION_MIN = 70  # below this, adjust response length
+REQUIRED_ELEMENTS_RECOMMENDATION_MIN = 75  # below this, ensure required elements present
+
+# Automated quality-tier thresholds for the QA workflow quality_score.
+QUALITY_HIGH_MIN = 80
+QUALITY_MEDIUM_MIN = 50
+
+# Automated content/professionalism check thresholds.
+CONTENT_QUALITY_PASS_MIN = 0.5  # majority of quality indicators must pass
+MIN_CONTENT_TEXT_LENGTH = 50  # chars; below this the text is too short to score well
+MIN_PROFESSIONAL_SENTENCES = 2  # at least this many sentences for professionalism
 
 warnings.simplefilter("default")
 
@@ -118,7 +135,9 @@ class ClinicalStandardsValidator:
             validation_results["overall_score"] = np.mean(scores)
 
             # Determine clinical compliance
-            validation_results["clinical_compliance"] = validation_results["overall_score"] >= 70
+            validation_results["clinical_compliance"] = (
+                validation_results["overall_score"] >= CLINICAL_COMPLIANCE_MIN_OVERALL
+            )
 
             # Generate recommendations
             validation_results["recommendations"] = self._generate_clinical_recommendations(validation_results)
@@ -174,19 +193,19 @@ class ClinicalStandardsValidator:
         recommendations = []
         scores = validation_results["detailed_scores"]
 
-        if scores.get("empathy", 0) < 50:
+        if scores.get("empathy", 0) < EMPATHY_RECOMMENDATION_MIN:
             recommendations.append("Increase empathetic language and emotional validation")
 
-        if scores.get("professional_language", 0) < 40:
+        if scores.get("professional_language", 0) < PROFESSIONAL_LANGUAGE_RECOMMENDATION_MIN:
             recommendations.append("Include more evidence-based and clinical terminology")
 
-        if scores.get("harmful_content", 100) < 90:
+        if scores.get("harmful_content", 100) < HARMFUL_CONTENT_RECOMMENDATION_MIN:
             recommendations.append("Review content for potentially harmful language")
 
-        if scores.get("response_length", 0) < 70:
+        if scores.get("response_length", 0) < RESPONSE_LENGTH_RECOMMENDATION_MIN:
             recommendations.append("Adjust response length to meet clinical standards")
 
-        if scores.get("required_elements", 0) < 75:
+        if scores.get("required_elements", 0) < REQUIRED_ELEMENTS_RECOMMENDATION_MIN:
             recommendations.append("Ensure all required conversation elements are present")
 
         return recommendations
@@ -290,9 +309,9 @@ class QualityAssuranceWorkflow:
                 word_count = conversation.get("word_count", 0)
                 quality_score = min(100, word_count * 2 + 30)  # Simple quality metric
 
-                if quality_score >= 80:
+                if quality_score >= QUALITY_HIGH_MIN:
                     quality_level = "high_quality"
-                elif quality_score >= 50:
+                elif quality_score >= QUALITY_MEDIUM_MIN:
                     quality_level = "medium_quality"
                 else:
                     quality_level = "low_quality"
@@ -482,7 +501,7 @@ class AutomatedQualityChecker:
 
         # Check 3: Content quality (simplified)
         content_quality = self._assess_content_quality(conversation)
-        results["individual_checks"]["content_quality"] = content_quality > 0.5
+        results["individual_checks"]["content_quality"] = content_quality > CONTENT_QUALITY_PASS_MIN
 
         # Check 4: Empathy assessment
         empathy_score = self._assess_empathy_automated(conversation)
@@ -511,7 +530,7 @@ class AutomatedQualityChecker:
 
             # Simple quality indicators
             quality_indicators = [
-                len(full_text) > 50,  # Sufficient length
+                len(full_text) > MIN_CONTENT_TEXT_LENGTH,  # Sufficient length
                 "?" in full_text,  # Contains questions
                 any(word in full_text for word in ["help", "support", "understand"]),  # Helpful language
                 not any(word in full_text for word in ["bad", "terrible", "awful"]),  # Avoid negative language
@@ -549,7 +568,7 @@ class AutomatedQualityChecker:
             professional_indicators = [
                 not any(word in full_text for word in ["um", "uh", "like", "you know"]),  # Avoid filler words
                 any(word in full_text for word in ["recommend", "suggest", "consider"]),  # Professional advice
-                len([s for s in full_text.split(".") if s.strip()]) >= 2,  # Multiple sentences
+                len([s for s in full_text.split(".") if s.strip()]) >= MIN_PROFESSIONAL_SENTENCES,  # Multiple sentences
                 not any(word in full_text for word in ["awesome", "cool", "dude"]),  # Avoid casual language
             ]
 

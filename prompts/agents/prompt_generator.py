@@ -9,6 +9,13 @@ import random
 import re
 from pathlib import Path
 
+# Sentences shorter than this are too thin to carry a therapeutic topic.
+MIN_TOPIC_SENTENCE_WORDS = 5
+# Only the opening sentences are scanned for topics.
+TOPIC_SCAN_SENTENCE_COUNT = 3
+# Cap on the number of unique topics returned.
+MAX_TOPICS = 3
+
 
 class TherapeuticPromptGenerator:
     def __init__(self):
@@ -82,9 +89,9 @@ class TherapeuticPromptGenerator:
 
         # Extract noun phrases that might be topics
         sentences = re.split(r"[.!?]+", text)
-        for sentence in sentences[:3]:  # Focus on first few sentences
+        for sentence in sentences[:TOPIC_SCAN_SENTENCE_COUNT]:  # Focus on first few sentences
             words = sentence.split()
-            if len(words) > 5:
+            if len(words) > MIN_TOPIC_SENTENCE_WORDS:
                 # Look for key therapeutic terms
                 for word in words:
                     if any(term in word.lower() for term in ["trauma", "heal", "therap", "relation", "emotion"]):
@@ -96,7 +103,7 @@ class TherapeuticPromptGenerator:
         if not topics:
             topics = ["emotional healing", "personal growth", "mental health"]
 
-        return list(set(topics))[:3]  # Return up to 3 unique topics
+        return list(set(topics))[:MAX_TOPICS]  # Return up to MAX_TOPICS unique topics
 
     def generate_prompt(self, segment: dict) -> str:
         """Generate an authentic therapeutic question for a segment"""

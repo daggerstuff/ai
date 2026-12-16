@@ -255,7 +255,6 @@ ignore = []
 "prompts/agents/*.py" = [
     "T201",
     "PLC0415",
-    "PLR2004",
     "E501",
 ]
 # Standalone Click CLI: test files carry assertion literals.
@@ -708,14 +707,13 @@ ignore = []
 "pipelines/**/tests/**/*.py" = ["PLR2004"]
 "sourcing/**/tests/**/*.py" = ["PLR2004"]
 "qa/**/test_*.py" = ["PLR2004"]
-"qa/testing/**" = ["PLR2004"]
+"qa/testing/comprehensive_test_suite.py" = ["PLR2004"]
 "tools/**/test_*.py" = ["PLR2004"]
 "cli/tests/**" = ["PLR2004"]
 "data/**/test_*.py" = ["PLR2004"]
 "memory/**/test_*.py" = ["PLR2004"]
 "benchmarks/**/test_*.py" = ["PLR2004"]
 "tests/**/test_*.py" = ["PLR2004"]
-"tests/validation_quality_assurance_system.py" = ["PLR2004"]
 "epigenetics/tests/*.py" = ["PLR2004"]
 "epigenetics/scripts/*.py" = ["T201"]
 "epigenetics/modelcards/__main__.py" = ["T201"]
