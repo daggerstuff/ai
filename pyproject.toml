@@ -520,15 +520,19 @@ ignore = []
 "data/**/*.py" = ["E501", "PLC0415", "T201"]
 "ehr/**/*.py" = ["E501"]
 "evals/**/*.py" = ["E501"]
-"inference/**/*.py" = ["E501", "PLC0415", "T201"]
+# T201 is NOT tree-ignored for library trees (pkg_mera/inference/models/rag):
+# their only prints live in __main__/main() demo blocks and carry file-level
+# exceptions. Script-dominated trees keep the tree-level exception — stdout
+# is the CLI interface there (PIX-5307).
+"inference/**/*.py" = ["E501", "PLC0415"]
 "infrastructure/**/*.py" = ["E501", "PLC0415"]
 "memory/**/*.py" = ["PLC0415"]
-"models/**/*.py" = ["PLC0415", "T201"]
+"models/**/*.py" = ["PLC0415"]
 "monitoring/**/*.py" = ["E501"]
 "pipelines/**/*.py" = ["E501", "PLC0415", "T201"]
-"pkg_mera/**/*.py" = ["E501", "PLC0415", "T201"]
+"pkg_mera/**/*.py" = ["E501", "PLC0415"]
 "qa/**/*.py" = ["E501", "PLC0415", "T201"]
-"rag/**/*.py" = ["E501", "PLC0415", "T201"]
+"rag/**/*.py" = ["E501", "PLC0415"]
 "receipts/**/*.py" = ["PLC0415"]
 "research/**/*.py" = ["E501", "PLC0415"]
 "scripts/**/*.py" = ["PLC0415"]
