@@ -11,7 +11,7 @@
   "model": "response_mlp",
   "notes": "family=hdac_kat verdict=unpredictable n_regulators=2",
   "seed": 0,
-  "split_id": "perturb_lro_seed0",
+  "split_id": "perturb_lro_hdac_kat_seed0",
   "split_type": "leave_regulator_out",
   "task": "perturbation_response"
 }

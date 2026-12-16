@@ -28,6 +28,7 @@ def test_task_suite_schema():
         "deconvolution",
         "age_prediction",
         "imputation",
+        "perturbation_response",
     }
     for task in tasks:
         for field in ("input", "target", "metrics", "pass_bar", "biological_meaning"):

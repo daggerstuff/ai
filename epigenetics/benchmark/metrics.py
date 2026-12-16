@@ -34,6 +34,19 @@ def mae(y_true, y_pred) -> float:
     return float(np.mean(np.abs(y_true - y_pred)))
 
 
+def sign_accuracy(y_true, y_pred) -> float:
+    """Fraction of entries whose predicted sign matches the truth.
+
+    Scores the direction of a predicted change rather than its magnitude,
+    so a model that gets the sign right at the wrong scale still scores.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_pred = np.asarray(y_pred, dtype=float)
+    if y_true.size == 0:
+        return float("nan")
+    return float(np.mean(np.sign(y_true) == np.sign(y_pred)))
+
+
 def pearson_r(y_true, y_pred) -> float:
     """Pearson correlation between true and predicted beta vectors."""
     y_true = clip_beta(y_true)

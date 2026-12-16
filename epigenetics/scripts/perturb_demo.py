@@ -95,7 +95,7 @@ def main() -> None:
     for fam in result.families:
         rec = BenchmarkResult(
             task="perturbation_response",
-            split_id=f"perturb_lro_seed{args.seed}",
+            split_id=f"perturb_lro_{fam.family}_seed{args.seed}",
             split_type="leave_regulator_out",
             seed=args.seed,
             model="response_mlp",

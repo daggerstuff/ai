@@ -6,7 +6,7 @@
 # it is a floor for "better than noise", not a target.
 
 version: 1
-updated: "2026-12-15"
+updated: "2026-12-16"
 
 split_axes: [chromosome, cell_type, tissue, stage, donor]
 aggregation: "per-task metrics are computed per split; leaderboard reports mean and worst-split"
@@ -94,3 +94,21 @@ tasks:
       within typical biological variation for most CpGs — acceptable for
       DMR-scale analyses, marginal for single-CpG clock work where
       error compounds.
+
+  - id: perturbation_response
+    name: "Chromatin-regulator perturbation response"
+    input: "locus attributes + context + family-level regulator prior (regulator identity excluded)"
+    target: "delta beta per locus per regulator per context"
+    metrics:
+      - {name: mae, impl: mae, direction: lower_is_better}
+      - {name: sign_accuracy, impl: sign_accuracy, direction: higher_is_better}
+    pass_bar:
+      mae: 0.05
+    biological_meaning: >
+      Leave-regulator-out delta prediction. MAE below the zero-delta
+      baseline is the floor for "better than predicting no change";
+      0.05 sits under the predictable families (0.026-0.031) and above
+      the context-random ones (0.068-0.071), which is the intended
+      separation. Sign accuracy carries the directional claim: near 0.5
+      means the model has no usable direction, whatever its magnitude
+      error.

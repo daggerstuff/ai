@@ -111,6 +111,22 @@ def test_leaderboard_sorts_lower_is_better_ascending():
     md = render_markdown([bad, good], suite)
     assert md.index("`good`") < md.index("`bad`")
 
+def test_perturbation_records_rank_by_declared_mae_direction():
+    suite = load_task_suite()
+    good = _result(
+        task="perturbation_response",
+        metric_values={"mae": 0.03, "sign_accuracy": 0.95},
+        model="good",
+    )
+    bad = _result(
+        task="perturbation_response",
+        metric_values={"mae": 0.07, "sign_accuracy": 0.50},
+        model="bad",
+    )
+    md = render_markdown([bad, good], suite)
+    assert md.index("`good`") < md.index("`bad`")
+
+
 def test_imputation_pass_bar_uses_declared_direction():
     suite = load_task_suite()
     passing = _result(task="imputation", metric_values={"mae_at_30pct": 0.05})
