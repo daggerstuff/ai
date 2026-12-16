@@ -1,4 +1,12 @@
-"""Provenance and privacy release gates for the fresh training corpus builder."""
+"""Provenance and privacy release gates for the fresh training corpus builder.
+
+Epigenetics sources (``provenance["domain"] == "epigenetics"``) carry an
+additional refusal rule (PIX-5251,
+``docs/research/epigenetics/19-governance-integration.md``): entry into
+training or evaluation data requires a recorded licence, consent scope,
+and allowed use. Missing fields are a refusal, not a default-permit, and
+individual-level epigenetics data is never eligible.
+"""
 
 from __future__ import annotations
 
@@ -20,6 +28,20 @@ def _source_gate_issues(source: CorpusSource) -> list[str]:
         issues.append("missing_registry_path")
     if source.rights_status in {"unknown", "restricted"}:
         issues.append(f"rights_status:{source.rights_status}")
+    if source.provenance.get("domain") == "epigenetics":
+        issues.extend(_epigenetics_gate_issues(source))
+    return issues
+
+
+def _epigenetics_gate_issues(source: CorpusSource) -> list[str]:
+    issues: list[str] = []
+    if source.license_status == "unknown":
+        issues.append("epigenetics_missing_license")
+    for field in ("consent_scope", "allowed_use"):
+        if not source.provenance.get(field):
+            issues.append(f"epigenetics_missing_{field}")
+    if source.provenance.get("individual_level"):
+        issues.append("epigenetics_individual_level_prohibited")
     return issues
 
 
