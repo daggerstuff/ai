@@ -46,17 +46,21 @@ def delta_mae(y_true, y_pred) -> float:
     return float(np.mean(np.abs(y_true - y_pred)))
 
 
-def sign_accuracy(y_true, y_pred) -> float:
+def sign_accuracy(y_true, y_pred, *, min_abs: float = 0.02) -> float:
     """Fraction of entries whose predicted sign matches the truth.
 
-    Scores the direction of a predicted change rather than its magnitude,
-    so a model that gets the sign right at the wrong scale still scores.
+    Scores the direction of a predicted change rather than its magnitude.
+    Targets with ``abs(true) <= min_abs`` are excluded: a response
+    indistinguishable from zero has no direction to get right. The
+    threshold is the one ``perturb.lro._sign_acc`` applies, so the task
+    suite reproduces the published records.
     """
     y_true = np.asarray(y_true, dtype=float)
     y_pred = np.asarray(y_pred, dtype=float)
-    if y_true.size == 0:
+    mask = np.abs(y_true) > min_abs
+    if not mask.any():
         return float("nan")
-    return float(np.mean(np.sign(y_true) == np.sign(y_pred)))
+    return float(np.mean(np.sign(y_true[mask]) == np.sign(y_pred[mask])))
 
 
 def pearson_r(y_true, y_pred) -> float:

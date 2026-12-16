@@ -125,3 +125,9 @@ def test_delta_mae_keeps_signed_errors():
     y_pred = np.zeros(2)
     assert metrics.delta_mae(y_true, y_pred) == pytest.approx(0.25)
     assert metrics.mae(y_true, y_pred) == pytest.approx(0.15)
+
+
+def test_sign_accuracy_skips_near_zero_targets():
+    y_true = np.array([-0.01, -0.2])
+    y_pred = np.array([0.01, -0.1])
+    assert metrics.sign_accuracy(y_true, y_pred) == pytest.approx(1.0)
