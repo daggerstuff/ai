@@ -1,0 +1,30 @@
+README.md
+  s_46fe45338d78e9::t_b6503bb1eaa31a 150
+  s_46fe45338d78e9::t_ce4b2902344998 13
+  s_46fe45338d78e9::t_1b40a041d2ad4b 29
+scripts/ci/frozen_baseline.json
+  s_46fe45338d78e9::t_c5c2b98bd665da 597
+  s_46fe45338d78e9::t_645ef0e098dc6b 384
+.github/workflows/ci.yml
+  s_46fe45338d78e9::t_f26ad8b7378d8b 50-52
+training/distill_model.py
+  s_46fe45338d78e9::t_97b5c6685978a1 16
+scripts/data/designer/configs/source_product_matrix.yaml
+  s_46fe45338d78e9::t_5da436e52324ab 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f701af1f311d42caa0fbdfc9847ad88a643cdb52",
+  "prompts": {},
+  "sessions": {
+    "s_46fe45338d78e9": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "225cd1ac-6e41-4f31-8e39-7f6d1d560d6d",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
