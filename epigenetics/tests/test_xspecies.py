@@ -7,7 +7,7 @@ import tempfile
 import numpy as np
 import pytest
 
-from epigenetics.liftover.chain import parse_chains
+from epigenetics.liftover.chain import ChainSet, parse_chains
 from epigenetics.xspecies.cohort import CrossSpeciesCohort, CrossSpeciesConfig
 from epigenetics.xspecies.orthology import (
     STATUS_MAPPED,
@@ -197,3 +197,53 @@ class TestTransfer:
         result = run_transfer(cohort, direction="human->mouse", mapped_region_idx=mapped, config=cfg)
         assert result.n_eval_regions == max(1, round(len(mapped) * 0.5))
         assert result.n_train_pool_regions == len(mapped) - result.n_eval_regions
+
+
+_MINUS_STRAND_CHAIN = "chain 1000 chrT 10000 + 0 1000 chrQ 10000 - 1000 2000 1\n1000\n"
+
+
+class TestMinusStrandCoverage:
+    def test_fully_aligned_minus_strand_window_is_mapped(self):
+        chains = parse_chains(_MINUS_STRAND_CHAIN)
+        res = map_window(ChainSet(chains), chains, QueryInterval("chrQ", 8100, 8200))
+        assert res.status == STATUS_MAPPED
+        assert res.coverage == pytest.approx(1.0)
+
+
+class TestChainIdentity:
+    def test_internal_gap_keeps_identity_coordinates(self):
+        cohort = CrossSpeciesCohort.generate(_tiny_config(seed=6))
+        for direction in ("human_to_mouse", "mouse_to_human"):
+            for chain in parse_chains(cohort.chain_texts[direction]):
+                for seg in chain.segments():
+                    assert (seg.q_start, seg.q_end) == (seg.t_start, seg.t_end)
+
+    def test_window_downstream_of_gap_maps_to_itself(self):
+        cohort = CrossSpeciesCohort.generate(_tiny_config(seed=6))
+        with tempfile.NamedTemporaryFile("w", suffix=".chain", delete=False) as fh:
+            fh.write(cohort.chain_texts["human_to_mouse"])
+            path = fh.name
+        chain_set, chains = load_chain_set(path)
+        chain = next(c for c in chains if len(c.blocks) == 2)
+        first = chain.blocks[0]
+        gap_end = chain.q_start + first.size + first.dq
+        start = gap_end + 100
+        res = map_window(chain_set, chains, QueryInterval(chain.q_name, start, start + 200))
+        assert res.status == STATUS_MAPPED
+        assert (res.target_start, res.target_end) == (start, start + 200)
+
+
+class TestTransferDeterminism:
+    def test_same_seed_reproduces_zero_shot_metrics(self):
+        cohort = CrossSpeciesCohort.generate(_tiny_config(seed=7))
+        cfg = TransferConfig(
+            fractions=(0.0,),
+            pretrain_epochs=1,
+            batch_size=8,
+            channels=(8, 16),
+            eval_fraction=0.3,
+            seed=0,
+        )
+        first = run_transfer(cohort, direction="human->mouse", config=cfg)
+        second = run_transfer(cohort, direction="human->mouse", config=cfg)
+        assert first.arms[0].mae == second.arms[0].mae

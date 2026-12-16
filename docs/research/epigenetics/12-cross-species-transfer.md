@@ -27,69 +27,70 @@ poorly aligned sequence must not silently drive transfer metrics.
 
 | direction | fraction | ft regions | MAE | RMSE | Pearson r |
 |---|---|---|---|---|---|
-| human->mouse | zero-shot | 0 | 0.1777 | 0.2226 | 0.7145 |
-| human->mouse | 1% | 4 | 0.1752 | 0.2207 | 0.7156 |
-| human->mouse | 10% | 12 | 0.1834 | 0.2279 | 0.6998 |
-| human->mouse | 100% | 119 | 0.1394 | 0.1833 | 0.7923 |
+| human->mouse | zero-shot | 0 | 0.1646 | 0.2018 | 0.7400 |
+| human->mouse | 1% | 4 | 0.1612 | 0.2002 | 0.7435 |
+| human->mouse | 10% | 12 | 0.1676 | 0.2030 | 0.7376 |
+| human->mouse | 100% | 119 | 0.1485 | 0.1832 | 0.7948 |
 | direction | fraction | ft regions | MAE | RMSE | Pearson r |
 |---|---|---|---|---|---|
-| mouse->human | zero-shot | 0 | 0.1876 | 0.2566 | 0.6258 |
-| mouse->human | 1% | 4 | 0.1882 | 0.2557 | 0.6259 |
-| mouse->human | 10% | 12 | 0.1863 | 0.2500 | 0.6350 |
-| mouse->human | 100% | 119 | 0.1802 | 0.2366 | 0.6678 |
+| mouse->human | zero-shot | 0 | 0.1866 | 0.2425 | 0.6611 |
+| mouse->human | 1% | 4 | 0.1854 | 0.2464 | 0.6590 |
+| mouse->human | 10% | 12 | 0.1869 | 0.2375 | 0.6673 |
+| mouse->human | 100% | 119 | 0.1871 | 0.2255 | 0.6925 |
 
 ## Per-class diagnostics
 
 | direction | fraction | class | MAE | Pearson r | n items |
 |---|---|---|---|---|---|
-| human->mouse | zero-shot | distal | 0.1844 | 0.7701 | 32 |
-| human->mouse | zero-shot | enhancer | 0.2130 | 0.0579 | 32 |
-| human->mouse | zero-shot | imprinted_dmr | 0.2333 | 0.4106 | 40 |
-| human->mouse | zero-shot | promoter | 0.1336 | 0.8342 | 32 |
-| human->mouse | zero-shot | repeat | 0.0877 | 0.9824 | 24 |
-| human->mouse | 1% | distal | 0.1829 | 0.7746 | 32 |
-| human->mouse | 1% | enhancer | 0.2111 | 0.0814 | 32 |
-| human->mouse | 1% | imprinted_dmr | 0.2273 | 0.3868 | 40 |
-| human->mouse | 1% | promoter | 0.1360 | 0.8290 | 32 |
-| human->mouse | 1% | repeat | 0.0821 | 0.9819 | 24 |
-| human->mouse | 10% | distal | 0.1970 | 0.7368 | 32 |
-| human->mouse | 10% | enhancer | 0.2225 | -0.0151 | 32 |
-| human->mouse | 10% | imprinted_dmr | 0.2366 | 0.4043 | 40 |
-| human->mouse | 10% | promoter | 0.1361 | 0.8399 | 32 |
-| human->mouse | 10% | repeat | 0.0873 | 0.9885 | 24 |
-| human->mouse | 100% | distal | 0.1524 | 0.7580 | 32 |
-| human->mouse | 100% | enhancer | 0.1529 | 0.5994 | 32 |
-| human->mouse | 100% | imprinted_dmr | 0.1603 | 0.5494 | 40 |
-| human->mouse | 100% | promoter | 0.1509 | 0.7480 | 32 |
-| human->mouse | 100% | repeat | 0.0536 | 0.9888 | 24 |
+| human->mouse | zero-shot | distal | 0.1591 | 0.7680 | 32 |
+| human->mouse | zero-shot | enhancer | 0.1712 | 0.4803 | 32 |
+| human->mouse | zero-shot | imprinted_dmr | 0.1820 | 0.4746 | 40 |
+| human->mouse | zero-shot | promoter | 0.1988 | 0.6622 | 32 |
+| human->mouse | zero-shot | repeat | 0.0885 | 0.9542 | 24 |
+| human->mouse | 1% | distal | 0.1563 | 0.7733 | 32 |
+| human->mouse | 1% | enhancer | 0.1690 | 0.5028 | 32 |
+| human->mouse | 1% | imprinted_dmr | 0.1713 | 0.4823 | 40 |
+| human->mouse | 1% | promoter | 0.1998 | 0.6561 | 32 |
+| human->mouse | 1% | repeat | 0.0893 | 0.9502 | 24 |
+| human->mouse | 10% | distal | 0.1674 | 0.7365 | 32 |
+| human->mouse | 10% | enhancer | 0.1718 | 0.5141 | 32 |
+| human->mouse | 10% | imprinted_dmr | 0.1899 | 0.4169 | 40 |
+| human->mouse | 10% | promoter | 0.1968 | 0.6943 | 32 |
+| human->mouse | 10% | repeat | 0.0865 | 0.9652 | 24 |
+| human->mouse | 100% | distal | 0.1538 | 0.7573 | 32 |
+| human->mouse | 100% | enhancer | 0.1616 | 0.6211 | 32 |
+| human->mouse | 100% | imprinted_dmr | 0.1509 | 0.6399 | 40 |
+| human->mouse | 100% | promoter | 0.1869 | 0.6421 | 32 |
+| human->mouse | 100% | repeat | 0.0690 | 0.9622 | 24 |
 | direction | fraction | class | MAE | Pearson r | n items |
 |---|---|---|---|---|---|
-| mouse->human | zero-shot | distal | 0.1722 | 0.8374 | 32 |
-| mouse->human | zero-shot | enhancer | 0.1591 | 0.2255 | 32 |
-| mouse->human | zero-shot | imprinted_dmr | 0.2363 | 0.0451 | 40 |
-| mouse->human | zero-shot | promoter | 0.2599 | 0.2882 | 32 |
-| mouse->human | zero-shot | repeat | 0.0686 | 0.9860 | 24 |
-| mouse->human | 1% | distal | 0.1757 | 0.8410 | 32 |
-| mouse->human | 1% | enhancer | 0.1611 | 0.2152 | 32 |
-| mouse->human | 1% | imprinted_dmr | 0.2386 | 0.0397 | 40 |
-| mouse->human | 1% | promoter | 0.2540 | 0.3246 | 32 |
-| mouse->human | 1% | repeat | 0.0690 | 0.9859 | 24 |
-| mouse->human | 10% | distal | 0.1576 | 0.8353 | 32 |
-| mouse->human | 10% | enhancer | 0.1682 | 0.2092 | 32 |
-| mouse->human | 10% | imprinted_dmr | 0.2323 | 0.1028 | 40 |
-| mouse->human | 10% | promoter | 0.2549 | 0.3337 | 32 |
-| mouse->human | 10% | repeat | 0.0804 | 0.9790 | 24 |
-| mouse->human | 100% | distal | 0.1414 | 0.8226 | 32 |
-| mouse->human | 100% | enhancer | 0.1901 | -0.0447 | 32 |
-| mouse->human | 100% | imprinted_dmr | 0.2035 | 0.2651 | 40 |
-| mouse->human | 100% | promoter | 0.2557 | 0.3544 | 32 |
-| mouse->human | 100% | repeat | 0.0789 | 0.9859 | 24 |
+| mouse->human | zero-shot | distal | 0.2024 | 0.6729 | 32 |
+| mouse->human | zero-shot | enhancer | 0.1534 | 0.2718 | 32 |
+| mouse->human | zero-shot | imprinted_dmr | 0.2267 | 0.2506 | 40 |
+| mouse->human | zero-shot | promoter | 0.2334 | 0.4873 | 32 |
+| mouse->human | zero-shot | repeat | 0.0803 | 0.9783 | 24 |
+| mouse->human | 1% | distal | 0.2054 | 0.6883 | 32 |
+| mouse->human | 1% | enhancer | 0.1479 | 0.2920 | 32 |
+| mouse->human | 1% | imprinted_dmr | 0.2286 | 0.2237 | 40 |
+| mouse->human | 1% | promoter | 0.2315 | 0.4924 | 32 |
+| mouse->human | 1% | repeat | 0.0756 | 0.9804 | 24 |
+| mouse->human | 10% | distal | 0.2017 | 0.6661 | 32 |
+| mouse->human | 10% | enhancer | 0.1541 | 0.2791 | 32 |
+| mouse->human | 10% | imprinted_dmr | 0.2310 | 0.2512 | 40 |
+| mouse->human | 10% | promoter | 0.2264 | 0.5196 | 32 |
+| mouse->human | 10% | repeat | 0.0845 | 0.9798 | 24 |
+| mouse->human | 100% | distal | 0.1932 | 0.6319 | 32 |
+| mouse->human | 100% | enhancer | 0.1624 | 0.2362 | 32 |
+| mouse->human | 100% | imprinted_dmr | 0.1974 | 0.5071 | 40 |
+| mouse->human | 100% | promoter | 0.2448 | 0.4510 | 32 |
+| mouse->human | 100% | repeat | 0.1180 | 0.9566 | 24 |
 
 ## Interpretation
 
 - Zero-shot transfer uses only source-species training; the 100%
-  fine-tune arm shows how much target data buys back. On this cohort
-  the curve is shallow at 1-10% and only clearly positive at 100%.
+  fine-tune arm shows how much target data buys back. Human->mouse
+  stays flat at 1-10% and only clearly improves at 100%; mouse->human
+  stays flat across the whole curve.
 - Per-class ordering is *not* the naive conservation ranking. Repeat
   regions post the best zero-shot correlations because their beta is
   dominated by the shared class offset with little sequence-driven

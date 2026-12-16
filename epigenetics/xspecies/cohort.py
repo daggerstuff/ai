@@ -377,9 +377,10 @@ def _build_chromosome(
 def _chain_record(q_name: str, t_name: str, spec: _ChainSpec, chrom_len: int, chain_id: int) -> str:
     """Render one .chain record (identity coords, optional internal gap).
 
-    The gap is always on the query side (``dq``): it models a stretch of
-    the query genome with no reliable alignment, which is what the
-    coverage-based ``unreliable`` call in ``xspecies.orthology`` detects.
+    The gap is skipped on both axes (``dt``/``dq``): it models a stretch
+    with no reliable alignment while both genomes keep their sequence,
+    which is what the coverage-based ``unreliable`` call in
+    ``xspecies.orthology`` detects.
     """
     if spec.gap_start is None:
         size = spec.q_end - spec.q_start
@@ -391,12 +392,15 @@ def _chain_record(q_name: str, t_name: str, spec: _ChainSpec, chrom_len: int, ch
     s1 = spec.gap_start - spec.q_start
     gap = spec.gap_end - spec.gap_start
     s2 = spec.q_end - spec.gap_end
-    t_end = spec.q_start + s1 + s2  # dt = 0: target has no counterpart for the gap
+    # The pair is 1:1 (no indels), so the unaligned stretch is skipped on
+    # both axes: a dq-only gap would shift every downstream target
+    # coordinate back by ``gap`` while the region registry keeps identity
+    # coordinates, and a lifted window would no longer round-trip.
     header = (
-        f"chain 1000 {t_name} {chrom_len} + {spec.q_start} {t_end} "
+        f"chain 1000 {t_name} {chrom_len} + {spec.q_start} {spec.q_end} "
         f"{q_name} {chrom_len} + {spec.q_start} {spec.q_end} {chain_id}"
     )
-    return f"{header}\n{s1} 0 {gap}\n{s2}\n"
+    return f"{header}\n{s1} {gap} {gap}\n{s2}\n"
 
 
 def _chain_file(chrom_chains: list[tuple[str, str, list[_ChainSpec], int]], q_side: str, t_side: str) -> str:

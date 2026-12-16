@@ -17,6 +17,7 @@ import copy
 from dataclasses import dataclass, field
 
 import numpy as np
+import torch
 
 from epigenetics.predict.model import SequenceCNN
 from epigenetics.predict.train import TrainConfig, predict_dataset, train_model
@@ -141,6 +142,11 @@ def run_transfer(
     src_ds = CpGWindowDataset(src_items)
     window_len = len(src_items[0].seq)
 
+    # SequenceCNN draws its initial weights from the global torch RNG and
+    # train_model seeds only after the model exists: without this the first
+    # direction starts from a process-dependent init and later directions
+    # inherit whatever state the previous arms left behind.
+    torch.manual_seed(cfg.seed)
     model = SequenceCNN(window_len=window_len, channels=cfg.channels)
     pretrain_cfg = TrainConfig(
         epochs=cfg.pretrain_epochs,

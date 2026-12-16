@@ -48,20 +48,17 @@ class QueryInterval:
 def _chain_query_coverage(chain: Chain, q_start: int, q_end: int) -> float:
     """Fraction of the plus-strand query interval covered by chain blocks.
 
-    Chain segment coordinates are strand-relative on both axes, so for
-    ``-`` strands the user interval is converted into the chain's query
-    frame before overlap is measured (same convention as
-    ``ChainSet.lift_interval``).
+    ``Chain.segments()`` already reports plus-strand spans on both axes,
+    so the user interval is compared as-is whatever the chain's query
+    strand. Converting it into the strand-relative frame first would
+    measure overlap between two different coordinate frames and report
+    zero coverage for a fully aligned minus-strand hit.
     """
-    if chain.q_strand == "+":
-        f_start, f_end = q_start, q_end
-    else:
-        f_start, f_end = chain.q_size - q_end, chain.q_size - q_start
     width = max(q_end - q_start, 1)
     covered = 0
     for seg in chain.segments():
-        lo = max(f_start, min(seg.q_start, seg.q_end))
-        hi = min(f_end, max(seg.q_start, seg.q_end))
+        lo = max(q_start, seg.q_start)
+        hi = min(q_end, seg.q_end)
         if hi > lo:
             covered += hi - lo
     return min(covered / width, 1.0)
