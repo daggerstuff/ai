@@ -24,7 +24,6 @@ from training.book_pdf_converter import (
 
 
 class TestDsmTitleDetection:
-
     @pytest.mark.parametrize("title", ["DSM-V", "dsm-5", "DSM5", "Diagnostic and Statistical Manual"])
     def test_dsm_titles_detected(self, title: str):
         assert _is_dsm_title(title)
@@ -35,7 +34,6 @@ class TestDsmTitleDetection:
 
 
 class TestTextToQaPairs:
-
     def test_produces_pairs_from_text(self):
         text = "Paragraph one about CBT.\n\nParagraph two about DBT."
         pairs = _text_to_qa_pairs(text, "Test Book", is_dsm=False)
@@ -49,7 +47,8 @@ class TestTextToQaPairs:
         text = "Diagnostic criteria for major depressive disorder."
         pairs = _text_to_qa_pairs(text, "DSM-V", is_dsm=True)
         assert len(pairs) >= 1
-        assert "diagnostic criteria" in pairs[0]["instruction"].lower() or "clinical reference" in pairs[0]["instruction"].lower()
+        instruction = pairs[0]["instruction"].lower()
+        assert "diagnostic criteria" in instruction or "clinical reference" in instruction
 
     def test_empty_text(self):
         assert _text_to_qa_pairs("", "Empty Book", is_dsm=False) == []
@@ -62,10 +61,10 @@ class TestTextToQaPairs:
 
 
 class TestConvertBook:
-
     def test_converted_pairs_have_metadata(self, tmp_path: Path):
         # Create a minimal blank PDF
         from pypdf import PdfWriter
+
         writer = PdfWriter()
         writer.add_blank_page(width=200, height=200)
         pdf_path = tmp_path / "test_book.pdf"
@@ -81,10 +80,14 @@ class TestConvertBook:
 
         output_dir = tmp_path / "output"
 
-        args = build_parser().parse_args([
-            "--books_dir", str(books_dir),
-            "--output_dir", str(output_dir),
-        ])
+        args = build_parser().parse_args(
+            [
+                "--books_dir",
+                str(books_dir),
+                "--output_dir",
+                str(output_dir),
+            ]
+        )
         run_conversion(args)
 
         report_path = output_dir / "conversion_report.json"
@@ -99,10 +102,14 @@ class TestConvertBook:
 
     def test_missing_books_dir(self, tmp_path: Path):
         output_dir = tmp_path / "output"
-        args = build_parser().parse_args([
-            "--books_dir", str(tmp_path / "nonexistent"),
-            "--output_dir", str(output_dir),
-        ])
+        args = build_parser().parse_args(
+            [
+                "--books_dir",
+                str(tmp_path / "nonexistent"),
+                "--output_dir",
+                str(output_dir),
+            ]
+        )
         run_conversion(args)
 
         report_path = output_dir / "conversion_report.json"
@@ -112,7 +119,6 @@ class TestConvertBook:
 
 
 class TestConvertBookSourceMetadata:
-
     def test_pairs_include_source_book(self):
         """Verify QA pairs include source_book and source_type fields."""
         text = "Cognitive restructuring helps clients identify negative thought patterns."
@@ -120,12 +126,14 @@ class TestConvertBookSourceMetadata:
         # Apply metadata enrichment (same logic as convert_book)
         output_pairs = []
         for pair in pairs:
-            output_pairs.append({
-                "instruction": pair["instruction"],
-                "output": pair["output"],
-                "source_book": "CBT Handbook",
-                "source_type": "clinical_literature",
-            })
+            output_pairs.append(
+                {
+                    "instruction": pair["instruction"],
+                    "output": pair["output"],
+                    "source_book": "CBT Handbook",
+                    "source_type": "clinical_literature",
+                }
+            )
         for p in output_pairs:
             assert p["source_book"] == "CBT Handbook"
             assert p["source_type"] == "clinical_literature"

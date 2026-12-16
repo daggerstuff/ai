@@ -34,10 +34,12 @@ def test_classify_unmapped():
 
 
 def test_extract_messages_from_messages_list():
-    raw = {"messages": [
-        {"role": "therapist", "content": "Stay with me."},
-        {"role": "patient", "content": "I can't."},
-    ]}
+    raw = {
+        "messages": [
+            {"role": "therapist", "content": "Stay with me."},
+            {"role": "patient", "content": "I can't."},
+        ]
+    }
     assert _extract_messages(raw) == [
         {"role": "assistant", "content": "Stay with me."},
         {"role": "user", "content": "I can't."},
@@ -80,7 +82,12 @@ def test_normalize_placeholder_returns_none():
 
 
 def test_normalize_dpo_pair():
-    raw = {"prompt": "I feel awful.", "chosen": "Let's sit with it.", "rejected": "It sounds like you feel awful.", "metadata": {"k": "v"}}
+    raw = {
+        "prompt": "I feel awful.",
+        "chosen": "Let's sit with it.",
+        "rejected": "It sounds like you feel awful.",
+        "metadata": {"k": "v"},
+    }
     scenario = normalize_scenario("safety_dpo_pairs_10k", raw)
     assert scenario is not None
     assert scenario["asset_kind"] == "dpo"

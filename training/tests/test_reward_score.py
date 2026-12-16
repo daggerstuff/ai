@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Property tests for Phase 27 reward score."""
+
 from __future__ import annotations
 
 import pytest
@@ -80,7 +81,9 @@ class TestComputeReward:
         r = compute_reward(
             1.0,
             1.0,
-            weights=RewardScoreCalculator(crisis_weight=0.0, empathy_weight=0.0, clinical_weight=0.0, safety_weight=0.0),
+            weights=RewardScoreCalculator(
+                crisis_weight=0.0, empathy_weight=0.0, clinical_weight=0.0, safety_weight=0.0
+            ),
         )
         assert r == 0.0
 
@@ -90,7 +93,9 @@ class TestComputeReward:
             1.0,
             clinical_score=0.8,
             safety_score=0.9,
-            weights=RewardScoreCalculator(crisis_weight=0.3, empathy_weight=0.3, clinical_weight=0.2, safety_weight=0.2),
+            weights=RewardScoreCalculator(
+                crisis_weight=0.3, empathy_weight=0.3, clinical_weight=0.2, safety_weight=0.2
+            ),
         )
         assert -1.0 <= r <= 1.0
 

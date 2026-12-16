@@ -85,7 +85,9 @@ def test_upload_dir_mirrors_the_tree_and_skips_bytecode(tmp_path: Path) -> None:
     (run / "__pycache__" / "results.cpython-314.pyc").write_bytes(b"\x00")
     s3 = FakeS3()
 
-    keys = r2_sync.upload_dir(run, bucket="training", prefix="evals/v22/tag/run", options=r2_sync.UploadOptions(s3_client=s3))
+    keys = r2_sync.upload_dir(
+        run, bucket="training", prefix="evals/v22/tag/run", options=r2_sync.UploadOptions(s3_client=s3)
+    )
 
     assert keys == ["evals/v22/tag/run/manifest.json", "evals/v22/tag/run/results.jsonl"]
     types = {put["Key"]: put["ContentType"] for put in s3.puts}

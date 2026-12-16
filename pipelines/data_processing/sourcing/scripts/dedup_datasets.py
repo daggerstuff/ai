@@ -60,7 +60,9 @@ def find_jsonl_files() -> list[tuple[str, Path]]:
 class _DedupState:
     seen: dict[str, str] = field(default_factory=dict)
     deduped: list[dict[str, Any]] = field(default_factory=list)
-    stats: dict[str, dict[str, Any]] = field(default_factory=lambda: defaultdict(lambda: {"total": 0, "unique": 0, "dups": 0}))
+    stats: dict[str, dict[str, Any]] = field(
+        default_factory=lambda: defaultdict(lambda: {"total": 0, "unique": 0, "dups": 0})
+    )
     internal_dups: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     cross_dups: dict[str, dict[str, int]] = field(default_factory=lambda: defaultdict(lambda: defaultdict(int)))
     total_input: int = 0

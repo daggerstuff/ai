@@ -51,7 +51,9 @@ def test_a_four_bit_request_is_rejected_before_any_weights_load() -> None:
 
 def test_the_generated_config_passes_the_shared_loader(tmp_path: Path) -> None:
     config = local.build_config(
-        local.LocalEvalConfig("run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16")
+        local.LocalEvalConfig(
+            "run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16"
+        )
     )
     path = tmp_path / "config.json"
     path.write_text(json.dumps(config), encoding="utf-8")
@@ -82,7 +84,9 @@ def test_the_generated_config_passes_the_shared_loader(tmp_path: Path) -> None:
 
 def test_the_two_arms_share_the_base_model_and_differ_only_by_the_adapter() -> None:
     with_adapter = local.build_config(
-        local.LocalEvalConfig("run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16")
+        local.LocalEvalConfig(
+            "run-1", "Qwen/Qwen3-8B", "/adapters/final", 512, False, load_in_4bit=False, dtype="bfloat16"
+        )
     )
     without_adapter = local.build_config(
         local.LocalEvalConfig("run-1", "Qwen/Qwen3-8B", None, 512, False, load_in_4bit=False, dtype="bfloat16")
