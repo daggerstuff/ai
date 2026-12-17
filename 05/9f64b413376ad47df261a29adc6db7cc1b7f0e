@@ -1,0 +1,33 @@
+.gitignore
+  s_2c89941a7ee5a8::t_feab4969a99945 76
+training/tests/test_build_agent_tool_sft.py
+  s_2c89941a7ee5a8::t_f4a01ae73ad616 1-22
+training/tests/test_build_prompt_disjoint_release.py
+  s_2c89941a7ee5a8::t_ac0121e19bbe0b 1-49
+training/tests/test_campaign_adapter_validation.py
+  s_2c89941a7ee5a8::t_30ea23b8f11ad9 1-87
+training/tests/test_clef_client.py
+  s_2c89941a7ee5a8::t_e3272a52acb319 1-224
+training/tests/test_dataset_splitter_stratified.py
+  s_2c89941a7ee5a8::t_8c90439642ef17 1-648
+training/tests/test_release_manifest.py
+  s_2c89941a7ee5a8::t_7b16a2d742c82e 1-543
+training/tests/test_wandb_v5_blind_judge.py
+  s_2c89941a7ee5a8::t_307e6b6cd97108 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "059f64b413376ad47df261a29adc6db7cc1b7f0e",
+  "prompts": {},
+  "sessions": {
+    "s_2c89941a7ee5a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0cd4110d-578d-4bd0-841a-fdf8bc1f2755",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
