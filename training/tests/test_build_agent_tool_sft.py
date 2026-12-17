@@ -7,6 +7,8 @@ import json
 
 from ai.training.build_agent_tool_sft import build
 
+EXPECTED_PAYLOAD_COUNT = 960
+
 
 def test_build_exports_distinct_payloads_for_each_source_row(tmp_path):
     manifest = build(tmp_path / "release")
@@ -18,5 +20,5 @@ def test_build_exports_distinct_payloads_for_each_source_row(tmp_path):
     }
 
     assert manifest["release_id"] == "pixelated-agent-tool-sft-20261020-v2"
-    assert len(payloads) == 960
-    assert len(hashes) == 960
+    assert len(payloads) == EXPECTED_PAYLOAD_COUNT
+    assert len(hashes) == EXPECTED_PAYLOAD_COUNT
