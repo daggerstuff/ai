@@ -73,6 +73,7 @@ PAL_MEDDIES_IMPLEMENTATION_PLAN.md
 **/data/raw/**
 **/dataset_pipeline/data/**
 **/models/defense_mechanisms/**
+**/models/mental_ift_pipeline/
 **/psydefdetect/input_data/**
 **/psydefdetect/solution/**
 **/tensorboard/
