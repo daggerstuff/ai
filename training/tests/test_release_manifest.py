@@ -102,10 +102,20 @@ class TestBuildReleaseManifestStructure:
         assert isinstance(manifest, dict)
 
         required_top_keys = {
-            "release_version", "pipeline_version", "created_at",
-            "split_ratio", "gates_passed", "p13_evidence_categories",
-            "distribution", "leakage", "provenance", "pii", "hash",
-            "statistics", "dvc_lineage", "human_review",
+            "release_version",
+            "pipeline_version",
+            "created_at",
+            "split_ratio",
+            "gates_passed",
+            "p13_evidence_categories",
+            "distribution",
+            "leakage",
+            "provenance",
+            "pii",
+            "hash",
+            "statistics",
+            "dvc_lineage",
+            "human_review",
         }
         assert required_top_keys <= set(manifest.keys())
 
@@ -115,7 +125,12 @@ class TestBuildReleaseManifestStructure:
         manifest = build_release_manifest(splits, ratio=(80, 10, 10))
         assert manifest["p13_evidence_categories"] == list(P13_EVIDENCE_CATEGORIES)
         assert set(P13_EVIDENCE_CATEGORIES) == {
-            "distribution", "leakage", "provenance", "pii", "hash", "statistics",
+            "distribution",
+            "leakage",
+            "provenance",
+            "pii",
+            "hash",
+            "statistics",
         }
 
     def test_split_ratio_recorded(self) -> None:
@@ -331,8 +346,7 @@ class TestPiiEvidence:
         assert "phone" in pii["pii_types_found"]
 
     def test_mixed_redaction(self) -> None:
-        records = make_batch(25, pii_redacted=True, pii_types_found=["email"]) + \
-                  make_batch(25, pii_redacted=False)
+        records = make_batch(25, pii_redacted=True, pii_types_found=["email"]) + make_batch(25, pii_redacted=False)
         splits = stratified_split(records)
         manifest = build_release_manifest(splits, ratio=(80, 10, 10))
         pii = manifest["pii"]
@@ -398,8 +412,7 @@ class TestStatisticsEvidence:
         assert manifest["statistics"]["total_records"] == 100  # noqa: PLR2004
 
     def test_total_strata(self) -> None:
-        records = make_batch(50, language="en", tags=["cbt"]) + \
-                  make_batch(50, language="es", tags=["dbt"])
+        records = make_batch(50, language="en", tags=["cbt"]) + make_batch(50, language="es", tags=["dbt"])
         splits = stratified_split(records)
         manifest = build_release_manifest(splits, ratio=(80, 10, 10))
         assert manifest["statistics"]["total_strata"] >= 1
@@ -485,15 +498,28 @@ class TestHumanReview:
 class TestReleaseManifestIntegration:
     def test_full_pipeline_manifest(self) -> None:
         """End-to-end: split → build manifest → all categories present."""
-        records = (
-            make_batch(100, language="en", tags=["cbt"], difficulty="medium", tier="T2_SILVER",
-                       pii_redacted=True, pii_types_found=["email"],
-                       source_url="https://example.com/cbt", license_id="CC-BY-4.0",
-                       source_type="curated") +
-            make_batch(100, language="es", tags=["dbt"], difficulty="hard", tier="T1_GOLD",
-                       pii_redacted=True, pii_types_found=["phone"],
-                       source_url="https://example.com/dbt", license_id="MIT",
-                       source_type="curated")
+        records = make_batch(
+            100,
+            language="en",
+            tags=["cbt"],
+            difficulty="medium",
+            tier="T2_SILVER",
+            pii_redacted=True,
+            pii_types_found=["email"],
+            source_url="https://example.com/cbt",
+            license_id="CC-BY-4.0",
+            source_type="curated",
+        ) + make_batch(
+            100,
+            language="es",
+            tags=["dbt"],
+            difficulty="hard",
+            tier="T1_GOLD",
+            pii_redacted=True,
+            pii_types_found=["phone"],
+            source_url="https://example.com/dbt",
+            license_id="MIT",
+            source_type="curated",
         )
         splits = stratified_split(records)
         manifest = build_release_manifest(splits, ratio=(80, 10, 10), gates_passed=True)

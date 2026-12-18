@@ -142,11 +142,20 @@ class TestStratumKey:
         )
         key = _stratum_key(rec)
         # 10 axes joined by "||"; conversation_length="short" (2 messages)
-        expected = "||".join([
-            "es", "anxiety|cbt", "hard", "T1_GOLD",
-            "therapist_portal", "strict", "anxiety",
-            "latin_american", "moderate", "short",
-        ])
+        expected = "||".join(
+            [
+                "es",
+                "anxiety|cbt",
+                "hard",
+                "T1_GOLD",
+                "therapist_portal",
+                "strict",
+                "anxiety",
+                "latin_american",
+                "moderate",
+                "short",
+            ]
+        )
         assert key == expected
 
     def test_tags_sorted(self) -> None:
@@ -338,10 +347,7 @@ class TestStratifiedSplit:
     def test_source_family_grouping_same_split(self) -> None:
         """Records sharing a source_family/source_id must be in the same split."""
         shared_id = "family-001"
-        records = [
-            make_record(content=f"msg-{i}", source_id=shared_id)
-            for i in range(10)
-        ]
+        records = [make_record(content=f"msg-{i}", source_id=shared_id) for i in range(10)]
         splits = stratified_split(records)
         # All 10 records with same source_id should be in exactly 1 split
         non_empty = [name for name in SPLIT_NAMES if splits[name]]
@@ -351,10 +357,7 @@ class TestStratifiedSplit:
     def test_evaluation_material_blocked_from_train(self) -> None:
         """Evaluation/restricted records must not appear in train."""
         # Create eval records with unique source_ids so they distribute
-        eval_records = [
-            make_record(content=f"eval-{i}", evaluation=True)
-            for i in range(50)
-        ]
+        eval_records = [make_record(content=f"eval-{i}", evaluation=True) for i in range(50)]
         splits = stratified_split(eval_records)
         # No eval records in train
         for rec in splits["train"]:
@@ -362,10 +365,7 @@ class TestStratifiedSplit:
 
     def test_evaluation_material_redirected_to_val_or_test(self) -> None:
         """Eval records blocked from train go to val or test, not lost."""
-        eval_records = [
-            make_record(content=f"eval-{i}", evaluation=True)
-            for i in range(50)
-        ]
+        eval_records = [make_record(content=f"eval-{i}", evaluation=True) for i in range(50)]
         splits = stratified_split(eval_records)
         total = sum(len(s) for s in splits.values())
         assert total == 50  # no records lost  # noqa: PLR2004
@@ -505,9 +505,7 @@ class TestCliMain:
     def test_cli_invalid_ratio(self, tmp_path: Path) -> None:
         input_dir = tmp_path / "input"
         input_dir.mkdir()
-        (input_dir / "data.jsonl").write_text(
-            json.dumps(make_record()) + "\n", encoding="utf-8"
-        )
+        (input_dir / "data.jsonl").write_text(json.dumps(make_record()) + "\n", encoding="utf-8")
 
         with patch(
             "sys.argv",
@@ -622,9 +620,7 @@ class TestIntegration:
         splits = stratified_split(records)
         _passed, issues = integrity_gates(splits)
         # Source-family disjoint must always pass
-        assert not any("source-family disjoint" in i for i in issues), (
-            f"Source family leak: {issues}"
-        )
+        assert not any("source-family disjoint" in i for i in issues), f"Source family leak: {issues}"
 
     def test_evaluation_blocking_integration(self) -> None:
         """Eval records are blocked from train across a mixed batch."""
@@ -640,9 +636,7 @@ class TestIntegration:
         _passed, issues = integrity_gates(splits)
 
         # No eval material in train
-        assert not any("evaluation-in-train" in i for i in issues), (
-            f"Eval material in train: {issues}"
-        )
+        assert not any("evaluation-in-train" in i for i in issues), f"Eval material in train: {issues}"
         # Verify directly
         for rec in splits["train"]:
             assert not _is_evaluation_material(rec)
