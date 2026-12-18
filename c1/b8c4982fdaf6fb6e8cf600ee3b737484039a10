@@ -1,0 +1,32 @@
+tools/utilities/pipelines/processing/clean.py
+  s_368e2944f7eecb::t_303b7e3f05b1f2 174-176
+  s_368e2944f7eecb::t_e2f1e8e272c817 172-173,177-185
+  s_368e2944f7eecb::t_feb5fc7a8e129a 186
+  s_368e2944f7eecb::t_5d8d4c77f3ea3d 97-100
+  s_368e2944f7eecb::t_8b4d8142cb4c4f 164-168
+  s_489abfc3bb66fa::t_17d48dc1fdf5ee 37-38,94-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c1b8c4982fdaf6fb6e8cf600ee3b737484039a10",
+  "prompts": {},
+  "sessions": {
+    "s_368e2944f7eecb": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "c8cb9347-5b64-45f0-bf9b-24a9e9b0b6d8",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+training/kaggle_v22_qwen3_8b/train.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 38
+  s_489abfc3bb66fa::t_9eac0a784a5d3f 39
+training/tests/test_dual_model_checkpoint_mirror.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 12
+training/grpo_trainer.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 213
+  s_489abfc3bb66fa::t_ad1f07bc63aae3 214
+training/orpo_trainer.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 58
+  s_489abfc3bb66fa::t_3d545d309368c3 59
+training/tests/test_wandb_checkpoint_backup.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 9
+training/train_moe_h100.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 17-18
+training/build_edge_and_nightmare_dataset.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 27
+  s_489abfc3bb66fa::t_9de0ef570517b9 28
+training/quantize_model.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 170
+  s_489abfc3bb66fa::t_959cd8b4b9dde0 171
+training/ovh_v22_qwen3_8b/run_ovh.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 28
+  s_489abfc3bb66fa::t_c18cb40fd7212f 29
+data/synthetic/wrapper/pal_framework/run_phase6_smoke.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 175-176,310
+  s_489abfc3bb66fa::t_f32bcb90cd9d91 311
+training/dpo_trainer.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 208
+  s_489abfc3bb66fa::t_b16796b775322b 209
+training/launch/arc_sft_launch.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 8
+  s_489abfc3bb66fa::t_02d89b1e391703 9
+training/train_enhanced.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 23-24
+  s_489abfc3bb66fa::t_a80de920381858 25
+training/mental_ift_trainer.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 34
+training/train_optimized.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 15-16
+training/backup_wandb_full_corpus_train_state.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "23893483f018a3fa0f8bc504878ca2a303b39d9e",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

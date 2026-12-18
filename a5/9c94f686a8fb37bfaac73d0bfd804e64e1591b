@@ -1,0 +1,19 @@
+core/pipelines/acquisition_rubric_duplicate.py
+  s_c81a960829b3b0::t_7ed111a4f7c6e1 1-530
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a59c94f686a8fb37bfaac73d0bfd804e64e1591b",
+  "prompts": {},
+  "sessions": {
+    "s_c81a960829b3b0": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "2e262db1-dec4-4ee4-b099-9ab4da81332b",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

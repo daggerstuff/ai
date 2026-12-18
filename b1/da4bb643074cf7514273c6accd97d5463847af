@@ -1,0 +1,57 @@
+epigenetics/tests/test_liftover.py
+  s_489abfc3bb66fa::t_0b6c01a4460358 117-118
+  s_489abfc3bb66fa::t_b7d8996a3e8142 1-12,14-47,52-116,119-120,122-135,137-142,144-177,179-184,187-191,193-226
+  s_489abfc3bb66fa::t_cd4c4bf225050b 178
+  s_489abfc3bb66fa::t_e0e3e06bcb62be 13
+  s_489abfc3bb66fa::t_3896aaa4389e32 48-51,136,143,185-186,192
+  s_489abfc3bb66fa::t_9edafdddc5e453 121
+epigenetics/liftover/chain.py
+  s_489abfc3bb66fa::t_ed74c3ebbd0488 223-232
+  s_489abfc3bb66fa::t_0e6828853dd4fe 86-88,94-98
+  s_489abfc3bb66fa::t_2c8fa276226efa 75-79
+  s_489abfc3bb66fa::t_c9f445e87f6f59 33-36,123,152,218-219
+  s_489abfc3bb66fa::t_f41057112d6a02 1-32,37-74,80-85,89-93,99-122,124-146,153-217,220,222,233-264
+  s_489abfc3bb66fa::t_8b0aef244912c4 147-151
+  s_489abfc3bb66fa::t_cd4c4bf225050b 221
+epigenetics/liftover/registry.py
+  s_489abfc3bb66fa::t_cd4c4bf225050b 19,21,110
+  s_489abfc3bb66fa::t_d7223c0f5e3cae 1-18,20,22-109,111-117
+epigenetics/liftover/fixtures/known_loci.yaml
+  s_489abfc3bb66fa::t_e5d26333675c8d 1-30
+epigenetics/liftover/policy.py
+  s_489abfc3bb66fa::t_dfa31f033991e9 1-37,39-40,42-73
+  s_489abfc3bb66fa::t_d8f85fea07c52a 38,41
+pyproject.toml
+  s_489abfc3bb66fa::t_57654c18e69c68 804-805
+epigenetics/liftover/probes.py
+  s_489abfc3bb66fa::t_686cb062f43109 99
+  s_489abfc3bb66fa::t_73ff5705ec8e58 62
+  s_489abfc3bb66fa::t_efc9d7599cf4b8 22-31,42
+  s_489abfc3bb66fa::t_9edf6f40e355c8 1-21,32-41,43-61,63-71,73-75,79-81,83-98,100-132,134-136
+  s_489abfc3bb66fa::t_5bdb2e4067ae83 82
+  s_489abfc3bb66fa::t_71e492df91e573 133
+  s_489abfc3bb66fa::t_642eb1489e9fc1 72,76-78
+epigenetics/liftover/__init__.py
+  s_489abfc3bb66fa::t_bab0a208fb0a3b 9
+  s_489abfc3bb66fa::t_ab4654c237a25f 1-8,10-16,22-40
+  s_489abfc3bb66fa::t_1f372add9c5907 17-21
+epigenetics/registry/genome_builds.yaml
+  s_489abfc3bb66fa::t_59db33c2c67117 1-20,22-24,27-30,32-133
+  s_489abfc3bb66fa::t_574e8baec16bbf 21,25-26,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b1da4bb643074cf7514273c6accd97d5463847af",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

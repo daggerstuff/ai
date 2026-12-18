@@ -1,0 +1,23 @@
+qa/testing/api_tests/test_dataset_api_auth.py
+  s_d8a8c01d4dd2ab::t_f5d6b5e18b84f5 3,11-12,18
+qa/testing/api_tests/test_safe_execute_query.py
+  s_d8a8c01d4dd2ab::t_41d5816bf09433 14-15
+qa/testing/api_tests/test_dataset_api_validation.py
+  s_d8a8c01d4dd2ab::t_c7a2ab96ae73ec 7-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8a7417c348a1ff31dfb11875fcb9095068faa0bb",
+  "prompts": {},
+  "sessions": {
+    "s_d8a8c01d4dd2ab": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "99d5fd38-c35e-443c-9c51-c41b29424f27",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

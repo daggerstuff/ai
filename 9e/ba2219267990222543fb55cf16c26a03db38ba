@@ -1,0 +1,37 @@
+memory/schema.py
+  s_9fe218239c6522::t_a65f4e897bcd03 160,166-169,175-179,236-237,239-240
+memory/schema_compat.py
+  s_9fe218239c6522::t_650883f1f494a4 115,138-141,146-148,153-154,173,270-271
+research/api.py
+  s_9fe218239c6522::t_f5faf7e84178bf 183-186,191-192,195,200-202,286-289,291-294,382,404-405
+research/consolidation/test_rem_dream.py
+  s_9fe218239c6522::t_ed0a0660270088 41-42,50,59-62,66-68
+research/gates/consent_gate.py
+  s_9fe218239c6522::t_8a35fb31ca958e 212
+research/gates/trauma_filter.py
+  s_9fe218239c6522::t_620847f6ffbb21 147
+research/importance_scorer.py
+  s_9fe218239c6522::t_6a372847e3394f 209-210,217,219,225-229
+research/schema.py
+  s_9fe218239c6522::t_56379d7f8c744d 160,166-169,175-179,236-237,239-240
+research/schema_compat.py
+  s_9fe218239c6522::t_f75258a74d026b 115,138-141,146-148,153-154,173,270-271
+research/test_importance_scorer.py
+  s_9fe218239c6522::t_4266ff4d646061 134-135,139,145-147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9eba2219267990222543fb55cf16c26a03db38ba",
+  "prompts": {},
+  "sessions": {
+    "s_9fe218239c6522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "302b223a-e997-4f42-b9b3-3318e856d0e9",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

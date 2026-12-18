@@ -1,0 +1,25 @@
+infrastructure/distributed/CHECKPOINT_SYSTEM_README.md
+  s_117a4e78e5e352::t_3263b3441f57bf 313,316
+infrastructure/helm/deploy.sh
+  s_117a4e78e5e352::t_0c394b4218558b 15-22
+.github/workflows/container-build.yml
+  s_117a4e78e5e352::t_5494a6748632cf 148
+  s_117a4e78e5e352::t_e242467cbd7855 185
+  s_117a4e78e5e352::t_d98326eb8c5a8f 153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "454661607cc294f69938380c49570e833d37b538",
+  "prompts": {},
+  "sessions": {
+    "s_117a4e78e5e352": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "25717a96-1eda-467a-9eb5-99e89de64d15",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

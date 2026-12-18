@@ -1,0 +1,24 @@
+scripts/ci/check_duplicate_python_modules.py
+  s_c81a960829b3b0::t_1fd9517b9d1cc2 63
+  s_c81a960829b3b0::t_f78de3d153dab0 32
+  s_c81a960829b3b0::t_35e2253d924b39 116-127
+  s_c81a960829b3b0::t_d43f8b9a1e1d6c 1-31,33-62,64-115,128-150
+scripts/ci/duplicate_python_modules_baseline.json
+  s_c81a960829b3b0::t_0c29b85e7f4653 1-1953
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0ed95ca93d3f30de0acfc5ecdd4e2d5a8eeef26d",
+  "prompts": {},
+  "sessions": {
+    "s_c81a960829b3b0": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "2e262db1-dec4-4ee4-b099-9ab4da81332b",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

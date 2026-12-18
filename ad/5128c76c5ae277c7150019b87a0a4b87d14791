@@ -1,0 +1,26 @@
+tools/utilities/pipelines/processing/pii_scrubber.py
+  s_066b7f52fc8a52::t_530dd8e9243acc 153-157
+  s_066b7f52fc8a52::t_8dad1a39d90e64 58-63
+qa/testing/safety/test_pii_pseudonymization.py
+  s_066b7f52fc8a52::t_da83ac7663256d 135
+  s_066b7f52fc8a52::t_b9004e297a52a0 183
+  s_066b7f52fc8a52::t_5fd1d7ba68319e 1-24,27-100,104-134,136-182,184-185
+  s_066b7f52fc8a52::t_a09c4fd5b5b167 25-26
+  s_066b7f52fc8a52::t_04739b86dfe545 101-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad5128c76c5ae277c7150019b87a0a4b87d14791",
+  "prompts": {},
+  "sessions": {
+    "s_066b7f52fc8a52": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "5af3578e-2777-4784-9257-1fa944b83f23",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

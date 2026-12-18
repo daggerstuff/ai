@@ -1,0 +1,29 @@
+sourcing/journal/api/main.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 23
+sourcing/journal/api/websocket/__init__.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 9
+pipelines/data_processing/journal/api/websocket/__init__.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 9
+pipelines/data_processing/journal/api/main.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 23
+sourcing/journal/api/config.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 55
+pipelines/data_processing/journal/api/config.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "71e28950b0b3bee8b48488ca3fc13e722f706711",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

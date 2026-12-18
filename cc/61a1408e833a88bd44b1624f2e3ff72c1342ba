@@ -1,0 +1,40 @@
+training/run_wandb_paired_eval.py
+  s_07738a38ea1722::t_96e0f94e453ebc 7,20
+  s_07738a38ea1722::t_5a533d847553c5 16-19
+tools/utilities/pipelines/processing/stage_slicer_enhanced.py
+  s_07738a38ea1722::t_86a11022267316 501-506
+  s_07738a38ea1722::t_3df21fae0b3ea7 61-64
+pipelines/data_processing/dataset_adapters/base_adapter.py
+  s_489abfc3bb66fa::t_7942c368b37b85 91
+  s_489abfc3bb66fa::t_05c36bb72b0c59 30,39
+  s_489abfc3bb66fa::t_fa75ad1c8c2515 40
+qa/validation/cross_condition_transfer.py
+  s_489abfc3bb66fa::t_1266f7a868077a 15,30-31,239-248,250-256
+pyproject.toml
+  s_489abfc3bb66fa::t_2b4b2106d6c03a 622-645
+  s_489abfc3bb66fa::t_25db8e9834f0d1 657,660,663-666,672
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cc61a1408e833a88bd44b1624f2e3ff72c1342ba",
+  "prompts": {},
+  "sessions": {
+    "s_07738a38ea1722": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "998e5f47-c7d6-483a-975f-68dcc2a2f946",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

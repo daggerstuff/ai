@@ -1,0 +1,63 @@
+epigenetics/scripts/qc_baseline_demo.py
+  s_489abfc3bb66fa::t_d565c7563004a8 23
+  s_489abfc3bb66fa::t_b3f4ebc015f555 30,44,83-84,109,127
+  s_489abfc3bb66fa::t_72fe1bf77277ff 1-22,24-29,31-43,45-47,49-57,59-82,85-101,104-108,110-125,128-139
+  s_489abfc3bb66fa::t_ead88d34cb8824 48,58,126
+  s_489abfc3bb66fa::t_ec9bdecc79c1c8 102-103
+epigenetics/qc/baseline.py
+  s_489abfc3bb66fa::t_070cffc1d626b5 120,126-127,129-133
+  s_489abfc3bb66fa::t_0a471857d44ff6 168
+  s_489abfc3bb66fa::t_b3f4ebc015f555 101,105
+  s_489abfc3bb66fa::t_258ae569da3cdd 1-27,41-50,52,54-55,58-60,62-66,68,70-87,89,92-100,102-104,106-109,111-117,119,121-125,128,135-142,145-147,157-160,163-165,167,169,171-187
+  s_489abfc3bb66fa::t_bf3e8b8acff761 148-156
+  s_489abfc3bb66fa::t_3f4e5bff1cb8b3 56-57
+  s_489abfc3bb66fa::t_149bc9b04558e7 161
+  s_489abfc3bb66fa::t_ead88d34cb8824 51,53,61,67,69,88,90,110,118,134,143-144,162,166,170
+  s_489abfc3bb66fa::t_557a9941fcf9ba 91
+  s_489abfc3bb66fa::t_29ae945ec4218e 28-40
+epigenetics/tests/test_qc_baseline.py
+  s_489abfc3bb66fa::t_ed17826cc15164 10
+  s_489abfc3bb66fa::t_cd26073c729633 28-29,32-33
+  s_489abfc3bb66fa::t_611af1d2f0abfb 1-9,11-27,34-37,40-47,51-56,60-63,66,68-75,77,80-83,86-91,96-106,109-113,115,117-121
+  s_489abfc3bb66fa::t_938375b6794018 116
+  s_489abfc3bb66fa::t_ec9bdecc79c1c8 31,38-39,48-50,57,59,64-65,67,76,78-79,84-85,93-95,107-108,114
+  s_489abfc3bb66fa::t_95686d98de6456 92
+  s_489abfc3bb66fa::t_21e115fe3c7d0f 30
+  s_489abfc3bb66fa::t_b3f4ebc015f555 58
+pyproject.toml
+  s_489abfc3bb66fa::t_14a77059fb05a6 742-743
+epigenetics/qc/combat.py
+  s_489abfc3bb66fa::t_1ca9a6f08ab64a 89,91-92,107-109,145
+  s_489abfc3bb66fa::t_20deaf918efe3b 1-8,10-25,29-36,39-47,49-51,53-66,68-76,79-82,86,88,90,99-102,104,106,110-112,120,124,137,139-142,144,146-153,156,160,165-168,171-173,175
+  s_489abfc3bb66fa::t_8291a0c4e832d9 87
+  s_489abfc3bb66fa::t_ead88d34cb8824 9,38,67,77-78,83-85,93-98,103,138,143,158-159,161,164
+  s_489abfc3bb66fa::t_2857297758253e 105
+  s_489abfc3bb66fa::t_b3f4ebc015f555 37,48,52,117,130,132,136,154
+  s_489abfc3bb66fa::t_e54aec69c89453 155,157,162-163,169-170,174,176
+  s_489abfc3bb66fa::t_59a7fe7db27eba 113-116
+  s_489abfc3bb66fa::t_d87fdefa6d4218 26-28
+  s_489abfc3bb66fa::t_0d41fe09edbaad 118-119,121-123,125-129,131,133-135
+epigenetics/qc/__init__.py
+  s_489abfc3bb66fa::t_1b1ef08fc1e7b3 1
+epigenetics/reports/qc_baseline_synthetic.json
+  s_489abfc3bb66fa::t_90b31385fee410 1-464,470-531,537-555
+  s_489abfc3bb66fa::t_b3f4ebc015f555 465-469,532-536
+docs/research/epigenetics/03-qc-batch-baseline.md
+  s_489abfc3bb66fa::t_78a26c627ec429 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7c27102df71664635b4014a16c2ef3c869e773ea",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

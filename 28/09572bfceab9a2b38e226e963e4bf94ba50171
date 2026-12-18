@@ -1,0 +1,19 @@
+uv.lock
+  s_489abfc3bb66fa::t_3975c947622042 4090,4204,5755-5806
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2809572bfceab9a2b38e226e963e4bf94ba50171",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

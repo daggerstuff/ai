@@ -1,0 +1,109 @@
+tools/utilities/patient_psi/engine.py
+  s_121c2fa4c68bb4::t_10ab35fb8d84f0 17,19
+sourcing/dataset_adapters/dmtcorpus_adapter.py
+  s_489abfc3bb66fa::t_d0375935150bf7 22
+sourcing/dataset_adapters/clinical_redteam_adapter.py
+  s_489abfc3bb66fa::t_7a781fa0f8931b 25
+sourcing/dataset_adapters/ace_nlp_adapter.py
+  s_489abfc3bb66fa::t_f31fba761b0120 23
+sourcing/dataset_adapters/addiction_stories_adapter.py
+  s_489abfc3bb66fa::t_e124954a9bca06 18
+sourcing/dataset_adapters/dsm_vector_space_adapter.py
+  s_489abfc3bb66fa::t_46fdd142d0ed55 21
+sourcing/dataset_adapters/psy_insight_adapter.py
+  s_489abfc3bb66fa::t_6823097265fc4b 21
+sourcing/dataset_adapters/empath_adapter.py
+  s_489abfc3bb66fa::t_3f6a3e109d3daa 30
+sourcing/tests/test_base_adapter.py
+  s_489abfc3bb66fa::t_a484cfd3c8fce2 28
+sourcing/dataset_adapters/mit_psychosis_adapter.py
+  s_489abfc3bb66fa::t_180b182cc225e1 20
+sourcing/dataset_adapters/memo_adapter.py
+  s_489abfc3bb66fa::t_b551f3bc29c6cd 22
+sourcing/dataset_adapters/ucl_psych_abuse_adapter.py
+  s_489abfc3bb66fa::t_b8ce0aa88300c0 19
+sourcing/dataset_adapters/bopd_adapter.py
+  s_489abfc3bb66fa::t_45d2a0435ea04d 19
+sourcing/dataset_adapters/crisis_benchmark_adapter.py
+  s_489abfc3bb66fa::t_f9e138b9128520 23
+sourcing/dataset_adapters/counseling_conversations_adapter.py
+  s_489abfc3bb66fa::t_06a4ebabc72d90 19
+sourcing/dataset_adapters/mitags_adapter.py
+  s_489abfc3bb66fa::t_b366567467384f 22
+scripts/ci/duplicate_python_modules_baseline.json
+  s_489abfc3bb66fa::t_2499e4cc7ba0e0 2-3
+  s_489abfc3bb66fa::t_dd45d7e05d9644 6,8
+  s_489abfc3bb66fa::t_3a51181a47aa28 9
+sourcing/dataset_adapters/adapter_factory.py
+  s_489abfc3bb66fa::t_d7d004e5892b5f 15
+sourcing/dataset_adapters/reddit_mental_nlp_adapter.py
+  s_489abfc3bb66fa::t_c25dffa84c20e6 19
+sourcing/dataset_adapters/erisk_adapter.py
+  s_489abfc3bb66fa::t_db8f064a785d49 26
+sourcing/dataset_adapters/vera_mh_adapter.py
+  s_489abfc3bb66fa::t_32f92d21e078c9 23
+sourcing/dataset_adapters/mental_health_multiagent_adapter.py
+  s_489abfc3bb66fa::t_4ce6b690162933 19
+sourcing/dataset_adapters/sim_vail_adapter.py
+  s_489abfc3bb66fa::t_0672dc339b9385 26
+sourcing/dataset_adapters/kokorochat_adapter.py
+  s_489abfc3bb66fa::t_9c76329a9b750f 19
+sourcing/dataset_adapters/mitch_hamidi_bpd_nlp_adapter.py
+  s_489abfc3bb66fa::t_710f608214a2b1 25
+sourcing/dataset_adapters/github_repo_adapter.py
+  s_489abfc3bb66fa::t_76d48e3768bc2e 33
+sourcing/dataset_adapters/psycheval_adapter.py
+  s_489abfc3bb66fa::t_a898be095bbf20 27
+sourcing/dataset_adapters/hope_adapter.py
+  s_489abfc3bb66fa::t_746537a28d8341 21
+sourcing/dataset_adapters/psydial_adapter.py
+  s_489abfc3bb66fa::t_fe584879d4e1b2 22
+sourcing/dataset_adapters/ml_bpd_adapter.py
+  s_489abfc3bb66fa::t_9b7b526d9753a7 19
+tools/utilities/platform/patient_psi/engine.py
+  s_121c2fa4c68bb4::t_ecbca2b6e12583 18,20
+sourcing/dataset_adapters/kaggle_therapy_adapter.py
+  s_489abfc3bb66fa::t_f661f556bcf360 22
+sourcing/dataset_adapters/bbrd_adapter.py
+  s_489abfc3bb66fa::t_d3b0cfcee401ca 18
+sourcing/dataset_adapters/personalitydbench_adapter.py
+  s_489abfc3bb66fa::t_884e194b60868a 25
+sourcing/dataset_adapters/annomi_adapter.py
+  s_489abfc3bb66fa::t_0f6db299baeb71 22
+sourcing/dataset_adapters/daic_woz_adapter.py
+  s_489abfc3bb66fa::t_6ce5056e63e79f 22
+sourcing/dataset_adapters/reddit_mental_health_posts_adapter.py
+  s_489abfc3bb66fa::t_fb0a555afbd190 20
+sourcing/dataset_adapters/esconv_adapter.py
+  s_489abfc3bb66fa::t_cfb982f2b9dff1 19
+sourcing/dataset_adapters/mhsafeeval_adapter.py
+  s_489abfc3bb66fa::t_35835daaacc56c 23
+sourcing/dataset_adapters/clpsych_adapter.py
+  s_489abfc3bb66fa::t_236af0820d00f9 27
+sourcing/dataset_adapters/mentalchat16k_adapter.py
+  s_489abfc3bb66fa::t_41dc6bffda114d 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "77c2dba68c7ec20d9581398731649ea599232e56",
+  "prompts": {},
+  "sessions": {
+    "s_121c2fa4c68bb4": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "7a097286-8a38-40fa-9d38-52cf04e96339",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

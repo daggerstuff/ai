@@ -1,0 +1,19 @@
+qa/validation/therapy_bench/paired_eval.py
+  s_efb57774ed6b80::t_7dbca3c6c44f3c 120,589,637,792
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "62845cbdcf460646e48fcdd5cdcbb0ef17f44613",
+  "prompts": {},
+  "sessions": {
+    "s_efb57774ed6b80": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "1c0a73f8-5c3e-4ae1-a1fc-9d8b29ca8a73",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

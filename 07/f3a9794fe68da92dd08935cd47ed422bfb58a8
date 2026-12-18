@@ -1,0 +1,19 @@
+pytest.ini
+  s_5c738e6c26ca1b::t_d2beeae31ae003 56-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "07f3a9794fe68da92dd08935cd47ed422bfb58a8",
+  "prompts": {},
+  "sessions": {
+    "s_5c738e6c26ca1b": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "822276d2-6b9b-4540-9b0e-4903515792c9",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

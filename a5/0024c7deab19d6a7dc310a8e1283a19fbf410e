@@ -1,0 +1,49 @@
+sourcing/journal/api/routers/evaluation.py
+  s_42b15bcacaf8a1::t_7407d40ff631b0 25,202-208
+sourcing/journal/api/routers/training.py
+  s_42b15bcacaf8a1::t_26ddef04bf5553 162-166,210-211,219-220
+sourcing/journal/api/services/command_handler_service.py
+  s_42b15bcacaf8a1::t_0c5d20cf94a212 10,32-42,370,376-387
+sourcing/journal/integration/batch_converter.py
+  s_05fa2bd8913398::t_6837b78a26d901 14,111-118,216-223
+sourcing/journal/integration/integration_planning_engine.py
+  s_42b15bcacaf8a1::t_9d420dce3b820a 211-253,257-259,261,266,271-282
+sourcing/journal/integration/pipeline_integration_service.py
+  s_05fa2bd8913398::t_7ce97c82315178 15,23,32-43,64,72,77-84,141-146
+sourcing/journal/integration/pipeline_integrator.py
+  s_05fa2bd8913398::t_9315e30939d384 98-109,351-353,356-424,427,429-432,637-652,656,671,723,728,733-738,1162-1179,1182-1183,1186-1190
+sourcing/journal/mcp/tools/evaluation.py
+  s_42b15bcacaf8a1::t_0fd55768acd49d 14,474-480
+sourcing/journal/mcp/utils/validation.py
+  s_42b15bcacaf8a1::t_e865c01d49ce12 8,16-35,126,134,140,142,149,151,154,157,159,162,165,167,170,219,227,233,235,237,240,243,245,248,251,254,256-260,265,268,401-406,443-448
+sourcing/journal/orchestrator/mixins.py
+  s_05fa2bd8913398::t_dc7cefd64bb65c 23,271,293,304,312,320,327,335,350,360,368,460-465
+sourcing/journal/orchestrator/research_orchestrator.py
+  s_05fa2bd8913398::t_75433c4d1da7e7 41,117-121,138-142,196,212-216,222,230,238,245,253,268,278,286,399,404-408,428-433,518-523
+sourcing/journal/orchestrator/types.py
+  s_05fa2bd8913398::t_f37c15839c4b58 75-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a50024c7deab19d6a7dc310a8e1283a19fbf410e",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_42b15bcacaf8a1": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "a0b96ed4-5771-4841-ae4f-d1ff2fbe77a0",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

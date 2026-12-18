@@ -1,0 +1,33 @@
+monitoring/observability.py
+  s_489abfc3bb66fa::t_99795e3402c16a 422,424-430,432-433,437,440-441,445-446,449,452,454-457,460-463,468,472-473
+  s_489abfc3bb66fa::t_d4c30ce4fcf98a 686,709-711
+  s_489abfc3bb66fa::t_9adf84564b4f2d 67,385-411
+  s_489abfc3bb66fa::t_fa735af87a2781 68-76,90-93
+  s_489abfc3bb66fa::t_814fad81930c7e 183,199-202
+  s_489abfc3bb66fa::t_f2725e39d3bf5e 248,256-258
+  s_489abfc3bb66fa::t_348922caf20107 271,278-281,298
+  s_489abfc3bb66fa::t_e6655f6c927c55 94-98
+models/base/resnet_emotional_memory.py
+  s_489abfc3bb66fa::t_fdf1e457122914 232-244,257,259,261-262,266,273-274,278-279
+  s_489abfc3bb66fa::t_87a4689c2644cd 369-377
+pyproject.toml
+  s_489abfc3bb66fa::t_4dc3601adc2791 692-693
+training/tests/test_resnet_emotional_memory.py
+  s_489abfc3bb66fa::t_29b9cf654f6386 20,191-197,209-215
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "80e6d1f579478dd1e3385d6204c93f5521a70f17",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

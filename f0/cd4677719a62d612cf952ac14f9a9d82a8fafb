@@ -1,0 +1,39 @@
+qa/reports/conversation_complexity_analyzer.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 44
+qa/reports/quality_validation_analyzer.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 59,572-574,578-580
+qa/reports/quality_performance_optimizer.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 40,393-402
+qa/reports/dataset_statistics_dashboard.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 49
+qa/reports/quality_analytics_dashboard_v2.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 60,433-435
+qa/reports/dataset_performance_impact_analyzer.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 64,295-297,300-301,304-306,520-525,578-580,633-634,795-805,854-858,993-995,1018-1020,1042-1045,1060-1062,1119-1121
+qa/reports/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 71,246-251,324-329,541-546,758-760
+qa/reports/conversation_content_analyzer.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 53,401-403,420-426,439-445
+qa/reports/quality_distribution_comparator.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 49
+qa/reports/health_check.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 53,630-633,635-638,640-643
+qa/reports/conversation_diversity_coverage_analyzer.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 68,675-680,728-730,807-809,824-826
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f0cd4677719a62d612cf952ac14f9a9d82a8fafb",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

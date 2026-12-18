@@ -1,0 +1,165 @@
+infrastructure/distributed/circuit_breaker.py
+  s_489abfc3bb66fa::t_606ee725786b31 192,392
+training/dataset_splitter_stratified.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 330,346
+tools/scripts/rclone_boto3_shim.py
+  s_489abfc3bb66fa::t_750768446a3ae5 79,82,84,88,94,99-100,103-104
+  s_489abfc3bb66fa::t_a28d0ef7f810dc 13-16,27,55-56,60,63-65,68-69,73-77
+training/tests/test_r2_sync.py
+  s_489abfc3bb66fa::t_55091644bbede1 41-42,67-71
+training/scripts/sprint8/hsdp_cp_trial.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 132,135
+research/consolidation/memory_inventory.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 71,123,127,131,143
+research/consolidation/rules.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 94,149,152
+memory/consolidation/rem_dream.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 100-101,161,178,180,185,187,195
+pipelines/data_processing/dataset_adapters/ace_nlp_adapter.py
+  s_489abfc3bb66fa::t_606ee725786b31 31
+training/dpo_trainer.py
+  s_489abfc3bb66fa::t_2c5172116f0756 212-213,217,272-273
+qa/reports/dataset_performance_impact_analyzer.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 563-565,568-570,578-579,582-583
+research/letta_pii_middleware.py
+  s_489abfc3bb66fa::t_606ee725786b31 39,120
+infrastructure/database/cms_connection_manager.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 227,229
+training/distill_model.py
+  s_489abfc3bb66fa::t_7fc14879a9a810 220,373
+  s_489abfc3bb66fa::t_55091644bbede1 223-225,231,377
+pyproject.toml
+  s_489abfc3bb66fa::t_75aa615d6a23e3 610,630,651,655-657,660-662,665,667-670
+tools/utilities/pipelines/test_human_review_queue.py
+  s_489abfc3bb66fa::t_606ee725786b31 166
+training/scripts/sprint8/moe_ep_trial.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 157,163,186-187,194-195,243-244,259,264,285,289
+  s_489abfc3bb66fa::t_5da2626cfbb755 260,266,376-377
+tools/scripts/multi_dataset_intelligent_pipeline.py
+  s_489abfc3bb66fa::t_76edb43f6da47a 663,669
+  s_489abfc3bb66fa::t_8ec86870bf0b99 670
+memory/schema.py
+  s_489abfc3bb66fa::t_c799330c25baa1 66,102,140,184-185,236-237,242,284,296
+  s_489abfc3bb66fa::t_11f77336130079 285
+  s_489abfc3bb66fa::t_d48aaa678d1d09 49-55,57-63,83-100,109-131,133-138,221,238-240,249-265,267-280,297
+  s_489abfc3bb66fa::t_ea403a395ae28e 15,153-154,232-233,248,290-291
+  s_489abfc3bb66fa::t_fa648a92513644 67,101,139
+research/schema_compat.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 108,207-209
+pipelines/data_processing/run_public_web_pilot.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 309,341,466-468,473-474
+tests/manual_test_middleware.py
+  s_489abfc3bb66fa::t_ef0bcebb3e9f75 80-81,106-107
+research/consolidation/forgetting.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 54,62,66,89,93,131-132,145-146
+pipelines/data_processing/youtube/__main__.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 34,48,52
+research/reverie/latent_surfacer.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 164,166,185
+sourcing/dataset_adapters/ace_nlp_adapter.py
+  s_489abfc3bb66fa::t_606ee725786b31 31
+training/youtube_selenium_fetcher.py
+  s_489abfc3bb66fa::t_55091644bbede1 20,129,136,150,163
+qa/reports/quality_analytics_dashboard_v2.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 417-419,422,432-433
+qa/testing/manual_test_middleware.py
+  s_489abfc3bb66fa::t_ef0bcebb3e9f75 80-81,106-107
+training/train_moe_h100.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 418,442,462
+research/consolidation/rem_dream.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 106-107,172,189,191,196,198,206
+data/synthetic/wrapper/pal_framework/test_pal_pipeline_integration.py
+  s_489abfc3bb66fa::t_606ee725786b31 500,572,642,720,788
+  s_489abfc3bb66fa::t_dff5970c7d39c1 860,874,966,974,1079,1081
+research/gates/consent_gate.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 215
+research/api.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 54-57,62,68,77,83,85,87,92,94,96,98,190-191,345
+models/moe_architecture.py
+  s_489abfc3bb66fa::t_55091644bbede1 84,117,126
+  s_489abfc3bb66fa::t_d48aaa678d1d09 12
+research/reflection/session_consolidation.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 58-59,137
+training/youtube_stealth_fetcher.py
+  s_489abfc3bb66fa::t_55091644bbede1 22,140,146,157,169
+training/annotation/iaa.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 144,147,152,154,158,189,194,196-197,199
+  s_489abfc3bb66fa::t_55091644bbede1 98,105,110,117,121-122
+  s_489abfc3bb66fa::t_a741177e8ba24b 540,544,551
+  s_489abfc3bb66fa::t_b555d436e480d4 124-125,129,140-141,145,149
+training/eval_boulesis_vs_ornith.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 331,342
+sourcing/academic/__init__.py
+  s_489abfc3bb66fa::t_606ee725786b31 21,56
+research/reflection/pattern_detection.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 182-183
+qa/testing/test_performance_large_datasets.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 377,383,387,390
+qa/reports/conversation_effectiveness_predictor.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 335,339,342,346-347,364-365,367-368,378,380,417,420
+research/consolidation/dedup.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 186,189,193-195
+models/base/cnn_feature_extractor.py
+  s_489abfc3bb66fa::t_d48aaa678d1d09 28
+  s_489abfc3bb66fa::t_55091644bbede1 128,132,197,200,249,382
+tests/test_performance_large_datasets.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 374,380,384,387
+training/scripts/sprint8/megatron_trial.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 182-183,187-188,349,352
+pkg_mera/core/pipelines/test_human_review_queue.py
+  s_489abfc3bb66fa::t_606ee725786b31 166
+tools/utilities/pipelines/human_review_queue.py
+  s_489abfc3bb66fa::t_606ee725786b31 988
+research/fine_tuning/dataset_preparation.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 105,123
+research/fine_tuning/evaluation.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 182-183,185,188,256,271
+research/emotion_classifier.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 375,401-402,410,412
+memory/schema_compat.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 108,207-209
+training/train_optimized.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 168,181,196
+research/schema.py
+  s_489abfc3bb66fa::t_c799330c25baa1 66,102,140,184-185,236-237,242,284,296
+  s_489abfc3bb66fa::t_d48aaa678d1d09 49-55,57-63,83-100,109-131,133-138,221,238-240,249-265,267-280,297
+  s_489abfc3bb66fa::t_ea403a395ae28e 15,153-154,232-233,248,290-291
+  s_489abfc3bb66fa::t_11f77336130079 285
+  s_489abfc3bb66fa::t_b6c6c9d4e0df61 67,101,139
+training/mental_health_eval.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 46,103,167,180
+research/reverie/reverie_engine.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 151,164,195-196,206-208,251,263,265,277,281
+models/base/resnet_emotional_memory.py
+  s_489abfc3bb66fa::t_55091644bbede1 97,102,207
+  s_489abfc3bb66fa::t_d48aaa678d1d09 29
+training/tests/test_ovh_eval_submit.py
+  s_489abfc3bb66fa::t_d48aaa678d1d09 95
+  s_489abfc3bb66fa::t_55091644bbede1 96-98
+pipelines/data_processing/academic/__init__.py
+  s_489abfc3bb66fa::t_606ee725786b31 27,51
+qa/testing/test_emotions_service.py
+  s_489abfc3bb66fa::t_76edb43f6da47a 197-204,206
+pkg_mera/core/pipelines/human_review_queue.py
+  s_489abfc3bb66fa::t_606ee725786b31 988
+pkg_mera/core/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_dff5970c7d39c1 1477,1524
+research/fine_tuning/deployment.py
+  s_489abfc3bb66fa::t_e5a8848b3bb077 157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d0a5be493fc6741f112ba5ff941d070bd1d2d817",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

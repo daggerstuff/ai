@@ -1,0 +1,28 @@
+infrastructure/qa/production_certification.py
+  s_3436e5cd3ccb6c::t_520f34b533ad4a 35-37
+infrastructure/qa/performance_validation_suite.py
+  s_3436e5cd3ccb6c::t_7f6812ebac0b2c 40-42
+infrastructure/qa/enterprise_validator.py
+  s_3436e5cd3ccb6c::t_9d926684b8edba 39-41
+  s_3436e5cd3ccb6c::t_85ddf7aff894b2 47
+infrastructure/qa/clinical_safety_certifier.py
+  s_3436e5cd3ccb6c::t_3af6a299396fe5 34-36
+infrastructure/qa/safety_accuracy_validator.py
+  s_3436e5cd3ccb6c::t_ae677ba85a4085 44-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "899cd8727442cde803771c3b6add92adae2596c2",
+  "prompts": {},
+  "sessions": {
+    "s_3436e5cd3ccb6c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "81e9aac8-750d-4652-825d-d17b7784b6ee",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

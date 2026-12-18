@@ -1,0 +1,39 @@
+inference/api/pixel_inference_service.py
+  s_677b59ffd01611::t_dbbca43a875975 83-96
+  s_677b59ffd01611::t_050aaa64ad6d5d 914-918,922-926
+  s_677b59ffd01611::t_bfb42571eeaac2 940-944,948-952
+research/nvidia_llm_callback.py
+  s_677b59ffd01611::t_6b93e2a9550e4d 19-33
+  s_677b59ffd01611::t_6b6bc311af5039 96
+  s_677b59ffd01611::t_f9dcfda8846209 75-76
+  s_4f7e594b3c426b::t_5b85881e899023 34
+inference/api/pal_inference_service.py
+  s_677b59ffd01611::t_cff27c9bdda95d 185-189
+  s_677b59ffd01611::t_17d2829dbd4f5e 193-197
+  s_677b59ffd01611::t_3073b1a74e2036 216-220,224-228
+  s_677b59ffd01611::t_af3c46778f549c 51-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b9dab8a13928db80b0dab565f59c18e96f7a228d",
+  "prompts": {},
+  "sessions": {
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_677b59ffd01611": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9f7a0df7-941e-494a-bd02-9e961914ce03",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

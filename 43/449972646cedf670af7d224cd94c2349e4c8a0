@@ -1,0 +1,224 @@
+sourcing/journal/integration/pipeline_integrator.py
+  s_121c2fa4c68bb4::t_0200b9d6d76a7a 27
+sourcing/journal/api/models/integration.py
+  s_121c2fa4c68bb4::t_cde25456ba585d 11
+sourcing/journal/mcp/resources/progress.py
+  s_121c2fa4c68bb4::t_074077dead2b2c 14-15
+triggers/flag_store.py
+  s_121c2fa4c68bb4::t_2e2f0bfee517e3 19
+sourcing/journal/integration/integration_planning_engine.py
+  s_121c2fa4c68bb4::t_a340a8ea8e9172 20
+tools/utilities/rare_disease/__init__.py
+  s_121c2fa4c68bb4::t_d452eb2648c67a 36
+sourcing/journal/mcp/resources/metrics.py
+  s_121c2fa4c68bb4::t_bf0711c16536d5 14-15
+sourcing/journal/api/routers/reports.py
+  s_121c2fa4c68bb4::t_ec1fd8d1d23d6a 14
+pkg_mera/platform/mental_ift_orchestrator.py
+  s_489abfc3bb66fa::t_321e4f57ddeb3a 27
+research/reflection_analysis.py
+  s_121c2fa4c68bb4::t_f3dedd5aa05460 8
+sourcing/journal/mcp/utils/async_execution.py
+  s_121c2fa4c68bb4::t_aafe304b5c5aae 17-18
+sourcing/journal/compliance/__init__.py
+  s_121c2fa4c68bb4::t_4110a7c9e9dc4b 8,13,18
+sourcing/journal/api/models/reports.py
+  s_121c2fa4c68bb4::t_e89835a56eccb2 12
+sourcing/journal/integration/batch_converter.py
+  s_121c2fa4c68bb4::t_ad6f9cb25b465b 15
+sourcing/journal/integration/mcp_pipeline_bridge.py
+  s_121c2fa4c68bb4::t_7c6bc74afa8fe9 12
+tools/utilities/rare_disease/knowledge_base.py
+  s_121c2fa4c68bb4::t_d452eb2648c67a 7
+sourcing/journal/mcp/utils/error_handling.py
+  s_121c2fa4c68bb4::t_1f82a21f804734 16
+sourcing/tests/test_base_adapter.py
+  s_121c2fa4c68bb4::t_ad1ed5a1861147 29
+sourcing/journal/api/main.py
+  s_121c2fa4c68bb4::t_856b40ae68a0ae 20
+tools/utilities/rare_disease/differential.py
+  s_121c2fa4c68bb4::t_d452eb2648c67a 8
+inference/api/test_pixel_inference_pal.py
+  s_489abfc3bb66fa::t_360da544cc2197 97,111
+safety/test_validation.py
+  s_121c2fa4c68bb4::t_9a2ec5c72bec10 11
+sourcing/journal/api/websocket/__init__.py
+  s_121c2fa4c68bb4::t_3bcefbfabc3b63 7
+sourcing/journal/orchestrator/mixins.py
+  s_121c2fa4c68bb4::t_ac6b2099b7bc76 14
+evals/tests/test_ift_comparison.py
+  s_489abfc3bb66fa::t_7bc89275135338 3
+sourcing/academic/academic_sourcing.py
+  s_121c2fa4c68bb4::t_c23c3a508b7285 29-30
+sourcing/journal/mcp/utils/rate_limiting.py
+  s_121c2fa4c68bb4::t_e87f6b688d3829 13
+sourcing/journal/api/routers/evaluation.py
+  s_121c2fa4c68bb4::t_55b7a75c56c53c 14
+tools/utilities/rare_disease/orchestrator.py
+  s_121c2fa4c68bb4::t_d452eb2648c67a 10
+inference/api/tests/test_mera_clinical_prediction.py
+  s_489abfc3bb66fa::t_5f41c55d473a2f 12,14
+sourcing/journal/api/models/__init__.py
+  s_121c2fa4c68bb4::t_9e60944be5696e 13,31
+sourcing/journal/mcp/utils/validation.py
+  s_121c2fa4c68bb4::t_b9384abcf92d7a 10
+qa/testing/rag/test_nemotron_rag.py
+  s_489abfc3bb66fa::t_321e4f57ddeb3a 7
+qa/testing/sourcing/academic/test_metadata_anonymizer.py
+  s_489abfc3bb66fa::t_321e4f57ddeb3a 170
+sourcing/journal/models/__init__.py
+  s_121c2fa4c68bb4::t_b2dbe861567d2a 5
+sourcing/journal/api/models/acquisition.py
+  s_121c2fa4c68bb4::t_6e08316c5e7b45 11
+tools/utilities/platform/patient_psi/profiles.py
+  s_121c2fa4c68bb4::t_d452eb2648c67a 12
+sourcing/journal/mcp/tools/evaluation.py
+  s_121c2fa4c68bb4::t_ec0224dff3646d 13,15
+prompts/patient_psi/prompt_template.py
+  s_489abfc3bb66fa::t_321e4f57ddeb3a 18
+sourcing/journal/documentation/report_generator.py
+  s_121c2fa4c68bb4::t_521b294d6a3bc1 11
+sourcing/processors/__init__.py
+  s_121c2fa4c68bb4::t_bcf20d7389de4d 3,5
+sourcing/journal/mcp/utils/__init__.py
+  s_121c2fa4c68bb4::t_e7635ed378d2ea 11
+sourcing/journal/orchestrator/research_orchestrator.py
+  s_121c2fa4c68bb4::t_a96918244c9ef9 24
+pixel/models/__init__.py
+  s_489abfc3bb66fa::t_aca76eb2c1e4cc 3
+prompts/patient_psi/test_patient_psi_prompt.py
+  s_489abfc3bb66fa::t_321e4f57ddeb3a 9
+sourcing/academic/demo_therapy_sourcing.py
+  s_121c2fa4c68bb4::t_1e6b3875ebeb5e 16
+sourcing/journal/compliance/README.md
+  s_121c2fa4c68bb4::t_e10394cc73fb7d 141
+sourcing/journal/api/routers/sessions.py
+  s_121c2fa4c68bb4::t_5f39ef426303a5 14
+sourcing/journal/api/models/evaluation.py
+  s_121c2fa4c68bb4::t_bbafdd7daf5b3c 11
+sourcing/academic/api/routes.py
+  s_121c2fa4c68bb4::t_c2fc73b0d4933e 7
+sourcing/journal/api/routers/acquisition.py
+  s_121c2fa4c68bb4::t_1d52046ec7662a 20
+sourcing/journal/mcp/tools/executor.py
+  s_121c2fa4c68bb4::t_3444d9767d3ade 13,16
+tools/utilities/platform/patient_psi/engine.py
+  s_121c2fa4c68bb4::t_d452eb2648c67a 25
+sourcing/journal/mcp/resources/sessions.py
+  s_121c2fa4c68bb4::t_ac8fb03727e719 14-15
+sourcing/journal/acquisition/acquisition_manager.py
+  s_121c2fa4c68bb4::t_cc62ef2dd9f379 20
+sourcing/tests/test_safety_processors.py
+  s_121c2fa4c68bb4::t_91b4e572093dbe 7,9
+sourcing/journal/mcp/auth/authentication.py
+  s_121c2fa4c68bb4::t_ffe1d7774e93f9 15
+sourcing/journal/mcp/resources/__init__.py
+  s_121c2fa4c68bb4::t_1d5f86ca651507 11
+sourcing/journal/compliance/compliance_checker.py
+  s_121c2fa4c68bb4::t_0816b578dfbc0e 11-12,17,22
+evals/diagnosis_arena/__init__.py
+  s_489abfc3bb66fa::t_1ddcb7891da45e 43-49,55,57-62
+sourcing/journal/api/routers/progress.py
+  s_121c2fa4c68bb4::t_8697699e408fb7 21
+sourcing/journal/api/routers/integration.py
+  s_121c2fa4c68bb4::t_e034b434bbd2b5 14
+sourcing/journal/documentation/tracking_updater.py
+  s_121c2fa4c68bb4::t_da5f7b9bf18081 12
+safety/inference_safety_filter.py
+  s_121c2fa4c68bb4::t_c3c6e4d828122b 19
+sourcing/journal/api/models/discovery.py
+  s_121c2fa4c68bb4::t_88496f48665230 11
+sourcing/journal/mcp/tools/acquisition.py
+  s_121c2fa4c68bb4::t_e92a77a8c1237a 16,18
+sourcing/academic/__init__.py
+  s_121c2fa4c68bb4::t_19492cbd3fc9f0 26,29,34-42
+sourcing/processors/safety_processor.py
+  s_121c2fa4c68bb4::t_9d55051cd4a0f5 20-21
+sourcing/journal/documentation/progress_visualization.py
+  s_121c2fa4c68bb4::t_3a5bb2a0e6a0cf 14
+sourcing/journal/orchestrator/types.py
+  s_121c2fa4c68bb4::t_a67bdb9f1dbac2 14
+sourcing/journal/api/websocket/routes.py
+  s_121c2fa4c68bb4::t_d69a41f5dbbc1a 19
+evals/test_diagnosis_arena.py
+  s_489abfc3bb66fa::t_0a4f64c47f4532 59
+training/utils/s3_dataset_loader.py
+  s_121c2fa4c68bb4::t_9e55f5e90eaa07 3,16
+scripts/ci/duplicate_python_modules_baseline.json
+  s_489abfc3bb66fa::t_2499e4cc7ba0e0 2-3
+  s_489abfc3bb66fa::t_dd45d7e05d9644 6,8-9,13,15-16,20,22-23,27,29-30,34,36-37,41,43-44,48,50-51,55,57-58,62,64-65,69,71-72,76,78-79
+sourcing/journal/mcp/tools/sessions.py
+  s_121c2fa4c68bb4::t_c2e765cdc37132 13
+tools/utilities/pipelines/processing/transcript_quality_pipeline.py
+  s_121c2fa4c68bb4::t_d452eb2648c67a 9
+sourcing/journal/integration/pipeline_integration_service.py
+  s_121c2fa4c68bb4::t_4c535353db7c66 25
+sourcing/journal/documentation/dataset_catalog.py
+  s_121c2fa4c68bb4::t_3b8924d665d769 13
+evals/diagnosis_arena/judge.py
+  s_489abfc3bb66fa::t_e52601fb79c823 22
+sourcing/journal/api/dependencies.py
+  s_121c2fa4c68bb4::t_b3b5264bf1217e 11
+sourcing/journal/api/services/command_handler_service.py
+  s_121c2fa4c68bb4::t_d499f5bb4b8d42 14,17
+sourcing/journal/api/routers/discovery.py
+  s_121c2fa4c68bb4::t_9b71b7aabc1418 14
+sourcing/journal/documentation/research_logger.py
+  s_121c2fa4c68bb4::t_a3705335bb38a9 14
+sourcing/journal/mcp/tools/reports.py
+  s_121c2fa4c68bb4::t_38df9a4d1c5160 14
+sourcing/journal/evaluation/evaluation_engine.py
+  s_121c2fa4c68bb4::t_1ccf1bedc54947 13
+sourcing/journal/mcp/tools/discovery.py
+  s_121c2fa4c68bb4::t_0ccc686f5d37a3 14,16
+sourcing/dataset_adapters/base_adapter.py
+  s_121c2fa4c68bb4::t_759846433e81ee 35
+tools/utilities/patient_psi/engine.py
+  s_121c2fa4c68bb4::t_d452eb2648c67a 24
+sourcing/journal/mcp/server.py
+  s_121c2fa4c68bb4::t_fee4c858f4f683 21,37,92
+sourcing/journal/mcp/auth/authorization.py
+  s_121c2fa4c68bb4::t_767b9a65a072e9 11
+sourcing/journal/api/services/training_pipeline_service.py
+  s_121c2fa4c68bb4::t_0e5ed80365ddfd 20
+sourcing/journal/api/auth/__init__.py
+  s_121c2fa4c68bb4::t_ba954c9a14832f 13
+sourcing/journal/api/models/sessions.py
+  s_121c2fa4c68bb4::t_28190243a431b0 11
+triggers/jit_trigger_engine.py
+  s_121c2fa4c68bb4::t_a8039ef7fded8f 18,20
+sourcing/journal/mcp/tools/integration.py
+  s_121c2fa4c68bb4::t_319cedb2f67a5d 14,16
+sourcing/academic/anonymization/__init__.py
+  s_121c2fa4c68bb4::t_873bf7f524c567 1
+evals/conversation_eval_metrics.py
+  s_489abfc3bb66fa::t_7004ad2cd6755c 292
+sourcing/utils/validators.py
+  s_121c2fa4c68bb4::t_120675f36ae377 7
+sourcing/journal/integration/README.md
+  s_121c2fa4c68bb4::t_e4d4940046659d 157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "43449972646cedf670af7d224cd94c2349e4c8a0",
+  "prompts": {},
+  "sessions": {
+    "s_121c2fa4c68bb4": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "7a097286-8a38-40fa-9d38-52cf04e96339",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

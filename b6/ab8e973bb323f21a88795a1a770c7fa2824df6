@@ -1,0 +1,43 @@
+qa/validation/tests/test_decision_study.py
+  s_6e362425156f93::t_d94bdb2221be4f 1-110
+qa/validation/therapy_bench/decision_job.py
+  s_6e362425156f93::t_97d15d4442f58e 1-364
+qa/validation/therapy_bench/decision_review.py
+  s_489abfc3bb66fa::t_1ded1f554518e7 1-225
+qa/validation/therapy_bench/decision_study.py
+  s_6e362425156f93::t_cd48316bf261b7 1-187
+qa/validation/therapy_bench/run_decision_study.py
+  s_b4399831f8228c::t_53d804b1c5acf5 1-125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b6ab8e973bb323f21a88795a1a770c7fa2824df6",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_6e362425156f93": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a247ce-451c-7103-bfc1-8e9c9c134e20",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_b4399831f8228c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "814bf1c0-243a-46b9-b4d9-307a75076885",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

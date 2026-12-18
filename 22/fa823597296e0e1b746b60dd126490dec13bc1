@@ -1,0 +1,24 @@
+sourcing/scripts/extract_kaggle.py
+  s_489abfc3bb66fa::t_277e3822c79be0 22
+sourcing/tests/test_kaggle_therapy_adapter.py
+  s_489abfc3bb66fa::t_277e3822c79be0 11
+scripts/ci/duplicate_python_modules_baseline.json
+  s_489abfc3bb66fa::t_2499e4cc7ba0e0 2-3
+  s_489abfc3bb66fa::t_4e17d01e852b90 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "22fa823597296e0e1b746b60dd126490dec13bc1",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

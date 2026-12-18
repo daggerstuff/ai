@@ -1,0 +1,128 @@
+training/annotation/iaa.py
+  s_489abfc3bb66fa::t_6d1a00082d1642 34-47
+  s_489abfc3bb66fa::t_4532a2d4937ad8 168,210,290,292,294,296,400,431,444,546
+training/build_vera_mh_golden.py
+  s_489abfc3bb66fa::t_0d508b35212fac 34-39,139,141,143,159
+training/scripts/sprint8/hsdp_cp_trial.py
+  s_489abfc3bb66fa::t_b82982014cf382 100
+  s_489abfc3bb66fa::t_c41d4a0f04bceb 97-99,209-210,277,279
+training/tests/test_llm_quality_judge.py
+  s_489abfc3bb66fa::t_48c8860b6ef2e9 23-27,312,326,375,386,500-501,503,633,635
+  s_489abfc3bb66fa::t_eaaf7ae762cfee 34-35,275-277,576-578
+training/build_pilot_arc_plans.py
+  s_489abfc3bb66fa::t_b82982014cf382 1574-1576
+  s_489abfc3bb66fa::t_d7910ac5e8c3c1 1489-1490,1542,1573
+training/probe_arc_bakeoff.py
+  s_489abfc3bb66fa::t_c76a0354298bbb 56,220
+training/dual_judge.py
+  s_489abfc3bb66fa::t_d46c1a966012d8 61-68,468,545,660,782,881,892,903,945,1017,1020,1092
+training/unified_dataset_pipeline.py
+  s_489abfc3bb66fa::t_c76a0354298bbb 13-15,62,113
+training/build_agent_tool_sft_v4.py
+  s_489abfc3bb66fa::t_b82982014cf382 365-369
+  s_489abfc3bb66fa::t_152beaea45f25c 95
+  s_489abfc3bb66fa::t_b6cfd399280cc5 94,96,373
+training/clinical_validity_enhancer.py
+  s_489abfc3bb66fa::t_98be79c46d0013 19-31,221,223,231,240,247,323,325,327
+training/transcript_fetcher.py
+  s_489abfc3bb66fa::t_c76a0354298bbb 84-85,374-375,520
+training/synth_qc_gate.py
+  s_489abfc3bb66fa::t_73edafb6e26502 19-20,72
+training/adaption_dataset_upload.py
+  s_07738a38ea1722::t_33f7bb8ac3bfab 53,132
+training/test_backslide_ornith.py
+  s_489abfc3bb66fa::t_19f6e6b530b938 43-47,168,175,192,235,238,250
+training/dataset_splitter_stratified.py
+  s_489abfc3bb66fa::t_0d508b35212fac 57-58,194-195,292,320-321
+training/build_full_candidate_release_v4_driver.py
+  s_07738a38ea1722::t_33f7bb8ac3bfab 22-23,37,39
+training/test_featherless_model.py
+  s_489abfc3bb66fa::t_19f6e6b530b938 39-40,107,111,116
+training/sdg_back_translation.py
+  s_489abfc3bb66fa::t_7d3e298229d0d8 25-26,294
+  s_489abfc3bb66fa::t_b82982014cf382 363-367
+training/tests/test_r2_sync.py
+  s_489abfc3bb66fa::t_6d892c2d9591ca 20-25,187,229-230,259,332
+training/youtube_transcript_fetcher.py
+  s_07738a38ea1722::t_33f7bb8ac3bfab 39-41,100-101
+training/mental_health_eval.py
+  s_489abfc3bb66fa::t_931d2257b52c98 31-32,122
+training/parse_transcripts.py
+  s_489abfc3bb66fa::t_7d3e298229d0d8 24-28,126,226,265
+training/launch/wandb_agent_tool_sft.py
+  s_489abfc3bb66fa::t_c76a0354298bbb 35,63
+training/stage1_filters.py
+  s_489abfc3bb66fa::t_c76a0354298bbb 105-106,865,1153
+training/curate_pipeline.py
+  s_489abfc3bb66fa::t_7d3e298229d0d8 163-165,274,279,435
+training/audit_v4_arc_lineage.py
+  s_489abfc3bb66fa::t_407cee64813527 30-38,70,73,89,163,165,214
+training/nightmare_fuel_generator.py
+  s_489abfc3bb66fa::t_d7910ac5e8c3c1 74-75,622,839
+pyproject.toml
+  s_489abfc3bb66fa::t_568b63f292bb89 706
+training/scripts/sprint8/launch_multi_node.py
+  s_489abfc3bb66fa::t_f4c4f56bf52882 26-27,30
+  s_489abfc3bb66fa::t_b82982014cf382 28
+training/sdg_paraphrase.py
+  s_489abfc3bb66fa::t_b82982014cf382 133-137
+  s_489abfc3bb66fa::t_7d3e298229d0d8 22-23,91
+training/reconstruct_missing_plans.py
+  s_489abfc3bb66fa::t_2be294ef0a6ca1 74
+  s_489abfc3bb66fa::t_6745f571eb364d 903-905
+  s_489abfc3bb66fa::t_763345b6703667 62-73,75-76,79,297-298,399,401,428-429,983,1097,1099,1306,1488,1547,1562,1564,1598,1615,1880-1881,1955,1974-1976,1992-1993
+  s_07738a38ea1722::t_2d6697726be766 77-78,901,907,1600
+training/run_niche_categories.py
+  s_489abfc3bb66fa::t_b82982014cf382 48
+  s_489abfc3bb66fa::t_7dfaca04bd0120 46-47,130,133
+training/generalized_sdg_pipeline.py
+  s_489abfc3bb66fa::t_c76a0354298bbb 16,117
+training/youtube_stealth_fetcher.py
+  s_07738a38ea1722::t_33f7bb8ac3bfab 34-36,95-96
+training/dataset_evaluator.py
+  s_489abfc3bb66fa::t_d7910ac5e8c3c1 11-12,36,86
+training/run_niche_simple.py
+  s_489abfc3bb66fa::t_b82982014cf382 39
+  s_489abfc3bb66fa::t_7dfaca04bd0120 37-38,120,124
+training/sdg_self_instruct.py
+  s_489abfc3bb66fa::t_7d3e298229d0d8 30-32,163,168
+  s_489abfc3bb66fa::t_b82982014cf382 204-208
+training/probe_arc_writer.py
+  s_489abfc3bb66fa::t_931d2257b52c98 49,200
+training/scripts/sprint8/moe_ep_trial.py
+  s_489abfc3bb66fa::t_73edafb6e26502 38-40,362
+training/eval_boulesis_vs_ornith.py
+  s_489abfc3bb66fa::t_d483e44b3e2cf3 141-146,254,257,303,306,338,340
+training/ollama_judge.py
+  s_489abfc3bb66fa::t_d7910ac5e8c3c1 15-16,70,77
+training/youtube_selenium_fetcher.py
+  s_07738a38ea1722::t_33f7bb8ac3bfab 31-33,92-93
+training/adjudicate_flags.py
+  s_489abfc3bb66fa::t_752ab97be07144 49,187,190,195
+training/build_agent_tool_sft_v3.py
+  s_489abfc3bb66fa::t_11c64e14dfb63b 42-43,339
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d9cf0e70645ff9e588e41d5ecc717a488b57e4b3",
+  "prompts": {},
+  "sessions": {
+    "s_07738a38ea1722": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "998e5f47-c7d6-483a-975f-68dcc2a2f946",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

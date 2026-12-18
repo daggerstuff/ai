@@ -1,0 +1,31 @@
+qa/testing/security/test_api_authentication.py
+  s_4f7e594b3c426b::t_29ea6b1723be58 11
+tools/scripts/safety_monitoring_system.py
+  s_4f7e594b3c426b::t_29ea6b1723be58 80
+tools/utilities/platform/rare_disease/agents/test_interpreter.py
+  s_4f7e594b3c426b::t_29ea6b1723be58 19-20
+infrastructure/distributed/circuit_breaker.py
+  s_4f7e594b3c426b::t_65d0774dc035ff 71
+qa/reports/alert_fatigue_prevention.py
+  s_4f7e594b3c426b::t_703357259fb978 74-75,94
+tools/scripts/security_test_framework.py
+  s_4f7e594b3c426b::t_88c37d4665e523 80
+tools/utilities/pipelines/scoring.py
+  s_4f7e594b3c426b::t_b7136b47a11120 195-199
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "714db4d79b2ecf55f64874570377f0d30211fa09",
+  "prompts": {},
+  "sessions": {
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

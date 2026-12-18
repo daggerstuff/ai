@@ -1,0 +1,22 @@
+tests/pipelines/test_unsloth_finetune.py
+  s_5c523a9ce12940::t_c9effe99ae2efd 8-10
+  s_5c523a9ce12940::t_6318753915a722 153-154
+  s_5c523a9ce12940::t_b2a805c40245c6 148-152,155-208
+  s_5c523a9ce12940::t_d2774a494511fc 120-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2bf11b3ca10d07d9c086e75b77975a810e58b81c",
+  "prompts": {},
+  "sessions": {
+    "s_5c523a9ce12940": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "808a30fa-e0dd-433c-af34-ade3348783a6",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+HANDOFF.md
+  s_ef07200312162e::t_9034ae2e53ca99 35
+  s_ef07200312162e::t_1dca7c84c8084a 43-56
+ops/HANDOFF.md
+  s_ef07200312162e::t_29d32bb50dbfd0 35
+  s_ef07200312162e::t_cdb68464c1e8d7 43-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "49b76a8f06d8a644750fe30f4b8e7f60cd70f17a",
+  "prompts": {},
+  "sessions": {
+    "s_ef07200312162e": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "073f1cb6-fb30-4b61-95fb-9cc1789f1c0a",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+conftest.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 9-10,14-27
+  s_489abfc3bb66fa::t_f45b8fee1c116b 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a3d3abcc5ad0b50ee8ce50e6ec18d685346aa913",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

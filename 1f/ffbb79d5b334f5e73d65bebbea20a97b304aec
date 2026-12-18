@@ -1,0 +1,17 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1fffbb79d5b334f5e73d65bebbea20a97b304aec",
+  "prompts": {},
+  "sessions": {
+    "s_618129f52c4a1b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e145a439-e003-449a-9a1f-252c3d1bf516",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

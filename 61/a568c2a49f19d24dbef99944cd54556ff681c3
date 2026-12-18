@@ -1,0 +1,124 @@
+tools/scripts/extract_therapist_voice.py
+  s_489abfc3bb66fa::t_b4a342c4aca196 36
+training/grpo_trainer.py
+  s_489abfc3bb66fa::t_b4a342c4aca196 38
+  s_489abfc3bb66fa::t_770a0093a870c7 39
+training/_parent_env.py
+  s_489abfc3bb66fa::t_f7c96386eba85e 1-15
+training/_parent_env_force.py
+  s_489abfc3bb66fa::t_a2f0e3c37c5bca 1-14
+training/test_featherless_model.py
+  s_489abfc3bb66fa::t_0909b94a46e2df 23,31-34
+  s_489abfc3bb66fa::t_6080cbb25762db 35
+annotation/scripts/multi_agent_system.py
+  s_489abfc3bb66fa::t_7a3b78291a08d8 11
+research/foresight_nvidia/interaction_service.py
+  s_489abfc3bb66fa::t_5272fb79287e97 4
+sourcing/scripts/_hf_env.py
+  s_489abfc3bb66fa::t_6400499a357d5c 1-8
+training/judge_edge_and_nightmare.py
+  s_489abfc3bb66fa::t_3664fa25edffa7 34
+annotation/scripts/enhanced_annotation_agent.py
+  s_489abfc3bb66fa::t_7a3b78291a08d8 26
+  s_489abfc3bb66fa::t_da40166c488383 27
+training/kaggle_v22_qwen3_8b/train.py
+  s_489abfc3bb66fa::t_e9a28259d8d142 26-36
+training/launch/judge_eval_run.py
+  s_489abfc3bb66fa::t_3664fa25edffa7 31
+pipelines/data_processing/sourcing/scripts/_hf_env.py
+  s_489abfc3bb66fa::t_6400499a357d5c 1-8
+research/foresight_nvidia/manager.py
+  s_489abfc3bb66fa::t_5272fb79287e97 8
+training/_repo_env.py
+  s_489abfc3bb66fa::t_78b28fb806c7e0 1-15
+memory/schema.py
+  s_9fe218239c6522::t_4d14a33defd9a5 236-237
+  s_9fe218239c6522::t_8ae1523d9b16d0 239-240
+  s_9fe218239c6522::t_1663a993f780b5 160,166-169,175-179
+pipelines/data_processing/sourcing/scripts/download_all.py
+  s_489abfc3bb66fa::t_3664fa25edffa7 21
+inference/api/techdeck_integration/__init__.py
+  s_489abfc3bb66fa::t_b4a342c4aca196 12-14
+training/kaggle_v22_qwen3_8b/_kaggle_bootstrap.py
+  s_489abfc3bb66fa::t_4cc1690e2045aa 1-29
+annotation/scripts/run_annotation_agent.py
+  s_489abfc3bb66fa::t_7a3b78291a08d8 9
+  s_489abfc3bb66fa::t_1df1b8a84269df 10
+sourcing/scripts/download_all.py
+  s_489abfc3bb66fa::t_3664fa25edffa7 23
+training/tiebreak_hr.py
+  s_489abfc3bb66fa::t_3664fa25edffa7 57
+research/foresight_gemini/manager.py
+  s_489abfc3bb66fa::t_5272fb79287e97 8
+pipelines/data_processing/orchestration/extract_everything.py
+  s_489abfc3bb66fa::t_b4a342c4aca196 17
+  s_489abfc3bb66fa::t_293541a34144e7 18
+qa/testing/comprehensive_test_suite.py
+  s_489abfc3bb66fa::t_b4a342c4aca196 34
+  s_489abfc3bb66fa::t_7cbccade5211a3 35
+research/schema.py
+  s_9fe218239c6522::t_f049c2f5448cea 239-240
+  s_9fe218239c6522::t_7491e62ca55057 236-237
+  s_9fe218239c6522::t_dbba1958282718 160,166-169,175-179
+training/eval_boulesis_vs_ornith.py
+  s_489abfc3bb66fa::t_0909b94a46e2df 54,70-72
+  s_489abfc3bb66fa::t_6c2f557c010701 73
+training/curate_pipeline.py
+  s_489abfc3bb66fa::t_b4a342c4aca196 62
+research/reflection_subagent.py
+  s_489abfc3bb66fa::t_5272fb79287e97 7
+research/reflection_memory.py
+  s_489abfc3bb66fa::t_5272fb79287e97 10
+inference/api/index.py
+  s_489abfc3bb66fa::t_f6da232d7f2c42 18,23
+memory/__init__.py
+  s_489abfc3bb66fa::t_2c4bf0139f3565 2
+memory/schema_compat.py
+  s_9fe218239c6522::t_8662da79317f73 115,138-141,146-148,153-154,173,270-271
+pkg_mera/core/pipelines/pipeline_orchestrator.py
+  s_489abfc3bb66fa::t_14cceca6b8f161 2
+research/__init__.py
+  s_489abfc3bb66fa::t_22219c4a6220db 2
+research/api.py
+  s_9fe218239c6522::t_f651271c70c699 183-186,191-192,195,200-202,286-289,291-294,382,404-405
+research/consolidation/test_rem_dream.py
+  s_9fe218239c6522::t_45a5b283f95bde 41-42,50,59-62,66-68
+research/gates/consent_gate.py
+  s_9fe218239c6522::t_7cd99dbdf220fe 212
+research/gates/trauma_filter.py
+  s_9fe218239c6522::t_c37c63fe2377f8 147
+research/importance_scorer.py
+  s_9fe218239c6522::t_1eed945f7fa80d 209-210,217,219,225-229
+research/reflection_memory_mapper.py
+  s_489abfc3bb66fa::t_32766600df7096 2
+research/schema_compat.py
+  s_9fe218239c6522::t_358d6add4052ae 115,138-141,146-148,153-154,173,270-271
+research/test_importance_scorer.py
+  s_9fe218239c6522::t_6ded31a4111fbe 134-135,139,145-147
+tools/utilities/pipelines/pipeline_orchestrator.py
+  s_489abfc3bb66fa::t_0cfddedbee0cb6 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "61a568c2a49f19d24dbef99944cd54556ff681c3",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_9fe218239c6522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "302b223a-e997-4f42-b9b3-3318e856d0e9",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

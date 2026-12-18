@@ -1,0 +1,214 @@
+prompts/patient_psi/test_patient_psi_prompt.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 9
+sourcing/processors/safety_processor.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 20-24
+sourcing/dataset_adapters/addiction_stories_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 18
+sourcing/academic/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 30-48
+sourcing/dataset_adapters/memo_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 22
+sourcing/dataset_adapters/ace_nlp_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 23
+safety/inference_safety_filter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 18-19
+  s_489abfc3bb66fa::t_ab5b5e7582c624 20
+sourcing/dataset_adapters/erisk_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 26
+sourcing/journal/mcp/auth/authentication.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 15
+sourcing/journal/integration/mcp_pipeline_bridge.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 12-16
+evals/diagnosis_arena/judge.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 22-31
+sourcing/journal/api/websocket/routes.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 14
+sourcing/dataset_adapters/hope_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 21
+sourcing/journal/api/services/training_pipeline_service.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 17-21
+sourcing/journal/api/routers/acquisition.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 9-15
+sourcing/journal/mcp/tools/integration.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 11-12
+triggers/jit_trigger_engine.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 20
+sourcing/journal/api/routers/integration.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 9-14
+tools/utilities/rare_disease/knowledge_base.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 8
+sourcing/journal/mcp/tools/evaluation.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 10-11
+sourcing/journal/documentation/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 7
+sourcing/dataset_adapters/bbrd_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 18
+sourcing/dataset_adapters/mhsafeeval_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 23
+sourcing/journal/mcp/tools/reports.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 11
+sourcing/journal/mcp/auth/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 7-11
+sourcing/journal/api/auth/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 8
+sourcing/journal/orchestrator/mixins.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 14-21
+sourcing/dataset_adapters/ucl_psych_abuse_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 19
+sourcing/journal/mcp/utils/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 7-11
+sourcing/journal/integration/batch_converter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 12
+sourcing/journal/api/routers/evaluation.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 9-15
+sourcing/processors/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 3-15
+sourcing/dataset_adapters/reddit_mental_health_posts_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 20
+sourcing/dataset_adapters/mitch_hamidi_bpd_nlp_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 25
+sourcing/journal/api/services/command_handler_service.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 15-21
+sourcing/journal/orchestrator/types.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 13-21
+sourcing/journal/integration/pipeline_integration_service.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 16
+sourcing/journal/api/main.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 15
+sourcing/dataset_adapters/psydial_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 22
+sourcing/journal/compliance/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 9-10
+sourcing/dataset_adapters/empath_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 30
+tools/utilities/platform/patient_psi/api.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 14
+sourcing/academic/api/routes.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 7
+sourcing/dataset_adapters/kokorochat_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 19
+sourcing/journal/api/routers/reports.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 9-14
+sourcing/tests/test_base_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 23-30
+tools/utilities/rare_disease/orchestrator.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 10-11
+sourcing/dataset_adapters/bopd_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 19
+sourcing/journal/mcp/resources/progress.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 11-12
+sourcing/dataset_adapters/ml_bpd_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 19
+sourcing/dataset_adapters/reddit_mental_nlp_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 19
+sourcing/dataset_adapters/mit_psychosis_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 20
+sourcing/journal/mcp/resources/metrics.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 11-12
+sourcing/dataset_adapters/dsm_vector_space_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 21
+sourcing/journal/orchestrator/research_orchestrator.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 24-33
+sourcing/journal/mcp/tools/sessions.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 10
+evals/diagnosis_arena/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 57-61,64-82
+sourcing/journal/api/models/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 7-35,37-47
+sourcing/dataset_adapters/personalitydbench_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 25
+sourcing/journal/models/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 5-16
+sourcing/journal/compliance/compliance_checker.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 13-14
+sourcing/dataset_adapters/clinical_redteam_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 25
+sourcing/journal/documentation/dataset_catalog.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 13-18
+sourcing/journal/api/routers/sessions.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 9-15
+sourcing/journal/api/routers/discovery.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 9-15
+sourcing/dataset_adapters/mitags_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 22
+training/utils/s3_dataset_loader.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 16-20
+sourcing/dataset_adapters/annomi_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 22
+sourcing/journal/mcp/tools/discovery.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 11-12
+tools/utilities/rare_disease/differential.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 9
+sourcing/dataset_adapters/psycheval_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 27
+sourcing/journal/mcp/utils/async_execution.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 18-22
+sourcing/journal/mcp/resources/sessions.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 11-12
+sourcing/journal/documentation/report_generator.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 11-17
+sourcing/journal/api/dependencies.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 11
+sourcing/dataset_adapters/daic_woz_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 22
+sourcing/journal/mcp/server.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 12-20,56-60
+sourcing/dataset_adapters/sim_vail_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 26
+sourcing/dataset_adapters/psy_insight_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 21
+sourcing/journal/mcp/utils/rate_limiting.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 13
+tools/utilities/rare_disease/__init__.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 28-29
+sourcing/tests/test_kaggle_therapy_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 11-14
+sourcing/dataset_adapters/github_repo_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 33
+sourcing/dataset_adapters/counseling_conversations_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 19
+sourcing/journal/mcp/tools/acquisition.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 10-11
+sourcing/dataset_adapters/clpsych_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 27
+sourcing/journal/mcp/tools/executor.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 14
+sourcing/journal/documentation/progress_visualization.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 14-18
+sourcing/tests/test_safety_processors.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 7-20
+evals/test_diagnosis_arena.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 59-65
+sourcing/dataset_adapters/mental_health_multiagent_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 19
+sourcing/dataset_adapters/esconv_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 19
+sourcing/dataset_adapters/vera_mh_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 23
+sourcing/dataset_adapters/crisis_benchmark_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 23
+sourcing/journal/integration/integration_planning_engine.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 20-24
+sourcing/dataset_adapters/dmtcorpus_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 22
+sourcing/journal/api/routers/progress.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 15
+sourcing/dataset_adapters/mentalchat16k_adapter.py
+  s_489abfc3bb66fa::t_7a3f035245ba10 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5783c681ee5b44dd41e2c0f0803077bbce769435",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": null
+    }
+  }
+}

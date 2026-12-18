@@ -1,0 +1,108 @@
+sourcing/dataset_adapters/psycheval_adapter.py
+  s_489abfc3bb66fa::t_d72733df133f86 11
+research/therapeutic_concept_hierarchy.py
+  s_489abfc3bb66fa::t_d72733df133f86 33
+training/tests/test_llm_quality_judge.py
+  s_489abfc3bb66fa::t_d72733df133f86 241,255,453,560
+research/importance_scorer.py
+  s_489abfc3bb66fa::t_d72733df133f86 137
+training/distill_model.py
+  s_489abfc3bb66fa::t_d72733df133f86 11
+qa/validation/therapy_bench/review_kit.py
+  s_6e362425156f93::t_c9a95b8bf82882 1-73,80,84-89,95-161
+  s_6e362425156f93::t_0e598db44925eb 74-79,81-83,90-94
+tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_d72733df133f86 571,630
+qa/reports/quality_comparison_system.py
+  s_489abfc3bb66fa::t_d72733df133f86 351
+pipelines/data_processing/tests/test_psydial_adapter.py
+  s_489abfc3bb66fa::t_d72733df133f86 20,27,34,80
+infrastructure/config/config_validator.py
+  s_489abfc3bb66fa::t_d72733df133f86 554
+qa/validation/tests/test_decision_review_kit.py
+  s_6e362425156f93::t_63510cacc1b998 8,79-90,92-108
+  s_6e362425156f93::t_b4be9ef2ec5538 1-7,9-37,39-78
+  s_6e362425156f93::t_c801042b357df0 38,91
+training/parse_transcripts.py
+  s_489abfc3bb66fa::t_d72733df133f86 178,182
+tools/utilities/pipelines/privacy_content_gates.py
+  s_489abfc3bb66fa::t_d72733df133f86 43
+qa/reports/quality_audit_system.py
+  s_489abfc3bb66fa::t_d72733df133f86 990
+qa/testing/platform/patient_psi/test_patient_psi_integration.py
+  s_489abfc3bb66fa::t_d72733df133f86 62
+pipelines/data_processing/academic/test_consolidation.py
+  s_489abfc3bb66fa::t_d72733df133f86 109
+sourcing/tests/test_psydial_adapter.py
+  s_489abfc3bb66fa::t_d72733df133f86 20,27,34,80
+pkg_mera/core/pipelines/processing/stage_slicer.py
+  s_489abfc3bb66fa::t_d72733df133f86 37,48,59,70
+pipelines/data_processing/dataset_adapters/psycheval_adapter.py
+  s_489abfc3bb66fa::t_d72733df133f86 11
+sourcing/academic/test_consolidation.py
+  s_489abfc3bb66fa::t_d72733df133f86 109
+tools/utilities/pipelines/processing/stage_slicer_enhanced.py
+  s_489abfc3bb66fa::t_d72733df133f86 84,100,116,132
+research/consolidation/test_inventory.py
+  s_489abfc3bb66fa::t_d72733df133f86 10,27
+training/annotation/iaa.py
+  s_489abfc3bb66fa::t_d72733df133f86 110,127
+training/auto_categorize_youtube.py
+  s_489abfc3bb66fa::t_d72733df133f86 28
+training/stage1_filters.py
+  s_489abfc3bb66fa::t_d72733df133f86 61
+qa/validation/tests/test_decision_inference.py
+  s_6e362425156f93::t_9d0833fedb2fc3 13,105-111,113-120,122
+  s_6e362425156f93::t_fa0b4f50f17b03 61-68,70-75,77-82,85-88
+  s_6e362425156f93::t_b4be9ef2ec5538 1-12,14-35,37-51,53-60,89-104,123-126
+  s_6e362425156f93::t_5ae26e3fe6cfaf 36,52,69,76,83-84,112,121
+pkg_mera/core/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_d72733df133f86 571,630
+training/eval_boulesis_vs_ornith.py
+  s_489abfc3bb66fa::t_d72733df133f86 320
+pkg_mera/core/pipelines/privacy_content_gates.py
+  s_489abfc3bb66fa::t_d72733df133f86 43
+pkg_mera/core/pipelines/processing/stage_slicer_enhanced.py
+  s_489abfc3bb66fa::t_d72733df133f86 84,100,116,132
+qa/validation/therapy_bench/review_kit.html
+  s_6e362425156f93::t_c9a95b8bf82882 100-118
+  s_b4399831f8228c::t_5aaf4f12e73e32 1-99,119-150
+research/consolidation/inventory.py
+  s_489abfc3bb66fa::t_d72733df133f86 1,5-7,26,52,54,62,75,113,126,209
+research/reverie/soft_injector.py
+  s_489abfc3bb66fa::t_d72733df133f86 172
+training/test_featherless_model.py
+  s_489abfc3bb66fa::t_d72733df133f86 125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "756bbaaf9e519265f50f2c6b2de6318ce7da5430",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_6e362425156f93": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a247ce-451c-7103-bfc1-8e9c9c134e20",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_b4399831f8228c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "814bf1c0-243a-46b9-b4d9-307a75076885",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,126 @@
+pipelines/data_processing/journal/mcp/prompts/__init__.py
+  s_489abfc3bb66fa::t_680eecfa4d9f21 9
+sourcing/journal/mcp/utils/validation.py
+  s_489abfc3bb66fa::t_defd63421ba75b 441-445
+  s_489abfc3bb66fa::t_50dfb16ecac7fb 360,439
+pipelines/data_processing/journal/integration/integration_planning_engine.py
+  s_489abfc3bb66fa::t_430a3bc8605564 157-158,271,390-391
+  s_489abfc3bb66fa::t_680eecfa4d9f21 926-927,929,932
+sourcing/journal/api/middleware/auth.py
+  s_489abfc3bb66fa::t_96f0d2a18d1179 9
+  s_489abfc3bb66fa::t_1ab2dc40145d25 26
+pipelines/data_processing/journal/api/middleware/rate_limit.py
+  s_489abfc3bb66fa::t_c88b6966ae973b 26
+  s_489abfc3bb66fa::t_1ab2dc40145d25 29
+  s_489abfc3bb66fa::t_96f0d2a18d1179 11
+pyproject.toml
+  s_489abfc3bb66fa::t_ce64ef39cd07ed 281-316
+cli/tests/test_auth.py
+  s_489abfc3bb66fa::t_70ed7656836dbb 24
+pipelines/data_processing/journal/documentation/research_logger.py
+  s_489abfc3bb66fa::t_430a3bc8605564 353
+pipelines/data_processing/journal/main.py
+  s_489abfc3bb66fa::t_1ab2dc40145d25 37
+  s_489abfc3bb66fa::t_96f0d2a18d1179 13
+sourcing/journal/acquisition/acquisition_manager.py
+  s_62e6831ce98ed9::t_65e9e2484ffe3f 639-641
+pipelines/data_processing/journal/mcp/utils/rate_limiting.py
+  s_489abfc3bb66fa::t_58c4d6afb7a3ff 16
+pipelines/data_processing/journal/compliance/hipaa_validator.py
+  s_489abfc3bb66fa::t_1ab2dc40145d25 11,60,76
+pipelines/data_processing/journal/mcp/utils/validation.py
+  s_489abfc3bb66fa::t_defd63421ba75b 444-448
+  s_489abfc3bb66fa::t_50dfb16ecac7fb 363,442
+pipelines/data_processing/journal/tests/test_integration.py
+  s_489abfc3bb66fa::t_e6b8084e0b4ae7 8-9,212-213
+pipelines/data_processing/journal/discovery/doaj_client.py
+  s_489abfc3bb66fa::t_96f0d2a18d1179 11
+  s_489abfc3bb66fa::t_1ab2dc40145d25 24
+pipelines/data_processing/journal/cli/config.py
+  s_489abfc3bb66fa::t_1ab2dc40145d25 25
+  s_489abfc3bb66fa::t_96f0d2a18d1179 10
+  s_489abfc3bb66fa::t_5caf3d40c2892c 7
+  s_62e6831ce98ed9::t_65e9e2484ffe3f 86,88
+pipelines/data_processing/journal/models/dataset_models.py
+  s_489abfc3bb66fa::t_1ab2dc40145d25 9,69,75,119,154-155,207,233,255,293
+sourcing/journal/mcp/utils/error_handling.py
+  s_489abfc3bb66fa::t_96f0d2a18d1179 14
+  s_489abfc3bb66fa::t_c88b6966ae973b 48,66
+pipelines/data_processing/journal/integration/pipeline_integrator.py
+  s_489abfc3bb66fa::t_680eecfa4d9f21 631-633,673-675
+sourcing/journal/mcp/prompts/__init__.py
+  s_489abfc3bb66fa::t_680eecfa4d9f21 9
+sourcing/journal/api/models/__init__.py
+  s_489abfc3bb66fa::t_e6b8084e0b4ae7 50-53,57,60,64-66,68,71-77
+pipelines/data_processing/journal/mcp/protocol.py
+  s_489abfc3bb66fa::t_58c4d6afb7a3ff 94,181,201
+sourcing/journal/mcp/resources/__init__.py
+  s_489abfc3bb66fa::t_180861d6822a0b 9
+  s_489abfc3bb66fa::t_680eecfa4d9f21 98
+pipelines/data_processing/journal/api/models/__init__.py
+  s_489abfc3bb66fa::t_e6b8084e0b4ae7 53-56,60,63,67-69,71,74-80
+pipelines/data_processing/journal/api/middleware/auth.py
+  s_489abfc3bb66fa::t_1ab2dc40145d25 26
+  s_489abfc3bb66fa::t_96f0d2a18d1179 9
+pipelines/data_processing/journal/tests/test_cli.py
+  s_489abfc3bb66fa::t_e6b8084e0b4ae7 201
+sourcing/journal/integration/pipeline_integrator.py
+  s_489abfc3bb66fa::t_680eecfa4d9f21 628-630,670-672
+pipelines/data_processing/journal/compliance/license_checker.py
+  s_489abfc3bb66fa::t_b787ba2848dc3e 12
+  s_489abfc3bb66fa::t_c88b6966ae973b 60
+  s_489abfc3bb66fa::t_1ab2dc40145d25 237,247
+pipelines/data_processing/journal/mcp/resources/__init__.py
+  s_489abfc3bb66fa::t_180861d6822a0b 9
+  s_489abfc3bb66fa::t_680eecfa4d9f21 98
+pipelines/data_processing/journal/acquisition/acquisition_manager.py
+  s_62e6831ce98ed9::t_65e9e2484ffe3f 643-645
+pipelines/data_processing/journal/discovery/pubmed_client.py
+  s_489abfc3bb66fa::t_1ab2dc40145d25 25
+  s_489abfc3bb66fa::t_96f0d2a18d1179 11
+sourcing/journal/api/services/command_handler_service.py
+  s_489abfc3bb66fa::t_9680483369dbe9 650-651
+  s_489abfc3bb66fa::t_180861d6822a0b 35,641-643,649
+pipelines/data_processing/journal/api/services/command_handler_service.py
+  s_489abfc3bb66fa::t_180861d6822a0b 35,641-643,649
+  s_489abfc3bb66fa::t_9680483369dbe9 650-651
+sourcing/journal/api/middleware/rate_limit.py
+  s_489abfc3bb66fa::t_1ab2dc40145d25 29
+  s_489abfc3bb66fa::t_96f0d2a18d1179 11
+  s_489abfc3bb66fa::t_c88b6966ae973b 26
+pipelines/data_processing/journal/mcp/utils/error_handling.py
+  s_489abfc3bb66fa::t_96f0d2a18d1179 14
+  s_489abfc3bb66fa::t_c88b6966ae973b 52,70
+pipelines/data_processing/journal/compliance/privacy_verifier.py
+  s_489abfc3bb66fa::t_1ab2dc40145d25 12,72,78,84,91
+sourcing/journal/integration/integration_planning_engine.py
+  s_489abfc3bb66fa::t_680eecfa4d9f21 928-929,931,934
+  s_489abfc3bb66fa::t_430a3bc8605564 157-158,271,390-391
+pipelines/data_processing/journal/api/models/common.py
+  s_489abfc3bb66fa::t_e6b8084e0b4ae7 7,43
+  s_489abfc3bb66fa::t_58c4d6afb7a3ff 59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "83b35a6c184e2d31936e0f5ddc0de25bc6b46d1f",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_62e6831ce98ed9": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "33ce0c88-b3ec-47b4-970f-5d2d9d64383e",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

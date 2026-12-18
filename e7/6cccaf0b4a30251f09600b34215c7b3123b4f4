@@ -1,0 +1,89 @@
+training/launch/judge_eval_run.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 159-162,165-167
+  s_4e02e32570b406::t_64515f27c4a218 37,163-164
+training/probe_new_judges.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 55-61
+  s_4e02e32570b406::t_c8f6cc92e7a590 20,54,62-63
+training/train_optimized.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 126-131,141-146
+  s_4e02e32570b406::t_b92ab438fa5e0a 27,35,125,147
+infrastructure/distributed/checkpoint_cleanup_optimizer.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 656-660
+  s_4e02e32570b406::t_5f713e186bc215 19,655,661
+training/nightmare_fuel_generator.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 365-366
+  s_4e02e32570b406::t_35f70a12388453 50,364,367-368
+training/tiebreak_hr.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 195-199
+  s_4e02e32570b406::t_147e7fcb872044 64,194,200-201
+infrastructure/distributed/resume_orchestrator.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 579-584,588-593
+  s_4e02e32570b406::t_8da648bb32cba2 67-78,176,180,183-188,192-194,196,578,594
+training/build_edge_and_nightmare_dataset.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 188-190,192
+  s_4e02e32570b406::t_17494da79ad644 47,191
+training/tests/test_generation_backend.py
+  s_489abfc3bb66fa::t_c502b41796ecc1 172
+  s_489abfc3bb66fa::t_908d2d3088795a 150
+training/eval_boulesis_vs_ornith.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 532-535,537-538
+  s_4e02e32570b406::t_9683bd4ab3dbee 61,531,536,539-540,546-555
+infrastructure/distributed/test_checkpoint_system.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 123-128,413-419,447-453,497-503,541-546
+  s_4e02e32570b406::t_a286912932dc50 16,122,547
+training/dual_judge.py
+  s_489abfc3bb66fa::t_ddf71761e3ac90 1175-1176
+  s_66dfac7ff7d382::t_b87bfaa2b78209 631,671,741-742,750,752-753,820-821,835-836,845,847-848,1040,1042,1271-1275,1294-1297,1299,1479-1480,1502-1503
+  s_4e02e32570b406::t_ff55adff3ea216 35,618-630,632-643,647-648,652,654,658-659,661,665,670,672-673,708,713,726,731,735,738-740,743-744,749,751,754-755,767,791,811,817-819,822-823,832-834,837-838,844,846,849-850,1041,1052,1168-1174,1181,1191,1196,1201-1211,1214-1215,1217-1219,1266-1267,1270,1276-1277,1293,1298,1311,1478,1481-1482,1501,1504-1505
+infrastructure/distributed/test_auto_resume.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 379-383,438-443,447-452,526-531,584-589,593-598,656-661,776-780
+  s_4e02e32570b406::t_72eb83d8cec67f 29,378,781
+training/probe_secondary_judge.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 114-119
+  s_4e02e32570b406::t_a9c395fd1eea5f 34,113,120-121
+infrastructure/distributed/checkpoint_system.py
+  s_66dfac7ff7d382::t_b87bfaa2b78209 541-545,608-613,635-641
+  s_4e02e32570b406::t_dcbf5678a6d84d 52-73,246,540,546,552,555-557,561,563-567,571,607,642
+training/generation_backend.py
+  s_4e02e32570b406::t_17613af46dba44 90-99,311,333,339,357,369,371-372,374-378,415
+training/reward_score.py
+  s_4e02e32570b406::t_5f459b5b4d7ec9 45-46,48-50,53-57,64-65,67,77
+training/tests/test_dual_judge.py
+  s_4e02e32570b406::t_dfb2ff88f3746c 37,1135,1140-1144
+training/tests/test_reward_score.py
+  s_4e02e32570b406::t_7df3e96d1a5f47 55,72,80-84,88-94
+training/training_optimizer.py
+  s_4e02e32570b406::t_4dda7473eb0b48 70-81,83,88-89,94-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e76cccaf0b4a30251f09600b34215c7b3123b4f4",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_4e02e32570b406": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "8987d715-0567-48a3-affd-9e8032a06241",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_66dfac7ff7d382": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "158d1e05-1d4b-4687-bd59-78a51407a886",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

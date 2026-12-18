@@ -1,0 +1,83 @@
+cli/config.py
+  s_9fe218239c6522::t_7587750d772031 663-664
+cli/tests/__init__.py
+  s_9fe218239c6522::t_e3a3ae16b4c1d3 16
+cli/utils.py
+  s_9fe218239c6522::t_6bd6e0fafe549e 338-342
+data/synthetic/wrapper/pal_framework/test_generate_dpo_pairs.py
+  s_9fe218239c6522::t_929e3427cdd7a3 115
+inference/api/mcp_server/memory_server.py
+  s_9fe218239c6522::t_5fd5a74ded7e93 60
+inference/api/memory/null_memory.py
+  s_9fe218239c6522::t_7d9da7ae633ea9 27-29
+inference/deployment/production_launch_coordination.py
+  s_9fe218239c6522::t_05edaa76b57cca 410-412
+infrastructure/qa/production_certification.py
+  s_9fe218239c6522::t_88772b7f52772f 540
+models/pixel_base_model.py
+  s_9fe218239c6522::t_8ca7db6a914873 24
+pipelines/data_processing/academic/__init__.py
+  s_9fe218239c6522::t_eccda8a9b5a2b2 77-78
+pipelines/data_processing/youtube/quality.py
+  s_9fe218239c6522::t_eb5bfd84a89b7e 349,351
+pkg_mera/core/pipelines/processing/stage_slicer.py
+  s_9fe218239c6522::t_5c5a402692f2ff 149,158
+pkg_mera/core/pipelines/processing/stage_slicer_enhanced.py
+  s_9fe218239c6522::t_d4314dbf46daa6 291,300
+pyproject.toml
+  s_9fe218239c6522::t_3325c309089b3b 638,641-642,644,647-649,652,654-657
+qa/reports/quality_distribution_analyzer.py
+  s_9fe218239c6522::t_000d2c88ffd88a 258
+qa/reports/tier_distribution_optimizer.py
+  s_9fe218239c6522::t_738c65668a21d1 329
+qa/testing/test_processing_components.py
+  s_9fe218239c6522::t_4feaff1dacbc24 377
+qa/validation/enhanced_safety_filter.py
+  s_9fe218239c6522::t_faefd602aaa3d5 1056
+qa/validation/inference_safety_filter.py
+  s_9fe218239c6522::t_013acf953d9971 609
+research/base.py
+  s_9fe218239c6522::t_ffb1563b864c65 71,75,77
+research/null_memory.py
+  s_9fe218239c6522::t_10068432644695 32-34
+sourcing/academic/__init__.py
+  s_9fe218239c6522::t_8737ebd416392e 82-83
+tests/test_processing_components.py
+  s_9fe218239c6522::t_fd86b0448905cb 377
+tools/scripts/enhanced_safety_validation.py
+  s_9fe218239c6522::t_818a8738036320 554-556
+tools/scripts/safety_validation_system.py
+  s_9fe218239c6522::t_708bb1525c9da6 434-436
+tools/scripts/test_api_authentication.py
+  s_9fe218239c6522::t_58635ff7cb92ca 14
+tools/utilities/patient_psi/engine.py
+  s_9fe218239c6522::t_73774e9de6a56c 254-256
+tools/utilities/pipelines/processing/stage_slicer_enhanced.py
+  s_9fe218239c6522::t_d2478e675fa719 291,300
+training/probe_arc_writer.py
+  s_9fe218239c6522::t_ad90ca9ddc43ee 204
+training/reconstruct_missing_plans.py
+  s_9fe218239c6522::t_a237949399d29d 841
+training/scripts/sprint8/fsdp2_trial.py
+  s_9fe218239c6522::t_b0d15fa9356dd5 145
+training/stage1_filters.py
+  s_9fe218239c6522::t_9dc1ae0a3f2ffb 249
+training/tests/test_llm_quality_judge.py
+  s_9fe218239c6522::t_4dbb228a231254 188
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e70c96e4f7d8db2cdcde7ebf827883f4adbbba6",
+  "prompts": {},
+  "sessions": {
+    "s_9fe218239c6522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "302b223a-e997-4f42-b9b3-3318e856d0e9",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

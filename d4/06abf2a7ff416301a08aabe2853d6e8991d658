@@ -1,0 +1,39 @@
+.github/workflows/container-build.yml
+  s_117a4e78e5e352::t_5494a6748632cf 148
+  s_117a4e78e5e352::t_e242467cbd7855 185
+  s_117a4e78e5e352::t_d98326eb8c5a8f 153
+infrastructure/qa/performance_validation_suite.py
+  s_117a4e78e5e352::t_2e3511611a0712 44-47
+infrastructure/helm/deploy.sh
+  s_117a4e78e5e352::t_0c394b4218558b 15-22
+infrastructure/distributed/CHECKPOINT_SYSTEM_README.md
+  s_117a4e78e5e352::t_3263b3441f57bf 313,316
+infrastructure/qa/clinical_safety_certifier.py
+  s_117a4e78e5e352::t_97c32297477361 38-41
+infrastructure/distributed/partial_result_recovery.py
+  s_117a4e78e5e352::t_82c6999afe5221 71-76
+infrastructure/distributed/checkpoint_system.py
+  s_117a4e78e5e352::t_5176d4ce0850df 120-123
+infrastructure/database/conversation_database.py
+  s_117a4e78e5e352::t_2358494563741b 33-34
+infrastructure/qa/validation_quality_assurance/integration_testing_system.py
+  s_117a4e78e5e352::t_8008a4e281dae1 22-23
+infrastructure/qa/validation_quality_assurance/validation_quality_assurance_system.py
+  s_117a4e78e5e352::t_63c26cb8df893d 14,24-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d406abf2a7ff416301a08aabe2853d6e8991d658",
+  "prompts": {},
+  "sessions": {
+    "s_117a4e78e5e352": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "25717a96-1eda-467a-9eb5-99e89de64d15",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": null
+    }
+  }
+}

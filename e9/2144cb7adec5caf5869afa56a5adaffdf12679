@@ -1,0 +1,92 @@
+tools/scripts/monitor_sweep.py
+  s_c9e625e37b75dd::t_9ba1642e7548c8 14
+  s_c9e625e37b75dd::t_10be589ce36c66 15
+tools/scripts/full_ai_sweep_s3.py
+  s_c9e625e37b75dd::t_9ba1642e7548c8 7
+  s_c9e625e37b75dd::t_850cad13b5cbd4 8
+tools/scripts/rebuild_contextual_dataset.py
+  s_c9e625e37b75dd::t_9ba1642e7548c8 14
+  s_c9e625e37b75dd::t_9451911e248fc9 15
+tools/scripts/validate_deployment_readiness.py
+  s_c9e625e37b75dd::t_9ba1642e7548c8 14
+  s_c9e625e37b75dd::t_2f334428bd93df 15-16
+tools/scripts/acquire_therapeutic_datasets.py
+  s_c9e625e37b75dd::t_9ba1642e7548c8 13
+  s_c9e625e37b75dd::t_8a4a725630e2b9 14
+tools/scripts/dataset_sync_verification.py
+  s_c9e625e37b75dd::t_9ba1642e7548c8 14
+  s_c9e625e37b75dd::t_d942ffe18aac8f 15-16
+tools/scripts/dataset_usage_tracker.py
+  s_c9e625e37b75dd::t_9ba1642e7548c8 15
+  s_c9e625e37b75dd::t_d6586da4c63f1b 16-17
+tools/scripts/dataset_validation.py
+  s_c9e625e37b75dd::t_9ba1642e7548c8 16
+  s_c9e625e37b75dd::t_1ecbf7a465f9b0 17-18
+tools/scripts/emergency_s3_migration.py
+  s_c9e625e37b75dd::t_9ba1642e7548c8 6
+  s_c9e625e37b75dd::t_811bee2454e5fc 7
+tools/scripts/bridge_orchestrator_to_lightning.py
+  s_c9e625e37b75dd::t_7bc49ecd1e5b42 15
+tools/scripts/dataset_deduplication.py
+  s_c9e625e37b75dd::t_d9183a24f9bf50 15-16
+tools/scripts/dataset_deduplication_rclone.py
+  s_c9e625e37b75dd::t_eb8ff87ba5c360 16,20
+tools/scripts/dataset_quality_scorer.py
+  s_c9e625e37b75dd::t_a96413651d5158 13-14
+tools/scripts/dataset_quality_scorer_rclone.py
+  s_c9e625e37b75dd::t_27afd225467877 14,18
+tools/scripts/dataset_sync_verification_rclone.py
+  s_c9e625e37b75dd::t_bc9d5a67d152cc 14,20
+tools/scripts/dataset_validation_rclone.py
+  s_c9e625e37b75dd::t_7ed1d3e6eac023 14,19
+tools/scripts/debug_refined_agent.py
+  s_c9e625e37b75dd::t_af6bd695ef0214 11
+tools/scripts/deploy_to_lightning.py
+  s_c9e625e37b75dd::t_219c2784d50be3 21,24,30
+tools/scripts/enhance_dataset_registry.py
+  s_c9e625e37b75dd::t_ce16a7d861515a 13
+tools/scripts/fixed_refined_agent.py
+  s_c9e625e37b75dd::t_3ca743be0e96db 12
+tools/scripts/lightning_h100_deployment.py
+  s_c9e625e37b75dd::t_2b762b67785728 18
+tools/scripts/monitor_processing.py
+  s_c9e625e37b75dd::t_c3f0d35ee76649 11
+tools/scripts/multi_dataset_intelligent_pipeline.py
+  s_c9e625e37b75dd::t_eb1b2c5f13fa94 27
+tools/scripts/orchestrate_registry_enhancements.py
+  s_c9e625e37b75dd::t_3bf5d52904cedc 15
+tools/scripts/process_all_datasets.py
+  s_c9e625e37b75dd::t_2712d7a3476cfe 15
+tools/scripts/refined_intelligent_agent.py
+  s_c9e625e37b75dd::t_ffa5b872e5d9d3 11
+tools/scripts/run_safety_validation.py
+  s_c9e625e37b75dd::t_b4ccaa468dcf39 23-24
+tools/scripts/run_security_tests.py
+  s_c9e625e37b75dd::t_003a054cff1db7 20,26
+tools/scripts/security_config_validator.py
+  s_c9e625e37b75dd::t_275f4e9c1fbd91 7
+tools/scripts/test_api_authentication.py
+  s_c9e625e37b75dd::t_cf88f68aed89fc 18
+tools/scripts/test_full_segment.py
+  s_c9e625e37b75dd::t_0d684346d2e885 11
+tools/scripts/update_domains.py
+  s_c9e625e37b75dd::t_79afdd5e6f8d2e 8
+tools/scripts/update_registry_paths.py
+  s_c9e625e37b75dd::t_7c7630ca39cac5 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e92144cb7adec5caf5869afa56a5adaffdf12679",
+  "prompts": {},
+  "sessions": {
+    "s_c9e625e37b75dd": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "4a3385e0-4f7a-4808-86e7-fd4fe93eb576",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+monitoring/test_feedback_to_metrics_bridge.py
+  s_b33e731578a75c::t_2b061a2f2fd40b 10
+qa/reports/interactive_dashboard_system.py
+  s_b33e731578a75c::t_2ac316a14bfd08 626
+qa/reports/launch_interactive_dashboards.py
+  s_b33e731578a75c::t_30ee1e3073a6e8 11
+pkg_mera/platform/mental_ift_orchestrator.py
+  s_b33e731578a75c::t_40b58aaf0c55b0 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "36331a816cc6969420b9edefb99d90ffeff369e7",
+  "prompts": {},
+  "sessions": {
+    "s_b33e731578a75c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "58a239c0-ca5a-47e7-a722-91fc0d631ca4",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+sourcing/journal/mcp/tools/executor.py
+  s_489abfc3bb66fa::t_c931a3576d2d7c 14
+sourcing/journal/api/routers/training_global.py
+  s_489abfc3bb66fa::t_c931a3576d2d7c 12
+sourcing/journal/mcp/server.py
+  s_489abfc3bb66fa::t_25efdb81fa7ac2 48
+sourcing/journal/mcp/utils/__init__.py
+  s_489abfc3bb66fa::t_c931a3576d2d7c 7
+sourcing/journal/api/routers/training.py
+  s_489abfc3bb66fa::t_c931a3576d2d7c 12
+sourcing/journal/mcp/tools/acquisition.py
+  s_489abfc3bb66fa::t_c931a3576d2d7c 10
+sourcing/journal/api/dependencies.py
+  s_489abfc3bb66fa::t_25efdb81fa7ac2 116
+sourcing/journal/documentation/__init__.py
+  s_489abfc3bb66fa::t_25efdb81fa7ac2 7-9
+training/tests/test_converter_role_boundaries.py
+  s_489abfc3bb66fa::t_7c8f67db2f8cd8 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e08353d0d715f12d2b031a87984cf1dd2a874d9c",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

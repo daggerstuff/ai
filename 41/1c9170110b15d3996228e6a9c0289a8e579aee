@@ -1,0 +1,37 @@
+pipelines/data_processing/sourcing/scripts/extract_github_repos.py
+  s_489abfc3bb66fa::t_0ce7a528421ea4 27
+  s_489abfc3bb66fa::t_d11bb712e93a98 119-124
+pipelines/data_processing/dataset_adapters/github_repo_adapter.py
+  s_489abfc3bb66fa::t_85703a84b30b7f 29,477-486,498,508,511-516
+sourcing/tests/test_github_repo_adapter.py
+  s_489abfc3bb66fa::t_d11bb712e93a98 129
+  s_489abfc3bb66fa::t_17ee96bc63c619 27
+sourcing/academic.py
+  s_489abfc3bb66fa::t_7f2f55bccc7a30 804-813
+pipelines/data_processing/tests/test_github_repo_adapter.py
+  s_489abfc3bb66fa::t_17ee96bc63c619 27
+  s_489abfc3bb66fa::t_d11bb712e93a98 129
+pyproject.toml
+  s_489abfc3bb66fa::t_7dc8d15c269a37 756-763
+  s_489abfc3bb66fa::t_679f6d919b4a01 702,900
+sourcing/scripts/extract_github_repos.py
+  s_489abfc3bb66fa::t_d11bb712e93a98 27,119-124
+sourcing/dataset_adapters/github_repo_adapter.py
+  s_489abfc3bb66fa::t_85703a84b30b7f 29,477-486,498,508,511-516
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "411c9170110b15d3996228e6a9c0289a8e579aee",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

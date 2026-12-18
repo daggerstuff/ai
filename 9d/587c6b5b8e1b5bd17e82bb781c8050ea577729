@@ -1,0 +1,20 @@
+tools/utilities/platform/pixelated_empathy_core.py
+  s_489abfc3bb66fa::t_898da433a5a555 18
+  s_489abfc3bb66fa::t_e2266c7d86b661 1,3-6,9-17,19-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9d587c6b5b8e1b5bd17e82bb781c8050ea577729",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

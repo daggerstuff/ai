@@ -1,0 +1,53 @@
+pipelines/data_processing/journal/discovery/doaj_client.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 296
+training/distill_model.py
+  s_0506f5b907c462::t_9f54ca03961c3b 384
+qa/reports/quality_performance_optimizer.py
+  s_489abfc3bb66fa::t_62de691aa005c0 243-245
+pipelines/data_processing/journal/tests/test_acquisition_manager.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 76
+pipelines/data_processing/journal/tests/test_evaluation_engine.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 63,94,123
+pipelines/data_processing/journal/discovery/metadata_parser.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 148,155
+pipelines/data_processing/journal/discovery/pubmed_client.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 339
+pipelines/data_processing/journal/tests/conftest.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 43,63,83
+pipelines/data_processing/journal/discovery/repository_clients.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 542
+pipelines/data_processing/journal/tests/mcp/test_resources.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 2,92,96,103
+pipelines/data_processing/journal/tests/test_research_orchestrator.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 31
+pipelines/data_processing/journal/tests/mcp/test_tools.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 1,149
+pipelines/data_processing/journal/tests/test_dataset_models.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 7,30,43,57,71,85,99,116,131
+pipelines/data_processing/journal/tests/test_e2e.py
+  s_489abfc3bb66fa::t_81027e92ff6f80 96,255,384
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fddc65f6fc34417bbdef5d42e4fd881f20f32df8",
+  "prompts": {},
+  "sessions": {
+    "s_0506f5b907c462": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c9eea8eb-9809-48e8-b9df-b8f90eeab4e8",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

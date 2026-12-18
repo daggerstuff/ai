@@ -1,0 +1,21 @@
+annotation/api/schemas.py
+  s_4f7e594b3c426b::t_fbe98c780bcb2f 7,39,60,102,118
+annotation/api/main.py
+  s_4f7e594b3c426b::t_fbe98c780bcb2f 7,30-39,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d046e56453f0bcb4616b989665b7a436499235ca",
+  "prompts": {},
+  "sessions": {
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+tests/test_pipeline_orchestrator.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 58
+  s_489abfc3bb66fa::t_f169d4a29332b6 57
+qa/testing/test_transcript_corrector.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 9-12,14-19,25-28,30-36,38-42
+  s_489abfc3bb66fa::t_4dd76dfc32ebf0 6-8
+  s_489abfc3bb66fa::t_7ca008e15048f9 13
+  s_489abfc3bb66fa::t_cd6907fb721142 22-24
+  s_489abfc3bb66fa::t_9bc671ad5a8534 29
+qa/validation/tests/test_decision_inference.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 101
+  s_489abfc3bb66fa::t_c725e0a0a941ff 102
+data/synthetic/wrapper/pal_framework/test_lint_dpo_dataset.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 93,101
+  s_489abfc3bb66fa::t_195e1814051766 94
+  s_489abfc3bb66fa::t_cef3b99ea4fa17 102
+tests/test_crisis_intervention_detector.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 62
+  s_489abfc3bb66fa::t_95900ef62d0817 61
+data/synthetic/wrapper/pal_framework/test_meddies_adapter.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 115
+  s_489abfc3bb66fa::t_e87d49a14d0063 116
+tests/test_safety_ethics_validator.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 58
+  s_489abfc3bb66fa::t_a2d9f362b8ff09 57
+data/synthetic/wrapper/pal_framework/test_pal_pipeline_integration.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 315,319,329,364,366,370,393,395,397,413,415,452,462,470,478,648,766,768,770
+  s_489abfc3bb66fa::t_2085273f75a453 316-317
+  s_489abfc3bb66fa::t_3a11f9c1087649 320
+  s_489abfc3bb66fa::t_ab11c91dda0fa4 330
+  s_489abfc3bb66fa::t_11b6163332c207 365
+  s_489abfc3bb66fa::t_6a52672a97f133 367
+  s_489abfc3bb66fa::t_69eb3c4e7ecfc0 371
+  s_489abfc3bb66fa::t_bcadc99d2140f9 394
+  s_489abfc3bb66fa::t_d937a24186f4be 396
+  s_489abfc3bb66fa::t_6ebcb92f16ed63 398
+  s_489abfc3bb66fa::t_049f28faa93507 414
+  s_489abfc3bb66fa::t_f5581e7c146df2 416
+  s_489abfc3bb66fa::t_5d69b06735539e 453
+  s_489abfc3bb66fa::t_2a99ce0b02cb34 463
+  s_489abfc3bb66fa::t_c8c87726f43c11 471
+  s_489abfc3bb66fa::t_9c43ef31b5f5da 479
+  s_489abfc3bb66fa::t_e8c3302aa40eaf 649
+  s_489abfc3bb66fa::t_e42dc84b2b0ec9 767
+  s_489abfc3bb66fa::t_fabf188c9dd2b0 769
+  s_489abfc3bb66fa::t_89fae634880bab 771
+tests/pipelines/test_unsloth_finetune.py
+  s_489abfc3bb66fa::t_ea334835dad7ea 83-86
+  s_489abfc3bb66fa::t_93424a662e284b 54
+training/tests/test_llm_quality_judge.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 623,625
+  s_489abfc3bb66fa::t_3225046baa0095 624
+  s_489abfc3bb66fa::t_abba6f3bdf6dcf 626
+tests/test_analytics_dashboard.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 58
+  s_489abfc3bb66fa::t_868c0ffcd349c0 57
+tests/safety/test_hackathon_safety_processor.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 272
+  s_489abfc3bb66fa::t_a7b3b8d25c2ce5 273
+qa/testing/utils/test_transcript_corrector.py
+  s_489abfc3bb66fa::t_88dc6a4e0c3e37 137
+  s_489abfc3bb66fa::t_bd3e3613e97b36 10-11,13-16,22-23,25-26,28-31,33-34,40-42,45-46,48-49,56-57,59-60,62-63,69-70,92-97,104-110,136,138-139,141-143,145-146,148-150
+  s_489abfc3bb66fa::t_2192aa247d0cb6 7-9
+  s_489abfc3bb66fa::t_189ad5e6a2eede 19-21
+  s_489abfc3bb66fa::t_ce38dbb272d4ee 24
+  s_489abfc3bb66fa::t_8ccf2e76b480a1 37-39
+  s_489abfc3bb66fa::t_7129468467809f 43-44
+  s_489abfc3bb66fa::t_1a080b737a5142 53-55
+  s_489abfc3bb66fa::t_c3ab96d1706be0 90-91
+  s_489abfc3bb66fa::t_6ba8c238f63070 101-103
+  s_489abfc3bb66fa::t_35064ada9da34f 133-135
+data/synthetic/wrapper/pal_framework/test_generate_selection_dataset.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 82
+  s_489abfc3bb66fa::t_97d26424efa9bd 83
+tests/test_therapeutic_response_generator.py
+  s_489abfc3bb66fa::t_bd3e3613e97b36 43
+  s_489abfc3bb66fa::t_85d3326a2788ac 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fad51386b842431df011ace6e512ba3bd1a22db7",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

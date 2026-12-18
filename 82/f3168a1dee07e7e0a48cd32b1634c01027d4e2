@@ -1,0 +1,92 @@
+training/pal_dataloader.py
+  s_489abfc3bb66fa::t_7a672c3cf8797e 38-43,45
+training/train_moe_h100.py
+  s_489abfc3bb66fa::t_64ecf465c77794 13,36-37
+  s_489abfc3bb66fa::t_7ecc7c78796c9e 32
+  s_489abfc3bb66fa::t_25a9161f5e7a3b 33-35,38-39,68,90,144,183,368,501,516,532-533
+sourcing/research_system/config.py
+  s_489abfc3bb66fa::t_1b7dc5c04eb854 10,254-257,270-271,273,286-287
+qa/validation/content_filter.py
+  s_489abfc3bb66fa::t_7ecc7c78796c9e 15
+  s_489abfc3bb66fa::t_a8ab303cbdc989 30,38
+qa/validation/enhanced_safety_filter.py
+  s_489abfc3bb66fa::t_7ecc7c78796c9e 15
+  s_489abfc3bb66fa::t_b05f03b73f1899 28,30,35
+pkg_mera/core/pipelines/pipeline_observability.py
+  s_489abfc3bb66fa::t_5e7d3404d389a4 659-664,672-674
+  s_489abfc3bb66fa::t_dd65eeabf1735d 29
+inference/api/mcp_server/fastmcp_shared.py
+  s_489abfc3bb66fa::t_ec365471b75a1d 7,27-32,43-44,46
+inference/api/inference_server.py
+  s_489abfc3bb66fa::t_45cc61c34d6cac 45
+  s_489abfc3bb66fa::t_093636f57df272 36,94
+rag/nemotron_rag.py
+  s_489abfc3bb66fa::t_7dd55644990673 37,46-78,80
+cli/config.py
+  s_489abfc3bb66fa::t_e217873961e437 11
+  s_489abfc3bb66fa::t_bbe3868deb07ac 670-673,678-680,685
+research/letta_code_client.py
+  s_489abfc3bb66fa::t_accee5854798f4 27,627-630,634-637
+research/letta_client.py
+  s_489abfc3bb66fa::t_6944e70e64cb46 308-311,316-318
+  s_489abfc3bb66fa::t_8604cc4dfe8153 19
+tools/utilities/pipelines/pipeline_observability.py
+  s_489abfc3bb66fa::t_dd65eeabf1735d 29
+  s_489abfc3bb66fa::t_5e7d3404d389a4 661-666,674-676
+training/train_optimized.py
+  s_489abfc3bb66fa::t_7ecc7c78796c9e 12
+  s_489abfc3bb66fa::t_64ecf465c77794 39-51,105,228,268-269
+inference/api/pixel_inference_service.py
+  s_489abfc3bb66fa::t_460c76da3ef430 965,978-980,998,1003-1004
+  s_489abfc3bb66fa::t_8b8494ea4b8921 1005
+inference/api/memory/memory_manager.py
+  s_489abfc3bb66fa::t_30672141ffb906 16
+  s_489abfc3bb66fa::t_ec365471b75a1d 398-401,421,430,434
+pipelines/data_processing/research_system/config.py
+  s_489abfc3bb66fa::t_1b7dc5c04eb854 10,254-257,270-271,273,286-287
+qa/testing/test_mcp_stdio_server.py
+  s_489abfc3bb66fa::t_51e151accc9926 10
+infrastructure/database/cms_connection_manager.py
+  s_489abfc3bb66fa::t_d2084182df78d2 17,409-413,418-421,426-428
+research/dream_memory_store.py
+  s_489abfc3bb66fa::t_275b29f12495ec 359-360
+  s_489abfc3bb66fa::t_f191c934a0b9cf 194-199,204-205,216-217,219
+  s_489abfc3bb66fa::t_8b8494ea4b8921 193
+  s_489abfc3bb66fa::t_accee5854798f4 19
+tools/utilities/torch_proxy.py
+  s_489abfc3bb66fa::t_a0003e412d0c92 9,12-16,19-21,23-24,27-28,30,33-34
+inference/api/index.py
+  s_489abfc3bb66fa::t_554edbc50d0225 76-77,82,103,109-111
+inference/api/sentry_logging.py
+  s_489abfc3bb66fa::t_20a27d3fdb31ef 7,15-18,62,76
+tools/utilities/common/rate_limiter.py
+  s_489abfc3bb66fa::t_0392faf88c986d 25,263-267,271-275,280-281
+inference/api/embedding_agent/app.py
+  s_489abfc3bb66fa::t_ba2f988ae3801d 45-47,56,60-61,81-83,491
+inference/api/defense_service.py
+  s_489abfc3bb66fa::t_390dc1824b8ed5 25-29,94-95,118-119,133,141,145
+  s_489abfc3bb66fa::t_8b8494ea4b8921 24
+  s_489abfc3bb66fa::t_ffde37f6f31e9a 9
+inference/api/mcp_server/mcp_stdio_server.py
+  s_489abfc3bb66fa::t_8b8494ea4b8921 32
+  s_489abfc3bb66fa::t_51e151accc9926 11,33-36,41-42,45,47
+inference/api/pal_inference_service.py
+  s_489abfc3bb66fa::t_4e779da510d782 223,234,247
+  s_489abfc3bb66fa::t_ad4bfaff033204 267,269-272,279-280,284,297-298,302,317-318,322
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "82f3168a1dee07e7e0a48cd32b1634c01027d4e2",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

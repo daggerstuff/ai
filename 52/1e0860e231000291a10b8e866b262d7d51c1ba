@@ -1,0 +1,34 @@
+research/reflection/reflexion.py
+  s_489abfc3bb66fa::t_adca2a3b5aa481 128
+qa/validation/diagnosis_arena/pipeline.py
+  s_489abfc3bb66fa::t_adca2a3b5aa481 78
+training/ollama_judge.py
+  s_489abfc3bb66fa::t_adca2a3b5aa481 106
+sourcing/dataset_adapters/reddit_mental_nlp_adapter.py
+  s_489abfc3bb66fa::t_adca2a3b5aa481 149,165,167
+pipelines/data_processing/dataset_adapters/reddit_mental_nlp_adapter.py
+  s_489abfc3bb66fa::t_adca2a3b5aa481 149,165,167
+qa/reports/dataset_performance_impact_analyzer.py
+  s_489abfc3bb66fa::t_adca2a3b5aa481 985
+tools/performance/inference_benchmark.py
+  s_489abfc3bb66fa::t_adca2a3b5aa481 250-251
+training/annotation/iaa.py
+  s_489abfc3bb66fa::t_51d700f4351a19 574
+  s_489abfc3bb66fa::t_adca2a3b5aa481 531,551,560,565-566,572-573
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "521e0860e231000291a10b8e866b262d7d51c1ba",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

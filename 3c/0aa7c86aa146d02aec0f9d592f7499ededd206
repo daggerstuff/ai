@@ -1,0 +1,19 @@
+qa/testing/test_dataset_persistence.py
+  s_117a4e78e5e352::t_1e6d64e62fc753 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3c0aa7c86aa146d02aec0f9d592f7499ededd206",
+  "prompts": {},
+  "sessions": {
+    "s_117a4e78e5e352": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "25717a96-1eda-467a-9eb5-99e89de64d15",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

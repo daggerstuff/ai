@@ -1,0 +1,35 @@
+qa/testing/test_extraction_modules.py
+  s_4f7e594b3c426b::t_91f2794f129044 603
+tools/utilities/platform/patient_psi/__init__.py
+  s_4f7e594b3c426b::t_d5a350e51ba9b9 8
+tools/scripts/extract_therapist_voice.py
+  s_4f7e594b3c426b::t_19b47dbb360093 22,34-36
+qa/testing/test_vertical_fidelity_stack.py
+  s_4f7e594b3c426b::t_81829f214bd54e 139,200
+qa/testing/test_jit_scenario_injector.py
+  s_4f7e594b3c426b::t_81829f214bd54e 108,119,136,146,157,168,176,186,198,211,223,264,274,285,289,314,318,336
+pyproject.toml
+  s_4f7e594b3c426b::t_3f81c5ef057c16 296-299
+conftest.py
+  s_4f7e594b3c426b::t_7b1721c85fe843 36-38
+tools/scripts/extraction_io.py
+  s_4f7e594b3c426b::t_19b47dbb360093 16-17
+tools/utilities/patient_psi/__init__.py
+  s_4f7e594b3c426b::t_d5a350e51ba9b9 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5ada702f24bc65c3c4567b666be850579933205f",
+  "prompts": {},
+  "sessions": {
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

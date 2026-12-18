@@ -1,0 +1,18 @@
+pyproject.toml
+  h_07d84030f79d30 249,255
+training/launch/judge_eval_run.py
+  h_07d84030f79d30 37
+training/tests/test_judge_eval_run.py
+  h_07d84030f79d30 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cee6bf61319b1cd5b2c83c9685ad0d2097454152",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

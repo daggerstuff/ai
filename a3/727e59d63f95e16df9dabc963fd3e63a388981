@@ -1,0 +1,29 @@
+tools/utilities/pipelines/test_privacy_content_gates.py
+  s_e798dced8a03a6::t_fb6a55fdd7e8f5 48-49,56,60-61,67-69,71
+  s_e798dced8a03a6::t_2c631905567295 62-64,70,72-74
+  s_e798dced8a03a6::t_9e71c68dbd5e72 47,50-52
+research/test_api.py
+  s_e798dced8a03a6::t_4aff49aff1b1ae 301-303,320,322-325,327,336
+  s_e798dced8a03a6::t_54fbb58eeab126 95-97,100,107-116
+  s_e798dced8a03a6::t_7ee35a13d501db 326
+  s_e798dced8a03a6::t_cd66405d810829 117-118
+  s_e798dced8a03a6::t_f306f656e40a31 332-335
+  s_e798dced8a03a6::t_2c935c72647206 238-239,246-247,249,259
+  s_e798dced8a03a6::t_81c6523b444981 241-242,260-263
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a3727e59d63f95e16df9dabc963fd3e63a388981",
+  "prompts": {},
+  "sessions": {
+    "s_e798dced8a03a6": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "e085870a-cd71-4a2d-82af-bf34edbeeb0a",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": null
+    }
+  }
+}

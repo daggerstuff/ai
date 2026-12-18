@@ -1,0 +1,61 @@
+inference/deployment/config/config_tracker.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 475,481
+infrastructure/distributed/quality_validation_cache.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 86,93,96
+pipelines/ingestion_deduplication.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 83
+tools/scripts/multi_dataset_intelligent_pipeline.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 219
+infrastructure/qa/validation_quality_assurance/validation_quality_assurance_system.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 484
+inference/api/techdeck_integration/communication/bias_integration.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 424
+inference/deployment/qa/validation_quality_assurance/validation_quality_assurance_system.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 488
+sourcing/research_system/source_discovery/base_client.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 193
+qa/reports/explainability/model_explainability.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 796
+qa/testing/test_ingestion_deduplication.py
+  s_618129f52c4a1b::t_0d67374fe4772d 70,76,82
+inference/deployment/distributed/quality_validation_cache.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 86,93,96
+infrastructure/distributed/quality_validator.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 770
+monitoring/observability.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 365,582
+qa/reports/quality_analytics_dashboard_v2.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 113
+monitoring/explainability/model_explainability.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 796
+tools/scripts/clean_final_dataset.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 50
+inference/deployment/distributed/quality_validator.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 770
+infrastructure/config/config_tracker.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 475,481
+inference/deployment/deployment_manager.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 345
+inference/api/embedding_agent/service.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 211
+pipelines/data_processing/research_system/source_discovery/base_client.py
+  s_618129f52c4a1b::t_fe92f9d7f45e92 193
+training/configs/stage_configs/config_tracker.py
+  s_618129f52c4a1b::t_35b34edfd150fa 489,495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ac7dbceda96fc894b886567c3ef2def9e401d707",
+  "prompts": {},
+  "sessions": {
+    "s_618129f52c4a1b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e145a439-e003-449a-9a1f-252c3d1bf516",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

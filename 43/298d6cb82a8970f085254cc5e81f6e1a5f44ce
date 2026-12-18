@@ -1,0 +1,19 @@
+scripts/ci/check_duplicate_python_modules.py
+  s_618129f52c4a1b::t_94483c8738a97a 169-178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "43298d6cb82a8970f085254cc5e81f6e1a5f44ce",
+  "prompts": {},
+  "sessions": {
+    "s_618129f52c4a1b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e145a439-e003-449a-9a1f-252c3d1bf516",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

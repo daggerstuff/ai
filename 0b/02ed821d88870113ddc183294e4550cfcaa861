@@ -1,0 +1,54 @@
+cli/tests/test_config.py
+  s_887f254385b102::t_96c93f32aa250b 8
+  s_887f254385b102::t_1c51dd9658de2b 167-198
+cli/config.py
+  s_887f254385b102::t_3bbbc02a980f9b 320
+  s_887f254385b102::t_a716b88acc1d9f 483,487-488,499-507,510
+cli/tests/test_auth.py
+  s_887f254385b102::t_7d3e8a5011ff07 5-6
+  s_887f254385b102::t_f3f68c464e6abb 165-209
+cli/auth.py
+  s_887f254385b102::t_bda362510f0373 323-326,340-341,349-363
+  s_887f254385b102::t_2b5cef7f897873 331
+  s_887f254385b102::t_f4b2bf1c1e6d3b 284-286,288,291-295
+  s_887f254385b102::t_93223769cc62ad 296
+sourcing/scripts/download_all.py
+  s_887f254385b102::t_0f73def4e3340b 16,18,32-40
+  s_6e362425156f93::t_fc2cd3a5825cfb 28,41-42
+cli/commands/auth.py
+  s_887f254385b102::t_b5224295ed1a41 407
+  s_887f254385b102::t_58d95e0f813895 199
+  s_887f254385b102::t_de0a65a4b08966 184
+  s_887f254385b102::t_5daa560b9df6dc 15
+  s_887f254385b102::t_cb674a97134d8f 67
+training/mental_ift_trainer.py
+  s_887f254385b102::t_d5626a4acadb35 132-136,138-139
+cli/commands/config.py
+  s_887f254385b102::t_9b39cdb6d38898 427-432
+  s_887f254385b102::t_40f574a335ad67 577-579
+  s_887f254385b102::t_b1c08e041c3773 524
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0b02ed821d88870113ddc183294e4550cfcaa861",
+  "prompts": {},
+  "sessions": {
+    "s_6e362425156f93": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a247ce-451c-7103-bfc1-8e9c9c134e20",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_887f254385b102": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "29bf7027-5420-45e5-967a-45889e802bd8",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+docs/research/epigenetics/18-translational-readiness.md
+  s_489abfc3bb66fa::t_67523b4e656d75 1-200,202-209
+  s_489abfc3bb66fa::t_ef5343c8a88c62 201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1bcc2be2a554d74a4e009f8b843c61b4bca45a76",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

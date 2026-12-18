@@ -1,0 +1,23 @@
+.github/workflows/ci.yml
+  s_5b9d9bcb2c129b::t_e213bff93ff017 69-71
+scripts/ci/frozen_baseline.json
+  s_5b9d9bcb2c129b::t_61294c86a562f4 1-688
+scripts/ci/regress96.py
+  s_5b9d9bcb2c129b::t_43ba785817c343 1-223
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2fbe7f2c81dd06db7a27495fb07bd22c6d278e95",
+  "prompts": {},
+  "sessions": {
+    "s_5b9d9bcb2c129b": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "a1ea31f1-5cf3-49c7-bc59-8f5e85ec6ab7",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

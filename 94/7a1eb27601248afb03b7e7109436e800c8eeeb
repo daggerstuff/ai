@@ -1,0 +1,19 @@
+training/run_wandb_paired_eval.py
+  s_466d9410b39e03::t_67b31e1c27ebb6 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "947a1eb27601248afb03b7e7109436e800c8eeeb",
+  "prompts": {},
+  "sessions": {
+    "s_466d9410b39e03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e1c60d02-b9ee-4830-be94-c37e5780fecc",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

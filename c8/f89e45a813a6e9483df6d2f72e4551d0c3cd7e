@@ -1,0 +1,18 @@
+training/build_v29_release.py
+  h_07d84030f79d30 168-173,175-183,185,187
+training/build_v30_release.py
+  h_07d84030f79d30 151-156,158-166,168,170
+training/build_v31_release.py
+  h_07d84030f79d30 81-86,88-96,98,100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c8f89e45a813a6e9483df6d2f72e4551d0c3cd7e",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

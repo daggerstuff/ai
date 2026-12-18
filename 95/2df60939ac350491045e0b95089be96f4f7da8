@@ -1,0 +1,39 @@
+training/configs/stage_configs/error_handler.py
+  s_7027d671da498a::t_58275084a22b2e 26-28
+  s_7027d671da498a::t_505f6665dde492 345-346
+training/configs/stage_configs/config_validator.py
+  s_7027d671da498a::t_776dcb93b1ce74 281
+  s_7027d671da498a::t_cff0d44a31bd1e 514
+  s_7027d671da498a::t_09d13999bbbe54 352
+  s_7027d671da498a::t_9ebe27539ed520 270
+  s_7027d671da498a::t_37485d62657664 245
+  s_7027d671da498a::t_62ff7a08b55147 27-39
+  s_7027d671da498a::t_719bbd9c459b0b 252
+  s_7027d671da498a::t_82e3286fd589e0 542
+  s_7027d671da498a::t_cbfc6718bea883 328
+training/configs/stage_configs/config_profiles.py
+  s_7027d671da498a::t_c0a091de227398 244-245
+  s_7027d671da498a::t_c8ff62da2c1ed5 24-26
+training/configs/stage_configs/mcp_config.py
+  s_7027d671da498a::t_d15d8aef59bb7d 101
+  s_7027d671da498a::t_adc18574b2d5e0 15-16
+training/benchmark.py
+  s_7027d671da498a::t_2d68b6ebf93e90 442
+  s_7027d671da498a::t_0cb85a52372693 52-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "952df60939ac350491045e0b95089be96f4f7da8",
+  "prompts": {},
+  "sessions": {
+    "s_7027d671da498a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "d461fe0d-2229-48d1-9987-7a94de435c38",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

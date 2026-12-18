@@ -1,0 +1,21 @@
+qa/testing/utils/test_s3_dataset_loader.py
+  s_45abcb3c113a08::t_ed540283b0ff8d 7
+qa/testing/api_tests/test_mcp_retain_error_leak.py
+  s_45abcb3c113a08::t_286b18b80881d9 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bea3df5323be518597fce5e29f743fdd54e8c205",
+  "prompts": {},
+  "sessions": {
+    "s_45abcb3c113a08": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "bce99ce5-d482-4a5d-8e90-67558ad528ea",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

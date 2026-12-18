@@ -1,0 +1,26 @@
+infrastructure/export/multi_format.py
+  s_489abfc3bb66fa::t_9eebf3044896be 39
+  s_489abfc3bb66fa::t_fce490feb31a20 60,64-72,74-76,78-79,83-93
+pyproject.toml
+  s_489abfc3bb66fa::t_7c0cbbf61b868d 690,746,751-754,786
+  s_489abfc3bb66fa::t_d6bea6d7fabe8a 727,729-745,747
+  s_489abfc3bb66fa::t_ff622612749fae 885
+  s_489abfc3bb66fa::t_256ee4beb8a24f 728
+  s_489abfc3bb66fa::t_11a916d9ecc4a3 748-750
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ce6a18a869eebe87aa027dbf92bfe0c36782dffd",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

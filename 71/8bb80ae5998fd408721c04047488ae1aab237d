@@ -1,0 +1,32 @@
+training/tests/test_dual_model_checkpoint_mirror.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 11
+training/tests/test_wandb_checkpoint_backup.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 8
+training/build_edge_and_nightmare_dataset.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 25
+  s_489abfc3bb66fa::t_9de0ef570517b9 27
+training/quantize_model.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 168
+  s_489abfc3bb66fa::t_959cd8b4b9dde0 170
+training/launch/arc_sft_launch.py
+  s_489abfc3bb66fa::t_6a93892a6cad6a 6
+  s_489abfc3bb66fa::t_02d89b1e391703 8
+data/synthetic/normalize.py
+  s_489abfc3bb66fa::t_ddf9f8680f0aa5 182-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "718bb80ae5998fd408721c04047488ae1aab237d",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

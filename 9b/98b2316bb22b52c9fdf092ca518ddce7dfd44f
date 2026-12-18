@@ -1,0 +1,53 @@
+pyproject.toml
+  s_489abfc3bb66fa::t_a12b38b64876d7 534
+  s_9e356a7cda48c3::t_4829f2bd918700 290,307-315,349,530-532,535-538,540,542-545
+training/tests/test_local_paired_eval.py
+  s_489abfc3bb66fa::t_73d1c884ca7608 54-56,87-89
+training/tests/test_r2_sync.py
+  s_489abfc3bb66fa::t_73d1c884ca7608 88-90
+training/tests/test_reward_score.py
+  s_489abfc3bb66fa::t_73d1c884ca7608 84-86,96-98
+  s_9e356a7cda48c3::t_8ee99ae05f70e7 3
+training/tests/test_transcript_fetcher.py
+  s_489abfc3bb66fa::t_73d1c884ca7608 222,245,258-261,269-278,281,313-322,325,351-360,363,388-399,402,419-422,439
+  s_489abfc3bb66fa::t_5c8d2136b69d63 219-221
+  s_489abfc3bb66fa::t_0210bf7e7d7dec 242-244
+  s_489abfc3bb66fa::t_1063f416085da6 436-438
+  s_9e356a7cda48c3::t_7ffb798ae6db18 28,139,163,192,209-218,234,238-241,430-435,442
+pipelines/data_processing/sourcing/scripts/dedup_datasets.py
+  s_489abfc3bb66fa::t_73d1c884ca7608 63-65
+training/tests/test_stream_staged_edge_assets.py
+  s_489abfc3bb66fa::t_73d1c884ca7608 37,42,85-88,90
+  s_489abfc3bb66fa::t_0f47819dc737c4 38-41
+  s_489abfc3bb66fa::t_4f910deb729b11 89
+tools/scripts/prepare_finetuning_dataset.py
+  s_9e356a7cda48c3::t_154bd2ecd1606a 308-309
+training/tests/test_book_pdf_converter.py
+  s_9e356a7cda48c3::t_73a0821130ddfb 50-51,67,83-90,105-112,129-136
+training/tests/test_dpo_sdg_format_compatibility.py
+  s_9e356a7cda48c3::t_19d3a136bd441c 22,97,192,198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9b98b2316bb22b52c9fdf092ca518ddce7dfd44f",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_9e356a7cda48c3": {
+      "agent_id": {
+        "tool": "devin",
+        "id": "s_9e356a7cda48c3",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+qa/testing/api_tests/test_mcp_retain_error_leak.py
+  h_07d84030f79d30 3
+qa/validation/therapy_bench/generate_crisis_capability_v1.py
+  h_07d84030f79d30 204-222,233-238,445
+qa/validation/therapy_bench/generate_crisis_capability_v2.py
+  h_07d84030f79d30 173-178
+training/tests/test_crisis_suite_fixtures.py
+  h_07d84030f79d30 143
+training/tests/test_crisis_suite_v2.py
+  h_07d84030f79d30 175,427-459
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8b6745e76422be55d5daa7433ad7c756294b87fe",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

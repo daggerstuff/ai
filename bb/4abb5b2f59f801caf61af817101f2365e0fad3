@@ -1,0 +1,101 @@
+ehr/risk_stratification/service.py
+  s_489abfc3bb66fa::t_e7e19383613ad5 35-38,255,279
+multimodal/multimodal_fusion.py
+  s_489abfc3bb66fa::t_e7e19383613ad5 30-32,302
+annotation/scripts/diagnose_disagreements.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 10
+  s_489abfc3bb66fa::t_c76488f3c8b5de 8-9,120
+evals/therapy_bench/therapy_bench.py
+  s_489abfc3bb66fa::t_e7e19383613ad5 29-31,213,282
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 32
+cli/commands/config.py
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 21-23,358
+data/synthetic/quality.py
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 23-25,133
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 26
+cli/auth.py
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 19-21,701
+multimodal/speech_recognition.py
+  s_489abfc3bb66fa::t_e7e19383613ad5 38-40,245
+annotation/scripts/calculate_multi_agent_kappa.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 18
+  s_489abfc3bb66fa::t_85e0099908626d 13-17,92,202
+cli/commands/cli_interface.py
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 19-22,697,699
+monitoring/observability.py
+  s_489abfc3bb66fa::t_e7e19383613ad5 23-25,275
+annotation/scripts/run_annotation_agent.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 60
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 57-59,187
+cli/commands/auth.py
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 18-21,306,357
+cli/utils.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 34
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 29-33,133,186,234,282
+configs/jit_scenario_injector.py
+  s_489abfc3bb66fa::t_2c8202912d4f12 18-20,121
+configs/validate_phase2.py
+  s_489abfc3bb66fa::t_2c8202912d4f12 25-31,97,195,373,453-456,541,560,567,574,590,597
+monitoring/safety_monitor_integration.py
+  s_489abfc3bb66fa::t_e7e19383613ad5 60-69,328,356,360,372,376,394
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 70,377-379,510-512
+annotation/scripts/create_real_batch.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 27
+  s_489abfc3bb66fa::t_05ceed723f6df3 24-26,45
+annotation/scripts/diagnose_combined_results.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 10
+  s_489abfc3bb66fa::t_2ab595f61c233f 8-9,31
+ehr/note_drafting/service.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 308-311
+  s_489abfc3bb66fa::t_e7e19383613ad5 23-31,109,225,227
+cli/config.py
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 36-38,542
+rag/nemotron_benchmark.py
+  s_489abfc3bb66fa::t_e7e19383613ad5 30-31,205
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 32
+annotation/scripts/enhanced_annotation_agent.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 80,201-203
+  s_489abfc3bb66fa::t_8693690cbb24e2 74-79,216,386
+ehr/risk_stratification/models.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 16
+  s_489abfc3bb66fa::t_e7e19383613ad5 14-15,36,50
+cli/pipeline.py
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 16-18,69,84,102,149
+annotation/scripts/consensus_agent.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 33
+  s_489abfc3bb66fa::t_a301c438a7de4e 30-32,240
+data/synthetic/normalize.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 54
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 49-53,113,115,190
+pyproject.toml
+  s_489abfc3bb66fa::t_b5718a1f841468 683-688,691,693-694,698,703,890-895
+annotation/scripts/calculate_kappa.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 17
+  s_489abfc3bb66fa::t_049e46702def3c 13-16,42,98
+ehr/risk_stratification/scoring.py
+  s_489abfc3bb66fa::t_e7e19383613ad5 29-42,64,66,68,70,100,102,104,146,148,180,182,192,194
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 43,187-189
+data/synthetic/assets/empathy_nightmare_fuel/generate.py
+  s_489abfc3bb66fa::t_0a2f10bc2fa9ed 138
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 135-137,162,164
+cli/commands/mcp_connect.py
+  s_489abfc3bb66fa::t_6b6c5dcf6c2549 18-21,74,376,384
+annotation/scripts/multi_agent_system.py
+  s_489abfc3bb66fa::t_a6310151ab16c0 62-70,349,451,457,545,558,700,724,863
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bb4abb5b2f59f801caf61af817101f2365e0fad3",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+qa/validation/therapy_bench/decision_study.py
+  s_6e362425156f93::t_d4ac1e76e1d65b 19,150
+qa/validation/therapy_bench/run_decision_study.py
+  s_6e362425156f93::t_d4ac1e76e1d65b 108-109
+qa/validation/therapy_bench/review_kit.py
+  s_6e362425156f93::t_8f61e3fa2f0136 21-25
+  s_6e362425156f93::t_d4ac1e76e1d65b 35,38-39,43
+qa/validation/therapy_bench/decision_review.py
+  s_6e362425156f93::t_fb3bfc34bd619f 108-121,124-127,131
+qa/validation/tests/test_decision_study.py
+  s_6e362425156f93::t_d4ac1e76e1d65b 56,58,102
+  s_6e362425156f93::t_16f3a2ee4e3d53 79
+qa/validation/therapy_bench/decision_job.py
+  s_6e362425156f93::t_d4ac1e76e1d65b 19,126,131,142,144,263
+qa/validation/therapy_bench/review_kit.html
+  s_6e362425156f93::t_d4ac1e76e1d65b 105
+qa/validation/tests/test_decision_inference.py
+  s_6e362425156f93::t_d4ac1e76e1d65b 98,127
+  s_6e362425156f93::t_fb3bfc34bd619f 124
+qa/validation/therapy_bench/sealed_followup.py
+  s_6e362425156f93::t_16f3a2ee4e3d53 1,4-6,8-9,11-62,75-79,133,135,137-138
+  s_6e362425156f93::t_6d31822e592a34 2,7,10,65-67,80-132,136,139-142
+  s_6e362425156f93::t_60704796435903 3,63-64,68-74,134
+  s_6e362425156f93::t_b1e6c587847e53 143-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3bb5c19ae2b91d7221448dda824beaaa6f8d81f6",
+  "prompts": {},
+  "sessions": {
+    "s_6e362425156f93": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a247ce-451c-7103-bfc1-8e9c9c134e20",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

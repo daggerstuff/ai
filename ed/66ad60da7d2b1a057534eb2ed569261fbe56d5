@@ -1,0 +1,19 @@
+pyproject.toml
+  s_489abfc3bb66fa::t_9050124d1f8388 441,710-745,915,917-920,929-931
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ed66ad60da7d2b1a057534eb2ed569261fbe56d5",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

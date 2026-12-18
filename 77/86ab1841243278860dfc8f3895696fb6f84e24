@@ -1,0 +1,57 @@
+data/synthetic/wrapper/pal_framework/run_phase6_smoke.py
+  s_66dfac7ff7d382::t_4be5c5da03f1de 167,275
+pipelines/data_processing/dataset_adapters/daic_woz_adapter.py
+  s_66dfac7ff7d382::t_b2ea16cf47bbed 20
+sourcing/dataset_adapters/daic_woz_adapter.py
+  s_66dfac7ff7d382::t_60fcab67cb9c38 20
+tools/scripts/acquire_therapeutic_datasets.py
+  s_66dfac7ff7d382::t_1e22b4db0f4f6c 12
+training/backup_dual_model_sft_checkpoints.py
+  s_66dfac7ff7d382::t_7c29810c3475e1 18
+training/backup_wandb_full_corpus_lora.py
+  s_66dfac7ff7d382::t_99fb07cbb36568 18
+training/backup_wandb_full_corpus_train_state.py
+  s_66dfac7ff7d382::t_4a97cd9f624972 15
+training/build_edge_and_nightmare_dataset.py
+  s_66dfac7ff7d382::t_919670e2fdab50 26
+training/cpu_sft_release.py
+  s_66dfac7ff7d382::t_8bc06e43d53a9b 202
+training/dpo_trainer.py
+  s_66dfac7ff7d382::t_4c900da6318b0d 205
+training/grpo_trainer.py
+  s_66dfac7ff7d382::t_7cbdba847feba5 201
+training/kaggle_v22_qwen3_8b/train.py
+  s_66dfac7ff7d382::t_ae3d5949ef05c9 30
+training/mental_ift_trainer.py
+  s_66dfac7ff7d382::t_a5f8143c41168b 23
+training/orpo_trainer.py
+  s_66dfac7ff7d382::t_edcd22b5bd9d5e 50
+training/ovh_v22_qwen3_8b/run_ovh.py
+  s_66dfac7ff7d382::t_c16b44e23af13c 24
+training/quantize_model.py
+  s_66dfac7ff7d382::t_459133b450d4e0 169
+training/train_enhanced.py
+  s_66dfac7ff7d382::t_ce14e7660413be 14-15
+training/train_moe_h100.py
+  s_66dfac7ff7d382::t_5a2f9b6168ce60 18
+training/train_optimized.py
+  s_66dfac7ff7d382::t_bdea4726c6be5e 16
+training/watch_wandb_full_corpus_final.py
+  s_66dfac7ff7d382::t_cac8573d451aa9 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7786ab1841243278860dfc8f3895696fb6f84e24",
+  "prompts": {},
+  "sessions": {
+    "s_66dfac7ff7d382": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "158d1e05-1d4b-4687-bd59-78a51407a886",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

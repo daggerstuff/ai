@@ -1,0 +1,74 @@
+evals/diagnosis_arena/judge.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 120-128,131,141
+cli/commands/auth.py
+  s_489abfc3bb66fa::t_a86b895c90d9b1 210-238,279
+cli/commands/pipeline.py
+  s_489abfc3bb66fa::t_c79feb177e8ba3 32-43
+  s_489abfc3bb66fa::t_756c1652a7c51b 70,73-79,81,89-155
+  s_489abfc3bb66fa::t_a1bc04074e1ba5 10
+  s_489abfc3bb66fa::t_9099c321128db4 156-157
+prompts/agents/contextual_prompt_generator.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 75-100,110-112
+  s_42b15bcacaf8a1::t_434e426881c59d 74
+cli/commands/cli_interface.py
+  s_489abfc3bb66fa::t_f989def3c98d32 147-152
+  s_489abfc3bb66fa::t_5aac85f9ec7e56 10
+  s_489abfc3bb66fa::t_56bcb3cda7b2b2 35-47,78,81-88,90,98-145
+  s_489abfc3bb66fa::t_35802e69e5d249 146
+  s_489abfc3bb66fa::t_12986331c9b1c1 153-154
+inference/services/dream/consolidation.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 245-285,296,299,302,305,313-371,398,403,420-425,428-431,433
+data/synthetic/wrapper/pal_framework/lint_dpo_dataset.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 89-101,112-114
+prompts/agents/intelligent_prompt_agent.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 358-386,388-393,407-411,413
+  s_42b15bcacaf8a1::t_95a956698637f0 357
+  s_42b15bcacaf8a1::t_48ac285bdc4cc6 387
+cli/progress.py
+  s_489abfc3bb66fa::t_708ea67a466de7 127,130-131
+annotation/scripts/create_real_batch.py
+  s_489abfc3bb66fa::t_7059d0598a980e 57-121
+  s_489abfc3bb66fa::t_bc4cff8b0c7a03 140-142
+configs/validate_phase2.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 66-155,160,179-194,196,198-209,211-219,221-249,251-265,271,288-305,307,309-319,321-329,331-346,348-368,370-380,386,405-408,410-423
+  s_42b15bcacaf8a1::t_c3c2c09626524b 409
+safety/inference_safety_filter.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 90-112,114-115,117-120,130-170,199-201,217,223,236
+  s_42b15bcacaf8a1::t_4e42d5586b6f5c 113
+  s_42b15bcacaf8a1::t_75eb73326258eb 116
+  s_42b15bcacaf8a1::t_1d21171c19999a 121-123,127-129
+data/synthetic/wrapper/pal_framework/run_phase6_smoke.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 274-303,344
+data/synthetic/normalize.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 241-260,276,281,288
+inference/services/memory_adapter.py
+  s_42b15bcacaf8a1::t_962079896f4e3b 17,368-377,382,388-390,392,394-401
+cli/commands/mcp_connect.py
+  s_42b15bcacaf8a1::t_f8c07a2cb45b8d 188-233,254-255,265,267-268,344-378,394,396
+inference/api/ift_inference.py
+  s_42b15bcacaf8a1::t_3f4a1f9c03efb8 368-371
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba0de382409c17bf0646cf74c2850034c0db3eda",
+  "prompts": {},
+  "sessions": {
+    "s_42b15bcacaf8a1": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "a0b96ed4-5771-4841-ae4f-d1ff2fbe77a0",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

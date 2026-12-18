@@ -1,0 +1,272 @@
+pkg_mera/core/pipelines/test_human_review_queue.py
+  s_489abfc3bb66fa::t_f71025fe204b34 508
+pipelines/orchestration/s3_stage_organizer.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 327
+  s_489abfc3bb66fa::t_f71025fe204b34 367
+sourcing/tests/test_hope_adapter.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 105
+training/clinical_validity_enhancer.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 253
+qa/validation/conversation_eval_metrics.py
+  s_489abfc3bb66fa::t_8eb2fc85ebd3bc 186,199,212,225
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 292-293
+pipelines/data_processing/tests/test_hope_adapter.py
+  s_489abfc3bb66fa::t_f71025fe204b34 105
+pkg_mera/core/pipelines/ingestion.py
+  s_489abfc3bb66fa::t_f71025fe204b34 28
+pipelines/model_training/core/state_machine.py
+  s_489abfc3bb66fa::t_f71025fe204b34 28
+pipelines/data_processing/journal/compliance/privacy_verifier.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 134
+pkg_mera/core/utils/ngc_resources.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 29
+cli/tests/test_progress.py
+  s_489abfc3bb66fa::t_f71025fe204b34 431,473
+training/dataloader_callback.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 23-25
+training/tests/test_tinker_eval_shim.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 39,80
+pipelines/data_processing/journal/tests/mcp/test_tools.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 84,117
+inference/api/dataset_api.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 185,248,312
+training/youtube_selenium_fetcher.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 105
+training/run_niche_categories.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 47
+training/tests/test_local_paired_eval.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 31
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 106,153-154
+tools/utilities/pipelines/human_review_queue.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 399,1171,1181
+pipelines/model_training/tasks/simulation.py
+  s_489abfc3bb66fa::t_f71025fe204b34 91
+sourcing/tests/test_psydial_adapter.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 48
+research/foresight_gemini/multi_agent_memory.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 205
+training/youtube_stealth_fetcher.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 108
+training/mental_ift_trainer.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 88-90
+infrastructure/distributed/resume_orchestrator.py
+  s_489abfc3bb66fa::t_f71025fe204b34 554,560
+evals/conversation_eval_metrics.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 292-293
+  s_489abfc3bb66fa::t_8eb2fc85ebd3bc 186,199,212,225
+training/tests/test_llm_quality_judge.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 474
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 442,473,582-585,613-615,662-664
+pyproject.toml
+  s_489abfc3bb66fa::t_a413e19150e16a 273,275,474,581,592,610,615,618,634,656,658-660,662,665-667,670-675
+pkg_mera/core/pipelines/processing/transcript_quality_pipeline.py
+  s_489abfc3bb66fa::t_f71025fe204b34 29
+data/synthetic/wrapper/pal_framework/test_pal_pipeline_integration.py
+  s_489abfc3bb66fa::t_f71025fe204b34 519,865,871,971,1007,1030,1100,1108
+qa/testing/test_linear_backlog_dispatcher.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 98,166,247,321,389
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 320
+training/feedback_loop.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 292-293
+training/tests/test_fireworks_sft_release.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 71,73,92-94
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 72
+qa/validation/therapy_bench/decision_review.py
+  s_6e362425156f93::t_f7928433facf8d 91-181
+  s_489abfc3bb66fa::t_fd40d318c86870 1-90,182-225
+qa/testing/test_vertical_fidelity_stack.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 155
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 131,154,193
+qa/validation/therapy_bench/decision_job.py
+  s_6e362425156f93::t_e7c603891c6888 18-19,188-197,212,268-298
+  s_6e362425156f93::t_f7928433facf8d 20,79,120-121,178-181,299-310,316-317,319-322,352,358-359
+  s_6e362425156f93::t_05331215041164 80,311-315
+  s_6e362425156f93::t_0a51a501207a0f 25-26,81,226-233,325-349,355-357
+  s_6e362425156f93::t_fa0b4f50f17b03 8,116,151,182-186,198-211,213-220,235-236,241,318
+  s_6e362425156f93::t_1a76aaa533fdb3 1-7,9-17,21-24,27-78,82-115,117-119,122-150,152-177,187,221-225,234,237-240,242-267,323-324,350-351,353-354,360-364
+training/eval_boulesis_vs_ornith.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 589
+  s_489abfc3bb66fa::t_f8f16055ea6e82 590
+qa/validation/therapy_bench/run_decision_study.py
+  s_6e362425156f93::t_f7928433facf8d 46-63
+  s_6e362425156f93::t_8acd8ee8b72fce 21-25,91-125
+  s_b4399831f8228c::t_9e4dff135ded03 1-20,26-45,64-90
+tools/utilities/pipelines/processing/transcript_quality_pipeline.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 29
+pipelines/data_processing/journal/tests/test_integration.py
+  s_489abfc3bb66fa::t_f71025fe204b34 37,53,69
+tools/utilities/pipelines/test_human_review_queue.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 508
+qa/validation/diagnosis_arena/pipeline.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 23
+tools/utilities/utils/ngc_resources.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 29
+pipelines/data_processing/extractors/s3_streamer.py
+  s_489abfc3bb66fa::t_f71025fe204b34 124
+training/train_optimized.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 44-45
+inference/api/ift_inference.py
+  s_489abfc3bb66fa::t_f71025fe204b34 199,360
+training/pixelated_production_pilot.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 536-537
+tools/utilities/pipelines/training_readiness_gates.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 327
+qa/testing/test_inference.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 217
+tools/utilities/pipelines/test_training_readiness_gates.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 284,290
+research/test_dream_memory_store.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 403
+tests/test_deep_rare_evaluator.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 36
+models/base/resnet_emotional_memory.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 187
+tools/scripts/prepare_finetuning_dataset.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 496,553
+training/tests/test_r2_sync.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 42,213,234
+qa/validation/tests/test_ift_comparison.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 53,57
+pipelines/data_processing/journal/api/services/command_handler_service.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 592
+training/tests/test_strict_crisis_gate.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 78,115,154,198
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 94-95,116,155
+tools/utilities/common/llm_client.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 64,75
+inference/api/techdeck_integration/communication/tests/conftest.py
+  s_489abfc3bb66fa::t_f71025fe204b34 680
+training/scripts/sprint8/fsdp2_trial.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 172
+models/pixel_base_model.py
+  s_489abfc3bb66fa::t_f71025fe204b34 31-32
+sourcing/journal/api/services/command_handler_service.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 592
+training/scripts/sprint8/moe_ep_trial.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 184
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 185
+tools/scripts/dataset_quality_scorer.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 232
+training/sdg_self_instruct.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 73
+pipelines/data_processing/orchestration/extract_everything.py
+  s_489abfc3bb66fa::t_f71025fe204b34 389
+pkg_mera/core/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_8eb2fc85ebd3bc 423
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 300
+qa/testing/test_linear_backlog_action_builder.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 16
+tools/utilities/pipelines/test_steering_integration.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 300,311,364,477
+sourcing/dataset_adapters/clpsych_adapter.py
+  s_489abfc3bb66fa::t_8eb2fc85ebd3bc 156
+training/run_niche_simple.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 37
+tools/scripts/dataset_sync_verification.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 182
+pkg_mera/core/utils/s3_dataset_loader.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 94
+pipelines/edge_case/generator.py
+  s_489abfc3bb66fa::t_f71025fe204b34 400
+training/scripts/sprint8/hsdp_cp_trial.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 214
+training/finetune_model.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 274
+scripts/devops/model-registry.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 69
+tools/scripts/extract_therapist_voice.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 375
+training/distill_model.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 108,363
+pkg_mera/core/pipelines/human_review_queue.py
+  s_489abfc3bb66fa::t_f71025fe204b34 399,1171,1181
+tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 300
+  s_489abfc3bb66fa::t_8eb2fc85ebd3bc 423
+pipelines/data_processing/journal/tests/test_research_orchestrator.py
+  s_489abfc3bb66fa::t_f71025fe204b34 373,410
+  s_489abfc3bb66fa::t_f8f16055ea6e82 374,411
+pipelines/data_processing/run_public_web_pilot.py
+  s_489abfc3bb66fa::t_f71025fe204b34 449,529
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 394
+inference/api/tests/test_ift_inference.py
+  s_489abfc3bb66fa::t_f71025fe204b34 32,45,58,72
+pkg_mera/core/pipelines/test_steering_integration.py
+  s_489abfc3bb66fa::t_f71025fe204b34 299,310,363,476
+pkg_mera/core/pipelines/test_training_readiness_gates.py
+  s_489abfc3bb66fa::t_f71025fe204b34 284,290
+pipelines/orchestration/stage_organizer_streaming.py
+  s_489abfc3bb66fa::t_f71025fe204b34 257
+pipelines/data_processing/tests/test_esconv_adapter.py
+  s_489abfc3bb66fa::t_f71025fe204b34 64,137
+sourcing/tests/test_esconv_adapter.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 64,137
+training/synth_qc_gate.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 35-36
+pkg_mera/core/pipelines/training_readiness_gates.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 331
+qa/validation/test_diagnosis_arena.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 821
+data/synthetic/wrapper/pal_framework/test_inference_wrapper.py
+  s_489abfc3bb66fa::t_f71025fe204b34 502,506
+pipelines/data_processing/dataset_adapters/clpsych_adapter.py
+  s_489abfc3bb66fa::t_8eb2fc85ebd3bc 156
+pipelines/data_processing/tests/test_psydial_adapter.py
+  s_489abfc3bb66fa::t_f71025fe204b34 48
+training/grpo_trainer.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 116
+pipelines/data_processing/journal/tests/test_acquisition_manager.py
+  s_489abfc3bb66fa::t_f71025fe204b34 210,236,311,329
+tools/scripts/rclone_boto3_shim.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 65,103-104
+training/scripts/sprint8/megatron_trial.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 240
+research/dream_manager.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 290
+training/tests/test_tinker_sft_release.py
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 231
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 308-309,334-335
+pipelines/model_training/safety/guards.py
+  s_489abfc3bb66fa::t_f71025fe204b34 88
+training/train_moe_h100.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 68,87-90,96-97,152-153
+  s_489abfc3bb66fa::t_8ffd5ccb9b45b8 69
+qa/testing/dataset_pipeline/extractors/test_book_extractor.py
+  s_489abfc3bb66fa::t_20d7f3d5d1293d 124
+qa/validation/tests/test_decision_study.py
+  s_6e362425156f93::t_22868eca57dc6b 1-102
+qa/validation/therapy_bench/decision_study.py
+  s_6e362425156f93::t_9bf903ce3e3228 1-187
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2c1c95489f3abeae45ab694e714ec51a2fa04322",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_6e362425156f93": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a247ce-451c-7103-bfc1-8e9c9c134e20",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_b4399831f8228c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "814bf1c0-243a-46b9-b4d9-307a75076885",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

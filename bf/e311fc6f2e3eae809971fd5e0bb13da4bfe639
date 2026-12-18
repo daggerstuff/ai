@@ -1,0 +1,19 @@
+research/local_foresight_queries.py
+  s_05fa2bd8913398::t_b4bbb325e57c56 26,32,81-82,97-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bfe311fc6f2e3eae809971fd5e0bb13da4bfe639",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+qa/validation/tests/test_decision_inference.py
+  s_6e362425156f93::t_376a9ae4166913 72-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0d1477a40208df5582681f8b3695b849a4ec99f0",
+  "prompts": {},
+  "sessions": {
+    "s_6e362425156f93": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a247ce-451c-7103-bfc1-8e9c9c134e20",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

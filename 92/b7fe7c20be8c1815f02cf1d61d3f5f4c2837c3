@@ -1,0 +1,19 @@
+training/restore_classification_context.py
+  s_80fbae51ce0bcd::t_f9a1c0bac1ca03 13-17,26,38,245-327,385-394
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "92b7fe7c20be8c1815f02cf1d61d3f5f4c2837c3",
+  "prompts": {},
+  "sessions": {
+    "s_80fbae51ce0bcd": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "topaz-double",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

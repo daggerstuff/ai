@@ -1,0 +1,25 @@
+training/tests/test_append_action_bound_rows.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 8,14,52-53
+training/tests/test_build_agent_tool_sft_v23.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 162-163,182-185,208-209
+training/tests/test_build_agent_tool_sft_v30.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 261-265
+training/tests/test_export_adaption_release.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 41,43,97-98,144,146-147,164-165,170-171
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e27e9531eb6fe1ab48777d2c8b10a5bd7c91c328",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

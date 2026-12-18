@@ -1,0 +1,19 @@
+training/append_active_self_harm_rows.py
+  s_1a259c29645514::t_2b029ac39031fa 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "00adeba1c9c753b12c477460c1c0024ab7469afa",
+  "prompts": {},
+  "sessions": {
+    "s_1a259c29645514": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "790bfad7-7400-43ac-a018-66cfa639917b",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
