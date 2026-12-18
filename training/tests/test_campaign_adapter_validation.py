@@ -7,7 +7,8 @@ import pytest
 import torch
 from safetensors.torch import save_file
 
-from training.validate_campaign_adapter import sha256_file, tensor_summary, validate_adapter
+from ai.training.backup_dual_model_sft_checkpoints import sha256_file
+from training.validate_campaign_adapter import tensor_summary, validate_adapter
 
 
 def export_fixture(root: Path, *, step: int = 1, nonfinite: bool = False, mismatched: bool = False) -> Path:
@@ -45,10 +46,13 @@ def test_valid_export_is_checked_without_claiming_finality(tmp_path: Path) -> No
 
 def test_fused_expert_rank_uses_packed_expert_count(tmp_path: Path) -> None:
     path = tmp_path / "expert.safetensors"
-    save_file({
-        "layer.moe.experts.lora_A.weight": torch.ones(128, 3),
-        "layer.moe.experts.lora_B.weight": torch.ones(4, 128),
-    }, str(path))
+    save_file(
+        {
+            "layer.moe.experts.lora_A.weight": torch.ones(128, 3),
+            "layer.moe.experts.lora_B.weight": torch.ones(4, 128),
+        },
+        str(path),
+    )
     assert tensor_summary(path, expected_rank=1, packed_experts=128)["pair_inner_dimension_counts"] == {128: 1}
     with pytest.raises(ValueError, match="rank differs from adapter configuration"):
         tensor_summary(path, expected_rank=2, packed_experts=128)
