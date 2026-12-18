@@ -142,11 +142,12 @@ class PersistenceConfig:
         if self.database_type == DatabaseType.SQLITE:
             self.database_path = Path(self.database_path)
             Path(self.database_path).parent.mkdir(parents=True, exist_ok=True)
-        elif self.database_type in (DatabaseType.POSTGRESQL, DatabaseType.MYSQL):
-            if not all([self.host, self.port, self.username, self.database_name]):
-                raise ValueError(
-                    f"For {self.database_type.value}, host, port, username, and database_name must be provided"
-                )
+        elif self.database_type in (DatabaseType.POSTGRESQL, DatabaseType.MYSQL) and not all(
+            [self.host, self.port, self.username, self.database_name]
+        ):
+            raise ValueError(
+                f"For {self.database_type.value}, host, port, username, and database_name must be provided"
+            )
 
 
 @dataclass

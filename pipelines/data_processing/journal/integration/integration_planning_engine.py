@@ -280,14 +280,14 @@ class IntegrationPlanningEngine:
             for record in sample_records:
                 all_fields.update(self._extract_fields(record, nested_structures))
 
-            for field in all_fields:
-                stats = self._analyze_field_stats(sample_records, field, quality_issues)
+            for field_name in all_fields:
+                stats = self._analyze_field_stats(sample_records, field_name, quality_issues)
                 if stats is not None:
                     field_type, distribution = stats
-                    field_types[field] = field_type
-                    field_distributions[field] = distribution
+                    field_types[field_name] = field_type
+                    field_distributions[field_name] = distribution
 
-            schema = {field: field_types.get(field, "unknown") for field in all_fields}
+            schema = {field_name: field_types.get(field_name, "unknown") for field_name in all_fields}
 
             return DatasetStructure(
                 format=format_type,
@@ -318,9 +318,9 @@ class IntegrationPlanningEngine:
             if len(df_sample) > MAX_SAMPLE_ROWS:
                 df_sample = df_sample.head(1000)
 
-            for field in schema:
-                field_name = field.name
-                field_types[field_name] = str(field.type)
+            for arrow_field in schema:
+                field_name = arrow_field.name
+                field_types[field_name] = str(arrow_field.type)
 
                 if field_name in df_sample.columns:
                     col = df_sample[field_name]
@@ -341,7 +341,7 @@ class IntegrationPlanningEngine:
                             "null_count": int(col.isna().sum()),
                         }
 
-            schema_dict = {field.name: str(field.type) for field in schema}
+            schema_dict = {arrow_field.name: str(arrow_field.type) for arrow_field in schema}
 
             return DatasetStructure(
                 format="parquet",

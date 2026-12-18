@@ -374,9 +374,9 @@ class SecurityTestFramework:
 
                 for _label, malicious_input in malicious_inputs:
                     # Test each field with malicious input
-                    for field in base_payload:
+                    for field_name in base_payload:
                         test_payload = base_payload.copy()
-                        test_payload[field] = malicious_input
+                        test_payload[field_name] = malicious_input
 
                         if method == "POST":
                             response = self.session.post(f"{self.base_url}{endpoint}", json=test_payload)

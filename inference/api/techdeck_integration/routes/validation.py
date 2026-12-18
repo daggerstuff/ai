@@ -669,18 +669,17 @@ def _perform_compliance_check(data: dict[str, Any], compliance_type: str, option
                 risk_score += 20
                 recommendations.append("Encrypt email addresses using approved methods")
 
-        elif compliance_type == "GDPR":
+        elif compliance_type == "GDPR" and "personal_data" in data and not options.get("consent_verified", False):
             # GDPR compliance checks
-            if "personal_data" in data and not options.get("consent_verified", False):
-                violations.append(
-                    {
-                        "type": "missing_consent",
-                        "severity": "high",
-                        "description": "Personal data processing without verified consent",
-                    }
-                )
-                risk_score += 40
-                recommendations.append("Verify data subject consent before processing")
+            violations.append(
+                {
+                    "type": "missing_consent",
+                    "severity": "high",
+                    "description": "Personal data processing without verified consent",
+                }
+            )
+            risk_score += 40
+            recommendations.append("Verify data subject consent before processing")
 
         # Calculate compliance status
         compliant = len(violations) == 0 or risk_score < COMPLIANCE_RISK_SCORE_MAX
