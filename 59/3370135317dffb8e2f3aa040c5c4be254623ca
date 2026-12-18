@@ -1,0 +1,30 @@
+inference/api/techdeck_integration/routes/validation.py
+  h_07d84030f79d30 672,674-682
+infrastructure/database/persistence.py
+  h_07d84030f79d30 145-150
+pipelines/data_processing/journal/integration/integration_planning_engine.py
+  h_07d84030f79d30 283-284,287-288,290,321-323,344
+pyproject.toml
+  h_07d84030f79d30 28,199
+tools/scripts/security_test_framework.py
+  h_07d84030f79d30 377,379
+training/tests/test_campaign_adapter_validation.py
+  h_07d84030f79d30 49-55
+training/tests/test_dataset_splitter_stratified.py
+  h_07d84030f79d30 145-158,350,360,368,508,623,639
+training/tests/test_release_manifest.py
+  h_07d84030f79d30 105-118,128-133,349,415,501-522
+uv.lock
+  h_07d84030f79d30 4196,5348-5368
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "593370135317dffb8e2f3aa040c5c4be254623ca",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
