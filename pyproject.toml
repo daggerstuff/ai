@@ -196,7 +196,7 @@ exclude_dirs = [
 
 [tool.ruff]
 target-version = "py314"
-required-version = "0.17.7"
+required-version = "0.17.8"
 line-length = 120
 exclude = [
     "node_modules",
