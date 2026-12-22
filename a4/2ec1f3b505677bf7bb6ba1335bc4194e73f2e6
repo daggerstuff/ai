@@ -1,0 +1,22 @@
+inference/api/embedding_agent/app.py
+  h_07d84030f79d30 31-32,56-59,362-393,466-467
+inference/api/embedding_agent/models.py
+  h_07d84030f79d30 50-56,180-203,213-214
+inference/api/embedding_agent/qdrant_store.py
+  h_07d84030f79d30 1-162
+inference/api/embedding_agent/service.py
+  h_07d84030f79d30 16,58-59,64,110,118,140,144-145,149-164,505-529,537,612-696,718,750-758,765-767,796-798
+inference/api/embedding_agent/tests/test_qdrant_store.py
+  h_07d84030f79d30 1-126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a42ec1f3b505677bf7bb6ba1335bc4194e73f2e6",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
