@@ -1,0 +1,16 @@
+pipelines/semantic_deduplication.py
+  h_07d84030f79d30 1-482
+qa/testing/test_semantic_deduplication.py
+  h_07d84030f79d30 1-147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "652ec61aa8f99ab8a309551d9dab1f2b8bcbc7f3",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
