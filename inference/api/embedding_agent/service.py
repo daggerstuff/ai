@@ -13,6 +13,7 @@ import logging
 import random
 import time
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
@@ -54,10 +55,13 @@ from .models import (
     EmbeddingRequest,
     EmbeddingResponse,
     KnowledgeType,
+    KnowledgeUpsertRequest,
+    KnowledgeUpsertResponse,
     SimilarityMatch,
     SimilaritySearchRequest,
     SimilaritySearchResponse,
 )
+from .qdrant_store import KnowledgeUpsertRecord, QdrantKnowledgeStore
 
 # Try to import the clinical knowledge embedder
 try:
@@ -103,6 +107,7 @@ class EmbeddingAgentService:
         self,
         config: EmbeddingAgentConfig | None = None,
         project_root: Path | None = None,
+        qdrant_store: QdrantKnowledgeStore | None = None,
     ):
         """
         Initialize the embedding agent service.
@@ -110,6 +115,7 @@ class EmbeddingAgentService:
         Args:
             config: Configuration for the embedding agent
             project_root: Root path for loading clinical knowledge
+            qdrant_store: Optional preconfigured Qdrant store (for custom/test clients)
         """
         self.config = config or EmbeddingAgentConfig()
         self.project_root = project_root or Path(__file__).parent.parent.parent.parent
@@ -131,11 +137,30 @@ class EmbeddingAgentService:
         self._clinical_embedder: Any | None = None
         self._faiss_index = None
         self._knowledge_items: list[Any] = []
+        self._qdrant_store: QdrantKnowledgeStore | None = qdrant_store
 
         # Load model on initialization
         self._initialize_model()
+        if self._qdrant_store is None:
+            self._initialize_qdrant_store()
 
         logger.info(f"EmbeddingAgentService initialized with model: {self.config.model_name}")
+
+    def _initialize_qdrant_store(self) -> None:
+        """Initialize the persistent Qdrant store when enabled in config."""
+        if not self.config.use_qdrant:
+            return
+        try:
+            self._qdrant_store = QdrantKnowledgeStore(
+                url=self.config.qdrant_url or "http://localhost:6333",
+                api_key=self.config.qdrant_api_key,
+                collection_name=self.config.qdrant_collection,
+                embedding_dimension=self.config.embedding_dimension,
+            )
+            logger.info(f"Configured Qdrant store on collection {self.config.qdrant_collection}")
+        except Exception as e:
+            logger.warning(f"Failed to initialize Qdrant store, using in-memory fallback: {e}")
+            self._qdrant_store = None
 
     def _initialize_model(self) -> None:
         """Initialize the embedding model."""
@@ -477,14 +502,31 @@ class EmbeddingAgentService:
             query_embedding = embed_response.embedding
             query_embedding_id = embed_response.embedding_id
 
-        # Search in knowledge items
-        matches = self._search_knowledge_items(
-            query_embedding=query_embedding,
-            top_k=request.top_k,
-            knowledge_types=request.knowledge_types,
-            min_similarity=request.min_similarity,
-            include_metadata=request.include_metadata,
-        )
+        total_searched = len(self._knowledge_items)
+        matches: list[SimilarityMatch] | None = None
+
+        if self._qdrant_store is not None:
+            try:
+                matches = self._qdrant_store.search(
+                    query_vector=query_embedding,
+                    top_k=request.top_k,
+                    knowledge_types=request.knowledge_types,
+                    min_similarity=request.min_similarity,
+                    include_metadata=request.include_metadata,
+                )
+                total_searched = self._qdrant_store.count()
+            except Exception as e:
+                logger.warning(f"Qdrant search failed, falling back to in-memory items: {e}")
+                matches = None
+
+        if matches is None:
+            matches = self._search_knowledge_items(
+                query_embedding=query_embedding,
+                top_k=request.top_k,
+                knowledge_types=request.knowledge_types,
+                min_similarity=request.min_similarity,
+                include_metadata=request.include_metadata,
+            )
 
         processing_time = (time.time() - start_time) * 1000
         self._update_stats(processing_time)
@@ -492,7 +534,7 @@ class EmbeddingAgentService:
         return SimilaritySearchResponse(
             matches=matches,
             query_embedding_id=query_embedding_id,
-            total_searched=len(self._knowledge_items),
+            total_searched=total_searched,
             processing_time_ms=processing_time,
             model_used=self.config.model_name.value,
         )
@@ -567,6 +609,91 @@ class EmbeddingAgentService:
         matches.sort(key=lambda x: x.similarity_score, reverse=True)
         return matches[:top_k]
 
+    def upsert_knowledge_items(self, request: KnowledgeUpsertRequest) -> KnowledgeUpsertResponse:
+        """Embed and persist knowledge items in Qdrant (with in-memory fallback)."""
+        batch_response = self.embed_batch(BatchEmbeddingRequest(texts=[item.content for item in request.items]))
+        records: list[KnowledgeUpsertRecord] = []
+
+        for item, emb_item in zip(request.items, batch_response.embeddings, strict=True):
+            item_id = item.item_id or self._get_text_hash(item.content)[:24]
+            records.append(
+                KnowledgeUpsertRecord(
+                    item_id=item_id,
+                    content=item.content,
+                    embedding=emb_item.embedding,
+                    knowledge_type=item.knowledge_type,
+                    source=item.source,
+                    metadata=item.metadata,
+                )
+            )
+
+        if self._qdrant_store is not None:
+            try:
+                count = self._qdrant_store.upsert_items(records, batch_size=self.config.batch_size)
+                return KnowledgeUpsertResponse(
+                    upserted_count=count,
+                    backend="qdrant",
+                    collection=self._qdrant_store.collection_name,
+                )
+            except Exception as e:
+                logger.warning(f"Qdrant upsert failed, falling back to in-memory store: {e}")
+
+        @dataclass
+        class _MemoryKnowledgeItem:
+            id: str
+            content: str
+            embedding: list[float]
+            knowledge_type: str
+            source: str
+            metadata: dict[str, Any]
+
+        existing_by_id = {getattr(it, "id", None): idx for idx, it in enumerate(self._knowledge_items)}
+        for rec in records:
+            mem_item = _MemoryKnowledgeItem(
+                id=rec.item_id,
+                content=rec.content,
+                embedding=rec.embedding,
+                knowledge_type=rec.knowledge_type.value,
+                source=rec.source,
+                metadata=rec.metadata,
+            )
+            if rec.item_id in existing_by_id:
+                self._knowledge_items[existing_by_id[rec.item_id]] = mem_item
+            else:
+                existing_by_id[rec.item_id] = len(self._knowledge_items)
+                self._knowledge_items.append(mem_item)
+
+        return KnowledgeUpsertResponse(upserted_count=len(records), backend="memory", collection=None)
+
+    def _sync_loaded_items_to_qdrant(self, knowledge_items: list[Any]) -> None:
+        """Persist loaded clinical knowledge items to Qdrant when enabled."""
+        if self._qdrant_store is None or not knowledge_items:
+            return
+        records: list[KnowledgeUpsertRecord] = []
+        for item in knowledge_items:
+            emb = getattr(item, "embedding", None)
+            content = getattr(item, "content", "")
+            if emb is None or not content:
+                continue
+            raw_type = str(getattr(item, "knowledge_type", KnowledgeType.GENERAL.value))
+            try:
+                ktype = KnowledgeType(raw_type)
+            except ValueError:
+                ktype = KnowledgeType.GENERAL
+            item_id = str(getattr(item, "id", "") or self._get_text_hash(content)[:24])
+            records.append(
+                KnowledgeUpsertRecord(
+                    item_id=item_id,
+                    content=content,
+                    embedding=[float(v) for v in emb],
+                    knowledge_type=ktype,
+                    source=str(getattr(item, "source", "clinical_embedder")),
+                    metadata=dict(getattr(item, "metadata", {}) or {}),
+                )
+            )
+        if records:
+            self._qdrant_store.upsert_items(records, batch_size=self.config.batch_size)
+
     def load_knowledge_base(self) -> int:
         """
         Load clinical knowledge into the service.
@@ -588,6 +715,7 @@ class EmbeddingAgentService:
             # Extract and embed knowledge
             knowledge_items, _ = self._clinical_embedder.process_all_knowledge()
             self._knowledge_items = knowledge_items
+            self._sync_loaded_items_to_qdrant(knowledge_items)
 
             logger.info(f"Loaded {len(knowledge_items)} knowledge items")
             return len(knowledge_items)
@@ -619,13 +747,24 @@ class EmbeddingAgentService:
             except ImportError:
                 pass
 
+        knowledge_count = len(self._knowledge_items)
+        qdrant_enabled = self._qdrant_store is not None
+        qdrant_collection = self._qdrant_store.collection_name if self._qdrant_store is not None else None
+        if self._qdrant_store is not None:
+            try:
+                knowledge_count = self._qdrant_store.count()
+            except Exception as e:
+                logger.warning(f"Failed to query Qdrant point count: {e}")
+
         return EmbeddingAgentStatus(
             status="healthy" if self._embedding_model is not None else "degraded",
             model_loaded=self._embedding_model is not None,
             model_name=self.config.model_name.value,
             embedding_dimension=self.config.embedding_dimension,
             cache_size=len(self._embedding_cache),
-            knowledge_items_count=len(self._knowledge_items),
+            knowledge_items_count=knowledge_count,
+            qdrant_enabled=qdrant_enabled,
+            qdrant_collection=qdrant_collection,
             gpu_available=gpu_available,
             gpu_memory_used_mb=gpu_memory,
             uptime_seconds=uptime,
@@ -654,3 +793,6 @@ class EmbeddingAgentService:
         self._clinical_embedder = None
         self._embedding_cache.clear()
         self._knowledge_items.clear()
+        if self._qdrant_store is not None:
+            self._qdrant_store.close()
+            self._qdrant_store = None

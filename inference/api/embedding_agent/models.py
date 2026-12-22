@@ -47,6 +47,13 @@ class EmbeddingAgentConfig(BaseModel):
     normalize_embeddings: bool = Field(default=True, description="Whether to L2-normalize embeddings")
     cache_embeddings: bool = Field(default=True, description="Whether to cache generated embeddings")
     use_gpu: bool = Field(default=False, description="Whether to use GPU for embedding generation")
+    use_qdrant: bool = Field(default=False, description="Whether to persist and search knowledge items in Qdrant")
+    qdrant_url: str | None = Field(default=None, description="Qdrant endpoint URL")
+    qdrant_api_key: str | None = Field(default=None, description="Qdrant API key")
+    qdrant_collection: str = Field(
+        default="pixelated_clinical_knowledge",
+        description="Qdrant collection name for persistent knowledge search",
+    )
 
 
 class EmbeddingRequest(BaseModel):
@@ -170,6 +177,30 @@ class SimilaritySearchResponse(BaseModel):
     model_used: str = Field(..., description="Embedding model used")
 
 
+class KnowledgeItemInput(BaseModel):
+    """Input record for indexing a knowledge item into the vector store."""
+
+    item_id: str | None = Field(default=None, description="Optional stable item identifier")
+    content: str = Field(..., min_length=1, max_length=20000, description="Knowledge text to embed and store")
+    knowledge_type: KnowledgeType = Field(default=KnowledgeType.GENERAL, description="Knowledge category")
+    source: str = Field(default="api", description="Originating knowledge source")
+    metadata: dict[str, Any] = Field(default_factory=dict, description="Optional payload metadata")
+
+
+class KnowledgeUpsertRequest(BaseModel):
+    """Request model for upserting knowledge items into the vector store."""
+
+    items: list[KnowledgeItemInput] = Field(..., min_length=1, max_length=256, description="Items to index")
+
+
+class KnowledgeUpsertResponse(BaseModel):
+    """Response model for knowledge upsert."""
+
+    upserted_count: int = Field(..., description="Number of items indexed")
+    backend: str = Field(..., description="Active storage backend ('qdrant' or 'memory')")
+    collection: str | None = Field(default=None, description="Target Qdrant collection when active")
+
+
 class EmbeddingAgentStatus(BaseModel):
     """Status information for the embedding agent."""
 
@@ -179,6 +210,8 @@ class EmbeddingAgentStatus(BaseModel):
     embedding_dimension: int = Field(..., description="Dimension of embeddings")
     cache_size: int = Field(default=0, description="Number of cached embeddings")
     knowledge_items_count: int = Field(default=0, description="Number of indexed knowledge items")
+    qdrant_enabled: bool = Field(default=False, description="Whether Qdrant vector storage is active")
+    qdrant_collection: str | None = Field(default=None, description="Configured Qdrant collection name")
     gpu_available: bool = Field(default=False, description="Whether GPU is available")
     gpu_memory_used_mb: float | None = Field(default=None, description="GPU memory used in MB")
     uptime_seconds: float = Field(default=0.0, description="Agent uptime in seconds")

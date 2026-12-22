@@ -28,6 +28,8 @@ from .models import (
     EmbeddingResponse,
     ErrorResponse,
     HealthCheckResponse,
+    KnowledgeUpsertRequest,
+    KnowledgeUpsertResponse,
     SimilaritySearchRequest,
     SimilaritySearchResponse,
 )
@@ -51,6 +53,10 @@ def get_embedding_service() -> EmbeddingAgentService:
             max_text_length=int(os.getenv("EMBEDDING_MAX_LENGTH", "512")),
             cache_embeddings=os.getenv("EMBEDDING_CACHE", "true").lower() == "true",
             use_gpu=os.getenv("EMBEDDING_USE_GPU", "false").lower() == "true",
+            use_qdrant=os.getenv("EMBEDDING_USE_QDRANT", "false").lower() == "true",
+            qdrant_url=os.getenv("QDRANT_URL") or os.getenv("VECTOR_STORE_URL"),
+            qdrant_api_key=os.getenv("QDRANT_API_KEY") or os.getenv("VECTOR_STORE_API_KEY"),
+            qdrant_collection=os.getenv("EMBEDDING_QDRANT_COLLECTION", "pixelated_clinical_knowledge"),
         )
         project_root = Path(os.getenv("PROJECT_ROOT", str(Path(__file__).parent.parent.parent.parent)))
         service = EmbeddingAgentService(
@@ -353,6 +359,38 @@ async def load_knowledge() -> dict[str, Any]:
         ) from e
 
 
+@embedding_router.post(
+    "/knowledge/upsert",
+    response_model=KnowledgeUpsertResponse,
+    tags=["Knowledge"],
+    responses={
+        400: {"model": ErrorResponse, "description": "Invalid request"},
+        500: {"model": ErrorResponse, "description": "Server error"},
+    },
+)
+@app.post(
+    "/api/v1/embeddings/knowledge/upsert",
+    response_model=KnowledgeUpsertResponse,
+    tags=["Knowledge"],
+)
+async def upsert_knowledge(request: KnowledgeUpsertRequest) -> KnowledgeUpsertResponse:
+    """Embed and upsert knowledge items into the configured vector store."""
+    try:
+        service = get_embedding_service()
+        return service.upsert_knowledge_items(request)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        ) from e
+    except Exception as e:
+        logger.error(f"Error upserting knowledge: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to upsert knowledge items",
+        ) from e
+
+
 # Cache management endpoints
 @embedding_router.delete(
     "/cache",
@@ -425,6 +463,8 @@ async def get_config() -> dict[str, Any]:
         "normalize_embeddings": service.config.normalize_embeddings,
         "cache_embeddings": service.config.cache_embeddings,
         "use_gpu": service.config.use_gpu,
+        "use_qdrant": service.config.use_qdrant,
+        "qdrant_collection": service.config.qdrant_collection if service.config.use_qdrant else None,
     }
 
 
