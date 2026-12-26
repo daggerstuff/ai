@@ -1,42 +1,56 @@
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any, Protocol
 
 REFERENCE = "wutang/pixelated-empathy-kan28/pixelated-v32b-qwen3-8b-lora"
 
 MAX_TURNS = 32
 MAX_TURN_LENGTH = 2000
 
+Turn = dict[str, str]
+Coach = Callable[[list[Turn]], dict[str, Any]]
 
-def require(ok):
+
+class AdapterStatus(Protocol):
+    enabled: bool
+    num_adapter_layers: int
+    available_adapters: list[str]
+    active_adapters: list[str]
+    merged_adapters: list[str]
+    peft_types: dict[str, str]
+
+
+def require(ok: object) -> None:
     if not ok:
         raise ValueError("coach unavailable")
 
 
-def digest(path):
+def digest(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def check_adapter(status):
+def check_adapter(status: AdapterStatus) -> None:
     require(status.enabled is True and status.num_adapter_layers > 0)
     require(status.available_adapters == status.active_adapters == ["v32b"])
     require(status.merged_adapters == [] and status.peft_types == {"v32b": "LORA"})
 
 
-def verify(root: Path, release: str):
+def verify(root: Path, release: str) -> dict[str, Any]:
     manifest = root / "manifest.json"
     require(not root.is_symlink() and not manifest.is_symlink() and digest(manifest) == release)
-    spec = json.loads(manifest.read_bytes())
+    spec: dict[str, Any] = json.loads(manifest.read_bytes())
     require(spec["reference"] == REFERENCE and re.fullmatch(r"v[0-9]+", spec["version"]))
     require(spec["base"] == "Qwen/Qwen3-8B" and re.fullmatch("[a-f0-9]{40}", spec["revision"]))
     require(spec["code"] == digest(Path(__file__)))
     for package in ("torch", "transformers", "peft", "safetensors", "tokenizers"):
         require(version(package) == spec["versions"][package])
-    files = {}
+    files: dict[str, str] = {}
     for path in root.rglob("*"):
         require(not path.is_symlink())
         if not path.is_dir() and path != manifest:
@@ -59,9 +73,9 @@ def verify(root: Path, release: str):
     return spec
 
 
-def authorize(turns, reviewed):
+def authorize(turns: list[Turn], reviewed: dict[str, dict[str, Any]]) -> tuple[str, dict[str, Any]]:
     require(isinstance(turns, list) and 0 < len(turns) <= MAX_TURNS)
-    ids = set()
+    ids: set[str] = set()
     for turn in turns:
         require(set(turn) == {"id", "role", "text"} and turn["role"] in ("client", "trainee"))
         require(re.fullmatch("[A-Za-z0-9_-]{1,64}", turn["id"]) and turn["id"] not in ids)
@@ -73,14 +87,14 @@ def authorize(turns, reviewed):
     return payload, reviewed[key]["answer"]
 
 
-def validate(answer, expected, turns):
+def validate(answer: dict[str, Any], expected: dict[str, Any], turns: list[Turn]) -> dict[str, Any]:
     require(answer == expected and set(answer) == {"turn", "skill"})
     require(answer["skill"] in ("reflect", "clarify"))
     require(any(t["role"] == "trainee" and t["id"] == answer["turn"] for t in turns))
     return answer
 
 
-def load(root, release):
+def load(root: Path, release: str) -> Coach:
     spec = verify(root, release)
     torch = import_module("torch")
     peft = import_module("peft")
@@ -104,7 +118,7 @@ def load(root, release):
     ).eval()
     check_adapter(model.get_model_status())
 
-    def coach(turns):
+    def coach(turns: list[Turn]) -> dict[str, Any]:
         payload, expected = authorize(turns, spec["reviewed"])
         prompt = tokenizer.apply_chat_template(
             [
