@@ -1,0 +1,139 @@
+training/probe_arc_writer.py
+  s_0643add91cd83e::t_a82aa04269cb9b 10
+qa/reports/dashboards/scripts/generate_daily_report.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 3-4
+qa/reports/setup_notifications.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 19
+training/build_pilot_arc_plans.py
+  s_0643add91cd83e::t_a82aa04269cb9b 12
+training/build_v29_release.py
+  s_0643add91cd83e::t_a82aa04269cb9b 51-52
+monitoring/setup_notifications.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 19
+qa/reports/dashboards/exports/export_excel_data.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+qa/reports/dashboards/alerts/check_processing_errors.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+qa/reports/dashboards/exports/export_powerpoint.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+training/build_therapist_turn_dpo.py
+  s_0643add91cd83e::t_a82aa04269cb9b 24,27
+monitoring/dashboards/alerts/check_system_performance.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+qa/reports/dashboards/scripts/generate_monthly_report.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 3-4
+training/backup_v11_checkpoints.py
+  s_0643add91cd83e::t_a82aa04269cb9b 14-16,18,26
+training/probe_timeline_drift.py
+  s_0643add91cd83e::t_a82aa04269cb9b 25,28
+qa/reports/dashboards/scripts/generate_weekly_report.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 3-4
+qa/reports/dashboards/exports/export_pdf_reports.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+monitoring/dashboards/scripts/generate_daily_report.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 3-4
+monitoring/dashboards/exports/export_csv_exports.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+training/audit_arc_corpus.py
+  s_0643add91cd83e::t_a82aa04269cb9b 16
+training/build_agent_tool_sft_v10.py
+  s_0643add91cd83e::t_a82aa04269cb9b 24-25
+config/security/security_config.yaml
+  s_0643add91cd83e::t_a82aa04269cb9b 4
+monitoring/dashboards/exports/export_pdf_reports.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+training/control_plane/.env.example
+  s_0643add91cd83e::t_a82aa04269cb9b 12
+training/control_plane/deploy/training-infra-mcp.service
+  s_0643add91cd83e::t_a82aa04269cb9b 11-12,14
+monitoring/dashboards/alerts/check_processing_errors.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+training/build_agent_tool_sft_v12.py
+  s_0643add91cd83e::t_a82aa04269cb9b 31-32
+monitoring/dashboards/scripts/generate_weekly_report.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 3-4
+training/probe_arc_bakeoff.py
+  s_0643add91cd83e::t_a82aa04269cb9b 11
+monitoring/dashboards/alerts/check_quality_degradation.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+training/build_v15_release.py
+  s_0643add91cd83e::t_a82aa04269cb9b 36-37
+training/build_v16_release.py
+  s_0643add91cd83e::t_a82aa04269cb9b 34-35
+training/build_agent_tool_sft_v11.py
+  s_0643add91cd83e::t_a82aa04269cb9b 27-28
+training/build_agent_tool_sft_v31.py
+  s_0643add91cd83e::t_a82aa04269cb9b 37-38
+monitoring/dashboards/exports/export_excel_data.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+training/generate_arc_corpus.py
+  s_0643add91cd83e::t_a82aa04269cb9b 11
+monitoring/dashboards/alerts/check_data_anomalies.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+qa/reports/dashboards/exports/export_json_api.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+training/lint_arc_plans.py
+  s_0643add91cd83e::t_a82aa04269cb9b 16
+training/reconstruct_missing_plans.py
+  s_0643add91cd83e::t_a82aa04269cb9b 13
+monitoring/dashboards/exports/export_powerpoint.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+training/build_arc_plans.py
+  s_0643add91cd83e::t_a82aa04269cb9b 15
+training/build_v14_release.py
+  s_0643add91cd83e::t_a82aa04269cb9b 28-29
+training/build_agent_tool_sft_v30.py
+  s_0643add91cd83e::t_a82aa04269cb9b 45-46
+monitoring/dashboards/exports/export_json_api.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+qa/reports/dashboards/exports/export_csv_exports.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+qa/reports/dashboards/alerts/check_data_anomalies.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+qa/reports/dashboards/alerts/check_system_performance.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+qa/reports/dashboards/alerts/check_quality_degradation.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 6-7
+monitoring/dashboards/scripts/generate_monthly_report.sh
+  s_0643add91cd83e::t_a82aa04269cb9b 3-4
+training/build_arc_dpo.py
+  s_0643add91cd83e::t_a82aa04269cb9b 31
+data/synthetic/experiments.py
+  s_0643add91cd83e::t_079d2a8f193a2e 12-13,130,1567
+sourcing/scripts/run_deslop.py
+  s_0643add91cd83e::t_9fe3640c138a7c 17-20
+tests/test_integration_end_to_end.py
+  s_0643add91cd83e::t_177b7c4369d877 23,30-32
+tests/validation_quality_assurance_system.py
+  s_0643add91cd83e::t_dadd7cbd2e53aa 23,215-218
+training/backup_v10_checkpoints.py
+  s_0643add91cd83e::t_89267c89aa0e38 10-12,14,22
+training/backup_v5_checkpoints.py
+  s_0643add91cd83e::t_0b5045b73d1f86 9-11,13,21
+training/backup_v6_checkpoints.py
+  s_0643add91cd83e::t_bdb3ec12c10505 10-12,14,22
+training/backup_v7_checkpoints.py
+  s_0643add91cd83e::t_69c10983734a70 10-12,14,22
+training/backup_v8_checkpoints.py
+  s_0643add91cd83e::t_d91f42b0ac61b2 10-12,14,22
+training/backup_v9_checkpoints.py
+  s_0643add91cd83e::t_f85cd4322f18de 10-12,14,22
+training/fireworks_model_sync.py
+  s_0643add91cd83e::t_256955ef77f48d 45-47,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a5069b12201a41d7828fd19ed9906a3c38495590",
+  "prompts": {},
+  "sessions": {
+    "s_0643add91cd83e": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "b97426d6-bb14-466d-aec9-1a8775e75c31",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
