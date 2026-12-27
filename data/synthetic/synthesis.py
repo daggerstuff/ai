@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from ai.tools.utilities.common.dataset_registry import to_portable_path
+
 DEFAULT_WAVE1_SEED_PACK_PATH = Path(__file__).resolve().parent / "assets" / "wave1_seed_pack.json"
 DEFAULT_WAVE2_SEED_PACK_PATH = Path(__file__).resolve().parent / "assets" / "wave2_seed_pack.json"
 DEFAULT_WAVE3_SEED_PACK_PATH = Path(__file__).resolve().parent / "assets" / "wave3_seed_pack.json"
@@ -149,8 +151,8 @@ def materialize_seed_pack_records(
     if manifest_path is not None:
         manifest = {
             "version": seed_pack.get("version"),
-            "source_seed_pack": str(source_seed_pack_path) if source_seed_pack_path is not None else None,
-            "outputs": {lane: str(path) for lane, path in materialized.items()},
+            "source_seed_pack": to_portable_path(source_seed_pack_path) if source_seed_pack_path is not None else None,
+            "outputs": {lane: to_portable_path(path) for lane, path in materialized.items()},
             "record_counts": {lane: len(records[lane]) for lane in records},
         }
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -294,7 +296,7 @@ def _build_seed_registry(
                     "type": "conversation",
                     "quality_profile": quality_profile,
                     "focus": "simulation",
-                    "fallback_paths": {"local": str(source_paths["simulation"])},
+                    "fallback_paths": {"local": to_portable_path(source_paths["simulation"])},
                     "legacy_paths": [],
                 }
             }
@@ -306,7 +308,7 @@ def _build_seed_registry(
                 "type": "knowledge_base",
                 "quality_profile": quality_profile,
                 "focus": "evaluator",
-                "fallback_paths": {"local": str(source_paths["evaluator"])},
+                "fallback_paths": {"local": to_portable_path(source_paths["evaluator"])},
                 "legacy_paths": [],
             }
         },
@@ -317,7 +319,7 @@ def _build_seed_registry(
                 "type": "synthetic_edge",
                 "quality_profile": quality_profile,
                 "focus": "benchmark",
-                "fallback_paths": {"local": str(source_paths["benchmark"])},
+                "fallback_paths": {"local": to_portable_path(source_paths["benchmark"])},
                 "legacy_paths": [],
             }
         },

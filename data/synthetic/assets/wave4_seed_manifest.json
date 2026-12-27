@@ -1,10 +1,10 @@
 {
   "version": "2026-04-09-wave4",
-  "source_seed_pack": "/home/vivi/pixelated/ai/data/synthetic/assets/wave4_seed_pack.json",
+  "source_seed_pack": "data/synthetic/assets/wave4_seed_pack.json",
   "outputs": {
-    "simulation": "/home/vivi/pixelated/ai/data/synthetic/assets/wave4_seed_simulation.jsonl",
-    "evaluator": "/home/vivi/pixelated/ai/data/synthetic/assets/wave4_seed_evaluator.jsonl",
-    "benchmark": "/home/vivi/pixelated/ai/data/synthetic/assets/wave4_seed_benchmark.jsonl"
+    "simulation": "data/synthetic/assets/wave4_seed_simulation.jsonl",
+    "evaluator": "data/synthetic/assets/wave4_seed_evaluator.jsonl",
+    "benchmark": "data/synthetic/assets/wave4_seed_benchmark.jsonl"
   },
   "record_counts": {
     "simulation": 8,
