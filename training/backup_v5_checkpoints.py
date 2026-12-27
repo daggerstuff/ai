@@ -6,8 +6,11 @@ from pathlib import Path
 
 import wandb
 
+AI_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = AI_ROOT.parent
+
 env = {}
-for line in Path("/home/vivi/pixelated/.env").read_text().splitlines():
+for line in (REPO_ROOT / ".env").read_text().splitlines():
     s = line.strip()
     if s and not s.startswith("#") and "=" in s:
         k, _, value = s.partition("=")
@@ -15,7 +18,7 @@ for line in Path("/home/vivi/pixelated/.env").read_text().splitlines():
 
 ENTITY, PROJECT = "wutang", "pixelated-empathy-kan28"
 NAME = "arc-sft-baseline-d20b7a4d5678-sft-resume"
-OUT = Path("/home/vivi/pixelated/ai/training/output/wandb_local_checkpoints_v5_20261020")
+OUT = AI_ROOT / "training/output/wandb_local_checkpoints_v5_20261020"
 POLL = 60
 
 

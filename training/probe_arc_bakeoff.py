@@ -8,7 +8,7 @@ model that emits formatted transcript content directly.
 Per candidate we record: status, finish_reason, reasoning/content lengths, usage,
 marker adherence, ledger JSON validity, cliche-gate hits.
 
-Run (from ai/):  /home/vivi/pixelated/.venv/bin/python training/probe_arc_bakeoff.py
+Run (from ai/):  ./.venv/bin/python training/probe_arc_bakeoff.py
 """
 
 import asyncio

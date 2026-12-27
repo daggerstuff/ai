@@ -8,10 +8,10 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
-WorkingDirectory=/home/vivi/pixelated/ai
-Environment=PATH=/home/vivi/.local/bin:/usr/local/bin:/usr/bin:/bin
-Environment=TRAINING_MCP_ENV_FILE=/home/vivi/pixelated/ai/training/control_plane/.env
-ExecStart=/home/vivi/pixelated/ai/.venv/bin/python -m training.control_plane
+Environment=HOME=%h
+WorkingDirectory=~
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env bash -c 'cd ~/pixelated/ai && export TRAINING_MCP_ENV_FILE=~/pixelated/ai/training/control_plane/.env && exec ~/pixelated/ai/.venv/bin/python -m training.control_plane'
 Restart=always
 RestartSec=5
 

@@ -8,7 +8,7 @@ The auditor (audit_arc_corpus.py, GLM-5.3) is a separate pass — this file neve
 spends auditor tokens.
 
 Run (from ai/):
-  /home/vivi/pixelated/.venv/bin/python training/generate_arc_corpus.py \
+  ./.venv/bin/python training/generate_arc_corpus.py \
       [--plans pilot_01,...] [--limit N] [--concurrency 2] [--output PATH]
 """
 

@@ -280,7 +280,7 @@ research.
 Run the test suite:
 
 ```bash
-cd /home/vivi/pixelated
+cd <repo-root>
 uv run python -m pytest ai/sourcing/academic/tests/ -v
 ```
 

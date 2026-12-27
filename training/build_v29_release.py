@@ -48,8 +48,8 @@ rows, but for the first time all of it is trained on.
 
 Usage::
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v29_release --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v29_release
+    PYTHONPATH=.. python -m training.build_v29_release --dry-run
+    PYTHONPATH=.. python -m training.build_v29_release
 """
 
 from __future__ import annotations

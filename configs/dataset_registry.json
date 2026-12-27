@@ -85,7 +85,7 @@
       "registered_at": "2026-06-23T01:04:28.996945+00:00"
     },
     "s3__ai__data__compress__processed": {
-      "name": "data/compress/processed",
+      "name": "ai/data/compress/processed",
       "source": "s3",
       "s3_uri": "s3://pixel-archive/pixeldata/ai/data/compress/processed",
       "rclone_path": "HetznerS3:pixeldata/ai/data/compress/processed",

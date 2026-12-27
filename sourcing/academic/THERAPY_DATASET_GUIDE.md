@@ -370,7 +370,8 @@ print(sourcing.generate_report(top_datasets))
 ## 🚀 Running the Demo
 
 ```bash
-cd /home/vivi/pixelated
+REPO_ROOT=/path/to/pixelated   # checkout that contains ai/ and docs/
+cd "$REPO_ROOT"
 uv run python ai/sourcing/academic/demo_therapy_sourcing.py
 ```
 

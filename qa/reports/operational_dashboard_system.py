@@ -21,6 +21,8 @@ Features:
 
 import json
 import os
+import sys
+import sys
 import warnings
 from pathlib import Path
 
@@ -1043,7 +1045,17 @@ uv run monitoring/operational_dashboard_system.py --export-{format_name.replace(
 
 
 def main():
-    """Main execution function"""
+    """Deploy the dashboard bundle; refuse the check and export flags it never had."""
+
+    unsupported = [arg for arg in sys.argv[1:] if arg.startswith("--")]
+    if unsupported:
+        print(
+            "operational_dashboard_system.py deploys the dashboard bundle and implements no "
+            "check or export flag; refusing " + ", ".join(unsupported) + ".",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+
     logging.info("🚀 Deploying Operational Dashboard and Reporting System")
     logging.info("%s", "=" * 70)
 

@@ -250,6 +250,8 @@ docs/training/ENV_QUICKSTART.md
 # === SECURITY: never commit generated security configs with real keys ===
 config/emergency_security_config.json
 *.jsonl
+# Seed source assets are test inputs, not generated corpora
+!data/synthetic/assets/wave*_seed_*.jsonl
 **/AGENTS.md
 
 # === GENERATED / ARTIFACTS ===
