@@ -1,10 +1,10 @@
 {
   "version": "2026-04-09-wave3",
-  "source_seed_pack": "ai/data/synthetic/assets/wave3_seed_pack.json",
+  "source_seed_pack": "data/synthetic/assets/wave3_seed_pack.json",
   "outputs": {
-    "simulation": "ai/data/synthetic/assets/wave3_seed_simulation.jsonl",
-    "evaluator": "ai/data/synthetic/assets/wave3_seed_evaluator.jsonl",
-    "benchmark": "ai/data/synthetic/assets/wave3_seed_benchmark.jsonl"
+    "simulation": "data/synthetic/assets/wave3_seed_simulation.jsonl",
+    "evaluator": "data/synthetic/assets/wave3_seed_evaluator.jsonl",
+    "benchmark": "data/synthetic/assets/wave3_seed_benchmark.jsonl"
   },
   "record_counts": {
     "simulation": 6,

@@ -14,6 +14,8 @@ TS/Python parity: src/lib/memory/reverie/latent-surfacer.ts
 
 from __future__ import annotations
 
+from memory.schema import MemoryBlock
+
 from ai.research.reverie_types import (
     DEFAULT_REVERIE_CONFIG,
     EmotionalTone,
@@ -22,7 +24,6 @@ from ai.research.reverie_types import (
     ReveriePhase,
     ReverieVector,
 )
-from memory.schema import MemoryBlock
 
 # ─── Behavioral Nudge Templates ──────────────────────────────────────
 

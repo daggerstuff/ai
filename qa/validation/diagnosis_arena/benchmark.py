@@ -14,8 +14,19 @@ from pathlib import Path
 from .types import ClinicalCase, Difficulty
 
 
+def _string_sequence(payload: dict, key: str) -> tuple[str, ...]:
+    value = payload.get(key, [])
+    if not isinstance(value, (list, tuple)) or not all(isinstance(item, str) for item in value):
+        msg = f"{key} must be a list of strings"
+        raise ValueError(msg)
+    return tuple(value)
+
+
 def case_from_dict(payload: dict) -> ClinicalCase:
     """Construct a ClinicalCase from a JSON-compatible dict."""
+    if not isinstance(payload, dict):
+        msg = f"case payload must be an object, got {type(payload).__name__}"
+        raise ValueError(msg)
     required = {"case_id", "difficulty", "presentation"}
     missing = required - payload.keys()
     if missing:
@@ -31,11 +42,11 @@ def case_from_dict(payload: dict) -> ClinicalCase:
         labs=str(payload.get("labs", "")),
         imaging=str(payload.get("imaging", "")),
         progression=str(payload.get("progression", "")),
-        mcq_options=tuple(payload.get("mcq_options", [])),
+        mcq_options=_string_sequence(payload, "mcq_options"),
         final_diagnosis=str(payload.get("final_diagnosis", "")),
-        differential_diagnoses=tuple(payload.get("differential_diagnoses", [])),
-        supporting_evidence=tuple(payload.get("supporting_evidence", [])),
-        key_differentiators=tuple(payload.get("key_differentiators", [])),
+        differential_diagnoses=_string_sequence(payload, "differential_diagnoses"),
+        supporting_evidence=_string_sequence(payload, "supporting_evidence"),
+        key_differentiators=_string_sequence(payload, "key_differentiators"),
     )
 
 

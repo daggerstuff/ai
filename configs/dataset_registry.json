@@ -85,7 +85,7 @@
       "registered_at": "2026-06-23T01:04:28.996945+00:00"
     },
     "s3__ai__data__compress__processed": {
-      "name": "ai/data/compress/processed",
+      "name": "data/compress/processed",
       "source": "s3",
       "s3_uri": "s3://pixel-archive/pixeldata/ai/data/compress/processed",
       "rclone_path": "HetznerS3:pixeldata/ai/data/compress/processed",
@@ -3948,7 +3948,7 @@
     "safety_dpo_pairs_10k": {
       "path": "s3://pixel-archive/pixel-data/training/v1/stage3_stress_test/processed/safety_dpo_pairs_10k.jsonl",
       "fallback_paths": {
-        "local": "ai/data/generated/dpo_preference_pairs_10k.jsonl"
+        "local": "data/generated/dpo_preference_pairs_10k.jsonl"
       },
       "stage": "stage3_edge_stress_test",
       "type": "conversation",

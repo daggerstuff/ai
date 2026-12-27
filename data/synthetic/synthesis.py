@@ -13,33 +13,32 @@ DEFAULT_WAVE2_SEED_PACK_PATH = Path(__file__).resolve().parent / "assets" / "wav
 DEFAULT_WAVE3_SEED_PACK_PATH = Path(__file__).resolve().parent / "assets" / "wave3_seed_pack.json"
 DEFAULT_WAVE4_SEED_PACK_PATH = Path(__file__).resolve().parent / "assets" / "wave4_seed_pack.json"
 DEFAULT_SYNTHESIS_ASSET_DIR = Path(__file__).resolve().parent / "assets"
-_PORTABLE_ASSET_DIR = Path(to_portable_path(DEFAULT_SYNTHESIS_ASSET_DIR))
 DEFAULT_WAVE1_SOURCE_DIR = DEFAULT_SYNTHESIS_ASSET_DIR
 DEFAULT_WAVE1_SOURCE_PATHS = {
-    "simulation": _PORTABLE_ASSET_DIR / "wave1_seed_simulation.jsonl",
-    "evaluator": _PORTABLE_ASSET_DIR / "wave1_seed_evaluator.jsonl",
-    "benchmark": _PORTABLE_ASSET_DIR / "wave1_seed_benchmark.jsonl",
+    "simulation": DEFAULT_WAVE1_SOURCE_DIR / "wave1_seed_simulation.jsonl",
+    "evaluator": DEFAULT_WAVE1_SOURCE_DIR / "wave1_seed_evaluator.jsonl",
+    "benchmark": DEFAULT_WAVE1_SOURCE_DIR / "wave1_seed_benchmark.jsonl",
 }
 DEFAULT_WAVE1_MANIFEST_PATH = DEFAULT_WAVE1_SOURCE_DIR / "wave1_seed_manifest.json"
 DEFAULT_WAVE1_REGISTRY_PATH = DEFAULT_WAVE1_SOURCE_DIR / "wave1_seed_registry.json"
 DEFAULT_WAVE2_SOURCE_PATHS = {
-    "simulation": _PORTABLE_ASSET_DIR / "wave2_seed_simulation.jsonl",
-    "evaluator": _PORTABLE_ASSET_DIR / "wave2_seed_evaluator.jsonl",
-    "benchmark": _PORTABLE_ASSET_DIR / "wave2_seed_benchmark.jsonl",
+    "simulation": DEFAULT_WAVE1_SOURCE_DIR / "wave2_seed_simulation.jsonl",
+    "evaluator": DEFAULT_WAVE1_SOURCE_DIR / "wave2_seed_evaluator.jsonl",
+    "benchmark": DEFAULT_WAVE1_SOURCE_DIR / "wave2_seed_benchmark.jsonl",
 }
 DEFAULT_WAVE2_MANIFEST_PATH = DEFAULT_WAVE1_SOURCE_DIR / "wave2_seed_manifest.json"
 DEFAULT_WAVE2_REGISTRY_PATH = DEFAULT_WAVE1_SOURCE_DIR / "wave2_seed_registry.json"
 DEFAULT_WAVE3_SOURCE_PATHS = {
-    "simulation": _PORTABLE_ASSET_DIR / "wave3_seed_simulation.jsonl",
-    "evaluator": _PORTABLE_ASSET_DIR / "wave3_seed_evaluator.jsonl",
-    "benchmark": _PORTABLE_ASSET_DIR / "wave3_seed_benchmark.jsonl",
+    "simulation": DEFAULT_WAVE1_SOURCE_DIR / "wave3_seed_simulation.jsonl",
+    "evaluator": DEFAULT_WAVE1_SOURCE_DIR / "wave3_seed_evaluator.jsonl",
+    "benchmark": DEFAULT_WAVE1_SOURCE_DIR / "wave3_seed_benchmark.jsonl",
 }
 DEFAULT_WAVE3_MANIFEST_PATH = DEFAULT_WAVE1_SOURCE_DIR / "wave3_seed_manifest.json"
 DEFAULT_WAVE3_REGISTRY_PATH = DEFAULT_WAVE1_SOURCE_DIR / "wave3_seed_registry.json"
 DEFAULT_WAVE4_SOURCE_PATHS = {
-    "simulation": _PORTABLE_ASSET_DIR / "wave4_seed_simulation.jsonl",
-    "evaluator": _PORTABLE_ASSET_DIR / "wave4_seed_evaluator.jsonl",
-    "benchmark": _PORTABLE_ASSET_DIR / "wave4_seed_benchmark.jsonl",
+    "simulation": DEFAULT_WAVE1_SOURCE_DIR / "wave4_seed_simulation.jsonl",
+    "evaluator": DEFAULT_WAVE1_SOURCE_DIR / "wave4_seed_evaluator.jsonl",
+    "benchmark": DEFAULT_WAVE1_SOURCE_DIR / "wave4_seed_benchmark.jsonl",
 }
 DEFAULT_WAVE4_MANIFEST_PATH = DEFAULT_WAVE1_SOURCE_DIR / "wave4_seed_manifest.json"
 DEFAULT_WAVE4_REGISTRY_PATH = DEFAULT_WAVE1_SOURCE_DIR / "wave4_seed_registry.json"

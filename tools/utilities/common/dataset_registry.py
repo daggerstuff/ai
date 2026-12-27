@@ -37,23 +37,38 @@ def get_ai_root() -> Path:
 
 def get_repo_root() -> Path:
     ai_root = get_ai_root()
-    if ai_root.name == "ai" or (ai_root / ".git").is_file() or (ai_root.parent / ".gitmodules").is_file():
+    marker = ai_root / ".git"
+    if marker.is_dir():
+        return ai_root
+    if marker.is_file():
+        # A linked checkout: a submodule's gitdir lives under the parent's
+        # `modules/`, a worktree's under `worktrees/` and is a checkout root of
+        # its own. Reading the file is what tells the two apart; the name of the
+        # directory and the presence of `.git` alone do not.
+        target = marker.read_text(encoding="utf-8", errors="ignore").replace("\\", "/")
+        if "/modules/" in target:
+            return ai_root.parent
+        return ai_root
+    if ai_root.name == "ai" and (ai_root.parent / ".git").exists():
         return ai_root.parent
     return ai_root
 
 
 def to_portable_path(path: str | Path) -> str:
-    """Store paths relative to the checkout root when they live inside it."""
+    """Store paths relative to the ai checkout when they live inside it.
+
+    Relative to the ai checkout, not to a parent that happens to contain it: the
+    same value then resolves in a standalone `ai` checkout and in the Pixelated
+    checkout, where `resolve_portable_path` reads it against the ai root.
+    """
     candidate = Path(path)
     if not candidate.is_absolute():
         return candidate.as_posix()
     resolved = candidate.resolve()
-    for root in (get_repo_root(), get_ai_root()):
-        try:
-            return resolved.relative_to(root).as_posix()
-        except ValueError:
-            continue
-    return str(path)
+    try:
+        return resolved.relative_to(get_ai_root()).as_posix()
+    except ValueError:
+        return str(path)
 
 
 def resolve_portable_path(path: str | Path) -> Path:
@@ -86,6 +101,10 @@ def resolve_portable_path(path: str | Path) -> Path:
 def _resolve_registry_value(value: str) -> str:
     if "://" in value:
         return value
+    if not value.strip():
+        # An empty fallback is an absent one; `Path("")` would read as the
+        # current directory and silently select the checkout root.
+        return ""
     return str(resolve_portable_path(value))
 
 
@@ -183,5 +202,7 @@ def resolve_fallback_path(dataset: DatasetRef, *, prefer: list[str] | None = Non
             return _resolve_registry_value(val)
     # Any fallback, deterministic order
     for key in sorted(dataset.fallback_paths.keys()):
-        return _resolve_registry_value(dataset.fallback_paths[key])
+        resolved = _resolve_registry_value(dataset.fallback_paths[key])
+        if resolved:
+            return resolved
     return None
