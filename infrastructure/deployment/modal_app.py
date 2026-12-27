@@ -205,7 +205,7 @@ def _run_evaluation_batches(
 @app.local_entrypoint()
 def main(
     prompts_file: str = "ai/qa/validation/therapy_bench/golden_questions.json",
-    output_file: str = "ai/lab/evals/evaluation_results_modal.json",
+    output_file: str = "ai/qa/validation/therapy_bench/evaluation_results_modal.json",
     resume: bool = True,
 ):
     """
@@ -217,7 +217,7 @@ def main(
         output_file: Path to save results
         resume: If True, resume from last checkpoint
     """
-    script_dir = Path(__file__).resolve().parent.parent.parent  # ai/ -> pixelated/
+    script_dir = Path(__file__).resolve().parents[3]  # repo root
     prompts_path = _resolve_repo_path(prompts_file, script_dir)
     output_path = _resolve_repo_path(output_file, script_dir)
 

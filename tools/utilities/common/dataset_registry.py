@@ -57,16 +57,30 @@ def to_portable_path(path: str | Path) -> str:
 
 
 def resolve_portable_path(path: str | Path) -> Path:
-    """Resolve checkout-relative paths against the repository root."""
+    """Resolve checkout-relative paths against the repository root.
+
+    Relative paths are normalized before resolution and must stay inside the
+    root they are resolved against; paths that escape the checkout via ``..``
+    raise ``ValueError``.
+    """
     raw = str(path)
     candidate = Path(raw).expanduser()
     if candidate.is_absolute() or "://" in raw or not raw.strip():
         return candidate
-    for root in (get_repo_root(), get_ai_root(), Path.cwd()):
-        resolved = root / candidate
+    roots = [get_repo_root(), get_ai_root()]
+    cwd = Path.cwd().resolve()
+    if any(cwd.is_relative_to(root) for root in roots):
+        roots.append(cwd)
+    for root in roots:
+        resolved = (root / candidate).resolve()
+        if not resolved.is_relative_to(root):
+            continue
         if resolved.exists():
             return resolved
-    return get_repo_root() / candidate
+    fallback = (get_repo_root() / candidate).resolve()
+    if not fallback.is_relative_to(get_repo_root()):
+        raise ValueError(f"Relative path escapes the checkout: {raw!r}")
+    return fallback
 
 
 def _resolve_registry_value(value: str) -> str:
