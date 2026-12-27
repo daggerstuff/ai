@@ -1,0 +1,22 @@
+qa/validation/therapy_bench/golden_questions.json
+  s_d66d53178ba57b::t_0b013c89f31468 358-364
+configs/dataset_registry.json
+  s_d66d53178ba57b::t_08ab7d2141814f 3951
+  s_d66d53178ba57b::t_5580bbb4348a01 88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "00c0e7ecd93a1875aaa20631354ea32241de8a21",
+  "prompts": {},
+  "sessions": {
+    "s_d66d53178ba57b": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "1b3bb11a-8437-4abf-8476-6d45d40638e1",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
