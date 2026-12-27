@@ -31,8 +31,8 @@ end, and the train payload stays identical to v15's.
 
 Usage::
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v16_release --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v16_release
+    PYTHONPATH=.. python -m training.build_v16_release --dry-run
+    PYTHONPATH=.. python -m training.build_v16_release
 """
 
 from __future__ import annotations

@@ -33,8 +33,8 @@ that produced v13, agent-tool rows forced to train by provenance.
 
 Usage::
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v15_release --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v15_release
+    PYTHONPATH=.. python -m training.build_v15_release --dry-run
+    PYTHONPATH=.. python -m training.build_v15_release
 """
 
 from __future__ import annotations

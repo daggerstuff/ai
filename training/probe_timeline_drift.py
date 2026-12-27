@@ -22,10 +22,10 @@ is on arcs the adapter never trained on.
 
 Usage::
 
-    PYTHONPATH=/home/vivi/pixelated ai/.venv/bin/python \
+    PYTHONPATH=. ai/.venv/bin/python \
         ai/training/probe_timeline_drift.py --dry-run
 
-    PYTHONPATH=/home/vivi/pixelated ai/.venv/bin/python \
+    PYTHONPATH=. ai/.venv/bin/python \
         ai/training/probe_timeline_drift.py --arm both --per-bucket 12
 """
 

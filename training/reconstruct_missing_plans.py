@@ -10,7 +10,7 @@ Lint retry loop via lint_plan, writes with fsync. Uses writer route
 cf/@cf/deepseek-ai/deepseek-v4-pro-0813 via 9Router (localhost:20128).
 
 Run on Sally from ai/:
-  /home/vivi/pixelated/.venv/bin/python training/reconstruct_missing_plans.py
+  ../.venv/bin/python training/reconstruct_missing_plans.py
   [--arcs arc_0231,arc_0238,...] [--dry-run] [--concurrency 2]
 """
 

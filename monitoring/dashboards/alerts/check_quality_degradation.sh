@@ -3,5 +3,6 @@
 # Threshold: quality_score < 40
 # Severity: high
 
-cd /home/vivi/pixelated/ai
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "${SCRIPT_DIR}/../../.."
 uv run monitoring/operational_dashboard_system.py --check-quality-degradation

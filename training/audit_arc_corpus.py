@@ -13,7 +13,7 @@ generator consumes when it re-runs those sessions. On `accept`/`fail`:
 deletes any stale notes. Second `revise` on the same arc → human review queue.
 
 Run (from ai/):
-  /home/vivi/pixelated/.venv/bin/python training/audit_arc_corpus.py \
+  ../.venv/bin/python training/audit_arc_corpus.py \
       [--arcs pilot_01,...] [--limit N] [--max-revisions 2]
 """
 

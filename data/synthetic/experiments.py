@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ai.tools.utilities.common.dataset_registry import get_repo_root
+
 from .benchmarks import benchmark_slice_name
 from .builder import CorpusBuildConfig, CorpusBuilder, CorpusBuildResult
 from .synthesis import (
@@ -125,7 +127,7 @@ def release_candidate_delta_source_limits_from_report(report: dict[str, Any]) ->
 
 
 def build_local_source_catalog() -> dict[str, PreparedSource]:
-    base_dir = Path("/home/vivi/pixelated")
+    base_dir = get_repo_root()
     catalog = {
         "foundation_amod": PreparedSource(
             name="foundation_amod",
@@ -1562,7 +1564,7 @@ def _write_jsonl(path: Path, rows: tuple[dict[str, Any], ...]) -> None:
 
 
 def main() -> None:
-    output_root = Path("/home/vivi/pixelated/.agent/internal/research/training_corpus_experiments_2026-04-08")
+    output_root = get_repo_root() / ".agent/internal/research/training_corpus_experiments_2026-04-08"
     run_experiment_matrix(output_root)
 
 

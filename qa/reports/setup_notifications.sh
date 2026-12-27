@@ -16,7 +16,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration file path
-CONFIG_DIR="/home/vivi/pixelated/ai/monitoring"
+CONFIG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/monitoring"
 ENV_FILE="$CONFIG_DIR/.env.notifications"
 CONFIG_FILE="$CONFIG_DIR/notification_config.json"
 

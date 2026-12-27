@@ -25,8 +25,8 @@ row numbering changes, because purging renumbers the candidate.
 
 Usage::
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v14_release --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v14_release
+    PYTHONPATH=.. python -m training.build_v14_release --dry-run
+    PYTHONPATH=.. python -m training.build_v14_release
 """
 
 from __future__ import annotations

@@ -20,14 +20,16 @@ import tempfile
 import unittest
 import warnings
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pandas as pd
 
 warnings.simplefilter("default")
 
 # Add paths for imports
-sys.path.append("/home/vivi/pixelated/ai/monitoring")
-sys.path.append("/home/vivi/pixelated/ai")
+AI_ROOT = Path(__file__).resolve().parents[1]
+sys.path.append(str(AI_ROOT / "monitoring"))
+sys.path.append(str(AI_ROOT))
 
 TARGET_CONVERSATION_COUNT = 50
 TEST_DATASETS = [

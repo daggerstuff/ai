@@ -28,8 +28,8 @@ hard week.
 
 Usage::
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v12 --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v12
+    PYTHONPATH=.. python -m training.build_agent_tool_sft_v12 --dry-run
+    PYTHONPATH=.. python -m training.build_agent_tool_sft_v12
 """
 
 from __future__ import annotations

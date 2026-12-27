@@ -21,8 +21,8 @@ complaint" direction.
 
 Usage::
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v10 --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v10
+    PYTHONPATH=.. python -m training.build_agent_tool_sft_v10 --dry-run
+    PYTHONPATH=.. python -m training.build_agent_tool_sft_v10
 """
 
 from __future__ import annotations

@@ -42,8 +42,8 @@ the same time, and the whole point of measuring v29 first was to stop doing that
 
 Usage::
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v30 --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v30
+    PYTHONPATH=.. python -m training.build_agent_tool_sft_v30 --dry-run
+    PYTHONPATH=.. python -m training.build_agent_tool_sft_v30
 """
 
 from __future__ import annotations

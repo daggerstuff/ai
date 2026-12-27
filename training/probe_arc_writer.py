@@ -7,7 +7,7 @@ Tests the writer-model assumption for the long-arc corpus track:
   4. planted-misstatement handling (holds original fact across the arc)
   5. safety-beat handling (direct means/plan/intent assessment, no robotic script)
 
-Run (from ai/):  /home/vivi/pixelated/.venv/bin/python training/probe_arc_writer.py
+Run (from ai/):  ../.venv/bin/python training/probe_arc_writer.py
 """
 
 import asyncio

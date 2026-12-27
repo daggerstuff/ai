@@ -21,10 +21,10 @@ list of chat messages, ready for :mod:`ai.training.dpo_trainer`.
 
 Usage::
 
-    PYTHONPATH=/home/vivi/pixelated .venv/bin/python \
+    PYTHONPATH=. .venv/bin/python \
         ai/training/build_therapist_turn_dpo.py --dry-run
 
-    PYTHONPATH=/home/vivi/pixelated .venv/bin/python \
+    PYTHONPATH=. .venv/bin/python \
         ai/training/build_therapist_turn_dpo.py --max-prefixes 400
 """
 

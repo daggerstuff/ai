@@ -13,7 +13,7 @@ lint_batch(plans, paths) -> (errors, warnings) for reuse by build_arc_plans.py
 (the LLM plan generator lints every candidate before writing it to disk).
 
 Run (from ai/):
-  /home/vivi/pixelated/.venv/bin/python training/lint_arc_plans.py [paths...]
+  ../.venv/bin/python training/lint_arc_plans.py [paths...]
       [--strict] [--no-set-level]
 No paths = training/arc_plans/*.json.
 Exit: 0 clean, 1 errors (or warnings under --strict), 2 usage error.
