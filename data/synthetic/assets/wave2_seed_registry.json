@@ -8,7 +8,7 @@
         "quality_profile": "wave2_seed",
         "focus": "simulation",
         "fallback_paths": {
-          "local": "/home/vivi/pixelated/ai/data/synthetic/assets/wave2_seed_simulation.jsonl"
+          "local": "ai/data/synthetic/assets/wave2_seed_simulation.jsonl"
         },
         "legacy_paths": []
       }
@@ -22,7 +22,7 @@
       "quality_profile": "wave2_seed",
       "focus": "evaluator",
       "fallback_paths": {
-        "local": "/home/vivi/pixelated/ai/data/synthetic/assets/wave2_seed_evaluator.jsonl"
+        "local": "ai/data/synthetic/assets/wave2_seed_evaluator.jsonl"
       },
       "legacy_paths": []
     }
@@ -35,7 +35,7 @@
       "quality_profile": "wave2_seed",
       "focus": "benchmark",
       "fallback_paths": {
-        "local": "/home/vivi/pixelated/ai/data/synthetic/assets/wave2_seed_benchmark.jsonl"
+        "local": "ai/data/synthetic/assets/wave2_seed_benchmark.jsonl"
       },
       "legacy_paths": []
     }

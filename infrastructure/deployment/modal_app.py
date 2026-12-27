@@ -204,7 +204,7 @@ def _run_evaluation_batches(
 
 @app.local_entrypoint()
 def main(
-    prompts_file: str = "ai/lab/evals/golden_questions.json",
+    prompts_file: str = "ai/qa/validation/therapy_bench/golden_questions.json",
     output_file: str = "ai/lab/evals/evaluation_results_modal.json",
     resume: bool = True,
 ):

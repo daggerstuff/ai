@@ -30,13 +30,56 @@ class DatasetRef:
     legacy_paths: list[str]
 
 
+def get_ai_root() -> Path:
+    # tools/utilities/common -> tools/utilities -> tools -> ai
+    return Path(__file__).resolve().parents[3]
+
+
+def get_repo_root() -> Path:
+    ai_root = get_ai_root()
+    if ai_root.name == "ai" or (ai_root / ".git").is_file() or (ai_root.parent / ".gitmodules").is_file():
+        return ai_root.parent
+    return ai_root
+
+
+def to_portable_path(path: str | Path) -> str:
+    """Store paths relative to the checkout root when they live inside it."""
+    candidate = Path(path)
+    if not candidate.is_absolute():
+        return candidate.as_posix()
+    resolved = candidate.resolve()
+    for root in (get_repo_root(), get_ai_root()):
+        try:
+            return resolved.relative_to(root).as_posix()
+        except ValueError:
+            continue
+    return str(path)
+
+
+def resolve_portable_path(path: str | Path) -> Path:
+    """Resolve checkout-relative paths against the repository root."""
+    raw = str(path)
+    candidate = Path(raw).expanduser()
+    if candidate.is_absolute() or "://" in raw or not raw.strip():
+        return candidate
+    for root in (get_repo_root(), get_ai_root(), Path.cwd()):
+        resolved = root / candidate
+        if resolved.exists():
+            return resolved
+    return get_repo_root() / candidate
+
+
+def _resolve_registry_value(value: str) -> str:
+    if "://" in value:
+        return value
+    return str(resolve_portable_path(value))
+
+
 def get_default_registry_path() -> Path:
     # The registry lives at ai/configs/dataset_registry.json — the same default
     # every dataset tool (validation, quality scorer, sync verification,
     # deduplication, usage tracker) uses.
-    # tools/utilities/common -> tools/utilities -> tools -> ai
-    ai_root = Path(__file__).resolve().parents[3]
-    return ai_root / "configs" / "dataset_registry.json"
+    return get_ai_root() / "configs" / "dataset_registry.json"
 
 
 def load_registry(path: Path | None = None) -> dict[str, Any]:
@@ -106,8 +149,10 @@ def iter_dataset_refs(registry: dict[str, Any]) -> Iterable[DatasetRef]:
                 else None,
                 type=dataset.get("type") if isinstance(dataset.get("type"), str) else None,
                 focus=dataset.get("focus") if isinstance(dataset.get("focus"), str) else None,
-                fallback_paths={str(k): str(v) for k, v in fallback_paths.items() if isinstance(v, str)},
-                legacy_paths=[str(p) for p in legacy_paths if isinstance(p, str)],
+                fallback_paths={
+                    str(k): _resolve_registry_value(v) for k, v in fallback_paths.items() if isinstance(v, str)
+                },
+                legacy_paths=[_resolve_registry_value(p) for p in legacy_paths if isinstance(p, str)],
             )
 
 
@@ -121,8 +166,8 @@ def resolve_fallback_path(dataset: DatasetRef, *, prefer: list[str] | None = Non
     prefer_keys = prefer or ["local", "gdrive"]
     for key in prefer_keys:
         if val := dataset.fallback_paths.get(key):
-            return val
+            return _resolve_registry_value(val)
     # Any fallback, deterministic order
     for key in sorted(dataset.fallback_paths.keys()):
-        return dataset.fallback_paths[key]
+        return _resolve_registry_value(dataset.fallback_paths[key])
     return None
