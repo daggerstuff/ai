@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ai.tools.utilities.common.dataset_registry import get_repo_root
+from ai.tools.utilities.common.dataset_registry import get_ai_root
 
 from .benchmarks import benchmark_slice_name
 from .builder import CorpusBuildConfig, CorpusBuilder, CorpusBuildResult
@@ -127,7 +127,7 @@ def release_candidate_delta_source_limits_from_report(report: dict[str, Any]) ->
 
 
 def build_local_source_catalog() -> dict[str, PreparedSource]:
-    base_dir = get_repo_root()
+    base_dir = get_ai_root()
     catalog = {
         "foundation_amod": PreparedSource(
             name="foundation_amod",
@@ -135,7 +135,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage1_foundation",
             source_type="conversation",
             records=_prepare_amod(
-                base_dir / "ai/datasets/training_v3/stage1_foundation/Amod_mental_health_counseling_conversations.jsonl"
+                base_dir / "datasets/training_v3/stage1_foundation/Amod_mental_health_counseling_conversations.jsonl"
             ),
         ),
         "foundation_helios": PreparedSource(
@@ -144,7 +144,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage1_foundation",
             source_type="conversation",
             records=_prepare_helios(
-                base_dir / "ai/datasets/training_v3/stage1_foundation/heliosbrahma_mental_health_chatbot_dataset.jsonl"
+                base_dir / "datasets/training_v3/stage1_foundation/heliosbrahma_mental_health_chatbot_dataset.jsonl"
             ),
         ),
         "specialist_fadodr": PreparedSource(
@@ -153,7 +153,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage2_therapeutic_expertise",
             source_type="conversation",
             records=_prepare_fadodr(
-                base_dir / "ai/datasets/training_v3/stage2_specialist_addiction/fadodr_mental_health_therapy.jsonl"
+                base_dir / "datasets/training_v3/stage2_specialist_addiction/fadodr_mental_health_therapy.jsonl"
             ),
         ),
         "edge_simulation": PreparedSource(
@@ -230,7 +230,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage4_voice_persona",
             source_type="conversation",
             records=_prepare_google_persona(
-                base_dir / "ai/datasets/training_v3/stage4_voice_persona/google_Synthetic-Persona-Chat.jsonl"
+                base_dir / "datasets/training_v3/stage4_voice_persona/google_Synthetic-Persona-Chat.jsonl"
             ),
         ),
         "persona_nazli": PreparedSource(
@@ -239,7 +239,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage4_voice_persona",
             source_type="conversation",
             records=_prepare_nazli_persona(
-                base_dir / "ai/datasets/training_v3/stage4_voice_persona/nazlicanto_persona-based-chat.jsonl"
+                base_dir / "datasets/training_v3/stage4_voice_persona/nazlicanto_persona-based-chat.jsonl"
             ),
         ),
         "persona_roleplay": PreparedSource(
@@ -248,7 +248,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage4_voice_persona",
             source_type="conversation",
             records=_prepare_roleplay(
-                base_dir / "ai/datasets/training_v3/stage4_voice_persona/hieunguyenminh_roleplay.jsonl"
+                base_dir / "datasets/training_v3/stage4_voice_persona/hieunguyenminh_roleplay.jsonl"
             ),
         ),
         "persona_codex": PreparedSource(
@@ -257,7 +257,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage4_voice_persona",
             source_type="conversation",
             records=_prepare_character_codex(
-                base_dir / "ai/datasets/training_v3/stage4_voice_persona/NousResearch_CharacterCodex.jsonl"
+                base_dir / "datasets/training_v3/stage4_voice_persona/NousResearch_CharacterCodex.jsonl"
             ),
         ),
         "evaluator_psychology": PreparedSource(
@@ -1564,7 +1564,7 @@ def _write_jsonl(path: Path, rows: tuple[dict[str, Any], ...]) -> None:
 
 
 def main() -> None:
-    output_root = get_repo_root() / ".agent/internal/research/training_corpus_experiments_2026-04-08"
+    output_root = DEFAULT_EXPERIMENT_OUTPUT_DIR
     run_experiment_matrix(output_root)
 
 

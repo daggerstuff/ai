@@ -12,7 +12,7 @@ rotation-on-429/402 pattern as generate_arc_corpus.py. Model: ARC_PLAN_MODEL
 CHEAPERINFERENCE_API_KEY).
 
 Run (from ai/):
-  ../.venv/bin/python training/build_arc_plans.py
+  ./.venv/bin/python training/build_arc_plans.py
       [--seed-file PATH]... [--count 50] [--out-dir arc_plans] [--prefix arc]
       [--concurrency 2] [--retries 2] [--variation 1] [--dry-run]
 """

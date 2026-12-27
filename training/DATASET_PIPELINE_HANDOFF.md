@@ -55,18 +55,20 @@ Before mutation, the live counts and dry-run were cross-checked against the Octo
 Commands executed from `<repo-root>/ai`, each with a 120-second initial timeout:
 
 ```bash
+REPO_ROOT=/path/to/pixelated   # checkout that contains ai/
+AI_ROOT="$REPO_ROOT/ai"
 wc -lc data/curated/sft_chatml/train_master_gold.jsonl \
   training/output/arc_corpus/consolidation_rejections.jsonl
-PYTHONPATH=<repo-root>/ai:<repo-root> \
-  <repo-root>/ai/.venv/bin/python training/consolidate_arc_corpus.py --dry-run
-PYTHONPATH=<repo-root>/ai:<repo-root> \
-  <repo-root>/ai/.venv/bin/python training/consolidate_arc_corpus.py
+PYTHONPATH="$AI_ROOT:$REPO_ROOT" \
+  "$AI_ROOT/.venv/bin/python" training/consolidate_arc_corpus.py --dry-run
+PYTHONPATH="$AI_ROOT:$REPO_ROOT" \
+  "$AI_ROOT/.venv/bin/python" training/consolidate_arc_corpus.py
 wc -lc data/curated/sft_chatml/train_master_gold.jsonl \
   training/output/arc_corpus/consolidation_rejections.jsonl
-PYTHONPATH=<repo-root>/ai:<repo-root> \
-  <repo-root>/ai/.venv/bin/python training/consolidate_arc_corpus.py --dry-run
-PYTHONPATH=<repo-root>/ai:<repo-root> \
-  <repo-root>/ai/.venv/bin/python -m pytest -q training/tests/test_consolidate_arc_corpus.py
+PYTHONPATH="$AI_ROOT:$REPO_ROOT" \
+  "$AI_ROOT/.venv/bin/python" training/consolidate_arc_corpus.py --dry-run
+PYTHONPATH="$AI_ROOT:$REPO_ROOT" \
+  "$AI_ROOT/.venv/bin/python" -m pytest -q training/tests/test_consolidate_arc_corpus.py
 ```
 
 Measured with `/usr/bin/time -f 'elapsed_seconds=%e'`: preflight dry-run **4.35s**, real consolidation **4.26s**, post-run dry-run **3.86s**, pytest **13.21s** wall time (pytest reported **14 passed in 0.33s**). All exited 0. Metadata-only discrepancy inspection used a 60-second timeout.

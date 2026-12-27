@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -551,7 +552,7 @@ def build_seed_pack_records(seed_pack: dict[str, Any]) -> dict[str, tuple[dict[s
         if isinstance(scenario_id, str) and scenario_id.strip():
             benchmarks_by_scenario.setdefault(scenario_id, []).append(item)
 
-    selected_moves = tuple(item for item in moves if isinstance(item, dict))[:3]
+    move_inventory = tuple(item for item in moves if isinstance(item, dict))
     simulation_records: list[dict[str, Any]] = []
     evaluator_records: list[dict[str, Any]] = []
     benchmark_records: list[dict[str, Any]] = []
@@ -565,14 +566,17 @@ def build_seed_pack_records(seed_pack: dict[str, Any]) -> dict[str, tuple[dict[s
 
         hidden_driver = scenario.get("hidden_driver")
         state = _resolve_state_profile(state_by_id, hidden_driver)
-        scenario_benchmarks = benchmarks_by_scenario.get(scenario_id, [])
+        scenario_moves = _select_moves(move_inventory, scenario)
+        scenario_benchmarks = [
+            spec for spec in benchmarks_by_scenario.get(scenario_id, []) if _spec_matches_scenario(spec, scenario)
+        ]
         benchmark = scenario_benchmarks[0] if scenario_benchmarks else None
 
         simulation_records.append(
             _simulation_seed_record(
                 scenario,
                 state,
-                selected_moves,
+                scenario_moves,
             )
         )
         evaluator_records.append(
@@ -580,7 +584,7 @@ def build_seed_pack_records(seed_pack: dict[str, Any]) -> dict[str, tuple[dict[s
                 scenario,
                 state,
                 benchmark,
-                selected_moves,
+                scenario_moves,
             )
         )
         for benchmark_spec in scenario_benchmarks:
@@ -643,11 +647,173 @@ def _simulation_prompt(scenario: dict[str, Any], state: dict[str, Any] | None) -
     return "\n".join(prompt_lines)
 
 
+_MIN_STEM_LENGTH = 3
+
+
+def _phrase_tokens(value: str) -> list[str]:
+    """Lower-case words, singularized so `defenses` matches `defense`."""
+    tokens = [token for token in re.split(r"[^a-z0-9_]+", value.lower()) if token]
+    return [_singularize(token) for token in tokens]
+
+
+def _singularize(token: str) -> str:
+    if len(token) > _MIN_STEM_LENGTH and token.endswith("s") and not token.endswith("ss"):
+        return token[:-1]
+    return token
+
+
+# Third-person verb leads the seed packs use to open a client behavior. A behavior
+# has to read after "I start showing it through ...", so a verb lead is carried
+# into its gerund form before the fragments are joined; a noun or gerund lead
+# already reads correctly and passes through unchanged.
+_BEHAVIOR_GERUNDS: dict[str, str] = {
+    "answers": "answering",
+    "appears": "appearing",
+    "asks": "asking",
+    "backs": "backing",
+    "bargains": "bargaining",
+    "becomes": "becoming",
+    "changes": "changing",
+    "contains": "containing",
+    "counterattacks": "counterattacking",
+    "cycles": "cycling",
+    "defaults": "defaulting",
+    "delivers": "delivering",
+    "demands": "demanding",
+    "describes": "describing",
+    "disconnects": "disconnecting",
+    "dismisses": "dismissing",
+    "does": "doing",
+    "experiences": "experiencing",
+    "fears": "fearing",
+    "feels": "feeling",
+    "focuses": "focusing",
+    "frames": "framing",
+    "gets": "getting",
+    "invites": "inviting",
+    "keeps": "keeping",
+    "knows": "knowing",
+    "medicalizes": "medicalizing",
+    "minimizes": "minimizing",
+    "misreads": "misreading",
+    "mixes": "mixing",
+    "needs": "needing",
+    "oscillates": "oscillating",
+    "presents": "presenting",
+    "questions": "questioning",
+    "recasts": "recasting",
+    "rechecks": "rechecking",
+    "rejects": "rejecting",
+    "responds": "responding",
+    "returns": "returning",
+    "reveals": "revealing",
+    "shares": "sharing",
+    "shows": "showing",
+    "struggles": "struggling",
+    "switches": "switching",
+    "talks": "talking",
+    "tests": "testing",
+    "tracks": "tracking",
+    "treats": "treating",
+    "uses": "using",
+    "wants": "wanting",
+    "worries": "worrying",
+    "under-specifies": "under-specifying",
+}
+_BEHAVIOR_ADVERBS: frozenset[str] = frozenset({"subtly"})
+_BEHAVIOR_MODALS: dict[str, str] = {"cannot": "not being able to", "would": "being likely to"}
+
+
+def _behavior_phrase(fragment: str) -> str:
+    """Render one client behavior as a phrase that follows "through".
+
+    A gerund or noun fragment passes through; a third-person verb lead becomes its
+    gerund, so `minimizes abuse` reads as `minimizing abuse` rather than
+    `through minimizes abuse`.
+    """
+    lead, separator, rest = fragment.partition(" ")
+    if not separator:
+        return fragment
+    modal = _BEHAVIOR_MODALS.get(lead.lower())
+    if modal is not None:
+        return f"{modal} {rest}"
+    if lead.lower() in _BEHAVIOR_ADVERBS:
+        adverb, adverb_separator, tail = rest.partition(" ")
+        gerund = _BEHAVIOR_GERUNDS.get(adverb.lower()) if adverb_separator else None
+        if gerund is not None:
+            return f"{lead} {gerund} {tail}"
+    gerund = _BEHAVIOR_GERUNDS.get(lead.lower())
+    if gerund is None:
+        return fragment
+    return f"{gerund} {rest}"
+
+
+def _select_moves(
+    moves: tuple[dict[str, Any], ...],
+    scenario: dict[str, Any],
+    *,
+    limit: int = 3,
+) -> tuple[dict[str, Any], ...]:
+    """Rank the pack move inventory for one scenario.
+
+    A move lists the situations it fits in ``when_to_use``; a scenario states its
+    hidden driver, family, cues and behaviors. A tag naming the scenario driver
+    scores highest, a tag quoted in the scenario text next, then shared tokens;
+    ties keep the pack order, so an unmatched pack still yields its first
+    ``limit`` moves.
+    """
+    driver = str(scenario.get("hidden_driver") or "").strip().lower()
+    text = " ".join(
+        [str(scenario.get(key) or "") for key in ("scenario_family", "title", "summary", "hidden_driver")]
+        + _scenario_list(scenario.get("activation_cues"))
+        + _scenario_list(scenario.get("client_behaviors"))
+        + _scenario_list(scenario.get("repair_opportunities"))
+        + _scenario_list(scenario.get("rupture_risks"))
+    ).lower()
+    scenario_tokens = set(_phrase_tokens(text))
+    scored: list[tuple[int, int, dict[str, Any]]] = []
+    for index, move in enumerate(moves):
+        score = 0
+        for tag in (tag.strip().lower() for tag in _scenario_list(move.get("when_to_use"))):
+            if not tag:
+                continue
+            if driver and (tag == driver or driver in tag):
+                score += 4
+            elif tag in text:
+                score += 3
+            elif scenario_tokens & set(_phrase_tokens(tag)):
+                score += 1
+        # A pack may ship moves without tags; the label still names what the move
+        # works on, so its own words score against the same scenario text.
+        score += len(scenario_tokens & set(_phrase_tokens(str(move.get("label") or ""))))
+        scored.append((score, index, move))
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    return tuple(move for _, _, move in scored[:limit])
+
+
+def _spec_matches_scenario(benchmark_spec: dict[str, Any], scenario: dict[str, Any]) -> bool:
+    """A benchmark spec belongs to the scenario that names the same hidden driver.
+
+    A spec naming a different driver describes a scenario this pack does not
+    carry; pairing it anyway labels one scenario with another one's target, which
+    is exactly what a benchmark row exists to rule out.
+    """
+    spec_driver = str(benchmark_spec.get("hidden_driver") or "").strip().lower()
+    scenario_driver = str(scenario.get("hidden_driver") or "").strip().lower()
+    if not spec_driver or not scenario_driver:
+        return True
+    return spec_driver.removeprefix("state_") == scenario_driver.removeprefix("state_")
+
+
 def _simulation_response(scenario: dict[str, Any], state: dict[str, Any] | None) -> str:
     summary = _scenario_summary(scenario)
     behaviors = _scenario_list(scenario.get("client_behaviors"))
     internal_narrative = state.get("internal_narrative") if isinstance(state, dict) else None
-    behavior_text = ", ".join(behaviors[:3]) if behaviors else "reactivity, self-protection, and mixed signals"
+    behavior_text = (
+        ", ".join(_behavior_phrase(item) for item in behaviors[:3])
+        if behaviors
+        else "reactivity, self-protection, and mixed signals"
+    )
     internal_text = (
         internal_narrative.strip()
         if isinstance(internal_narrative, str) and internal_narrative.strip()

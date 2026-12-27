@@ -9,7 +9,7 @@ Seeds are derived from the nightmare-scenario catalog where applicable
 (therapist-centric scenarios are mined for patient profiles, context
 pressures, and ethical tensions).
 
-Run:  cd ai && ../.venv/bin/python training/build_pilot_arc_plans.py
+Run:  cd ai && ./.venv/bin/python training/build_pilot_arc_plans.py
 Out:  training/arc_plans/pilot_*.json (10 files)
 """
 

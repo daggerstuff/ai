@@ -28,7 +28,7 @@ Output: ``output/arc_corpus/arc_dpo_pairs.jsonl`` (append + fsync,
 hash-deduped, idempotent).
 
 Run (from ai/):
-  ../.venv/bin/python training/build_arc_dpo.py \
+  ./.venv/bin/python training/build_arc_dpo.py \
       [--mode session|attempt|case|all] [--dry-run]
 """
 
