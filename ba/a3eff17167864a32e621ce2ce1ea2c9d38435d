@@ -1,0 +1,21 @@
+.github/workflows/training-safety-coverage.yml
+  s_1dfc1ea6388e2b::t_29d0761d6feebb 34-38,41-46
+.github/workflows/ci.yml
+  s_1dfc1ea6388e2b::t_4710ff8188b1a9 33-37,40-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "baa3eff17167864a32e621ce2ce1ea2c9d38435d",
+  "prompts": {},
+  "sessions": {
+    "s_1dfc1ea6388e2b": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "6b5ba645-e00a-49ad-8748-a451954ed4d8",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

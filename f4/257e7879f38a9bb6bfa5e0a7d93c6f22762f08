@@ -1,0 +1,205 @@
+tools/scripts/dialogue_parser.py
+  s_489abfc3bb66fa::t_d8d823250c0cac 196-197
+pipelines/data_processing/dataset_adapters/esconv_adapter.py
+  s_489abfc3bb66fa::t_c29e5d9c46def9 14
+  s_489abfc3bb66fa::t_679c574f4648ba 48-49
+qa/reports/api_monitor.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 412-416
+tests/test_processing_components.py
+  s_489abfc3bb66fa::t_05ef8a10c45656 42-43
+qa/reports/post_launch_monitor.py
+  s_489abfc3bb66fa::t_8d2ff99dba2796 770
+  s_489abfc3bb66fa::t_8da9f1e92675c4 9
+training/clinical_validity_enhancer.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 206-211,213-214,226-230
+infrastructure/s3/s3_dataset_loader.py
+  s_489abfc3bb66fa::t_b2c3dba8c342a7 584-585
+infrastructure/qa/safety_accuracy_validator_simple.py
+  s_489abfc3bb66fa::t_e4bac3f9081965 296
+  s_489abfc3bb66fa::t_bd7043b5bcda5c 291,293
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 294
+tools/scripts/test_api_authentication.py
+  s_489abfc3bb66fa::t_ccb6cc81be8dec 6,13
+sourcing/scripts/extract_github_repos.py
+  s_489abfc3bb66fa::t_589773b4c4ab51 126-127
+training/calibrate_judge.py
+  s_489abfc3bb66fa::t_589773b4c4ab51 89-90
+training/run_niche_categories.py
+  s_489abfc3bb66fa::t_2e886cb4babb73 57-68,70-108
+cli/tests/test_main.py
+  s_489abfc3bb66fa::t_31843f0f445ca9 115-122,124,126-132
+  s_489abfc3bb66fa::t_7effd74fc83a16 140,142,144-145
+  s_489abfc3bb66fa::t_f70caefd73e855 364-366,368-371,373-374,376-377,379-382,414-439
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 108-113,138,253,357-362,410-413
+  s_489abfc3bb66fa::t_a215f3f00f2ef4 255,257,259-260
+annotation/scripts/diagnose_combined_results.py
+  s_489abfc3bb66fa::t_edcc20eb18f93e 81,83
+  s_489abfc3bb66fa::t_288211f1af82ed 77,79
+infrastructure/config/config_tracker.py
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 124
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 126
+research/api.py
+  s_489abfc3bb66fa::t_b60b62ac9348f3 89-92
+qa/reports/test_quality_analytics_dashboard_v2.py
+  s_489abfc3bb66fa::t_05ef8a10c45656 39-40
+sourcing/dataset_adapters/esconv_adapter.py
+  s_489abfc3bb66fa::t_ca582254b67c72 14
+  s_489abfc3bb66fa::t_e66b6d520a333a 48-49
+training/sdg_paraphrase.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 125
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 124
+pipelines/data_processing/sourcing/scripts/extract_github_repos.py
+  s_489abfc3bb66fa::t_589773b4c4ab51 126-127
+tools/scripts/generate_synthetic.py
+  s_489abfc3bb66fa::t_dfe7b179fa44e8 2
+  s_489abfc3bb66fa::t_7ae723051a9ac3 264-271
+tools/scripts/dataset_validation_rclone.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 171-185
+inference/api/mcp_server/routes/system.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 59
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 57
+infrastructure/distributed/checkpoint_cleanup_optimizer.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 562-569,590
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 589
+qa/testing/test_safety_ethics_validator_working.py
+  s_489abfc3bb66fa::t_2f5778e12e6253 260-261
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 259,262-264
+training/sdg_back_translation.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 352
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 351
+pipelines/edge_case/generator.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 479-483
+training/scripts/sprint8/fsdp2_trial.py
+  s_489abfc3bb66fa::t_28e7e835783b32 156,158
+infrastructure/distributed/quality_validator.py
+  s_489abfc3bb66fa::t_56d1d4664f6863 181-182
+infrastructure/qa/validation_quality_assurance/manual_review_system.py
+  s_489abfc3bb66fa::t_2f5778e12e6253 488-489
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 487,490-492
+training/dpo_trainer.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 158-161
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 155
+research/consolidation_rules.py
+  s_489abfc3bb66fa::t_686a68f6ce8902 90-93
+  s_489abfc3bb66fa::t_d368bfa91534ec 88-89
+tools/scripts/dataset_deduplication_rclone.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 183-193
+qa/testing/test_performance_large_datasets.py
+  s_489abfc3bb66fa::t_05ef8a10c45656 72-73
+qa/reports/health_check.py
+  s_489abfc3bb66fa::t_9e0d41fdea7de3 1029
+tests/test_performance_large_datasets.py
+  s_489abfc3bb66fa::t_05ef8a10c45656 69-70
+qa/reports/test_alert_fatigue.py
+  s_489abfc3bb66fa::t_b9214b2b6ba406 32-34
+  s_489abfc3bb66fa::t_34d0ae1b5b3ec3 41
+infrastructure/config/error_handler.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 156-157,159,161,163-164,166-174,219-224,226-235
+  s_489abfc3bb66fa::t_2f5778e12e6253 158,160
+training/eval_boulesis_vs_ornith.py
+  s_489abfc3bb66fa::t_b7165c1fd36065 385
+inference/api/mcp_server/core/task_orchestrator.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 129-131,133-134
+pipelines/voice/audio_ingestion.py
+  s_489abfc3bb66fa::t_bacd50504117b7 198-200
+training/run_niche_simple.py
+  s_489abfc3bb66fa::t_589773b4c4ab51 106-107
+infrastructure/distributed/test_checkpoint_system.py
+  s_489abfc3bb66fa::t_d842e56026a395 392-393
+qa/testing/dataset_pipeline/extractors/test_book_extractor.py
+  s_489abfc3bb66fa::t_d8bd14a7d47c51 139-149
+  s_489abfc3bb66fa::t_73b989f813e386 110,118,120-138
+qa/reports/launch_quality_distribution_analysis.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 173-174
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 177
+  s_489abfc3bb66fa::t_6f2e4e3694e673 169-171,175-176,178-179
+  s_489abfc3bb66fa::t_2f5778e12e6253 172
+sourcing/scripts/download_all.py
+  s_489abfc3bb66fa::t_589773b4c4ab51 82-83
+inference/services/dream/consolidation.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 550
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 548
+pipelines/orchestration/stage_organizer_streaming.py
+  s_489abfc3bb66fa::t_a1a91f2e45bd40 13,270-277,281-294,296-298,300-302,304-305,307-314,316-317,319-320,322-323
+  s_9fe218239c6522::t_7b147ac11fcd06 278-280
+qa/reports/launch_quality_improvement_tracking.py
+  s_489abfc3bb66fa::t_1486e96c17ae80 153-155,157-158
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 156
+training/tests/test_clinical_validity_judge_async.py
+  s_489abfc3bb66fa::t_1ac394d3189cca 164-172
+tools/utilities/common/llm_client.py
+  s_489abfc3bb66fa::t_2f5778e12e6253 139
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 140
+pkg_mera/platform/deep_rare/differential.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 88-93
+research/letta_tool_permissions.py
+  s_489abfc3bb66fa::t_58ff88731c1d80 355-358
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 359
+pkg_mera/core/pipelines/processing/slicer_fast.py
+  s_489abfc3bb66fa::t_3d8fa4049df3a4 2
+  s_489abfc3bb66fa::t_a927cc6c62de4b 54-56,58,60,62-63
+pkg_mera/core/pipelines/processing/pii_scrubber.py
+  s_489abfc3bb66fa::t_e4bac3f9081965 208
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 206
+  s_489abfc3bb66fa::t_fa50a9773ba777 203,205
+pkg_mera/core/pipelines/processing/slicer_s3_streaming.py
+  s_489abfc3bb66fa::t_0386f3b32966f0 75-77,79,81,83-84
+  s_489abfc3bb66fa::t_c5b9e14f429880 2
+training/ingest_router.py
+  s_489abfc3bb66fa::t_639bd2819b7c7c 35,198,225-226,242-243
+  s_489abfc3bb66fa::t_a2a9605d46b000 216,228
+training/sdg_self_instruct.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 192
+  s_489abfc3bb66fa::t_ffd4bafe8794ef 191
+sourcing/academic/academic_sourcing.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 996-998,1000
+pkg_mera/core/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_2f5778e12e6253 1270
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 1272-1282,1284,1290-1302,1304
+qa/testing/test_processing_components.py
+  s_489abfc3bb66fa::t_05ef8a10c45656 45-46
+tools/utilities/pipelines/quality/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_2f5778e12e6253 1261
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 1263-1273,1275,1281-1293,1295
+tools/utilities/therapeutic_simulation_engine.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 454,457-459
+  s_489abfc3bb66fa::t_2f5778e12e6253 455-456
+inference/api/techdeck_integration/services/pipeline_service.py
+  s_489abfc3bb66fa::t_2f5778e12e6253 327,561,563
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 329,560,562,564-565,567-579,686-688
+pipelines/data_processing/sourcing/scripts/download_all.py
+  s_489abfc3bb66fa::t_589773b4c4ab51 69-70
+training/train_moe_h100.py
+  s_489abfc3bb66fa::t_8153abb0dc1d51 57-58,60
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 59
+tools/scripts/extract_therapist_voice.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 151-161
+tools/scripts/dataset_quality_scorer_rclone.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 237-257
+pipelines/data_processing/academic/academic_sourcing.py
+  s_489abfc3bb66fa::t_33dbe01b6b70b5 997-999,1001
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f4257e7879f38a9bb6bfa5e0a7d93c6f22762f08",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_9fe218239c6522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "302b223a-e997-4f42-b9b3-3318e856d0e9",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,141 @@
+pipelines/data_processing/journal/models/dataset_models.py
+  s_4f7e594b3c426b::t_b77218f85d1774 305-315
+pipelines/data_processing/dataset_adapters/github_repo_adapter.py
+  s_4f7e594b3c426b::t_514ebabd551612 301-302,304-305,307-481,489,492-493,495
+  s_4f7e594b3c426b::t_e07ceaac4b03cb 303,306
+pipelines/data_processing/journal/evaluation/evaluation_engine.py
+  s_4f7e594b3c426b::t_6a0fd346d17cb3 372-393,409-410,416-418,420-424,426,428
+  s_4f7e594b3c426b::t_86ce50ed390b1b 12
+pipelines/data_processing/academic/publishers/cambridge_publisher.py
+  s_4f7e594b3c426b::t_514ebabd551612 177-219,224-226,228
+pipelines/data_processing/journal/api/services/command_handler_service.py
+  s_4f7e594b3c426b::t_b77218f85d1774 21,359,366-375
+pipelines/data_processing/journal/discovery/discovery_service.py
+  s_4f7e594b3c426b::t_6a0fd346d17cb3 9-11,27-38,45,49,56,64,72,77,82,87-111,125,129-142
+  s_4f7e594b3c426b::t_0eecfa52076365 143
+pipelines/data_processing/sourcing/scripts/extract_github_repos.py
+  s_4f7e594b3c426b::t_b82e02e082b7ce 43,53-54,56,70-162,165,168,184,186
+pipelines/data_processing/academic/publishers/springer_publisher.py
+  s_4f7e594b3c426b::t_514ebabd551612 157-192,197,199-200
+pipelines/data_processing/scripts/run_safety_pass.py
+  s_4f7e594b3c426b::t_b82e02e082b7ce 29,34,57-101,112,116-117,146,161-206,208-210,212-217,219,221-223,226,228-231,234,236-245,247-249,251-271,273-285
+pipelines/data_processing/journal/discovery/pubmed_client.py
+  s_4f7e594b3c426b::t_6a0fd346d17cb3 242-272,276,279-280,283,286,289-290
+pipelines/data_processing/journal/discovery/doaj_client.py
+  s_4f7e594b3c426b::t_6a0fd346d17cb3 116-155,175,177,189,193,196,209-233,244,246,249-251
+pipelines/data_processing/journal/tests/mcp/test_integration_server.py
+  s_4f7e594b3c426b::t_b77218f85d1774 24,27-30,37
+pipelines/data_processing/journal/tests/mcp/_stubs.py
+  s_4f7e594b3c426b::t_b77218f85d1774 4,13,22-33,57-58,60-61,63-64,94-96,170-176,178-185,311,314-323
+pipelines/data_processing/journal/tests/mcp/test_resources.py
+  s_4f7e594b3c426b::t_b77218f85d1774 2,25-37,41-48,118-126
+pipelines/data_processing/journal/discovery/repository_clients.py
+  s_4f7e594b3c426b::t_6a0fd346d17cb3 43-63,79,96,98,102
+  s_4f7e594b3c426b::t_960e868aba50eb 11
+pipelines/data_processing/journal/tests/conftest.py
+  s_4f7e594b3c426b::t_b77218f85d1774 590-609
+pipelines/data_processing/journal/mcp/utils/audit_logging.py
+  s_4f7e594b3c426b::t_6908ee40e0cae9 50-65,208,212,218,222,224,228-229,234,240,243,249,252,254,258-259,264-265,271,274,280,283,285,293-294,299-300,306,309,315,318,320,324-325,330-331,337,339,342,348,352,354,359-360,365-366
+pipelines/data_processing/journal/tests/mcp/test_e2e_workflows.py
+  s_4f7e594b3c426b::t_b77218f85d1774 29,31-34,41
+pipelines/data_processing/journal/discovery/metadata_parser.py
+  s_4f7e594b3c426b::t_6a0fd346d17cb3 171-180,191-192,194-196,284-299,303-323
+pipelines/data_processing/journal/mcp/tools/evaluation.py
+  s_4f7e594b3c426b::t_b77218f85d1774 15-18,476-482
+pipelines/dpo_ingestion.py
+  s_4f7e594b3c426b::t_514ebabd551612 24-45,51-59
+pipelines/data_processing/sourcing/scripts/crossref_hetzner.py
+  s_4f7e594b3c426b::t_b82e02e082b7ce 57-78,85,94,113,117-168,177,188-189,191
+pipelines/data_processing/journal/api/routers/evaluation.py
+  s_4f7e594b3c426b::t_b77218f85d1774 26,202-208
+pipelines/data_processing/sourcing/scripts/dedup_datasets.py
+  s_4f7e594b3c426b::t_b82e02e082b7ce 18,58-66,68,76-77,80-83,85,87,90-92,94-97,101,104-107,109-110,116-118,121-122,125-149,152-155
+pipelines/orchestration/s3_stage_organizer.py
+  s_4f7e594b3c426b::t_514ebabd551612 282-291,293-294,296-301,369-370,379-407,409,411-427,429-433,435,442,450-451,456,459,466,540-546
+pipelines/data_processing/journal/api/routers/training.py
+  s_4f7e594b3c426b::t_8285c055616f8a 22,31-61,139-145,238-239,248-250,253-254,256-262
+pipelines/data_processing/journal/api/services/training_pipeline_service.py
+  s_4f7e594b3c426b::t_7746c513a28ab4 8,34-44,82,89,94,102,111-115
+pipelines/data_processing/journal/cli/commands.py
+  s_4f7e594b3c426b::t_dc0f2cea8858db 5,123-168,181,188,199-200,439-502,540
+pipelines/data_processing/journal/compliance/hipaa_validator.py
+  s_4f7e594b3c426b::t_a9cbcb5bf2e7a9 11,33-43,110-111,119-120,129-149,153,173,207
+pipelines/data_processing/journal/integration/batch_converter.py
+  s_4f7e594b3c426b::t_cf306fbc9889b2 13,114-121,219-226
+pipelines/data_processing/journal/integration/integration_planning_engine.py
+  s_4f7e594b3c426b::t_729295ae0bbfaa 211-266,270-273,275,279,284-288
+pipelines/data_processing/journal/integration/pipeline_integrator.py
+  s_4f7e594b3c426b::t_ad5d2ca20f7b34 342-343,346-349,351-393,395-397,400-401,614-628,631,644-645,696-697,714,1133-1159,1164-1166
+pipelines/data_processing/journal/main.py
+  s_4f7e594b3c426b::t_ca14197a1d4798 12,35-45,69,72,84,93-97,99,101-108,400-405
+pipelines/data_processing/journal/mcp/auth/authorization.py
+  s_4f7e594b3c426b::t_9efc70a9a7e7db 194,199,203
+pipelines/data_processing/journal/mcp/server.py
+  s_4f7e594b3c426b::t_b48b34ed731dac 42-45,94-95,412-520,539-556,558-576,578-584,586-596,598-605,607-617,619,622,631-662,681-698,700-707,709-715,717-721,723-729,731-741,743,746,773-778
+pipelines/data_processing/journal/mcp/tools/executor.py
+  s_4f7e594b3c426b::t_c035eb02684624 11,19-22,31-40,66,74,82,115,117,120-128,133,136,151-152
+pipelines/data_processing/journal/mcp/utils/async_execution.py
+  s_4f7e594b3c426b::t_0d9f2dac206524 14,32-54,89,94,103-106,115,121-122,129,133,149,167,183-188,202-207,211,218,227-230,238,244-249,252,254,274,282,287-289,291,299
+pipelines/data_processing/journal/mcp/utils/error_handling.py
+  s_4f7e594b3c426b::t_cf7145e0a483a0 82-98,114-117
+pipelines/data_processing/journal/mcp/utils/validation.py
+  s_4f7e594b3c426b::t_024f798f829120 8,19-38,129,137,142,145,152,154,157,160,162,165,168,170,173,222,230,235,238,240,243,246,248,251,254,257,263,266,399-404,441-446
+pipelines/data_processing/journal/tests/test_e2e.py
+  s_4f7e594b3c426b::t_547ff25ccb9c11 19,27,147-152,155-160,330-336
+pipelines/data_processing/journal/tests/test_pipeline_integration_service.py
+  s_4f7e594b3c426b::t_7c6d787259497e 12,173-174,291-297,325-332,354-359
+pipelines/data_processing/orchestration/compile_dataset.py
+  s_4f7e594b3c426b::t_9e683cf6459101 190-212,231-235
+pipelines/data_processing/orchestration/consolidate_v7.py
+  s_4f7e594b3c426b::t_3055349dc15f60 374-389,402,408
+pipelines/data_processing/orchestration/extract_everything.py
+  s_4f7e594b3c426b::t_dea76c7a46f876 4,9,39-122,125-126,128,130,132,135-140,143-171,179,181,183-186,189-197,199-201,207,209,211,213-264,270-271,322-344,348,350,352-353,357-361,364-367,371-378,381-386,388-392,394-396
+pipelines/data_processing/orchestration/test_consolidate_v7.py
+  s_4f7e594b3c426b::t_5137a7aa11c796 9,37-44,48,50,57-60,341-342,352-353,380,389,398-399,428-429
+pipelines/data_processing/processors/chatml_converter.py
+  s_4f7e594b3c426b::t_ba234c6c245380 11-74,78-82,88,90-92,94-99,101-108,110-116,118
+pipelines/data_processing/processors/integrity_test.py
+  s_4f7e594b3c426b::t_a4a53f64e6d224 65-75,87-88,90,199,205,215,236-238,253,292-297,303-308,313-319,333-339,345-351,355-356
+pipelines/data_processing/processors/test_integrity.py
+  s_4f7e594b3c426b::t_b9aa959c7b6ca8 14,111,118,126,157,178
+pipelines/data_processing/research_system/source_discovery/base_client.py
+  s_4f7e594b3c426b::t_9f12a0a3f9a325 10,26-35,215,223,231-232,234,251,253,256,262,264,278,289,295,304,315,317,320,324
+pipelines/data_processing/research_system/source_discovery/doaj_client.py
+  s_4f7e594b3c426b::t_405625738de6af 17,295
+pipelines/data_processing/research_system/source_discovery/pubmed_client.py
+  s_4f7e594b3c426b::t_a9d95f658925e5 15,60,246-279,305,311-314
+pipelines/data_processing/tests/test_dsm_vector_space_adapter.py
+  s_4f7e594b3c426b::t_40c309c9ba4916 6,20-26,31,33,39-41
+pipelines/data_processing/tests/test_empath_adapter.py
+  s_4f7e594b3c426b::t_4f08204453c4be 6,20-26,31,33,40-41,43,109,114
+pipelines/data_processing/journal/acquisition/acquisition_manager.py
+  s_4f7e594b3c426b::t_e2b64fc90415e9 15,180-201,215-219
+pipelines/data_processing/journal/compliance/audit_logger.py
+  s_4f7e594b3c426b::t_2dcbcd4278f49c 39-63,132,139,144,148-154,170,185-193,206-214,236-244,249,255,260,277,279,281,283,285,290
+pipelines/data_processing/journal/compliance/compliance_checker.py
+  s_4f7e594b3c426b::t_ddf9a09a2d3d5a 15,182-187
+pipelines/data_processing/journal/compliance/privacy_verifier.py
+  s_4f7e594b3c426b::t_17e37cf309803c 293-303,312,318-319,322-323
+pipelines/data_processing/journal/documentation/research_logger.py
+  s_4f7e594b3c426b::t_d876a713b2ae3e 11,20-31,74,79,86-90,100-103,106,113-114
+pipelines/data_processing/journal/tests/test_compliance.py
+  s_4f7e594b3c426b::t_d81d73e1fa8be6 15,18,28,199-203,221-226,253,257,260,270,378
+pipelines/data_processing/journal/tests/test_documentation.py
+  s_4f7e594b3c426b::t_51f60d7998f346 19,36-42,56-60,69-73,76-80,92-94,105-109,112-116,119-123,140-143,158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a31bedbe68f8243d9c0459248ecdb03c79b3b8da",
+  "prompts": {},
+  "sessions": {
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

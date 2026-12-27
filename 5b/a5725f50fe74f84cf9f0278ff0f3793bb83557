@@ -1,0 +1,90 @@
+epigenetics/results/clockstress_hannum2013__batch_corrected.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/results/clockstress_horvath2013__batch_corrected.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/results/clockstress_horvath2013__pred_residualised.json
+  s_489abfc3bb66fa::t_b8eed2d0173d9b 6-8
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-5,9-16
+epigenetics/results/clockstress_phenoage2018__no_composition.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/results/clockstress_hannum2013__raw.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/reports/clock_stress_tables.md
+  s_489abfc3bb66fa::t_b8eed2d0173d9b 22-25,27
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-21,26,28-60
+epigenetics/scripts/clock_stress_demo.py
+  s_489abfc3bb66fa::t_bb38b43f9aa354 191-197
+  s_489abfc3bb66fa::t_dba720fff404ab 214-266,276-280
+  s_489abfc3bb66fa::t_88a9baea618ed7 308-309,311,323-331,335-336,339,346,348,352,355,358,361,365,378,383-388,391-392,400,402-423,426,433-442,444,454-469,471-478,480-503
+  s_489abfc3bb66fa::t_f5396dc890dc09 281,283,285,287-305
+  s_489abfc3bb66fa::t_a9d44492d683e7 389
+  s_489abfc3bb66fa::t_9d424aee0e2fcb 27
+  s_489abfc3bb66fa::t_92728341c7d572 267-275
+  s_489abfc3bb66fa::t_6ca032eb1cd255 44
+  s_489abfc3bb66fa::t_625a390faa4271 1-26,28-35,37-41,43,45-190,198-213,282,284,286,306-307,310,312-322,332-334,337-338,340-345,347,349-351,353-354,356-357,359-360,362-364,366-377,393-399,424-425,427-432,445,449,452-453,479,504-507
+  s_489abfc3bb66fa::t_23223eb6051bf4 379-382
+  s_489abfc3bb66fa::t_bf182c9019cbc4 443,447-448,450
+  s_489abfc3bb66fa::t_12a293cbbce666 390,401,446,451,470
+  s_489abfc3bb66fa::t_a4d4a90c29cb55 36,42
+epigenetics/results/clockstress_grimage2019__raw.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/results/clockstress_hannum2013__pred_residualised.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-5,9-16
+  s_489abfc3bb66fa::t_b8eed2d0173d9b 6-8
+epigenetics/results/clockstress_grimage2019__no_composition.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/stress/calibration.py
+  s_489abfc3bb66fa::t_9c53f3826388d3 77
+  s_489abfc3bb66fa::t_2ce82c00456815 38,43,47
+  s_489abfc3bb66fa::t_2b746121f5cd81 16
+  s_489abfc3bb66fa::t_5ec538546483a0 1-15,17-37,39-42,44-46,48-76,78-129
+epigenetics/results/clockstress_hannum2013__no_composition.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/results/clockstress_grimage2019__pred_residualised.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-5,9-16
+  s_489abfc3bb66fa::t_b8eed2d0173d9b 6-8
+epigenetics/stress/__init__.py
+  s_489abfc3bb66fa::t_78ccdc048829f0 1-12,15-19,21,23-24
+  s_489abfc3bb66fa::t_536607810c1184 14,22
+  s_489abfc3bb66fa::t_7ef726c3868264 13,20
+epigenetics/results/clockstress_phenoage2018__batch_corrected.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/stress/controls.py
+  s_489abfc3bb66fa::t_50f9af538e055a 35-38
+  s_489abfc3bb66fa::t_4dc92aa1cddea8 1-34,39-98
+  s_489abfc3bb66fa::t_202c83ad5c0bcd 99-115
+epigenetics/results/clockstress_horvath2013__no_composition.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/results/clockstress_horvath2013__raw.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/tests/test_clock_stress.py
+  s_489abfc3bb66fa::t_2aa8304464eb5a 1-8,10-118
+  s_489abfc3bb66fa::t_12a293cbbce666 9
+epigenetics/results/clockstress_phenoage2018__pred_residualised.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-5,9-16
+  s_489abfc3bb66fa::t_b8eed2d0173d9b 6-8
+epigenetics/results/clockstress_grimage2019__batch_corrected.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/results/clockstress_phenoage2018__raw.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+epigenetics/results/clockstress_composition_control_ridge_loco.json
+  s_489abfc3bb66fa::t_a86bd9908c860e 1-16
+docs/research/epigenetics/11-clock-stress-tests.md
+  s_489abfc3bb66fa::t_a46408056be3c7 1-166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5ba5725f50fe74f84cf9f0278ff0f3793bb83557",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

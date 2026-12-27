@@ -1,0 +1,19 @@
+docs/research/epigenetics/01-machinery.md
+  s_489abfc3bb66fa::t_3ce2275cb8fe4f 1-179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "19540757dda2054210d3ddac939e96d707ee1ab0",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

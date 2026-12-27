@@ -1,0 +1,26 @@
+tools/utilities/pipelines/test_pipeline_observability.py
+  s_44437e44acbf08::t_ac51ece2815ba0 545-547,549
+  s_44437e44acbf08::t_d07ba1d5533b2d 406-423,428-441,443-544,548,550-580
+  s_44437e44acbf08::t_bbd4b14a0ae1e3 424-427,442
+  s_44437e44acbf08::t_ee43d8cdf171b2 3-4,7,9
+  s_44437e44acbf08::t_bc7bff68594174 6
+tools/utilities/pipelines/pipeline_observability.py
+  s_44437e44acbf08::t_f7187a644aae67 236-240
+  s_44437e44acbf08::t_c9751517983fe4 364-378,380-389,391,393-395
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e46f3ac47106c62339d1e71ceb6923b04e045731",
+  "prompts": {},
+  "sessions": {
+    "s_44437e44acbf08": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "7d933bf3-4306-423e-9ad3-9b64af2300bc",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,135 @@
+infrastructure/qa/validate_improved_detector.py
+  s_5c523a9ce12940::t_31cfde8375a136 47-51
+  s_5c523a9ce12940::t_878068e6cdc0ff 19-21,61,67
+  s_489abfc3bb66fa::t_18f3a112f1040c 22
+pyproject.toml
+  s_489abfc3bb66fa::t_1b2d41bca260c8 691,705
+infrastructure/qa/validation_quality_assurance/manual_review_system.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 17-21,557,559,561
+infrastructure/infrastructure_validation_system.py
+  s_489abfc3bb66fa::t_0d1d1f78768523 21-24,175,184,231,240,254,272,297
+infrastructure/qa/validation_quality_assurance/quality_assurance_workflows.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 36
+  s_489abfc3bb66fa::t_27cc28c1b462c1 23-35,383,385,458,501,506,567,569,571,573
+infrastructure/qa/production_certification.py
+  s_489abfc3bb66fa::t_27cc28c1b462c1 47-49,553,564,578,586,589,592,672
+  s_489abfc3bb66fa::t_a3a5629a2f6361 50,579-584
+infrastructure/distributed/auto_resume_engine.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 29-31,407
+infrastructure/config/error_handler.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 25-27,336
+infrastructure/qa/safety_accuracy_validator.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 67
+  s_489abfc3bb66fa::t_ffaa2da79689b0 56-66,357,359,361,398,503,540-542,549,673-675,678
+infrastructure/qa/clinical_safety_certifier.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 501-505
+  s_489abfc3bb66fa::t_0d1d1f78768523 43-52,386,388,393,395,447,573
+infrastructure/distributed/test_auto_resume.py
+  s_489abfc3bb66fa::t_3a001f3b6d4adb 34-41,479,684,725,789,818
+infrastructure/qa/enhanced_crisis_detector_v2_fixed.py
+  s_489abfc3bb66fa::t_ffaa2da79689b0 14-27,319,321,325,327,335-339,372
+  s_489abfc3bb66fa::t_a3a5629a2f6361 28
+infrastructure/qa/performance_validation_suite.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 72
+  s_489abfc3bb66fa::t_6cb8939ff4dca9 52-71,336,535,552,554,556,565-567,580,584,625-627
+infrastructure/database/conversation_search.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 39
+  s_5c523a9ce12940::t_878068e6cdc0ff 35-38,566,568
+infrastructure/distributed/test_checkpoint_system.py
+  s_489abfc3bb66fa::t_3a001f3b6d4adb 26-37,183,235,246,316,363,463-464,502,586
+infrastructure/qa/enterprise_validator.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 61,460-462
+  s_489abfc3bb66fa::t_ffaa2da79689b0 51-60,230,236,297,548,570,728-730,739,741,796
+infrastructure/config/config_validator.py
+  s_489abfc3bb66fa::t_27cc28c1b462c1 44-52,243,250,268,276,313,329,466,491
+  s_489abfc3bb66fa::t_a3a5629a2f6361 53
+infrastructure/distributed/resume_orchestrator.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 27-30,314,460
+infrastructure/distributed/checkpoint_cleanup_optimizer.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 23-25,592
+infrastructure/production/phase4_final_validation_system.py
+  s_489abfc3bb66fa::t_27cc28c1b462c1 27-31,263,317,372,426,485,564,569,631-632,663
+  s_489abfc3bb66fa::t_a3a5629a2f6361 32
+infrastructure/qa/validate_phase3.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 37
+  s_489abfc3bb66fa::t_27cc28c1b462c1 28-36,110,155,304,453,624,643,650,657,673,680
+infrastructure/deployment/production_launch_coordination.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 418-420
+  s_489abfc3bb66fa::t_0d1d1f78768523 24-26,457,489,515
+infrastructure/integration/therapy_assistant_system.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 37
+  s_489abfc3bb66fa::t_27cc28c1b462c1 24-36,263,265,344,346,348,385,408,664,677
+infrastructure/distributed/health_check.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 21-23,278,281,284
+infrastructure/distributed/error_recovery.py
+  s_489abfc3bb66fa::t_0d1d1f78768523 19-24,149,315,322
+infrastructure/deployment/pre_launch_validator.py
+  s_489abfc3bb66fa::t_6cb8939ff4dca9 24-28,134,137,181,184,228,231,275,278,322,325,369,372,699,733,747
+  s_489abfc3bb66fa::t_a3a5629a2f6361 29
+infrastructure/production/monitoring/production_monitor.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 12-15,68,71
+infrastructure/deployment/production_deployer.py
+  s_489abfc3bb66fa::t_0d1d1f78768523 23-29,419,450-453
+infrastructure/integration/educational_training_system.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 20-22,174
+infrastructure/qa/validation_quality_assurance/validation_quality_assurance_system.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 48,449-451
+  s_489abfc3bb66fa::t_6cb8939ff4dca9 31-47,242,246,250,253,256,259,310,327,329,331,447-448,452,519,521
+infrastructure/distributed/quality_validator.py
+  s_489abfc3bb66fa::t_ffaa2da79689b0 59-72,296,298,303,305,378,386,438,710,712,714
+  s_489abfc3bb66fa::t_a3a5629a2f6361 73
+infrastructure/integration/crisis_intervention_system.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 273-275
+  s_5c523a9ce12940::t_878068e6cdc0ff 19-21
+infrastructure/distributed/checkpoint_utils.py
+  s_489abfc3bb66fa::t_6cb8939ff4dca9 32-49,275,278,281,441,444,447,464,475,491,494,502,507,509,531,534,537
+  s_489abfc3bb66fa::t_a3a5629a2f6361 50
+infrastructure/distributed/circuit_breaker.py
+  s_489abfc3bb66fa::t_0d1d1f78768523 20-26,253,259,314,316,458
+infrastructure/qa/safety_accuracy_validator_simple.py
+  s_489abfc3bb66fa::t_0d1d1f78768523 22-28,280,592,693
+  s_489abfc3bb66fa::t_a3a5629a2f6361 378-380
+infrastructure/qa/validation_quality_assurance/clinical_standards_validator.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 19-22,423,432
+infrastructure/production/export_to_ready_packages.py
+  s_489abfc3bb66fa::t_0d1d1f78768523 48-55,225,353,505,699,703
+infrastructure/qa/improved_crisis_detector.py
+  s_489abfc3bb66fa::t_0d1d1f78768523 15-21,273,396
+  s_489abfc3bb66fa::t_a3a5629a2f6361 280-282
+infrastructure/qa/validation_quality_assurance/integration_testing_system.py
+  s_489abfc3bb66fa::t_e4826e68e53198 26-28,298
+infrastructure/qa/validate_enhanced_v2.py
+  s_5c523a9ce12940::t_878068e6cdc0ff 18-22,39,42,46
+infrastructure/distributed/test_health_and_recovery.py
+  s_489abfc3bb66fa::t_3a001f3b6d4adb 29-31,114
+infrastructure/qa/enhanced_crisis_detector_v2.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 38,376-381,384-386
+  s_489abfc3bb66fa::t_6cb8939ff4dca9 21-37,355,357,361,363,367,382-383,506
+infrastructure/deployment/gpu_autoscaler.py
+  s_489abfc3bb66fa::t_a3a5629a2f6361 32,551-554
+  s_489abfc3bb66fa::t_ffaa2da79689b0 20-31,212,305,363,366,381,402,411,439,461,465,577
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0f40a2d9999afb9fb97c3b61f2b55ac40fddd9f7",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_5c523a9ce12940": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "808a30fa-e0dd-433c-af34-ade3348783a6",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

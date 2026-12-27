@@ -1,0 +1,33 @@
+training/tests/test_annotation_api_endpoints.py
+  s_4e7fb61b90d1b5::t_eadfb187779fc3 12-21,45,70,89,101,106,120,142,151,173,178,181,197,219,228,258,260,262,273,282,286,293,310,336,346
+training/tests/test_annotation_promotion_endpoint.py
+  s_4e7fb61b90d1b5::t_eadfb187779fc3 16-24,47,62,82,87-88,106,118,130,147,155,163,171,187,197-198,224,228,249,266,281,294,303,315
+training/tests/test_annotation_review_endpoint.py
+  s_4e7fb61b90d1b5::t_eadfb187779fc3 16-22,66,71,74,89,94,102,115,131,147,160,174,185,208,221
+training/tests/test_resnet_emotional_memory.py
+  s_4e7fb61b90d1b5::t_eadfb187779fc3 29-45,53-57,63-67,69-73,358,384-388,391-395,445
+training/tests/test_nightmare_fuel_generator.py
+  s_4e7fb61b90d1b5::t_eadfb187779fc3 12-31,112,142,144-145,177,182,187,191,197,200,204,212,216,224,228,235,239,246,270,275,316,328-330,383,385-386,398,416,419-420,431
+training/tests/test_cnn_baseline.py
+  s_4e7fb61b90d1b5::t_eadfb187779fc3 28-45,53-56,58-59,65-67,71-73,312,316,318,344-346,350-352,412
+training/tests/test_nightmare_fuel.py
+  s_4e7fb61b90d1b5::t_eadfb187779fc3 26-32,147,150,180,203,219,223,226,239,243,246,270,410,413
+training/tests/test_pal_dataloader.py
+  s_4e7fb61b90d1b5::t_eadfb187779fc3 30-37,221,223,237,260,290,292,294,298,300,308,310,346,348,417,420,423,432,434
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11c52249afe65df1163d14e293a3735bc37c5bd2",
+  "prompts": {},
+  "sessions": {
+    "s_4e7fb61b90d1b5": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "fe39fa59-b276-4caf-a245-f29eb1c0ce02",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

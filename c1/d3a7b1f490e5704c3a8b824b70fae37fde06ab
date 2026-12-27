@@ -1,0 +1,50 @@
+data/synthetic/wrapper/expansion_authoring.py
+  h_07d84030f79d30 11
+inference/api/techdeck_integration/utils/file_handler.py
+  h_07d84030f79d30 18,23
+inference/api/techdeck_integration/websocket/progress_tracker.py
+  h_07d84030f79d30 19-20
+multimodal/__init__.py
+  h_07d84030f79d30 34,40,47
+pkg_mera/core/pipelines/synthesis/dataset_synthesizer.py
+  h_07d84030f79d30 9
+pkg_mera/platform/deep_rare/agents/literature_matcher.py
+  h_07d84030f79d30 21,30
+pkg_mera/platform/deep_rare/agents/symptom_analyzer.py
+  h_07d84030f79d30 25,35
+pkg_mera/platform/deep_rare/agents/test_interpreter.py
+  h_07d84030f79d30 28,39
+pyproject.toml
+  h_07d84030f79d30 651,654,656,659,661-662,665,669
+qa/validation/inference_safety_filter.py
+  h_07d84030f79d30 19,22
+research/consolidation/dedup.py
+  h_07d84030f79d30 19
+research/consolidation/forgetting.py
+  h_07d84030f79d30 16
+research/consolidation/memory_inventory.py
+  h_07d84030f79d30 21
+research/consolidation/rules.py
+  h_07d84030f79d30 15-16
+research/reverie/__init__.py
+  h_07d84030f79d30 1-5
+research/reverie/soft_injector.py
+  h_07d84030f79d30 20
+tools/utilities/platform/rare_disease/agents/literature_matcher.py
+  h_07d84030f79d30 8
+tools/utilities/platform/rare_disease/agents/symptom_analyzer.py
+  h_07d84030f79d30 6
+tools/utilities/platform/rare_disease/agents/test_interpreter.py
+  h_07d84030f79d30 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c1d3a7b1f490e5704c3a8b824b70fae37fde06ab",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+inference/api/techdeck_integration/error_handling/custom_errors.py
+  s_489abfc3bb66fa::t_af9b4cca47e1f9 110
+pipelines/data_processing/tests/test_base_adapter.py
+  s_489abfc3bb66fa::t_b182e2b9cdf83d 103
+training/tiebreak_hr.py
+  s_489abfc3bb66fa::t_2acf6ab018d3fb 221
+pyproject.toml
+  s_6e362425156f93::t_dd65d0ac9cb559 218-220
+  s_489abfc3bb66fa::t_a553b2e3134593 701,704,707-709,714,716-717
+qa/reports/dataset_performance_impact_analyzer.py
+  s_489abfc3bb66fa::t_58ba012ec9c4ad 1091,1126
+qa/validation/therapy_bench/paired_eval.py
+  s_6e362425156f93::t_9ce3eebd6bb976 120,614,662,817
+qa/reports/conversation_diversity_coverage_analyzer.py
+  s_489abfc3bb66fa::t_58ba012ec9c4ad 898,968
+qa/reports/conversation_recommendation_optimizer.py
+  s_489abfc3bb66fa::t_58ba012ec9c4ad 1134,1205
+qa/validation/diagnosis_arena/leaderboard.py
+  s_489abfc3bb66fa::t_b3fe27062c73f1 58
+  s_489abfc3bb66fa::t_96aadc9cf78d42 59
+qa/reports/conversation_effectiveness_predictor.py
+  s_489abfc3bb66fa::t_58ba012ec9c4ad 769,787
+qa/reports/conversation_quality_pattern_analyzer.py
+  s_489abfc3bb66fa::t_58ba012ec9c4ad 803,1004
+sourcing/tests/test_base_adapter.py
+  s_489abfc3bb66fa::t_b182e2b9cdf83d 103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34838e00de23431ae14da92b6018e2a7d1fc009a",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_6e362425156f93": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a247ce-451c-7103-bfc1-8e9c9c134e20",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

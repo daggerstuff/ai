@@ -1,0 +1,27 @@
+tools/utilities/pipelines/unsloth_finetune.py
+  s_5c523a9ce12940::t_19b5b256d1e3c3 10-13,17,20-25,30-34,37-41
+  s_5c523a9ce12940::t_622500507580b8 101-102,110,118,141,145,151-152
+  s_5c523a9ce12940::t_c7104231785a2e 15-16
+  s_5c523a9ce12940::t_2d55bf755e911f 115-117
+  s_5c523a9ce12940::t_35ef38a894711a 138-140
+  s_5c523a9ce12940::t_dda3318214dc1b 148-150
+monitoring/safety_monitor_integration.py
+  s_5c523a9ce12940::t_08b3d5fc108d4c 132
+  s_5c523a9ce12940::t_fd999c02281470 483-522
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d8b688cdba3164e75740f1cc8bb48a879fcd51b7",
+  "prompts": {},
+  "sessions": {
+    "s_5c523a9ce12940": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "808a30fa-e0dd-433c-af34-ade3348783a6",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

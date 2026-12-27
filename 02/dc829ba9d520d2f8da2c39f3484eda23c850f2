@@ -1,0 +1,71 @@
+epigenetics/predict/train.py
+  s_489abfc3bb66fa::t_978bdc812298e9 51-61
+epigenetics/xspecies/orthology.py
+  s_489abfc3bb66fa::t_f4f75134e5f22e 1-38,49-72,74-82,84-87,90-108
+  s_489abfc3bb66fa::t_f6a2488e8cf89a 39-48,73,83,88-89
+epigenetics/tests/test_xspecies.py
+  s_489abfc3bb66fa::t_88a2b458c629f1 1-4,7-15,17-25,27-49,51-52,58-74,76-85,92-101,107,111-126,128-137,139-143,145-149,153-167,169-171,176-187,189-196,199
+  s_489abfc3bb66fa::t_c2817e6b259a56 102-106,108-110
+  s_489abfc3bb66fa::t_d2a1f03a5efb98 50,55,144,197
+  s_489abfc3bb66fa::t_81f7f3aeffea63 5-6,16,26,54,56-57,75,86-91,127,138,150-152,168,172-175,188,198
+  s_489abfc3bb66fa::t_c0d93582d631b5 53
+epigenetics/xspecies/__init__.py
+  s_489abfc3bb66fa::t_d2356e8960b8b6 1-16
+epigenetics/xspecies/cohort.py
+  s_489abfc3bb66fa::t_d24e470e7de19c 313-318
+  s_489abfc3bb66fa::t_56b65e0254963d 355-365,367
+  s_489abfc3bb66fa::t_948d3cb28d4bac 164
+  s_489abfc3bb66fa::t_813a5dda8475a2 378-383,387-388,396-397,400-401,403-412
+  s_489abfc3bb66fa::t_9ce323ebca5f2c 143,151,155-158
+  s_489abfc3bb66fa::t_d2a1f03a5efb98 76,147,172,187,241,377,402,445,457
+  s_489abfc3bb66fa::t_31a60d318de03f 174
+  s_489abfc3bb66fa::t_0f9ff98fd4f655 132
+  s_489abfc3bb66fa::t_35dc5448ab262a 1-32,34-50,52-75,77-128,133-138,141-142,144-146,150,152,165-168,170-171,173,175-178,180-182,184-186,188-200,202-208,214-225,255-256,258-261,268,277,279-283,286-288,299,303-304,306-307,309-310,324-332,334,340,342-343,350,373,375-376,413-428,430-431,433,436-437,439-444,458-461,463-470,476-479
+  s_489abfc3bb66fa::t_de00a12ddac758 33
+  s_489abfc3bb66fa::t_484d9a082c94ef 226-238
+  s_489abfc3bb66fa::t_732ea62185a718 51,129-131,139-140,148-149,153-154,159-163,169,179,183,201,209-213,239-240,242-254,257,262-267,269-276,278,284-285,289-298,300-302,305,308,311-312,319-323,333,335-339,344-349,351-354,366,368-372,374,384-386,389-395,398-399,429,432,434-435,438,446-456,462,471-475
+  s_489abfc3bb66fa::t_da50451fa95bf2 341
+epigenetics/xspecies/transfer.py
+  s_489abfc3bb66fa::t_5d6566d89e93ec 110,116,120,124,134
+  s_489abfc3bb66fa::t_b2d442b6ab2cf1 161
+  s_489abfc3bb66fa::t_b1cbf223b22f34 111,117-119,128-131,133,135
+  s_489abfc3bb66fa::t_5d7f06b885fcb3 34
+  s_489abfc3bb66fa::t_d8e013f7d67da5 136
+  s_489abfc3bb66fa::t_1d18c91b1aa904 61
+  s_489abfc3bb66fa::t_d2a1f03a5efb98 65,156,188
+  s_489abfc3bb66fa::t_85d89a1086d45e 182
+  s_489abfc3bb66fa::t_8ff5c701479c4b 1-33,35-60,62-64,66-109,112-115,121-123,125-127,132,137-155,157-160,162-181,183-187,189-194
+epigenetics/scripts/xspecies_demo.py
+  s_489abfc3bb66fa::t_8124b43e3336e9 211-212,214-229
+  s_489abfc3bb66fa::t_31e2f3447f503c 45
+  s_489abfc3bb66fa::t_75af3ff54b280b 33-38
+  s_489abfc3bb66fa::t_287d9a240f1db6 69
+  s_489abfc3bb66fa::t_d2a1f03a5efb98 52,71,100,116,167,178,181
+  s_489abfc3bb66fa::t_855290c65bbb99 170,173
+  s_489abfc3bb66fa::t_63caa307ff4b8c 125-131,134
+  s_489abfc3bb66fa::t_d3a4508128d9a6 1-32,39-44,46-51,53-68,70,72-99,101-115,117-124,132-133,135-166,168-169,171-172,174-177,179-180,182-210,230-239
+  s_489abfc3bb66fa::t_e15b3ab0123e1a 213
+docs/research/epigenetics/12-cross-species-transfer.md
+  s_489abfc3bb66fa::t_ad7b58cba991da 90-108
+  s_489abfc3bb66fa::t_440e2baa511ad1 87-89
+epigenetics/xspecies/regions.py
+  s_489abfc3bb66fa::t_bfbdca06d2aadd 1-12,15-29,31-32,43-45,47-61,63,65,67,69-70
+  s_489abfc3bb66fa::t_30744e5fba4af5 30
+  s_489abfc3bb66fa::t_a4c28e3b6c050a 13-14,33-42,46,62,64,66,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "02dc829ba9d520d2f8da2c39f3484eda23c850f2",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

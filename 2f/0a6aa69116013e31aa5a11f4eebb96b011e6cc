@@ -1,0 +1,20 @@
+research/api.py
+  s_e798dced8a03a6::t_fc90db3160f405 261-274
+  s_e798dced8a03a6::t_bde7b39378e200 424,427
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2f0a6aa69116013e31aa5a11f4eebb96b011e6cc",
+  "prompts": {},
+  "sessions": {
+    "s_e798dced8a03a6": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "e085870a-cd71-4a2d-82af-bf34edbeeb0a",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

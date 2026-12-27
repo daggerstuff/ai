@@ -1,0 +1,50 @@
+pipelines/data_processing/tests/test_base_adapter.py
+  s_489abfc3bb66fa::t_a9d5945925c75b 30-33
+  s_489abfc3bb66fa::t_474bbd2ca531ac 235,306,314
+  s_489abfc3bb66fa::t_d7f67244d52917 199,218,252-254,262-264,279-287
+pipelines/data_processing/utils/converters.py
+  s_489abfc3bb66fa::t_43e73b3b886c79 7
+  s_489abfc3bb66fa::t_51b85e2a01c346 123,131,144-152,154-167,174-175,181-182,187,193-194,200-201,206
+  s_489abfc3bb66fa::t_489db2c28d4269 80-97
+  s_489abfc3bb66fa::t_babfead8efd82b 70,100,109,111-113,115
+  s_489abfc3bb66fa::t_f051a7db8273ff 28-69,71-76,78-79,99,101-102,107-108,110,114,116-117
+  s_489abfc3bb66fa::t_64c29a15b925a5 103-106
+  s_489abfc3bb66fa::t_474bbd2ca531ac 77,98
+sourcing/tests/test_base_adapter.py
+  s_489abfc3bb66fa::t_474bbd2ca531ac 235,306,314
+  s_489abfc3bb66fa::t_a9d5945925c75b 25-28
+  s_489abfc3bb66fa::t_d7f67244d52917 199,218,252-254,262-264,279-287
+pyproject.toml
+  s_489abfc3bb66fa::t_fdbf23d50b1c33 532-535,537-542,706,840-841,844
+  s_3436e5cd3ccb6c::t_7766ba1962855a 911,948,950-951
+  s_489abfc3bb66fa::t_65a3f5ac9587f1 908
+  s_489abfc3bb66fa::t_6194adbe6409c8 536
+pipelines/voice/audio_ingestion.py
+  s_489abfc3bb66fa::t_474bbd2ca531ac 247
+  s_489abfc3bb66fa::t_dbfc2c55e7baa1 241
+  s_489abfc3bb66fa::t_f46a07d9470b28 46-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "838e842542a49d0592ddd207b99c74be2733744d",
+  "prompts": {},
+  "sessions": {
+    "s_3436e5cd3ccb6c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "81e9aac8-750d-4652-825d-d17b7784b6ee",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+tests/data_synthetic/test_benchmarks.py
+  s_2d0ec67e1b28ff::t_c0ecab656c1896 55-56,62
+  s_2d0ec67e1b28ff::t_1f6955807c5f96 204
+  s_2d0ec67e1b28ff::t_d46796bd58a90d 1-30,32-54,57-61,63-127,130-203,205-272
+  s_2d0ec67e1b28ff::t_7ccb984d87fb17 31
+  s_2d0ec67e1b28ff::t_4ec56bb69f2e66 128-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "594c2ea879e23ca1239b71f82f4c780c3061d63e",
+  "prompts": {},
+  "sessions": {
+    "s_2d0ec67e1b28ff": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "f86243c9-2586-4391-89cb-24a72c805d89",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

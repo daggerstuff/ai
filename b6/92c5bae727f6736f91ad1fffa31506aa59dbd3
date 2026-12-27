@@ -1,0 +1,30 @@
+qa/testing/safety/test_derived_identifier_hardening.py
+  s_8d9e06cccb499c::t_1256c1285c6069 270
+  s_8d9e06cccb499c::t_b575552434ba58 271,275
+  s_8d9e06cccb499c::t_71ff3c831465f6 272-274
+  s_8d9e06cccb499c::t_de016a8c32dfeb 234,237-238,242
+  s_8d9e06cccb499c::t_e99f49f0f476ff 47-50
+  s_8d9e06cccb499c::t_e80ad6962d1ac5 239-241
+qa/testing/dataset_pipeline/extractors/test_book_extractor.py
+  s_8d9e06cccb499c::t_186208a77b5dec 3,6,22,46-47,72,98-99
+pipelines/data_processing/scripts/s3_atomic_sync.py
+  s_8d9e06cccb499c::t_cad9f19fb97207 16,28-29,127-141,148-154,249-251,302,379-398
+pipelines/data_processing/scripts/test_s3_atomic_sync.py
+  s_8d9e06cccb499c::t_2114ba01c440a0 125,133,147,158,201,210,230,249,282-283,311,322,351,382,410,424,441,454,466,484,497,516,539
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b692c5bae727f6736f91ad1fffa31506aa59dbd3",
+  "prompts": {},
+  "sessions": {
+    "s_8d9e06cccb499c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "4234ea0b-b73c-4c8d-987e-bb9f43f6a928",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": null
+    }
+  }
+}

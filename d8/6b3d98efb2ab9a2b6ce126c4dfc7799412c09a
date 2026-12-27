@@ -1,0 +1,27 @@
+ops/pyproject.toml
+  s_e8f376914bdf33::t_0237d863d16998 76
+.pre-commit-config.yaml
+  s_e8f376914bdf33::t_fb93e78c0a83a4 3
+pyproject.toml
+  s_e8f376914bdf33::t_5e86df0d5899b2 28,199
+ops/uv.lock
+  s_e8f376914bdf33::t_1df8e79f9b5f88 4093,5405-5425
+uv.lock
+  s_e8f376914bdf33::t_201f57149b7465 4196,5348-5368
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d86b3d98efb2ab9a2b6ce126c4dfc7799412c09a",
+  "prompts": {},
+  "sessions": {
+    "s_e8f376914bdf33": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a29d8f-466d-7546-870a-9479385c0d48",
+        "model": "deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

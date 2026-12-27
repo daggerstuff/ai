@@ -1,0 +1,19 @@
+docs/research/epigenetics/19-governance-integration.md
+  s_489abfc3bb66fa::t_8695c1236ddec2 3,127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5e229dd58f8f51c98d66f2316b7202a8ad77bb36",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

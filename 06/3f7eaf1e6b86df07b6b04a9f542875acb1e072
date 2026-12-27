@@ -1,0 +1,57 @@
+training/distill_model.py
+  s_489abfc3bb66fa::t_7e50dc3dd0ef54 51
+  s_489abfc3bb66fa::t_2617652ed4bb4b 257
+  s_489abfc3bb66fa::t_246f155584b397 414
+  s_489abfc3bb66fa::t_ab607b2dad19ee 240-241,243-244
+  s_489abfc3bb66fa::t_beee86f2c84c6b 215
+  s_489abfc3bb66fa::t_384a26c9fd7d40 63-84
+  s_489abfc3bb66fa::t_7a868f3bd93af4 270-271,281-291
+  s_489abfc3bb66fa::t_fe26671be9b273 563-575
+training/ingest_router.py
+  s_489abfc3bb66fa::t_8e6c925ce4699b 330,334-337
+  s_489abfc3bb66fa::t_b6b2dd451ca643 1038-1042
+  s_489abfc3bb66fa::t_c740cbdaafec0d 995,997-1002
+  s_489abfc3bb66fa::t_8f5f8349140b1e 90-98
+  s_489abfc3bb66fa::t_42ccd728ecda33 99-108
+  s_489abfc3bb66fa::t_c685e3c12eea8d 338
+training/tests/test_post_training_optimization.py
+  s_489abfc3bb66fa::t_cf7266100b40d9 21
+  s_489abfc3bb66fa::t_c69ec9f86ade22 445,449
+training/train_moe_h100.py
+  s_489abfc3bb66fa::t_ae701e33e01f50 12
+  s_489abfc3bb66fa::t_307cc1683d86fa 312-326,335-343
+  s_489abfc3bb66fa::t_deac9b758f9166 500-507
+training/tests/test_llm_quality_judge.py
+  s_489abfc3bb66fa::t_dc65801df1f21c 32
+  s_489abfc3bb66fa::t_a2114edbd9a395 141,199,207,234,254,268,295,311,325,354,412,608,630,659
+training/prune_adapter.py
+  s_489abfc3bb66fa::t_7cc12f50513968 51-61
+  s_489abfc3bb66fa::t_875ea01e142eb6 512
+  s_489abfc3bb66fa::t_1fc4c5adc32936 227-228,238-243
+pyproject.toml
+  s_489abfc3bb66fa::t_4eddf2aec91fb9 766,776,961,974
+training/llm_quality_judge.py
+  s_489abfc3bb66fa::t_98ddfc24bc7f61 157-168
+  s_489abfc3bb66fa::t_150f7687ebefd7 208-213
+  s_489abfc3bb66fa::t_ea99e8f4c4860d 226,228-229,233-237
+training/build_pilot_arc_plans.py
+  s_489abfc3bb66fa::t_37486d988be044 35,37-47
+training/tests/test_ingest_router.py
+  s_489abfc3bb66fa::t_0009bd0a328109 29,33,123,160,235,278,292,294,301,315,331,352,354,375,377,391,405,407,724,771,777,789,791,803
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "063f7eaf1e6b86df07b6b04a9f542875acb1e072",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+tools/scripts/rclone_dataset_accessor.py
+  s_489abfc3bb66fa::t_acc5a906407959 10
+pyproject.toml
+  s_489abfc3bb66fa::t_5c235e9a544307 588-593
+  s_489abfc3bb66fa::t_c235f2a8692165 349,672-673,677,680,688-690,708
+  s_489abfc3bb66fa::t_d4953949044ac8 523-582
+training/batch_yt_transcripts.py
+  s_489abfc3bb66fa::t_1b5de657622c1e 16
+tools/utilities/pipelines/human_review_queue.py
+  s_489abfc3bb66fa::t_f7728f9cd6375c 36
+training/coaching_safety/closed_loop_promotion.py
+  s_489abfc3bb66fa::t_5ec14a035d7e6f 25
+training/transcript_fetcher.py
+  s_489abfc3bb66fa::t_295dbd3a4b1f60 430
+training/finetune_model.py
+  s_489abfc3bb66fa::t_dad664c3937b9e 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "30aa3119a85bd47648d7383dfd0e3752f65155f2",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

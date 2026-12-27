@@ -1,0 +1,23 @@
+inference/api/emotions_service.py
+  s_23e4cc23cf411c::t_c522b6e785ef76 35-39
+  s_23e4cc23cf411c::t_aced7164aa5103 40-44
+  s_23e4cc23cf411c::t_9df574ecb70904 209
+  s_23e4cc23cf411c::t_04db6bf75c6930 128-133
+  s_23e4cc23cf411c::t_7e38d91fcc95c2 45-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea6e1fcd8d358731ee41f4c9185d7433836c7b31",
+  "prompts": {},
+  "sessions": {
+    "s_23e4cc23cf411c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "35b69e89-ce49-4de0-a5d3-cda2602cd000",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

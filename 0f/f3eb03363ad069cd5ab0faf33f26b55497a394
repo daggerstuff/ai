@@ -1,0 +1,27 @@
+docs/research/epigenetics/19-governance-integration.md
+  s_489abfc3bb66fa::t_1f3d5c97d89d0b 28-32,34,36-61
+  s_489abfc3bb66fa::t_d7abf828f04a82 125-126,132-134
+  s_489abfc3bb66fa::t_ffc8e6cdc3d203 128-131
+data/synthetic/governance.py
+  s_489abfc3bb66fa::t_99f364c303e79e 1-9
+  s_489abfc3bb66fa::t_d5a759b8bc601d 31-44
+data/synthetic/test_governance.py
+  s_489abfc3bb66fa::t_0e3480e9ff2822 50-51
+  s_489abfc3bb66fa::t_34485859704670 1-49,52-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0ff3eb03363ad069cd5ab0faf33f26b55497a394",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

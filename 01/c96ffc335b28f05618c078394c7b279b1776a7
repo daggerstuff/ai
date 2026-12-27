@@ -1,0 +1,58 @@
+epigenetics/imprint/panel.py
+  s_489abfc3bb66fa::t_77c11c77618182 118
+  s_489abfc3bb66fa::t_5bafe0d93f3ad4 1-117
+epigenetics/imprint/cohort.py
+  s_489abfc3bb66fa::t_77c11c77618182 110,125
+  s_489abfc3bb66fa::t_8227ecbdcb8eec 1-18,22,24-109,111-124,126-142,146-162,164-177,179,181-204
+  s_489abfc3bb66fa::t_592d9a92b17841 143-145
+  s_489abfc3bb66fa::t_2ff2c3d61d8178 19-21,23,163,178,180
+epigenetics/imprint/__init__.py
+  s_489abfc3bb66fa::t_3b9744a4e95fe8 1-17
+epigenetics/imprint/concordance.py
+  s_489abfc3bb66fa::t_fb227f51fe8417 1-15,17-47,50-53,56-139
+  s_489abfc3bb66fa::t_be6b1b5530dbeb 16
+  s_489abfc3bb66fa::t_2ff2c3d61d8178 48-49,54-55
+epigenetics/tests/test_imprint.py
+  s_489abfc3bb66fa::t_13065b8842a6e5 15,37-38,144,146,164
+  s_489abfc3bb66fa::t_257221005def2c 130-133,135-138,142-143
+  s_489abfc3bb66fa::t_7dcc340d475003 1-14,17,19-36,39-63,65-129,134,139-141,145,147-148,151-158,161-163,165-166,169-189,192-201
+  s_489abfc3bb66fa::t_e55c064c6302de 64
+  s_489abfc3bb66fa::t_a339bae6e33c41 190-191
+  s_489abfc3bb66fa::t_be6b1b5530dbeb 16,18
+  s_489abfc3bb66fa::t_c595b1ff518416 149-150,159-160,167-168
+epigenetics/imprint/xci.py
+  s_489abfc3bb66fa::t_bca90b39efedfb 6-8,13,16,21,33,40-42,60,78,91,99,103,113-121,123-124,127,132-138,140-143
+  s_489abfc3bb66fa::t_1f4bd0fd5b1db9 1-5,9-12,15,17-20,22-29,31-32,34-39,43-59,61-77,79-90,92-98,100-102,104-112,122,125-126,128-131,139,144
+  s_489abfc3bb66fa::t_2ff2c3d61d8178 14,30
+epigenetics/scripts/imprint_demo.py
+  s_489abfc3bb66fa::t_77c11c77618182 112,142-144
+  s_489abfc3bb66fa::t_13065b8842a6e5 17,51,77-81
+  s_489abfc3bb66fa::t_84990c1430c6f1 1-16,18-50,52-76,82-111,113-141,145-172
+epigenetics/imprint/data/imprinted_loci.yaml
+  s_489abfc3bb66fa::t_8f4ff22c85854f 1-156
+epigenetics/imprint/asm.py
+  s_489abfc3bb66fa::t_6dd1e61ba90213 1-21,23-40,42-136,138,140-195
+  s_489abfc3bb66fa::t_2ff2c3d61d8178 22,137
+  s_489abfc3bb66fa::t_77c11c77618182 41
+  s_489abfc3bb66fa::t_20b0acafd4d2ce 139
+docs/research/epigenetics/14-imprinting-xci-validation.md
+  s_489abfc3bb66fa::t_233a421fb73caf 1-65
+epigenetics/results/imprint_xci_validation.json
+  s_489abfc3bb66fa::t_ebfda537691860 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "01c96ffc335b28f05618c078394c7b279b1776a7",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

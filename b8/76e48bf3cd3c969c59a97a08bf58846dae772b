@@ -1,0 +1,23 @@
+training/append_active_self_harm_rows.py
+  s_05fa2bd8913398::t_c89b97b79e9ac5 1-227
+training/tests/test_append_active_self_harm_rows.py
+  s_05fa2bd8913398::t_9281a1ba88234e 1-62
+.gitignore
+  s_05fa2bd8913398::t_cf62444360bf2e 323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b876e48bf3cd3c969c59a97a08bf58846dae772b",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

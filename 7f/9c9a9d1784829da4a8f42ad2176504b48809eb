@@ -1,0 +1,130 @@
+epigenetics/results/dmr_spikein_shore_cov20_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_open_sea_cov40_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_island_cov10_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/dmr/evaluate.py
+  s_489abfc3bb66fa::t_fd7cb5c4936656 1-12,20-66,69-92,96-104,106-115,120-122,124,126-134
+  s_489abfc3bb66fa::t_2986dd292ded1f 123,125
+  s_489abfc3bb66fa::t_3bdbcb5ff7c49b 13-19,67,105,116-119
+  s_489abfc3bb66fa::t_1ed116fc995a78 93-95
+  s_489abfc3bb66fa::t_f95ffd8d89cda0 68
+epigenetics/results/dmr_spikein_open_sea_cov20_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/scripts/dmr_benchmark.py
+  s_489abfc3bb66fa::t_1ed116fc995a78 210
+  s_489abfc3bb66fa::t_3457c3afcfdcae 74-75
+  s_489abfc3bb66fa::t_35aead126fc32d 181-182
+  s_489abfc3bb66fa::t_0ecb1666b72cb2 1-23,25-59,62-73,76-158,160-180,183-209,211-323
+  s_489abfc3bb66fa::t_a5c0bab4bd02af 60-61
+  s_489abfc3bb66fa::t_2986dd292ded1f 24
+  s_489abfc3bb66fa::t_a9f4ef65e456bf 159
+epigenetics/results/dmr_spikein_island_cov20_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_island_cov10_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_open_sea_cov5_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/dmr/__init__.py
+  s_489abfc3bb66fa::t_b80c81a41c5085 1-28
+epigenetics/results/dmr_spikein_open_sea_cov10_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov5_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_open_sea_cov5_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/dmr/data/imprinted_dmrs.yaml
+  s_489abfc3bb66fa::t_ad9136a0e1b7ef 1-121
+epigenetics/results/dmr_spikein_island_cov5_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov20_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_island_cov20_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_island_cov40_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/dmr/callers.py
+  s_489abfc3bb66fa::t_1ed116fc995a78 155
+  s_489abfc3bb66fa::t_0bdbc9511cfd3c 1-22,24,26-91,94,115,117-132,134-135,138,140-153,156-159,161-210
+  s_489abfc3bb66fa::t_3bdbcb5ff7c49b 23,25,114
+  s_489abfc3bb66fa::t_adcc7f6898884a 92-93,95-102,106-113,116
+  s_489abfc3bb66fa::t_b0efafd73e047d 103-105
+  s_489abfc3bb66fa::t_d60110b0f230ef 133,136-137,139
+  s_489abfc3bb66fa::t_1c39f7b4e8cee7 154,160
+epigenetics/results/dmr_spikein_island_cov5_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_open_sea_cov20_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_open_sea_cov40_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov10_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov20_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_island_cov5_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/dmr/truth.py
+  s_489abfc3bb66fa::t_3f489ab6ae9b44 1-102
+epigenetics/results/dmr_spikein_open_sea_cov5_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/reports/dmr_tables.md
+  s_489abfc3bb66fa::t_17865135f8835d 1-76
+epigenetics/results/dmr_spikein_open_sea_cov40_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov10_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_open_sea_cov10_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov10_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov40_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_island_cov10_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/tests/test_dmr.py
+  s_489abfc3bb66fa::t_43e97e47b61d54 1-27,34-41,43-50,52-65,68-76,79-102
+  s_489abfc3bb66fa::t_1ed116fc995a78 28,33,42
+  s_489abfc3bb66fa::t_5f784a95f07514 29-32
+  s_489abfc3bb66fa::t_3bdbcb5ff7c49b 51,66-67,77-78,103-104
+epigenetics/results/dmr_imprinted_loci_cov20_eff0.35.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_island_cov40_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov5_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_open_sea_cov10_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov40_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov40_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+docs/research/epigenetics/08-dmr-detection.md
+  s_489abfc3bb66fa::t_aa470727cec85a 1-68
+epigenetics/dmr/data/tissue_dmrs.yaml
+  s_489abfc3bb66fa::t_63486504671b24 1-26
+epigenetics/results/dmr_spikein_open_sea_cov20_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_island_cov20_eff0.3.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_shore_cov5_eff0.1.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+epigenetics/results/dmr_spikein_island_cov40_eff0.2.json
+  s_489abfc3bb66fa::t_17865135f8835d 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7f9c9a9d1784829da4a8f42ad2176504b48809eb",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

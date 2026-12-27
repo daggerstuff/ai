@@ -1,0 +1,33 @@
+tools/utilities/pipelines/ingestion.py
+  s_05fa2bd8913398::t_532c370d50139a 1,5,7-9,12-13,16-17,19-20,22,25-26,28-55,57-58,60-61,63-64,66-116,119
+tools/utilities/pipelines/processing/emotional_cartography.py
+  s_05fa2bd8913398::t_daf05aff3bb6ab 1-67
+tools/utilities/pipelines/processing/pii_scrubber.py
+  s_05fa2bd8913398::t_0f7b33ee1d8099 1-483
+tools/utilities/pipelines/safety_ethics_validator.py
+  s_05fa2bd8913398::t_853b295ab57b9f 1-82
+tools/utilities/pipelines/schemas/conversation_schema.py
+  s_05fa2bd8913398::t_26b94e6b0428c5 1-47
+tools/utilities/pipelines/therapeutic_response_generator.py
+  s_05fa2bd8913398::t_62ef0507e2922f 1-93
+tools/utilities/transcript_corrector.py
+  s_05fa2bd8913398::t_e9359a6400a16c 1-2,10-24,26,30-32,34-42,44-47,49-50,52,54-60,62-65,67-69,71-73,75-76,79-81,83-85
+tools/utilities/utils/s3_dataset_loader.py
+  s_05fa2bd8913398::t_77aae45d9750f8 1-247
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e6929ba1f3eba5b37333290ea5dd96009f7437bf",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

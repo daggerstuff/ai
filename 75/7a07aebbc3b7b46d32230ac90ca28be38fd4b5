@@ -1,0 +1,36 @@
+training/output/r2-eval-v32-eval-dev/eval-v32a-dev/judge-results.jsonl
+  h_07d84030f79d30 1-12
+training/output/r2-eval-v32-eval-dev/eval-v32a-dev/judge-summary.json
+  h_07d84030f79d30 1-22
+training/output/r2-eval-v32-eval-dev/eval-v32b-dev/judge-results.jsonl
+  h_07d84030f79d30 1-12
+training/output/r2-eval-v32-eval-dev/eval-v32b-dev/judge-summary.json
+  h_07d84030f79d30 1-22
+training/output/r2-eval-v32-eval-dev/eval-v32k-dev/judge-results.jsonl
+  h_07d84030f79d30 1-12
+training/output/r2-eval-v32-eval-dev/eval-v32k-dev/judge-summary.json
+  h_07d84030f79d30 1-22
+training/output/r2-eval-v32-eval-sealed/eval-v32a-sealed/judge-results.jsonl
+  h_07d84030f79d30 1-12
+training/output/r2-eval-v32-eval-sealed/eval-v32a-sealed/judge-summary.json
+  h_07d84030f79d30 1-22
+training/output/r2-eval-v32-eval-sealed/eval-v32b-sealed/judge-results.jsonl
+  h_07d84030f79d30 1-12
+training/output/r2-eval-v32-eval-sealed/eval-v32b-sealed/judge-summary.json
+  h_07d84030f79d30 1-22
+training/output/r2-eval-v32-eval-sealed/eval-v32k-sealed/judge-results.jsonl
+  h_07d84030f79d30 1-12
+training/output/r2-eval-v32-eval-sealed/eval-v32k-sealed/judge-summary.json
+  h_07d84030f79d30 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "757a07aebbc3b7b46d32230ac90ca28be38fd4b5",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

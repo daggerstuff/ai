@@ -1,0 +1,26 @@
+qa/testing/test_inference_integration.py
+  s_6e0d33d2711f9e::t_2fdaeb1bdb2892 20
+README.md
+  s_6e0d33d2711f9e::t_d473b05ff753fa 235
+  s_6e0d33d2711f9e::t_c6c7b71a92cad8 244
+tests/inference/test_pre_launch_validator_compliance.py
+  s_6e0d33d2711f9e::t_1cd3bb93449383 7
+pyproject.toml
+  s_6e0d33d2711f9e::t_24a89cc98c30e7 176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6dc9732735a3c09d6fd394cc5dac99d6bc8bcfea",
+  "prompts": {},
+  "sessions": {
+    "s_6e0d33d2711f9e": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "d6125ad2-2765-4014-99f6-a7ef2d44884c",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

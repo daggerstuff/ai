@@ -1,0 +1,22 @@
+pkg_mera/core/pipelines/test_pipeline_observability.py
+  s_be9a28a245adc7::t_ba9b6d682e7bc3 3
+  s_be9a28a245adc7::t_a7d92ae0fdc853 59-91
+pkg_mera/core/pipelines/pipeline_observability.py
+  s_be9a28a245adc7::t_dec1a72f450420 236-238
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "43f5a46779c273989498cf981f3c1f4c0bfcfef1",
+  "prompts": {},
+  "sessions": {
+    "s_be9a28a245adc7": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "ee4e3d58-d3e3-47b7-99c7-eb4eaf8bf0bb",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

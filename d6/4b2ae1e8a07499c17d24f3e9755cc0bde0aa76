@@ -1,0 +1,16 @@
+pyproject.toml
+  h_07d84030f79d30 113,172-196
+uv.lock
+  h_07d84030f79d30 380-394,4135,4181,4229,4243,5885-5893
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d64b2ae1e8a07499c17d24f3e9755cc0bde0aa76",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

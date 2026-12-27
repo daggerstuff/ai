@@ -1,0 +1,25 @@
+tools/utilities/pipelines/test_privacy_content_gates.py
+  s_1c2f5c469f0f1d::t_3103bf2cd93a54 1
+pkg_mera/core/pipelines/test_privacy_content_gates.py
+  s_1c2f5c469f0f1d::t_d629ab5ec042ea 1
+tools/utilities/pipelines/test_training_readiness_gates.py
+  s_1c2f5c469f0f1d::t_8c044e26f39fe5 1
+pkg_mera/core/pipelines/test_training_readiness_gates.py
+  s_1c2f5c469f0f1d::t_01ee6f910642d3 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "307cc9a22737eafe80f00bb6d4936aa560c5efce",
+  "prompts": {},
+  "sessions": {
+    "s_1c2f5c469f0f1d": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "3b8e2ff8-8747-4db0-ada4-1705dffb9154",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+sourcing/journal/api/routers/progress.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 11,35-36,68-69,188-189
+  s_489abfc3bb66fa::t_ec65014d261bba 187
+pipelines/data_processing/journal/api/routers/acquisition.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,34-35,88-90,142-143,179-180
+pipelines/data_processing/journal/api/routers/training_global.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 8,33-34
+sourcing/journal/api/routers/acquisition.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,34-35,88-90,142-143,179-180
+inference/api/dataset_api.py
+  s_489abfc3bb66fa::t_ec65014d261bba 301-302
+  s_489abfc3bb66fa::t_6d4a8016b6120d 6,105,122,168,181,243,304
+sourcing/journal/api/routers/reports.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,33-34,73-75,127-128
+pipelines/data_processing/journal/api/routers/discovery.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,34-35,92-94,152-153
+sourcing/journal/api/routers/sessions.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,32-34,80-81,120-121,156-157,197-198
+tools/scripts/fastapi_auth_middleware.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 10,103,121,137-138,168,203,211,228,251,268,285,293,301,308
+sourcing/journal/api/routers/integration.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,33-34,89-91,144-145
+pipelines/data_processing/journal/api/routers/reports.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,33-34,73-75,127-128
+sourcing/journal/api/routers/training.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 8,41-43,132-134,173-175,289-290
+pipelines/data_processing/journal/api/routers/sessions.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,32-34,80-81,120-121,156-157,197-198
+sourcing/journal/api/routers/training_global.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 8,31-32
+inference/api/mcp_server/routes.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 9,671-675,699-703,727-731,762-766,801-805,843-848,887-891,935-945,979-983,1010-1014,1037-1041,1064-1068,1099-1103,1128-1132
+pipelines/data_processing/journal/api/dependencies.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,28,71,78,94,106
+pipelines/data_processing/journal/api/routers/progress.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 11,38-39,71-72,191-192
+  s_489abfc3bb66fa::t_ec65014d261bba 190
+pipelines/data_processing/journal/api/routers/training.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 8,43-45,134-136,175-177,291-292
+pipelines/data_processing/journal/api/routers/evaluation.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,34-35,92-94,149-150,189-190
+sourcing/journal/api/dependencies.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,25,68,75,91,103
+sourcing/journal/api/routers/discovery.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,34-35,92-94,152-153
+pipelines/data_processing/journal/api/routers/integration.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,33-34,89-91,144-145
+sourcing/journal/api/routers/evaluation.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 7-8,34-35,92-94,149-150,189-190
+security/fastapi_auth_middleware.py
+  s_489abfc3bb66fa::t_6d4a8016b6120d 10,103,121,137-138,168,203,211,228,251,268,285,293,301,308
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "99a6ac9f9cb9ef43733789fa0fc49940d0f69ad1",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+docs/research/epigenetics/17-tei-audit.md
+  s_489abfc3bb66fa::t_a17b4980ce6912 1-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fffa0558a938524af5096b040caa9c988766d178",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

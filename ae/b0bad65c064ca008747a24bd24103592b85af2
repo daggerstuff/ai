@@ -1,0 +1,74 @@
+research/foresight_nvidia/memory_ingestion_config.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 23
+  s_489abfc3bb66fa::t_55275233bad550 19-22,130,202,291
+research/consolidation/dedup.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 29
+  s_489abfc3bb66fa::t_9bf6fe43c9785a 26-28,68
+research/test_importance_scorer.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 42
+  s_489abfc3bb66fa::t_0e313751e63b9b 27-41,52,56,112,117,126-127,134-135,215,225,231-235,247
+research/reflection/dream_integration.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 27
+  s_489abfc3bb66fa::t_aacc38976752f5 22-26,152,204,226
+research/reflection/pattern_detection.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 28
+  s_489abfc3bb66fa::t_50138f5cc4bccc 21-27,132,159,166,224,252
+research/test_dream_memory_store.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 25
+  s_489abfc3bb66fa::t_35cd0e24e3419c 22-24,51
+research/reverie/reverie_engine.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 46
+  s_489abfc3bb66fa::t_2c0efb87c845b0 41-45,283,285,287,289
+research/fine_tuning/deployment.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 29
+  s_489abfc3bb66fa::t_9e2f0af5b4535c 23-28,115,118,121,196
+research/reverie/soft_injector.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 51
+  s_489abfc3bb66fa::t_86ce30151ce2bc 43-50,275,277,279,302,304
+research/reverie/latent_surfacer.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 92
+  s_489abfc3bb66fa::t_c6a137c99751ba 85-91,109,131,139,141,225,227,262,264
+research/fine_tuning/dataset_preparation.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 28
+  s_489abfc3bb66fa::t_0637f10c09c114 24-27,145,147,234,236
+research/therapeutic_concept_hierarchy.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 29
+  s_489abfc3bb66fa::t_38b0ecf0e268d1 23-28,231,235,298,305
+research/foresight_gemini/memory_ingestion_config.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 23
+  s_489abfc3bb66fa::t_e5cbd25e39811a 19-22,125,197,286
+research/fine_tuning/evaluation.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 28
+  s_489abfc3bb66fa::t_4e29b6e6382817 20-27,102-104,106,268
+research/reflection/session_consolidation.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 25,146-148
+  s_489abfc3bb66fa::t_2d7a9083befe07 20-24,116,144
+research/test_emotion_classifier.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 30
+  s_489abfc3bb66fa::t_7d1432989aa70a 17-29,35,40,45,66,70-73,77-78,86,97,110,116,124,134-135,152,159,216
+research/consolidation/memory_inventory.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 30
+  s_489abfc3bb66fa::t_c0f4d154e63338 26-29,169,171
+research/nemotron_benchmark.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 32
+  s_489abfc3bb66fa::t_f73bb59b17dcf2 30-31,205
+research/reflection/action_pipeline.py
+  s_489abfc3bb66fa::t_dd05377ea2a309 23,207-210
+  s_489abfc3bb66fa::t_e1496c691423e3 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aeb0bad65c064ca008747a24bd24103592b85af2",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

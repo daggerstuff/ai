@@ -1,0 +1,29 @@
+tests/pipelines/test_unsloth_finetune.py
+  s_489abfc3bb66fa::t_014335b1ac39e0 203
+pyproject.toml
+  s_368e2944f7eecb::t_4c8693f39df9cc 709-742,944,946-947,959
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "002fbf3d4de041ecf54e49f9541be6d70cb3a7a9",
+  "prompts": {},
+  "sessions": {
+    "s_368e2944f7eecb": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "c8cb9347-5b64-45f0-bf9b-24a9e9b0b6d8",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

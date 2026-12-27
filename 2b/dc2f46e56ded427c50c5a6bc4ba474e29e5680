@@ -1,0 +1,59 @@
+training/build_agent_tool_sft_v12.py
+  s_4f7e594b3c426b::t_5f7612b9c7d9be 51-142
+training/build_agent_tool_sft_v22.py
+  s_4f7e594b3c426b::t_5f7612b9c7d9be 67-1134,1139,1145,1162-1170
+  s_4f7e594b3c426b::t_14b396f4d94b9a 60,65-66
+training/build_agent_tool_sft_v23.py
+  s_4f7e594b3c426b::t_5f7612b9c7d9be 77-84
+training/build_agent_tool_sft_v5.py
+  s_4f7e594b3c426b::t_5f7612b9c7d9be 44-109
+qa/validation/tests/test_paired_eval.py
+  s_4f7e594b3c426b::t_5f7612b9c7d9be 830-832
+  s_4f7e594b3c426b::t_1a19d648fb0788 787-793,795-797,803,829
+pkg_mera/platform/deep_rare/schema.py
+  s_05fa2bd8913398::t_287d366b9435db 25,165-166
+tools/scripts/test_api_authentication.py
+  s_05fa2bd8913398::t_66806f2ac9256e 12-18
+tools/utilities/pipelines/test_human_review_queue.py
+  s_4f7e594b3c426b::t_72fbc3f0e79ee2 589,622,636,654
+cli/config.py
+  s_4f7e594b3c426b::t_d949caf6ac18d7 15,221
+pipelines/data_processing/journal/mcp/utils/progress_streaming.py
+  s_4f7e594b3c426b::t_392ed6879bac41 9,157,169
+pipelines/data_processing/journal/tests/mcp/test_auth.py
+  s_4f7e594b3c426b::t_1ceffa7b4ccbe1 45,64,77
+pkg_mera/platform/deep_rare/agents/test_interpreter.py
+  s_4f7e594b3c426b::t_3190a99ec53e6f 175-176
+pkg_mera/platform/tests/test_mental_ift_orchestrator.py
+  s_4f7e594b3c426b::t_54ab73cf174523 53-66
+qa/validation/tests/test_decision_inference.py
+  s_4f7e594b3c426b::t_ebfae97c06f7e4 74-75
+tools/utilities/platform/tests/test_mental_ift_orchestrator.py
+  s_4f7e594b3c426b::t_36d45f1213adab 50-63
+training/build_agent_tool_sft_v9.py
+  s_4f7e594b3c426b::t_1fc36e14ce5e96 63,65-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2bdc2f46e56ded427c50c5a6bc4ba474e29e5680",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+pkg_mera/platform/deep_rare/agents/__init__.py
+  s_489abfc3bb66fa::t_0eccb8b2fc32ff 1-15
+training/run_wandb_paired_eval.py
+  s_466d9410b39e03::t_6de009e4b691dd 15
+pkg_mera/platform/deep_rare/agents/test_interpreter.py
+  s_489abfc3bb66fa::t_0eccb8b2fc32ff 1-395
+pkg_mera/platform/deep_rare/agents/symptom_analyzer.py
+  s_489abfc3bb66fa::t_0eccb8b2fc32ff 1-417
+pkg_mera/platform/deep_rare/agents/literature_matcher.py
+  s_489abfc3bb66fa::t_0eccb8b2fc32ff 1-644
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9dfac0330aed78950da1da15c1309d4201913c10",
+  "prompts": {},
+  "sessions": {
+    "s_466d9410b39e03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e1c60d02-b9ee-4830-be94-c37e5780fecc",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

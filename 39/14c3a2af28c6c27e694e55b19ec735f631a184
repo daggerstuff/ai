@@ -1,0 +1,47 @@
+tests/validation_quality_assurance_system.py
+  s_489abfc3bb66fa::t_306c5e91a7bcf9 193,196,199,202,205
+  s_489abfc3bb66fa::t_4a651290a4c518 530
+  s_489abfc3bb66fa::t_f08d03271177b9 501
+  s_489abfc3bb66fa::t_f3b39654795f4b 309,311
+  s_489abfc3bb66fa::t_1b2a080a9ecf56 568
+  s_2701b53c8ed2b6::t_9e77205d901d26 27-44,135-137
+prompts/agents/intelligent_prompt_agent.py
+  s_489abfc3bb66fa::t_849bd0874d00e0 155
+  s_489abfc3bb66fa::t_7b4b7669f2d937 361
+  s_489abfc3bb66fa::t_aca6e1b09a8e0e 413-414
+  s_489abfc3bb66fa::t_66122508fa3623 129-131
+  s_489abfc3bb66fa::t_a81eab6af33955 137
+  s_489abfc3bb66fa::t_3dad2c5308e6b5 365
+  s_489abfc3bb66fa::t_ddb88ccdd178c8 22-32
+prompts/agents/contextual_prompt_generator.py
+  s_489abfc3bb66fa::t_44b059ea465f68 62-66
+  s_489abfc3bb66fa::t_e1cbc49abf7fe8 9-11
+prompts/agents/prompt_generator.py
+  s_489abfc3bb66fa::t_39c50abc8edb37 12-18
+  s_489abfc3bb66fa::t_afed893a00ffe5 106
+  s_489abfc3bb66fa::t_a0213792202eee 92,94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3914c3a2af28c6c27e694e55b19ec735f631a184",
+  "prompts": {},
+  "sessions": {
+    "s_2701b53c8ed2b6": {
+      "agent_id": {
+        "tool": "devin",
+        "id": "s_2701b53c8ed2b6",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

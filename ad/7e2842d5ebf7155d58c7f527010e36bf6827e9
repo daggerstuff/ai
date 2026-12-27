@@ -1,0 +1,28 @@
+qa/testing/test_input_guard_integration.py
+  s_72aa7fb55012ad::t_a8f2f503415df2 11
+qa/testing/safety/test_phi_guard_production_refusal.py
+  s_72aa7fb55012ad::t_d4f58fc16be618 145-147
+  s_72aa7fb55012ad::t_1075ae4d5e947d 1-15,19-29,31,34-37,43-45,47,49-58,60-74,76-85,87-101,103-144,148-157,165
+  s_72aa7fb55012ad::t_ed30819721028c 16-18,32-33,38-42,46,48,59,86,102
+  s_72aa7fb55012ad::t_7cdce22aec5861 75
+  s_72aa7fb55012ad::t_98742f003b89a9 30,158-164,166-167
+inference/services/ingestion/gate.py
+  s_72aa7fb55012ad::t_b136d87bcc2f88 22
+  s_72aa7fb55012ad::t_68265071eef694 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad7e2842d5ebf7155d58c7f527010e36bf6827e9",
+  "prompts": {},
+  "sessions": {
+    "s_72aa7fb55012ad": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "b6489c15-ee00-446e-abbe-760841a9f0d4",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

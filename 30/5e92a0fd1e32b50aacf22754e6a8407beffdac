@@ -1,0 +1,14 @@
+training/append_means_securing_rows.py
+  h_07d84030f79d30 36,336
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "305e92a0fd1e32b50aacf22754e6a8407beffdac",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

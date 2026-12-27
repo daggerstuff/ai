@@ -1,0 +1,48 @@
+inference/api/embedding_agent/service.py
+  s_489abfc3bb66fa::t_3f1693806f068e 500-528,553-554,560,564
+inference/api/ift_inference.py
+  s_489abfc3bb66fa::t_3d4d76fff7e482 348-358,366-379
+inference/api/techdeck_integration/integration/redis_client.py
+  s_489abfc3bb66fa::t_fca3fc59ebbbcf 253
+  s_489abfc3bb66fa::t_46335aa34cd316 544
+  s_489abfc3bb66fa::t_fa17dabba8891e 9
+  s_489abfc3bb66fa::t_f818df2fe2fe4c 160,168,173,179
+  s_489abfc3bb66fa::t_930fe3f36e8b3c 24-33
+inference/api/techdeck_integration/communication/bias_integration.py
+  s_489abfc3bb66fa::t_18fc5664fd42e1 239
+  s_489abfc3bb66fa::t_8c4f0f1b6e2386 165-167,172,178,187-238,240-241
+  s_489abfc3bb66fa::t_ae81b1f7e0b7eb 242
+inference/api/techdeck_integration/routes/analytics.py
+  s_489abfc3bb66fa::t_add6a22ffdd50a 783-829
+  s_489abfc3bb66fa::t_77fac79192545a 978-989,992,997,1003-1008
+  s_489abfc3bb66fa::t_a8b11db0dc4627 873,879
+  s_489abfc3bb66fa::t_b96dc93c81c1fc 9
+inference/api/techdeck_integration/routes/standardization.py
+  s_489abfc3bb66fa::t_dae919db8615f0 727-743,745-753,755-794,796-798
+inference/api/techdeck_integration/routes/validation.py
+  s_489abfc3bb66fa::t_337813a374b6c2 361-389
+  s_489abfc3bb66fa::t_e731e6eab8f662 443
+inference/api/techdeck_integration/communication/progress_tracker.py
+  s_489abfc3bb66fa::t_f107cb6fed4511 315-339
+  s_489abfc3bb66fa::t_68155afbd83010 260-263
+inference/api/techdeck_integration/error_handling/custom_errors.py
+  s_489abfc3bb66fa::t_303700f5fc08a3 28,38-39,46-47
+inference/api/techdeck_integration/websocket/progress_tracker.py
+  s_489abfc3bb66fa::t_0f89a9fc1fbede 84-108,110-111,113-114,116-118,120-123,125,127-129,131-132,134-135,137-162,164-165,167-171,173-206,208-209,211-213,215-216,218,220-226,228-232,234-236,238-241,243-245,247-250,252-255,257-260
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9c6f5393cf4469a89165eca2802abb20938ad66c",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

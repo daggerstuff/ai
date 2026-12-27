@@ -1,0 +1,19 @@
+.github/workflows/ci.yml
+  s_5c523a9ce12940::t_906d34307a17ab 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bfa9f194e7bc526d7db5eebf1aa92c5aa4b4f6a2",
+  "prompts": {},
+  "sessions": {
+    "s_5c523a9ce12940": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "808a30fa-e0dd-433c-af34-ade3348783a6",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

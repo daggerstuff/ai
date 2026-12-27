@@ -1,0 +1,59 @@
+pkg_mera/core/api/techdeck_integration/auth/middleware.py
+  s_2e9d100371d62a::t_dd235f93791464 20-21
+  s_05fa2bd8913398::t_8e3fc4908ce2b9 10
+qa/testing/api_tests/test_dataset_api_auth.py
+  s_2e9d100371d62a::t_760ec7621e7b5a 31
+  s_05fa2bd8913398::t_6c324e021602fb 13
+inference/api/__main__.py
+  s_05fa2bd8913398::t_d8c55e0da07301 1,3-5,14-18
+inference/api/emotions_service.py
+  s_05fa2bd8913398::t_5d422de5007d74 141
+models/__init__.py
+  s_05fa2bd8913398::t_17c7895e591525 4
+ops/Dockerfile
+  s_05fa2bd8913398::t_adef5863abd8c3 123,133
+pixel/__init__.py
+  s_05fa2bd8913398::t_785a4134fe9973 4
+pkg_mera/platform/mental_ift_orchestrator.py
+  s_05fa2bd8913398::t_95c5a559fb5c65 25
+qa/testing/api_tests/test_dataset_api_validation.py
+  s_05fa2bd8913398::t_c31cb2a7fcac29 9
+qa/testing/api_tests/test_mcp_retain_error_leak.py
+  s_05fa2bd8913398::t_8ccf5376b086df 3
+qa/testing/api_tests/test_safe_execute_query.py
+  s_05fa2bd8913398::t_7263e9832b83b0 15
+qa/testing/platform/patient_psi/test_patient_psi_integration.py
+  s_05fa2bd8913398::t_d19c03533b2e81 166,177,185,193
+tests/manual_test_middleware.py
+  s_05fa2bd8913398::t_5347eec553c595 34,80,106
+tests/test_defense_endpoint.py
+  s_05fa2bd8913398::t_1fede8d09df220 3
+tests/test_emotions_service.py
+  s_05fa2bd8913398::t_95903857786883 11
+tests/test_fastmcp_app.py
+  s_05fa2bd8913398::t_aaeabddcf28dd7 9-12,26,173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "01321c0e987dfabf4d586545adc7879b69c73b74",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_2e9d100371d62a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "bf761e72-7de9-46bd-b551-e8f9ed4a004f",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": null
+    }
+  }
+}

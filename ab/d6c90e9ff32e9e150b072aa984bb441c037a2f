@@ -1,0 +1,19 @@
+.gitignore
+  s_ba84fad4445799::t_51233757906840 375-376
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "abd6c90e9ff32e9e150b072aa984bb441c037a2f",
+  "prompts": {},
+  "sessions": {
+    "s_ba84fad4445799": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0cff87f1-0451-48ab-89a6-47f03371f5c2",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

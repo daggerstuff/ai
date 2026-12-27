@@ -1,0 +1,82 @@
+epigenetics/modelcards/build.py
+  s_489abfc3bb66fa::t_7adb01a5c9e2d0 25
+  s_489abfc3bb66fa::t_5aa0f1d3362972 223-224
+epigenetics/perturb/model.py
+  s_489abfc3bb66fa::t_eec365a354bd75 70,73,77,85
+  s_489abfc3bb66fa::t_7495a401651184 1-69,71,74-76,78-84,86-102
+  s_489abfc3bb66fa::t_4a3036e92540a2 72
+epigenetics/perturb/__init__.py
+  s_489abfc3bb66fa::t_894f455553158f 1-17
+epigenetics/perturb/regulators.py
+  s_489abfc3bb66fa::t_1ade50cd8c294c 1-85
+epigenetics/perturb/cohort.py
+  s_489abfc3bb66fa::t_2ad71bbfce4760 1-20,22-31,33-46,49,51-60,62-71,73,83-89,91,93-96,98-100,102-104,106-110,112-113,122,124,126-133,136-141,143-152,155-161,163-166,177-179,181-184,195-197,199,201-203,205,207-209,213
+  s_489abfc3bb66fa::t_4a3036e92540a2 75,78,90,92,97,116,123,134,180,192,204
+  s_489abfc3bb66fa::t_ea37be1d5e7ca3 47-48,50,61,72,74,76-77,79-82,101,105,111,114-115,117-121,125,135,142,153-154,162,167-176,198,206,211
+  s_489abfc3bb66fa::t_666e67fce77da2 185-191,193-194,200,210,212
+  s_489abfc3bb66fa::t_afd83d2d27f687 21
+  s_489abfc3bb66fa::t_eec365a354bd75 32
+epigenetics/scripts/perturb_demo.py
+  s_489abfc3bb66fa::t_4a3036e92540a2 76,104,121
+  s_489abfc3bb66fa::t_cfa080ba14d93d 1-75,77-103,105-120,122-174
+epigenetics/perturb/lro.py
+  s_489abfc3bb66fa::t_febceec730264e 119
+  s_489abfc3bb66fa::t_7ff9c47235e070 30
+  s_489abfc3bb66fa::t_4a3036e92540a2 123,147
+  s_489abfc3bb66fa::t_a974ef0fa25684 1-20,22-29,31,37-90,92-95,97,99-100,103-115,117-118,120-122,124-134,136-146,148-153,156-197,207-208,210-221
+  s_489abfc3bb66fa::t_6f48482dee22af 198-203,205,209
+  s_489abfc3bb66fa::t_b8d676e99365e7 135
+  s_489abfc3bb66fa::t_e7cf80c2b0f465 21,32-36,91,96,98,101-102,116,154-155,204,206
+epigenetics/tests/test_perturb.py
+  s_489abfc3bb66fa::t_0e15cdd81febc1 1-72,75-97
+  s_489abfc3bb66fa::t_4a3036e92540a2 73
+  s_489abfc3bb66fa::t_eec365a354bd75 74
+docs/research/epigenetics/model-cards/README.md
+  s_489abfc3bb66fa::t_fcfc56c8ce99f4 5-7,18,21
+docs/research/epigenetics/model-cards/baseline_global_mean.md
+  s_489abfc3bb66fa::t_ca240809ff2659 1-56
+docs/research/epigenetics/model-cards/baseline_per_cpg_mean.md
+  s_489abfc3bb66fa::t_c5b0483e1c23e5 1-50
+docs/research/epigenetics/model-cards/baseline_ridge.md
+  s_489abfc3bb66fa::t_0e3119413c791b 1-56
+docs/research/epigenetics/model-cards/response_mlp.md
+  s_489abfc3bb66fa::t_73174a0d15253a 1-52
+docs/research/epigenetics/model-cards/sequence_cnn.md
+  s_489abfc3bb66fa::t_d789ee9fe13110 1-56
+docs/research/epigenetics/13-perturbation-response.md
+  s_c498ae78beb60a::t_3e0fa08a9cc62b 1-68
+epigenetics/results/perturb_cohesin_ctcf.json
+  s_c498ae78beb60a::t_9ee4e4210a3ec2 1-17
+epigenetics/results/perturb_dnmt.json
+  s_c498ae78beb60a::t_d9938f88bbed18 1-17
+epigenetics/results/perturb_hdac_kat.json
+  s_c498ae78beb60a::t_7ac162d31065f1 1-17
+epigenetics/results/perturb_polycomb.json
+  s_c498ae78beb60a::t_96c718fac8432b 1-17
+epigenetics/results/perturb_tet.json
+  s_c498ae78beb60a::t_525510e2137961 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "73bdcdef9bbc3b4d624d49bbc6208e2a9808b32a",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_c498ae78beb60a": {
+      "agent_id": {
+        "tool": "devin",
+        "id": "s_c498ae78beb60a",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

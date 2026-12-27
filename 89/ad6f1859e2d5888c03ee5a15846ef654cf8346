@@ -1,0 +1,105 @@
+training/tests/test_wandb_checkpoint_backup.py
+  s_acc84221d5623c::t_a7a538acbd18f3 9
+training/ovh_v22_qwen3_8b/run_ovh.py
+  s_acc84221d5623c::t_a7a538acbd18f3 24
+training/train_enhanced.py
+  s_acc84221d5623c::t_a7a538acbd18f3 14-15
+training/train_optimized.py
+  s_acc84221d5623c::t_a7a538acbd18f3 17
+training/grpo_trainer.py
+  s_acc84221d5623c::t_a7a538acbd18f3 210
+training/benchmark_runner.py
+  s_acc84221d5623c::t_a7a538acbd18f3 496
+training/backup_wandb_full_corpus_train_state.py
+  s_acc84221d5623c::t_a7a538acbd18f3 15
+training/orpo_trainer.py
+  s_acc84221d5623c::t_a7a538acbd18f3 50
+training/defense_mechanisms/generate_synthetic_loop.py
+  s_acc84221d5623c::t_a7a538acbd18f3 26,32,82
+training/configs/stage_configs/stages.py
+  s_acc84221d5623c::t_a7a538acbd18f3 32,78,101,103
+training/configs/stage_configs/api_config.py
+  s_acc84221d5623c::t_a7a538acbd18f3 25,58
+training/backup_wandb_full_corpus_lora.py
+  s_acc84221d5623c::t_a7a538acbd18f3 18
+training/tests/conftest.py
+  s_acc84221d5623c::t_a7a538acbd18f3 182
+pipelines/data_processing/dataset_adapters/daic_woz_adapter.py
+  s_acc84221d5623c::t_a7a538acbd18f3 20
+training/mental_ift_trainer.py
+  s_acc84221d5623c::t_a7a538acbd18f3 23
+training/quantize_model.py
+  s_acc84221d5623c::t_a7a538acbd18f3 169
+training/tinker_sft_release.py
+  s_acc84221d5623c::t_a7a538acbd18f3 376
+data/synthetic/wrapper/pal_framework/run_phase6_smoke.py
+  s_acc84221d5623c::t_a7a538acbd18f3 167,305
+training/watch_wandb_full_corpus_final.py
+  s_acc84221d5623c::t_a7a538acbd18f3 17
+training/cpu_sft_release.py
+  s_acc84221d5623c::t_a7a538acbd18f3 202
+training/tests/test_dual_model_checkpoint_mirror.py
+  s_acc84221d5623c::t_a7a538acbd18f3 12
+training/dpo_trainer.py
+  s_acc84221d5623c::t_a7a538acbd18f3 205
+training/configs/stage_configs/error_handler.py
+  s_acc84221d5623c::t_a7a538acbd18f3 13,18,55-57,60,72-73,250,370,495
+training/fireworks_sft_release.py
+  s_acc84221d5623c::t_a7a538acbd18f3 227
+tools/scripts/acquire_therapeutic_datasets.py
+  s_acc84221d5623c::t_a7a538acbd18f3 12
+training/configs/stage_configs/config.py
+  s_acc84221d5623c::t_a7a538acbd18f3 18,24
+training/configs/stage_configs/config_lock.py
+  s_acc84221d5623c::t_a7a538acbd18f3 7,11-12,14,24,27,117,133,136-142,146,148,150,152-156,162,166,168,173-174,177,191
+training/configs/stage_configs/config_profiles.py
+  s_acc84221d5623c::t_a7a538acbd18f3 8,12,41,44,48,94,106-107,155,177,187,190,205,250-251,307,312
+training/configs/stage_configs/storage_config.py
+  s_acc84221d5623c::t_a7a538acbd18f3 10,28-32,35-37,50,93,95,103,105,113,115,117,136
+training/defense_mechanisms/__init__.py
+  s_acc84221d5623c::t_a7a538acbd18f3 33,37
+training/configs/stage_configs/config_tracker.py
+  s_acc84221d5623c::t_a7a538acbd18f3 8,10-12,14-17,22,34-37,41-42,45,47,59-62,65,67,74,77-78,81-87,93,98,101,104,106-107,113-114,117-118,122,125,137,140,142,144,147,151-152,154,158,165,169,174-175,178,181,184,187,191,195,198,202,206,208,211,215,217-218,221,224-228,232,236,239,243,247,251,254,258,262,264-265,269,274,282,287,291,294,298-299,302,306-307,309-310,314,316-317,320,322-323,327,329-330,333,336,338,340,342,345,348,350-353,355,359,361,363,365,367-368,370-378,381,384,386,388,394,396,402,405,410-413,415-416,418,421,425,429,431,433,435,437,439,441-443,446,450,455,458,461,465,468,473,476,479,482,485-486,488,490-491,493-494,497,500-501,503,506,509,512,514,517-519,521-522,524,526,531-532,535,539-540,542,544,550-551,554,558-559,561,563,574,576-580,582-588,590-593,595,597-599,601-604,606-608,610-613,615-617,619-621,623-625,627,631,634,636,645-646,649-650,655,661-662,665-666,669-670,673-674,677-678,685-686,695
+training/configs/stage_configs/config_validator.py
+  s_acc84221d5623c::t_a7a538acbd18f3 9-11,14-15,18-19,23,40-42,48-49,59,69,78,83,88-89,99,103,107,110,121,125,127,131,133-138,140,142-145,147,159,165,172,176,182,185,188-189,191,194,200,207,211,217,220,223,229,234,241,246,248,250,254,259,263,270,276,279,286-288,290,294,297,304,311,317,324,328,335,341,348,352,355,357,362-365,367,371,378,387,391,394-396,398,403,407-408,411,415-416,419,421,423-424,430-435,441,447,451-452,455,459,461-464,466,472,481,485,487-490,496,498,509,513,515,519,527,541,545-546,549,551-554,560,562,565,571,577,581-582,584,586,591,607,612,616,618,622,624,628,635,637,641,644-645,651,654,659-660,664-665,668,670,674,678-679,681-685,694,704
+training/configs/stage_configs/cli_config.py
+  s_acc84221d5623c::t_a7a538acbd18f3 9,78,91,95,110,145,155,171,192,210,221
+training/backup_dual_model_sft_checkpoints.py
+  s_acc84221d5623c::t_a7a538acbd18f3 18
+training/kaggle_v22_qwen3_8b/train.py
+  s_acc84221d5623c::t_a7a538acbd18f3 30
+training/configs/stage_configs/mcp_config.py
+  s_acc84221d5623c::t_a7a538acbd18f3 11,25,46,48,76-77,117
+training/defense_mechanisms/generate_synthetic_data.py
+  s_acc84221d5623c::t_a7a538acbd18f3 2
+training/build_edge_and_nightmare_dataset.py
+  s_acc84221d5623c::t_a7a538acbd18f3 26
+training/launch/arc_sft_launch.py
+  s_acc84221d5623c::t_a7a538acbd18f3 7
+training/train_moe_h100.py
+  s_acc84221d5623c::t_a7a538acbd18f3 19
+training/defense_mechanisms/dataset.py
+  s_acc84221d5623c::t_a7a538acbd18f3 47,174,348
+tools/scripts/lightning_studio_setup.py
+  s_acc84221d5623c::t_a7a538acbd18f3 12
+training/defense_mechanisms/model.py
+  s_acc84221d5623c::t_a7a538acbd18f3 5,114
+training/tests/test_generation_backend.py
+  s_acc84221d5623c::t_a7a538acbd18f3 196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "89ad6f1859e2d5888c03ee5a15846ef654cf8346",
+  "prompts": {},
+  "sessions": {
+    "s_acc84221d5623c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "8d6e7aa6-176c-47a9-93e6-1183f4ed1f5f",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

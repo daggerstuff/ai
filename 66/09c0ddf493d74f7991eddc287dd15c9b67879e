@@ -1,0 +1,27 @@
+tools/scripts/test_safety_validation_system.py
+  s_489abfc3bb66fa::t_9d92dcd2e54ecd 12
+  s_489abfc3bb66fa::t_99aee118ad3372 165-175
+tools/scripts/test_security_test_framework.py
+  s_489abfc3bb66fa::t_9d92dcd2e54ecd 12
+  s_489abfc3bb66fa::t_57acc73549b0f4 191-192
+  s_489abfc3bb66fa::t_90df83e4672116 164-190
+tools/scripts/test_safety_monitoring_system.py
+  s_489abfc3bb66fa::t_9d92dcd2e54ecd 12
+  s_489abfc3bb66fa::t_220b01c7dfe254 164-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6609c0ddf493d74f7991eddc287dd15c9b67879e",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

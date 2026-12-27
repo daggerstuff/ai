@@ -1,0 +1,82 @@
+epigenetics/deconv/panel.py
+  s_489abfc3bb66fa::t_68d2048c34de79 137
+  s_489abfc3bb66fa::t_6ba43de7b9c2a4 74,80
+  s_489abfc3bb66fa::t_97ba22e5012ded 1-59,61-65,67-73,75-79,81-122,141-147,151,155-156,159,167,172,175,177,182-184
+  s_489abfc3bb66fa::t_fc46373d86472d 160
+  s_489abfc3bb66fa::t_ee1ee0fec8806e 60
+  s_489abfc3bb66fa::t_4a4dc07b0b1bcc 66
+  s_489abfc3bb66fa::t_da45f06d64183b 123-136,138-140,148-150,152-154,157-158,161-166,168,173-174,176,178-181
+  s_489abfc3bb66fa::t_646f081cf5ee59 169-171
+epigenetics/scripts/deconv_demo.py
+  s_489abfc3bb66fa::t_0e84863b4f55df 1-21,25-46,48,53,56,64-67,69,72-79,83,85-120,124-127,129,131-136,140-150,152-154,156-158,160-177
+  s_489abfc3bb66fa::t_4d286e4de3aafb 22-24
+  s_489abfc3bb66fa::t_b7fa110de495db 80-82,84
+  s_489abfc3bb66fa::t_e6f045bf03c106 70-71
+  s_489abfc3bb66fa::t_813260f3957c5a 121-123
+  s_489abfc3bb66fa::t_4f242e03e5632d 68,128,130,137-139,151,155,159
+  s_489abfc3bb66fa::t_488df8f2e8ec3c 47,49-52,54
+  s_489abfc3bb66fa::t_2d62e260627dc8 55,57-63
+epigenetics/deconv/__init__.py
+  s_489abfc3bb66fa::t_2b2531ea3bce9a 11
+  s_489abfc3bb66fa::t_9d7a4ef3a4f51f 13-14,19,21
+  s_489abfc3bb66fa::t_c4591ee9081689 10,22,26-28
+  s_489abfc3bb66fa::t_34b52234dbf5ed 18
+  s_489abfc3bb66fa::t_e8837b950bb50b 1-9,12,15-17,20,23-25,29-33
+epigenetics/deconv/evaluate.py
+  s_489abfc3bb66fa::t_6be3a47dc8635a 9-10,13-14
+  s_489abfc3bb66fa::t_c154a0e3ff1876 52
+  s_489abfc3bb66fa::t_fd1a5b8bb57b1f 1-8,11-12,15-51,53-55,59,61-63,65-71,73-81,83-91
+  s_489abfc3bb66fa::t_e3bc1a4310e357 56-58
+  s_489abfc3bb66fa::t_285f5ad761b4f5 60,64,72
+  s_489abfc3bb66fa::t_52b486437e2370 82
+epigenetics/deconv/learned.py
+  s_489abfc3bb66fa::t_541ce401db09e6 1-18,20-56,62-64,69-70,88-90,92-99,109-115,122-123,128-142,148-152
+  s_489abfc3bb66fa::t_2a3193943bfca0 57-61
+  s_489abfc3bb66fa::t_b12bee60d3f0c3 68
+  s_489abfc3bb66fa::t_5026cc17d96b2e 19
+  s_489abfc3bb66fa::t_dd7bdbdbc45c4f 105,107
+  s_489abfc3bb66fa::t_a2d210a9cc6178 106,108
+  s_489abfc3bb66fa::t_4f242e03e5632d 66
+  s_489abfc3bb66fa::t_0df74b6a943b90 116-121,124-126
+  s_489abfc3bb66fa::t_2c6007f1cdb94f 65,67,71-87,91,100-101
+  s_489abfc3bb66fa::t_d08296cafc4693 127
+  s_489abfc3bb66fa::t_528895587aacd0 143-147
+  s_489abfc3bb66fa::t_fe6a09c9eb3816 102-104
+epigenetics/deconv/synthetic.py
+  s_489abfc3bb66fa::t_943228f937798d 1-11,14-23,33-36,38-44,50,52-54,56,58,61-72
+  s_489abfc3bb66fa::t_031b249a28310d 45-49,51,55,57,59-60
+  s_489abfc3bb66fa::t_b85becbe7b2830 12-13
+  s_489abfc3bb66fa::t_cc1cfe230c5ec2 24-32,37
+epigenetics/deconv/methods.py
+  s_489abfc3bb66fa::t_3178bedd47abb5 1-18,25-65,69-89
+  s_489abfc3bb66fa::t_17b754d708e46b 90-92
+  s_489abfc3bb66fa::t_f7cac94d4d35c7 66-68
+  s_489abfc3bb66fa::t_41d5bbbaa11ad3 19-24
+epigenetics/tests/test_deconv.py
+  s_489abfc3bb66fa::t_1a64fd8941aa53 82
+  s_489abfc3bb66fa::t_7290a3c08a9923 125-127
+  s_489abfc3bb66fa::t_42d34fc2918524 1-9,13,15-27,30-36,38-81,83-93,95-110,116-124,128-138
+  s_489abfc3bb66fa::t_d5e874e62b0748 37
+  s_489abfc3bb66fa::t_43965748b28ad5 94
+  s_489abfc3bb66fa::t_f05922e214c09c 111
+  s_489abfc3bb66fa::t_4f242e03e5632d 112
+  s_489abfc3bb66fa::t_e6f6754126442e 139
+  s_489abfc3bb66fa::t_21b79a9155f44f 113-115
+  s_489abfc3bb66fa::t_02e2a01b8587f4 10-12,14,28-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d5237fd9e352aa53146b67058988a98c8eed93c6",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

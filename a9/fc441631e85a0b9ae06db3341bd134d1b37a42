@@ -1,0 +1,29 @@
+qa/testing/test_linear_backlog_dispatcher.py
+  s_489abfc3bb66fa::t_98775e1cd8631f 5-6
+training/domain_augmentation.py
+  s_489abfc3bb66fa::t_eef4c4a1999063 12-14
+training/generalized_sdg_pipeline.py
+  s_489abfc3bb66fa::t_7dd955615eadbd 1
+training/nightmare_fuel_generator.py
+  s_489abfc3bb66fa::t_2973733a56d4a4 35
+training/run_niche_simple.py
+  s_489abfc3bb66fa::t_79ee49980137c1 4
+training/transcript_fetcher.py
+  s_489abfc3bb66fa::t_32cb49bf241e8d 14-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a9fc441631e85a0b9ae06db3341bd134d1b37a42",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

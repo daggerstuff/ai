@@ -1,0 +1,33 @@
+data/synthetic/writer.py
+  s_27c2f3d34cfa76::t_d5253d7c6c1171 445-460,463-467
+  s_27c2f3d34cfa76::t_5382363d6d4fee 406-423
+  s_ec73f03a86bf59::t_efaec32c3089c5 461-462
+data/synthetic/benchmarks.py
+  s_27c2f3d34cfa76::t_1c6eb78cdf90bb 19-22
+.gitignore
+  s_27c2f3d34cfa76::t_8cb647ef50e8e3 196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "050ead6ecd257429008ef2e8b14af2c0cca2b982",
+  "prompts": {},
+  "sessions": {
+    "s_27c2f3d34cfa76": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9b48775e-3e6f-483b-9fdf-13e93f994d5a",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_ec73f03a86bf59": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "c09ce9a8-d509-41c9-9642-95b675637ebf",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

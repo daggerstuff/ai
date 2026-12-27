@@ -1,0 +1,25 @@
+pipelines/data_processing/scripts/s3_atomic_sync.py
+  s_05fa2bd8913398::t_35882c467ccac7 16,28-29,127-141,148-154,249-251,302,379-398
+pipelines/data_processing/scripts/test_s3_atomic_sync.py
+  s_05fa2bd8913398::t_caa09081265ae4 125,133,147,158,201,210,230,249,282-283,311,322,351,382,410,424,441,454,466,484,497,516,539
+qa/testing/dataset_pipeline/extractors/test_book_extractor.py
+  s_05fa2bd8913398::t_ad2adf078d5625 3,6,22,46-47,72,98-99
+qa/testing/safety/test_derived_identifier_hardening.py
+  s_05fa2bd8913398::t_e7b479468cce46 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1116a677b9adcb2b59604a12e8cc27647a0f93e3",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

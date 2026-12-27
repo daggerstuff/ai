@@ -1,0 +1,20 @@
+tools/utilities/pipelines/processing/pii_scrubber.py
+  s_ef07200312162e::t_1cbbdec428019c 278,281,287-292,295-300
+  s_ef07200312162e::t_2925446989dac7 213
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0fc906657271d30f6339f80f4c357d5eef2b95a1",
+  "prompts": {},
+  "sessions": {
+    "s_ef07200312162e": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "073f1cb6-fb30-4b61-95fb-9cc1789f1c0a",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

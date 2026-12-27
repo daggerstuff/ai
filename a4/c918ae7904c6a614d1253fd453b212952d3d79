@@ -1,0 +1,19 @@
+training/tests/test_judge_eval_run.py
+  s_7d6162eaeb7da6::t_9efb0f34aa7ed7 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a4c918ae7904c6a614d1253fd453b212952d3d79",
+  "prompts": {},
+  "sessions": {
+    "s_7d6162eaeb7da6": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "42a372a5-e5b1-4359-acf3-86b59949059f",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

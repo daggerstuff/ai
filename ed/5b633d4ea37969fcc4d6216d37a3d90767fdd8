@@ -1,0 +1,20 @@
+tools/scripts/integrate_edge_cases.py
+  s_379e4186b81cbd::t_3a51871fd4c686 18
+  s_379e4186b81cbd::t_ea8f08d61b97b4 11-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ed5b633d4ea37969fcc4d6216d37a3d90767fdd8",
+  "prompts": {},
+  "sessions": {
+    "s_379e4186b81cbd": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "d7e0ca27-df2e-4586-a91e-917a1fd961e2",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

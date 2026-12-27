@@ -1,0 +1,19 @@
+pyproject.toml
+  s_84966a2fbd66bf::t_25b47d6c79860d 775-779
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f45118dd2ed811a1004283e83bfbf13a1b08fed0",
+  "prompts": {},
+  "sessions": {
+    "s_84966a2fbd66bf": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9a7f1362-104c-4dce-a154-1a6ffb1820b6",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

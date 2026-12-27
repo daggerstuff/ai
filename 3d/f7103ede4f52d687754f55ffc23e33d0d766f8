@@ -1,0 +1,34 @@
+qa/testing/safety/test_derived_identifier_hardening.py
+  s_c93bcdfb765e3b::t_6f40d0df7aedd5 67-70
+  s_c93bcdfb765e3b::t_24cc758ed125ca 242
+  s_c93bcdfb765e3b::t_bf1d2f162db9e5 64-66
+  s_c93bcdfb765e3b::t_f3af405df13c13 71-73,239-241
+  s_c93bcdfb765e3b::t_750fd1f8ea879a 243-245
+  s_c93bcdfb765e3b::t_e05fa451f121fb 1-63,74-238,246-287
+dataset_pipeline/processors/safety_processors.py
+  s_c93bcdfb765e3b::t_c4666bb4f36407 48-54,230-240
+pipelines/data_processing/convert_reddit_to_training.py
+  s_c93bcdfb765e3b::t_60a453b09994b7 11-16,19-25
+pipelines/data_processing/processors/safety_processors.py
+  s_c93bcdfb765e3b::t_67bc2f109c8366 48-54,230-240
+pipelines/data_processing/run_public_web_pilot.py
+  s_c93bcdfb765e3b::t_6e2a78712eb269 62-67,70-77
+pkg_mera/core/pipelines/processing/pii_scrubber.py
+  s_c93bcdfb765e3b::t_1f04108d80416d 44-46,154-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3df7103ede4f52d687754f55ffc23e33d0d766f8",
+  "prompts": {},
+  "sessions": {
+    "s_c93bcdfb765e3b": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "22fe2e87-4aa0-4228-8f28-c13e3a836ec2",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+inference/api/coach_local.py
+  s_8fe0abb0fbf33b::t_2085716bb01e78 9-29
+  s_8fe0abb0fbf33b::t_8873f9d7e3db36 6-8
+  s_8fe0abb0fbf33b::t_daae4671d61f4f 30-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "87944afe57ca4786680f7f56e5240b503570df65",
+  "prompts": {},
+  "sessions": {
+    "s_8fe0abb0fbf33b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "beb828a8-f614-4396-bb71-eaa48c2c60ce",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

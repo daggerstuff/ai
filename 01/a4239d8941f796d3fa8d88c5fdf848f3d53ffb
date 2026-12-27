@@ -1,0 +1,27 @@
+training/tests/test_crisis_register.py
+  s_4f7e594b3c426b::t_5e9dbd5a8abe67 30
+training/build_v29_release.py
+  s_4f7e594b3c426b::t_c67f4bf73c33b6 76,83,166-192,273
+training/build_v31_release.py
+  s_4f7e594b3c426b::t_c67f4bf73c33b6 44,51,79-105,182,185
+training/build_v30_release.py
+  s_4f7e594b3c426b::t_c67f4bf73c33b6 59,66,149-175,259
+training/tests/test_build_v29_release.py
+  s_4f7e594b3c426b::t_afd52344f343b2 60-63,158-161,195-198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "01a4239d8941f796d3fa8d88c5fdf848f3d53ffb",
+  "prompts": {},
+  "sessions": {
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

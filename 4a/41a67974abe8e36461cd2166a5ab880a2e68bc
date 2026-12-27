@@ -1,0 +1,22 @@
+tools/utilities/pipelines/processing/clean.py
+  s_368e2944f7eecb::t_303b7e3f05b1f2 166-168
+  s_368e2944f7eecb::t_8b4d8142cb4c4f 156-160
+  s_368e2944f7eecb::t_e2f1e8e272c817 164-165,169-177
+  s_368e2944f7eecb::t_feb5fc7a8e129a 178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4a41a67974abe8e36461cd2166a5ab880a2e68bc",
+  "prompts": {},
+  "sessions": {
+    "s_368e2944f7eecb": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "c8cb9347-5b64-45f0-bf9b-24a9e9b0b6d8",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

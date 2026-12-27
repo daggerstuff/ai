@@ -1,0 +1,161 @@
+inference/api/memory/memory_manager.py
+  s_489abfc3bb66fa::t_26eacd481eb6f3 220-225
+  s_489abfc3bb66fa::t_3ab531f237cf2d 111,118,120,123-126
+  s_489abfc3bb66fa::t_559d4359dffb7b 180-185
+  s_489abfc3bb66fa::t_0de7b4abc55a7a 66-76
+  s_489abfc3bb66fa::t_33fb082b920b2e 228-288,306-307,311-312,322-324,328,331,333
+inference/api/memory/null_memory_search_index.py
+  s_489abfc3bb66fa::t_b38da6972cdd92 4,12-19
+  s_489abfc3bb66fa::t_477ae0b59b3343 89,93,98,102,105-106,117,122
+  s_489abfc3bb66fa::t_af62c547d7a7d9 20-21
+inference/api/mcp_server/memory_auth.py
+  s_489abfc3bb66fa::t_f76cf39b7dbd3f 148,150-154
+  s_489abfc3bb66fa::t_527926738eef37 446,466
+  s_489abfc3bb66fa::t_ae1ca82b0342c7 43-53
+  s_489abfc3bb66fa::t_acf8caac10ddea 396,405-407,414-420
+  s_489abfc3bb66fa::t_2879372f14b782 42
+pipelines/data_processing/utils/validators.py
+  s_489abfc3bb66fa::t_1ef7c133a76c41 12,14-15,21,23,27-28,30,41-49
+inference/api/index.py
+  s_489abfc3bb66fa::t_6662c5f273794c 21
+  s_489abfc3bb66fa::t_e15f345e530f62 63-70
+qa/testing/test_api_index.py
+  s_489abfc3bb66fa::t_498f6c1bf36746 48-54
+inference/api/memory/scoped_memory_records.py
+  s_489abfc3bb66fa::t_504a2ffc67e981 5,11,24
+inference/api/mcp_server/fastmcp_search.py
+  s_489abfc3bb66fa::t_76d7ef01d72f34 7
+  s_489abfc3bb66fa::t_525af3acfca041 118-121
+  s_489abfc3bb66fa::t_876a0f8e5bcb86 63-64,73,76-77
+  s_489abfc3bb66fa::t_83771882864b08 53-62,74-75
+inference/api/memory/null_memory_query_service.py
+  s_489abfc3bb66fa::t_db8c29e9dee082 133,143
+  s_489abfc3bb66fa::t_5928e3bfb60a68 5-6,17-28,40,45,106,108,110-111,113-122,124-129,132,135,137-139,142,145,147,149-156,162-167,169,172-173,178-179
+research/local_memory_compat_mixin.py
+  s_489abfc3bb66fa::t_eb37ab40e06736 5
+  s_489abfc3bb66fa::t_acd03505fcf5b8 100-105
+  s_489abfc3bb66fa::t_1a48a21067062d 34-35,42,44
+  s_489abfc3bb66fa::t_0bc770ca0bb037 6
+research/base.py
+  s_489abfc3bb66fa::t_83740a29fc1434 30-36
+  s_489abfc3bb66fa::t_35e686242aeb3c 123,130
+  s_489abfc3bb66fa::t_6172a561ba368b 141,150
+  s_489abfc3bb66fa::t_f5f4af57f0d1dc 26
+  s_489abfc3bb66fa::t_63b63f1699d313 2
+  s_489abfc3bb66fa::t_c859c822b9d3ae 6-25,27-29,37-43
+  s_489abfc3bb66fa::t_a96e2fac947baf 44-45
+inference/api/mcp_server/mcp_stdio_server.py
+  s_4f7e594b3c426b::t_684efc48512443 110-169,174-175,177-178
+research/local_foresight_document_service.py
+  s_489abfc3bb66fa::t_483994905c1c36 68,71-72,74-75,78,85,89-90,92,94,97
+  s_489abfc3bb66fa::t_d26a6e5fb23b9a 6
+research/local_foresight_memory_query_service.py
+  s_489abfc3bb66fa::t_26a6c4db251063 56,59-61
+  s_489abfc3bb66fa::t_17ce12cdf0ff31 5
+  s_489abfc3bb66fa::t_7bd3cdee4bbf83 32,35-36,65,68-82
+research/foresight_gemini/multi_agent_memory.py
+  s_489abfc3bb66fa::t_8ea1de9c2abffe 13
+  s_489abfc3bb66fa::t_7035d761a9fd98 298-303
+research/foresight_nvidia/manager.py
+  s_489abfc3bb66fa::t_358b53156f5449 18
+  s_489abfc3bb66fa::t_59e6097a665c5e 164,173-178
+inference/api/memory/memory_status_service.py
+  s_489abfc3bb66fa::t_d724bde60cf5ef 24-32
+  s_489abfc3bb66fa::t_b9975d187cd74a 5
+inference/api/memory/null_memory_record_factory.py
+  s_489abfc3bb66fa::t_c444e69fa826ff 33-39
+  s_489abfc3bb66fa::t_b610815cc0ecd3 52-59
+  s_489abfc3bb66fa::t_69e4fded82279b 6
+inference/api/mcp_server/memory_query_service.py
+  s_489abfc3bb66fa::t_34648fb7642de7 8-9,11,18,20,31,33-37,39,45,47
+inference/api/memory/memory_category_counter.py
+  s_489abfc3bb66fa::t_989a27fd4ec460 5-6,10
+inference/api/memory/null_memory_record_store.py
+  s_489abfc3bb66fa::t_b9481cba1e63a8 9
+  s_489abfc3bb66fa::t_3649dfbf8de8b3 142-147
+inference/api/mcp_server/fastmcp_shared.py
+  s_489abfc3bb66fa::t_59702324983e27 59,65,82-83,89,92-104,119-120
+  s_489abfc3bb66fa::t_3335d444f7baca 199
+  s_489abfc3bb66fa::t_1040e2b241737a 67-74
+  s_489abfc3bb66fa::t_e779a579e67c21 12
+inference/api/mcp_server/memory_scope.py
+  s_489abfc3bb66fa::t_9fb0ac81336595 63-70
+inference/api/mcp_server/fastmcp_protocols.py
+  s_489abfc3bb66fa::t_3fcae5994e7ec3 100
+  s_489abfc3bb66fa::t_60922d270045f0 5
+  s_489abfc3bb66fa::t_c192f01a6dae6e 86
+  s_489abfc3bb66fa::t_6cce560a608991 60
+  s_489abfc3bb66fa::t_09af608561b8c7 6
+research/test_api.py
+  s_489abfc3bb66fa::t_81888472828323 302-310
+inference/api/memory/null_memory_record.py
+  s_489abfc3bb66fa::t_5e37313d93a551 37-38,40,42-44
+  s_489abfc3bb66fa::t_405fcb83824cf0 13-23
+  s_489abfc3bb66fa::t_1c5f6fb1122096 12
+inference/api/mcp_server/routes.py
+  s_489abfc3bb66fa::t_3e037417b55fcc 1007-1008,1013,1016-1017,1026,1031,1035
+  s_489abfc3bb66fa::t_d95bf112413cc8 601,607
+  s_489abfc3bb66fa::t_643571d707cfde 808-816,821
+  s_489abfc3bb66fa::t_71e49b48b15a32 944
+  s_489abfc3bb66fa::t_f38a05bc00df92 885,887-897,905,907-913,921,926,930-936,951,954,965,970,975,984,989,994
+  s_489abfc3bb66fa::t_a9d7abebc1d1b8 783-791,796
+  s_489abfc3bb66fa::t_0e7ec4d45ec6d1 719,724,739,744,759,764,780-781,795,805-806,820,830-831,836,840,850-851,856,860
+  s_489abfc3bb66fa::t_8dbeb030d40092 67-130,142-212
+  s_489abfc3bb66fa::t_2ea6d446eca937 377,381-386,392
+  s_489abfc3bb66fa::t_49156ff731d60d 312
+  s_489abfc3bb66fa::t_075d3bcee5f9ff 46-47,49
+  s_489abfc3bb66fa::t_c0c6e696761cfb 12
+  s_489abfc3bb66fa::t_1c96516e1c1d4a 18
+  s_489abfc3bb66fa::t_61fbe31f72d37c 572-580
+  s_489abfc3bb66fa::t_d7b4e9b01719ba 633,637,647,651
+  s_489abfc3bb66fa::t_815b0d4ef26590 131-141
+  s_489abfc3bb66fa::t_eed25c722979e1 469,475,478,480-481,484,491-494
+  s_489abfc3bb66fa::t_19a343f4e50fa0 9
+  s_489abfc3bb66fa::t_dca60423d21204 232,242-251,263,270,274
+  s_489abfc3bb66fa::t_237695607cab83 620,626
+  s_489abfc3bb66fa::t_a2fa2fab2f33c9 213
+inference/api/memory/tests/test_memory_manager.py
+  s_489abfc3bb66fa::t_0bb2259e67bd34 57-63
+  s_489abfc3bb66fa::t_5e7355df9da6d2 9
+  s_489abfc3bb66fa::t_76d7cd3a5575f1 45-49
+research/api.py
+  s_489abfc3bb66fa::t_cef807e9bf653e 477,480
+  s_489abfc3bb66fa::t_9242e7e252b1b1 314,316,320
+  s_489abfc3bb66fa::t_0dfcd30f4328db 181-189
+  s_489abfc3bb66fa::t_9fdbdf78ddf9c0 235-256,259-271,278-284,292-307
+  s_489abfc3bb66fa::t_d02767d5d3d2c7 431,433
+  s_489abfc3bb66fa::t_ae35b3bc49349e 257-258
+  s_489abfc3bb66fa::t_7e878ba40a21dc 272-277
+  s_489abfc3bb66fa::t_aeb2d4cdc060fa 461,467,469
+  s_489abfc3bb66fa::t_4b00470c1276ac 340-341
+  s_489abfc3bb66fa::t_655e15b1107e83 335,338-339,342-344,350,354-363,365-366,374,377,386,388-389,391,395-397,403,405-406,408-409,418,421,428,437-438
+  s_489abfc3bb66fa::t_9ea664a8a93cfc 21,26
+  s_489abfc3bb66fa::t_13e03944faf361 308-309
+research/local_foresight_protocol_adapter.py
+  s_489abfc3bb66fa::t_853ad70d3000f5 5
+  s_489abfc3bb66fa::t_477caf72e2ce62 24-25,32,34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b650d0ebfb99ea95a95ba85b9d0dc1bf1adef84",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

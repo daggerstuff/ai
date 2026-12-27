@@ -1,0 +1,203 @@
+pipelines/data_processing/journal/mcp/config.py
+  s_489abfc3bb66fa::t_b54031363669f6 15-17,102
+pipelines/data_processing/journal/integration/integration_planning_engine.py
+  s_489abfc3bb66fa::t_b54031363669f6 26-32,178,225,310,320,693,696,946
+pipelines/data_processing/journal/mcp/utils/progress_streaming.py
+  s_489abfc3bb66fa::t_385404ca315d53 148
+  s_489abfc3bb66fa::t_b54031363669f6 16-18
+pipelines/data_processing/journal/integration/pipeline_integrator.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 48-51,675,1182,1253,1259
+sourcing/dataset_adapters/psy_insight_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 23-25,114
+pyproject.toml
+  s_489abfc3bb66fa::t_e5b452449aa1f2 696,703,885-887
+  s_489abfc3bb66fa::t_aecf4501466fb6 731,788
+  s_489abfc3bb66fa::t_074bb7f26768a8 888
+sourcing/dataset_adapters/hope_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 23-25,101
+pipelines/data_processing/youtube/processor.py
+  s_489abfc3bb66fa::t_d334c054da5372 35-38,260,304
+pipelines/data_processing/journal/api/auth/rbac.py
+  s_489abfc3bb66fa::t_b54031363669f6 12-14,98
+pipelines/data_processing/academic/publishers/routledge_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 13-17,90,137,139,154
+pipelines/voice/transcription.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 21-23,47
+sourcing/dataset_adapters/github_repo_adapter.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 36-39,290,328,360,402,418,436,465
+pipelines/data_processing/journal/mcp/tools/evaluation.py
+  s_489abfc3bb66fa::t_b54031363669f6 17-20,458,464,466
+  s_489abfc3bb66fa::t_824298896dcd37 460-462
+sourcing/journal/evaluation/evaluation_engine.py
+  s_489abfc3bb66fa::t_b54031363669f6 25-32,139,402,405,557,625,629
+sourcing/academic.py
+  s_489abfc3bb66fa::t_385404ca315d53 55-58,1307,1323
+pipelines/data_processing/dataset_adapters/kokorochat_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 21-23,100
+pipelines/data_processing/dataset_adapters/mitags_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 24-26,136
+pipelines/data_processing/utils/validators.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 9-10,18
+sourcing/journal/integration/pipeline_integrator.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 45-48,672,1179,1250,1256
+pipelines/data_processing/academic/publishers/jstor_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 12-16,83,130,132,147
+pipelines/edge_case/generator.py
+  s_489abfc3bb66fa::t_fda6b8f91d3920 35-37,407
+  s_489abfc3bb66fa::t_32feb593d1dabd 38-40,517
+sourcing/dataset_adapters/empath_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 32-34,133
+sourcing/dataset_adapters/dsm_vector_space_adapter.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 23-25,110
+pipelines/data_processing/dataset_adapters/memo_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 24-26,93
+pipelines/data_processing/journal/compliance/compliance_checker.py
+  s_489abfc3bb66fa::t_b54031363669f6 27-30,279,281,343
+sourcing/dataset_adapters/dmtcorpus_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 24-26,157
+pipelines/data_processing/academic/doi_resolution/doi_resolver.py
+  s_489abfc3bb66fa::t_cffbd28bb75036 14-16,92,158,262
+pipelines/data_processing/journal/compliance/privacy_verifier.py
+  s_489abfc3bb66fa::t_b54031363669f6 18-23,240,285,287,289
+pipelines/data_processing/journal/mcp/auth/authorization.py
+  s_489abfc3bb66fa::t_b54031363669f6 13-16,214,247,249
+pipelines/data_processing/dataset_adapters/psy_insight_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 23-25,114
+pipelines/data_processing/extractors/voice_extractor.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 3-4,24
+pipelines/dpo_ingestion.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 21-22,52
+pipelines/data_processing/academic/publishers/oxford_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 13-17,90,156,242,244,278
+pipelines/orchestration/stage_organizer_streaming.py
+  s_489abfc3bb66fa::t_a5fa1cec315431 23-26,313,315
+pipelines/data_processing/youtube/api.py
+  s_489abfc3bb66fa::t_d334c054da5372 29-33
+  s_489abfc3bb66fa::t_824298896dcd37 594-596
+sourcing/dataset_adapters/kokorochat_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 21-23,100
+pipelines/data_processing/academic/academic_sourcing.py
+  s_489abfc3bb66fa::t_cffbd28bb75036 251,328,332,401,485,509,590,672,744,866,898
+  s_489abfc3bb66fa::t_7b318903ea2571 32-36
+sourcing/dataset_adapters/mental_health_multiagent_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 21-23,99
+sourcing/journal/compliance/compliance_checker.py
+  s_489abfc3bb66fa::t_b54031363669f6 24-27,276,278,340
+pipelines/data_processing/dataset_adapters/hope_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 23-25,101
+sourcing/dataset_adapters/memo_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 24-26,93
+sourcing/academic/academic_sourcing.py
+  s_489abfc3bb66fa::t_cffbd28bb75036 32-36,250,327,331,400,484,508,589,671,743,865,897
+pipelines/data_processing/academic/publishers/sage_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 13-17,60,111,164,166,181
+pipelines/data_processing/research_system/models.py
+  s_489abfc3bb66fa::t_385404ca315d53 11-13,109,112
+pipelines/data_processing/sourcing/scripts/crossref_hetzner.py
+  s_489abfc3bb66fa::t_385404ca315d53 25-27,97
+pipelines/data_processing/academic/publishers/springer_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 13-17,69,133,238,240,274
+pipelines/data_processing/academic/publishers/cambridge_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 14-18,87,153,251,253,289
+sourcing/scripts/extract_burnout.py
+  s_489abfc3bb66fa::t_385404ca315d53 35-38,137,211
+pipelines/data_processing/research_system/source_discovery/repository_clients.py
+  s_489abfc3bb66fa::t_385404ca315d53 19-21,457
+pipelines/data_processing/youtube/__main__.py
+  s_489abfc3bb66fa::t_d334c054da5372 31-32,129
+sourcing/dataset_adapters/psycheval_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 29-31,159
+pipelines/data_processing/dataset_adapters/dsm_vector_space_adapter.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 23-25,110
+pipelines/data_processing/academic/publishers/wiley_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 13-17,57,108,179,181,202
+pipelines/data_processing/journal/evaluation/evaluation_engine.py
+  s_489abfc3bb66fa::t_b54031363669f6 28-35,142,405,408,560,628,632
+pipelines/data_processing/scripts/run_safety_pass.py
+  s_489abfc3bb66fa::t_385404ca315d53 43-45,237
+sourcing/journal/integration/integration_planning_engine.py
+  s_489abfc3bb66fa::t_b54031363669f6 26-32,178,225,310,320,693,696,948
+pipelines/data_processing/processors/integrity_test.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 19-21,132,180
+pipelines/data_processing/dataset_adapters/esconv_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 22-24,109
+pipelines/data_processing/dataset_adapters/kaggle_therapy_adapter.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 28-31,86,98,157
+pipelines/data_processing/dataset_adapters/mental_health_multiagent_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 21-23,99
+pipelines/data_processing/research_system/source_discovery/base_client.py
+  s_489abfc3bb66fa::t_cffbd28bb75036 17-21,263,270
+sourcing/journal/mcp/config.py
+  s_489abfc3bb66fa::t_b54031363669f6 15-17,102
+sourcing/dataset_adapters/psydial_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 25-27,129
+pipelines/data_processing/academic/metadata_extraction/metadata_extractor.py
+  s_489abfc3bb66fa::t_824298896dcd37 102-106
+  s_489abfc3bb66fa::t_b2f54bed42a347 15-18,113
+pipelines/data_processing/academic/publishers/taylor_francis_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 12-16,58,109,161,163,178
+pipelines/data_processing/sourcing/scripts/extract_burnout.py
+  s_489abfc3bb66fa::t_385404ca315d53 35-38,137,211
+pipelines/data_processing/youtube/monitoring.py
+  s_489abfc3bb66fa::t_d334c054da5372 20-31,111,198,200,202,206,208,210,338,340
+pipelines/data_processing/dataset_adapters/psycheval_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 29-31,159
+pipelines/data_processing/dataset_adapters/empath_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 32-34,133
+pipelines/data_processing/academic/therapy_dataset_sourcing.py
+  s_489abfc3bb66fa::t_cffbd28bb75036 21-36,192,232,295,342,344,346,362,370,372,374,379,381,383,542-544
+pipelines/data_processing/journal/compliance/license_checker.py
+  s_489abfc3bb66fa::t_b54031363669f6 14-16,459
+pipelines/data_processing/research_system/source_discovery/deduplication.py
+  s_489abfc3bb66fa::t_385404ca315d53 13-15,119
+pipelines/data_processing/dataset_adapters/psydial_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 25-27,129
+pipelines/model_training/core/state_machine.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 4-5,42
+pipelines/data_processing/extractors/book_extractor.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 11-12,78
+pipelines/data_processing/journal/compliance/hipaa_validator.py
+  s_489abfc3bb66fa::t_b54031363669f6 13-15,266
+sourcing/dataset_adapters/mitags_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 24-26,136
+pipelines/data_processing/dataset_adapters/dmtcorpus_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 24-26,157
+sourcing/dataset_adapters/esconv_adapter.py
+  s_489abfc3bb66fa::t_58dc41d2448c73 22-24,109
+pipelines/data_processing/academic/publishers/apa_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 16-21,209,258,319
+pipelines/data_processing/youtube/quality.py
+  s_489abfc3bb66fa::t_860521a0defee2 16-17,119
+  s_489abfc3bb66fa::t_fda6b8f91d3920 15,18-34,72,74,76,78,121,146,148,155,161,205,234,236,238,352
+sourcing/journal/mcp/tools/evaluation.py
+  s_489abfc3bb66fa::t_824298896dcd37 460-462
+  s_489abfc3bb66fa::t_b54031363669f6 17-20,458,464,466
+pipelines/data_processing/academic/publishers/elsevier_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 13-17,57,107,174,176,202
+pipelines/data_processing/dataset_adapters/github_repo_adapter.py
+  s_489abfc3bb66fa::t_32feb593d1dabd 36-39,290,328,360,402,418,436,465
+pipelines/data_processing/academic/publishers/base_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 20-27,302,304,350
+pipelines/data_processing/academic/publishers/guilford_publisher.py
+  s_489abfc3bb66fa::t_f42fed671f91ab 13-17,99,153,155,171
+pipelines/data_processing/run_public_web_pilot.py
+  s_489abfc3bb66fa::t_cffbd28bb75036 58-68,197,201,287,296,353,355,375,416,435,502
+pipelines/data_processing/journal/models/dataset_models.py
+  s_489abfc3bb66fa::t_385404ca315d53 11-13,135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d84171761684a0aff811d23e92558479dafbb745",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

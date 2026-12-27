@@ -1,0 +1,21 @@
+tests/dataset_pipeline/test_load.py
+  s_368e2944f7eecb::t_b2e33475c5a1e8 138-140,144
+  s_368e2944f7eecb::t_7c8e8e7547db4f 118-125
+  s_368e2944f7eecb::t_bacb4b1adb50e6 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "39bb165fbe2770ffc22f5441f7833d47dcb0cba9",
+  "prompts": {},
+  "sessions": {
+    "s_368e2944f7eecb": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "c8cb9347-5b64-45f0-bf9b-24a9e9b0b6d8",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+research/therapeutic_concept_hierarchy.py
+  s_489abfc3bb66fa::t_352cf6fdfde3f1 259-266,268-274,276-305
+  s_489abfc3bb66fa::t_46b2bd7aeb828e 96
+  s_489abfc3bb66fa::t_e54ce712d499f8 82-83,86-88,91-94,97-99,346-353,400,490,531,577,692
+research/reflection_bootstrap.py
+  s_489abfc3bb66fa::t_9606c138c7805e 16,50
+research/letta_tool_permissions.py
+  s_489abfc3bb66fa::t_4a190f6c118a52 345-347,359-361,369-399
+  s_489abfc3bb66fa::t_5ffacce3b92e64 400-401
+research/reflection_factory.py
+  s_489abfc3bb66fa::t_d1d294f282b774 12,24,65
+research/foresight_nvidia/interaction_service.py
+  s_489abfc3bb66fa::t_8004fcd4fa51f6 20-31,65,67-71,74-77
+  s_489abfc3bb66fa::t_83a368b0642bef 8,55-56,58-61,63
+research/foresight_nvidia/manager.py
+  s_489abfc3bb66fa::t_e5dea8a820d4cf 21
+  s_66dfac7ff7d382::t_c541e15a62c869 118-125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "918e640c82bf890d49f335c95975b72ef581a7a1",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_66dfac7ff7d382": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "158d1e05-1d4b-4687-bd59-78a51407a886",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

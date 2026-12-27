@@ -1,0 +1,50 @@
+infrastructure/deployment/modal_app.py
+  s_05fa2bd8913398::t_a13e7c868d4905 136-138,141-149,151-154,156,159-161,163-164,166,169-171,174-179,197,200,202-232,234-239
+infrastructure/export/multi_format.py
+  s_05fa2bd8913398::t_a13e7c868d4905 173-178,180-190
+infrastructure/deployment/deployment_manager.py
+  s_05fa2bd8913398::t_a13e7c868d4905 544-563,580-581,702-712,716-718,722-726,728
+infrastructure/production/export_to_ready_packages.py
+  s_05fa2bd8913398::t_a13e7c868d4905 515-525,528,536,542,545-549,582,589,617,710-714
+infrastructure/deployment/production_launch_coordination.py
+  s_05fa2bd8913398::t_a13e7c868d4905 30-41,391-398,588,596,599,601-605,632-636
+  s_42b15bcacaf8a1::t_05c5a00f4e9e10 644-647
+infrastructure/distributed/quality_validation_cache.py
+  s_05fa2bd8913398::t_a13e7c868d4905 190-229,234,236
+infrastructure/distributed/partial_result_recovery.py
+  s_05fa2bd8913398::t_a13e7c868d4905 68-79,122,125,130-134,136,140,146,159-162,166,244-251,433-440,451-458
+infrastructure/qa/production_certification.py
+  s_42b15bcacaf8a1::t_19ee0b3a9ffb34 512-571,582,592,598-601
+infrastructure/qa/safety_accuracy_validator_simple.py
+  s_42b15bcacaf8a1::t_61609e567a19a2 32-43,241-248,287,290,293,295-301,334-337,348-351,353-355,368-375,377-378,380-397,399,403,407-409,411-412,414-434,439-443,461-462
+infrastructure/qa/validate_phase3.py
+  s_42b15bcacaf8a1::t_c51888e710c307 69-152,158,174-178,180-181,183,185-199,201-215,217-230,232-256,258,260-263,265-266,268-278,285,301-305,307-308,310,312-333,335-352,354-381,383-397,399-409,411-412,414-424,431,450-457
+infrastructure/qa/validation_quality_assurance/integration_testing_system.py
+  s_05fa2bd8913398::t_61f529909230eb 16,178-184
+infrastructure/qa/validation_quality_assurance/manual_review_system.py
+  s_05fa2bd8913398::t_08596525741ce2 25-37,392,395-396,398,400-401,404,406,411,422,424,427-431,440-441,443,519-520,522-523,525-535,537-539,541-545,547-554,556-561,563,566,568-571,573-575,577-581,583-584,595,597-599,678-689
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "61d950ff135476897cd069df201759ece137df2e",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_42b15bcacaf8a1": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "a0b96ed4-5771-4841-ae4f-d1ff2fbe77a0",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

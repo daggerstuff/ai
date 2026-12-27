@@ -1,0 +1,19 @@
+data/synthetic/writer.py
+  s_ec73f03a86bf59::t_efaec32c3089c5 461-462
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "51f44f7d9028d7f4d9ab276307bb9f53e39bed3e",
+  "prompts": {},
+  "sessions": {
+    "s_ec73f03a86bf59": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "c09ce9a8-d509-41c9-9642-95b675637ebf",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

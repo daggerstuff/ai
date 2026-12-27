@@ -1,0 +1,19 @@
+docs/research/epigenetics/16-environment-evidence.md
+  s_489abfc3bb66fa::t_f6b861d1f628ee 1-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "703b36eeb2ddf46c46832f2f37888a9021a85299",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

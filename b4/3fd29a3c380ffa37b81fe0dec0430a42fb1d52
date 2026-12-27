@@ -1,0 +1,52 @@
+inference/api/techdeck_integration/communication/tests/test_pipeline_communication.py
+  s_489abfc3bb66fa::t_94ee013aafa8b4 525,548,563,565
+  s_489abfc3bb66fa::t_37c72de0b411bc 526
+  s_489abfc3bb66fa::t_b7ff6bccb78f02 545-547
+  s_489abfc3bb66fa::t_c2c8ca21f3faeb 562
+  s_489abfc3bb66fa::t_57bba75148fa88 564
+  s_13b06c268a67a8::t_99b7de4e1dca10 31-34
+inference/api/techdeck_integration/communication/pipeline_coordinator.py
+  s_489abfc3bb66fa::t_94ee013aafa8b4 259-261,272-275
+  s_489abfc3bb66fa::t_6af679800e65aa 258
+  s_489abfc3bb66fa::t_4fbe3043d5f4b7 262-263
+  s_489abfc3bb66fa::t_6c29602a988968 271
+  s_489abfc3bb66fa::t_da3527d3989614 276-277
+  s_13b06c268a67a8::t_4ce9a4dac2b905 26
+inference/api/techdeck_integration/communication/event_bus.py
+  s_489abfc3bb66fa::t_94ee013aafa8b4 554-556,573-576
+  s_489abfc3bb66fa::t_660a9bd3df99bf 553
+  s_489abfc3bb66fa::t_955ea81873bb7d 557-558
+  s_489abfc3bb66fa::t_ef68aa99910290 572
+  s_489abfc3bb66fa::t_351e44933266c6 577-578
+  s_13b06c268a67a8::t_868087ef4a092a 144-154,439,446,457,462,464-468
+inference/api/techdeck_integration/communication/performance_monitor.py
+  s_13b06c268a67a8::t_8a4afd370b6e06 31-41,178,185,193-197
+inference/api/techdeck_integration/communication/progress_tracker.py
+  s_13b06c268a67a8::t_40e088a2f7091e 30-43,203-208,224,231,240-243,274,276-279,307-313,800,807,809-812
+pyproject.toml
+  s_13b06c268a67a8::t_275b725b03e2e1 880
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b43fd29a3c380ffa37b81fe0dec0430a42fb1d52",
+  "prompts": {},
+  "sessions": {
+    "s_13b06c268a67a8": {
+      "agent_id": {
+        "tool": "devin",
+        "id": "s_13b06c268a67a8",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

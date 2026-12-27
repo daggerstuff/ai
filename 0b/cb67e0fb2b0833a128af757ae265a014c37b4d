@@ -1,0 +1,54 @@
+training/train_optimized.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 14-15
+infrastructure/config/error_handler.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 156-160
+qa/testing/test_safety_ethics_validator_working.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 259-261
+sourcing/journal/integration/pipeline_integrator.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 514
+qa/testing/test_pipeline_orchestrator_working.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 178-180
+cli/commands/cli_interface.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 33-34,167-168,230-231,297-298,352-353
+pipelines/data_processing/academic/publishers/base_publisher.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 189-191
+memory/gates/crisis_detector.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 16
+cli/commands/pipeline.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 41-42,413-414
+memory/gates/review_queue_api.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 11
+qa/testing/safety/test_pii_pseudonymization.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 29
+research/gates/pii_redactor.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 14
+inference/api/techdeck_integration/services/pipeline_service.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 683-685
+training/build_edge_and_nightmare_dataset.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 27
+  s_489abfc3bb66fa::t_33b990337e95b4 28
+pipelines/data_processing/journal/integration/pipeline_integrator.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 517
+training/kaggle_v22_qwen3_8b/train.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 25
+cli/commands/web_frontend.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 253-254
+training/backup_wandb_full_corpus_train_state.py
+  s_489abfc3bb66fa::t_3c43d9c5dd1c13 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0bcb67e0fb2b0833a128af757ae265a014c37b4d",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

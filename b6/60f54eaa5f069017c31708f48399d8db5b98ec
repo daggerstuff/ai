@@ -1,0 +1,78 @@
+epigenetics/results/deconv_ridge_nnls_synthetic.json
+  s_489abfc3bb66fa::t_6d0746f4121e30 1-15
+epigenetics/modelcards/__main__.py
+  s_489abfc3bb66fa::t_cad07b533107d5 1-18
+epigenetics/modelcards/build.py
+  s_489abfc3bb66fa::t_f80b862ecede55 1-105,108-171,173-225
+  s_489abfc3bb66fa::t_7dcd3e9cb2afc2 107
+  s_489abfc3bb66fa::t_1770acab8e9ce7 172
+  s_489abfc3bb66fa::t_47fb238a0174d1 106
+epigenetics/deconv/data/panel_synthetic_v1/panel.yaml
+  s_489abfc3bb66fa::t_6d0746f4121e30 1-18
+epigenetics/results/deconv_learned_mlp_synthetic.json
+  s_489abfc3bb66fa::t_6d0746f4121e30 1-15
+pyproject.toml
+  s_489abfc3bb66fa::t_d7ff6bbfa303e3 744
+epigenetics/modelcards/metadata.py
+  s_489abfc3bb66fa::t_da275e013a963a 309-310,342-343,366-367
+  s_489abfc3bb66fa::t_57eb9196510b46 1-42,45-52,58-63,65-82,85-86,89-123,132-148,155,159-160,162-174,179-181,186,188-202,207-211,213-220,224-228,230-239,241-253,258-261,266,270-283,285,290-296,298-308,311-312,317-320,326,330-331,333,335-341,344-345,350-354,356-365,368-369,374-376,382-383,387-389,391-396,398-399
+  s_489abfc3bb66fa::t_89f03189f75781 355
+  s_489abfc3bb66fa::t_dd4c35e1c8c2f1 43-44,53-57,64,83-84,87-88,124-131,149-154,156-158,161,175-178,182-185,187,203-206,221,223,240,254-257,262-265,267-269,284,286-289,297,313-316,321-325,327-329,332,334,346-349,370-373,377-381,384-386,390,397
+  s_489abfc3bb66fa::t_049935a0cb03e4 212,229
+  s_489abfc3bb66fa::t_47fb238a0174d1 222
+epigenetics/modelcards/__init__.py
+  s_489abfc3bb66fa::t_01c1e2e107cb67 1-26
+epigenetics/results/deconv_nnls_synthetic.json
+  s_489abfc3bb66fa::t_6d0746f4121e30 1-15
+epigenetics/tests/test_model_cards.py
+  s_489abfc3bb66fa::t_e2b7a1a05ee9c0 1-98,100-104
+  s_489abfc3bb66fa::t_e63da6dc9006c9 99
+docs/research/epigenetics/10-deconvolution.md
+  s_489abfc3bb66fa::t_228cedfea0a15c 1-69
+docs/research/epigenetics/model-cards/README.md
+  s_489abfc3bb66fa::t_3bf7057bfce11b 1-18
+docs/research/epigenetics/model-cards/composition_control_ridge_loco.md
+  s_489abfc3bb66fa::t_a99131b8c5b5b2 1-55
+docs/research/epigenetics/model-cards/grimage2019.md
+  s_489abfc3bb66fa::t_918c65646426c6 1-60
+docs/research/epigenetics/model-cards/hannum2013.md
+  s_489abfc3bb66fa::t_53f8a6c54dd789 1-60
+docs/research/epigenetics/model-cards/horvath2013.md
+  s_489abfc3bb66fa::t_daa7857cb0efc8 1-59
+docs/research/epigenetics/model-cards/horvath_353_example.md
+  s_489abfc3bb66fa::t_9e7ab9b22f1fc0 1-53
+docs/research/epigenetics/model-cards/learned_mlp.md
+  s_489abfc3bb66fa::t_dcf129fbb76a6b 1-56
+docs/research/epigenetics/model-cards/nnls.md
+  s_489abfc3bb66fa::t_d5824d4c24ad54 1-57
+docs/research/epigenetics/model-cards/per_cpg_mean.md
+  s_489abfc3bb66fa::t_f6850042e61473 1-52
+docs/research/epigenetics/model-cards/phenoage2018.md
+  s_489abfc3bb66fa::t_3a451228054e9e 1-59
+docs/research/epigenetics/model-cards/reference_ttest.md
+  s_489abfc3bb66fa::t_9c2410b834f3e9 1-92
+docs/research/epigenetics/model-cards/ridge_nnls.md
+  s_489abfc3bb66fa::t_182dad42d42dc2 1-54
+docs/research/epigenetics/model-cards/sample_knn.md
+  s_489abfc3bb66fa::t_93809d5a4a9942 1-52
+docs/research/epigenetics/model-cards/seq2meth_cnn.md
+  s_489abfc3bb66fa::t_0c71951c25cdf2 1-55
+docs/research/epigenetics/model-cards/seq2meth_embedding_head.md
+  s_489abfc3bb66fa::t_d551e5a88bf933 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b660f54eaa5f069017c31708f48399d8db5b98ec",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

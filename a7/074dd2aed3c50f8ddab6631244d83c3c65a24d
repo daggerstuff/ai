@@ -1,0 +1,94 @@
+tools/scripts/rclone_dataset_accessor.py
+  s_618129f52c4a1b::t_2f1a439d525847 183
+sourcing/research_system/source_discovery/base_client.py
+  s_618129f52c4a1b::t_2f1a439d525847 193
+monitoring/observability.py
+  s_618129f52c4a1b::t_2f1a439d525847 365,582
+inference/deployment/distributed/quality_validator.py
+  s_618129f52c4a1b::t_2f1a439d525847 770
+sourcing/research_system/source_discovery/repository_clients.py
+  s_618129f52c4a1b::t_2f1a439d525847 131
+infrastructure/qa/validation_quality_assurance/validation_quality_assurance_system.py
+  s_618129f52c4a1b::t_2f1a439d525847 484
+tools/utilities/pipelines/processing/transcript_ingestor.py
+  s_618129f52c4a1b::t_2f1a439d525847 568
+qa/reports/explainability/model_explainability.py
+  s_618129f52c4a1b::t_2f1a439d525847 796
+pipelines/data_processing/research_system/source_discovery/repository_clients.py
+  s_618129f52c4a1b::t_2f1a439d525847 131
+inference/api/techdeck_integration/communication/bias_integration.py
+  s_618129f52c4a1b::t_2f1a439d525847 424
+inference/deployment/s3/s3_dataset_loader.py
+  s_618129f52c4a1b::t_2f1a439d525847 307
+monitoring/explainability/model_explainability.py
+  s_618129f52c4a1b::t_2f1a439d525847 796
+pipelines/data_processing/research_system/source_discovery/base_client.py
+  s_618129f52c4a1b::t_2f1a439d525847 193
+qa/reports/quality_analytics_dashboard_v2.py
+  s_618129f52c4a1b::t_2f1a439d525847 113
+inference/deployment/deployment_manager.py
+  s_618129f52c4a1b::t_356ace0f8cdda2 345-346
+  s_618129f52c4a1b::t_e7083e820fbad1 735
+training/curate_pipeline.py
+  s_618129f52c4a1b::t_2f1a439d525847 294
+inference/api/embedding_agent/service.py
+  s_618129f52c4a1b::t_2f1a439d525847 211
+infrastructure/distributed/quality_validation_cache.py
+  s_618129f52c4a1b::t_2f1a439d525847 86,93,96
+pkg_mera/core/pipelines/processing/transcript_ingestor.py
+  s_618129f52c4a1b::t_2f1a439d525847 568
+training/release_manifest.py
+  s_618129f52c4a1b::t_2f1a439d525847 296
+infrastructure/distributed/quality_validator.py
+  s_618129f52c4a1b::t_2f1a439d525847 770
+tools/scripts/clean_final_dataset.py
+  s_618129f52c4a1b::t_2f1a439d525847 50
+inference/deployment/config/config_tracker.py
+  s_618129f52c4a1b::t_2f1a439d525847 475,481
+tools/scripts/multi_dataset_intelligent_pipeline.py
+  s_618129f52c4a1b::t_2f1a439d525847 219
+training/adjudicate_flags.py
+  s_618129f52c4a1b::t_2f1a439d525847 526
+inference/deployment/qa/validation_quality_assurance/validation_quality_assurance_system.py
+  s_618129f52c4a1b::t_2f1a439d525847 488
+training/tests/test_data_versioning.py
+  s_618129f52c4a1b::t_2f1a439d525847 41
+infrastructure/s3/s3_dataset_loader.py
+  s_618129f52c4a1b::t_2f1a439d525847 307
+infrastructure/config/config_tracker.py
+  s_618129f52c4a1b::t_2f1a439d525847 475,481
+qa/reports/alert_fatigue_prevention.py
+  s_618129f52c4a1b::t_2f1a439d525847 63
+inference/deployment/distributed/quality_validation_cache.py
+  s_618129f52c4a1b::t_2f1a439d525847 86,93,96
+training/dataset_splitter_stratified.py
+  s_618129f52c4a1b::t_2f1a439d525847 83,203
+tools/utilities/pipelines/reprioritization_engine.py
+  s_618129f52c4a1b::t_2f1a439d525847 716
+pkg_mera/core/pipelines/reprioritization_engine.py
+  s_618129f52c4a1b::t_2f1a439d525847 721
+training/data_versioning.py
+  s_618129f52c4a1b::t_2f1a439d525847 28
+training/benchmark.py
+  s_618129f52c4a1b::t_d978e9906c6958 109
+training/configs/stage_configs/config_tracker.py
+  s_618129f52c4a1b::t_5381c8b84b1723 489,495
+training/tests/test_curate_stratified_split.py
+  s_618129f52c4a1b::t_ca0c034e1ffe51 40,216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a7074dd2aed3c50f8ddab6631244d83c3c65a24d",
+  "prompts": {},
+  "sessions": {
+    "s_618129f52c4a1b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e145a439-e003-449a-9a1f-252c3d1bf516",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+pyproject.toml
+  h_07d84030f79d30 289-291,378,523,526,551,560,579,588,592,626,639,653-655,660-661,665,668,671,701,703-705,707-710,716,719-722,727,730,741,755-756,763,767,769-770,795
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f93b3a595a7f312c623d39327ab09bde038d1ebb",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

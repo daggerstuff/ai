@@ -1,0 +1,85 @@
+annotation/scripts/enhanced_annotation_agent.py
+  s_9fe218239c6522::t_d114f92500814a 26-27
+annotation/scripts/multi_agent_system.py
+  s_9fe218239c6522::t_a87502b039cc1b 11
+annotation/scripts/run_annotation_agent.py
+  s_9fe218239c6522::t_bc3084fd37a1b0 9-10
+inference/api/index.py
+  s_9fe218239c6522::t_5f9632fa07bb7c 18,23
+inference/api/techdeck_integration/__init__.py
+  s_9fe218239c6522::t_b887b96823694d 12-14
+memory/__init__.py
+  s_9fe218239c6522::t_21d606ae2ddcd9 2
+pipelines/data_processing/orchestration/extract_everything.py
+  s_9fe218239c6522::t_fe9f379237d97c 17-18
+pipelines/data_processing/sourcing/scripts/_hf_env.py
+  s_9fe218239c6522::t_856eb833cdc874 1-8
+pipelines/data_processing/sourcing/scripts/download_all.py
+  s_9fe218239c6522::t_e00d8e19bbbf37 21
+pkg_mera/core/pipelines/pipeline_orchestrator.py
+  s_9fe218239c6522::t_1d912f008681be 2
+qa/testing/comprehensive_test_suite.py
+  s_9fe218239c6522::t_b2bec6dbd8a02c 34-35
+research/__init__.py
+  s_9fe218239c6522::t_127bced8bc1302 2
+research/foresight_gemini/manager.py
+  s_9fe218239c6522::t_7d665ba464b2b1 8
+research/foresight_nvidia/interaction_service.py
+  s_9fe218239c6522::t_952a40a00e8d37 4
+research/foresight_nvidia/manager.py
+  s_9fe218239c6522::t_44020fe453c69c 8
+research/reflection_memory.py
+  s_9fe218239c6522::t_2a88355f2e6287 10
+research/reflection_memory_mapper.py
+  s_9fe218239c6522::t_a12de8de6c2e3d 2
+research/reflection_subagent.py
+  s_9fe218239c6522::t_2bbcbf2ae30fbe 7
+sourcing/scripts/_hf_env.py
+  s_9fe218239c6522::t_1691cf85f85dc6 1-8
+sourcing/scripts/download_all.py
+  s_9fe218239c6522::t_fd3cbbca715146 23
+tools/scripts/extract_therapist_voice.py
+  s_9fe218239c6522::t_a684c666cd03e2 36
+tools/utilities/pipelines/pipeline_orchestrator.py
+  s_9fe218239c6522::t_fd5d88b76867f9 2
+training/_parent_env.py
+  s_9fe218239c6522::t_114f5a221a519c 1-15
+training/_parent_env_force.py
+  s_9fe218239c6522::t_d7b078e0c6c58e 1-14
+training/_repo_env.py
+  s_9fe218239c6522::t_19a8a6cddf9eb2 1-15
+training/curate_pipeline.py
+  s_9fe218239c6522::t_33ddf9e9fe17a7 62
+training/eval_boulesis_vs_ornith.py
+  s_9fe218239c6522::t_08e55ce7bc3e7a 54,70-73
+training/grpo_trainer.py
+  s_9fe218239c6522::t_f821ce50e32375 38-39
+training/judge_edge_and_nightmare.py
+  s_9fe218239c6522::t_337d4a8967efe6 34
+training/kaggle_v22_qwen3_8b/_kaggle_bootstrap.py
+  s_9fe218239c6522::t_132eab6cf914ab 1-29
+training/kaggle_v22_qwen3_8b/train.py
+  s_9fe218239c6522::t_c6183f5271a963 26-36
+training/launch/judge_eval_run.py
+  s_9fe218239c6522::t_04e859a5e65ce9 31
+training/test_featherless_model.py
+  s_9fe218239c6522::t_eda5068e19325f 23,31-35
+training/tiebreak_hr.py
+  s_9fe218239c6522::t_fdbb2774989f63 57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5db0605b491a6f87887e24f1bef7b93fdb5a541f",
+  "prompts": {},
+  "sessions": {
+    "s_9fe218239c6522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "302b223a-e997-4f42-b9b3-3318e856d0e9",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

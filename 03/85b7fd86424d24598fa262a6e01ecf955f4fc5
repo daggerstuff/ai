@@ -1,0 +1,37 @@
+pyproject.toml
+  s_05fa2bd8913398::t_efe6ff249208e9 361,492,564,567,569-571,573,576-578,581,583-586
+inference/api/techdeck_integration/services/pipeline_service.py
+  s_05fa2bd8913398::t_9d5eeabbd75852 340-341,572-589
+infrastructure/export/multi_format.py
+  s_05fa2bd8913398::t_c998d7f53bdb32 42,116
+pipelines/data_processing/journal/acquisition/acquisition_manager.py
+  s_05fa2bd8913398::t_eee530cabbba6f 193-194
+pipelines/data_processing/journal/discovery/metadata_parser.py
+  s_05fa2bd8913398::t_15327143bcbac7 190-191,301-304
+qa/reports/quality_trend_analyzer.py
+  s_05fa2bd8913398::t_c15a1b2b3994ab 442
+qa/validation/tests/test_decision_inference.py
+  s_05fa2bd8913398::t_c632a5950786ee 111-112
+qa/validation/tests/test_decision_review_kit.py
+  s_05fa2bd8913398::t_b88b0ff155628e 46-56,71
+tools/scripts/process_all_datasets.py
+  s_05fa2bd8913398::t_6c21c1a733aaab 9,112
+tools/utilities/pipelines/pipeline_observability.py
+  s_05fa2bd8913398::t_afdbce43e2a8a7 657
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0385b7fd86424d24598fa262a6e01ecf955f4fc5",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

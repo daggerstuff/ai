@@ -1,0 +1,59 @@
+infrastructure/database/conversation_schema.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 391,395
+tools/scripts/dataset_quality_scorer_rclone.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 269
+tools/utilities/pipelines/human_review_queue.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 675,1432
+qa/testing/test_performance_large_datasets.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 486,495
+research/nemotron_benchmark.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 350
+qa/validation/enhanced_safety_filter.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 1087
+tools/scripts/multi_dataset_intelligent_pipeline.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 432
+pkg_mera/core/pipelines/processing/slicer_s3_streaming.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 102
+infrastructure/qa/validation_quality_assurance/manual_review_system.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 570
+qa/reports/quality_validation_analyzer.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 682
+qa/reports/test_notifications_mocked.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 185
+pkg_mera/core/pipelines/human_review_queue.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 675,1432
+tests/test_performance_large_datasets.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 483,492
+qa/reports/intelligent_grouping.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 441
+pkg_mera/core/pipelines/processing/slicer_fast.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 76
+qa/reports/test_notifications.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 151
+qa/reports/quality_anomaly_demo.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 598
+tools/scripts/update_domains.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 78
+qa/reports/conversation_diversity_coverage_analyzer.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 873
+tools/scripts/dataset_validation_rclone.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 140
+tools/utilities/pipelines/reprioritization_engine.py
+  s_489abfc3bb66fa::t_961ee50dde59b7 608
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ef32bad468fa438a8d4e0b2a84715336b7bd104d",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

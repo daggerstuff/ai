@@ -1,0 +1,26 @@
+sourcing/journal/mcp/utils/rate_limiting.py
+  s_489abfc3bb66fa::t_97567a0ab06039 16
+pyproject.toml
+  s_489abfc3bb66fa::t_51b616f113a97c 274-280
+  s_489abfc3bb66fa::t_01e9328049c9e4 281-288
+  s_489abfc3bb66fa::t_324df5ddfa5890 289-294
+evals/test_diagnosis_arena.py
+  s_489abfc3bb66fa::t_2ce2fd1a7308ad 885
+  s_489abfc3bb66fa::t_a0119f75c56834 823
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "894fc22b792f007ab8d8fec721382cb57fddb959",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

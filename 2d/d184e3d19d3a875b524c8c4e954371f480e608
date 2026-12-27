@@ -1,0 +1,20 @@
+nemo/services/data_designer.yaml
+  s_4dc7464a6b4dd8::t_a0c07df0674c7a 3-12,14-54,67-72,75-80,83-88,91-99,102-105,108-118,121-128
+  s_4dc7464a6b4dd8::t_e86e97f84cb447 57-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2dd184e3d19d3a875b524c8c4e954371f480e608",
+  "prompts": {},
+  "sessions": {
+    "s_4dc7464a6b4dd8": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "01afd093-0981-41f8-83d9-6e0f19adf54c",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

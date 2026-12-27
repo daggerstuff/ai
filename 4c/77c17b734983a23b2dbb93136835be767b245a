@@ -1,0 +1,35 @@
+tools/scripts/integrate_edge_cases.py
+  s_6ab3d5474b401a::t_6fe7125d2e4dbd 5-16
+  s_6ab3d5474b401a::t_490dd76355edef 27-29
+  s_6ab3d5474b401a::t_fcbfa312449919 17
+tests/safety/test_bias_privacy_hooks.py
+  s_6ab3d5474b401a::t_7a9180a2475bb6 2-6
+  s_6ab3d5474b401a::t_aad6a9569167ba 23
+tools/scripts/multi_dataset_intelligent_pipeline.py
+  s_6ab3d5474b401a::t_fc163bc85aa62f 29
+  s_6ab3d5474b401a::t_45800bd724c23d 25
+  s_6ab3d5474b401a::t_ec934b879b4310 30
+qa/testing/safety/test_bias_privacy_hooks.py
+  s_6ab3d5474b401a::t_5c848ceb77852d 4-7
+  s_6ab3d5474b401a::t_9d1ba22c1c4b8e 23
+tools/scripts/enhanced_conversion_pipeline.py
+  s_6ab3d5474b401a::t_9d8052bfecacb0 18,20
+tools/scripts/test_intelligent_agent.py
+  s_6ab3d5474b401a::t_d044e86446c3ca 18-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4c77c17b734983a23b2dbb93136835be767b245a",
+  "prompts": {},
+  "sessions": {
+    "s_6ab3d5474b401a": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "d8269749-5bfc-4b3e-aef8-c18507c87bac",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

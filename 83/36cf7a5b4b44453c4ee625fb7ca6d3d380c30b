@@ -1,0 +1,23 @@
+evals/diagnosis_arena/__init__.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 41,54-58,63-65
+evals/diagnosis_arena/judge.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 22,245
+evals/test_diagnosis_arena.py
+  s_489abfc3bb66fa::t_eabf3d5ab0e23b 58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8336cf7a5b4b44453c4ee625fb7ca6d3d380c30b",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

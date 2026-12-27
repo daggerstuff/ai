@@ -1,0 +1,22 @@
+.gitignore
+  h_07d84030f79d30 401
+pyproject.toml
+  h_07d84030f79d30 248-256
+pytest.ini
+  h_07d84030f79d30 25-26
+training/launch/judge_eval_run.py
+  h_07d84030f79d30 1-385
+training/tests/test_judge_eval_run.py
+  h_07d84030f79d30 1-203
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a2d137ac8d932385215998c58682d49eab2bcde9",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

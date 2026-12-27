@@ -1,0 +1,67 @@
+epigenetics/results/example_per_cpg_mean_methylation_prediction.json
+  s_b79cc778e335f9::t_43b32d3ada442f 1-15
+epigenetics/results/example_horvath_353_example_age_prediction.json
+  s_b79cc778e335f9::t_43b32d3ada442f 1-16
+epigenetics/benchmark/report.py
+  s_489abfc3bb66fa::t_cb97c6ca04136c 76
+  s_489abfc3bb66fa::t_715026d2278c2c 1-11,13-16,18-40,42-56,58-75,77-100,102,104-130,132-153,155-185
+  s_489abfc3bb66fa::t_04484c2f61dd3a 41,57,101,103,154
+  s_489abfc3bb66fa::t_1855eb1217a8dd 17
+  s_489abfc3bb66fa::t_3351c6305bed8c 12
+  s_489abfc3bb66fa::t_bb4b4dd0fc3a83 131
+epigenetics/results/example_sample_knn_methylation_prediction.json
+  s_b79cc778e335f9::t_43b32d3ada442f 1-15
+epigenetics/benchmark/results.py
+  s_489abfc3bb66fa::t_56a35c5f3befbe 1-64,67-72,74-75,77-86,88-130
+  s_489abfc3bb66fa::t_3c645b22dcd241 73,76
+  s_489abfc3bb66fa::t_69aa3e3a07ad34 65-66
+  s_489abfc3bb66fa::t_8849f5f25f44ad 87
+epigenetics/tests/test_leaderboard.py
+  s_489abfc3bb66fa::t_e800d535cf65f9 97-98
+  s_489abfc3bb66fa::t_b5dc746676cd40 15
+  s_489abfc3bb66fa::t_a044a038559921 83-84,86-87
+  s_489abfc3bb66fa::t_9c88aaf31a5614 1-14,16-71,76-82,85,88-96,99-138
+  s_489abfc3bb66fa::t_07df2aad9f444f 72-75
+  s_489abfc3bb66fa::t_00272a159f5547 139-140
+Makefile
+  s_489abfc3bb66fa::t_b13dd88495fb75 44,46-48
+  s_489abfc3bb66fa::t_f840d741b811cd 45
+epigenetics/scripts/leaderboard_report.py
+  s_489abfc3bb66fa::t_980ee881c04139 1
+  s_489abfc3bb66fa::t_c402472027d535 2-4
+  s_ab1ddda7aceeb2::t_90d0f38fbeeb71 5-68
+docs/research/epigenetics/leaderboard.md
+  s_489abfc3bb66fa::t_c4d577c725f15a 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0727ff233ced975b05e0672251490524972a1473",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_ab1ddda7aceeb2": {
+      "agent_id": {
+        "tool": "devin",
+        "id": "s_ab1ddda7aceeb2",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_b79cc778e335f9": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "99f62a75-5fe0-45c9-8aa8-0824d9511a87",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

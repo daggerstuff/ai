@@ -1,0 +1,42 @@
+training/build_agent_tool_sft_v9.py
+  s_4f7e594b3c426b::t_e62859b261a538 61-71,350
+training/build_agent_tool_sft_v22.py
+  s_4f7e594b3c426b::t_77e8805e4d6987 75-99,544-551
+  s_4f7e594b3c426b::t_da572cf4f89749 101
+  s_4f7e594b3c426b::t_cec604a67395e5 61-74,100,102,119,124-125,241,518-519,524,536,540,587
+training/build_agent_tool_sft_v5.py
+  s_4f7e594b3c426b::t_eb14b09b509c3c 42-51,65,73,89,96,103,109,139,156
+  s_4f7e594b3c426b::t_71f6e576021aab 41
+training/tests/test_build_agent_tool_sft_v31.py
+  s_4f7e594b3c426b::t_0bc71536d36a92 40,47-49,138
+  s_05fa2bd8913398::t_ce87183980e58a 41-46
+training/build_agent_tool_sft_v23.py
+  s_4f7e594b3c426b::t_0bc71536d36a92 77-78,391
+training/build_agent_tool_sft_v12.py
+  s_4f7e594b3c426b::t_b71a48f2cde7ee 50-52,435-436
+  s_4f7e594b3c426b::t_29ef5eb5c556c7 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e1cb70f3b0e3b8772888b939f26739392c0eb59c",
+  "prompts": {},
+  "sessions": {
+    "s_05fa2bd8913398": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "0c15d9de-7565-4875-a8ef-d6503d979a5d",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    },
+    "s_4f7e594b3c426b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4751f5eb-b2ba-4b63-a257-7a136d511de7",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

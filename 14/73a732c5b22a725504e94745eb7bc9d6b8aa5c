@@ -1,0 +1,64 @@
+cli/commands/config.py
+  s_489abfc3bb66fa::t_5a8f47d855d1d1 191,421,554-566
+  s_489abfc3bb66fa::t_1056e17a4df373 211,253,307,320,420,476,483-484,486-487,500,504-505,508-511,514,520-521,543-544,546-548,550,573
+  s_489abfc3bb66fa::t_27d9070e1782ec 68
+  s_489abfc3bb66fa::t_cb6bc739f281d6 28
+  s_489abfc3bb66fa::t_05745044b8914a 56,69,72-77,82-84
+cli/tests/test_progress.py
+  s_489abfc3bb66fa::t_190a3de7c12560 429,470
+cli/config.py
+  s_489abfc3bb66fa::t_3378390c37a520 274
+  s_489abfc3bb66fa::t_3b0671d86c699d 273
+  s_489abfc3bb66fa::t_2613b0dc6a12ef 226
+cli/progress.py
+  s_489abfc3bb66fa::t_0af621354ec69b 65,120,147-148
+  s_489abfc3bb66fa::t_af2411e376146f 225-226
+cli/commands/auth.py
+  s_489abfc3bb66fa::t_4ced08f3f86914 133
+  s_489abfc3bb66fa::t_3e517b92d8476a 129,137,140-142
+  s_489abfc3bb66fa::t_f828da4b77a9b8 148
+  s_489abfc3bb66fa::t_cb6bc739f281d6 24
+  s_489abfc3bb66fa::t_77283309d95c98 41-42,44,46-49,51-53,55-61,63-64,66,232,239-240
+  s_489abfc3bb66fa::t_68cab14c124344 241
+pyproject.toml
+  s_489abfc3bb66fa::t_88cd95baf21b74 281-299
+cli/commands/mcp_connect.py
+  s_489abfc3bb66fa::t_cb6bc739f281d6 25
+cli/commands/web_frontend.py
+  s_489abfc3bb66fa::t_cb6bc739f281d6 35
+cli/auth.py
+  s_489abfc3bb66fa::t_7d4216c185ce08 398-427
+cli/commands/cli_interface.py
+  s_489abfc3bb66fa::t_cb6bc739f281d6 26
+cli/tests/__init__.py
+  s_489abfc3bb66fa::t_2613b0dc6a12ef 160
+cli/main.py
+  s_489abfc3bb66fa::t_a20c8e28bf2c32 111
+  s_489abfc3bb66fa::t_cb6bc739f281d6 103
+cli/tests/test_main.py
+  s_489abfc3bb66fa::t_f474252e6f20c0 301
+  s_489abfc3bb66fa::t_4ced08f3f86914 413-414,432,448-449,451-452,455,458-459,489-490,492-493,495,535,568
+  s_489abfc3bb66fa::t_f828da4b77a9b8 464
+  s_489abfc3bb66fa::t_36798ca0fdc11e 156-159,169,171-172,182-183,185,195,208,211,221,224
+  s_489abfc3bb66fa::t_d146f5547c074d 110-114,116-122
+  s_489abfc3bb66fa::t_ca0f44f230edc0 247-248,324
+  s_489abfc3bb66fa::t_36d2dcad431d02 477
+cli/commands/pipeline.py
+  s_489abfc3bb66fa::t_cb6bc739f281d6 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1473a732c5b22a725504e94745eb7bc9d6b8aa5c",
+  "prompts": {},
+  "sessions": {
+    "s_489abfc3bb66fa": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "solid-game",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

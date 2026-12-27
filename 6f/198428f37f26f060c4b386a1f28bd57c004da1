@@ -1,0 +1,19 @@
+uv.lock
+  s_121c2fa4c68bb4::t_ed3a6fc966e0a3 4090,4204,5755-5806
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6f198428f37f26f060c4b386a1f28bd57c004da1",
+  "prompts": {},
+  "sessions": {
+    "s_121c2fa4c68bb4": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "7a097286-8a38-40fa-9d38-52cf04e96339",
+        "model": "custom:9Router-nvidia-step-5-preview"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

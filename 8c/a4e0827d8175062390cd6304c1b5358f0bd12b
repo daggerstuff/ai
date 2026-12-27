@@ -1,0 +1,41 @@
+multimodal/__init__.py
+  s_618129f52c4a1b::t_5bb6213042d136 32-34
+multimodal/speech_recognition.py
+  s_618129f52c4a1b::t_5bb6213042d136 36
+pkg_mera/core/utils/ngc_resources.py
+  s_618129f52c4a1b::t_5bb6213042d136 3,12
+data/synthetic/wrapper/pal_framework/meddies_synthesizer.py
+  s_618129f52c4a1b::t_5bb6213042d136 542,548
+qa/testing/utils/test_transcript_corrector.py
+  s_618129f52c4a1b::t_5bb6213042d136 6,17,31,40,61,68,78,89,109,117,126,135,155,170,180,193,210
+scripts/ci/duplicate_python_modules_baseline.json
+  s_618129f52c4a1b::t_47b82bb24d7a39 2-3
+data/synthetic/source_inventory.py
+  s_618129f52c4a1b::t_5bb6213042d136 21
+evals/conversation_eval_metrics.py
+  s_618129f52c4a1b::t_5bb6213042d136 28
+tools/utilities/__init__.py
+  s_618129f52c4a1b::t_5bb6213042d136 3-28
+qa/testing/test_transcript_corrector.py
+  s_618129f52c4a1b::t_5bb6213042d136 6,20
+tests/utils/test_torch_proxy.py
+  s_618129f52c4a1b::t_5bb6213042d136 5-6,10-11,13,17,27-28,30,36,46-47,52,58-59,64,70-71,73,79-80,87
+qa/testing/utils/test_ngc_cli.py
+  s_618129f52c4a1b::t_5bb6213042d136 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8ca4e0827d8175062390cd6304c1b5358f0bd12b",
+  "prompts": {},
+  "sessions": {
+    "s_618129f52c4a1b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e145a439-e003-449a-9a1f-252c3d1bf516",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
