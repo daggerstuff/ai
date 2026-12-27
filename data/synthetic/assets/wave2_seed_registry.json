@@ -1,11 +1,11 @@
 {
   "datasets": {
     "professional_therapeutic": {
-      "wave2_simulation": {
-        "path": "s3://pixel-data/training-corpus/wave2/wave2_simulation.jsonl",
+      "wave2_seed_simulation": {
+        "path": "s3://pixel-data/training-corpus/wave2_seed/wave2_seed_simulation.jsonl",
         "stage": "stage1_foundation",
         "type": "conversation",
-        "quality_profile": "wave2",
+        "quality_profile": "wave2_seed",
         "focus": "simulation",
         "fallback_paths": {
           "local": "data/synthetic/assets/wave2_seed_simulation.jsonl"
@@ -15,11 +15,11 @@
     }
   },
   "supplementary": {
-    "wave2_evaluator": {
-      "path": "s3://pixel-data/training-corpus/wave2/wave2_evaluator.jsonl",
+    "wave2_seed_evaluator": {
+      "path": "s3://pixel-data/training-corpus/wave2_seed/wave2_seed_evaluator.jsonl",
       "stage": "stage2_therapeutic_expertise",
       "type": "knowledge_base",
-      "quality_profile": "wave2",
+      "quality_profile": "wave2_seed",
       "focus": "evaluator",
       "fallback_paths": {
         "local": "data/synthetic/assets/wave2_seed_evaluator.jsonl"
@@ -28,11 +28,11 @@
     }
   },
   "edge_case_sources": {
-    "wave2_benchmark": {
-      "path": "s3://pixel-data/training-corpus/wave2/wave2_benchmark.jsonl",
+    "wave2_seed_benchmark": {
+      "path": "s3://pixel-data/training-corpus/wave2_seed/wave2_seed_benchmark.jsonl",
       "stage": "stage3_edge_stress_test",
       "type": "synthetic_edge",
-      "quality_profile": "wave2",
+      "quality_profile": "wave2_seed",
       "focus": "benchmark",
       "fallback_paths": {
         "local": "data/synthetic/assets/wave2_seed_benchmark.jsonl"
