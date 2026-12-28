@@ -1,0 +1,19 @@
+inference/api/training_coach.py
+  s_0732ebe3ee156c::t_df09e47e8a3e9e 4,8,15-16,32,38-47,52,57,63,66,72,95,97,109,145,177,181-194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7b85d32f25e509eddc928aa83a94d8c1c18574a6",
+  "prompts": {},
+  "sessions": {
+    "s_0732ebe3ee156c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "73471c39-fde5-40d8-bb0f-6a057094972e",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
