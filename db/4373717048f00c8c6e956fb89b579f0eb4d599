@@ -1,0 +1,21 @@
+inference/api/coach_confirmation_packet.py
+  s_f9fa19850ccdd6::t_4a9e18815debc5 1-259
+inference/api/tests/test_coach_confirmation_packet.py
+  s_f9fa19850ccdd6::t_60d66d58f224e9 1-229
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "db4373717048f00c8c6e956fb89b579f0eb4d599",
+  "prompts": {},
+  "sessions": {
+    "s_f9fa19850ccdd6": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "9b1b56e2-d8aa-49f7-8d14-744b54bc1f1b",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
