@@ -1,0 +1,43 @@
+.gitignore
+  s_0ef32c9edd0793::t_7b62ce803a38d9 253-254
+data/synthetic/assets/wave1_seed_benchmark.jsonl
+  s_0ef32c9edd0793::t_c71da6019dd0a5 1-10
+data/synthetic/assets/wave1_seed_evaluator.jsonl
+  s_0ef32c9edd0793::t_e797a52ec66092 1-6
+data/synthetic/assets/wave1_seed_simulation.jsonl
+  s_0ef32c9edd0793::t_311d4daab035d8 1-6
+data/synthetic/assets/wave2_seed_benchmark.jsonl
+  s_0ef32c9edd0793::t_d706a06a602dbe 1-10
+data/synthetic/assets/wave2_seed_evaluator.jsonl
+  s_0ef32c9edd0793::t_35e932fc7484c2 1-9
+data/synthetic/assets/wave2_seed_simulation.jsonl
+  s_0ef32c9edd0793::t_caa4da87669c69 1-9
+data/synthetic/assets/wave3_seed_benchmark.jsonl
+  s_0ef32c9edd0793::t_88453823175a40 1-8
+data/synthetic/assets/wave3_seed_evaluator.jsonl
+  s_0ef32c9edd0793::t_03efa3dc3f44e7 1-6
+data/synthetic/assets/wave3_seed_simulation.jsonl
+  s_0ef32c9edd0793::t_e692b70617dc43 1-6
+data/synthetic/assets/wave4_seed_benchmark.jsonl
+  s_0ef32c9edd0793::t_d9b8eb35609811 1-10
+data/synthetic/assets/wave4_seed_evaluator.jsonl
+  s_0ef32c9edd0793::t_eea4d8092e23b0 1-8
+data/synthetic/assets/wave4_seed_simulation.jsonl
+  s_0ef32c9edd0793::t_a316ad932d244a 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f45381f7da9664a0d9e0ef869d8cc7e1f7a019e7",
+  "prompts": {},
+  "sessions": {
+    "s_0ef32c9edd0793": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "285d54a0-a6a0-454c-aff1-ac0ac75bb333",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

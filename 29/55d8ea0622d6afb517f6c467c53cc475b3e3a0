@@ -1,0 +1,49 @@
+training/build_therapist_turn_dpo.py
+  s_e2c4ba0735bc1f::t_36426aba2ec6da 22,24-25,27-28
+sourcing/academic/README.md
+  s_e2c4ba0735bc1f::t_d8cf1846a81824 283-284
+training/build_agent_tool_sft_v11.py
+  s_e2c4ba0735bc1f::t_350eb2bec4ad2c 25,27-28
+training/build_v15_release.py
+  s_e2c4ba0735bc1f::t_d0f1d0ec23812f 34,36-37
+training/build_v29_release.py
+  s_e2c4ba0735bc1f::t_64ad83efd57b5e 49,51-52
+training/export_adaption_run2.py
+  s_e2c4ba0735bc1f::t_55ddf898569bdb 24-25
+training/DATASET_PIPELINE_HANDOFF.md
+  s_e2c4ba0735bc1f::t_79ffe90beb5a58 116,118
+training/build_agent_tool_sft_v10.py
+  s_e2c4ba0735bc1f::t_30d4738bc36b06 22,24-25
+training/build_v16_release.py
+  s_e2c4ba0735bc1f::t_12c691a9bc39e3 32,34-35
+training/build_agent_tool_sft_v12.py
+  s_e2c4ba0735bc1f::t_fabbf7fdcd15a2 29,31-32
+training/build_agent_tool_sft_v30.py
+  s_e2c4ba0735bc1f::t_f53b64919d4977 43,45-46
+training/adaption_dataset_upload.py
+  s_e2c4ba0735bc1f::t_f152079c4e4e37 26-28,32-34,36
+training/build_agent_tool_sft_v31.py
+  s_e2c4ba0735bc1f::t_3ff9955a353511 35,37-38
+training/build_v14_release.py
+  s_e2c4ba0735bc1f::t_2d5e6e825da6e7 26,28-29
+training/probe_timeline_drift.py
+  s_e2c4ba0735bc1f::t_121c265a9c2934 23,25-26,28-29
+training/export_adaption_release.py
+  s_e2c4ba0735bc1f::t_ea63e1c99a8eac 21-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2955d8ea0622d6afb517f6c467c53cc475b3e3a0",
+  "prompts": {},
+  "sessions": {
+    "s_e2c4ba0735bc1f": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "83abe15d-6312-44ee-950c-f1d4963620eb",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

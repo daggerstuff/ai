@@ -1,0 +1,39 @@
+sourcing/academic/README.md
+  s_bf61d97b8505f0::t_dac2c86149b842 283
+training/DATASET_PIPELINE_HANDOFF.md
+  s_bf61d97b8505f0::t_4f6b27aabe5e81 4,55,60-63,66-69,81,114,116,262-263
+config/dataset_registry.json
+  s_bf61d97b8505f0::t_4d49505454f869 3950
+qa/reports/coverage_clinical_validity_scorer.xml
+  s_bf61d97b8505f0::t_5ab3d3f8f00e85 6
+HANDOFF.md
+  s_bf61d97b8505f0::t_19b54f04df491d 99
+qa/reports/coverage_annotation_api.xml
+  s_bf61d97b8505f0::t_63fc3d15675b8b 6
+config/dataset_registry_old_backup.json
+  s_bf61d97b8505f0::t_5017fe11499dbc 2532,2612,2770,2919,2998,3077
+infrastructure/qa/validation_quality_assurance/integration_test_report.json
+  s_bf61d97b8505f0::t_031ea2f983b69e 25
+sourcing/academic/THERAPY_DATASET_GUIDE.md
+  s_bf61d97b8505f0::t_f621dd8cbecbe4 373
+docs/tasks/candidate-dedup-consolidation-plan.md
+  s_bf61d97b8505f0::t_57583b9b3a8d5c 1466
+config/dataset_registry_backup_20260403_140705.json
+  s_bf61d97b8505f0::t_ab3842d0e1a1c2 731,742,762,842,852,862
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cd7e2f4c1a0a4f413ba2689c5ea44cf2199e208a",
+  "prompts": {},
+  "sessions": {
+    "s_bf61d97b8505f0": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "8c049551-7551-48a4-a05a-3a87e87bdf94",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+tests/qa/test_operational_dashboard_checks.py
+  s_adf4e388db04c7::t_c89b950aad8959 11,14,20
+  s_adf4e388db04c7::t_57881ded5cc146 85-140
+qa/reports/operational_dashboard_system.py
+  s_adf4e388db04c7::t_a2cdb269822e32 952-954
+  s_adf4e388db04c7::t_f6c6d01206b78e 926-928
+  s_adf4e388db04c7::t_fea61d4f27f15b 1006-1008
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5d3cedaa128af41c74b9aa4a001c36eed37c39e6",
+  "prompts": {},
+  "sessions": {
+    "s_adf4e388db04c7": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "7c155587-30d7-4905-9177-c9d944ae2d7a",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

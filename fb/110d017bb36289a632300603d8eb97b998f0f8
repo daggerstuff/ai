@@ -1,0 +1,23 @@
+tools/utilities/common/dataset_registry.py
+  s_164f1233f3f798::t_2d90efa3c6f669 60-65,70-77,80-83
+configs/dataset_registry.json
+  s_164f1233f3f798::t_1b22733a32254f 3951
+infrastructure/deployment/modal_app.py
+  s_164f1233f3f798::t_f5834b215dce83 208,220
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fb110d017bb36289a632300603d8eb97b998f0f8",
+  "prompts": {},
+  "sessions": {
+    "s_164f1233f3f798": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "1ffad0c1-a03c-4a0b-bbb8-39c9ee0656a9",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}

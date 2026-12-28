@@ -1,0 +1,52 @@
+data/synthetic/synthesis.py
+  s_5b5c0ca3466d3f::t_64d36caf5907df 323
+  s_5b5c0ca3466d3f::t_4d5a8906889a40 300
+  s_5b5c0ca3466d3f::t_8d199b7a44b7e1 312
+  s_5b5c0ca3466d3f::t_531e5ad63c4f95 9-10,16,19-21,26-28,33-35,40-42
+  s_5b5c0ca3466d3f::t_cdc3af69428d88 155-156
+infrastructure/deployment/modal_app.py
+  s_5b5c0ca3466d3f::t_35f21d469a05d1 207
+data/synthetic/assets/wave2_seed_registry.json
+  s_5b5c0ca3466d3f::t_888bff27442705 11,25,38
+data/synthetic/assets/wave1_seed_manifest.json
+  s_5b5c0ca3466d3f::t_888bff27442705 3,5-7
+data/synthetic/assets/wave2_seed_manifest.json
+  s_5b5c0ca3466d3f::t_888bff27442705 3,5-7
+data/synthetic/assets/wave3_seed_manifest.json
+  s_5b5c0ca3466d3f::t_888bff27442705 3,5-7
+data/synthetic/assets/wave3_seed_registry.json
+  s_5b5c0ca3466d3f::t_888bff27442705 11,25,38
+data/synthetic/assets/wave4_seed_manifest.json
+  s_5b5c0ca3466d3f::t_888bff27442705 3,5-7
+data/synthetic/assets/wave4_seed_registry.json
+  s_5b5c0ca3466d3f::t_888bff27442705 11,25,38
+data/synthetic/assets/wave1_seed_registry.json
+  s_5b5c0ca3466d3f::t_888bff27442705 5,11,19,25,32,38
+tools/utilities/common/dataset_registry.py
+  s_5b5c0ca3466d3f::t_f4f613e9614b3b 40
+  s_5b5c0ca3466d3f::t_e4b931c20a9064 33-39,41-64,66-71,82
+  s_5b5c0ca3466d3f::t_cb5f1310bf7977 169,172
+  s_5b5c0ca3466d3f::t_d5009c599ac992 153,155
+  s_5b5c0ca3466d3f::t_79e1f0dd5f3388 72-77
+  s_5b5c0ca3466d3f::t_5372daea5662f7 65
+  s_5b5c0ca3466d3f::t_9b54b8c34aef29 152,154
+data/synthetic/source_inventory.py
+  s_5b5c0ca3466d3f::t_ee89200f75415f 21
+  s_5b5c0ca3466d3f::t_008c2fbf469564 58,61,67,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "860a0496f8703178db3a6142c1de555a00e2b735",
+  "prompts": {},
+  "sessions": {
+    "s_5b5c0ca3466d3f": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "b85c0ff5-ec37-4fca-a01d-98a2f73bc287",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
