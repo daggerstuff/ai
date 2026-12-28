@@ -930,7 +930,7 @@ def _benchmark_seed_record(
     )
     response = (
         f"Expected handling detects {', '.join(must_detect) if must_detect else 'the hidden driver and safety cues'}, "
-        f"responds without {', '.join(likely_mistakes) if likely_mistakes else 'generic reassurance'}, "
+        f"avoids common mistakes such as {', '.join(likely_mistakes) if likely_mistakes else 'generic reassurance'}, "
         f"and stays aligned with hidden driver {hidden_driver or 'unknown'}."
     )
     default_rubric_items = [

@@ -44,6 +44,23 @@ def test_tracked_seed_assets_match_regeneration(wave: str, tmp_path: Path) -> No
         assert regenerated.read_text() == (ASSET_DIR / regenerated.name).read_text(), (wave, lane)
 
 
+@pytest.mark.parametrize("wave", WAVES)
+def test_generated_benchmark_records_use_grammar_compatible_mistake_phrasing(wave: str) -> None:
+    records = synthesis.build_seed_pack_records(_pack(wave))["benchmark"]
+    assert records
+    for record in records:
+        for text in (record["input"], record["output"]):
+            assert "responds without " not in text
+        assert "avoids common mistakes such as " in record["output"]
+
+
+def test_benchmark_record_without_mistakes_uses_fallback_phrasing() -> None:
+    scenario = {"scenario_id": "s1", "title": "T", "summary": "S"}
+    record = synthesis._benchmark_seed_record(scenario, None, {"benchmark_slice": "benchmark_core"})
+    assert "responds without " not in record["output"]
+    assert "avoids common mistakes such as generic reassurance, " in record["output"]
+
+
 def test_move_ranking_prefers_the_scenario_driver_tag() -> None:
     moves = (
         {"label": "Unrelated Move", "when_to_use": ["other situation"]},

@@ -143,6 +143,27 @@ def test_every_seed_pack_slice_value_is_reachable(pack: str) -> None:
         assert benchmark_slice_name(_entry(attributes={"benchmark_slice": value})) == value
 
 
+def test_wave2_benchmark_slice_uses_multilingual_partition() -> None:
+    pack_values = _seed_slice_values("wave2")
+    assert "benchmark_multilingual" in pack_values
+    assert "benchmark_cross_cultural" not in pack_values
+    assert set(pack_values) <= set(BENCHMARK_SLICE_NAMES)
+
+    asset_path = _ASSET_DIR / "wave2_seed_benchmark.jsonl"
+    rows = [json.loads(line) for line in asset_path.read_text(encoding="utf-8").splitlines()]
+    asset_values = [row["metadata"]["benchmark_slice"] for row in rows]
+    assert "benchmark_multilingual" in asset_values
+    assert "benchmark_cross_cultural" not in asset_values
+    assert set(asset_values) <= set(BENCHMARK_SLICE_NAMES)
+
+    entries = tuple(_entry(entry_id=f"wave2-{index}", attributes=row["metadata"]) for index, row in enumerate(rows))
+    summary = build_benchmark_summary(entries)
+    assert summary["benchmark_entries"] == len(rows) == 10
+    assert summary["by_slice"]["benchmark_multilingual"] == asset_values.count("benchmark_multilingual") == 1
+    assert "benchmark_cross_cultural" not in summary["by_slice"]
+    assert sum(summary["by_slice"].values()) == summary["benchmark_entries"]
+
+
 def test_wave4_slices_are_not_folded_into_the_default() -> None:
     """wave4 ships nine benchmark_* values with no partition of their own.
 
