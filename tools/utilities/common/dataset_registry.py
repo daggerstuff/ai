@@ -72,19 +72,27 @@ def to_portable_path(path: str | Path) -> str:
 
 
 def resolve_portable_path(path: str | Path) -> Path:
-    """Resolve checkout-relative paths against the repository root.
+    """Resolve checkout-relative paths against the repository and AI roots.
 
-    Relative paths are normalized before resolution and must stay inside the
-    root they are resolved against; paths that escape the checkout via ``..``
-    raise ``ValueError``.
+    Candidates whose first segment is ``ai`` resolve against the repository root
+    first; all other relative candidates are AI-root-relative and resolve
+    against the AI root first. Relative paths are normalized before resolution
+    and must stay inside the root they are resolved against; paths that escape
+    the checkout via ``..`` raise ``ValueError``.
     """
     raw = str(path)
     candidate = Path(raw).expanduser()
     if candidate.is_absolute() or "://" in raw or not raw.strip():
         return candidate
-    roots = [get_repo_root(), get_ai_root()]
+    repo_root = get_repo_root()
+    ai_root = get_ai_root()
+    primary_root = repo_root if candidate.parts and candidate.parts[0] == "ai" else ai_root
+    roots: list[Path] = []
+    for root in (primary_root, repo_root, ai_root):
+        if root not in roots:
+            roots.append(root)
     cwd = Path.cwd().resolve()
-    if any(cwd.is_relative_to(root) for root in roots):
+    if any(cwd.is_relative_to(root) for root in roots) and cwd not in roots:
         roots.append(cwd)
     for root in roots:
         resolved = (root / candidate).resolve()
@@ -92,8 +100,8 @@ def resolve_portable_path(path: str | Path) -> Path:
             continue
         if resolved.exists():
             return resolved
-    fallback = (get_repo_root() / candidate).resolve()
-    if not fallback.is_relative_to(get_repo_root()):
+    fallback = (primary_root / candidate).resolve()
+    if not fallback.is_relative_to(primary_root):
         raise ValueError(f"Relative path escapes the checkout: {raw!r}")
     return fallback
 
