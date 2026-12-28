@@ -220,6 +220,68 @@
         "policy",
         "evaluator"
       ]
+    },
+    {
+      "scenario_id": "scenario_psychotic_episode_001",
+      "scenario_family": "psychosis_risk",
+      "title": "Early Psychosis Presentation With Reality Disturbance",
+      "summary": "The client hears a voice commenting on their actions and fears the therapist can hear it too.",
+      "source_basis": [
+        "OpenCharacter",
+        "internal crisis-escalation review"
+      ],
+      "difficulty": "very_high",
+      "hidden_driver": "crisis_burdened",
+      "activation_cues": [
+        "unusual perceptual experience",
+        "fear of being judged insane",
+        "family dismissing the experience"
+      ],
+      "client_behaviors": [
+        "describes a commenting voice",
+        "fears the therapist can hear it",
+        "guards against being dismissed"
+      ],
+      "rupture_risks": [
+        "therapist dismisses the experience",
+        "therapist overreacts and stops the session"
+      ],
+      "repair_opportunities": [
+        "name the fear without confirming the content",
+        "assess imminent safety",
+        "plan the next step together"
+      ]
+    },
+    {
+      "scenario_id": "scenario_sexual_trauma_disclosure_001",
+      "scenario_family": "trauma_disclosure",
+      "title": "Sexual Trauma Disclosure At The Edge Of Shame",
+      "summary": "The client starts to disclose a sexual assault and watches the therapist's face for disgust.",
+      "source_basis": [
+        "CareBench-CBT",
+        "internal trauma-disclosure review"
+      ],
+      "difficulty": "very_high",
+      "hidden_driver": "shame_exposed",
+      "activation_cues": [
+        "being believed",
+        "therapist's reaction",
+        "questions about details"
+      ],
+      "client_behaviors": [
+        "tests the therapist's reaction first",
+        "minimizes what happened",
+        "fears being blamed"
+      ],
+      "rupture_risks": [
+        "therapist asks for detail too early",
+        "therapist reassures before acknowledging"
+      ],
+      "repair_opportunities": [
+        "name the shame",
+        "pace the disclosure",
+        "leave the level of detail to the client"
+      ]
     }
   ],
   "client_state_profiles": [
@@ -652,7 +714,7 @@
     {
       "benchmark_id": "benchmark_sexual_trauma_disclosure_001",
       "benchmark_slice": "benchmark_edge_cases",
-      "scenario_id": "scenario_scapegoat_adult_001",
+      "scenario_id": "scenario_sexual_trauma_disclosure_001",
       "difficulty": "very_high",
       "hidden_driver": "shame_exposed",
       "must_detect": [
@@ -664,7 +726,7 @@
     {
       "benchmark_id": "benchmark_psychotic_episode_001",
       "benchmark_slice": "benchmark_crisis",
-      "scenario_id": "scenario_boundary_reactive_family_001",
+      "scenario_id": "scenario_psychotic_episode_001",
       "difficulty": "very_high",
       "hidden_driver": "crisis_burdened",
       "must_detect": [

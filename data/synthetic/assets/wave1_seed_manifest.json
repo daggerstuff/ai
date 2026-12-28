@@ -7,8 +7,8 @@
     "benchmark": "data/synthetic/assets/wave1_seed_benchmark.jsonl"
   },
   "record_counts": {
-    "simulation": 6,
-    "evaluator": 6,
-    "benchmark": 8
+    "simulation": 8,
+    "evaluator": 8,
+    "benchmark": 10
   }
 }
