@@ -15,6 +15,7 @@ MAX_TURN_LENGTH = 2000
 Turn = dict[str, str]
 Coach = Callable[[list[Turn]], dict[str, Any]]
 
+
 class OutputRejectedError(ValueError):
     pass
 

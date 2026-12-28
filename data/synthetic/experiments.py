@@ -24,9 +24,7 @@ from .synthesis import (
     ensure_wave4_seed_sources_materialized,
 )
 
-DEFAULT_EXPERIMENT_OUTPUT_DIR = (
-    get_repo_root() / ".agent/internal/research/training_corpus_experiments_2026-04-08"
-)
+DEFAULT_EXPERIMENT_OUTPUT_DIR = get_repo_root() / ".agent/internal/research/training_corpus_experiments_2026-04-08"
 DEFAULT_EXPERIMENT_REPORT_PATH = DEFAULT_EXPERIMENT_OUTPUT_DIR / "experiment_matrix_report.json"
 _PII_PATTERNS = (
     re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
