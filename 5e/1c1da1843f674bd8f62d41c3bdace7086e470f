@@ -1,0 +1,29 @@
+qa/reports/operational_dashboard_system.py
+  s_f3a890e54df356::t_b09d8f8d986487 847
+  s_f3a890e54df356::t_f801421d94a62f 944-945
+  s_f3a890e54df356::t_56e4b566749554 249-251
+  s_f3a890e54df356::t_1f0f57d2e319c5 442-443
+  s_f3a890e54df356::t_754307582dcc71 814
+  s_f3a890e54df356::t_846199fbb00041 107-108
+tests/qa/test_operational_dashboard_checks.py
+  s_f3a890e54df356::t_833811d68196d8 11,14
+  s_f3a890e54df356::t_622a8b8bb5c52f 195
+  s_f3a890e54df356::t_512dffc8217414 212
+  s_f3a890e54df356::t_423bbd9172709e 186-194,196-211,213-233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5e1c1da1843f674bd8f62d41c3bdace7086e470f",
+  "prompts": {},
+  "sessions": {
+    "s_f3a890e54df356": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "1b581968-6298-4d8b-b338-28debf2b6486",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
