@@ -150,14 +150,16 @@ def test_output_citation_and_skill_are_checked():
     with pytest.raises(ValueError, match="coach unavailable") as excinfo:
         build(families, outputs)
     message = str(excinfo.value)
-    assert "fam-001" in message and "t0" in message
+    assert "fam-001" in message
+    assert "t0" in message
 
     outputs = fixture_outputs(families)
     outputs["outputs"][0]["output"] = {"turn": "t0", "skill": "book"}
     with pytest.raises(ValueError, match="coach unavailable") as excinfo:
         build(families, outputs)
     message = str(excinfo.value)
-    assert "fam-001" in message and "t0" in message
+    assert "fam-001" in message
+    assert "t0" in message
 
     outputs = fixture_outputs(families)
     outputs["outputs"][0]["output"] = "Rendered coaching text."
@@ -178,7 +180,9 @@ def test_arm_leaking_output_text_is_rejected():
         with pytest.raises(ValueError, match="coach unavailable") as excinfo:
             build(families, outputs)
         message = str(excinfo.value)
-        assert "fam-001" in message and "t0" in message and "reveals arm" in message
+        assert "fam-001" in message
+        assert "t0" in message
+        assert "reveals arm" in message
 
 
 def test_adjudication_template_covers_exact_disputes():
