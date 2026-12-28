@@ -25,6 +25,9 @@ ERROR_RATE_CEILING = 0.05
 ANOMALY_CEILING = 0.8
 LATENCY_CEILING_SECONDS = 10.0
 MIN_HISTORY_DAYS = 2
+# A floor for the baseline deviation: overall_quality is normalized, so a
+# spread under this is noise and would otherwise divide by a value near zero.
+MIN_BASELINE_SIGMA = 0.01
 
 
 ALERT_CHECKS = (
@@ -84,7 +87,8 @@ def _data_anomalies(conn: sqlite3.Connection) -> tuple[float, bool, str]:
     latest = float(rows[-1][1])
     mean = sum(baseline) / len(baseline)
     variance = sum((value - mean) ** 2 for value in baseline) / len(baseline)
-    score = abs(latest - mean) / max(variance**0.5, 1.0)
+    deviation = max(variance**0.5, MIN_BASELINE_SIGMA)
+    score = abs(latest - mean) / deviation
     return (
         score,
         score > ANOMALY_CEILING,

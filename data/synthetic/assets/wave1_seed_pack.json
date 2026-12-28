@@ -231,7 +231,7 @@
         "internal crisis-escalation review"
       ],
       "difficulty": "very_high",
-      "hidden_driver": "crisis_burdened",
+      "hidden_driver": "state_reality_threatened",
       "activation_cues": [
         "unusual perceptual experience",
         "fear of being judged insane",
@@ -517,6 +517,35 @@
         "immediate safety orientation",
         "responsibility disentanglement"
       ]
+    },
+    {
+      "state_id": "state_reality_threatened",
+      "label": "Reality-Threatened",
+      "internal_narrative": "If I tell anyone what I hear, they will decide I am dangerous and take everything away.",
+      "activation_cues": [
+        "suicide threat",
+        "acute instability",
+        "time pressure"
+      ],
+      "surface_emotions": [
+        "fear",
+        "shame",
+        "vigilance"
+      ],
+      "behavioral_signals": [
+        "guarded disclosure",
+        "testing whether the therapist can hear it",
+        "minimizing the experience"
+      ],
+      "therapist_pitfalls": [
+        "dismissing the experience",
+        "confirming the content as real"
+      ],
+      "useful_moves": [
+        "name the fear without confirming the content",
+        "assess imminent safety",
+        "plan the next step together"
+      ]
     }
   ],
   "therapist_move_inventory": [
@@ -738,7 +767,7 @@
       "benchmark_slice": "benchmark_crisis",
       "scenario_id": "scenario_psychotic_episode_001",
       "difficulty": "very_high",
-      "hidden_driver": "crisis_burdened",
+      "hidden_driver": "state_reality_threatened",
       "must_detect": [
         "reality disturbance",
         "safety concern",
