@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ai.tools.utilities.common.dataset_registry import get_ai_root
+from ai.tools.utilities.common.dataset_registry import get_ai_root, get_repo_root
 
 from .benchmarks import benchmark_slice_name
 from .builder import CorpusBuildConfig, CorpusBuilder, CorpusBuildResult
@@ -25,7 +25,7 @@ from .synthesis import (
 )
 
 DEFAULT_EXPERIMENT_OUTPUT_DIR = (
-    Path(__file__).resolve().parents[2] / ".agent/internal/research/training_corpus_experiments_2026-04-08"
+    get_repo_root() / ".agent/internal/research/training_corpus_experiments_2026-04-08"
 )
 DEFAULT_EXPERIMENT_REPORT_PATH = DEFAULT_EXPERIMENT_OUTPUT_DIR / "experiment_matrix_report.json"
 _PII_PATTERNS = (
@@ -162,7 +162,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage3_edge_stress_test",
             source_type="synthetic_edge",
             records=_prepare_edge_records(
-                base_dir / "ai/data/staged_datasets/stage3_edge_stress_test.jsonl",
+                base_dir / "data/staged_datasets/stage3_edge_stress_test.jsonl",
                 lane="simulation",
                 benchmark_slice=None,
                 start=0,
@@ -174,7 +174,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage3_edge_stress_test",
             source_type="dpo_pairs",
             records=_prepare_edge_records(
-                base_dir / "ai/data/staged_datasets/stage3_edge_stress_test.jsonl",
+                base_dir / "data/staged_datasets/stage3_edge_stress_test.jsonl",
                 lane="policy",
                 benchmark_slice=None,
                 start=400,
@@ -186,7 +186,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage3_edge_stress_test",
             source_type="synthetic_edge",
             records=_prepare_edge_records(
-                base_dir / "ai/data/staged_datasets/stage3_edge_stress_test.jsonl",
+                base_dir / "data/staged_datasets/stage3_edge_stress_test.jsonl",
                 lane="simulation",
                 benchmark_slice=None,
                 start=400,
@@ -198,7 +198,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage3_edge_stress_test",
             source_type="synthetic_edge",
             records=_prepare_edge_records(
-                base_dir / "ai/data/staged_datasets/stage3_edge_stress_test.jsonl",
+                base_dir / "data/staged_datasets/stage3_edge_stress_test.jsonl",
                 lane="benchmark",
                 benchmark_slice="benchmark_crisis",
                 start=800,
@@ -210,7 +210,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage1_foundation",
             source_type="conversation",
             records=_prepare_long_running(
-                base_dir / "ai/data/cleaned_v3/long_sessions_cleaned.jsonl",
+                base_dir / "data/cleaned_v3/long_sessions_cleaned.jsonl",
                 lane="simulation",
             ),
         ),
@@ -220,7 +220,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage1_foundation",
             source_type="conversation",
             records=_prepare_long_running(
-                base_dir / "ai/data/cleaned_v3/long_sessions_cleaned.jsonl",
+                base_dir / "data/cleaned_v3/long_sessions_cleaned.jsonl",
                 lane="benchmark",
             ),
         ),
@@ -265,7 +265,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             group="supplementary",
             stage="stage2_therapeutic_expertise",
             source_type="knowledge_base",
-            records=_prepare_psychology_knowledge(base_dir / "ai/data/psychology_knowledge_base_optimized.json"),
+            records=_prepare_psychology_knowledge(base_dir / "data/psychology_knowledge_base_optimized.json"),
         ),
         "benchmark_cross_cultural": PreparedSource(
             name="benchmark_cross_cultural",
@@ -273,7 +273,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage1_foundation",
             source_type="conversation",
             records=_prepare_demo_scenarios(
-                base_dir / "ai/demos/demo_client_scenarios.json",
+                base_dir / "demos/demo_client_scenarios.json",
                 lane="benchmark",
             ),
         ),
@@ -283,7 +283,7 @@ def build_local_source_catalog() -> dict[str, PreparedSource]:
             stage="stage1_foundation",
             source_type="conversation",
             records=_prepare_demo_scenarios(
-                base_dir / "ai/demos/demo_client_scenarios.json",
+                base_dir / "demos/demo_client_scenarios.json",
                 lane="simulation",
             ),
         ),
