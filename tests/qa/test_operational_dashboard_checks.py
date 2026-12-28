@@ -14,15 +14,15 @@ from pathlib import Path
 
 import pytest
 
-MODULE_PATH = Path(__file__).resolve().parents[2] / "qa" / "reports" / "operational_dashboard_system.py"
+MODULE_PATH = Path(__file__).resolve().parents[2] / "qa" / "reports" / "operational_dashboard_alerts.py"
 
 
 @pytest.fixture
 def dashboard():
-    spec = importlib.util.spec_from_file_location("operational_dashboard_system", MODULE_PATH)
+    spec = importlib.util.spec_from_file_location("operational_dashboard_alerts", MODULE_PATH)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
-    sys.modules["operational_dashboard_system"] = module
+    sys.modules["operational_dashboard_alerts"] = module
     spec.loader.exec_module(module)
     return module
 
