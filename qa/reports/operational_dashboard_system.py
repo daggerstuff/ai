@@ -923,8 +923,9 @@ class OperationalDashboardSystem:
         for report_type, config in report_configs.items():
             script_content = f"""#!/bin/bash
 # Automated {report_type} generation script
-cd "$(git rev-parse --show-toplevel)/ai"
-uv run monitoring/operational_dashboard_system.py --generate-{report_type.replace("_", "-")}
+SCRIPT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)"
+cd "${{SCRIPT_DIR}}/../../.."
+uv run qa/reports/operational_dashboard_system.py --generate-{report_type.replace("_", "-")}
 """
             script_path = f"{self.dashboard_dir}/scripts/generate_{report_type}.sh"
             Path(f"{self.dashboard_dir}/scripts").mkdir(parents=True, exist_ok=True)
@@ -948,8 +949,9 @@ uv run monitoring/operational_dashboard_system.py --generate-{report_type.replac
 # Threshold: {config["threshold"]}
 # Severity: {config["severity"]}
 
-cd "$(git rev-parse --show-toplevel)/ai"
-uv run monitoring/operational_dashboard_system.py --check-{alert_type.replace("_", "-")}
+SCRIPT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)"
+cd "${{SCRIPT_DIR}}/../../.."
+uv run qa/reports/operational_dashboard_system.py --check-{alert_type.replace("_", "-")}
 """
             script_path = f"{self.dashboard_dir}/alerts/check_{alert_type}.sh"
             Path(f"{self.dashboard_dir}/alerts").mkdir(parents=True, exist_ok=True)
@@ -1001,8 +1003,9 @@ uv run monitoring/operational_dashboard_system.py --check-{alert_type.replace("_
 # Format: {config["format"]}
 # Use case: {config["use_case"]}
 
-cd "$(git rev-parse --show-toplevel)/ai"
-uv run monitoring/operational_dashboard_system.py --export-{format_name.replace("_", "-")}
+SCRIPT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)"
+cd "${{SCRIPT_DIR}}/../../.."
+uv run qa/reports/operational_dashboard_system.py --export-{format_name.replace("_", "-")}
 """
             script_path = f"{self.dashboard_dir}/exports/export_{format_name}.sh"
             Path(f"{self.dashboard_dir}/exports").mkdir(parents=True, exist_ok=True)

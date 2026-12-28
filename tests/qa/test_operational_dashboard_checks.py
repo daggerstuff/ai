@@ -8,13 +8,16 @@ cannot perform with exit 2 — never a silent success.
 from __future__ import annotations
 
 import importlib.util
+import re
 import sqlite3
 import sys
+import types
 from pathlib import Path
 
 import pytest
 
 MODULE_PATH = Path(__file__).resolve().parents[2] / "qa" / "reports" / "operational_dashboard_alerts.py"
+GENERATOR_PATH = MODULE_PATH.with_name("operational_dashboard_system.py")
 
 
 @pytest.fixture
@@ -79,3 +82,59 @@ def test_missing_database_cannot_evaluate(dashboard, tmp_path, monkeypatch, caps
     monkeypatch.setenv("CONVERSATIONS_DB", str(tmp_path / "absent.db"))
     assert dashboard.run_alert_check("--check-data-anomalies") == 2
     assert "cannot evaluate" in capsys.readouterr().err
+
+
+@pytest.fixture
+def dashboard_generator(monkeypatch):
+    # matplotlib is not installed in the test environment; the generator only
+    # imports it for chart rendering, not for writing scripts.
+    matplotlib = types.ModuleType("matplotlib")
+    pyplot = types.ModuleType("matplotlib.pyplot")
+    matplotlib.pyplot = pyplot
+    monkeypatch.setitem(sys.modules, "matplotlib", matplotlib)
+    monkeypatch.setitem(sys.modules, "matplotlib.pyplot", pyplot)
+    monkeypatch.syspath_prepend(str(GENERATOR_PATH.parent))
+
+    spec = importlib.util.spec_from_file_location("operational_dashboard_system", GENERATOR_PATH)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    monkeypatch.setitem(sys.modules, "operational_dashboard_system", module)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_generated_dashboard_scripts_resolve_ai_root_from_script_location(dashboard_generator, tmp_path):
+    system = object.__new__(dashboard_generator.OperationalDashboardSystem)
+    system.dashboard_dir = str(tmp_path)
+
+    generated = {
+        "scripts/generate_daily_report.sh": system._create_scheduling_scripts(
+            {"daily_report": {"frequency": "daily"}}
+        )["daily_report"],
+        "alerts/check_data_anomalies.sh": system._create_alert_scripts(
+            {"data_anomalies": {"threshold": "anomaly_score > 0.8", "severity": "low"}}
+        )["data_anomalies"],
+        "exports/export_csv_exports.sh": system._create_export_scripts(
+            {"csv_exports": {"format": "csv", "use_case": "data_sharing"}}
+        )["csv_exports"],
+    }
+
+    ai_root = GENERATOR_PATH.parents[2]
+    source = GENERATOR_PATH.read_text()
+    assert "monitoring/operational_dashboard_system.py" not in source
+    assert "$(git rev-parse --show-toplevel)/ai" not in source
+
+    for relative_path, script_path in generated.items():
+        content = Path(script_path).read_text()
+        assert 'SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"' in content
+        assert "monitoring/operational_dashboard_system.py" not in content
+        assert "git rev-parse --show-toplevel" not in content
+        assert "uv run qa/reports/operational_dashboard_system.py --" in content
+
+        match = re.search(r'^cd "\$\{SCRIPT_DIR\}/([^"]+)"$', content, re.MULTILINE)
+        assert match is not None
+        script_dir = ai_root / "monitoring" / "dashboards" / Path(relative_path).parent
+        assert (script_dir / match.group(1)).resolve() == ai_root
+
+        checked_in = ai_root / "monitoring" / "dashboards" / relative_path
+        assert content == checked_in.read_text()
