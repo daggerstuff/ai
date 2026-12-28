@@ -1,0 +1,19 @@
+inference/api/tests/test_coach_confirmation_packet.py
+  s_f3a890e54df356::t_462d2dbcb2fd15 153-154,161-162,183-185
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a731dd2b4da86d3e2d32892f79876547d56b1723",
+  "prompts": {},
+  "sessions": {
+    "s_f3a890e54df356": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "1b581968-6298-4d8b-b338-28debf2b6486",
+        "model": "unknown"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
