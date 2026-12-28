@@ -29,7 +29,7 @@ def decode_reviewed_output(tokens, tokenizer, expected, turns):
     if text.strip() not in {
         json.dumps(answer, separators=separators)
         for answer in (ordered, reversed_order)
-        for separators in (", ", ": "), (",", ":")
+        for separators in ((", ", ": "), (",", ":"))
     }:
         raise OutputRejectedError("reviewed_output_mismatch")
     return validate(json.loads(text), expected, turns)
@@ -174,24 +174,9 @@ def load(root: Path, release: str) -> Coach:
     check_adapter(model.get_model_status())
     limit = min(4096, model.config.max_position_embeddings)
 
-<<<<<<< HEAD
-    def coach(turns):
+    def coach(turns: list[Turn]) -> dict[str, Any]:
         prompt, expected = _prepare(turns, spec["reviewed"], tokenizer)
         inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).to(device)
-=======
-    def coach(turns: list[Turn]) -> dict[str, Any]:
-        payload, expected = authorize(turns, spec["reviewed"])
-        prompt = tokenizer.apply_chat_template(
-            [
-                {"role": "system", "content": "Return JSON only: turn (trainee id), skill (reflect or clarify)."},
-                {"role": "user", "content": payload},
-            ],
-            tokenize=False,
-            add_generation_prompt=True,
-            enable_thinking=False,
-        )
-        inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
->>>>>>> c6ee9e138
         size = inputs.input_ids.shape[1]
         require(size + 96 <= limit)
         check_adapter(model.get_model_status())
