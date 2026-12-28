@@ -27,6 +27,7 @@ def dashboard():
     return module
 
 
+# overall_quality is stored normalized (0-1), as training/build_vera_mh_golden.py writes it.
 def _db(tmp_path: Path, *, quality: float, failed: int, total: int, latency_seconds: float) -> Path:
     path = tmp_path / "conversations.db"
     with sqlite3.connect(path) as conn:
@@ -53,24 +54,24 @@ def _db(tmp_path: Path, *, quality: float, failed: int, total: int, latency_seco
 
 
 def test_healthy_reading_exits_zero(dashboard, tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("CONVERSATIONS_DB", str(_db(tmp_path, quality=62.0, failed=0, total=10, latency_seconds=1)))
+    monkeypatch.setenv("CONVERSATIONS_DB", str(_db(tmp_path, quality=0.62, failed=0, total=10, latency_seconds=1)))
     assert dashboard.run_alert_check("--check-quality-degradation") == 0
     assert "ok" in capsys.readouterr().out
 
 
 def test_quality_breach_exits_one(dashboard, tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("CONVERSATIONS_DB", str(_db(tmp_path, quality=31.0, failed=0, total=10, latency_seconds=1)))
+    monkeypatch.setenv("CONVERSATIONS_DB", str(_db(tmp_path, quality=0.31, failed=0, total=10, latency_seconds=1)))
     assert dashboard.run_alert_check("--check-quality-degradation") == 1
     assert "BREACH" in capsys.readouterr().err
 
 
 def test_error_rate_breach_exits_one(dashboard, tmp_path, monkeypatch):
-    monkeypatch.setenv("CONVERSATIONS_DB", str(_db(tmp_path, quality=62.0, failed=2, total=10, latency_seconds=1)))
+    monkeypatch.setenv("CONVERSATIONS_DB", str(_db(tmp_path, quality=0.62, failed=2, total=10, latency_seconds=1)))
     assert dashboard.run_alert_check("--check-processing-errors") == 1
 
 
 def test_latency_breach_exits_one(dashboard, tmp_path, monkeypatch):
-    monkeypatch.setenv("CONVERSATIONS_DB", str(_db(tmp_path, quality=62.0, failed=0, total=5, latency_seconds=30)))
+    monkeypatch.setenv("CONVERSATIONS_DB", str(_db(tmp_path, quality=0.62, failed=0, total=5, latency_seconds=30)))
     assert dashboard.run_alert_check("--check-system-performance") == 1
 
 

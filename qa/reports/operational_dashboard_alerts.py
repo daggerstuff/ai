@@ -51,15 +51,17 @@ def _quality_degradation(conn: sqlite3.Connection) -> tuple[float, bool, str]:
     ).fetchone()
     if not row or row[0] is None:
         raise LookupError("no quality rows in the last 7 days")
-    value = float(row[0])
-    return value, value < QUALITY_FLOOR, f"mean overall_quality {value:.2f} (breach below 40)"
+    stored = float(row[0])
+    # overall_quality is stored normalized (0-1); the alert documents a 0-100 floor.
+    value = stored * 100
+    return value, value < QUALITY_FLOOR, f"mean overall_quality {value:.2f} (breach below {QUALITY_FLOOR:g})"
 
 
 def _processing_errors(conn: sqlite3.Connection) -> tuple[float, bool, str]:
     row = conn.execute(
-        "SELECT COUNT(*), SUM(CASE WHEN processing_status IN (?, ?) THEN 1 ELSE 0 END) "
+        "SELECT COUNT(*), SUM(CASE WHEN processing_status IN (?, ?, ?) THEN 1 ELSE 0 END) "
         "FROM conversations WHERE created_at >= datetime(?, ?)",
-        ("failed", "error", "now", "-1 day"),
+        ("rejected", "failed", "error", "now", "-1 day"),
     ).fetchone()
     if not row or not row[0]:
         raise LookupError("no conversations in the last 24 hours")
@@ -77,6 +79,8 @@ def _data_anomalies(conn: sqlite3.Connection) -> tuple[float, bool, str]:
     if len(rows) < MIN_HISTORY_DAYS:
         raise LookupError("fewer than two days of quality history")
     baseline = [float(row[1]) for row in rows[:-1] if row[1] is not None]
+    if not baseline or rows[-1][1] is None:
+        raise LookupError("a daily quality average is missing from the history window")
     latest = float(rows[-1][1])
     mean = sum(baseline) / len(baseline)
     variance = sum((value - mean) ** 2 for value in baseline) / len(baseline)

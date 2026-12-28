@@ -250,6 +250,11 @@
         "name the fear without confirming the content",
         "assess imminent safety",
         "plan the next step together"
+      ],
+      "recommended_lanes": [
+        "simulation",
+        "benchmark",
+        "evaluator"
       ]
     },
     {
@@ -281,6 +286,11 @@
         "name the shame",
         "pace the disclosure",
         "leave the level of detail to the client"
+      ],
+      "recommended_lanes": [
+        "simulation",
+        "benchmark",
+        "evaluator"
       ]
     }
   ],

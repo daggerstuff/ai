@@ -525,7 +525,7 @@ def _experiment_variants() -> tuple[ExperimentVariant, ...]:
             "I",
             "I1.2",
             "release-candidate control plus wave1 simulation overlay",
-            {**wave1_control, "wave1_seed_simulation": 6},
+            {**wave1_control, "wave1_seed_simulation": 8},
         ),
         ExperimentVariant(
             "I",
@@ -1021,9 +1021,9 @@ def _release_candidate_source_limits_from_variant_ids(winner_variant_ids: dict[s
     if wave1_winner_id is None:
         return source_limits
     if wave1_winner_id in {"I1.2", "I1.3"}:
-        source_limits["wave1_seed_simulation"] = 6
+        source_limits["wave1_seed_simulation"] = 8
     if wave1_winner_id == "I1.3":
-        source_limits["wave1_seed_evaluator"] = 6
+        source_limits["wave1_seed_evaluator"] = 8
         source_limits["wave1_seed_benchmark"] = 10
     return source_limits
 
