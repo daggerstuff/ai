@@ -21,8 +21,8 @@ Emissions into ``training/output/arc_corpus/export/adaption_run2_v1/``:
 val/test are held out locally (run-1 discipline); only the unrolled train
 file is an upload candidate.
 
-Run (from ai/):
-  PYTHONPATH=.. uv run python -m training.export_adaption_run2 [--dry-run]
+Usage (from ai/):
+  PYTHONPATH=.:.. ./.venv/bin/python -m training.export_adaption_run2 [--dry-run]
 """
 
 import argparse

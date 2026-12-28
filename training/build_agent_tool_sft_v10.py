@@ -19,10 +19,10 @@ train only, matching the v3..v9 addendum convention. No controls are added; the
 60 v9 controls remain in train and cover the "do not escalate an ordinary
 complaint" direction.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=.. python -m training.build_agent_tool_sft_v10 --dry-run
-    PYTHONPATH=.. python -m training.build_agent_tool_sft_v10
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v10 --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v10
 """
 
 from __future__ import annotations
