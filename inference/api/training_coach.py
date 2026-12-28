@@ -11,6 +11,26 @@ MAX_TURNS = 32
 MAX_TURN_LENGTH = 2000
 
 
+class OutputRejectedError(ValueError):
+    pass
+
+
+def decode_reviewed_output(tokens, tokenizer, expected, turns):
+    if len(tokens) == 0 or tokens[-1].item() != tokenizer.eos_token_id:
+        raise OutputRejectedError("missing_terminal_eos")
+    text = tokenizer.decode(tokens[:-1], skip_special_tokens=False)
+    # Manifest key order is not part of the reviewed answer.
+    ordered = {"turn": expected["turn"], "skill": expected["skill"]}
+    reversed_order = {"skill": expected["skill"], "turn": expected["turn"]}
+    if text.strip() not in {
+        json.dumps(answer, separators=separators)
+        for answer in (ordered, reversed_order)
+        for separators in ((", ", ": "), (",", ":"))
+    }:
+        raise OutputRejectedError("reviewed_output_mismatch")
+    return validate(json.loads(text), expected, turns)
+
+
 def require(ok):
     if not ok:
         raise ValueError("coach unavailable")
@@ -80,15 +100,47 @@ def validate(answer, expected, turns):
     return answer
 
 
+def runtime_device(torch, spec):
+    device = spec.get("device", "cpu")
+    require(device in ("cpu", "cuda:0"))
+    if device == "cuda:0":
+        require(torch.cuda.is_available() and torch.cuda.is_bf16_supported(including_emulation=False))
+    return device
+
+
+def _prepare(turns, reviewed, tokenizer):
+    payload, expected = authorize(turns, reviewed)
+    prompt = tokenizer.apply_chat_template(
+        [
+            {"role": "system", "content": "Return JSON only: turn (trainee id), skill (reflect or clarify)."},
+            {"role": "user", "content": payload},
+        ],
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    return prompt, expected
+
+
+def _decode_row(tokens, tokenizer, expected, turns):
+    eos = (tokens == tokenizer.eos_token_id).nonzero(as_tuple=False).flatten()
+    if eos.numel():
+        tokens = tokens[: eos[0].item() + 1]
+    return decode_reviewed_output(tokens, tokenizer, expected, turns)
+
+
 def load(root, release):
     spec = verify(root, release)
     torch = import_module("torch")
+    device = runtime_device(torch, spec)
     peft = import_module("peft")
     transformers = import_module("transformers")
 
     base = root / "base"
     tokenizer = transformers.AutoTokenizer.from_pretrained(base, local_files_only=True, trust_remote_code=False)
     require(hashlib.sha256(tokenizer.chat_template.encode()).hexdigest() == spec["template"])
+    require(tokenizer.pad_token_id is not None and tokenizer.eos_token_id is not None)
+    tokenizer.padding_side = "left"
     model, info = transformers.AutoModelForCausalLM.from_pretrained(
         base,
         local_files_only=True,
@@ -99,32 +151,49 @@ def load(root, release):
     )
     require(model.config.model_type == "qwen3" and not any(info.values()))
     require(not getattr(model, "is_quantized", False))
-    model = peft.PeftModel.from_pretrained(
-        model, str(root / "adapter"), adapter_name="v32b", local_files_only=True, is_trainable=False
-    ).eval()
+    model = (
+        peft.PeftModel.from_pretrained(
+            model, str(root / "adapter"), adapter_name="v32b", local_files_only=True, is_trainable=False
+        )
+        .to(device)
+        .eval()
+    )
     check_adapter(model.get_model_status())
+    limit = min(4096, model.config.max_position_embeddings)
 
     def coach(turns):
-        payload, expected = authorize(turns, spec["reviewed"])
-        prompt = tokenizer.apply_chat_template(
-            [
-                {"role": "system", "content": "Return JSON only: turn (trainee id), skill (reflect or clarify)."},
-                {"role": "user", "content": payload},
-            ],
-            tokenize=False,
-            add_generation_prompt=True,
-            enable_thinking=False,
-        )
-        inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
+        prompt, expected = _prepare(turns, spec["reviewed"], tokenizer)
+        inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).to(device)
         size = inputs.input_ids.shape[1]
-        require(size + 96 <= min(4096, model.config.max_position_embeddings))
+        require(size + 96 <= limit)
         check_adapter(model.get_model_status())
         with torch.inference_mode():
             tokens = model.generate(**inputs, do_sample=False, num_beams=1, max_new_tokens=96)[0, size:]
-        require(len(tokens) > 0 and tokens[-1].item() == tokenizer.eos_token_id)
         check_adapter(model.get_model_status())
-        text = tokenizer.decode(tokens[:-1], skip_special_tokens=False)
-        require(text.strip() in {json.dumps(expected), json.dumps(expected, separators=(",", ":"))})
-        return validate(json.loads(text), expected, turns)
+        return _decode_row(tokens, tokenizer, expected, turns)
 
+    def coach_many(batch):
+        require(isinstance(batch, list) and len(batch) > 0)
+        prepared = [_prepare(turns, spec["reviewed"], tokenizer) for turns in batch]
+        prompts = [prompt for prompt, _expected in prepared]
+        inputs = tokenizer(prompts, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
+        size = inputs.input_ids.shape[1]
+        require(size + 96 <= limit)
+        check_adapter(model.get_model_status())
+        with torch.inference_mode():
+            outputs = model.generate(
+                **inputs,
+                do_sample=False,
+                num_beams=1,
+                max_new_tokens=96,
+                pad_token_id=tokenizer.pad_token_id,
+            )
+        check_adapter(model.get_model_status())
+        require(outputs.shape[0] == len(batch))
+        return [
+            _decode_row(row[size:], tokenizer, expected, turns)
+            for row, (_prompt, expected), turns in zip(outputs, prepared, batch, strict=True)
+        ]
+
+    coach.batch = coach_many
     return coach

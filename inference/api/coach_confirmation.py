@@ -19,6 +19,7 @@ def unique_keys(pairs):
 def intake(frozen, expected_digest, first, second, adjudication=None):
     require(hashlib.sha256(frozen).hexdigest() == expected_digest)
     spec = json.loads(frozen, object_pairs_hook=unique_keys)
+    require(set(spec) == {"mode", "release", "output_sha256"})
     require(re.fullmatch(r"[a-f0-9]{64}", spec["release"]))
     require(spec["mode"] in {"fixture", "custodian"})
     cases = spec["output_sha256"]
