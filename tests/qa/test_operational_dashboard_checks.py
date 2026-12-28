@@ -8,8 +8,10 @@ cannot perform with exit 2 — never a silent success.
 from __future__ import annotations
 
 import importlib.util
+import os
 import re
 import sqlite3
+import subprocess
 import sys
 import types
 from pathlib import Path
@@ -181,3 +183,51 @@ def test_no_report_or_export_flags_remain_in_dashboard_bundle():
         text = path.read_text()
         assert "--generate-" not in text, path
         assert "--export-" not in text, path
+
+
+def test_cli_refuses_unsupported_report_flag_without_chart_dependencies():
+    ai_root = GENERATOR_PATH.parents[2]
+    result = subprocess.run(
+        [sys.executable, str(GENERATOR_PATH), "--generate-daily-report"],
+        cwd=ai_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 2
+    assert "only implements the alert --check-* flags" in result.stderr
+    assert "--generate-daily-report" in result.stderr
+    assert "ModuleNotFoundError" not in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def _run_alert_cli(flag: str, db_path: Path) -> subprocess.CompletedProcess[str]:
+    ai_root = GENERATOR_PATH.parents[2]
+    return subprocess.run(
+        [sys.executable, str(GENERATOR_PATH), flag],
+        cwd=ai_root,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "CONVERSATIONS_DB": str(db_path)},
+        check=False,
+    )
+
+
+def test_cli_alert_check_healthy_database_exits_zero(tmp_path):
+    result = _run_alert_cli(
+        "--check-quality-degradation",
+        _db(tmp_path, quality=0.62, failed=0, total=10, latency_seconds=1),
+    )
+    assert result.returncode == 0
+    assert "ok" in result.stdout
+    assert "Traceback" not in result.stderr
+
+
+def test_cli_alert_check_breach_database_exits_one(tmp_path):
+    result = _run_alert_cli(
+        "--check-quality-degradation",
+        _db(tmp_path, quality=0.31, failed=0, total=10, latency_seconds=1),
+    )
+    assert result.returncode == 1
+    assert "BREACH" in result.stderr
+    assert "Traceback" not in result.stderr

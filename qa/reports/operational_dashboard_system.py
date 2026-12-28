@@ -32,9 +32,6 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 from typing import Any
 import logging
 
-import matplotlib.pyplot as plt
-import numpy as np
-
 warnings.simplefilter("default")
 # configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s:%(message)s")
@@ -107,6 +104,8 @@ class OperationalDashboardSystem:
 
     def _create_executive_dashboard(self) -> dict[str, Any]:
         """Create executive-level dashboard with high-level KPIs"""
+        import matplotlib.pyplot as plt
+
         logging.info("📊 Creating Executive Dashboard...")
 
         # Get latest analytics data
@@ -247,6 +246,9 @@ class OperationalDashboardSystem:
 
     def _create_operational_dashboard(self) -> dict[str, Any]:
         """Create operational dashboard for day-to-day monitoring"""
+        import matplotlib.pyplot as plt
+        import numpy as np
+
         logging.info("⚙️ Creating Operational Dashboard...")
 
         # Get operational metrics
@@ -437,6 +439,8 @@ class OperationalDashboardSystem:
 
     def _create_technical_dashboard(self) -> dict[str, Any]:
         """Create technical dashboard for detailed system monitoring"""
+        import matplotlib.pyplot as plt
+
         logging.info("🔧 Creating Technical Dashboard...")
 
         # Get technical metrics
@@ -807,6 +811,7 @@ class OperationalDashboardSystem:
     # Helper methods for data collection
     def _get_executive_metrics(self) -> dict[str, Any]:
         """Get executive-level metrics"""
+        import numpy as np
 
         # Simulate executive metrics (in production, these would come from analytics systems)
         return {
@@ -839,6 +844,7 @@ class OperationalDashboardSystem:
 
     def _get_operational_metrics(self) -> dict[str, Any]:
         """Get operational-level metrics"""
+        import numpy as np
 
         return {
             "processing_performance": {
@@ -935,6 +941,8 @@ uv run qa/reports/operational_dashboard_system.py --check-{alert_type.replace("_
 
     def _generate_stakeholder_dashboard(self, role: str, config: dict[str, Any]) -> str:
         """Generate stakeholder-specific dashboard"""
+        import matplotlib.pyplot as plt
+
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         dashboard_path = f"{self.dashboard_dir}/stakeholders/{role}_dashboard_{timestamp}.png"
 
