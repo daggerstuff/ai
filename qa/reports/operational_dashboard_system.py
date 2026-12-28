@@ -26,6 +26,8 @@ import sys
 import warnings
 from pathlib import Path
 
+from operational_dashboard_alerts import ALERT_CHECKS, run_alert_check
+
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 from typing import Any
 import logging
@@ -1046,6 +1048,10 @@ uv run monitoring/operational_dashboard_system.py --export-{format_name.replace(
 
 def main():
     """Deploy the dashboard bundle; refuse the check and export flags it never had."""
+
+    alerts = [arg for arg in sys.argv[1:] if arg in ALERT_CHECKS]
+    if alerts:
+        raise SystemExit(run_alert_check(alerts[0]))
 
     unsupported = [arg for arg in sys.argv[1:] if arg.startswith("--")]
     if unsupported:

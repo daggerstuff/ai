@@ -690,6 +690,7 @@ _BEHAVIOR_GERUNDS: dict[str, str] = {
     "focuses": "focusing",
     "frames": "framing",
     "gets": "getting",
+    "guards": "guarding",
     "invites": "inviting",
     "keeps": "keeping",
     "knows": "knowing",
@@ -717,6 +718,7 @@ _BEHAVIOR_GERUNDS: dict[str, str] = {
     "treats": "treating",
     "uses": "using",
     "wants": "wanting",
+    "watches": "watching",
     "worries": "worrying",
     "under-specifies": "under-specifying",
 }

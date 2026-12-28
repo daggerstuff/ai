@@ -336,9 +336,9 @@ def _experiment_variants() -> tuple[ExperimentVariant, ...]:
     }
     wave2_control = {
         **wave1_control,
-        "wave1_seed_simulation": 6,
-        "wave1_seed_evaluator": 6,
-        "wave1_seed_benchmark": 8,
+        "wave1_seed_simulation": 8,
+        "wave1_seed_evaluator": 8,
+        "wave1_seed_benchmark": 10,
     }
     wave3_control = {
         **wave2_control,
@@ -525,7 +525,7 @@ def _experiment_variants() -> tuple[ExperimentVariant, ...]:
             "I",
             "I1.2",
             "release-candidate control plus wave1 simulation overlay",
-            {**wave1_control, "wave1_seed_simulation": 6},
+            {**wave1_control, "wave1_seed_simulation": 8},
         ),
         ExperimentVariant(
             "I",
@@ -533,9 +533,9 @@ def _experiment_variants() -> tuple[ExperimentVariant, ...]:
             "release-candidate control plus full wave1 synthesis overlay",
             {
                 **wave1_control,
-                "wave1_seed_simulation": 6,
-                "wave1_seed_evaluator": 6,
-                "wave1_seed_benchmark": 8,
+                "wave1_seed_simulation": 8,
+                "wave1_seed_evaluator": 8,
+                "wave1_seed_benchmark": 10,
             },
         ),
         ExperimentVariant(
@@ -871,9 +871,9 @@ def _score_family_h(_variant: ExperimentVariant, metrics: dict[str, Any]) -> flo
 
 
 def _score_family_i(_variant: ExperimentVariant, metrics: dict[str, Any]) -> float:
-    simulation_bonus = min(metrics["wave1_seed_simulation_entries"] / 6, 1) * 8
-    evaluator_bonus = min(metrics["wave1_seed_evaluator_entries"] / 6, 1) * 6
-    benchmark_bonus = min(metrics["wave1_seed_benchmark_entries"] / 8, 1) * 8
+    simulation_bonus = min(metrics["wave1_seed_simulation_entries"] / 8, 1) * 8
+    evaluator_bonus = min(metrics["wave1_seed_evaluator_entries"] / 8, 1) * 6
+    benchmark_bonus = min(metrics["wave1_seed_benchmark_entries"] / 10, 1) * 8
     clinician_bonus = min(metrics["clinician_hook_entries"] / 20, 1) * 4
     benchmark_bonus += min(metrics["benchmark_persona_entries"] / 10, 1) * 2
     overuse_penalty = max(metrics["wave1_seed_share"] - 0.15, 0) * 40
@@ -1021,9 +1021,9 @@ def _release_candidate_source_limits_from_variant_ids(winner_variant_ids: dict[s
     if wave1_winner_id is None:
         return source_limits
     if wave1_winner_id in {"I1.2", "I1.3"}:
-        source_limits["wave1_seed_simulation"] = 6
+        source_limits["wave1_seed_simulation"] = 8
     if wave1_winner_id == "I1.3":
-        source_limits["wave1_seed_evaluator"] = 6
+        source_limits["wave1_seed_evaluator"] = 8
         source_limits["wave1_seed_benchmark"] = 10
     return source_limits
 
