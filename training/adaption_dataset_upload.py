@@ -25,15 +25,15 @@ val/test splits are never uploaded (held-out discipline).
 
 Usage (from ai/):
 
-  PYTHONPATH=.:.. ./.venv/bin/python -m training.adaption_dataset_upload \
+  PYTHONPATH=.:.. uv run --with adaption python -m training.adaption_dataset_upload \
       --file training/output/adaption/adaption-sft-train.jsonl \
       --name pixelated-v19-selection-20261110 --model Qwen/Qwen3.6-35B-A3B
 
-The adaption SDK is an ephemeral dependency; make it available in the Python
-environment before running.
+`uv run --with adaption` supplies the ephemeral adaption SDK (not a project
+dependency).
 
 Repair the mapping on an already-uploaded dataset (no upload, no credits):
-  PYTHONPATH=.:.. ./.venv/bin/python -m training.adaption_dataset_upload \
+  PYTHONPATH=.:.. uv run --with adaption python -m training.adaption_dataset_upload \
       --dataset-id 3dc97e6c-b09a-4bef-b21d-6c694f3130ef
 """
 
