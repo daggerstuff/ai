@@ -20,6 +20,7 @@ import json
 import re
 import warnings
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -211,7 +212,10 @@ class ClinicalStandardsValidator:
 class QualityAssuranceWorkflow:
     """Task 5.7.2.2: Quality assurance workflows and processes"""
 
-    def __init__(self, db_path: str = "/home/vivi/pixelated/ai/database/conversations.db"):
+    def __init__(
+        self,
+        db_path: str = str(Path(__file__).resolve().parents[1] / "database" / "conversations.db"),
+    ):
         self.db_path = db_path
         self.workflow_stages = [
             "initial_validation",

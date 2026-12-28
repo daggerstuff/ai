@@ -1463,7 +1463,7 @@ Verified directly at the tip: the committed baseline is `groupCount` 0 / `genera
 `2026-12-03T16:03:19Z` / `groups` length 0; `git ls-tree -r --name-only origin/staging |
 grep -c '\.py$'` = **2,744**; the guard-census over the non-vendored, non-`__init__`
 subset finds **0 duplicate groups / 0 redundant instances**; and
-`git -C /home/vivi/pixelated rev-parse origin/staging:ai` = `8f30abaa…`. The
+`git -C <repo-root> rev-parse origin/staging:ai` = `8f30abaa…`. The
 duplicate-modules guard is therefore vacuous by design and stays that way; the
 `regress96` promotion in §2.2/§6.2 **has shipped** and is what keeps the gate
 non-vacuous.

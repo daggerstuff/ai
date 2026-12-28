@@ -18,7 +18,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from ai.tools.utilities.common.dataset_registry import load_registry
+from ai.tools.utilities.common.dataset_registry import load_registry, resolve_portable_path
 
 from .model import CorpusSource
 
@@ -55,19 +55,19 @@ def _candidate_locator(dataset: dict[str, Any]) -> Path:
         for key in ("local", "gdrive", "local_dir", "gdrive_dir"):
             value = fallback_paths.get(key)
             if isinstance(value, str) and value:
-                return Path(value).expanduser()
+                return resolve_portable_path(value)
         for value in fallback_paths.values():
             if isinstance(value, str) and value:
-                return Path(value).expanduser()
+                return resolve_portable_path(value)
 
     legacy_paths = dataset.get("legacy_paths")
     if isinstance(legacy_paths, list):
         for value in legacy_paths:
             if isinstance(value, str) and value:
-                return Path(value).expanduser()
+                return resolve_portable_path(value)
 
     path_value = dataset.get("path")
-    return Path(str(path_value or "."))
+    return resolve_portable_path(str(path_value or "."))
 
 
 def _provenance_status(dataset: dict[str, Any]) -> str:

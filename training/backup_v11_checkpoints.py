@@ -11,8 +11,11 @@ import wandb
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
 LOGGER = logging.getLogger("backup_v11_checkpoints")
 
+AI_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = AI_ROOT.parent
+
 env = {}
-for line in Path("/home/vivi/pixelated/.env").read_text().splitlines():
+for line in (REPO_ROOT / ".env").read_text().splitlines():
     s = line.strip()
     if s and not s.startswith("#") and "=" in s:
         k, _, value = s.partition("=")
@@ -20,7 +23,7 @@ for line in Path("/home/vivi/pixelated/.env").read_text().splitlines():
 
 ENTITY, PROJECT = "wutang", "pixelated-empathy-kan28"
 NAME = "arc-sft-baseline-5728e0562a14-sft-resume"
-OUT = Path("/home/vivi/pixelated/ai/training/output/wandb_local_checkpoints_v11_20261026")
+OUT = AI_ROOT / "training/output/wandb_local_checkpoints_v11_20261026"
 HEARTBEAT = OUT / "watcher-heartbeat.json"
 POLL = 60
 

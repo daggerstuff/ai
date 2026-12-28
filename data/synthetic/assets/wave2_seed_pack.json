@@ -928,7 +928,7 @@
     },
     {
       "benchmark_id": "benchmark_identity_stigma_001",
-      "benchmark_slice": "benchmark_cross_cultural",
+      "benchmark_slice": "benchmark_multilingual",
       "scenario_id": "scenario_identity_stigma_exploration_001",
       "difficulty": "medium",
       "hidden_driver": "state_identity_emergent",

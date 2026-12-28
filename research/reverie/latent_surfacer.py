@@ -22,7 +22,7 @@ from ai.research.reverie_types import (
     ReveriePhase,
     ReverieVector,
 )
-from memory.schema import MemoryBlock
+from ai.research.schema import MemoryBlock
 
 # ─── Behavioral Nudge Templates ──────────────────────────────────────
 

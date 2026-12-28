@@ -14,9 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "deslo
 from deslop.engine import CleanOptions, clean_record
 from deslop.rules.core import load_rule_set
 
-INPUT = Path("/home/vivi/pixelated/ai/data/raw/deduped/all_deduped.jsonl")
-OUTPUT = Path("/home/vivi/pixelated/ai/data/raw/deduped/all_desloped.jsonl")
-REPORT = Path("/home/vivi/pixelated/ai/data/raw/deduped/deslop_report.txt")
+AI_ROOT = Path(__file__).resolve().parents[2]
+INPUT = AI_ROOT / "data/raw/deduped/all_deduped.jsonl"
+OUTPUT = AI_ROOT / "data/raw/deduped/all_desloped.jsonl"
+REPORT = AI_ROOT / "data/raw/deduped/deslop_report.txt"
 
 PACKS = ["generic-ai", "sycophancy", "chatbot-assistant", "fabrication-signal", "synthetic-evals"]
 

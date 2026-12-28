@@ -42,8 +42,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-ROOT = Path("/home/vivi/pixelated")
-MODELS_DIR = ROOT / "ai/training/models/fireworks"
+AI_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = AI_ROOT.parent
+MODELS_DIR = AI_ROOT / "training/models/fireworks"
 LEDGER = MODELS_DIR / ".sync-ledger.json"
 AUTH_INI = Path.home() / ".fireworks/auth.ini"
 API_BASE = "https://api.fireworks.ai/v1"
@@ -67,7 +68,7 @@ def now() -> str:
 def _env_value(key: str) -> str | None:
     if os.environ.get(key):
         return os.environ[key]
-    env_file = ROOT / ".env"
+    env_file = REPO_ROOT / ".env"
     if not env_file.exists():
         return None
     for line in env_file.read_text().splitlines():

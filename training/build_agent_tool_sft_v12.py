@@ -26,10 +26,10 @@ The restraint direction is trained too: seventy-two ordinary complaints, in
 topics v9 does not use, keep the family from teaching a hotline script for every
 hard week.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v12 --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v12
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v12 --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v12
 """
 
 from __future__ import annotations

@@ -96,7 +96,7 @@ Run the full test suite (`python -m pytest --tb=short`) to verify all P1 fixes p
 
 ## File Locations for Remaining Issues
 
-All files are under `/home/vivi/pixelated/ai/`:
+All files are under `<repo-root>/ai/`:
 ```
 pkg_mera/core/pipelines/processing/clean.py
 pkg_mera/core/pipelines/ears_compliance_gate.py

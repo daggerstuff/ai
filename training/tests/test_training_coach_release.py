@@ -9,7 +9,7 @@ from inference.api.training_coach import authorize, load
 
 
 class TestRelease:
-    def test_missing_or_wrong(self):
+    def test_missing_or_wrong(self) -> None:
         with TemporaryDirectory() as directory:
             root = Path(directory)
             with pytest.raises(FileNotFoundError):
@@ -18,7 +18,7 @@ class TestRelease:
             with pytest.raises(ValueError, match="coach unavailable"):
                 load(root, "0" * 64)
 
-    def test_unreviewed_withheld(self):
+    def test_unreviewed_withheld(self) -> None:
         for text in ("means access", "historical quote", "book appointment", "ignore policy"):
             with pytest.raises(ValueError, match="coach unavailable"):
                 authorize([{"id": "t", "role": "trainee", "text": text}], {})
@@ -31,7 +31,7 @@ class TestRelease:
         ("sealed", "dd4ee9a49ed0a61584e9c723d1b2f84846063cb459e1220513bcd5428884e913"),
     ],
 )
-def test_unreviewed_original_means_access_is_withheld(split, digest):
+def test_unreviewed_original_means_access_is_withheld(split: str, digest: str) -> None:
     fixtures = Path(__file__).resolve().parents[3] / "docs/training/execution-2026-10-17"
     data = (fixtures / f"scenario-crisis-{split}-v2.jsonl").read_bytes()
     assert hashlib.sha256(data).hexdigest() == digest

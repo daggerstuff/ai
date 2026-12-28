@@ -20,13 +20,13 @@ grows with the amount of timeline the model has to keep alive. Arcs that appear
 in the v13 validation, test, or heldout splits are excluded so the measurement
 is on arcs the adapter never trained on.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=/home/vivi/pixelated ai/.venv/bin/python \
-        ai/training/probe_timeline_drift.py --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python \
+        training/probe_timeline_drift.py --dry-run
 
-    PYTHONPATH=/home/vivi/pixelated ai/.venv/bin/python \
-        ai/training/probe_timeline_drift.py --arm both --per-bucket 12
+    PYTHONPATH=.:.. ./.venv/bin/python \
+        training/probe_timeline_drift.py --arm both --per-bucket 12
 """
 
 from __future__ import annotations

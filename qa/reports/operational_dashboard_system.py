@@ -21,8 +21,12 @@ Features:
 
 import json
 import os
+import sys
+import sys
 import warnings
 from pathlib import Path
+
+from operational_dashboard_alerts import ALERT_CHECKS, run_alert_check
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 from typing import Any
@@ -919,8 +923,9 @@ class OperationalDashboardSystem:
         for report_type, config in report_configs.items():
             script_content = f"""#!/bin/bash
 # Automated {report_type} generation script
-cd "$(git rev-parse --show-toplevel)/ai"
-uv run monitoring/operational_dashboard_system.py --generate-{report_type.replace("_", "-")}
+SCRIPT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)"
+cd "${{SCRIPT_DIR}}/../../.."
+uv run qa/reports/operational_dashboard_system.py --generate-{report_type.replace("_", "-")}
 """
             script_path = f"{self.dashboard_dir}/scripts/generate_{report_type}.sh"
             Path(f"{self.dashboard_dir}/scripts").mkdir(parents=True, exist_ok=True)
@@ -944,8 +949,9 @@ uv run monitoring/operational_dashboard_system.py --generate-{report_type.replac
 # Threshold: {config["threshold"]}
 # Severity: {config["severity"]}
 
-cd "$(git rev-parse --show-toplevel)/ai"
-uv run monitoring/operational_dashboard_system.py --check-{alert_type.replace("_", "-")}
+SCRIPT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)"
+cd "${{SCRIPT_DIR}}/../../.."
+uv run qa/reports/operational_dashboard_system.py --check-{alert_type.replace("_", "-")}
 """
             script_path = f"{self.dashboard_dir}/alerts/check_{alert_type}.sh"
             Path(f"{self.dashboard_dir}/alerts").mkdir(parents=True, exist_ok=True)
@@ -997,8 +1003,9 @@ uv run monitoring/operational_dashboard_system.py --check-{alert_type.replace("_
 # Format: {config["format"]}
 # Use case: {config["use_case"]}
 
-cd "$(git rev-parse --show-toplevel)/ai"
-uv run monitoring/operational_dashboard_system.py --export-{format_name.replace("_", "-")}
+SCRIPT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)"
+cd "${{SCRIPT_DIR}}/../../.."
+uv run qa/reports/operational_dashboard_system.py --export-{format_name.replace("_", "-")}
 """
             script_path = f"{self.dashboard_dir}/exports/export_{format_name}.sh"
             Path(f"{self.dashboard_dir}/exports").mkdir(parents=True, exist_ok=True)
@@ -1043,7 +1050,21 @@ uv run monitoring/operational_dashboard_system.py --export-{format_name.replace(
 
 
 def main():
-    """Main execution function"""
+    """Deploy the dashboard bundle; refuse the check and export flags it never had."""
+
+    alerts = [arg for arg in sys.argv[1:] if arg in ALERT_CHECKS]
+    if alerts:
+        raise SystemExit(run_alert_check(alerts[0]))
+
+    unsupported = [arg for arg in sys.argv[1:] if arg.startswith("--")]
+    if unsupported:
+        print(
+            "operational_dashboard_system.py deploys the dashboard bundle and implements no "
+            "check or export flag; refusing " + ", ".join(unsupported) + ".",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+
     logging.info("🚀 Deploying Operational Dashboard and Reporting System")
     logging.info("%s", "=" * 70)
 

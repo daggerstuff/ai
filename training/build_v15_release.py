@@ -31,10 +31,10 @@ rows get a new ``candidate_row_sha256`` and a new ``content_group_sha256``, and
 are re-bucketed from the new group hash: chat rows by the same bucket formula
 that produced v13, agent-tool rows forced to train by provenance.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v15_release --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v15_release
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_v15_release --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_v15_release
 """
 
 from __future__ import annotations

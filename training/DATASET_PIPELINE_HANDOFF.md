@@ -1,7 +1,7 @@
 # Dataset Pipeline Handoff
 
 **Updated:** October 10, 2026 (04:30 UTC: dataset close-out — both structural rejects regenerated and accepted, 235/235 arc records accept, gold 189,735 after superseded-version cleanup, DPO in sync; 7 stale case pairs kept as historical evidence)  
-**Workspace:** `/home/vivi/pixelated` (`staging`); AI submodule `ai/` at `b8d4ce6cb` (`staging`)  
+**Workspace:** `<repo-root>` (`staging`); AI submodule `ai/` at `b8d4ce6cb` (`staging`)  
 **Purpose:** Give the next agent a verified handoff for continuing the arc-corpus dataset work and choosing the next useful task in the broader training-data pipeline.
 
 ## Dataset close-out (October 10, 2026, 03:00–04:15 UTC)
@@ -52,21 +52,23 @@ Before mutation, the live counts and dry-run were cross-checked against the Octo
 - Gold SHA-256 before and after the real run: `205706c0b81dc96315c9f35beba3700a93d9998bab44b9463ce3caa45a8afdb6`. Reject-log SHA-256 remained the empty-file hash; arc-input and unrelated `audit_arc_corpus.py` / `generate_arc_corpus.py` hashes also matched before and after.
 - The loader reported 189,653 unique gold hashes, not the 189,666 physical lines. This pre-existing difference is not a consolidation delta or proof of full corpus integrity; broader deduplication/provenance assessment remains next-step work.
 
-Commands executed from `/home/vivi/pixelated/ai`, each with a 120-second initial timeout:
+Commands executed from `<repo-root>/ai`, each with a 120-second initial timeout:
 
 ```bash
+REPO_ROOT=/path/to/pixelated   # checkout that contains ai/
+AI_ROOT="$REPO_ROOT/ai"
 wc -lc data/curated/sft_chatml/train_master_gold.jsonl \
   training/output/arc_corpus/consolidation_rejections.jsonl
-PYTHONPATH=/home/vivi/pixelated/ai:/home/vivi/pixelated \
-  /home/vivi/pixelated/ai/.venv/bin/python training/consolidate_arc_corpus.py --dry-run
-PYTHONPATH=/home/vivi/pixelated/ai:/home/vivi/pixelated \
-  /home/vivi/pixelated/ai/.venv/bin/python training/consolidate_arc_corpus.py
+PYTHONPATH="$AI_ROOT:$REPO_ROOT" \
+  "$AI_ROOT/.venv/bin/python" training/consolidate_arc_corpus.py --dry-run
+PYTHONPATH="$AI_ROOT:$REPO_ROOT" \
+  "$AI_ROOT/.venv/bin/python" training/consolidate_arc_corpus.py
 wc -lc data/curated/sft_chatml/train_master_gold.jsonl \
   training/output/arc_corpus/consolidation_rejections.jsonl
-PYTHONPATH=/home/vivi/pixelated/ai:/home/vivi/pixelated \
-  /home/vivi/pixelated/ai/.venv/bin/python training/consolidate_arc_corpus.py --dry-run
-PYTHONPATH=/home/vivi/pixelated/ai:/home/vivi/pixelated \
-  /home/vivi/pixelated/ai/.venv/bin/python -m pytest -q training/tests/test_consolidate_arc_corpus.py
+PYTHONPATH="$AI_ROOT:$REPO_ROOT" \
+  "$AI_ROOT/.venv/bin/python" training/consolidate_arc_corpus.py --dry-run
+PYTHONPATH="$AI_ROOT:$REPO_ROOT" \
+  "$AI_ROOT/.venv/bin/python" -m pytest -q training/tests/test_consolidate_arc_corpus.py
 ```
 
 Measured with `/usr/bin/time -f 'elapsed_seconds=%e'`: preflight dry-run **4.35s**, real consolidation **4.26s**, post-run dry-run **3.86s**, pytest **13.21s** wall time (pytest reported **14 passed in 0.33s**). All exited 0. Metadata-only discrepancy inspection used a 60-second timeout.
@@ -78,7 +80,7 @@ Never clear or truncate the rejection log; it is append-only evidence. This exec
 Read-only `ps -p 902322 -ww -o pid,lstart,stat,args` at `2026-10-09T01:17:13Z` confirmed PID `902322` in state `Sl`, started **2026-10-09 00:07:55 UTC**, with this command (observed, not an instruction to execute):
 
 ```text
-/home/vivi/pixelated/ai/.venv/bin/python training/generate_arc_corpus.py --plans arc_0006,arc_0010,arc_0012,arc_0052,arc_0063,arc_0067,arc_0073,arc_0074,arc_0075,arc_0078,arc_0085,arc_0105,arc_0108,arc_0124,arc_0128,arc_0140,arc_0143,arc_0144,arc_0146,arc_0151,arc_0158,arc_0164,arc_0165,arc_0196,arc_0205 --concurrency 3
+<repo-root>/ai/.venv/bin/python training/generate_arc_corpus.py --plans arc_0006,arc_0010,arc_0012,arc_0052,arc_0063,arc_0067,arc_0073,arc_0074,arc_0075,arc_0078,arc_0085,arc_0105,arc_0108,arc_0124,arc_0128,arc_0140,arc_0143,arc_0144,arc_0146,arc_0151,arc_0158,arc_0164,arc_0165,arc_0196,arc_0205 --concurrency 3
 ```
 
 At that recheck, input mtimes were:
@@ -111,9 +113,9 @@ Executed from `ai/`, timeout 60s: `/usr/bin/time -f 'elapsed_seconds=%e' ./.venv
 - Focused synthetic tests, started 01:22:53 UTC, timeout 120s: **26 passed in 0.95s**, **14.56s wall**, exit 0:
 
 ```bash
-cd /home/vivi/pixelated/ai
+# Run from ai/
 /usr/bin/time -f 'elapsed_seconds=%e' env \
-  PYTHONPATH=/home/vivi/pixelated/ai:/home/vivi/pixelated \
+  PYTHONPATH=.:.. \
   ./.venv/bin/python -m pytest -q training/tests/test_build_arc_dpo.py
 ```
 
@@ -259,8 +261,8 @@ The larger goal is high-quality, provenance-preserving clinical dialogue trainin
 
 ## Commands and operational notes
 
-- Consolidation module imports require both paths: `PYTHONPATH=/home/vivi/pixelated/ai:/home/vivi/pixelated`.
-- The workspace and AI repo each have their own Python environment: workspace `/home/vivi/pixelated/.venv/bin/python`; AI repo `/home/vivi/pixelated/ai/.venv/bin/python`. For commands run from `ai/`, use the AI repo environment (`./.venv/bin/python`) so dependencies resolve from the correct project environment.
+- Consolidation module imports require both paths: `PYTHONPATH=<repo-root>/ai:<repo-root>`.
+- The workspace and AI repo each have their own Python environment: workspace `<repo-root>/.venv/bin/python`; AI repo `<repo-root>/ai/.venv/bin/python`. For commands run from `ai/`, use the AI repo environment (`./.venv/bin/python`) so dependencies resolve from the correct project environment.
 - Source of truth for consolidation behavior: `ai/training/consolidate_arc_corpus.py`; focused tests: `ai/training/tests/test_consolidate_arc_corpus.py`.
 - The AI submodule has unrelated local modifications in `training/audit_arc_corpus.py` and `training/generate_arc_corpus.py`; do not revert or overwrite them. The parent also has unrelated `foresight` and `churnmeon/` changes, and is 12 commits behind `origin/staging`; do not sync or alter those as part of this data task.
 - Dataset artifacts are large and append-oriented. Avoid rewriting gold or checkpoints; use the pipeline's idempotent deduplication and atomic utilities.

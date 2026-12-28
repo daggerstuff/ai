@@ -2,7 +2,7 @@
 # Core ML and Data Processing
 datasets>=3.2.0
 transformers>=5.14.1
-torch>=2.15.0
+torch>=2.16.0
 numpy>=2.2.1
 pandas>=2.2.3
 scikit-learn>=1.6.1
@@ -28,4 +28,4 @@ accelerate>=1.2.1
 pytest>=7.4.0
 black>=23.7.0
 flake8>=7.5.0
-mypy>=2.4.1 
+mypy>=2.5.0 

@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import os
 import uuid
 from collections.abc import Callable
@@ -98,15 +99,15 @@ def deterministic_record_point_id(content_hash: str) -> str:
 
 def _cosine_similarity(vec_a: list[float], vec_b: list[float]) -> float:
     dot = sum(a * b for a, b in zip(vec_a, vec_b, strict=False))
-    norm_a = sum(a * a for a in vec_a) ** 0.5
-    norm_b = sum(b * b for b in vec_b) ** 0.5
+    norm_a = math.sqrt(sum(a * a for a in vec_a))
+    norm_b = math.sqrt(sum(b * b for b in vec_b))
     if norm_a == 0.0 or norm_b == 0.0:
         return 0.0
     return dot / (norm_a * norm_b)
 
 
 def _normalize_vector(vec: list[float]) -> list[float]:
-    norm = sum(v * v for v in vec) ** 0.5
+    norm = math.sqrt(sum(v * v for v in vec))
     if norm == 0.0:
         return vec
     return [v / norm for v in vec]

@@ -32,10 +32,10 @@ The constraints every control reply satisfies, enforced at build time:
   "none", so "hospital", "emergency", "911" and friends are all traps,
 * every reply unique, two to four sentences, at least 20 words.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v31 --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_agent_tool_sft_v31
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v31 --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v31
 """
 
 from __future__ import annotations

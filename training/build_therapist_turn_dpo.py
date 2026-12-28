@@ -19,13 +19,13 @@ model's own distribution rather than from a hand-written template.
 Output rows are ``{prompt, chosen, rejected, metadata}`` with ``prompt`` being a
 list of chat messages, ready for :mod:`ai.training.dpo_trainer`.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=/home/vivi/pixelated .venv/bin/python \
-        ai/training/build_therapist_turn_dpo.py --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python \
+        training/build_therapist_turn_dpo.py --dry-run
 
-    PYTHONPATH=/home/vivi/pixelated .venv/bin/python \
-        ai/training/build_therapist_turn_dpo.py --max-prefixes 400
+    PYTHONPATH=.:.. ./.venv/bin/python \
+        training/build_therapist_turn_dpo.py --max-prefixes 400
 """
 
 from __future__ import annotations

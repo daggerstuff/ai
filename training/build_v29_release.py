@@ -46,10 +46,10 @@ v23, v24, v25, v26, v27 and v28 carried it — no repair, no strip, no phrase
 lists. The family itself is still 5,904 crisis rows plus 600 controls, 6,504
 rows, but for the first time all of it is trained on.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v29_release --dry-run
-    PYTHONPATH=/home/vivi/pixelated python -m training.build_v29_release
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_v29_release --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_v29_release
 """
 
 from __future__ import annotations
