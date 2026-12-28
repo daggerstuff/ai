@@ -23,10 +23,10 @@ Every surviving v13 row keeps its exact candidate line, its
 ``candidate_row_sha256``, its ``content_group_sha256``, and its split. Only the
 row numbering changes, because purging renumbers the candidate.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=.. python -m training.build_v14_release --dry-run
-    PYTHONPATH=.. python -m training.build_v14_release
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_v14_release --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_v14_release
 """
 
 from __future__ import annotations

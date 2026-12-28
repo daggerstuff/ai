@@ -29,10 +29,10 @@ The pipeline is inherited rather than re-implemented, so the v16 candidate is th
 v15 candidate minus the purged held-out rows plus the v11 and v12 rows at the
 end, and the train payload stays identical to v15's.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=.. python -m training.build_v16_release --dry-run
-    PYTHONPATH=.. python -m training.build_v16_release
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_v16_release --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_v16_release
 """
 
 from __future__ import annotations

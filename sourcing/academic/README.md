@@ -280,8 +280,8 @@ research.
 Run the test suite:
 
 ```bash
-cd <repo-root>
-uv run python -m pytest ai/sourcing/academic/tests/ -v
+# Run from ai/
+PYTHONPATH=.:.. ./.venv/bin/python -m pytest sourcing/academic/tests/ -v
 ```
 
 ---

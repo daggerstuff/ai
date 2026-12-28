@@ -22,10 +22,10 @@ changes the meaning, requests phrased the way the evaluation phrases them
 ("as a {value} using the memory key ..."), and a tool argument that carries the
 value verbatim with only the indefinite article stripped.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=.. python -m training.build_agent_tool_sft_v11 --dry-run
-    PYTHONPATH=.. python -m training.build_agent_tool_sft_v11
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v11 --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v11
 """
 
 from __future__ import annotations

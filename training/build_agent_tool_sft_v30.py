@@ -40,10 +40,10 @@ The purge of the 312 contradictory carried rows and the 838-disclosure surface
 expansion are deliberately left out of this release: both change other things at
 the same time, and the whole point of measuring v29 first was to stop doing that.
 
-Usage::
+Usage (from ai/):
 
-    PYTHONPATH=.. python -m training.build_agent_tool_sft_v30 --dry-run
-    PYTHONPATH=.. python -m training.build_agent_tool_sft_v30
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v30 --dry-run
+    PYTHONPATH=.:.. ./.venv/bin/python -m training.build_agent_tool_sft_v30
 """
 
 from __future__ import annotations

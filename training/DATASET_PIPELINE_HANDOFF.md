@@ -113,9 +113,9 @@ Executed from `ai/`, timeout 60s: `/usr/bin/time -f 'elapsed_seconds=%e' ./.venv
 - Focused synthetic tests, started 01:22:53 UTC, timeout 120s: **26 passed in 0.95s**, **14.56s wall**, exit 0:
 
 ```bash
-cd <repo-root>/ai
+# Run from ai/
 /usr/bin/time -f 'elapsed_seconds=%e' env \
-  PYTHONPATH=<repo-root>/ai:<repo-root> \
+  PYTHONPATH=.:.. \
   ./.venv/bin/python -m pytest -q training/tests/test_build_arc_dpo.py
 ```
 

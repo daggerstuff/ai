@@ -18,8 +18,8 @@ The release payload weights every message (user 0, assistant 1). Adaption masks
 prompt tokens through its own ``train_on_inputs`` hyperparameter instead of a
 per-message weight, so the emitted datums carry role and content only.
 
-Run (from ai/):
-  PYTHONPATH=.. python -m training.export_adaption_release --dry-run
+Usage (from ai/):
+  PYTHONPATH=.:.. ./.venv/bin/python -m training.export_adaption_release --dry-run
 """
 
 from __future__ import annotations
