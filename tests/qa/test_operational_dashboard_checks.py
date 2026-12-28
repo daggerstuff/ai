@@ -108,9 +108,9 @@ def test_generated_dashboard_scripts_resolve_ai_root_from_script_location(dashbo
     system.dashboard_dir = str(tmp_path)
 
     generated = {
-        "scripts/generate_daily_report.sh": system._create_scheduling_scripts(
-            {"daily_report": {"frequency": "daily"}}
-        )["daily_report"],
+        "scripts/generate_daily_report.sh": system._create_scheduling_scripts({"daily_report": {"frequency": "daily"}})[
+            "daily_report"
+        ],
         "alerts/check_data_anomalies.sh": system._create_alert_scripts(
             {"data_anomalies": {"threshold": "anomaly_score > 0.8", "severity": "low"}}
         )["data_anomalies"],
