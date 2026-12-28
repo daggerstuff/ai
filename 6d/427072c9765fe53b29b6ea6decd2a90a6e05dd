@@ -1,0 +1,24 @@
+data/synthetic/experiments.py
+  s_4f00bdcaa5350c::t_44c507b3c87b7e 213,223
+  s_4f00bdcaa5350c::t_b1764d8556caad 28
+  s_4f00bdcaa5350c::t_6c156a4915f7da 12
+  s_4f00bdcaa5350c::t_9ed677207d5b06 165,177,189,201
+  s_4f00bdcaa5350c::t_4385ceabefa943 268
+  s_4f00bdcaa5350c::t_fe2f42e50ce2ca 276,286
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6d427072c9765fe53b29b6ea6decd2a90a6e05dd",
+  "prompts": {},
+  "sessions": {
+    "s_4f00bdcaa5350c": {
+      "agent_id": {
+        "tool": "droid",
+        "id": "47d9c1e1-cdab-478a-8f57-c3e488c4f820",
+        "model": "custom:9Router-cf-deepseek-v4.1-flash-1214"
+      },
+      "human_author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
