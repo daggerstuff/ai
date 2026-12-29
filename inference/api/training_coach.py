@@ -252,6 +252,23 @@ def runtime_device(torch, spec):
 # ── Serving ─────────────────────────────────────────────────────────────
 
 
+def authorize(turns, reviewed):
+    """Reviewed-transcript authorization (v32b-compatible contract).
+
+    Returns (canonical payload, pinned answer) for transcripts whose hash is
+    in `reviewed`, and raises for anything else. The v33 free-form and
+    crisis-policy tiers are classified by `_classify` at serve time; this
+    function keeps the historical regression property that unreviewed
+    transcripts — including every original v12 means-access miss — never
+    authorize a model answer.
+    """
+    payload = canonical_turns(turns)
+    key = hashlib.sha256(payload.encode()).hexdigest()
+    entry = reviewed.get(key)
+    require(entry is not None and entry["action"] == "coach")
+    return payload, entry["answer"]
+
+
 def _prompt_for(payload, tokenizer):
     return tokenizer.apply_chat_template(
         [
