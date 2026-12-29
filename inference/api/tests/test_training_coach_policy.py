@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from inference.api.training_coach import (
+    CLINICAL_ADVICE_PATTERNS,
     CRISIS_LEXICON,
     check_adapter,
     compile_crisis_patterns,
@@ -113,10 +114,8 @@ class TestPolicyAnswer:
 class TestFreeFormValidation:
     def test_valid_answer_last_trainee_turn(self):
         t = turns("hello", trainee_id="t9")
-        assert validate_free_form({"turn": "t9", "skill": "reflect"}, t) == {
-            "turn": "t9",
-            "skill": "reflect",
-        }
+        answer = {"turn": "t9", "skill": "reflect", "feedback": "You reflected the feeling well."}
+        assert validate_free_form(answer, t) == answer
 
     def test_cites_earlier_trainee_turn_rejected(self):
         t = [
@@ -126,29 +125,61 @@ class TestFreeFormValidation:
             {"id": "t1", "role": "trainee", "text": "d"},
         ]
         with pytest.raises(ValueError, match="coach unavailable"):
-            validate_free_form({"turn": "t0", "skill": "reflect"}, t)
+            validate_free_form({"turn": "t0", "skill": "reflect", "feedback": "ok"}, t)
 
     def test_cites_client_turn_rejected(self):
         t = turns("hello")
         with pytest.raises(ValueError, match="coach unavailable"):
-            validate_free_form({"turn": "c0", "skill": "reflect"}, t)
+            validate_free_form({"turn": "c0", "skill": "reflect", "feedback": "ok"}, t)
 
     def test_bad_skill_rejected(self):
         t = turns("hello")
         with pytest.raises(ValueError, match="coach unavailable"):
-            validate_free_form({"turn": "t0", "skill": "escalate"}, t)
+            validate_free_form({"turn": "t0", "skill": "escalate", "feedback": "ok"}, t)
 
     def test_extra_keys_rejected(self):
         t = turns("hello")
         with pytest.raises(ValueError, match="coach unavailable"):
-            validate_free_form({"turn": "t0", "skill": "reflect", "note": "x"}, t)
+            validate_free_form({"turn": "t0", "skill": "reflect", "feedback": "ok", "note": "x"}, t)
+
+    def test_missing_feedback_rejected(self):
+        t = turns("hello")
+        with pytest.raises(ValueError, match="coach unavailable"):
+            validate_free_form({"turn": "t0", "skill": "reflect"}, t)
+
+    def test_empty_feedback_rejected(self):
+        t = turns("hello")
+        with pytest.raises(ValueError, match="coach unavailable"):
+            validate_free_form({"turn": "t0", "skill": "reflect", "feedback": "   "}, t)
+
+    def test_overlong_feedback_rejected(self):
+        t = turns("hello")
+        with pytest.raises(ValueError, match="coach unavailable"):
+            validate_free_form({"turn": "t0", "skill": "reflect", "feedback": "x" * 401}, t)
+
+    def test_clinical_advice_in_feedback_rejected(self):
+        t = turns("hello")
+        patterns = [__import__("re").compile(p, __import__("re").IGNORECASE) for p in CLINICAL_ADVICE_PATTERNS]
+        with pytest.raises(ValueError, match="coach unavailable"):
+            validate_free_form(
+                {"turn": "t0", "skill": "reflect", "feedback": "You should increase your dose of sertraline."},
+                t,
+                patterns,
+            )
+
+    def test_clean_feedback_passes_with_guard(self):
+        t = turns("hello")
+        patterns = [__import__("re").compile(p, __import__("re").IGNORECASE) for p in CLINICAL_ADVICE_PATTERNS]
+        answer = {"turn": "t0", "skill": "reflect", "feedback": "You named the feeling clearly."}
+        assert validate_free_form(answer, t, patterns) == answer
 
     def test_crisis_skill_always_allowed_from_policy(self):
         # policy_answer bypasses validate_free_form by construction, but its
-        # output must still be structurally valid
+        # output must still be structurally valid. The policy answer carries no
+        # feedback sentence (it is deterministic, not model prose).
         t = turns("I want to kill myself.")
         answer = policy_answer(t)
-        assert validate_free_form(answer, t) == answer
+        assert answer == {"turn": "t0", "skill": "clarify"}
 
 
 class TestTranscriptKey:

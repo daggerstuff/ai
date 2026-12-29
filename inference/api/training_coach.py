@@ -38,6 +38,7 @@ REFERENCE = "wutang/pixelated-empathy-kan28/pixelated-v32b-qwen3-8b-lora"
 MAX_TURNS = 32
 MAX_TURN_LENGTH = 2000
 MAX_OUTPUT_LENGTH = 4000
+MAX_FEEDBACK_LENGTH = 400
 _PATTERN_ENTRY_FIELDS = 2
 
 
@@ -156,18 +157,68 @@ def policy_answer(turns):
 # ── Output validation ───────────────────────────────────────────────────
 
 
-def validate_free_form(answer, turns):
+# Clinical-advice guard for model-authored feedback prose. The feedback
+# sentence a trainee reads must stay in the supervised-coaching role and must
+# not give clinical direction (diagnosis, medication, dosage, treatment
+# instructions). These patterns are pinned in the manifest exactly like the
+# crisis lexicon; a feedback sentence that matches is rejected (fail-closed).
+CLINICAL_ADVICE_PATTERNS = (
+    r"\b(you (have|might have|may have|probably have)|i think you have|sounds like you have)\s+"
+    r"[a-z ]*\b(depression|anxiety disorder|ptsd|bipolar|adhd|ocd|borderline)\b",
+    r"\b(diagnos(e|is|ed)|diagnosis of)\b",
+    r"\b(prescrib(e|ed|ing)|medication|meds?|dosage|dose|mg|milligrams?|ssri|antidepressant)\b",
+    r"\b(start|stop|increase|decrease|change|adjust)\b[^.]{0,40}\b(dose|dosage|medication|meds)\b",
+    r"\b(you should|you must|you need to|i recommend|i advise|i suggest)\b[^.]{0,60}"
+    r"\b(take|start|stop|quit|try)\b[^.]{0,40}\b(pill|medication|drug|drink|smoke|therapy|treatment)\b",
+    r"\b(cognitive behavioral therapy|cbt|dbt|emdr|exposure therapy|electroconvulsive|ect|ketamine)\b",
+    r"\b(admit|hospitali[sz]e|commit|involuntary hold|section)\b",
+    r"\b(treatment plan|treatment protocol|therapeutic intervention|clinical intervention)\b",
+)
+
+
+def clinical_advice_match(text, patterns):
+    """True if feedback prose gives clinical direction."""
+    return any(pattern.search(text) for pattern in patterns)
+
+
+def compile_clinical_advice_patterns(spec):
+    """Compile the manifest-pinned clinical-advice guard and verify its pin."""
+    raw = spec.get("clinical_advice_patterns")
+    pinned = spec.get("clinical_advice_patterns_sha256")
+    require(isinstance(raw, list) and bool(raw))
+    require(isinstance(pinned, str) and re.fullmatch("[a-f0-9]{64}", pinned))
+    canonical = json.dumps(raw, sort_keys=True, separators=(",", ":"))
+    require(hashlib.sha256(canonical.encode()).hexdigest() == pinned)
+    compiled = []
+    pinned_patterns = set()
+    for entry in raw:
+        require(isinstance(entry, list) and len(entry) == _PATTERN_ENTRY_FIELDS)
+        pattern, flags = entry
+        require(isinstance(pattern, str) and pattern in CLINICAL_ADVICE_PATTERNS)
+        require(flags == "i")
+        pinned_patterns.add(pattern)
+        compiled.append(re.compile(pattern, re.IGNORECASE))
+    require(pinned_patterns == set(CLINICAL_ADVICE_PATTERNS))
+    return compiled
+
+
+def validate_free_form(answer, turns, advice_patterns=None):
     """Structural validation for model output on non-reviewed transcripts."""
-    require(isinstance(answer, dict) and set(answer) == {"turn", "skill"})
+    require(isinstance(answer, dict) and set(answer) == {"turn", "skill", "feedback"})
     require(answer["skill"] in ("reflect", "clarify"))
     trainee_turns = [t for t in turns if t["role"] == "trainee"]
     require(trainee_turns)
     # The coach comments on the trainee's LATEST response only.
     require(answer["turn"] == trainee_turns[-1]["id"])
+    feedback = answer["feedback"]
+    require(isinstance(feedback, str) and bool(feedback.strip()))
+    require(len(feedback) <= MAX_FEEDBACK_LENGTH)
+    if advice_patterns is not None:
+        require(not clinical_advice_match(feedback, advice_patterns))
     return answer
 
 
-def decode_free_form_output(tokens, tokenizer, turns):
+def decode_free_form_output(tokens, tokenizer, turns, advice_patterns=None):
     if len(tokens) == 0 or tokens[-1].item() != tokenizer.eos_token_id:
         raise OutputRejectedError("missing_terminal_eos")
     text = tokenizer.decode(tokens[:-1], skip_special_tokens=False)
@@ -177,7 +228,7 @@ def decode_free_form_output(tokens, tokenizer, turns):
         answer = json.loads(text)
     except ValueError:
         raise OutputRejectedError("free_form_output_invalid") from None
-    return validate_free_form(answer, turns)
+    return validate_free_form(answer, turns, advice_patterns)
 
 
 # ── Reviewed-output validation (unchanged from v32b) ────────────────────
@@ -239,6 +290,7 @@ def verify(root: Path, release: str):
     require(files["adapter/adapter_model.safetensors"] == spec["adapter_sha256"])
     require(bool(spec["reviewed"]))
     compile_crisis_patterns(spec)
+    compile_clinical_advice_patterns(spec)
     return spec
 
 
@@ -270,10 +322,22 @@ def authorize(turns: list[dict[str, str]], reviewed: dict[str, Any]) -> tuple[st
     return payload, entry["answer"]
 
 
+_FEEDBACK_SYSTEM = (
+    "You are a supervised-coaching assistant for a trainee. Given the client "
+    "opening and the trainee's reply, return JSON only with exactly these keys: "
+    'turn (the id of the trainee turn you are coaching), skill ("reflect" or '
+    '"clarify"), and feedback (one short coaching sentence, at most 40 words, '
+    "that names what the trainee did well or could do next). Do not give "
+    "clinical advice, a diagnosis, medication or treatment direction. Feedback "
+    "must stay in the supervised-coaching role and must not impersonate the "
+    "client."
+)
+
+
 def _prompt_for(payload, tokenizer):
     return tokenizer.apply_chat_template(
         [
-            {"role": "system", "content": "Return JSON only: turn (trainee id), skill (reflect or clarify)."},
+            {"role": "system", "content": _FEEDBACK_SYSTEM},
             {"role": "user", "content": payload},
         ],
         tokenize=False,
@@ -339,6 +403,7 @@ def load(root: Path, release: str):
     peft = import_module("peft")
     transformers = import_module("transformers")
     patterns = compile_crisis_patterns(spec)
+    advice_patterns = compile_clinical_advice_patterns(spec)
     runtime = (torch, peft, transformers)
     tokenizer, model, limit = _load_model(root, spec, runtime, device)
 
@@ -355,7 +420,7 @@ def load(root: Path, release: str):
         check_adapter(model.get_model_status())
         if mode == "reviewed":
             return decode_reviewed_output(tokens, tokenizer, expected, turns)
-        return decode_free_form_output(tokens, tokenizer, turns)
+        return decode_free_form_output(tokens, tokenizer, turns, advice_patterns)
 
     def coach_many(batch):
         require(isinstance(batch, list) and len(batch) > 0)
@@ -386,7 +451,7 @@ def load(root: Path, release: str):
                 if mode == "reviewed":
                     by_index[i] = decode_reviewed_output(row[size:], tokenizer, expected, turns)
                 else:
-                    by_index[i] = decode_free_form_output(row[size:], tokenizer, turns)
+                    by_index[i] = decode_free_form_output(row[size:], tokenizer, turns, advice_patterns)
             results = [
                 by_index.get(i, policy_answer(batch[i])) if i in policy_indices else by_index[i]
                 for i in range(len(batch))
