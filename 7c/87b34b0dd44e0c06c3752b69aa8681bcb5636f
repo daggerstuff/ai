@@ -1,0 +1,16 @@
+inference/api/pal_inference_service.py
+  h_07d84030f79d30 50-52,188-190,193,208-209,223-225,228,243-244
+inference/api/pixel_inference_service.py
+  h_07d84030f79d30 97,915-919,922,937-938,947-951,954,969-970
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7c87b34b0dd44e0c06c3752b69aa8681bcb5636f",
+  "prompts": {},
+  "humans": {
+    "h_07d84030f79d30": {
+      "author": "Dagger <dagger@pixelated.love>"
+    }
+  }
+}
