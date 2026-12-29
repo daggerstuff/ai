@@ -333,11 +333,19 @@ _FEEDBACK_SYSTEM = (
     "not impersonate the client."
 )
 
+# The reviewed transcript's answer is byte-compared against the pinned
+# {turn, skill} object, so the reviewed tier keeps the v33 prompt. Only the
+# free-form tier asks for the feedback sentence.
+_REVIEWED_SYSTEM = (
+    "Return JSON only: turn (trainee id), skill (reflect or clarify)."
+)
 
-def _prompt_for(payload, tokenizer):
+
+def _prompt_for(payload, tokenizer, mode):
+    system = _REVIEWED_SYSTEM if mode == "reviewed" else _FEEDBACK_SYSTEM
     return tokenizer.apply_chat_template(
         [
-            {"role": "system", "content": _FEEDBACK_SYSTEM},
+            {"role": "system", "content": system},
             {"role": "user", "content": payload},
         ],
         tokenize=False,
@@ -363,7 +371,7 @@ def _prepare(turns, spec, patterns, tokenizer):
     mode, payload, expected = _classify(turns, spec, patterns)
     if mode == "policy":
         return mode, None, None
-    return mode, _prompt_for(payload, tokenizer), expected
+    return mode, _prompt_for(payload, tokenizer, mode), expected
 
 
 def _load_model(root: Path, spec, runtime, device):
