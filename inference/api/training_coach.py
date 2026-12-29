@@ -31,6 +31,7 @@ import re
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
 REFERENCE = "wutang/pixelated-empathy-kan28/pixelated-v32b-qwen3-8b-lora"
 
@@ -252,7 +253,7 @@ def runtime_device(torch, spec):
 # ── Serving ─────────────────────────────────────────────────────────────
 
 
-def authorize(turns, reviewed):
+def authorize(turns: list[dict[str, str]], reviewed: dict[str, Any]) -> tuple[str, dict[str, str]]:
     """Reviewed-transcript authorization (v32b-compatible contract).
 
     Returns (canonical payload, pinned answer) for transcripts whose hash is
