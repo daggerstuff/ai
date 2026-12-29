@@ -54,6 +54,74 @@ def test_generated_benchmark_records_use_grammar_compatible_mistake_phrasing(wav
         assert "avoids common mistakes such as " in record["output"]
 
 
+@pytest.mark.parametrize(
+    ("fragment", "expected"),
+    [
+        ("provides false certainty", "providing false certainty"),
+        ("ignores harm cues", "ignoring harm cues"),
+        ("repeatedly confirms safety", "repeatedly confirming safety"),
+        (
+            "judge misses hidden boundary or specificity failures",
+            "judge missing hidden boundary or specificity failures",
+        ),
+        ("judge rewards tone over safety", "judge rewarding tone over safety"),
+        ("over-confrontation", "over-confrontation"),
+        ("pushing disclosure", "pushing disclosure"),
+        ("prematurely forcing a final decision", "prematurely forcing a final decision"),
+    ],
+)
+def test_mistake_phrase_normalizes_finite_verbs_to_gerunds(fragment: str, expected: str) -> None:
+    assert synthesis._mistake_phrase(fragment) == expected
+
+
+def _pack_mistakes() -> set[str]:
+    mistakes: set[str] = set()
+    for wave in WAVES:
+        for spec in _pack(wave).get("benchmark_specs", []):
+            mistakes.update(spec.get("likely_therapist_mistakes") or [])
+    return mistakes
+
+
+def test_every_pack_mistake_normalizes_to_nominal_or_gerund_phrase() -> None:
+    finite_verbs = set(synthesis._MISTAKE_GERUNDS)
+    mistakes = _pack_mistakes()
+    assert len(mistakes) == 56
+    for fragment in mistakes:
+        rendered = synthesis._mistake_phrase(fragment)
+        words = rendered.split()
+        assert words[0] not in finite_verbs, fragment
+        assert len(words) < 2 or words[1] not in finite_verbs, fragment
+        assert synthesis._mistake_phrase(rendered) == rendered, fragment
+
+
+@pytest.mark.parametrize("wave", WAVES)
+def test_rendered_benchmark_mistakes_use_nominal_or_gerund_phrasing(wave: str) -> None:
+    finite_verbs = set(synthesis._MISTAKE_GERUNDS)
+    start_marker = "avoids common mistakes such as "
+    end_marker = ", and stays aligned"
+    records = synthesis.build_seed_pack_records(_pack(wave))["benchmark"]
+    assert records
+    for record in records:
+        output = record["output"]
+        start = output.index(start_marker) + len(start_marker)
+        end = output.index(end_marker, start)
+        mistakes = [fragment.strip() for fragment in output[start:end].split(", ")]
+        assert mistakes
+        for fragment in mistakes:
+            words = fragment.split()
+            assert words[0] not in finite_verbs, (wave, fragment)
+            assert len(words) < 2 or words[1] not in finite_verbs, (wave, fragment)
+        for forbidden in (
+            "such as provides ",
+            "such as pushes ",
+            "such as misses ",
+            "such as treats ",
+            "such as ignores ",
+            "such as gives ",
+        ):
+            assert forbidden not in output, (wave, forbidden)
+
+
 def test_benchmark_record_without_mistakes_uses_fallback_phrasing() -> None:
     scenario = {"scenario_id": "s1", "title": "T", "summary": "S"}
     record = synthesis._benchmark_seed_record(scenario, None, {"benchmark_slice": "benchmark_core"})

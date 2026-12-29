@@ -8,8 +8,10 @@ cannot perform with exit 2 — never a silent success.
 from __future__ import annotations
 
 import importlib.util
+import os
 import re
 import sqlite3
+import subprocess
 import sys
 import types
 from pathlib import Path
@@ -107,34 +109,125 @@ def test_generated_dashboard_scripts_resolve_ai_root_from_script_location(dashbo
     system = object.__new__(dashboard_generator.OperationalDashboardSystem)
     system.dashboard_dir = str(tmp_path)
 
-    generated = {
-        "scripts/generate_daily_report.sh": system._create_scheduling_scripts({"daily_report": {"frequency": "daily"}})[
-            "daily_report"
-        ],
-        "alerts/check_data_anomalies.sh": system._create_alert_scripts(
-            {"data_anomalies": {"threshold": "anomaly_score > 0.8", "severity": "low"}}
-        )["data_anomalies"],
-        "exports/export_csv_exports.sh": system._create_export_scripts(
-            {"csv_exports": {"format": "csv", "use_case": "data_sharing"}}
-        )["csv_exports"],
-    }
+    generated = system._create_alert_scripts(
+        {"data_anomalies": {"threshold": "anomaly_score > 0.8", "severity": "low"}}
+    )
 
     ai_root = GENERATOR_PATH.parents[2]
     source = GENERATOR_PATH.read_text()
     assert "monitoring/operational_dashboard_system.py" not in source
     assert "$(git rev-parse --show-toplevel)/ai" not in source
 
-    for relative_path, script_path in generated.items():
-        content = Path(script_path).read_text()
-        assert 'SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"' in content
-        assert "monitoring/operational_dashboard_system.py" not in content
-        assert "git rev-parse --show-toplevel" not in content
-        assert "uv run qa/reports/operational_dashboard_system.py --" in content
+    assert generated == {"data_anomalies": str(tmp_path / "alerts" / "check_data_anomalies.sh")}
+    content = Path(generated["data_anomalies"]).read_text()
+    assert 'SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"' in content
+    assert "monitoring/operational_dashboard_system.py" not in content
+    assert "git rev-parse --show-toplevel" not in content
+    assert "uv run qa/reports/operational_dashboard_system.py --" in content
 
-        match = re.search(r'^cd "\$\{SCRIPT_DIR\}/([^"]+)"$', content, re.MULTILINE)
-        assert match is not None
-        script_dir = ai_root / "monitoring" / "dashboards" / Path(relative_path).parent
-        assert (script_dir / match.group(1)).resolve() == ai_root
+    match = re.search(r'^cd "\$\{SCRIPT_DIR\}/([^"]+)"$', content, re.MULTILINE)
+    assert match is not None
+    script_dir = ai_root / "monitoring" / "dashboards" / "alerts"
+    assert (script_dir / match.group(1)).resolve() == ai_root
 
-        checked_in = ai_root / "monitoring" / "dashboards" / relative_path
-        assert content == checked_in.read_text()
+    checked_in = ai_root / "monitoring" / "dashboards" / "alerts" / "check_data_anomalies.sh"
+    assert content == checked_in.read_text()
+
+
+def test_deployment_emits_no_report_or_export_scripts(dashboard_generator, tmp_path):
+    system = object.__new__(dashboard_generator.OperationalDashboardSystem)
+    system.dashboard_dir = str(tmp_path / "dashboards")
+    system.reports_dir = str(tmp_path / "reports")
+    system._ensure_directories()
+
+    reporting = system._setup_automated_reporting()
+    exports = system._setup_export_capabilities()
+
+    assert "scheduling_scripts" not in reporting
+    assert reporting["automated_reports_configured"] is True
+    assert reporting["report_types"] == ["daily_report", "weekly_report", "monthly_report"]
+    assert set(reporting["sample_reports"]) == set(reporting["report_types"])
+    assert reporting["next_scheduled_run"]
+    for report_path in reporting["sample_reports"].values():
+        assert Path(report_path).is_file()
+
+    assert "export_scripts" not in exports
+    assert exports["export_capabilities_configured"] is True
+    assert exports["supported_formats"] == ["powerpoint", "pdf_reports", "excel_data", "json_api", "csv_exports"]
+    assert exports["api_endpoints"]
+
+    assert not (tmp_path / "dashboards" / "scripts").exists()
+    assert not (tmp_path / "dashboards" / "exports").exists()
+    assert not list(tmp_path.rglob("generate_*.sh"))
+    assert not list(tmp_path.rglob("export_*.sh"))
+
+
+def test_main_refuses_unsupported_report_flag(dashboard_generator, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["operational_dashboard_system.py", "--generate-daily-report"])
+    with pytest.raises(SystemExit) as excinfo:
+        dashboard_generator.main()
+    assert excinfo.value.code == 2
+    stderr = capsys.readouterr().err
+    assert "only implements the alert --check-* flags" in stderr
+    assert "--generate-daily-report" in stderr
+
+
+def test_no_report_or_export_flags_remain_in_dashboard_bundle():
+    ai_root = GENERATOR_PATH.parents[2]
+    dashboards_dir = ai_root / "monitoring" / "dashboards"
+    assert dashboards_dir.is_dir()
+    assert not (dashboards_dir / "scripts").exists()
+    assert not (dashboards_dir / "exports").exists()
+    targets = [GENERATOR_PATH, *[path for path in dashboards_dir.rglob("*") if path.is_file()]]
+    for path in targets:
+        text = path.read_text()
+        assert "--generate-" not in text, path
+        assert "--export-" not in text, path
+
+
+def test_cli_refuses_unsupported_report_flag_without_chart_dependencies():
+    ai_root = GENERATOR_PATH.parents[2]
+    result = subprocess.run(
+        [sys.executable, str(GENERATOR_PATH), "--generate-daily-report"],
+        cwd=ai_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 2
+    assert "only implements the alert --check-* flags" in result.stderr
+    assert "--generate-daily-report" in result.stderr
+    assert "ModuleNotFoundError" not in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def _run_alert_cli(flag: str, db_path: Path) -> subprocess.CompletedProcess[str]:
+    ai_root = GENERATOR_PATH.parents[2]
+    return subprocess.run(
+        [sys.executable, str(GENERATOR_PATH), flag],
+        cwd=ai_root,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "CONVERSATIONS_DB": str(db_path)},
+        check=False,
+    )
+
+
+def test_cli_alert_check_healthy_database_exits_zero(tmp_path):
+    result = _run_alert_cli(
+        "--check-quality-degradation",
+        _db(tmp_path, quality=0.62, failed=0, total=10, latency_seconds=1),
+    )
+    assert result.returncode == 0
+    assert "ok" in result.stdout
+    assert "Traceback" not in result.stderr
+
+
+def test_cli_alert_check_breach_database_exits_one(tmp_path):
+    result = _run_alert_cli(
+        "--check-quality-degradation",
+        _db(tmp_path, quality=0.31, failed=0, total=10, latency_seconds=1),
+    )
+    assert result.returncode == 1
+    assert "BREACH" in result.stderr
+    assert "Traceback" not in result.stderr

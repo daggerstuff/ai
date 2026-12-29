@@ -32,9 +32,6 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 from typing import Any
 import logging
 
-import matplotlib.pyplot as plt
-import numpy as np
-
 warnings.simplefilter("default")
 # configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s:%(message)s")
@@ -107,6 +104,8 @@ class OperationalDashboardSystem:
 
     def _create_executive_dashboard(self) -> dict[str, Any]:
         """Create executive-level dashboard with high-level KPIs"""
+        import matplotlib.pyplot as plt
+
         logging.info("📊 Creating Executive Dashboard...")
 
         # Get latest analytics data
@@ -247,6 +246,9 @@ class OperationalDashboardSystem:
 
     def _create_operational_dashboard(self) -> dict[str, Any]:
         """Create operational dashboard for day-to-day monitoring"""
+        import matplotlib.pyplot as plt
+        import numpy as np
+
         logging.info("⚙️ Creating Operational Dashboard...")
 
         # Get operational metrics
@@ -437,6 +439,8 @@ class OperationalDashboardSystem:
 
     def _create_technical_dashboard(self) -> dict[str, Any]:
         """Create technical dashboard for detailed system monitoring"""
+        import matplotlib.pyplot as plt
+
         logging.info("🔧 Creating Technical Dashboard...")
 
         # Get technical metrics
@@ -498,7 +502,7 @@ class OperationalDashboardSystem:
         """Setup automated daily, weekly, and monthly reporting"""
         logging.info("📅 Setting up Automated Reporting...")
 
-        # Create report templates and scheduling
+        # Report configuration metadata
         report_configs = {
             "daily_report": {
                 "frequency": "daily",
@@ -531,14 +535,10 @@ class OperationalDashboardSystem:
             sample_report_path = self._generate_sample_report(report_type, config)
             sample_reports[report_type] = sample_report_path
 
-        # Create scheduling scripts
-        scheduling_scripts = self._create_scheduling_scripts(report_configs)
-
         return {
             "automated_reports_configured": True,
             "report_types": list(report_configs.keys()),
             "sample_reports": sample_reports,
-            "scheduling_scripts": scheduling_scripts,
             "next_scheduled_run": self._calculate_next_run_times(report_configs),
         }
 
@@ -657,13 +657,9 @@ class OperationalDashboardSystem:
             "csv_exports": {"format": "csv", "use_case": "data_sharing", "automation": "scheduled"},
         }
 
-        # Create export templates and scripts
-        export_scripts = self._create_export_scripts(export_formats)
-
         return {
             "export_capabilities_configured": True,
             "supported_formats": list(export_formats.keys()),
-            "export_scripts": export_scripts,
             "api_endpoints": self._create_api_endpoints(),
         }
 
@@ -815,6 +811,7 @@ class OperationalDashboardSystem:
     # Helper methods for data collection
     def _get_executive_metrics(self) -> dict[str, Any]:
         """Get executive-level metrics"""
+        import numpy as np
 
         # Simulate executive metrics (in production, these would come from analytics systems)
         return {
@@ -847,6 +844,7 @@ class OperationalDashboardSystem:
 
     def _get_operational_metrics(self) -> dict[str, Any]:
         """Get operational-level metrics"""
+        import numpy as np
 
         return {
             "processing_performance": {
@@ -916,29 +914,6 @@ class OperationalDashboardSystem:
 
         return report_path
 
-    def _create_scheduling_scripts(self, report_configs: dict[str, Any]) -> dict[str, str]:
-        """Create scheduling scripts for automated reports"""
-        scripts = {}
-
-        for report_type, config in report_configs.items():
-            script_content = f"""#!/bin/bash
-# Automated {report_type} generation script
-SCRIPT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)"
-cd "${{SCRIPT_DIR}}/../../.."
-uv run qa/reports/operational_dashboard_system.py --generate-{report_type.replace("_", "-")}
-"""
-            script_path = f"{self.dashboard_dir}/scripts/generate_{report_type}.sh"
-            Path(f"{self.dashboard_dir}/scripts").mkdir(parents=True, exist_ok=True)
-
-            with open(script_path, "w") as f:
-                f.write(script_content)
-
-            # Make script executable
-            os.chmod(script_path, 0o755)
-            scripts[report_type] = script_path
-
-        return scripts
-
     def _create_alert_scripts(self, alert_configs: dict[str, Any]) -> dict[str, str]:
         """Create alert monitoring scripts"""
         scripts = {}
@@ -966,6 +941,8 @@ uv run qa/reports/operational_dashboard_system.py --check-{alert_type.replace("_
 
     def _generate_stakeholder_dashboard(self, role: str, config: dict[str, Any]) -> str:
         """Generate stakeholder-specific dashboard"""
+        import matplotlib.pyplot as plt
+
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         dashboard_path = f"{self.dashboard_dir}/stakeholders/{role}_dashboard_{timestamp}.png"
 
@@ -992,31 +969,6 @@ uv run qa/reports/operational_dashboard_system.py --check-{alert_type.replace("_
         plt.close()
 
         return dashboard_path
-
-    def _create_export_scripts(self, export_formats: dict[str, Any]) -> dict[str, str]:
-        """Create export scripts for different formats"""
-        scripts = {}
-
-        for format_name, config in export_formats.items():
-            script_content = f"""#!/bin/bash
-# Export script for {format_name}
-# Format: {config["format"]}
-# Use case: {config["use_case"]}
-
-SCRIPT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)"
-cd "${{SCRIPT_DIR}}/../../.."
-uv run qa/reports/operational_dashboard_system.py --export-{format_name.replace("_", "-")}
-"""
-            script_path = f"{self.dashboard_dir}/exports/export_{format_name}.sh"
-            Path(f"{self.dashboard_dir}/exports").mkdir(parents=True, exist_ok=True)
-
-            with open(script_path, "w") as f:
-                f.write(script_content)
-
-            os.chmod(script_path, 0o755)
-            scripts[format_name] = script_path
-
-        return scripts
 
     def _create_api_endpoints(self) -> dict[str, str]:
         """Create API endpoints for dashboard data"""
@@ -1050,7 +1002,7 @@ uv run qa/reports/operational_dashboard_system.py --export-{format_name.replace(
 
 
 def main():
-    """Deploy the dashboard bundle; refuse the check and export flags it never had."""
+    """Deploy the dashboard bundle; only the alert --check-* flags are implemented."""
 
     alerts = [arg for arg in sys.argv[1:] if arg in ALERT_CHECKS]
     if alerts:
@@ -1059,8 +1011,8 @@ def main():
     unsupported = [arg for arg in sys.argv[1:] if arg.startswith("--")]
     if unsupported:
         print(
-            "operational_dashboard_system.py deploys the dashboard bundle and implements no "
-            "check or export flag; refusing " + ", ".join(unsupported) + ".",
+            "operational_dashboard_system.py deploys the dashboard bundle and only implements "
+            "the alert --check-* flags; refusing " + ", ".join(unsupported) + " with exit 2.",
             file=sys.stderr,
         )
         raise SystemExit(2)

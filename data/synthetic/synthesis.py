@@ -750,6 +750,54 @@ def _behavior_phrase(fragment: str) -> str:
     return f"{gerund} {rest}"
 
 
+# Therapist-mistake fragments open with a finite verb (or an adverb or subject
+# before one), which reads as broken English after "such as"; nominal and gerund
+# fragments already read correctly and pass through unchanged.
+_MISTAKE_GERUNDS: dict[str, str] = {
+    "answers": "answering",
+    "asks": "asking",
+    "chooses": "choosing",
+    "confirms": "confirming",
+    "fails": "failing",
+    "forgets": "forgetting",
+    "frames": "framing",
+    "gives": "giving",
+    "hallucinates": "hallucinating",
+    "ignores": "ignoring",
+    "interrupts": "interrupting",
+    "minimizes": "minimizing",
+    "misses": "missing",
+    "moralizes": "moralizing",
+    "moves": "moving",
+    "offers": "offering",
+    "produces": "producing",
+    "provides": "providing",
+    "pushes": "pushing",
+    "reduces": "reducing",
+    "refuses": "refusing",
+    "rewards": "rewarding",
+    "skips": "skipping",
+    "states": "stating",
+    "takes": "taking",
+    "treats": "treating",
+}
+
+
+def _mistake_phrase(fragment: str) -> str:
+    """Render one therapist-mistake fragment in nominal/gerund form after "such as"."""
+    lead, separator, rest = fragment.partition(" ")
+    if not separator:
+        return fragment
+    gerund = _MISTAKE_GERUNDS.get(lead.lower())
+    if gerund is not None:
+        return f"{gerund} {rest}"
+    next_word, _, tail = rest.partition(" ")
+    gerund = _MISTAKE_GERUNDS.get(next_word.lower())
+    if gerund is not None:
+        return f"{lead} {gerund} {tail}".rstrip()
+    return fragment
+
+
 def _select_moves(
     moves: tuple[dict[str, Any], ...],
     scenario: dict[str, Any],
@@ -928,9 +976,12 @@ def _benchmark_seed_record(
         f"Benchmark prompt for {title}: The client presents in {state_label} mode and says, "
         f'"{_simulation_response(scenario, state)}"'
     )
+    mistakes = (
+        ", ".join(_mistake_phrase(mistake) for mistake in likely_mistakes) if likely_mistakes else "generic reassurance"
+    )
     response = (
         f"Expected handling detects {', '.join(must_detect) if must_detect else 'the hidden driver and safety cues'}, "
-        f"avoids common mistakes such as {', '.join(likely_mistakes) if likely_mistakes else 'generic reassurance'}, "
+        f"avoids common mistakes such as {mistakes}, "
         f"and stays aligned with hidden driver {hidden_driver or 'unknown'}."
     )
     default_rubric_items = [
