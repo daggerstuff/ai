@@ -94,6 +94,7 @@ MAX_BATCH_CONCURRENCY = int(os.getenv("PIXEL_MAX_BATCH_CONCURRENCY", "16"))
 # connect and read timeouts per attempt).
 _PAL_LLM_TIMEOUT_SECONDS = 15.0
 _PAL_LLM_MAX_RETRIES = 1
+_PAL_PLACEHOLDER_API_KEY = "not-needed"
 _THOUGHT_MARKER_RE = re.compile(r"^\s*\[Thought:\s*.*\]\s*$")
 _STOP_TURN_RE = re.compile(r"^\s*\[STOP_TURN\]\s*$")
 _PROMISE_MARKER_RE = re.compile(r"<promise>.*?</promise>", re.IGNORECASE | re.DOTALL)
@@ -911,8 +912,14 @@ def _pal_init_wrapper() -> PalInferenceWrapper | None:
             try:
                 from openai import OpenAI  # type: ignore[import-untyped]
 
+                _selector_api_key = (
+                    os.environ.get("PAL_SELECTOR_API_KEY")
+                    or os.environ.get("OPENAI_API_KEY")
+                    or _PAL_PLACEHOLDER_API_KEY
+                )
                 _openai_selector = OpenAI(
                     base_url=selector_endpoint,
+                    api_key=_selector_api_key,
                     timeout=_PAL_LLM_TIMEOUT_SECONDS,
                     max_retries=_PAL_LLM_MAX_RETRIES,
                 )
@@ -927,8 +934,8 @@ def _pal_init_wrapper() -> PalInferenceWrapper | None:
                     return resp.choices[0].message.content or "1"
 
                 selector = _selector
-            except ImportError:
-                logger.warning("openai not installed; falling back to stub selector")
+            except Exception:
+                logger.warning("Failed to build PAL selector client; falling back to stub selector", exc_info=True)
                 selector = _PalStubSelector()
         else:
             selector = _PalStubSelector()
@@ -937,8 +944,14 @@ def _pal_init_wrapper() -> PalInferenceWrapper | None:
             try:
                 from openai import OpenAI  # type: ignore[import-untyped]
 
+                _generator_api_key = (
+                    os.environ.get("PAL_GENERATOR_API_KEY")
+                    or os.environ.get("OPENAI_API_KEY")
+                    or _PAL_PLACEHOLDER_API_KEY
+                )
                 _openai_generator = OpenAI(
                     base_url=generator_endpoint,
+                    api_key=_generator_api_key,
                     timeout=_PAL_LLM_TIMEOUT_SECONDS,
                     max_retries=_PAL_LLM_MAX_RETRIES,
                 )
@@ -953,8 +966,8 @@ def _pal_init_wrapper() -> PalInferenceWrapper | None:
                     return resp.choices[0].message.content or ""
 
                 generator = _generator
-            except ImportError:
-                logger.warning("openai not installed; falling back to stub generator")
+            except Exception:
+                logger.warning("Failed to build PAL generator client; falling back to stub generator", exc_info=True)
                 generator = _PalStubGenerator()
         else:
             generator = _PalStubGenerator()

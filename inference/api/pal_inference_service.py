@@ -47,6 +47,9 @@ DEFAULT_PORT = 8010
 DEFAULT_CANDIDATE_PERSONAS_ENV = "PAL_CANDIDATE_PERSONAS"
 PAL_SELECTOR_ENDPOINT_ENV = "PAL_SELECTOR_ENDPOINT"
 PAL_GENERATOR_ENDPOINT_ENV = "PAL_GENERATOR_ENDPOINT"
+PAL_SELECTOR_API_KEY_ENV = "PAL_SELECTOR_API_KEY"
+PAL_GENERATOR_API_KEY_ENV = "PAL_GENERATOR_API_KEY"
+PAL_PLACEHOLDER_API_KEY = "not-needed"
 
 # Outbound LLM call budget. The OpenAI SDK defaults to a 600s read timeout with
 # 2 retries, so an unresponsive OpenAI-compatible endpoint occupies a PAL
@@ -182,8 +185,12 @@ def _build_selector_client() -> Any:
         try:
             from openai import OpenAI  # type: ignore[import-untyped]
 
+            api_key = (
+                os.environ.get(PAL_SELECTOR_API_KEY_ENV) or os.environ.get("OPENAI_API_KEY") or PAL_PLACEHOLDER_API_KEY
+            )
             client = OpenAI(
                 base_url=endpoint,
+                api_key=api_key,
                 timeout=PAL_LLM_TIMEOUT_SECONDS,
                 max_retries=PAL_LLM_MAX_RETRIES,
             )
@@ -198,8 +205,8 @@ def _build_selector_client() -> Any:
                 return resp.choices[0].message.content or "1"
 
             return selector
-        except ImportError:
-            logger.warning("openai not installed; falling back to stub selector")
+        except Exception:
+            logger.warning("Failed to build PAL selector client; falling back to stub selector", exc_info=True)
     return _StubSelector()
 
 
@@ -213,8 +220,12 @@ def _build_generator_client() -> Any:
         try:
             from openai import OpenAI  # type: ignore[import-untyped]
 
+            api_key = (
+                os.environ.get(PAL_GENERATOR_API_KEY_ENV) or os.environ.get("OPENAI_API_KEY") or PAL_PLACEHOLDER_API_KEY
+            )
             client = OpenAI(
                 base_url=endpoint,
+                api_key=api_key,
                 timeout=PAL_LLM_TIMEOUT_SECONDS,
                 max_retries=PAL_LLM_MAX_RETRIES,
             )
@@ -229,8 +240,8 @@ def _build_generator_client() -> Any:
                 return resp.choices[0].message.content or ""
 
             return generator
-        except ImportError:
-            logger.warning("openai not installed; falling back to stub generator")
+        except Exception:
+            logger.warning("Failed to build PAL generator client; falling back to stub generator", exc_info=True)
     return _StubGenerator()
 
 
