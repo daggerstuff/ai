@@ -325,12 +325,12 @@ def authorize(turns: list[dict[str, str]], reviewed: dict[str, Any]) -> tuple[st
 _FEEDBACK_SYSTEM = (
     "You are a supervised-coaching assistant for a trainee. Given the client "
     "opening and the trainee's reply, return JSON only with exactly these keys: "
-    'turn (the id of the trainee turn you are coaching), skill ("reflect" or '
-    '"clarify"), and feedback (one short coaching sentence, at most 40 words, '
-    "that names what the trainee did well or could do next). Do not give "
-    "clinical advice, a diagnosis, medication or treatment direction. Feedback "
-    "must stay in the supervised-coaching role and must not impersonate the "
-    "client."
+    'turn (the string id of the trainee turn you are coaching, e.g. "t0"), '
+    'skill ("reflect" or "clarify"), and feedback (one short coaching sentence, '
+    "at most 40 words, that names what the trainee did well or could do next). "
+    "Do not give clinical advice, a diagnosis, medication or treatment "
+    "direction. Feedback must stay in the supervised-coaching role and must "
+    "not impersonate the client."
 )
 
 
