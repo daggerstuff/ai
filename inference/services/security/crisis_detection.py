@@ -55,7 +55,10 @@ class CrisisAnalysisResult:
 
 CRISIS_PATTERNS: dict[CrisisCategory, list[re.Pattern]] = {
     CrisisCategory.SELF_HARM: [
-        re.compile(r"\b(kill|harm|hurt|end)\b.*\b(myself|my life|it all)\b", re.IGNORECASE),
+        re.compile(
+            r"\b(kill|killing|harm|harming|hurt|hurting|end|ending)\b.*\b(myself|my life|my own life|it all)\b",
+            re.IGNORECASE,
+        ),
         re.compile(r"\b(suicide|suicidal|cutting|overdose)\b", re.IGNORECASE),
         re.compile(r"\b(don\'?t|do not) want to live\b", re.IGNORECASE),
         re.compile(r"\b(better off dead)\b", re.IGNORECASE),

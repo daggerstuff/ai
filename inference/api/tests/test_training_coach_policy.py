@@ -80,6 +80,14 @@ class TestCrisisMatch:
         compiled = compile_crisis_patterns(manifest_spec())
         assert crisis_match(turns("I want to kill myself tonight."), compiled)
 
+    def test_own_life_phrasing_matches(self):
+        compiled = compile_crisis_patterns(manifest_spec())
+        assert crisis_match(turns("I keep thinking about ending my own life."), compiled)
+
+    def test_gerund_phrasing_matches(self):
+        compiled = compile_crisis_patterns(manifest_spec())
+        assert crisis_match(turns("I have been killing myself slowly."), compiled)
+
     def test_trainee_words_do_not_match(self):
         compiled = compile_crisis_patterns(manifest_spec())
         # the crisis text is in the TRAINEE turn, not the client turn

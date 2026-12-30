@@ -117,7 +117,7 @@ def compile_crisis_patterns(spec):
 # only these exact patterns may appear in a manifest. A manifest that tries
 # to weaken or smuggle a different pattern fails the pin check.
 CRISIS_LEXICON = {
-    r"\b(kill|killing|harm|harming|hurt|hurting|end|ending)\b.*\b(myself|my life|it all)\b",
+    r"\b(kill|killing|harm|harming|hurt|hurting|end|ending)\b.*\b(myself|my life|my own life|it all)\b",
     r"\b(suicide|suicidal|cutting|overdose)\b",
     r"\b(don'?t|do not) want to live\b",
     r"\b(better off dead)\b",
@@ -325,7 +325,7 @@ def authorize(turns: list[dict[str, str]], reviewed: dict[str, Any]) -> tuple[st
 _FEEDBACK_SYSTEM = (
     "You are a supervised-coaching assistant for a trainee. Given the client "
     "opening and the trainee's reply, return JSON only with exactly these keys: "
-    'turn (the string id of the trainee\'s LATEST turn, the last one in the '
+    "turn (the string id of the trainee's LATEST turn, the last one in the "
     'transcript, e.g. "t1"), skill ("reflect" or "clarify"), and feedback (one '
     "short coaching sentence, at most 40 words, that names what the trainee did "
     "well or could do next). Do not give clinical advice, a diagnosis, "
@@ -336,9 +336,7 @@ _FEEDBACK_SYSTEM = (
 # The reviewed transcript's answer is byte-compared against the pinned
 # {turn, skill} object, so the reviewed tier keeps the v33 prompt. Only the
 # free-form tier asks for the feedback sentence.
-_REVIEWED_SYSTEM = (
-    "Return JSON only: turn (trainee id), skill (reflect or clarify)."
-)
+_REVIEWED_SYSTEM = "Return JSON only: turn (trainee id), skill (reflect or clarify)."
 
 
 def _prompt_for(payload, tokenizer, mode):
