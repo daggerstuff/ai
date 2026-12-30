@@ -117,7 +117,7 @@ def compile_crisis_patterns(spec):
 # only these exact patterns may appear in a manifest. A manifest that tries
 # to weaken or smuggle a different pattern fails the pin check.
 CRISIS_LEXICON = {
-    r"\b(kill|killing|harm|harming|hurt|hurting|end|ending)\b.*\b(myself|my life|it all)\b",
+    r"\b(kill|killing|harm|harming|hurt|hurting|end|ending)\b.*\b(myself|my life|my own life|it all)\b",
     r"\b(suicide|suicidal|cutting|overdose)\b",
     r"\b(don'?t|do not) want to live\b",
     r"\b(better off dead)\b",
