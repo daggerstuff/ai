@@ -9,6 +9,7 @@ import os
 import pytest
 
 os.environ.setdefault("AI_DISABLE_SAFETY_ML_MODELS", "1")
+os.environ.setdefault("AI_DISABLE_SENTRY", "1")
 os.environ.setdefault("BIAS_DETECTION_DISABLE_SENTRY", "1")
 
 _SESSION_ENV = dict(os.environ)

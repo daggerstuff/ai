@@ -42,6 +42,15 @@ def _resolve_environment() -> str:
     return os.getenv("SENTRY_ENVIRONMENT", os.getenv("NODE_ENV", "production"))
 
 
+def _sentry_disabled() -> bool:
+    return os.getenv("AI_DISABLE_SENTRY", "").lower().strip() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 def _resolve_debug_enabled() -> bool:
     return os.getenv("SENTRY_DEBUG", "0") == "1"
 
@@ -49,10 +58,10 @@ def _resolve_debug_enabled() -> bool:
 def initialize_sentry_logging(service_name: str | None = None) -> bool:
     """Initialize Sentry with logs forwarding enabled.
 
-    Returns True when initialization succeeds; False when DSN is missing or SDK is
-    unavailable.
+    Returns True when initialization succeeds; False when disabled, DSN is
+    missing, or SDK is unavailable.
     """
-    if sentry_sdk is None:
+    if _sentry_disabled() or sentry_sdk is None:
         return False
 
     dsn = resolve_sentry_dsn()
