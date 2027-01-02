@@ -32,6 +32,10 @@ def release(tmp_path, monkeypatch):
         files[name] = training_coach.digest(path)
     monkeypatch.setattr(training_coach, "version", lambda _: "fixture")
     payload = json.dumps(TURNS, sort_keys=True, separators=(",", ":"))
+    crisis_patterns = [[p, "i"] for p in sorted(training_coach.CRISIS_LEXICON)]
+    crisis_sha = hashlib.sha256(json.dumps(crisis_patterns, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    advice_patterns = [[p, "i"] for p in training_coach.CLINICAL_ADVICE_PATTERNS]
+    advice_sha = hashlib.sha256(json.dumps(advice_patterns, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     manifest = root / "manifest.json"
     manifest.write_text(
         json.dumps(
@@ -44,6 +48,10 @@ def release(tmp_path, monkeypatch):
                 "files": files,
                 "code": training_coach.digest(Path(training_coach.__file__)),
                 "versions": dict.fromkeys(("torch", "transformers", "peft", "safetensors", "tokenizers"), "fixture"),
+                "crisis_patterns": crisis_patterns,
+                "crisis_patterns_sha256": crisis_sha,
+                "clinical_advice_patterns": advice_patterns,
+                "clinical_advice_patterns_sha256": advice_sha,
                 "reviewed": {hashlib.sha256(payload.encode()).hexdigest(): {"action": "coach", "answer": ANSWER}},
             }
         )
