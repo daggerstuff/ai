@@ -13,10 +13,10 @@ from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
-from inference_wrapper import DEFAULT_LATENCY_BUDGET_SECONDS
 
 from ai.inference.api import pal_inference_service as svc
 from ai.inference.api.pal_inference_service import (
+    DEFAULT_LATENCY_BUDGET_SECONDS,
     _build_latency_budget,
     _load_candidate_personas,
     _StubGenerator,

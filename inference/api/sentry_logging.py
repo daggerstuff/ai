@@ -78,7 +78,7 @@ def initialize_sentry_logging(service_name: str | None = None) -> bool:
         environment=_resolve_environment(),
         release=_resolve_release(),
         debug=_resolve_debug_enabled(),
-        send_default_pii=True,
+        send_default_pii=False,
         server_name=service_name,
     )
 

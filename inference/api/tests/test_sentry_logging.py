@@ -72,3 +72,4 @@ def test_initialize_sentry_logging_initializes_once_when_enabled() -> None:
     assert fake_sdk.init.call_args.kwargs["dsn"] == dsn
     assert fake_sdk.init.call_args.kwargs["server_name"] == "pixel-inference-service"
     assert fake_sdk.init.call_args.kwargs["environment"] == "production"
+    assert fake_sdk.init.call_args.kwargs["send_default_pii"] is False

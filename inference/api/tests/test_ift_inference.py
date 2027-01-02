@@ -1,6 +1,7 @@
 """Tests for IFT inference router and prompt builder."""
 
 from inference.api.ift_inference import (
+    TASK_PROMPT_TEMPLATES,
     ABTestConfig,
     ABTestRouter,
     build_task_prompt,
@@ -17,12 +18,14 @@ def test_detect_task_type():
 
 
 def test_build_task_prompt():
-    prompt = build_task_prompt(
-        MentalHealthTaskType.THERAPY_RESPONSE_GENERATION.value,
-        "I'm feeling anxious.",
-    )
-    assert "system" in prompt.lower() or "<|system|>" in prompt
-    assert "I'm feeling anxious." in prompt
+    task_type = MentalHealthTaskType.THERAPY_RESPONSE_GENERATION.value
+    template = TASK_PROMPT_TEMPLATES[task_type]
+    prompt = build_task_prompt(task_type, "I'm feeling anxious.")
+    assert "### Instruction:" in prompt
+    assert template["system"] in prompt
+    assert template["instruction"] in prompt
+    assert "### Input:\nI'm feeling anxious." in prompt
+    assert "### Response:\n" in prompt
 
 
 def test_ab_router_baseline():
